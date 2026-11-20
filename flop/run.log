@@ -1,0 +1,15 @@
+nodes 48 flagged 13 source Counter({'Pooled': 21, 'Fallback': 16, 'Specific': 11}) call/fold Counter({'positive': 25, 'unresolved': 15, 'negative': 8})
+minimum effective posterior draws: 163.9
+underpair-6-folded | 0 | Specific | unresolved | 0.84 | 3.77 | 21 positive [3.68,7.50]; 36 unresolved [2.87,7.27] | 21.0;36.0
+overpair_wet-18-folded | 18 | Fallback | positive | 10.02 | 13.88 | 45 unresolved [2.78,8.44]; 72 positive [7.39,11.97]; 95 positive [8.58,13.99] | 72.0;95.0
+nut_flush_draw-6-pending | 0 | Specific | positive | 9.12 | 11.19 | 21 unresolved [2.26,5.44]; 36 unresolved [2.16,6.52] | 6.0;21.0;36.0
+nut_flush_draw-6-called | 0 | Specific | positive | 8.57 | 10.97 | 24 unresolved [1.51,6.87]; 42 unresolved [0.37,7.09] | 6.0;24.0
+nut_flush_draw-6-folded | 6 | Fallback | positive | 9.32 | 11.56 | 21 positive [3.11,5.93]; 36 unresolved [3.32,7.25] | 21.0
+nut_flush_draw-18-pending | 0 | Pooled | positive | 7.12 | 13.05 | 45 unresolved [2.67,9.83]; 72 unresolved [2.23,12.42]; 95 positive [9.12,15.65] | 18.0;45.0;72.0;95.0
+nut_flush_draw-18-folded | 0 | Fallback | positive | 6.52 | 12.81 | 45 positive [4.52,10.95]; 72 unresolved [4.92,13.86]; 95 positive [9.27,16.23] | 18.0;45.0;72.0;95.0
+combo_draw-6-pending | 0 | Specific | positive | 9.6 | 12.18 | 21 unresolved [3.35,6.72]; 36 unresolved [2.45,8.41] | 6.0;21.0;36.0
+combo_draw-6-called | 0 | Specific | positive | 10.1 | 14.81 | 24 unresolved [1.55,7.30]; 42 unresolved [1.75,10.06] | 6.0;24.0
+combo_draw-6-folded | 6 | Fallback | positive | 9.37 | 11.35 | 21 positive [3.92,7.01]; 36 unresolved [3.45,8.48] | 21.0
+combo_draw-18-pending | 0 | Pooled | positive | 9.57 | 16.16 | 45 unresolved [3.73,11.41]; 72 unresolved [2.93,15.28]; 95 positive [9.85,16.68] | 18.0;45.0;72.0;95.0
+combo_draw-18-called | 0 | Pooled | unresolved | 13.99 | 25.53 | 54 unresolved [-1.08,13.70]; 90 unresolved [-4.84,20.70]; 95 unresolved [13.09,27.67] | 95.0
+combo_draw-18-folded | 0 | Fallback | positive | 8.63 | 13.29 | 45 unresolved [5.20,11.70]; 72 unresolved [4.14,15.07]; 95 positive [11.00,15.95] | 18.0;45.0;72.0;95.0

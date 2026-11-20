@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "hero": 6,
+ "families": [
+  ["air_dry","7c 2d","As Kh 9c"],
+  ["underpair","7c 7d","Qc 9h 3s"],
+  ["middle_pair_draw","Ts 9s","Js 9d 4c"],
+  ["top_pair_dry","Kh Qh","Qs 7c 2d"],
+  ["overpair_wet","As Ad","Jh Th 8c"],
+  ["nut_flush_draw","As Qs","Ks 8s 3d"],
+  ["combo_draw","8s 7s","9s 6s Kd"],
+  ["set_wet","9h 9c","9s 8d 5d"]
+ ],
+ "stacks_bb":[100,100,100,100,100,100,100,100],
+ "bets_bb":[6,18],
+ "third_status":["pending","called","folded"],
+ "seeds":[731821,889319],
+ "samples_per_seed":24576,
+ "regions":["wide","value_heavy"],
+ "continuations":["checkdown","turn_pressure"],
+ "frozen_gate":"For a given alternative pair, both seeds in each of four models must clear the same +/-1BB using a 4.5-SE paired importance-ratio margin. A marked disagreement with the recommendation is a conditional flag. Dominance in actual poker is not established. Report both signs across models separately; all other unconfirmed signs remain inconclusive."
+}

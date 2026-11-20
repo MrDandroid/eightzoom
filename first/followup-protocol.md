@@ -1,0 +1,3 @@
+# Frozen follow-up after the original grid
+
+With V1 unchanged, check QhTh and Jh9h at BTN with equal stacks of 150 original BB. Use the same public-fold conditioning and independent tight/loose opponents and fixed tight Hero continuation. New seed 428994827, distinct streams per hand class and opponent pool, 4096 accepted deals in each of the four cells. The only inferential contrast is 5BB open minus fold, simultaneous normal intervals with z=2.50 (Bonferroni over 4). 4BB and limp are descriptive. No changes to weights, action thresholds, or judge. Hand names already inspected on earlier grid; 150BB and these new conditional EV draws are fresh. Reproduce with run_reference.py --followup.

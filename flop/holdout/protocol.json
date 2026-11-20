@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "hero": 6,
+  "families": [
+    [
+      "nut_flush_low_kicker",
+      "Ad 4d",
+      "Jd 8d 2c"
+    ],
+    [
+      "high_combo_draw",
+      "Qh Jh",
+      "Th 9h 2s"
+    ]
+  ],
+  "stacks_bb": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "bets_bb": [
+    6,
+    18
+  ],
+  "third_status": [
+    "pending",
+    "called"
+  ],
+  "seeds": [
+    284371,
+    925613
+  ],
+  "samples_per_seed": 24576,
+  "regions": [
+    "wide",
+    "value_heavy"
+  ],
+  "continuations": [
+    "checkdown",
+    "turn_pressure"
+  ],
+  "frozen_gate": "For a given alternative pair, both seeds in each of four models must clear the same +/-1BB using a 4.5-SE paired importance-ratio margin. A marked disagreement with the recommendation is a conditional flag. Dominance in actual poker is not established. Report both signs across models separately; all other unconfirmed signs remain inconclusive."
+}

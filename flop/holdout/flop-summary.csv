@@ -1,0 +1,9 @@
+id,recommended_total_flop_bb,coverage,call_minus_fold,min_call_delta,max_call_delta,raise_minus_call_bb,robust_estimated_better_choices
+nut_flush_low_kicker-6-pending,0,Specific,positive,7.32,9.83,"21 positive [3.92,6.17]; 36 unresolved [4.20,7.05]",6.0;21.0;36.0
+nut_flush_low_kicker-6-called,0,Specific,positive,6.48,9.65,"24 unresolved [0.32,4.84]; 42 unresolved [-0.58,6.13]",6.0
+nut_flush_low_kicker-18-pending,0,Pooled,unresolved,4.98,10.99,"45 unresolved [5.88,10.29]; 72 unresolved [5.56,13.10]; 95 positive [10.16,14.55]",45.0;72.0;95.0
+nut_flush_low_kicker-18-called,0,Specific,unresolved,5.85,14.2,"54 unresolved [-4.59,7.92]; 90 unresolved [-7.10,10.32]; 95 unresolved [5.44,21.10]",
+high_combo_draw-6-pending,21.0,Pooled,positive,11.25,13.75,"21 positive [4.15,6.74]; 36 unresolved [4.56,8.82]",
+high_combo_draw-6-called,24.0,Pooled,positive,12.47,16.9,"24 unresolved [6.56,10.61]; 42 unresolved [8.59,14.74]",
+high_combo_draw-18-pending,95.0,Pooled,positive,12.64,18.47,"45 unresolved [6.65,11.67]; 72 unresolved [7.08,16.30]; 95 positive [12.44,17.29]",
+high_combo_draw-18-called,95.0,Pooled,positive,18.83,29.53,"54 unresolved [5.94,21.98]; 90 unresolved [6.15,31.67]; 95 unresolved [16.10,29.87]",

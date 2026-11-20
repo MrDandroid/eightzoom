@@ -1,0 +1,49 @@
+id,recommended_total_flop_bb,coverage,call_minus_fold,min_call_delta,max_call_delta,raise_minus_call_bb,robust_estimated_better_choices
+air_dry-6-pending,0,Specific,negative,-5.37,-4.72,"21 unresolved [0.69,6.47]; 36 unresolved [-2.01,6.96]",
+air_dry-6-called,0,Specific,negative,-6.34,-5.53,"24 unresolved [-6.86,-0.23]; 42 unresolved [-11.87,0.46]",
+air_dry-6-folded,0,Pooled,negative,-4.75,-4.14,"21 positive [5.90,10.39]; 36 positive [4.87,11.16]",
+air_dry-18-pending,0,Pooled,negative,-17.27,-15.71,"45 unresolved [1.96,10.59]; 72 unresolved [-2.93,10.64]; 95 unresolved [-5.25,6.94]",
+air_dry-18-called,0,Specific,negative,-19.3,-17.11,"54 unresolved [-16.77,-8.29]; 90 unresolved [-29.35,-10.21]; 95 unresolved [-30.89,-9.97]",
+air_dry-18-folded,0,Fallback,negative,-16.67,-15.02,"45 positive [9.74,16.12]; 72 positive [8.05,17.41]; 95 positive [7.78,15.51]",
+underpair-6-pending,0,Specific,unresolved,-0.25,1.9,"21 unresolved [1.17,5.58]; 36 unresolved [-0.64,4.74]",
+underpair-6-called,0,Specific,unresolved,-4.6,-2.34,"24 unresolved [-4.41,0.83]; 42 unresolved [-8.86,-0.74]",
+underpair-6-folded,0,Specific,unresolved,0.84,3.77,"21 positive [3.68,7.50]; 36 unresolved [2.87,7.27]",21.0;36.0
+underpair-18-pending,0,Pooled,negative,-10.3,-3.98,"45 unresolved [2.24,8.87]; 72 unresolved [0.10,7.13]; 95 unresolved [-2.61,4.45]",
+underpair-18-called,0,Specific,negative,-16.24,-11.16,"54 unresolved [-11.29,-3.22]; 90 unresolved [-18.05,-8.64]; 95 unresolved [-21.29,-7.76]",
+underpair-18-folded,0,Fallback,unresolved,-9.73,-1.68,"45 positive [5.44,12.56]; 72 unresolved [4.92,11.82]; 95 unresolved [4.28,8.95]",
+middle_pair_draw-6-pending,21.0,Pooled,positive,3.87,7.11,"21 unresolved [0.98,4.25]; 36 unresolved [-0.65,3.40]",
+middle_pair_draw-6-called,24.0,Pooled,unresolved,-1.3,2.71,"24 unresolved [-2.25,2.81]; 42 unresolved [-3.03,1.60]",
+middle_pair_draw-6-folded,6,Fallback,positive,5.48,9.24,"21 unresolved [1.72,5.12]; 36 unresolved [0.54,4.76]",
+middle_pair_draw-18-pending,95.0,Pooled,unresolved,-3.27,5.65,"45 unresolved [1.28,6.56]; 72 unresolved [0.14,5.49]; 95 unresolved [-0.04,6.39]",
+middle_pair_draw-18-called,95.0,Pooled,unresolved,-10.22,-1.61,"54 unresolved [-3.56,3.57]; 90 unresolved [-6.57,0.28]; 95 unresolved [-7.41,9.78]",
+middle_pair_draw-18-folded,18,Fallback,unresolved,-2.04,8.22,"45 unresolved [3.07,8.64]; 72 unresolved [2.63,7.99]; 95 unresolved [2.11,8.36]",
+top_pair_dry-6-pending,36.0,Pooled,positive,10.36,14.27,"21 unresolved [1.48,3.73]; 36 unresolved [1.25,3.95]",
+top_pair_dry-6-called,42.0,Pooled,unresolved,3.79,10.63,"24 unresolved [0.98,6.51]; 42 unresolved [2.40,7.93]",
+top_pair_dry-6-folded,6,Fallback,positive,11.04,15.44,"21 unresolved [1.34,3.79]; 36 unresolved [1.52,3.71]",
+top_pair_dry-18-pending,18,Fallback,positive,7.14,18.59,"45 unresolved [3.71,6.74]; 72 unresolved [5.31,7.30]; 95 unresolved [4.21,8.67]",
+top_pair_dry-18-called,95.0,Pooled,unresolved,-5.05,12.22,"54 unresolved [5.04,11.83]; 90 unresolved [2.55,20.90]; 95 unresolved [3.05,10.47]",
+top_pair_dry-18-folded,18,Fallback,positive,7.7,19.67,"45 unresolved [3.46,7.02]; 72 unresolved [5.01,7.00]; 95 unresolved [4.73,8.07]",
+overpair_wet-6-pending,21.0,Pooled,positive,6.84,9.55,"21 unresolved [-0.80,4.45]; 36 unresolved [-0.21,5.19]",
+overpair_wet-6-called,24.0,Pooled,unresolved,2.07,6.72,"24 unresolved [-3.53,3.90]; 42 unresolved [-0.72,4.87]",
+overpair_wet-6-folded,6,Fallback,positive,10.34,11.9,"21 unresolved [0.25,4.94]; 36 unresolved [0.27,6.34]",
+overpair_wet-18-pending,95.0,Pooled,unresolved,6.62,10.7,"45 unresolved [2.65,7.49]; 72 unresolved [6.15,9.22]; 95 unresolved [6.52,13.95]",
+overpair_wet-18-called,95.0,Pooled,unresolved,-4.83,5.59,"54 unresolved [1.93,5.60]; 90 unresolved [1.93,9.52]; 95 unresolved [0.98,18.42]",
+overpair_wet-18-folded,18,Fallback,positive,10.02,13.88,"45 unresolved [2.78,8.44]; 72 positive [7.39,11.97]; 95 positive [8.58,13.99]",72.0;95.0
+nut_flush_draw-6-pending,0,Specific,positive,9.12,11.19,"21 unresolved [2.26,5.44]; 36 unresolved [2.16,6.52]",6.0;21.0;36.0
+nut_flush_draw-6-called,0,Specific,positive,8.57,10.97,"24 unresolved [1.51,6.87]; 42 unresolved [0.37,7.09]",6.0;24.0
+nut_flush_draw-6-folded,6,Fallback,positive,9.32,11.56,"21 positive [3.11,5.93]; 36 unresolved [3.32,7.25]",21.0
+nut_flush_draw-18-pending,0,Pooled,positive,7.12,13.05,"45 unresolved [2.67,9.83]; 72 unresolved [2.23,12.42]; 95 positive [9.12,15.65]",18.0;45.0;72.0;95.0
+nut_flush_draw-18-called,0,Pooled,unresolved,10.38,18.25,"54 unresolved [-1.47,12.43]; 90 unresolved [-9.63,13.18]; 95 unresolved [6.16,17.17]",
+nut_flush_draw-18-folded,0,Fallback,positive,6.52,12.81,"45 positive [4.52,10.95]; 72 unresolved [4.92,13.86]; 95 positive [9.27,16.23]",18.0;45.0;72.0;95.0
+combo_draw-6-pending,0,Specific,positive,9.6,12.18,"21 unresolved [3.35,6.72]; 36 unresolved [2.45,8.41]",6.0;21.0;36.0
+combo_draw-6-called,0,Specific,positive,10.1,14.81,"24 unresolved [1.55,7.30]; 42 unresolved [1.75,10.06]",6.0;24.0
+combo_draw-6-folded,6,Fallback,positive,9.37,11.35,"21 positive [3.92,7.01]; 36 unresolved [3.45,8.48]",21.0
+combo_draw-18-pending,0,Pooled,positive,9.57,16.16,"45 unresolved [3.73,11.41]; 72 unresolved [2.93,15.28]; 95 positive [9.85,16.68]",18.0;45.0;72.0;95.0
+combo_draw-18-called,0,Pooled,unresolved,13.99,25.53,"54 unresolved [-1.08,13.70]; 90 unresolved [-4.84,20.70]; 95 unresolved [13.09,27.67]",95.0
+combo_draw-18-folded,0,Fallback,positive,8.63,13.29,"45 unresolved [5.20,11.70]; 72 unresolved [4.14,15.07]; 95 positive [11.00,15.95]",18.0;45.0;72.0;95.0
+set_wet-6-pending,36.0,Pooled,positive,19.0,26.18,"21 positive [6.05,8.21]; 36 positive [9.46,12.78]",
+set_wet-6-called,42.0,Pooled,positive,19.35,31.83,"24 positive [12.21,22.51]; 42 positive [18.46,28.65]",
+set_wet-6-folded,21.0,Fallback,positive,18.91,22.87,"21 positive [4.92,6.51]; 36 positive [7.01,9.81]",
+set_wet-18-pending,45.0,Fallback,positive,26.99,41.06,"45 positive [8.96,13.19]; 72 positive [10.46,21.34]; 95 positive [12.00,27.32]",
+set_wet-18-called,95.0,Pooled,positive,30.82,60.58,"54 positive [22.80,30.03]; 90 unresolved [21.77,47.26]; 95 unresolved [16.21,53.35]",
+set_wet-18-folded,45.0,Fallback,positive,26.11,34.39,"45 positive [8.74,11.77]; 72 positive [9.99,18.25]; 95 positive [10.48,21.68]",

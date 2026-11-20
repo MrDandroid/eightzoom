@@ -1,0 +1,27 @@
+case	set	name	depth	pre	flop	turn	hero_seat	hole	board
+R01	primary	private_royal	100	4	6	15	3	As Ks	Qs Js 4h 2c Ts
+R02	primary	private_quads	200	2	25	50	3	Ac Jh	Ad Ah 2c Kd As
+R03	primary	locked_royal_small_pot	50	2	0	0	3	8h 7c	As Ks Qs Js Ts
+R04	primary	locked_broadway_raised_pot	50	2	4	12	3	4c 2d	Td Jc Qh Ks Ah
+R05	primary	no_win_small_pot	100	2	0	0	3	3c 2d	Kh Jc 9d 7s 5h
+R06	primary	quads_board_lower_kicker	50	2	5	9	3	Jh 7c	Ac Ad Ah As Qd
+R07	primary	bluffcatch_top_pair	100	4	8	20	3	Kc Qd	Kh 8s 4d 2s 9c
+R08	primary	bluffcatch_top_pair_cheap	50	4	10	30	3	Kc Qd	Kh 8s 4d 2s 9c
+R09	primary	bluffcatch_top_pair_overbet	200	4	4	6	3	Kc Qd	Kh 8s 4d 2s 9c
+R10	primary	second_flush	100	2	7	18	3	Qs 7s	Ks 8s 2d 4h 3s
+R11	primary	vulnerable_full_house	150	4	12	30	3	9h 9d	9s Kc Kh 5s 2c
+R12	primary	low_showdown_missed_draw	75	2	6	15	3	7h 6h	Qh 8h 4s 2d Jc
+R13	primary	private_straight_flush	50	2	0	0	3	9s 8s	7s 6s 5s Kh Kd
+R14	primary	locked_royal_one_bb_bet	100	2	1	0	3	3d 4h	Ac Kc Qc Jc Tc
+V01	reserved	private_nut_flush	100	4	7	17	2	Ah 5h	Jh 8h 2c 4d 3h
+V02	reserved	unbeatable_quad_aces	75	2	3	7	2	As 9d	Ac Ad 4h 8c Ah
+V03	reserved	locked_club_royal_max_pressure	75	2	0	0	2	6s 5d	Ac Jc Qc Tc Kc
+V04	reserved	locked_broadway_max_pressure	300	2	0	0	3	5d 4s	Qd Ks Jc Tc Ah
+V05	reserved	no_win_dry_max_pressure	50	2	0	0	2	2c 3s	Qc Tc 8h 6d 4s
+V06	reserved	no_win_quads_max_pressure	150	2	0	0	3	4s 2h	9c 9d 9h 9s Qc
+V07	reserved	locked_spade_royal_reraised	150	4	5	20	2	6s 4d	As Qs Ts Js Ks
+V08	reserved	top_two	125	4	10	25	2	Ad Qc	Ac Qh 6s 8d 7d
+V09	reserved	overpair_connected_board	80	4	7	18	2	Kc Kh	8h 7c 6d 4s 2h
+V10	reserved	second_pair_missed_flush	225	4	9	20	2	Td 9d	Qh Th 5c 2h 7s
+V11	reserved	four_flush_bluffcatch	65	2	5	15	3	Jh 5s	Kh 9h 7h 2c 4h
+V12	reserved	undominated_nut_straight	180	4	4	6	2	Ah Ks	Qc Jd Th 2s 3d
