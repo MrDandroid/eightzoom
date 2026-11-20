@@ -26,6 +26,9 @@ mod zoom8mix;
 mod zoom8policy;
 mod exact_river;
 mod zoom8bench;
+mod universal_state;
+mod universal;
+mod universal_cli;
 
 // Solver walks allocate range-vector scratch at every node visit; mimalloc
 // is measurably faster than the system allocator on that churn.
@@ -54,6 +57,9 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Train, resume and use a mixed-stack MCCFR research policy.
+    #[command(name="zoom8-universal")]
+    Zoom8Universal(universal_cli::Args),
     /// Train or use an eight-handed cash blueprint with a compulsory UTG straddle.
     Zoom8(zoom8::ZoomArgs),
     /// Train or play a compact strategy shared across 50–300 BB cash lineups.
@@ -516,6 +522,9 @@ enum Cmd {
 
 fn main() {
     match Cli::parse().cmd {
+        Cmd::Zoom8Universal(args) => {
+            if let Err(message)=universal_cli::run(args) {eprintln!("{message}");std::process::exit(2);}
+        }
         Cmd::Zoom8Mix(args) => {
             if let Err(message) = zoom8mix::run(args) {
                 eprintln!("{message}");

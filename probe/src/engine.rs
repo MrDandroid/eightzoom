@@ -289,6 +289,8 @@ impl Hand {
         self.zoom.is_some()
     }
 
+    pub fn zoom_rules(&self) -> Option<ZoomRules> { self.zoom }
+
     /// Matched contributions comprise the whole pot except any unmatched
     /// chips of the unique largest contributor (including folded dead money).
     fn matched_pot(&self) -> u64 {
