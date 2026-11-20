@@ -1,0 +1,80 @@
+{
+  "candidate_sha256": "af9da5e7789905386c0b4bfb0779236a26054c34cf5de4991c178f552557dc6d",
+  "coverage": [
+    [
+      2,
+      3827
+    ],
+    [
+      0,
+      3523
+    ],
+    [
+      0,
+      3612
+    ],
+    [
+      0,
+      3603
+    ]
+  ],
+  "deals_per_cell": 32,
+  "evaluation_version": 1,
+  "gate_reasons": [
+    "calibration data cannot certify promotion",
+    "fewer than 200 independent deals per cell",
+    "learned coverage below 90% on at least one street",
+    "overall paired lower confidence bound is not positive",
+    "a pool's paired lower bound is at most -5 BB/100"
+  ],
+  "independent_deals": 384,
+  "interval_method": "paired independent-deck clusters; equal-weight strata; normal 95% approximation",
+  "overall": {
+    "candidate_bb100": -1801.3351236979167,
+    "paired_bb100": -2019.1007486979163,
+    "paired_l95": -2306.0621887703014,
+    "paired_u95": -1732.1393086255312,
+    "reference_bb100": 217.76562499999997
+  },
+  "played_hands": 6144,
+  "pool_order": [
+    "tight-aggressive",
+    "loose-passive",
+    "mixed"
+  ],
+  "pools": [
+    {
+      "candidate_bb100": -1942.26220703125,
+      "paired_bb100": -2033.09716796875,
+      "paired_l95": -2511.4171909607485,
+      "paired_u95": -1554.7771449767515,
+      "reference_bb100": 90.83496093749999
+    },
+    {
+      "candidate_bb100": -773.3769531249999,
+      "paired_bb100": -1205.00537109375,
+      "paired_l95": -1634.6359830490992,
+      "paired_u95": -775.3747591384007,
+      "reference_bb100": 431.62841796875
+    },
+    {
+      "candidate_bb100": -2688.3662109375005,
+      "paired_bb100": -2819.1997070312495,
+      "paired_l95": -3391.693642083456,
+      "paired_u95": -2246.705771979043,
+      "reference_bb100": 130.83349609374997
+    }
+  ],
+  "promotable": false,
+  "reference": {
+    "path": "zoom8-mix-trained.nrm",
+    "sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9"
+  },
+  "split": "Calibration",
+  "street_order": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+  ]
+}

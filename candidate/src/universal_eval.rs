@@ -101,8 +101,11 @@ pub struct EvalReport {
     pub street_order: [&'static str; 4],
     pub overall: Estimate,
     pub pools: Vec<Estimate>,
+    pub position_order: [&'static str; 8],
+    pub positions: Vec<Estimate>,
     pub coverage: [[u64; 2]; 4],
     pub promotable: bool,
+    pub passes_numeric_gate: bool,
     pub gate_reasons: Vec<String>,
     pub interval_method: &'static str,
 }
@@ -224,6 +227,7 @@ pub fn evaluate_candidate(
         return Err("at least two independent deals per cell are required".into());
     }
     let mut cells = Vec::new();
+    let mut seat_cells: Vec<[Cell; 8]> = Vec::new();
     let mut coverage = [[0; 2]; 4];
     let seed = match split {
         Split::Calibration => 0x4556414c43414c49,
@@ -232,6 +236,7 @@ pub fn evaluate_candidate(
     for (profile, stacks) in profiles(split).iter().enumerate() {
         for pool in 0..3 {
             let mut cell = Cell::default();
+            let mut seats: [Cell; 8] = std::array::from_fn(|_| Cell::default());
             for d in 0..deals {
                 let seed = scramble(
                     seed ^ ((profile as u64) << 32) ^ ((pool as u64) << 24) ^ u64::from(d),
@@ -242,7 +247,7 @@ pub fn evaluate_candidate(
                 let mut a = 0.;
                 let mut b = 0.;
                 for hero in 0..8 {
-                    a += play(
+                    let av = play(
                         model,
                         None,
                         h.clone(),
@@ -252,7 +257,7 @@ pub fn evaluate_candidate(
                         &mut coverage,
                         knowledge,
                     )?;
-                    b += play(
+                    let bv = play(
                         model,
                         Some(&reference),
                         h.clone(),
@@ -262,12 +267,18 @@ pub fn evaluate_candidate(
                         &mut [[0; 2]; 4],
                         None,
                     )?;
+                    a += av;
+                    b += bv;
+                    seats[hero].candidate.add(av);
+                    seats[hero].reference.add(bv);
+                    seats[hero].paired.add(av - bv);
                 }
                 cell.candidate.add(a / 8.);
                 cell.reference.add(b / 8.);
                 cell.paired.add((a - b) / 8.);
             }
             cells.push(cell);
+            seat_cells.push(seats);
         }
     }
     let overall = estimate(&cells);
@@ -306,8 +317,13 @@ pub fn evaluate_candidate(
         street_order: ["preflop", "flop", "turn", "river"],
         overall,
         pools,
+        position_order: ["BTN", "SB", "BB", "UTG", "UTG+1", "LJ", "HJ", "CO"],
+        positions: (0..8)
+            .map(|p| estimate(&seat_cells.iter().map(|c| c[p].clone()).collect::<Vec<_>>()))
+            .collect(),
         coverage,
-        promotable: reasons.is_empty(),
+        promotable: false,
+        passes_numeric_gate: reasons.is_empty(),
         gate_reasons: reasons,
         interval_method:
             "paired independent-deck clusters; equal-weight strata; normal 95% approximation",
@@ -336,6 +352,11 @@ mod tests {
         assert_eq!(r.overall.paired_bb100, 0.);
         assert_eq!(r.overall.paired_l95, 0.);
         assert_eq!(r.overall.paired_u95, 0.);
+        assert_eq!(r.positions.len(), 8);
+        assert!(r
+            .positions
+            .iter()
+            .all(|p| p.paired_l95 == 0. && p.paired_u95 == 0.));
         assert!(!r.promotable);
         assert!(r.coverage.iter().all(|c| c[0] == 0 && c[1] > 0));
     }

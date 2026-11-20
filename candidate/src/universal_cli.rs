@@ -94,7 +94,13 @@ pub fn run(args: Args) -> Result<(), String> {
                     "evaluation report already exists; choose a new immutable report path".into(),
                 );
             }
-            let before = file_sha256(&model)?;
+            let candidate_stamp = ArtifactStamp::read(&model)?;
+            let reference_stamp = reference_model
+                .as_ref()
+                .or(reference_mix.as_ref())
+                .map(|p| ArtifactStamp::read(p))
+                .transpose()?;
+            let before = candidate_stamp.sha256.clone();
             let t = UniversalTrainer::load(&model, None, false)?;
             let other = reference_model
                 .as_ref()
@@ -124,8 +130,9 @@ pub fn run(args: Args) -> Result<(), String> {
                 deals,
                 knowledge.as_ref(),
             )?;
-            if before != file_sha256(&model)? {
-                return Err("model changed during evaluation".into());
+            candidate_stamp.verify()?;
+            if let Some(s) = &reference_stamp {
+                s.verify()?;
             }
             let mut json = serde_json::to_value(r).map_err(|e| e.to_string())?;
             json["candidate_sha256"] = before.into();
@@ -135,11 +142,24 @@ pub fn run(args: Args) -> Result<(), String> {
                 }
                 json["candidate_knowledge_sha256"] = knowledge_hash.unwrap().into();
             }
-            json["reference"] = match reference_model.as_ref().or(reference_mix.as_ref()) {
-                Some(p) => serde_json::json!({"path":p,"sha256":file_sha256(p)?}),
+            json["reference"] = match &reference_stamp {
+                Some(s) => serde_json::json!({"path":s.path,"sha256":s.sha256}),
                 None => serde_json::json!({"kind":"frozen-tight-script","version":1}),
             };
-            json["evaluation_version"] = 1.into();
+            const INCUMBENT: &str =
+                "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9";
+            let approved = reference_mix.is_some()
+                && reference_stamp
+                    .as_ref()
+                    .is_some_and(|s| s.sha256 == INCUMBENT);
+            if !approved {
+                json["gate_reasons"].as_array_mut().ok_or("invalid gate report")?
+                .push("comparison is diagnostic: reference is not the designated frozen incumbent".into());
+            }
+            json["promotable"] =
+                (approved && json["passes_numeric_gate"].as_bool().unwrap_or(false)).into();
+            json["promotion_incumbent_sha256"] = INCUMBENT.into();
+            json["evaluation_version"] = 2.into();
             let bytes = serde_json::to_vec_pretty(&json).map_err(|e| e.to_string())?;
             use std::io::Write;
             std::fs::OpenOptions::new()
@@ -294,6 +314,28 @@ pub fn file_sha256(path: &std::path::Path) -> Result<String, String> {
         .collect())
 }
 
+struct ArtifactStamp {
+    path: PathBuf,
+    sha256: String,
+}
+impl ArtifactStamp {
+    fn read(path: &std::path::Path) -> Result<Self, String> {
+        Ok(Self {
+            path: path.into(),
+            sha256: file_sha256(path)?,
+        })
+    }
+    fn verify(&self) -> Result<(), String> {
+        if file_sha256(&self.path)? != self.sha256 {
+            return Err(format!(
+                "evaluation artifact changed: {}",
+                self.path.display()
+            ));
+        }
+        Ok(())
+    }
+}
+
 fn same_artifact(a: &std::path::Path, b: &std::path::Path) -> Result<bool, String> {
     let identity = |p: &std::path::Path| -> Result<PathBuf, String> {
         let absolute = std::path::absolute(p).map_err(|e| e.to_string())?;
@@ -320,6 +362,16 @@ fn same_artifact(a: &std::path::Path, b: &std::path::Path) -> Result<bool, Strin
 mod tests {
     use super::*;
     use clap::Parser;
+    #[test]
+    fn artifact_stamp_rejects_replacement_after_loading() {
+        let p =
+            std::env::temp_dir().join(format!("evaluation-reference-{}.bin", std::process::id()));
+        std::fs::write(&p, b"evaluated-A").unwrap();
+        let stamp = ArtifactStamp::read(&p).unwrap();
+        std::fs::write(&p, b"replacement-B").unwrap();
+        assert!(stamp.verify().is_err());
+        std::fs::remove_file(p).unwrap();
+    }
     #[cfg(windows)]
     #[test]
     fn artifact_identity_handles_windows_case_aliases() {

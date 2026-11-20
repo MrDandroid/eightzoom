@@ -299,6 +299,9 @@ impl LearningStore {
             let mut w = std::io::BufWriter::new(f);
             serde_json::to_writer_pretty(&mut w, self).map_err(|e| e.to_string())?;
             w.flush().map_err(|e| e.to_string())?;
+            if w.get_ref().metadata().map_err(|e| e.to_string())?.len() > 64 * 1024 * 1024 {
+                return Err("learning store exceeds 64MB; previous store retained".into());
+            }
             w.get_ref().sync_all().map_err(|e| e.to_string())?;
             drop(w);
             std::fs::rename(&temp, path).map_err(|e| e.to_string())
@@ -376,6 +379,19 @@ pub fn candidate_distribution(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn oversized_save_preserves_the_readable_store() {
+        let path = std::env::temp_dir().join(format!("learning-size-{}.json", std::process::id()));
+        LearningStore::default().save(&path).unwrap();
+        let before = std::fs::read(&path).unwrap();
+        let mut s = LearningStore::default();
+        let mut o = observation("large");
+        o.source = "x".repeat(64 * 1024 * 1024);
+        s.observe(o).unwrap();
+        assert!(s.save(&path).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        std::fs::remove_file(path).unwrap();
+    }
     fn observation(id: &str) -> Observation {
         Observation {
             id: id.into(),
