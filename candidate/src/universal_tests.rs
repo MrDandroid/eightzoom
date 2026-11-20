@@ -211,3 +211,87 @@ fn exact_closing_river_matches_hand_derived_counterfactual_updates() {
         .unwrap();
     assert_eq!(other.nodes.get(&key).unwrap().average, vec![1.5, 1.5]);
 }
+
+#[test]
+fn card_keys_are_identical_with_cold_and_warm_suit_isomorphic_caches() {
+    use rand::seq::SliceRandom;
+    for seed in 0..64 {
+        let mut deck = fresh_deck();
+        deck.shuffle(&mut SmallRng::seed_from_u64(seed));
+        let perm = deck.map(|c| c ^ 1);
+        let mut a = deal(deck, &[20000; 8], &Fees::default(), 0);
+        let mut b = deal(perm, &[20000; 8], &Fees::default(), 0);
+        for _ in 0..8 {
+            a.apply(PlayerAction::CheckCall);
+            b.apply(PlayerAction::CheckCall);
+        }
+        let warm = abs();
+        let cold = abs();
+        let key_a = decision_key(&a, &[1; 8], &warm);
+        let key_b = decision_key(&b, &[1; 8], &cold);
+        assert_eq!(
+            key_a, key_b,
+            "cold suit-equivalent key differs at seed {seed}"
+        );
+        assert_eq!(key_b, decision_key(&b, &[1; 8], &warm));
+    }
+}
+
+#[test]
+fn training_samples_each_seat_independently_over_the_full_depth_domain() {
+    let mut mixed = 0;
+    for t in 1..=1000 {
+        let s = sample_stacks(7, t, false);
+        if s.iter().any(|&x| x < 20000) && s.iter().any(|&x| x >= 40000) {
+            mixed += 1;
+        }
+    }
+    // Independent 50..300 BB draws produce both short and deep seats on most tables.
+    assert!(
+        mixed > 700,
+        "only {mixed}/1000 lineups mixed short and deep seats"
+    );
+}
+
+#[test]
+fn decision_domain_rejects_out_of_range_stacks_and_wrong_blind_units() {
+    let t = UniversalTrainer::new(UniversalConfig::default()).unwrap();
+    for stacks in [[60200; 8], [9800; 8]] {
+        assert!(t.decide(&hand(stacks), &[]).is_err());
+    }
+    let cfg = crate::engine::HandConfig {
+        num_players: 8,
+        stack: 20000,
+        sb: 50,
+        bb: 100,
+    };
+    let h = Hand::new_zoom8(
+        &cfg,
+        0,
+        fresh_deck(),
+        &[20000; 8],
+        &crate::engine::ZoomRules::default(),
+    );
+    assert!(t.decide(&h, &[]).is_err());
+}
+
+#[test]
+fn pending_players_raise_rights_are_part_of_the_information_set() {
+    let abs = abs();
+    let position = |shove| {
+        let mut s = [60000; 8];
+        s[4] = 10500;
+        s[6] = shove;
+        let mut h = hand(s);
+        h.apply(PlayerAction::RaiseTo(10500));
+        h.apply(PlayerAction::CheckCall);
+        h.apply(PlayerAction::RaiseTo(shove));
+        h
+    };
+    let a = position(20599);
+    let b = position(20600);
+    assert_ne!(
+        decision_key(&a, &[2, 1, 2], &abs),
+        decision_key(&b, &[2, 1, 2], &abs)
+    );
+}

@@ -59,10 +59,78 @@ pub enum Mode {
         #[arg(long)]
         model: PathBuf,
     },
+    /// Frozen paired comparison; smoke budgets never certify promotion.
+    Bench {
+        #[arg(long)]
+        model: PathBuf,
+        #[arg(long, conflicts_with = "reference_mix")]
+        reference_model: Option<PathBuf>,
+        #[arg(long)]
+        reference_mix: Option<PathBuf>,
+        #[arg(long,value_enum,default_value_t=crate::universal_eval::Split::Calibration)]
+        split: crate::universal_eval::Split,
+        #[arg(long,default_value_t=200,value_parser=clap::value_parser!(u32).range(2..=1000000))]
+        deals: u32,
+        #[arg(long)]
+        report: PathBuf,
+    },
 }
 
 pub fn run(args: Args) -> Result<(), String> {
     match args.mode {
+        Mode::Bench {
+            model,
+            reference_model,
+            reference_mix,
+            split,
+            deals,
+            report,
+        } => {
+            if report.exists() {
+                return Err(
+                    "evaluation report already exists; choose a new immutable report path".into(),
+                );
+            }
+            let before = file_sha256(&model)?;
+            let t = UniversalTrainer::load(&model, None, false)?;
+            let other = reference_model
+                .as_ref()
+                .map(|p| UniversalTrainer::load(p, None, false))
+                .transpose()?;
+            let mix = reference_mix
+                .as_ref()
+                .map(|p| crate::zoom8mix::read_model(p, &t.config.fees))
+                .transpose()?;
+            let reference = match (&other, &mix) {
+                (Some(o), _) => crate::universal_eval::Reference::Universal(o),
+                (_, Some(m)) => crate::universal_eval::Reference::Mix(m),
+                _ => crate::universal_eval::Reference::Script,
+            };
+            let r = crate::universal_eval::evaluate(&t, reference, split, deals)?;
+            if before != file_sha256(&model)? {
+                return Err("model changed during evaluation".into());
+            }
+            let mut json = serde_json::to_value(r).map_err(|e| e.to_string())?;
+            json["candidate_sha256"] = before.into();
+            json["reference"] = match reference_model.as_ref().or(reference_mix.as_ref()) {
+                Some(p) => serde_json::json!({"path":p,"sha256":file_sha256(p)?}),
+                None => serde_json::json!({"kind":"frozen-tight-script","version":1}),
+            };
+            json["evaluation_version"] = 1.into();
+            let bytes = serde_json::to_vec_pretty(&json).map_err(|e| e.to_string())?;
+            use std::io::Write;
+            std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&report)
+                .and_then(|mut f| f.write_all(&bytes))
+                .map_err(|e| e.to_string())?;
+            println!(
+                "{}",
+                serde_json::to_string(&json).map_err(|e| e.to_string())?
+            );
+            Ok(())
+        }
         Mode::Train {
             iters,
             output,
@@ -80,15 +148,10 @@ pub fn run(args: Args) -> Result<(), String> {
             if threads == 0 || max_nodes == 0 {
                 return Err("threads and max-nodes must be positive".into());
             }
-            let absolute = |p: &std::path::Path| std::path::absolute(p).map_err(|e| e.to_string());
-            if checkpoint
-                .as_ref()
-                .is_some_and(|p| absolute(p).ok() == absolute(&output).ok())
-                || resume
-                    .as_ref()
-                    .is_some_and(|p| absolute(p).ok() == absolute(&output).ok())
-            {
-                return Err("policy output must differ from checkpoint/resume path".into());
+            for p in checkpoint.iter().chain(resume.iter()) {
+                if same_artifact(p, &output)? {
+                    return Err("policy output must differ from checkpoint/resume path".into());
+                }
             }
             let cfg = UniversalConfig {
                 seed,
@@ -188,10 +251,58 @@ pub fn run(args: Args) -> Result<(), String> {
     }
 }
 
+pub fn file_sha256(path: &std::path::Path) -> Result<String, String> {
+    use std::io::Read;
+    let mut f = std::fs::File::open(path).map_err(|e| e.to_string())?;
+    let mut hash = ring::digest::Context::new(&ring::digest::SHA256);
+    let mut chunk = [0u8; 65536];
+    loop {
+        let n = f.read(&mut chunk).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
+        }
+        hash.update(&chunk[..n]);
+    }
+    Ok(hash
+        .finish()
+        .as_ref()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect())
+}
+
+fn same_artifact(a: &std::path::Path, b: &std::path::Path) -> Result<bool, String> {
+    let identity = |p: &std::path::Path| -> Result<PathBuf, String> {
+        let absolute = std::path::absolute(p).map_err(|e| e.to_string())?;
+        if absolute.exists() {
+            return std::fs::canonicalize(absolute).map_err(|e| e.to_string());
+        }
+        let parent = absolute.parent().ok_or("artifact has no parent")?;
+        let parent = std::fs::canonicalize(parent).map_err(|e| e.to_string())?;
+        Ok(parent.join(absolute.file_name().ok_or("artifact has no filename")?))
+    };
+    let a = identity(a)?;
+    let b = identity(b)?;
+    #[cfg(windows)]
+    {
+        Ok(a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase())
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(a == b)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use clap::Parser;
+    #[cfg(windows)]
+    #[test]
+    fn artifact_identity_handles_windows_case_aliases() {
+        let dir = std::env::temp_dir();
+        assert!(same_artifact(&dir.join("MODEL.UNI"), &dir.join("model.uni")).unwrap());
+    }
     #[test]
     fn training_play_and_resume_share_one_versioned_model() {
         let dir = std::env::temp_dir().join(format!("universal-cli-{}", std::process::id()));
@@ -235,6 +346,27 @@ mod tests {
             "50,75.005,100,150,200,250,299.5,300",
         ]);
         run(args).unwrap();
+        let report = dir.join("report.json");
+        run(Args::parse_from([
+            "universal",
+            "bench",
+            "--model",
+            out.to_str().unwrap(),
+            "--reference-model",
+            out.to_str().unwrap(),
+            "--deals",
+            "2",
+            "--split",
+            "final",
+            "--report",
+            report.to_str().unwrap(),
+        ]))
+        .unwrap();
+        let r: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&report).unwrap()).unwrap();
+        assert_eq!(r["promotable"], false);
+        assert_eq!(r["overall"]["paired_bb100"], 0.);
+        std::fs::remove_file(report).unwrap();
         std::fs::remove_file(out).unwrap();
         std::fs::remove_file(cp).unwrap();
         std::fs::remove_dir(dir).unwrap();

@@ -105,15 +105,8 @@ pub struct UniversalTrainer {
 pub fn sample_stacks(seed: u64, t: u64, holdout: bool) -> [u32; 8] {
     let mut rng =
         SmallRng::seed_from_u64(seed ^ t.wrapping_mul(0x9e3779b97f4a7c15) ^ 0x535441434b53);
-    let regime = rng.random_range(0..4);
     std::array::from_fn(|_| {
-        let (lo, hi) = match regime {
-            0 => (50, 99),
-            1 => (100, 199),
-            2 => (200, 300),
-            _ => (50, 300),
-        };
-        let mut chips = rng.random_range(lo..=hi) * 200;
+        let mut chips = rng.random_range(50..=300) * 200;
         if holdout {
             let f = rng.random_range(1..200);
             chips = if chips == 60000 { chips - f } else { chips + f };
@@ -280,6 +273,13 @@ impl UniversalTrainer {
     pub fn decide(&self, h: &Hand, hist: &[u8]) -> Result<Decision, String> {
         if h.is_terminal() || h.num_players() != 8 || !h.is_zoom8() {
             return Err("expected a live Zoom8 state".into());
+        }
+        if h.big_blind() != 200
+            || (0..8).any(|p| !(10000..=60000).contains(&(h.stack(p) + h.hand_commit(p))))
+        {
+            return Err(
+                "universal policy requires 1/2/4 blinds and 50–300 original BB per seat".into(),
+            );
         }
         let fees = &self.config.fees;
         if h.zoom_rules()

@@ -316,12 +316,9 @@ impl HandState {
         let board: Vec<Card> = r
             .get("board")
             .and_then(|b| b.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|c| c.as_str().and_then(parse_card))
-                    .collect()
-            })
-            .unwrap_or_default();
+            .ok_or("missing or invalid board array")?
+            .iter().map(|c|c.as_str().and_then(parse_card).ok_or_else(||"invalid board card".to_owned()))
+            .collect::<Result<Vec<_>,_>>()?;
         self.table.real.install_board_prefix(&board, &[self.our_seat])?;
         self.table.shadow.install_board_prefix(&board, &[self.our_seat])?;
         self.table.round.real.install_board_prefix(&board, &[self.our_seat])?;

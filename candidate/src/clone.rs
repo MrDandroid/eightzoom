@@ -48,7 +48,7 @@ fn replay_hand(v: &Value, abs: &Abstraction) -> Result<Vec<Decision>, String> {
         .ok_or("no client_pos")?;
     let our: Vec<Card> = cards_field(v, "hole_cards")?;
     let bot: Vec<Card> = cards_field(v, "bot_hole_cards")?;
-    let board: Vec<Card> = cards_field(v, "board").unwrap_or_default();
+    let board: Vec<Card> = cards_field(v, "board")?;
     if our.len() != 2 || bot.len() != 2 {
         return Err("bad hole cards".into());
     }
@@ -96,6 +96,7 @@ fn replay_hand(v: &Value, abs: &Abstraction) -> Result<Vec<Decision>, String> {
             return Err("action after terminal".into());
         }
         let p = table.real.to_act();
+        if table.shadow.board().len()>board.len() {return Err("postflop action has no observed board".into());}
         let concrete = match inc {
             SlumAct::Check | SlumAct::Call => PlayerAction::CheckCall,
             SlumAct::Fold => PlayerAction::Fold,
@@ -240,6 +241,14 @@ mod tests {
     use super::*;
     use crate::abstraction::{AbsConfig, TOKEN_STREET_SEP};
     use serde_json::json;
+    #[test]
+    fn replay_rejects_malformed_or_unobserved_postflop_boards() {
+        for board in [json!(["typo","Kd","Qs"]),json!([])] {
+            let v=json!({"action":"cc/kk","client_pos":1,"hole_cards":["6c","4d"],
+                "bot_hole_cards":["Ts","2c"],"board":board});
+            assert!(replay_hand(&v,&abs_small()).is_err());
+        }
+    }
 
     fn abs_small() -> Abstraction {
         Abstraction::new(AbsConfig {

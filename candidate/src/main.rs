@@ -29,6 +29,7 @@ mod zoom8bench;
 mod universal_state;
 mod universal;
 mod universal_cli;
+mod universal_eval;
 
 // Solver walks allocate range-vector scratch at every node visit; mimalloc
 // is measurably faster than the system allocator on that churn.
@@ -696,14 +697,17 @@ fn main() {
                     });
                     Trainer::new(Arc::new(abs), train_cfg).with_rnr(rnr)
                 }
-            }
-            .with_vr(vr_baseline);
+            };
+            let trainer=if resume.is_some() {
+                if vr_baseline && !trainer.vr_enabled() {die("checkpoint was not trained with VR baselines");}
+                trainer
+            } else {trainer.with_vr(vr_baseline)};
 
             println!(
                 "training {players}-max, {iters} iterations, menu {menu:?}, pruning {}, \
                  vr baselines {}, snapshot avg {}, multiway focus {multiway_focus}",
                 if no_prune { "off" } else if per_action_prune { "per-action" } else { "pluribus" },
-                if vr_baseline { "on" } else { "off" },
+                if trainer.vr_enabled() { "on" } else { "off" },
                 if snapshot_avg { "on" } else { "off" }
             );
             let pb = ProgressBar::new(iters);

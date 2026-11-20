@@ -4,7 +4,7 @@ use crate::abstraction::Abstraction;
 use crate::engine::Hand;
 use rand::{rngs::SmallRng, SeedableRng};
 
-pub const KEY_VERSION: u32 = 1;
+pub const KEY_VERSION: u32 = 2;
 
 fn amount_band(chips: u32, bb: u32) -> u8 {
     if chips == 0 {
@@ -20,6 +20,7 @@ pub fn decision_key(h: &Hand, hist: &[u8], abs: &Abstraction) -> Vec<u8> {
     let actor = h.to_act();
     let mut key = Vec::with_capacity(88 + hist.len());
     key.extend_from_slice(&KEY_VERSION.to_le_bytes());
+    key.push(h.raise_rights_mask().rotate_right(h.button() as u32));
     key.extend_from_slice(&[
         h.street() as u8,
         ((actor + n - h.button()) % n) as u8,
@@ -56,7 +57,23 @@ pub fn decision_key(h: &Hand, hist: &[u8], abs: &Abstraction) -> Vec<u8> {
         *suits.iter().max().unwrap(),
         h.board().iter().map(|c| c / 4 / 3).max().unwrap_or(0),
     ]);
-    let b = abs.bucket(h.hole(actor), h.board(), &mut SmallRng::seed_from_u64(0));
+    // MC inputs, not only its RNG seed, must be suit-canonical across restarts.
+    let b = if h.board().is_empty() {
+        abs.bucket(h.hole(actor), h.board(), &mut SmallRng::seed_from_u64(0))
+    } else {
+        let count = h.board().len() + 2;
+        let mut packed = crate::abstraction::canonical_cards_key(h.hole(actor), h.board());
+        let mut cards = [0u8; 7];
+        for i in (0..count).rev() {
+            cards[i] = (packed & 63) as u8;
+            packed >>= 6;
+        }
+        abs.bucket(
+            [cards[0], cards[1]],
+            &cards[2..count],
+            &mut SmallRng::seed_from_u64(0),
+        )
+    };
     key.extend_from_slice(&b.to_le_bytes());
     let actions = abs.abstract_actions(h);
     key.push(actions.len() as u8);

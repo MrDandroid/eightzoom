@@ -703,7 +703,15 @@ impl Hand {
     /// Legal (min_raise_to, max_raise_to) for the player to act, or None if
     /// raising is impossible (calling would already be all-in or match exactly).
     pub fn raise_bounds(&self) -> Option<(u32, u32)> {
-        let p = self.to_act;
+        self.raise_bounds_for(self.to_act)
+    }
+
+    pub fn raise_rights_mask(&self)->u8 {
+        (0..self.n).fold(0u8,|mask,p|if self.raise_bounds_for(p).is_some(){mask|(1<<p)}else{mask})
+    }
+
+    fn raise_bounds_for(&self,p:usize)->Option<(u32,u32)> {
+        if self.folded[p] || self.allin[p] {return None;}
         let max_to = self.street_commit[p] + self.stacks[p];
         if max_to <= self.current_bet {
             return None;
@@ -711,7 +719,7 @@ impl Hand {
         if self.is_zoom8() {
             // Several short all-ins together can reopen action for a seat
             // that previously acted, once it faces a full raise in total.
-            if self.acted[p] && self.to_call() < self.min_raise_inc {
+            if self.acted[p] && self.current_bet-self.street_commit[p] < self.min_raise_inc {
                 return None;
             }
             if !(0..self.n).any(|q| q != p && !self.folded[q] && !self.allin[q]) {

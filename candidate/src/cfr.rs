@@ -27,6 +27,16 @@ pub type InfoKey = Box<[u8]>;
 mod checkpoint_contract_tests {
     use super::*;
     #[test]
+    fn unsupported_strategic_checkpoint_preserves_previous_artifact() {
+        let path=std::env::temp_dir().join(format!("strategic-checkpoint-{}.bin",std::process::id()));
+        std::fs::write(&path,b"previous-checkpoint").unwrap();
+        let centroids=Centroids{flop:vec![vec![0.;3]],turn:vec![vec![0.;3]]};
+        let t=Trainer::new(Arc::new(Abstraction::with_centroids(AbsConfig::default(),Some(centroids))),TrainConfig::default());
+        assert!(t.save_checkpoint(path.to_str().unwrap()).is_err());
+        assert_eq!(std::fs::read(&path).unwrap(),b"previous-checkpoint");
+        std::fs::remove_file(path).unwrap();
+    }
+    #[test]
     fn checkpoint_refuses_a_different_game_and_restores_training_mode() {
         let cfg=TrainConfig::default();
         let t=Trainer::new(Arc::new(Abstraction::new(AbsConfig::default())),cfg.clone())
@@ -362,6 +372,8 @@ impl Trainer {
     pub fn iterations(&self) -> u64 {
         self.iters_done.load(Ordering::Relaxed)
     }
+
+    pub fn vr_enabled(&self)->bool {self.vr}
 
     /// Run `iterations` external-sampling traversals in parallel.
     /// `progress` is called periodically with total completed iterations.
@@ -861,6 +873,9 @@ impl Trainer {
         if self.leaf.is_some() || self.spine.is_some() {
             return Err(std::io::Error::other("subgame search roots cannot be saved as blueprint training checkpoints"));
         }
+        if self.abs.centroids.as_ref().is_some_and(|c|c.is_strategic()) {
+            return Err(std::io::Error::other("strategic abstraction context is not checkpointable; use a self-contained abstraction"));
+        }
         let snapshot: Vec<(Vec<u8>, Node)> = self
             .nodes
             .iter()
@@ -874,10 +889,17 @@ impl Trainer {
             centroids: self.abs.centroids.clone(),
             nodes: snapshot,
         };
-        let mut f = std::io::BufWriter::new(std::fs::File::create(path)?);
-        f.write_all(b"NRCKPT02")?;
-        bincode::serialize_into(&mut f, &ckpt).map_err(std::io::Error::other)?;
-        f.flush()
+        let temp=format!("{path}.{}.tmp",std::process::id());
+        let result=(|| {
+            let file=std::fs::OpenOptions::new().write(true).create_new(true).open(&temp)?;
+            let mut f=std::io::BufWriter::new(file);
+            f.write_all(b"NRCKPT02")?;
+            bincode::serialize_into(&mut f,&ckpt).map_err(std::io::Error::other)?;
+            f.flush()?;f.get_ref().sync_all()?;drop(f);
+            std::fs::rename(&temp,path)
+        })();
+        if std::path::Path::new(&temp).exists() {let _=std::fs::remove_file(&temp);}
+        result
     }
 
     /// Resume from a checkpoint. The card abstraction (config + k-means
@@ -889,6 +911,9 @@ impl Trainer {
         if &magic!=b"NRCKPT02" {return Err(std::io::Error::other("legacy/unversioned training checkpoint is not safe to resume"));}
         let ckpt: Checkpoint = bincode::deserialize_from(f).map_err(std::io::Error::other)?;
         if ckpt.cfg!=cfg {return Err(std::io::Error::other("checkpoint game or training configuration differs"));}
+        if ckpt.centroids.as_ref().is_some_and(|c|c.is_strategic()) {
+            return Err(std::io::Error::other("checkpoint lacks the required strategic abstraction context"));
+        }
         let abs = Abstraction::with_centroids(ckpt.abs_cfg, ckpt.centroids);
         let mut t = Trainer::new(Arc::new(abs), cfg);
         t.plus=ckpt.plus;t.qre_lambda=ckpt.qre_lambda;t.rnr=ckpt.rnr;

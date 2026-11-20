@@ -188,6 +188,11 @@ fn script(hand: &Hand, style: Style, rng: &mut SmallRng) -> PlayerAction {
     }
 }
 
+/// Frozen synthetic opponents shared by independent evaluation harnesses.
+pub(crate) fn frozen_action(hand:&Hand,pool:usize,seat:usize,rng:&mut SmallRng)->PlayerAction {
+    script(hand,opponent(pool,seat),rng)
+}
+
 #[derive(Clone, Copy, Default)]
 struct Counts([[u64; 3]; 4]);
 impl Counts {
