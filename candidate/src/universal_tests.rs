@@ -295,3 +295,17 @@ fn pending_players_raise_rights_are_part_of_the_information_set() {
         decision_key(&b, &[2, 1, 2], &abs)
     );
 }
+
+#[test]
+fn folded_seat_uncommitted_chips_do_not_fragment_future_public_states() {
+    let mut a = hand([20000; 8]);
+    let mut stacks = [20000; 8];
+    stacks[4] = 60000;
+    let mut b = hand(stacks);
+    a.apply(PlayerAction::Fold);
+    b.apply(PlayerAction::Fold);
+    let abs = abs();
+    assert_eq!(a.pot(), b.pot());
+    assert_eq!(abs.abstract_actions(&a), abs.abstract_actions(&b));
+    assert_eq!(decision_key(&a, &[0], &abs), decision_key(&b, &[0], &abs));
+}

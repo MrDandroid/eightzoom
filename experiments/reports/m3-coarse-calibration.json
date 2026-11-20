@@ -1,0 +1,79 @@
+{
+  "candidate_sha256": "d80c0281c7165cb80c05a4086d4c1c7b3128b61f3cfcd23f7ac4db11df69cff3",
+  "coverage": [
+    [
+      365,
+      23849
+    ],
+    [
+      0,
+      21799
+    ],
+    [
+      0,
+      22401
+    ],
+    [
+      0,
+      22516
+    ]
+  ],
+  "deals_per_cell": 200,
+  "evaluation_version": 1,
+  "gate_reasons": [
+    "calibration data cannot certify promotion",
+    "learned coverage below 90% on at least one street",
+    "overall paired lower confidence bound is not positive",
+    "a pool's paired lower bound is at most -5 BB/100"
+  ],
+  "independent_deals": 2400,
+  "interval_method": "paired independent-deck clusters; equal-weight strata; normal 95% approximation",
+  "overall": {
+    "candidate_bb100": -1715.3365885416663,
+    "paired_bb100": -1921.0708072916666,
+    "paired_l95": -2040.040329694796,
+    "paired_u95": -1802.1012848885373,
+    "reference_bb100": 205.73421874999994
+  },
+  "played_hands": 38400,
+  "pool_order": [
+    "tight-aggressive",
+    "loose-passive",
+    "mixed"
+  ],
+  "pools": [
+    {
+      "candidate_bb100": -1879.9385937499999,
+      "paired_bb100": -1894.3612500000008,
+      "paired_l95": -2094.6350885431025,
+      "paired_u95": -1694.087411456899,
+      "reference_bb100": 14.422656249999996
+    },
+    {
+      "candidate_bb100": -864.3406250000002,
+      "paired_bb100": -1318.2142968749997,
+      "paired_l95": -1474.3127806852706,
+      "paired_u95": -1162.1158130647289,
+      "reference_bb100": 453.87367187499984
+    },
+    {
+      "candidate_bb100": -2401.730546875,
+      "paired_bb100": -2550.636875,
+      "paired_l95": -2801.4503082423294,
+      "paired_u95": -2299.823441757671,
+      "reference_bb100": 148.90632812500002
+    }
+  ],
+  "promotable": false,
+  "reference": {
+    "path": "zoom8-mix-trained.nrm",
+    "sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9"
+  },
+  "split": "Calibration",
+  "street_order": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+  ]
+}

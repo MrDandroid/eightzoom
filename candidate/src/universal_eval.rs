@@ -122,6 +122,7 @@ fn play(
     pool: usize,
     seed: u64,
     coverage: &mut [[u64; 2]; 4],
+    knowledge: Option<&crate::learning::LearningStore>,
 ) -> Result<f64, String> {
     let mut hist = Vec::new();
     let mut ordinals = [[0u32; 8]; 4];
@@ -141,8 +142,24 @@ fn play(
         let action = if actor == hero {
             match reference {
                 None => {
-                    let d = model.decide(&h, &hist)?;
+                    let mut d = model.decide(&h, &hist)?;
                     coverage[street as usize][usize::from(!d.learned)] += 1;
+                    if let Some(k) = knowledge {
+                        let other = (0..h.num_players())
+                            .filter(|&p| p != actor && !h.folded(p))
+                            .map(|p| h.stack(p))
+                            .max()
+                            .unwrap_or(0);
+                        let q = crate::learning::KnowledgeContext {
+                            street: street as u8,
+                            position: ((actor + 8 - h.button()) % 8) as u8,
+                            live: h.live_count() as u8,
+                            spr: h.stack(actor).min(other) as f64 / h.pot().max(1) as f64,
+                        };
+                        let advice = k.candidate_advice(&q)?;
+                        d.probs =
+                            crate::learning::candidate_distribution(&d.actions, &d.probs, &advice)?;
+                    }
                     model
                         .abs
                         .concrete(&h, d.actions[sample_index(&d.probs, &mut rng)])
@@ -193,6 +210,16 @@ pub fn evaluate(
     split: Split,
     deals: u32,
 ) -> Result<EvalReport, String> {
+    evaluate_candidate(model, reference, split, deals, None)
+}
+
+pub fn evaluate_candidate(
+    model: &UniversalTrainer,
+    reference: Reference<'_>,
+    split: Split,
+    deals: u32,
+    knowledge: Option<&crate::learning::LearningStore>,
+) -> Result<EvalReport, String> {
     if deals < 2 {
         return Err("at least two independent deals per cell are required".into());
     }
@@ -215,7 +242,16 @@ pub fn evaluate(
                 let mut a = 0.;
                 let mut b = 0.;
                 for hero in 0..8 {
-                    a += play(model, None, h.clone(), hero, pool, seed, &mut coverage)?;
+                    a += play(
+                        model,
+                        None,
+                        h.clone(),
+                        hero,
+                        pool,
+                        seed,
+                        &mut coverage,
+                        knowledge,
+                    )?;
                     b += play(
                         model,
                         Some(&reference),
@@ -224,6 +260,7 @@ pub fn evaluate(
                         pool,
                         seed,
                         &mut [[0; 2]; 4],
+                        None,
                     )?;
                 }
                 cell.candidate.add(a / 8.);
@@ -238,6 +275,11 @@ pub fn evaluate(
         .map(|p| estimate(&cells.iter().skip(p).step_by(3).cloned().collect::<Vec<_>>()))
         .collect();
     let mut reasons = Vec::new();
+    if knowledge.is_some() {
+        reasons.push(
+            "candidate knowledge remains experimental; no validated deployment artifact".into(),
+        );
+    }
     if split != Split::Final {
         reasons.push("calibration data cannot certify promotion".into());
     }

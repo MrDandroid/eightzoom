@@ -4,7 +4,7 @@ use crate::abstraction::Abstraction;
 use crate::engine::Hand;
 use rand::{rngs::SmallRng, SeedableRng};
 
-pub const KEY_VERSION: u32 = 2;
+pub const KEY_VERSION: u32 = 3;
 
 fn amount_band(chips: u32, bb: u32) -> u8 {
     if chips == 0 {
@@ -31,7 +31,9 @@ pub fn decision_key(h: &Hand, hist: &[u8], abs: &Abstraction) -> Vec<u8> {
     for off in 0..n {
         let p = (h.button() + off) % n;
         let initial = h.stack(p) + h.hand_commit(p);
-        let depth = if initial < 100 * bb {
+        let depth = if h.folded(p) {
+            0
+        } else if initial < 100 * bb {
             0
         } else if initial < 200 * bb {
             1
@@ -40,7 +42,11 @@ pub fn decision_key(h: &Hand, hist: &[u8], abs: &Abstraction) -> Vec<u8> {
         };
         key.extend_from_slice(&[
             depth,
-            (u64::from(h.stack(p)) * 4 / u64::from(initial.max(1))) as u8,
+            if h.folded(p) {
+                0
+            } else {
+                (u64::from(h.stack(p)) * 4 / u64::from(initial.max(1))) as u8
+            },
             amount_band(h.hand_commit(p), bb),
             amount_band(h.street_commit(p), bb),
             u8::from(h.folded(p)) | (u8::from(h.all_in(p)) << 1),

@@ -30,6 +30,8 @@ mod universal_state;
 mod universal;
 mod universal_cli;
 mod universal_eval;
+mod learning;
+mod learning_cli;
 
 // Solver walks allocate range-vector scratch at every node visit; mimalloc
 // is measurably faster than the system allocator on that churn.
@@ -58,6 +60,9 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Store public observations and query source-backed candidate knowledge.
+    #[command(name="zoom8-learning")]
+    Zoom8Learning(learning_cli::Args),
     /// Train, resume and use a mixed-stack MCCFR research policy.
     #[command(name="zoom8-universal")]
     Zoom8Universal(universal_cli::Args),
@@ -523,6 +528,9 @@ enum Cmd {
 
 fn main() {
     match Cli::parse().cmd {
+        Cmd::Zoom8Learning(args)=>{
+            if let Err(message)=learning_cli::run(args) {eprintln!("{message}");std::process::exit(2);}
+        }
         Cmd::Zoom8Universal(args) => {
             if let Err(message)=universal_cli::run(args) {eprintln!("{message}");std::process::exit(2);}
         }

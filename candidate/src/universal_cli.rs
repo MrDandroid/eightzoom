@@ -67,6 +67,8 @@ pub enum Mode {
         reference_model: Option<PathBuf>,
         #[arg(long)]
         reference_mix: Option<PathBuf>,
+        #[arg(long)]
+        candidate_knowledge: Option<PathBuf>,
         #[arg(long,value_enum,default_value_t=crate::universal_eval::Split::Calibration)]
         split: crate::universal_eval::Split,
         #[arg(long,default_value_t=200,value_parser=clap::value_parser!(u32).range(2..=1000000))]
@@ -82,6 +84,7 @@ pub fn run(args: Args) -> Result<(), String> {
             model,
             reference_model,
             reference_mix,
+            candidate_knowledge,
             split,
             deals,
             report,
@@ -106,12 +109,32 @@ pub fn run(args: Args) -> Result<(), String> {
                 (_, Some(m)) => crate::universal_eval::Reference::Mix(m),
                 _ => crate::universal_eval::Reference::Script,
             };
-            let r = crate::universal_eval::evaluate(&t, reference, split, deals)?;
+            let knowledge_hash = candidate_knowledge
+                .as_ref()
+                .map(|p| file_sha256(p))
+                .transpose()?;
+            let knowledge = candidate_knowledge
+                .as_ref()
+                .map(|p| crate::learning::LearningStore::load(p))
+                .transpose()?;
+            let r = crate::universal_eval::evaluate_candidate(
+                &t,
+                reference,
+                split,
+                deals,
+                knowledge.as_ref(),
+            )?;
             if before != file_sha256(&model)? {
                 return Err("model changed during evaluation".into());
             }
             let mut json = serde_json::to_value(r).map_err(|e| e.to_string())?;
             json["candidate_sha256"] = before.into();
+            if let Some(p) = &candidate_knowledge {
+                if knowledge_hash.as_ref() != Some(&file_sha256(p)?) {
+                    return Err("candidate knowledge changed during evaluation".into());
+                }
+                json["candidate_knowledge_sha256"] = knowledge_hash.unwrap().into();
+            }
             json["reference"] = match reference_model.as_ref().or(reference_mix.as_ref()) {
                 Some(p) => serde_json::json!({"path":p,"sha256":file_sha256(p)?}),
                 None => serde_json::json!({"kind":"frozen-tight-script","version":1}),
@@ -367,6 +390,37 @@ mod tests {
         assert_eq!(r["promotable"], false);
         assert_eq!(r["overall"]["paired_bb100"], 0.);
         std::fs::remove_file(report).unwrap();
+        let knowledge = dir.join("knowledge.json");
+        let experimental = dir.join("experimental.json");
+        crate::learning::LearningStore::default()
+            .save(&knowledge)
+            .unwrap();
+        run(Args::parse_from([
+            "universal",
+            "bench",
+            "--model",
+            out.to_str().unwrap(),
+            "--reference-model",
+            out.to_str().unwrap(),
+            "--deals",
+            "2",
+            "--split",
+            "calibration",
+            "--candidate-knowledge",
+            knowledge.to_str().unwrap(),
+            "--report",
+            experimental.to_str().unwrap(),
+        ]))
+        .unwrap();
+        let r: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&experimental).unwrap()).unwrap();
+        assert!(r["gate_reasons"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r.as_str().unwrap().contains("knowledge")));
+        std::fs::remove_file(knowledge).unwrap();
+        std::fs::remove_file(experimental).unwrap();
         std::fs::remove_file(out).unwrap();
         std::fs::remove_file(cp).unwrap();
         std::fs::remove_dir(dir).unwrap();
