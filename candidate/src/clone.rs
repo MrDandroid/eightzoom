@@ -83,10 +83,8 @@ fn replay_hand(v: &Value, abs: &Abstraction) -> Result<Vec<Decision>, String> {
     }
     let button = if client_pos == 1 { 0 } else { 1 };
     let mut table = Table::new(&cfg, button, deck);
-    for (i, &c) in board.iter().enumerate() {
-        table.real.force_board_card(i, c);
-        table.shadow.force_board_card(i, c);
-    }
+    table.real.install_board_prefix(&board, &[0,1])?;
+    table.shadow.install_board_prefix(&board, &[0,1])?;
 
     let mut rng = SmallRng::seed_from_u64(0); // bucket draws are key-seeded
     let mut out = Vec::new();

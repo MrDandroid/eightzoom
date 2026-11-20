@@ -23,13 +23,31 @@ use std::sync::Arc;
 
 pub type InfoKey = Box<[u8]>;
 
+#[cfg(test)]
+mod checkpoint_contract_tests {
+    use super::*;
+    #[test]
+    fn checkpoint_refuses_a_different_game_and_restores_training_mode() {
+        let cfg=TrainConfig::default();
+        let t=Trainer::new(Arc::new(Abstraction::new(AbsConfig::default())),cfg.clone())
+            .with_rnr(Some(RnrCfg{model:crate::table::Baseline::Caller,p:0.3}));
+        let path=std::env::temp_dir().join(format!("checkpoint-contract-{}.bin",std::process::id()));
+        t.save_checkpoint(path.to_str().unwrap()).unwrap();
+        let mut changed=cfg.clone();changed.hand.num_players=8;
+        assert!(Trainer::load_checkpoint(path.to_str().unwrap(),changed).is_err());
+        let restored=Trainer::load_checkpoint(path.to_str().unwrap(),cfg).unwrap();
+        assert_eq!(restored.rnr.unwrap().p,0.3);
+        std::fs::remove_file(path).unwrap();
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Node {
     pub regret: Vec<f64>,
     pub strat: Vec<f64>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct TrainConfig {
     pub hand: HandConfig,
     /// Regret below which an action may be skipped (chips, linearly weighted).
@@ -157,7 +175,7 @@ impl Spine {
 /// strategy maximally exploits the model subject to staying an equilibrium
 /// against rational play with weight (1 − p) — an exploitation dial with a
 /// bounded-exploitability knob.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct RnrCfg {
     pub model: crate::table::Baseline,
     pub p: f64,
@@ -839,28 +857,42 @@ impl Trainer {
 
     /// Full checkpoint (regrets + strategy sums) for resuming training.
     pub fn save_checkpoint(&self, path: &str) -> std::io::Result<()> {
+        use std::io::Write;
+        if self.leaf.is_some() || self.spine.is_some() {
+            return Err(std::io::Error::other("subgame search roots cannot be saved as blueprint training checkpoints"));
+        }
         let snapshot: Vec<(Vec<u8>, Node)> = self
             .nodes
             .iter()
             .map(|e| (e.key().to_vec(), e.value().clone()))
             .collect();
         let ckpt = Checkpoint {
+            cfg:self.cfg.clone(), plus:self.plus, qre_lambda:self.qre_lambda,
+            rnr:self.rnr, rnr_opp:self.rnr_opp.as_deref().cloned(), vr:self.vr,
             iterations: self.iterations(),
             abs_cfg: self.abs.cfg.clone(),
             centroids: self.abs.centroids.clone(),
             nodes: snapshot,
         };
-        let f = std::io::BufWriter::new(std::fs::File::create(path)?);
-        bincode::serialize_into(f, &ckpt).map_err(std::io::Error::other)
+        let mut f = std::io::BufWriter::new(std::fs::File::create(path)?);
+        f.write_all(b"NRCKPT02")?;
+        bincode::serialize_into(&mut f, &ckpt).map_err(std::io::Error::other)?;
+        f.flush()
     }
 
     /// Resume from a checkpoint. The card abstraction (config + k-means
     /// centroids) is restored from the file so bucketing matches exactly.
     pub fn load_checkpoint(path: &str, cfg: TrainConfig) -> std::io::Result<Trainer> {
-        let f = std::io::BufReader::new(std::fs::File::open(path)?);
+        use std::io::Read;
+        let mut f = std::io::BufReader::new(std::fs::File::open(path)?);
+        let mut magic=[0;8];f.read_exact(&mut magic)?;
+        if &magic!=b"NRCKPT02" {return Err(std::io::Error::other("legacy/unversioned training checkpoint is not safe to resume"));}
         let ckpt: Checkpoint = bincode::deserialize_from(f).map_err(std::io::Error::other)?;
+        if ckpt.cfg!=cfg {return Err(std::io::Error::other("checkpoint game or training configuration differs"));}
         let abs = Abstraction::with_centroids(ckpt.abs_cfg, ckpt.centroids);
-        let t = Trainer::new(Arc::new(abs), cfg);
+        let mut t = Trainer::new(Arc::new(abs), cfg);
+        t.plus=ckpt.plus;t.qre_lambda=ckpt.qre_lambda;t.rnr=ckpt.rnr;
+        t.rnr_opp=ckpt.rnr_opp.map(Arc::new);t.vr=ckpt.vr;
         for (k, n) in ckpt.nodes {
             t.nodes.insert(k.into_boxed_slice(), n);
         }
@@ -890,6 +922,8 @@ struct LegacyBlueprint {
 
 #[derive(Serialize, Deserialize)]
 struct Checkpoint {
+    cfg:TrainConfig, plus:bool, qre_lambda:Option<f64>,
+    rnr:Option<RnrCfg>, rnr_opp:Option<Blueprint>, vr:bool,
     iterations: u64,
     abs_cfg: AbsConfig,
     centroids: Option<Centroids>,
@@ -1342,7 +1376,10 @@ mod tests {
     fn multiway_focus_keeps_the_fixed_point() {
         let mut t = push_fold_trainer();
         t.cfg.multiway_focus = 0.6;
-        t.run(120_000, &|_| {}); // importance weights add variance: extra margin
+        // Numerical fixed-point assertions need deterministic update ordering;
+        // parallel_training_smoke separately exercises asynchronous execution.
+        rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap()
+            .install(|| t.run(120_000, &|_| {}));
         let aa = preflop_bucket([make_card(12, 0), make_card(12, 1)]);
         let shove_hist = [AbsAction::AllIn.token()];
         let aa_call = t.avg_strategy(aa, &shove_hist).expect("AA-vs-shove visited");

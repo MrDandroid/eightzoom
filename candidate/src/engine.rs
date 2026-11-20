@@ -21,6 +21,42 @@ pub struct ZoomRules {
     pub rake_preflop: bool,
 }
 
+#[cfg(test)]
+mod external_board_tests {
+    use super::*;
+    use crate::cards::fresh_deck;
+
+    #[test]
+    fn external_board_survives_street_reveals_and_relocates_unknown_cards() {
+        let mut h = Hand::new(&HandConfig {num_players:2, ..HandConfig::default()},0,fresh_deck());
+        let own = h.hole(0);
+        h.install_board_prefix(&[2,6,7], &[0]).unwrap();
+        assert_eq!(h.hole(0), own);
+        assert!(!h.hole(1).iter().any(|c| [2,6,7].contains(c)));
+        assert!(h.board().is_empty(), "future board must stay hidden");
+        h.apply(PlayerAction::CheckCall);
+        h.apply(PlayerAction::CheckCall);
+        assert_eq!(h.board(), &[2,6,7]);
+        h.install_board_prefix(&[2,6,7,8,9], &[0]).unwrap();
+        while !h.is_terminal() {h.apply(PlayerAction::CheckCall);}
+        assert_eq!(h.board(), &[2,6,7,8,9]);
+        assert_eq!(h.deck.iter().copied().collect::<std::collections::HashSet<_>>().len(),52);
+    }
+
+    #[test]
+    fn external_board_rejects_conflicts_without_mutating_state() {
+        let mut h = Hand::new(&HandConfig {num_players:2, ..HandConfig::default()},0,fresh_deck());
+        let before = h.deck;
+        for board in [vec![2,2,7],vec![0,6,7],vec![2,6],vec![52,6,7]] {
+            assert!(h.install_board_prefix(&board,&[0]).is_err());
+            assert_eq!(h.deck,before);
+        }
+        h.install_board_prefix(&[2,6,7],&[0]).unwrap();
+        assert!(h.install_board_prefix(&[3,6,7,8],&[0]).is_err());
+        assert!(h.install_board_prefix(&[],&[0]).is_err());
+    }
+}
+
 impl Default for ZoomRules {
     fn default() -> Self {
         Self { rake_bps: 500, cap_bb: 5, rake_preflop: false }
@@ -55,7 +91,7 @@ pub enum PlayerAction {
     RaiseTo(u32),
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct HandConfig {
     pub num_players: usize,
     pub stack: u32,
@@ -83,6 +119,7 @@ pub struct Hand {
     holes: [[Card; 2]; MAX_PLAYERS],
     board: [Card; 5],
     board_len: usize,
+    supplied_board_len: usize,
     deck: [Card; 52],
     stacks: [u32; MAX_PLAYERS],
     street_commit: [u32; MAX_PLAYERS],
@@ -154,6 +191,7 @@ impl Hand {
             holes,
             board: [0; 5],
             board_len: 0,
+            supplied_board_len: 0,
             deck,
             stacks: [0; MAX_PLAYERS],
             street_commit: [0; MAX_PLAYERS],
@@ -452,6 +490,45 @@ impl Hand {
     pub fn force_board_card(&mut self, idx: usize, c: Card) {
         debug_assert!(idx < self.board_len);
         self.board[idx] = c;
+    }
+
+    /// Install externally observed board cards into a consistent deal, including
+    /// future street slots. Only listed seats' holes are authoritative; unknown
+    /// placeholder holes may be relocated. Visibility still advances by actions.
+    pub fn install_board_prefix(&mut self, cards: &[Card], known_seats: &[usize]) -> Result<(), String> {
+        let base = 2 * self.n;
+        if ![0,3,4,5].contains(&cards.len()) || cards.len() < self.supplied_board_len
+            || cards.len() < self.board_len || known_seats.iter().any(|&p|p>=self.n) {
+            return Err("invalid or shrinking external board prefix".into());
+        }
+        if self.deck[base..base+self.supplied_board_len] != cards[..self.supplied_board_len] {
+            return Err("external board changed a previously supplied card".into());
+        }
+        let mut used = [false;52];
+        for &c in cards.iter().chain(known_seats.iter().flat_map(|&p|self.holes[p].iter())) {
+            if c >= 52 || used[c as usize] {return Err("duplicate or invalid external card".into());}
+            used[c as usize] = true;
+        }
+        let mut holes = self.holes;
+        for p in 0..self.n {
+            if known_seats.contains(&p) {continue;}
+            for c in &mut holes[p] {
+                if *c >= 52 || used[*c as usize] {
+                    *c = (0..52u8).find(|&x|!used[x as usize]).ok_or("no unused cards")?;
+                }
+                used[*c as usize] = true;
+            }
+        }
+        let mut deck = [0;52];
+        for p in 0..self.n {deck[2*p..2*p+2].copy_from_slice(&holes[p]);}
+        deck[base..base+cards.len()].copy_from_slice(cards);
+        let mut remaining=(0..52u8).filter(|&c|!used[c as usize]);
+        for c in &mut deck[base+cards.len()..] {*c=remaining.next().ok_or("incomplete external deal")?;}
+        self.holes=holes;
+        self.deck=deck;
+        self.board[..self.board_len].copy_from_slice(&cards[..self.board_len]);
+        self.supplied_board_len=cards.len();
+        Ok(())
     }
 
     // --- internals -------------------------------------------------------

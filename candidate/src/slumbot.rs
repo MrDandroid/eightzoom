@@ -322,10 +322,9 @@ impl HandState {
                     .collect()
             })
             .unwrap_or_default();
-        for (i, &c) in board.iter().enumerate().skip(self.board_forced) {
-            self.table.real.force_board_card(i, c);
-            self.table.shadow.force_board_card(i, c);
-        }
+        self.table.real.install_board_prefix(&board, &[self.our_seat])?;
+        self.table.shadow.install_board_prefix(&board, &[self.our_seat])?;
+        self.table.round.real.install_board_prefix(&board, &[self.our_seat])?;
         if board.len() > self.board_forced {
             let newly = &board[self.board_forced..];
             self.tracker.exclude(newly);
