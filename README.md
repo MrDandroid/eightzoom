@@ -1,39 +1,54 @@
 # eightzoom
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+八人桌 1/2/4 活 Straddle 现金局 AI 研究项目。每席独立 50–300 个原始 BB；默认抽水 5%、每手封顶 5BB、翻前结束不抽水。保留上游 MIT 许可证和版权声明。
 
-#### 软件架构
-软件架构说明
+## 当前交付状态
 
+| 部分 | 已实现和测试 | 策略质量 |
+| --- | --- | --- |
+| 原审计试打版 | 冻结模型、Windows/Linux 程序、河牌守卫与复算脚本 | 保留原有适用范围，未证明真人胜率 |
+| Universal MCCFR | 混合筹码训练、稳定动作身份、版本化检查点、恢复、四街对局、资源上限 | **研究原型，校准未通过，尚未替换旧模型** |
+| 独立评估 | 冻结筹码/牌序、配对轮换座位、每池/每位置区间、覆盖率和文件 SHA256 | 只有指定旧模型对照、足够样本及全部质量条件通过才有晋级资格 |
+| 对手观察 | 不可变公开事实、按位置/街道/机会区分的个人与玩家池统计、不确定性 | 尚未证明策略适应增益 |
+| 知识接口 | 来源、原理、原因、反例、可执行条件；候选概率调整可单独评估 | 全部标为假设；未导入扑克书正文，未自动启用 |
 
-#### 安装教程
+2026-11-20 的 75,001 次遍历候选在 2,400 个独立牌序、38,400 手配对校准中未通过：翻后学习覆盖仍不足，收益落后于原 mix 模型。扩大下注菜单的短实验同样未通过。原始诊断见 [experiments/reports](experiments/reports/)；这些报告不是晋级凭据。最终验收集留给通过校准的候选。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## Windows 研发入口
 
-#### 使用说明
+pluribus-universal.exe 是当前源码编译的独立命令行程序。Play-Zoom8-Audit.cmd 和原有程序继续运行冻结审计版；说明见 [README.txt](README.txt)。
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+小规模复现（PowerShell，从仓库根目录）：
 
-#### 参与贡献
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated/manual
+.\pluribus-universal.exe zoom8-universal train --iters 10000 --threads 4 --max-nodes 1000000 --checkpoint experiments/generated/manual/train.ckpt --output experiments/generated/manual/policy.uni
+.\pluribus-universal.exe zoom8-universal train --iters 10000 --threads 4 --max-nodes 1000000 --resume experiments/generated/manual/train.ckpt --checkpoint experiments/generated/manual/train.ckpt --output experiments/generated/manual/policy.uni
+.\pluribus-universal.exe zoom8-universal play --model experiments/generated/manual/policy.uni --hands 100 --stacks-bb 50,75.005,100,150,200,250,299.5,300
+.\pluribus-universal.exe zoom8-universal bench --model experiments/generated/manual/policy.uni --reference-mix zoom8-mix-trained.nrm --split calibration --deals 200 --report experiments/generated/manual/calibration.json
+~~~
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+训练采用独立逐座筹码抽样。--iters 在恢复时表示追加遍历数；恢复必须使用一致的 seed、抽象及费用参数。--menu wide 可以研究更宽的动作树。节点上限触发后，本批部分更新禁止导出，先前完成的检查点保留。评估报告不覆盖已有文件。多线程更新是异步的；单线程才保证连续训练与分段恢复完全一致。
 
+## 构建和验证
 
-#### 特技
+~~~powershell
+cargo build --release --locked --manifest-path candidate/Cargo.toml
+cargo test --release --locked --manifest-path candidate/Cargo.toml
+cargo test --locked --manifest-path probe/Cargo.toml
+python verification/universal_cli.py .\pluribus-universal.exe
+python probe/smoke.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
+python verification/confirm.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
+~~~
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+Linux 可以从相同源码构建；本次新增入口在 Windows 实测。旧推断模型保持兼容；没有完整规则元数据的旧训练检查点拒绝恢复。新 Universal 策略和训练检查点具有不同文件类型，不能互换。
+
+## 观察与知识
+
+zoom8-learning observe 从 JSONL 导入公开行动；profile 输出指定玩家、街道、位置和机会下的事实计数与后验。行动顺序为 fold/check/call/raise。街道编号 0–3，位置从 BTN=0 到 CO=7。
+
+knowledge-import 导入结构化候选知识；knowledge-query 执行条件筛选。条件支持街道、位置、在局人数和 SPR。记录必须包含来源、原理、原因和反例。导入和查询不会修改实战策略。
+
+zoom8-universal bench --candidate-knowledge 可以测试知识候选对概率的调整；这类实验始终不能自动晋级。源码接口与数据类型见 [learning.rs](candidate/src/learning.rs)。
+
+当前抽象仍有损：金额分档、牌力分桶、弃牌者未投入筹码上下文归并和多人简单策略平均均有局限。能运行、单元测试通过和训练遍历数都不能替代策略质量证据。设计与后续验收约束见 [docs/universal-zoom8.md](docs/universal-zoom8.md)。

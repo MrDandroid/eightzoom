@@ -89,3 +89,13 @@ Use frozen independent decks and held-out fractional stacks and ordered combinat
 ## Status interpretation
 
 Implementation, tests and strategy-quality validation are separate. A failed statistical gate leaves a functioning research prototype and an unpromoted candidate; it does not establish a strong poker strategy.
+
+## Implementation record — 2026-11-20
+
+- M1 implemented and independently reviewed. Public state key version 3 includes all seats' raise rights and suit-canonical MC inputs. Fixed raw observation/deck synchronization; generic checkpoint configuration and training modes are preserved.
+- M2 evaluation implemented. Reports bind both artifacts to pre-load/post-run hashes; compare with designated incumbent SHA256; retain per-pool and per-position paired confidence intervals. Smoke runs, calibration data, other references and experimental knowledge cannot authorize promotion.
+- M3 includes persistent coarse/wide menus and a tested reduction of folded-seat unused-stack distinctions. The latter discards historical stack context and is an explicit lossy-recall approximation. Bounded coarse and wider-menu calibration candidates failed. No quality upgrade is claimed.
+- M4 data/experiment interfaces implemented: immutable scoped observations; leave-one-player-out pool priors with posterior uncertainty; source-backed executable knowledge conditions; candidate-only distribution reweighting and evaluation. Book extraction and proven strategy adaptation remain unfinished because sources/validation are absent.
+- A 100,000-traversal attempt hit the 4,000,000-node limit after its valid 75,000 checkpoint. Recovery produced a 75,001-traversal policy. No partial failed batch was exported.
+- Full source-built CLI commands and actual experiment reports are linked in the root README. Large unpromoted models/checkpoints remain local under experiments/generated; the frozen mix model stays unchanged.
+- Deferred minor: preflop checked-to observation metadata does not yet enforce position 3; observations are scoped and do not auto-activate a policy.

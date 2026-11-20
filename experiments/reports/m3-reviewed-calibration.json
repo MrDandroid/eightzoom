@@ -1,0 +1,149 @@
+{
+  "candidate_sha256": "d80c0281c7165cb80c05a4086d4c1c7b3128b61f3cfcd23f7ac4db11df69cff3",
+  "coverage": [
+    [
+      365,
+      23849
+    ],
+    [
+      0,
+      21799
+    ],
+    [
+      0,
+      22401
+    ],
+    [
+      0,
+      22516
+    ]
+  ],
+  "deals_per_cell": 200,
+  "evaluation_version": 2,
+  "gate_reasons": [
+    "calibration data cannot certify promotion",
+    "learned coverage below 90% on at least one street",
+    "overall paired lower confidence bound is not positive",
+    "a pool's paired lower bound is at most -5 BB/100"
+  ],
+  "independent_deals": 2400,
+  "interval_method": "paired independent-deck clusters; equal-weight strata; normal 95% approximation",
+  "overall": {
+    "candidate_bb100": -1715.3365885416663,
+    "paired_bb100": -1921.0708072916666,
+    "paired_l95": -2040.040329694796,
+    "paired_u95": -1802.1012848885373,
+    "reference_bb100": 205.73421874999994
+  },
+  "passes_numeric_gate": false,
+  "played_hands": 38400,
+  "pool_order": [
+    "tight-aggressive",
+    "loose-passive",
+    "mixed"
+  ],
+  "pools": [
+    {
+      "candidate_bb100": -1879.9385937499999,
+      "paired_bb100": -1894.3612500000008,
+      "paired_l95": -2094.6350885431025,
+      "paired_u95": -1694.087411456899,
+      "reference_bb100": 14.422656249999996
+    },
+    {
+      "candidate_bb100": -864.3406250000002,
+      "paired_bb100": -1318.2142968749997,
+      "paired_l95": -1474.3127806852706,
+      "paired_u95": -1162.1158130647289,
+      "reference_bb100": 453.87367187499984
+    },
+    {
+      "candidate_bb100": -2401.730546875,
+      "paired_bb100": -2550.636875,
+      "paired_l95": -2801.4503082423294,
+      "paired_u95": -2299.823441757671,
+      "reference_bb100": 148.90632812500002
+    }
+  ],
+  "position_order": [
+    "BTN",
+    "SB",
+    "BB",
+    "UTG",
+    "UTG+1",
+    "LJ",
+    "HJ",
+    "CO"
+  ],
+  "positions": [
+    {
+      "candidate_bb100": -1616.5497916666664,
+      "paired_bb100": -1924.5583333333334,
+      "paired_l95": -2133.219501222227,
+      "paired_u95": -1715.89716544444,
+      "reference_bb100": 308.00854166666664
+    },
+    {
+      "candidate_bb100": -1577.3329166666665,
+      "paired_bb100": -1628.0983333333334,
+      "paired_l95": -1834.159327912272,
+      "paired_u95": -1422.0373387543948,
+      "reference_bb100": 50.765416666666646
+    },
+    {
+      "candidate_bb100": -1751.5512499999995,
+      "paired_bb100": -1908.876041666667,
+      "paired_l95": -2145.962061413334,
+      "paired_u95": -1671.79002192,
+      "reference_bb100": 157.3247916666667
+    },
+    {
+      "candidate_bb100": -1758.2208333333338,
+      "paired_bb100": -2027.2527083333332,
+      "paired_l95": -2245.5296999088073,
+      "paired_u95": -1808.9757167578591,
+      "reference_bb100": 269.031875
+    },
+    {
+      "candidate_bb100": -1805.026041666667,
+      "paired_bb100": -1883.8718750000005,
+      "paired_l95": -2093.864368345362,
+      "paired_u95": -1673.8793816546388,
+      "reference_bb100": 78.84583333333335
+    },
+    {
+      "candidate_bb100": -1896.5622916666669,
+      "paired_bb100": -2210.4672916666664,
+      "paired_l95": -2476.6805067001055,
+      "paired_u95": -1944.2540766332274,
+      "reference_bb100": 313.905
+    },
+    {
+      "candidate_bb100": -1825.7145833333334,
+      "paired_bb100": -2053.8956249999997,
+      "paired_l95": -2290.9768897444683,
+      "paired_u95": -1816.814360255531,
+      "reference_bb100": 228.1810416666667
+    },
+    {
+      "candidate_bb100": -1491.7349999999997,
+      "paired_bb100": -1731.54625,
+      "paired_l95": -1933.1460403853116,
+      "paired_u95": -1529.9464596146886,
+      "reference_bb100": 239.81124999999997
+    }
+  ],
+  "promotable": false,
+  "promotion_incumbent_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+  "reference": {
+    "path": "zoom8-mix-trained.nrm",
+    "sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9"
+  },
+  "split": "Calibration",
+  "street_order": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+  ]
+}
