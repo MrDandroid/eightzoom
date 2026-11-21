@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | 原审计试打版 | 冻结模型、Windows/Linux 程序、河牌守卫与复算脚本 | 保留原有适用范围，未证明真人胜率 |
 | 四街拟合自博弈 v1 | 同一策略覆盖八席独立混合筹码、配对收益训练、可复现续训和本地对局 | 通过最终合成留出；对三组独立机器人相对旧版 +23.46 BB/100，95% 置信区间 [+16.10, +30.82] |
+| 画像驱动的四街规划 | 从公开动作学习玩家与玩家池倾向，有充分证据时启用四街推演，支持本地导入画像 | 整体验收对四组独立合成对手比 v1 高 19.05 BB/100，95% 置信区间 [+15.56, +22.54] |
 | Universal MCCFR | 混合筹码训练、稳定动作身份、版本化检查点、恢复、四街对局、资源上限 | **研究原型，校准未通过，尚未替换旧模型** |
 | 独立评估 | 冻结筹码/牌序、配对轮换座位、每池/每位置区间、覆盖率和文件 SHA256 | 只有指定旧模型对照、足够样本及全部质量条件通过才有晋级资格 |
 | 对手观察 | 不可变公开事实、按位置/街道/机会区分的个人与玩家池统计、不确定性 | 尚未证明策略适应增益 |
@@ -18,6 +19,33 @@
 ## Windows 研发入口
 
 pluribus-universal.exe 是当前源码编译的独立命令行程序。Play-Zoom8-Audit.cmd 和原有程序继续运行冻结审计版；说明见 [README.txt](README.txt)。
+
+### 画像规划版
+
+默认试玩使用拟合自博弈 v1。可显式传入公开行动记录和按 BTN 到 CO 排序的八个玩家 ID，启用经过合成对照的画像规划。程序按位置统计该玩家尚无人加注时的翻前行动，并与同位置的其他玩家比较。只有在支持样本足够、仍在局中的高压对手达到门槛时才启用推演。推演保留自己的牌和公开信息，对未知牌重新抽样，比较合法动作直到整手结算。用 `--trace` 可观察标记为 `profile-lookahead` 的动作。
+
+~~~powershell
+.\pluribus-universal.exe zoom8-learning observe --store observations.json --input public-actions.jsonl
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm play --load models/zoom8-fit-v1.nrf --hands 50 --seat 0 --profile-store observations.json --players p0,p1,p2,p3,p4,p5,p6,p7
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm adapt --portfolio --base-control --integration --split final --samples 32 --observation-hands 1500 --deals 3600
+~~~
+
+`public-actions.jsonl` 沿用 `zoom8-learning` 的事件格式。画像规划使用已验证的 v1 模型和默认抽水。缺少对应位置的数据时回退到基础动作。去掉两个画像参数即可直接使用 v1。[画像留出验收](experiments/reports/zoom8-portfolio-holdout.json) 和 [整体验收](experiments/reports/zoom8-portfolio-integration.json) 各用 108,000 个独立牌序，报告按对手组和筹码组合列出收益区间。画像训练和策略验收使用合成对手。真人牌谱上的收益仍待验证。
+
+### 候选训练与研究
+
+拟合训练生成候选文件。`league` 将候选与固定 v1 模型对打，校准和最终留出使用不同牌序。仅最终留出通过且对照模型匹配时，报告才标记晋级。发布模型和试玩入口使用明确的模型文件。
+
+~~~powershell
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm league --candidate experiments/generated/fit-next.ckpt --split calibration --deals 2000
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm cfr train --traversals 16000 --save experiments/generated/neural-cfr.ckpt
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm cfr bench --load experiments/generated/neural-cfr.ckpt --deals 1200
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm plan --samples 32 --deals 1200
+~~~
+
+函数近似 MCCFR 可以共享四街样本，保存及恢复训练状态。训练和输出都保留拟合先验，策略质量尚未通过对照。全局启用推演的候选也在松被动组退步，已交付入口使用有公开行动证据的选择性推演。[分阶段实验](experiments/reports/zoom8-delivery-study.json)
+
+### 拟合自博弈 v1
 
 双击 [Play-Zoom8-Fitted.cmd](Play-Zoom8-Fitted.cmd) 进入四街拟合自博弈 v1 的本地练习。每席筹码独立从 50–300 BB 抽样，步长 0.005 BB。也可以使用固定筹码组合。
 
@@ -58,6 +86,8 @@ cargo test --release --locked --manifest-path candidate/Cargo.toml
 cargo test --locked --manifest-path probe/Cargo.toml
 python verification/universal_cli.py .\pluribus-universal.exe
 python verification/fitted_cli.py .\pluribus-universal.exe .\zoom8-mix-trained.nrm
+python verification/league_cli.py .\pluribus-universal.exe .\models\zoom8-fit-v1.nrf .\zoom8-mix-trained.nrm
+python verification/delivery_cli.py .\pluribus-universal.exe .\models\zoom8-fit-v1.nrf .\zoom8-mix-trained.nrm
 python probe/smoke.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
 python verification/confirm.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
 ~~~

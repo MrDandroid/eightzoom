@@ -197,6 +197,10 @@ impl Default for LearningStore {
     }
 }
 impl LearningStore {
+    pub(crate) fn observations(&self) -> impl Iterator<Item = &Observation> {
+        self.observations.values()
+    }
+
     pub fn observe(&mut self, o: Observation) -> Result<bool, String> {
         o.validate()?;
         if let Some(old) = self.observations.get(&o.id) {

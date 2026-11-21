@@ -9,14 +9,14 @@ const POOLS: [&str; 4] = [
 type Coverage = [[u64; 5]; 4];
 
 #[derive(Clone, Copy, Default)]
-struct Moment {
+pub(super) struct Moment {
     n: u64,
     mean: f64,
     square: f64,
 }
 
 impl Moment {
-    fn add(&mut self, x: f64) {
+    pub(super) fn add(&mut self, x: f64) {
         self.n += 1;
         let change = x - self.mean;
         self.mean += change / self.n as f64;
@@ -29,23 +29,23 @@ impl Moment {
 }
 
 #[derive(Default)]
-struct Cell {
-    candidate: Moment,
-    anchor: Moment,
-    difference: Moment,
+pub(super) struct Cell {
+    pub(super) candidate: Moment,
+    pub(super) anchor: Moment,
+    pub(super) difference: Moment,
     coverage: Coverage,
 }
 
 #[derive(Serialize)]
-struct Estimate {
+pub(super) struct Estimate {
     candidate_bb100: f64,
     anchor_bb100: f64,
     paired_bb100: f64,
-    paired_l95: f64,
+    pub(super) paired_l95: f64,
     paired_u95: f64,
 }
 
-fn estimate<'a>(cells: impl IntoIterator<Item = &'a Cell>) -> Estimate {
+pub(super) fn estimate<'a>(cells: impl IntoIterator<Item = &'a Cell>) -> Estimate {
     let (mut count, mut candidate, mut anchor, mut delta, mut variance) = (0, 0.0, 0.0, 0.0, 0.0);
     for cell in cells {
         count += 1;

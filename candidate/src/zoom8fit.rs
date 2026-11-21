@@ -71,6 +71,12 @@ enum Mode {
         seat: Option<u8>,
         #[arg(long)]
         trace: bool,
+        /// Read historical public action observations for optional bounded lookahead.
+        #[arg(long, requires = "players")]
+        profile_store: Option<PathBuf>,
+        /// Eight known player IDs in BTN,SB,BB,UTG,UTG+1,LJ,HJ,CO order.
+        #[arg(long, value_delimiter = ',', requires = "profile_store")]
+        players: Option<Vec<String>>,
     },
     /// Compare to the guarded anchor on full duplicate-deal holdout games.
     Bench {
@@ -81,6 +87,14 @@ enum Mode {
         #[arg(long, default_value_t = 600, value_parser = clap::value_parser!(u32).range(2..=1_000_000))]
         deals: u32,
     },
+    /// Compare a challenger to the shipped fitted champion.
+    League(league::Args),
+    /// Train or evaluate function-approximation MCCFR with a fitted prior.
+    Cfr(neural_cfr::Args),
+    /// Evaluate public-history-conditioned continuation planning.
+    Plan(planning::Args),
+    /// Measure action forecasts and opponent-specific rollout adaptation.
+    Adapt(opponents::Args),
 }
 
 #[derive(Serialize, Deserialize)]
@@ -109,35 +123,54 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 fn read(path: &Path, anchor_hash: [u8; 32], fees: &Fees) -> Result<(Checkpoint, [u8; 32]), String> {
-    let bytes = fs::read(path).map_err(|e| e.to_string())?;
-    let content = bytes
-        .strip_prefix(MAGIC)
-        .ok_or("unrecognized zoom8-fit checkpoint")?;
-    let (stored_hash, payload) = content.split_at_checked(32).ok_or("truncated checkpoint")?;
-    if hash(payload) != stored_hash {
-        return Err("checkpoint checksum mismatch".into());
-    }
-    let file: Checkpoint = bincode::deserialize(payload).map_err(|e| e.to_string())?;
+    let (file, file_hash): (Checkpoint, _) = read_envelope(path, MAGIC)?;
     if file.anchor_hash != anchor_hash || file.fees != *fees {
         return Err("checkpoint anchor or rake differs".into());
     }
     if file.rounds.is_empty()
-        || file.rounds.iter().flat_map(|r| &r.nets).any(|net| {
-            net.sizes != LAYOUT
-                || net.w.len() != LAYOUT.len() - 1
-                || net.b.len() != LAYOUT.len() - 1
-                || LAYOUT.windows(2).enumerate().any(|(i, sizes)| {
-                    net.w[i].len() != sizes[0] * sizes[1] || net.b[i].len() != sizes[1]
-                })
-                || net.w.iter().chain(&net.b).flatten().any(|x| !x.is_finite())
-        })
+        || file
+            .rounds
+            .iter()
+            .flat_map(|r| &r.nets)
+            .any(|net| !valid_network(net, LAYOUT))
     {
         return Err("invalid checkpoint layout".into());
     }
+    Ok((file, file_hash))
+}
+
+fn valid_network(net: &Mlp, layout: &[usize]) -> bool {
+    net.sizes == layout
+        && net.w.len() == layout.len() - 1
+        && net.b.len() == layout.len() - 1
+        && layout
+            .windows(2)
+            .enumerate()
+            .all(|(i, sizes)| net.w[i].len() == sizes[0] * sizes[1] && net.b[i].len() == sizes[1])
+        && net.w.iter().chain(&net.b).flatten().all(|x| x.is_finite())
+}
+
+fn read_envelope<T: serde::de::DeserializeOwned>(
+    path: &Path,
+    magic: &[u8; 8],
+) -> Result<(T, [u8; 32]), String> {
+    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    let content = bytes
+        .strip_prefix(magic)
+        .ok_or("unrecognized checkpoint format")?;
+    let (stored_hash, payload) = content.split_at_checked(32).ok_or("truncated checkpoint")?;
+    if hash(payload) != stored_hash {
+        return Err("checkpoint checksum mismatch".into());
+    }
+    let file = bincode::deserialize(payload).map_err(|e| e.to_string())?;
     Ok((file, hash(&bytes)))
 }
 
 fn write(path: &Path, file: &Checkpoint) -> Result<(), String> {
+    write_envelope(path, MAGIC, file)
+}
+
+fn write_envelope(path: &Path, magic: &[u8; 8], file: &impl Serialize) -> Result<(), String> {
     let payload = bincode::serialize(file).map_err(|e| e.to_string())?;
     let mut name = path.as_os_str().to_owned();
     name.push(format!(".{}.tmp", std::process::id()));
@@ -148,7 +181,7 @@ fn write(path: &Path, file: &Checkpoint) -> Result<(), String> {
         .open(&temp)
         .map_err(|e| e.to_string())?;
     let result = (|| -> io::Result<()> {
-        out.write_all(MAGIC)?;
+        out.write_all(magic)?;
         out.write_all(&hash(&payload))?;
         out.write_all(&payload)?;
         out.sync_all()?;
@@ -545,11 +578,41 @@ pub fn run(args: FitArgs) -> Result<(), String> {
             stacks_bb,
             seat,
             trace,
+            profile_store,
+            players,
         } => {
-            let (file, _) = read(&load, anchor_hash, &args.fees)?;
+            let (file, file_hash) = read(&load, anchor_hash, &args.fees)?;
             let stacks = stacks_bb
                 .map(|s| s.try_into().map_err(|_| "supply eight stacks"))
                 .transpose()?;
+            if let (Some(path), Some(players)) = (profile_store, players) {
+                if hex(&file_hash) != league::CHAMPION_SHA256 || args.fees != Fees::default() {
+                    return Err(
+                        "profile lookahead requires the validated v1 checkpoint and default fees"
+                            .into(),
+                    );
+                }
+                let profile = opponents::Profile::from_store(&path, players)?;
+                let mut coach = opponents::LocalCoach::new(&anchor, &file.rounds, profile, seed);
+                return crate::zoom8mix::play_session(
+                    hands,
+                    seed,
+                    stacks,
+                    seat,
+                    trace,
+                    &args.fees,
+                    &random_stacks,
+                    &mut coach,
+                    &[
+                        "specific",
+                        "pooled",
+                        "fallback",
+                        "exact-river",
+                        "fitted",
+                        "profile-lookahead",
+                    ],
+                );
+            }
             crate::zoom8mix::play_policy(
                 hands,
                 seed,
@@ -562,6 +625,10 @@ pub fn run(args: FitArgs) -> Result<(), String> {
                 &["specific", "pooled", "fallback", "exact-river", "fitted"],
             )?;
         }
+        Mode::League(mode) => league::run(mode, &anchor, anchor_hash, &args.fees)?,
+        Mode::Cfr(mode) => neural_cfr::run(mode, &anchor, anchor_hash, &args.fees)?,
+        Mode::Plan(mode) => planning::run(mode, &anchor, anchor_hash, &args.fees)?,
+        Mode::Adapt(mode) => opponents::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Bench { load, split, deals } => {
             let (file, sha) = read(&load, anchor_hash, &args.fees)?;
             let report = bench::evaluate(&anchor, &file, sha, split, deals)?;
@@ -576,6 +643,18 @@ pub fn run(args: FitArgs) -> Result<(), String> {
 
 #[path = "zoom8fit_bench.rs"]
 mod bench;
+
+#[path = "zoom8fit_adapt.rs"]
+mod opponents;
+
+#[path = "zoom8fit_plan.rs"]
+mod planning;
+
+#[path = "zoom8fit_cfr.rs"]
+mod neural_cfr;
+
+#[path = "zoom8fit_league.rs"]
+mod league;
 
 #[cfg(test)]
 #[path = "zoom8fit_tests.rs"]

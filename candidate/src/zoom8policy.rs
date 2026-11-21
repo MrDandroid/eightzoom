@@ -264,8 +264,10 @@ fn features(hand: &Hand) -> (Key, Key) {
 // Inexpensive continuation strength. Off-line action labels inherit the limits
 // of these synthetic opponent types; independent benchmarks must use other bots.
 pub(crate) fn continuation_strength(hand: &Hand) -> f64 {
-    let hole = hand.hole(hand.to_act());
-    let board = hand.board();
+    visible_strength(hand.hole(hand.to_act()), hand.board())
+}
+
+pub(crate) fn visible_strength(hole: [u8; 2], board: &[u8]) -> f64 {
     if board.is_empty() {
         return preflop(hole);
     }
@@ -362,6 +364,19 @@ fn continuation(hand: &Hand, style: Style, rng: &mut SmallRng) -> PlayerAction {
         }
     }
     PlayerAction::CheckCall
+}
+
+pub(crate) fn fast_continuation(hand: &Hand, seed: u64, rng: &mut SmallRng) -> PlayerAction {
+    let mut style = SmallRng::seed_from_u64(seed);
+    continuation(
+        hand,
+        Style {
+            loose: style.random_range(-0.07..0.105),
+            aggressive: style.random_range(-0.13..0.09),
+            station: style.random_bool(0.24),
+        },
+        rng,
+    )
 }
 
 pub(crate) fn training_opponent(hand: &Hand, style_seed: u64, rng: &mut SmallRng) -> PlayerAction {

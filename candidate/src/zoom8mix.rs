@@ -207,6 +207,32 @@ pub(crate) fn play_policy(
     policy: &dyn Fn(&Hand) -> (crate::engine::PlayerAction, usize),
     sources: &[&str],
 ) -> Result<(), String> {
+    play_session(hands, seed, fixed, seat, trace, fees, sample, &mut |hand: &Hand| policy(hand), sources)
+}
+
+pub(crate) trait LocalPolicy {
+    fn begin_hand(&mut self, _index: u64) {}
+    fn recommend(&mut self, hand: &Hand) -> (crate::engine::PlayerAction, usize);
+    fn observe(&mut self, _hand: &Hand, _action: crate::engine::PlayerAction) {}
+}
+
+impl<F: FnMut(&Hand) -> (crate::engine::PlayerAction, usize)> LocalPolicy for F {
+    fn recommend(&mut self, hand: &Hand) -> (crate::engine::PlayerAction, usize) {
+        self(hand)
+    }
+}
+
+pub(crate) fn play_session(
+    hands: u64,
+    seed: u64,
+    fixed: Option<[u32; 8]>,
+    seat: Option<u8>,
+    trace: bool,
+    fees: &Fees,
+    sample: &dyn Fn(&mut SmallRng) -> [u32; 8],
+    policy: &mut impl LocalPolicy,
+    sources: &[&str],
+) -> Result<(), String> {
     let mut rng = SmallRng::seed_from_u64(seed);
     let mut coverage = vec![vec![0u64; sources.len()]; 4];
     let mut rake = 0u64;
@@ -216,6 +242,7 @@ pub(crate) fn play_policy(
         let mut deck = fresh_deck();
         deck.shuffle(&mut rng);
         let mut hand = deal(deck, &stacks, fees, 0);
+        policy.begin_hand(i);
         if trace || seat.is_some() {
             println!("hand={i} BTN=0 stacks_bb={:?}", stacks.map(|v| v as f64 / f64::from(BB)));
         }
@@ -223,7 +250,7 @@ pub(crate) fn play_policy(
         while !hand.is_terminal() {
             let street = hand.street();
             let actor = hand.to_act();
-            let (recommendation, index) = policy(&hand);
+            let (recommendation, index) = policy.recommend(&hand);
             coverage[street as usize][index] += 1;
             let label = sources[index];
             let mut action = recommendation;
@@ -245,6 +272,7 @@ pub(crate) fn play_policy(
                 println!("hand={i} {street:?} board=[{}] pot={:.2} seat={actor} {} source={label} override={}",
                     cards_str(hand.board()), hand.pot() as f64 / 100.0, describe(&hand, action), action != recommendation);
             }
+            policy.observe(&hand, action);
             hand.apply(action);
         }
         let fee = hand.rake_chips();

@@ -50,6 +50,7 @@ fn opponent(pool: usize, seat: usize) -> Style {
     match pool {
         0 => Style::Tight,
         1 => Style::Loose,
+        3 => Style::Aggro,
         _ => [
             Style::Aggro,
             Style::Loose,
