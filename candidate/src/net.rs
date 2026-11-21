@@ -245,18 +245,31 @@ pub fn train_epoch(
     }
     let mut total_loss = 0.0f64;
     for chunk in idx.chunks(batch) {
-        let (grads, loss) = chunk
-            .par_iter()
-            .map(|&i| {
-                let (x, t, wt) = &data[i];
-                net.example_grads(x, t, wt)
+        // Fixed gradient group boundaries and merge order make checkpoint
+        // reproduction independent of Rayon scheduling and worker count.
+        let groups: Vec<_> = chunk
+            .par_chunks(32)
+            .map(|indices| {
+                indices
+                    .iter()
+                    .map(|&i| {
+                        let (x, t, wt) = &data[i];
+                        net.example_grads(x, t, wt)
+                    })
+                    .reduce(|(mut ga, la), (gb, lb)| {
+                        ga.add(&gb);
+                        (ga, la + lb)
+                    })
+                    .expect("nonempty gradient group")
             })
-            .reduce_with(|(mut ga, la), (gb, lb)| {
+            .collect();
+        let (mut grads, loss) = groups
+            .into_iter()
+            .reduce(|(mut ga, la), (gb, lb)| {
                 ga.add(&gb);
                 (ga, la + lb)
             })
-            .unwrap();
-        let mut grads = grads;
+            .expect("nonempty minibatch");
         grads.scale(1.0 / chunk.len() as f32);
         adam.step(net, &grads);
         total_loss += loss as f64;

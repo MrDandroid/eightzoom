@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
-const ACTIONS: usize = 5;
+pub(crate) const ACTIONS: usize = 5;
 const SPECIFIC_MIN: u32 = 24;
 const POOLED_MIN: u32 = 48;
 
@@ -81,7 +81,7 @@ impl Values {
     }
 }
 
-fn public_pot(hand: &Hand) -> u32 {
+pub(crate) fn public_pot(hand: &Hand) -> u32 {
     let seat = hand.to_act();
     // Prior streets can contain side pots above this actor's total reach.
     let reachable = hand.hand_commit(seat) + hand.stack(seat);
@@ -91,7 +91,7 @@ fn public_pot(hand: &Hand) -> u32 {
         .max(1)
 }
 
-fn menu(hand: &Hand) -> [Option<PlayerAction>; ACTIONS] {
+pub(crate) fn menu(hand: &Hand) -> [Option<PlayerAction>; ACTIONS] {
     let mut out = [None; ACTIONS];
     if !hand.can_check() {
         out[0] = Some(PlayerAction::Fold);
@@ -120,7 +120,7 @@ fn menu(hand: &Hand) -> [Option<PlayerAction>; ACTIONS] {
 
 // A fixed, reproducible estimate of equity against one uniformly random hand.
 // It is a feature, not the distribution used by the continuation opponents.
-fn sample_equity(hole: [u8; 2], board: &[u8], seed: u64, samples: u32) -> f64 {
+pub(crate) fn sample_equity(hole: [u8; 2], board: &[u8], seed: u64, samples: u32) -> f64 {
     let mut pool = fresh_deck();
     let mut count = 0;
     for card in 0..52 {
@@ -156,7 +156,7 @@ fn sample_equity(hole: [u8; 2], board: &[u8], seed: u64, samples: u32) -> f64 {
     f64::from(points) / f64::from(2 * samples)
 }
 
-fn preflop(hole: [u8; 2]) -> f64 {
+pub(crate) fn preflop(hole: [u8; 2]) -> f64 {
     static TABLE: OnceLock<[[f64; 13]; 13]> = OnceLock::new();
     let table = TABLE.get_or_init(|| {
         let mut table = [[0.0; 13]; 13];
@@ -263,7 +263,7 @@ fn features(hand: &Hand) -> (Key, Key) {
 
 // Inexpensive continuation strength. Off-line action labels inherit the limits
 // of these synthetic opponent types; independent benchmarks must use other bots.
-fn continuation_strength(hand: &Hand) -> f64 {
+pub(crate) fn continuation_strength(hand: &Hand) -> f64 {
     let hole = hand.hole(hand.to_act());
     let board = hand.board();
     if board.is_empty() {
@@ -362,6 +362,59 @@ fn continuation(hand: &Hand, style: Style, rng: &mut SmallRng) -> PlayerAction {
         }
     }
     PlayerAction::CheckCall
+}
+
+pub(crate) fn training_opponent(hand: &Hand, style_seed: u64, rng: &mut SmallRng) -> PlayerAction {
+    let mut style = SmallRng::seed_from_u64(style_seed);
+    if style.random_bool(0.65) {
+        let actor = hand.to_act();
+        let hole = hand.hole(actor);
+        let board = hand.board();
+        let price = hand.to_call().min(hand.stack(actor)) as f64
+            / f64::from(public_pot(hand) + hand.to_call().min(hand.stack(actor)));
+        let risk = style.random_range(-0.14..0.24);
+        let aggression = style.random_range(-0.08..0.30);
+        let jitter = rng.random_range(-0.045..0.045);
+        let power = if board.is_empty() {
+            preflop(hole)
+        } else {
+            let equity = sample_equity(hole, board, rng.random(), 20);
+            // Multiway equity depends on all hands, not just the strongest
+            // opponent. The power is an approximation for this training bot.
+            equity.powf(1.0 + 0.36 * (hand.live_count() - 2) as f64)
+        };
+        let raises = f64::from(hand.n_raises());
+        let (call_level, raise_level) = if board.is_empty() {
+            let position = (actor + 8 - hand.button()) % 8;
+            let early = f64::from((4..=6).contains(&position));
+            let premium = 0.040 * raises + 0.030 * early;
+            (0.515 + premium + price * 0.35, 0.61 + premium)
+        } else {
+            (0.19 + price * 1.16 + 0.023 * raises, 0.62 + 0.054 * raises)
+        };
+        if !hand.can_check() && power + jitter < call_level + risk {
+            return PlayerAction::Fold;
+        }
+        if power + jitter > raise_level + aggression
+            || (raises == 0.0 && rng.random_bool(0.045))
+        {
+            let moves = menu(hand);
+            let size = if rng.random_bool(0.58) { 2 } else { 3 };
+            if let Some(action) = moves[size].or(moves[2]) {
+                return action;
+            }
+        }
+        return PlayerAction::CheckCall;
+    }
+    continuation(
+        hand,
+        Style {
+            loose: style.random_range(-0.075..0.105),
+            aggressive: style.random_range(-0.09..0.07),
+            station: style.random::<f64>() < 0.25,
+        },
+        rng,
+    )
 }
 
 impl StackPolicy {

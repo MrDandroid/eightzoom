@@ -24,6 +24,7 @@ mod valuenet;
 mod zoom8;
 mod zoom8mix;
 mod zoom8policy;
+mod zoom8fit;
 mod exact_river;
 mod zoom8bench;
 mod universal_state;
@@ -71,6 +72,9 @@ enum Cmd {
     /// Train or play a compact strategy shared across 50–300 BB cash lineups.
     #[command(name = "zoom8-mix")]
     Zoom8Mix(zoom8mix::MixArgs),
+    /// Train and test a fitted eight-seat policy against the guarded mix strategy.
+    #[command(name = "zoom8-fit")]
+    Zoom8Fit(zoom8fit::FitArgs),
     /// Evaluate on frozen, unseen stack profiles versus independent opponents.
     #[command(name = "zoom8-bench")]
     Zoom8Bench(zoom8bench::BenchArgs),
@@ -533,6 +537,12 @@ fn main() {
         }
         Cmd::Zoom8Universal(args) => {
             if let Err(message)=universal_cli::run(args) {eprintln!("{message}");std::process::exit(2);}
+        }
+        Cmd::Zoom8Fit(args) => {
+            if let Err(message) = zoom8fit::run(args) {
+                eprintln!("{message}");
+                std::process::exit(2);
+            }
         }
         Cmd::Zoom8Mix(args) => {
             if let Err(message) = zoom8mix::run(args) {

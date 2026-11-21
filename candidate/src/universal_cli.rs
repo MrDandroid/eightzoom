@@ -146,8 +146,7 @@ pub fn run(args: Args) -> Result<(), String> {
                 Some(s) => serde_json::json!({"path":s.path,"sha256":s.sha256}),
                 None => serde_json::json!({"kind":"frozen-tight-script","version":1}),
             };
-            const INCUMBENT: &str =
-                "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9";
+            const INCUMBENT: &str = crate::zoom8mix::INCUMBENT_SHA256;
             let approved = reference_mix.is_some()
                 && reference_stamp
                     .as_ref()

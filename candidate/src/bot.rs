@@ -899,17 +899,24 @@ mod tests {
             ..SearchParams::default()
         };
         let mut rng = SmallRng::seed_from_u64(3);
-        let (acts, probs) = policy.search_dist(
-            &table.real,
-            &table.shadow,
-            &table.hist,
-            params,
-            &train_cfg,
-            Some(&tracker),
-            None,
-            Some(&table.round),
-            &mut rng,
-        );
+        // Use a fixed traversal order for this numerical assertion.
+        let (acts, probs) = rayon::ThreadPoolBuilder::new()
+            .num_threads(1)
+            .build()
+            .unwrap()
+            .install(|| {
+                policy.search_dist(
+                    &table.real,
+                    &table.shadow,
+                    &table.hist,
+                    params,
+                    &train_cfg,
+                    Some(&tracker),
+                    None,
+                    Some(&table.round),
+                    &mut rng,
+                )
+            });
         assert_eq!(acts, vec![AbsAction::Fold, AbsAction::CheckCall]);
         assert!(probs[1] > 0.9, "must call with the nuts three-way, got {probs:?}");
     }

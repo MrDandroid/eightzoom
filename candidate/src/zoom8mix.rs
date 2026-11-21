@@ -12,6 +12,8 @@ use std::io::{BufReader, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 
 pub(super) const MAGIC: &[u8; 8] = b"NR8MIX01";
+pub(crate) const INCUMBENT_SHA256: &str =
+    "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9";
 const STREETS: [&str; 4] = ["preflop", "flop", "turn", "river"];
 
 #[derive(Args, Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -111,7 +113,10 @@ struct Metadata {
 }
 
 pub fn read_model(path: &Path, fees: &Fees) -> Result<StackPolicy, String> {
-    let mut file = BufReader::new(File::open(path).map_err(|e| e.to_string())?);
+    read_model_contents(BufReader::new(File::open(path).map_err(|e| e.to_string())?), fees)
+}
+
+pub(crate) fn read_model_contents(mut file: impl Read, fees: &Fees) -> Result<StackPolicy, String> {
     let mut header = [0; 8];
     file.read_exact(&mut header).map_err(|e| e.to_string())?;
     if &header != MAGIC { return Err("expected a zoom8-mix strategy of this version".into()); }
@@ -164,63 +169,100 @@ pub fn run(args: MixArgs) -> Result<(), String> {
             let policy = read_model(&load, &fees)?;
             println!("training_hands={} rake_bps={} cap_bb={} rake_preflop={}",
                 policy.trained_hands(), fees.rake_bps, fees.cap_bb, fees.rake_preflop);
-            let mut rng = SmallRng::seed_from_u64(seed);
-            let mut coverage = [[0u64; 4]; 4];
-            let mut rake = 0u64;
-            let menu = Abstraction::new(AbsConfig::default());
-            for i in 1..=hands {
-                let stacks = fixed.unwrap_or_else(|| sample_stacks(&mut rng, true));
-                let mut deck = fresh_deck();
-                deck.shuffle(&mut rng);
-                let mut hand = deal(deck, &stacks, &fees, 0);
-                if trace || seat.is_some() {
-                    println!("hand={i} BTN=0 stacks_bb={:?}", stacks.map(|v| v as f64 / f64::from(BB)));
-                }
-                if let Some(p) = seat { println!("your cards [{}]", cards_str(&hand.hole(usize::from(p)))); }
-                while !hand.is_terminal() {
-                    let street = hand.street();
-                    let actor = hand.to_act();
-                    let (base, source) = policy.decide(&hand);
-                    let exact = if exact_river_guard { crate::exact_river::dominant_action(&hand) } else { None };
-                    let recommendation = exact.unwrap_or(base);
-                    let index = if exact.is_some() {3} else {match source { Coverage::Specific => 0, Coverage::Pooled => 1, Coverage::Fallback => 2 }};
-                    coverage[street as usize][index] += 1;
-                    let label = ["specific", "pooled", "fallback", "exact-river"][index];
-                    let mut action = recommendation;
-                    if seat.map(usize::from) == Some(actor) {
-                        let mut actions: Vec<_> = menu.abstract_actions(&hand).into_iter().map(|a| menu.concrete(&hand, a)).collect();
-                        let recommended = actions.iter().position(|a| *a == action).unwrap_or_else(|| {
-                            actions.push(action); actions.len() - 1
-                        });
-                        let labels = actions.iter().map(|a| describe(&hand, *a)).collect::<Vec<_>>();
-                        println!("{street:?} board=[{}] pot={:.2} stack={:.2} suggestion={} source={label}",
-                            cards_str(hand.board()), hand.pot() as f64 / 100.0, hand.stack(actor) as f64 / 100.0,
-                            labels[recommended]);
-                        match choose_at_keyboard(&labels, recommended).map_err(|e| e.to_string())? {
-                            Some(choice) => action = actions[choice],
-                            None => return Ok(()),
+            let sources: &[&str] = if exact_river_guard {
+                &["specific", "pooled", "fallback", "exact-river"]
+            } else {
+                &["specific", "pooled", "fallback"]
+            };
+            play_policy(
+                hands, seed, fixed, seat, trace, &fees, &|rng| sample_stacks(rng, true),
+                &|hand| {
+                    if exact_river_guard {
+                        if let Some(exact) = crate::exact_river::dominant_action(hand) {
+                            return (exact, 3);
                         }
                     }
-                    if trace || seat.is_some() {
-                        println!("hand={i} {street:?} board=[{}] pot={:.2} seat={actor} {} source={label} override={}",
-                            cards_str(hand.board()), hand.pot() as f64 / 100.0, describe(&hand, action), action != recommendation);
-                    }
-                    hand.apply(action);
-                }
-                let fee = hand.rake_chips();
-                rake += fee;
-                if trace || seat.is_some() {
-                    let outcomes = hand.utilities().map(|v| v as f64 / f64::from(BB));
-                    println!("hand={i} net_bb={outcomes:?} rake_bb={:.3}", fee as f64 / f64::from(BB));
-                }
-            }
-            for (street, counts) in STREETS.iter().zip(coverage) {
-                if exact_river_guard {println!("street={street} specific={} pooled={} fallback={} exact_river={}", counts[0], counts[1], counts[2], counts[3]);} else {println!("street={street} specific={} pooled={} fallback={}", counts[0], counts[1], counts[2]);}
-            }
-            println!("hands={hands} total_rake_bb={:.3}", rake as f64 / f64::from(BB));
-            Ok(())
+                    let (base, source) = policy.decide(hand);
+                    let index = match source {
+                        Coverage::Specific => 0,
+                        Coverage::Pooled => 1,
+                        Coverage::Fallback => 2,
+                    };
+                    (base, index)
+                },
+                sources,
+            )
         }
     }
+}
+
+pub(crate) fn play_policy(
+    hands: u64,
+    seed: u64,
+    fixed: Option<[u32; 8]>,
+    seat: Option<u8>,
+    trace: bool,
+    fees: &Fees,
+    sample: &dyn Fn(&mut SmallRng) -> [u32; 8],
+    policy: &dyn Fn(&Hand) -> (crate::engine::PlayerAction, usize),
+    sources: &[&str],
+) -> Result<(), String> {
+    let mut rng = SmallRng::seed_from_u64(seed);
+    let mut coverage = vec![vec![0u64; sources.len()]; 4];
+    let mut rake = 0u64;
+    let menu = Abstraction::new(AbsConfig::default());
+    for i in 1..=hands {
+        let stacks = fixed.unwrap_or_else(|| sample(&mut rng));
+        let mut deck = fresh_deck();
+        deck.shuffle(&mut rng);
+        let mut hand = deal(deck, &stacks, fees, 0);
+        if trace || seat.is_some() {
+            println!("hand={i} BTN=0 stacks_bb={:?}", stacks.map(|v| v as f64 / f64::from(BB)));
+        }
+        if let Some(p) = seat { println!("your cards [{}]", cards_str(&hand.hole(usize::from(p)))); }
+        while !hand.is_terminal() {
+            let street = hand.street();
+            let actor = hand.to_act();
+            let (recommendation, index) = policy(&hand);
+            coverage[street as usize][index] += 1;
+            let label = sources[index];
+            let mut action = recommendation;
+            if seat.map(usize::from) == Some(actor) {
+                let mut actions: Vec<_> = menu.abstract_actions(&hand).into_iter().map(|a| menu.concrete(&hand, a)).collect();
+                let recommended = actions.iter().position(|a| *a == action).unwrap_or_else(|| {
+                    actions.push(action); actions.len() - 1
+                });
+                let labels = actions.iter().map(|a| describe(&hand, *a)).collect::<Vec<_>>();
+                println!("{street:?} board=[{}] pot={:.2} stack={:.2} suggestion={} source={label}",
+                    cards_str(hand.board()), hand.pot() as f64 / 100.0, hand.stack(actor) as f64 / 100.0,
+                    labels[recommended]);
+                match choose_at_keyboard(&labels, recommended).map_err(|e| e.to_string())? {
+                    Some(choice) => action = actions[choice],
+                    None => return Ok(()),
+                }
+            }
+            if trace || seat.is_some() {
+                println!("hand={i} {street:?} board=[{}] pot={:.2} seat={actor} {} source={label} override={}",
+                    cards_str(hand.board()), hand.pot() as f64 / 100.0, describe(&hand, action), action != recommendation);
+            }
+            hand.apply(action);
+        }
+        let fee = hand.rake_chips();
+        rake += fee;
+        if trace || seat.is_some() {
+            let outcomes = hand.utilities().map(|v| v as f64 / f64::from(BB));
+            println!("hand={i} net_bb={outcomes:?} rake_bb={:.3}", fee as f64 / f64::from(BB));
+        }
+    }
+    for (street, counts) in STREETS.iter().zip(coverage) {
+        print!("street={street}");
+        for (source, count) in sources.iter().zip(counts) {
+            print!(" {}={count}", source.replace('-', "_"));
+        }
+        println!();
+    }
+    println!("hands={hands} total_rake_bb={:.3}", rake as f64 / f64::from(BB));
+    Ok(())
 }
 
 #[cfg(test)]

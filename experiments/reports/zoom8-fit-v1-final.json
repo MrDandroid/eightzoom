@@ -1,0 +1,211 @@
+{
+  "benchmark": "zoom8-fit-paired-v1",
+  "split": "Final",
+  "fees": {
+    "rake_bps": 500,
+    "cap_bb": 5,
+    "rake_preflop": false
+  },
+  "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+  "checkpoint_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+  "checkpoint_training_seed": 723061,
+  "training_deals": [
+    360000
+  ],
+  "training_epochs": [
+    12
+  ],
+  "training_observations": [
+    [
+      [
+        180000,
+        179662
+      ],
+      [
+        92943,
+        88147
+      ],
+      [
+        27644,
+        56708
+      ],
+      [
+        4420,
+        41348
+      ]
+    ]
+  ],
+  "stack_profiles": [
+    [
+      10001,
+      18001,
+      24001,
+      32001,
+      42001,
+      52001,
+      58001,
+      59999
+    ],
+    [
+      58001,
+      12001,
+      50001,
+      22001,
+      16001,
+      56001,
+      36001,
+      40001
+    ],
+    [
+      19001,
+      21001,
+      19501,
+      20501,
+      27001,
+      17001,
+      37001,
+      57001
+    ],
+    [
+      51001,
+      59001,
+      41001,
+      54001,
+      31001,
+      46001,
+      23001,
+      11001
+    ]
+  ],
+  "stack_units_per_bb": 200,
+  "deals_per_cell": 6000,
+  "independent_deals": 96000,
+  "paired_played_hands": 1536000,
+  "pools": [
+    "tight-aggressive",
+    "loose-passive",
+    "mixed",
+    "guarded-anchor-self-play"
+  ],
+  "streets": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+  ],
+  "decision_sources": [
+    "specific",
+    "pooled",
+    "fallback",
+    "exact-river",
+    "fitted-change"
+  ],
+  "decision_counts": [
+    [
+      582344,
+      42611,
+      17371,
+      0,
+      176460
+    ],
+    [
+      222562,
+      27449,
+      18122,
+      0,
+      52315
+    ],
+    [
+      176802,
+      18103,
+      4524,
+      0,
+      10968
+    ],
+    [
+      112090,
+      11976,
+      1440,
+      49,
+      2569
+    ]
+  ],
+  "overall": {
+    "candidate_bb100": 213.37675130208348,
+    "anchor_bb100": 150.94515755208334,
+    "paired_bb100": 62.431593750000005,
+    "paired_l95": 56.59431776731709,
+    "paired_u95": 68.26886973268292
+  },
+  "independent_opponents": {
+    "candidate_bb100": 228.94340798611128,
+    "anchor_bb100": 205.48564756944444,
+    "paired_bb100": 23.457760416666662,
+    "paired_l95": 16.098078063263035,
+    "paired_u95": 30.81744277007029
+  },
+  "by_pool": [
+    {
+      "candidate_bb100": 50.73527083333333,
+      "anchor_bb100": 24.666830729166676,
+      "paired_bb100": 26.06844010416668,
+      "paired_l95": 18.058052732301086,
+      "paired_u95": 34.078827476032274
+    },
+    {
+      "candidate_bb100": 448.56255468750055,
+      "anchor_bb100": 417.89364322916657,
+      "paired_bb100": 30.66891145833334,
+      "paired_l95": 14.926930581749566,
+      "paired_u95": 46.410892334917115
+    },
+    {
+      "candidate_bb100": 187.5323984375,
+      "anchor_bb100": 173.89646875,
+      "paired_bb100": 13.63592968749997,
+      "paired_l95": 0.387984513967071,
+      "paired_u95": 26.883874861032872
+    },
+    {
+      "candidate_bb100": 166.6767812500001,
+      "anchor_bb100": -12.67631249999999,
+      "paired_bb100": 179.35309375,
+      "paired_l95": 171.75728337314737,
+      "paired_u95": 186.94890412685263
+    }
+  ],
+  "by_stack_profile": [
+    {
+      "candidate_bb100": 220.26969791666647,
+      "anchor_bb100": 157.53727083333365,
+      "paired_bb100": 62.7324270833334,
+      "paired_l95": 51.100738499525185,
+      "paired_u95": 74.36411566714162
+    },
+    {
+      "candidate_bb100": 200.39523437500034,
+      "anchor_bb100": 141.84253124999992,
+      "paired_bb100": 58.55270312499994,
+      "paired_l95": 47.20089734193675,
+      "paired_u95": 69.90450890806312
+    },
+    {
+      "candidate_bb100": 201.72484895833315,
+      "anchor_bb100": 142.7371484375,
+      "paired_bb100": 58.98770052083331,
+      "paired_l95": 49.17641430571643,
+      "paired_u95": 68.7989867359502
+    },
+    {
+      "candidate_bb100": 231.11722395833394,
+      "anchor_bb100": 161.66367968749975,
+      "paired_bb100": 69.45354427083335,
+      "paired_l95": 55.860912320909705,
+      "paired_u95": 83.04617622075699
+    }
+  ],
+  "designated_incumbent": true,
+  "passes_numeric_gate": true,
+  "final_holdout_gate": true,
+  "interval_method": "paired deck-cluster normal 95%, equal weight per stack profile and pool"
+}

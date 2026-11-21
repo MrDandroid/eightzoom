@@ -7,6 +7,7 @@
 | 部分 | 已实现和测试 | 策略质量 |
 | --- | --- | --- |
 | 原审计试打版 | 冻结模型、Windows/Linux 程序、河牌守卫与复算脚本 | 保留原有适用范围，未证明真人胜率 |
+| 四街拟合自博弈 v1 | 同一策略覆盖八席独立混合筹码、配对收益训练、可复现续训和本地对局 | 通过最终合成留出；对三组独立机器人相对旧版 +23.46 BB/100，95% 置信区间 [+16.10, +30.82] |
 | Universal MCCFR | 混合筹码训练、稳定动作身份、版本化检查点、恢复、四街对局、资源上限 | **研究原型，校准未通过，尚未替换旧模型** |
 | 独立评估 | 冻结筹码/牌序、配对轮换座位、每池/每位置区间、覆盖率和文件 SHA256 | 只有指定旧模型对照、足够样本及全部质量条件通过才有晋级资格 |
 | 对手观察 | 不可变公开事实、按位置/街道/机会区分的个人与玩家池统计、不确定性 | 尚未证明策略适应增益 |
@@ -17,6 +18,25 @@
 ## Windows 研发入口
 
 pluribus-universal.exe 是当前源码编译的独立命令行程序。Play-Zoom8-Audit.cmd 和原有程序继续运行冻结审计版；说明见 [README.txt](README.txt)。
+
+双击 [Play-Zoom8-Fitted.cmd](Play-Zoom8-Fitted.cmd) 进入四街拟合自博弈 v1 的本地练习。每席筹码独立从 50–300 BB 抽样，步长 0.005 BB。也可以使用固定筹码组合。
+
+~~~powershell
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm play --load models/zoom8-fit-v1.nrf --hands 50 --seat 0 --stacks-bb 50,75.005,100,150,200,250,299.5,300
+~~~
+
+v1 使用同副牌推演各合法候选动作到结算，分别拟合自博弈和多风格对手的收益差。两个训练人群都支持动作且预测收益超过门槛时才采用。其余决策由旧版策略或精确河牌守卫给出。该训练入口属于拟合策略迭代。混合筹码 MCCFR 在 `zoom8-universal`，其已测试策略仍未达到同等质量。
+
+[校准结果](experiments/reports/zoom8-fit-v1-calibration.json) 与 [最终结果](experiments/reports/zoom8-fit-v1-final.json) 各使用 96,000 个独立牌序，每副牌让两个策略轮换八个位置，合计各 1,536,000 手。最终报告包含模型 SHA-256、各对手池、筹码组合和四街动作来源。样本包含合成对手和旧版自博弈。对真人的收益、书籍策略迁移和真实对手适应仍需独立数据验证。
+
+训练与续训生成独立文件。第一代以 360,000 手、12 个训练周期和种子 723061 复现。第二代用相同预算续训，[校准退步](experiments/reports/zoom8-fit-round2-calibration.json)，试玩入口使用第一代。
+
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm train --deals 360000 --epochs 12 --seed 723061 --save experiments/generated/fit-first.ckpt
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm train --resume experiments/generated/fit-first.ckpt --deals 360000 --epochs 12 --save experiments/generated/fit-next.ckpt
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm bench --load models/zoom8-fit-v1.nrf --split final --deals 6000
+~~~
 
 小规模复现（PowerShell，从仓库根目录）：
 
@@ -37,6 +57,7 @@ cargo build --release --locked --manifest-path candidate/Cargo.toml
 cargo test --release --locked --manifest-path candidate/Cargo.toml
 cargo test --locked --manifest-path probe/Cargo.toml
 python verification/universal_cli.py .\pluribus-universal.exe
+python verification/fitted_cli.py .\pluribus-universal.exe .\zoom8-mix-trained.nrm
 python probe/smoke.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
 python verification/confirm.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
 ~~~
