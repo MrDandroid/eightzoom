@@ -3,6 +3,7 @@ mod cards;
 mod exact_river;
 mod engine;
 mod eval;
+mod river_range;
 mod zoom8policy;
 use engine::{Hand, HandConfig, PlayerAction, ZoomRules};
 use serde::Deserialize;
@@ -23,7 +24,7 @@ fn chips(amount:f64)->Result<u32,String>{
     Ok(c.round() as u32)
 }
 
-fn probe(policy:&StackPolicy,q:Request, guard:bool)->Result<Value,String>{
+fn probe(policy:&StackPolicy,q:Request, guard:bool, audit:bool)->Result<Value,String>{
     if q.hero>=8 || ![0,3,4,5].contains(&q.board.len()) {return Err("invalid seat/board".into())}
     let mut stacks=[0;8];
     for (i,n) in q.stacks_bb.iter().enumerate(){stacks[i]=chips(*n)?;if stacks[i]<10000{return Err("stack below 50BB".into())}}
@@ -57,9 +58,11 @@ fn probe(policy:&StackPolicy,q:Request, guard:bool)->Result<Value,String>{
     let exact=if guard{exact_river::dominant_action(&h)}else{None};
     let a=exact.unwrap_or(base);
     let label=match a { PlayerAction::RaiseTo(_)=>"raise",PlayerAction::Fold=>"fold",PlayerAction::CheckCall if h.can_check()=>"check",_=>"call"};
-    Ok(json!({"id":q.id,"action":label,"raise_to_bb":if let PlayerAction::RaiseTo(n)=a{Some(n as f64/200.)}else{None},
+    let mut response=json!({"id":q.id,"action":label,"raise_to_bb":if let PlayerAction::RaiseTo(n)=a{Some(n as f64/200.)}else{None},
         "base_action":match base {PlayerAction::Fold=>"fold", PlayerAction::CheckCall if h.can_check()=>"check", PlayerAction::CheckCall=>"call", PlayerAction::RaiseTo(_)=>"raise"},"source":if exact.is_some(){"ExactRiver".to_owned()}else{format!("{src:?}")},"pot_bb":h.pot() as f64/200.,"cost_bb":h.to_call().min(h.stack(q.hero)) as f64/200.,
-        "live":h.live_count(),"street":format!("{:?}",h.street()),"details":policy.audit_details(&h)}))
+        "live":h.live_count(),"street":format!("{:?}",h.street()),"details":policy.audit_details(&h)});
+    if audit {response["river_range"]=json!(river_range::analyze(&h,a));}
+    Ok(response)
 }
 
 fn main()->Result<(),Box<dyn std::error::Error>>{
@@ -69,12 +72,20 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     let (bps,cap,pre,_seed):(u32,u32,bool,u64)=bincode::deserialize_from(&mut file)?;
     if (bps,cap,pre)!=(500,5,false){return Err("probe requires frozen 5% / 5BB / no flop no drop".into())}
     let policy:StackPolicy=bincode::deserialize_from(file)?;
-    let guard=std::env::args().nth(2).as_deref()==Some("--exact-river-guard");
+    let mut guard=false;
+    let mut audit=false;
+    for arg in std::env::args().skip(2) {
+        match arg.as_str() {
+            "--exact-river-guard"=>guard=true,
+            "--river-range-audit"=>audit=true,
+            _=>return Err(format!("unrecognized argument: {arg}").into()),
+        }
+    }
     for l in std::io::stdin().lock().lines(){
         let line=l?;
         let obj=serde_json::from_str::<Value>(&line);
         let id=obj.as_ref().ok().and_then(|v|v.get("id")).cloned();
-        let result=obj.map_err(|e|e.to_string()).and_then(|v|serde_json::from_value::<Request>(v).map_err(|e|e.to_string())).and_then(|q|probe(&policy,q,guard));
+        let result=obj.map_err(|e|e.to_string()).and_then(|v|serde_json::from_value::<Request>(v).map_err(|e|e.to_string())).and_then(|q|probe(&policy,q,guard,audit));
         println!("{}",result.unwrap_or_else(|error|json!({"id":id,"error":error})));
     } Ok(())
 }

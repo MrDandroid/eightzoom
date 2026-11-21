@@ -52,3 +52,13 @@ knowledge-import 导入结构化候选知识；knowledge-query 执行条件筛�
 zoom8-universal bench --candidate-knowledge 可以测试知识候选对概率的调整；这类实验始终不能自动晋级。源码接口与数据类型见 [learning.rs](candidate/src/learning.rs)。
 
 当前抽象仍有损：金额分档、牌力分桶、弃牌者未投入筹码上下文归并和多人简单策略平均均有局限。能运行、单元测试通过和训练遍历数都不能替代策略质量证据。设计与后续验收约束见 [docs/universal-zoom8.md](docs/universal-zoom8.md)。
+
+## 单挑河牌范围审计
+
+新版探针的 --river-range-audit 输出三个假设范围下的跟注收益，以及单独标记的候选动作。适用范围为八人桌只剩两席、对手全下且跟注可以结算同一个底池。主动作仍由旧模型和可选的精确河牌守卫给出。本轮候选未通过独立合成对照，结果见 [河牌范围校准](experiments/reports/river-range-closing-calibration.json)。
+
+~~~powershell
+cargo build --release --locked --manifest-path probe/Cargo.toml
+New-Item -ItemType Directory -Force experiments/generated
+python river/range_bench.py --probe .\probe\target\release\zoom8probe.exe --model .\zoom8-mix-trained.nrm --output experiments/generated/river-range.json
+~~~

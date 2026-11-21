@@ -1,0 +1,61 @@
+{
+  "seed": 202611226319,
+  "generated_spots": 1200,
+  "oracle_checked": 1200,
+  "independent_best_five_rank_crosschecks": 40,
+  "range_sensitive_spots": 1174,
+  "changed": 18,
+  "changes": {
+    "call_to_fold": {
+      "count": 15,
+      "total_paired_bb_by_pool": {
+        "strong_value": 200.77435026118633,
+        "thin_value": -844.2476425110025,
+        "blocker_bluff": -688.9426687420805
+      }
+    },
+    "fold_to_call": {
+      "count": 3,
+      "total_paired_bb_by_pool": {
+        "strong_value": 346.7403350421898,
+        "thin_value": 416.1542720356837,
+        "blocker_bluff": 388.7486363201015
+      }
+    }
+  },
+  "paired_bb_per_sensitive_spot": {
+    "overall": [
+      -0.051326722769426916,
+      -0.5825014951861647,
+      0.4798480496473108
+    ],
+    "pools": {
+      "strong_value": [
+        0.4663668528989575,
+        -0.15425547717841093,
+        1.086989182976326
+      ],
+      "thin_value": [
+        -0.36464511965529706,
+        -0.9610181841861385,
+        0.23172794487554432
+      ],
+      "blocker_bluff": [
+        -0.2557019015519412,
+        -0.8141832740220785,
+        0.30277947091819607
+      ]
+    }
+  },
+  "synthetic_gate_passed": false,
+  "gates": {
+    "minimum_30_changed_decisions": false,
+    "paired_overall_lower_95_above_zero": false,
+    "all_pool_lower_95_nonnegative": false
+  },
+  "activated_for_play": false,
+  "method": "Exact opponent enumeration per synthetic pool; paired per public spot, normal 95% interval. Three pools share spots; overall interval averages their gains within each spot. This conditional fixture benchmark does not estimate whole-hand or human win rate.",
+  "baseline": "frozen zoom8-mix with exact river guard",
+  "model_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+  "probe_sha256": "0e03333f2809ffc2931a2008fd3a151ba97b002c3126dd97e40559930d87ec5e"
+}
