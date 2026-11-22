@@ -1,0 +1,102 @@
+{
+  "format": "eightzoom-public-range-freeze-v1",
+  "authorized": false,
+  "reason": "required sample exceeds cap or development variance unavailable",
+  "deals_per_cell": 5616,
+  "required_independent_clusters": 185328,
+  "required_decks": 1111968,
+  "required_hero_hands": 8895744,
+  "development_cluster_variance_bb100_squared": 148656.89981450947,
+  "power_by_required_group": {
+    "overall": {
+      "cluster_variance": 148656.89981450947,
+      "target_bb100": 3,
+      "required_group_clusters": 129647,
+      "required_overall_clusters": 129647
+    },
+    "cold": {
+      "cluster_variance": 106054.96221539557,
+      "target_bb100": 3,
+      "required_group_clusters": 92493,
+      "required_overall_clusters": 184986
+    },
+    "source/audit_recipes": {
+      "cluster_variance": 212859.50959655197,
+      "target_bb100": 15,
+      "required_group_clusters": 7426,
+      "required_overall_clusters": 22278
+    },
+    "source/categorical_budget": {
+      "cluster_variance": 131547.36421501715,
+      "target_bb100": 15,
+      "required_group_clusters": 4590,
+      "required_overall_clusters": 13770
+    },
+    "source/rank_price_tree": {
+      "cluster_variance": 96998.72416261528,
+      "target_bb100": 15,
+      "required_group_clusters": 3384,
+      "required_overall_clusters": 10152
+    },
+    "style/tight_aggressive": {
+      "cluster_variance": 213405.4100078307,
+      "target_bb100": 15,
+      "required_group_clusters": 7445,
+      "required_overall_clusters": 44670
+    },
+    "style/tight_weak": {
+      "cluster_variance": 34654.62971714339,
+      "target_bb100": 15,
+      "required_group_clusters": 1209,
+      "required_overall_clusters": 7254
+    },
+    "style/unseen_combination": {
+      "cluster_variance": 79528.0131740077,
+      "target_bb100": 15,
+      "required_group_clusters": 2775,
+      "required_overall_clusters": 16650
+    },
+    "style/mixed": {
+      "cluster_variance": 151681.79187659852,
+      "target_bb100": 15,
+      "required_group_clusters": 5292,
+      "required_overall_clusters": 31752
+    },
+    "style/loose_passive": {
+      "cluster_variance": 202730.06896549632,
+      "target_bb100": 15,
+      "required_group_clusters": 7073,
+      "required_overall_clusters": 42438
+    },
+    "style/loose_aggressive": {
+      "cluster_variance": 198556.92499051514,
+      "target_bb100": 15,
+      "required_group_clusters": 6927,
+      "required_overall_clusters": 41562
+    }
+  },
+  "development_wall_seconds": 59.7187989,
+  "measured_clusters_per_second": 6.631077772731293,
+  "projected_final_wall_seconds_with_margin": 34935.497356500004,
+  "final_seconds": 1730,
+  "maximum_machine_seconds": 1800,
+  "model_sha256": "976325aad96fbcc4e3c1ca13a879849e237fcf27688d5dce8a2284061ad45c7b",
+  "executable_sha256": "852978051f1c2c5b92b2e160a0c6188a2d90f2cdbe53428b952130b00abddd5e",
+  "protocol_sha256": "b1f08615af463465b48ddeda18cd5acbc4e620a3c1c0bc6261a16d325c5a29d8",
+  "student_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+  "adaptive_config_sha256": "23ba3a26cbf57965935d61fe59ed9e54caeee2cd1ac6b27a2f27df9164350101",
+  "dev_sha256": "ccc8703f82afd12e88aac5c0f4a19fd68d2e8ac4b1ae1dac993478cbd65e6c09",
+  "scoring_sha256": "ec015f1292dfa1f939d073eff2ff62a228fa4cec8edbf5a874540b96f61d8cb0",
+  "final_deck_domain": "749ac8f40d3681be",
+  "thresholds": {
+    "C_minus_A_mean_at_least_bb100": 3,
+    "C_minus_A_lower95_above_bb100": 0,
+    "C_minus_A_each_source_lower95_above_bb100": -15,
+    "C_minus_A_loose_aggressive_lower95_above_bb100": -15,
+    "C_minus_A_cold_lower95_above_bb100": 0,
+    "cvar10_loss_vs_A_and_B_at_most_bb": 2,
+    "worst_hand_loss_vs_A_and_B_at_most_bb": 25,
+    "max_end_to_end_ms": 3000,
+    "range_scoring": "Public action multiclass Brier and log-loss versus frozen pool prior and uniform legal, with uncertainty by whole player-session. An independent range-combo log score must improve over board-compatible uniform on at least new identities and held source to claim range accuracy. Showdown-selected metrics are conditional only; all-deal synthetic truth reported independently. Report every group calibration and sample size."
+  }
+}

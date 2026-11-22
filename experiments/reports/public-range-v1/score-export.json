@@ -1,0 +1,528 @@
+{
+  "all_action_labels": 217957,
+  "cohorts": [
+    {
+      "counts": {
+        "all_action_labels": 3129,
+        "failed_forecasts": 0,
+        "public_forecasts": 13,
+        "ranges": 13,
+        "showdown_selected": 2,
+        "terminal_hands": 288
+      },
+      "source": "audit_recipes",
+      "split": "validation",
+      "style": "tight_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4712,
+        "failed_forecasts": 0,
+        "public_forecasts": 20,
+        "ranges": 20,
+        "showdown_selected": 3,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "seen_test",
+      "style": "tight_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4510,
+        "failed_forecasts": 0,
+        "public_forecasts": 26,
+        "ranges": 26,
+        "showdown_selected": 12,
+        "terminal_hands": 288
+      },
+      "source": "audit_recipes",
+      "split": "validation",
+      "style": "loose_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 6686,
+        "failed_forecasts": 0,
+        "public_forecasts": 40,
+        "ranges": 40,
+        "showdown_selected": 12,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "seen_test",
+      "style": "loose_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5775,
+        "failed_forecasts": 0,
+        "public_forecasts": 29,
+        "ranges": 29,
+        "showdown_selected": 13,
+        "terminal_hands": 288
+      },
+      "source": "audit_recipes",
+      "split": "validation",
+      "style": "loose_passive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 8692,
+        "failed_forecasts": 0,
+        "public_forecasts": 48,
+        "ranges": 48,
+        "showdown_selected": 35,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "seen_test",
+      "style": "loose_passive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 3181,
+        "failed_forecasts": 0,
+        "public_forecasts": 21,
+        "ranges": 21,
+        "showdown_selected": 7,
+        "terminal_hands": 288
+      },
+      "source": "audit_recipes",
+      "split": "validation",
+      "style": "tight_weak"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4583,
+        "failed_forecasts": 0,
+        "public_forecasts": 25,
+        "ranges": 25,
+        "showdown_selected": 5,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "seen_test",
+      "style": "tight_weak"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4204,
+        "failed_forecasts": 0,
+        "public_forecasts": 27,
+        "ranges": 27,
+        "showdown_selected": 12,
+        "terminal_hands": 288
+      },
+      "source": "audit_recipes",
+      "split": "validation",
+      "style": "mixed"
+    },
+    {
+      "counts": {
+        "all_action_labels": 6163,
+        "failed_forecasts": 0,
+        "public_forecasts": 29,
+        "ranges": 29,
+        "showdown_selected": 9,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "seen_test",
+      "style": "mixed"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4594,
+        "failed_forecasts": 0,
+        "public_forecasts": 25,
+        "ranges": 25,
+        "showdown_selected": 1,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "unseen_player_test",
+      "style": "tight_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 6667,
+        "failed_forecasts": 0,
+        "public_forecasts": 42,
+        "ranges": 42,
+        "showdown_selected": 12,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "unseen_player_test",
+      "style": "loose_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 8738,
+        "failed_forecasts": 0,
+        "public_forecasts": 40,
+        "ranges": 40,
+        "showdown_selected": 26,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "unseen_player_test",
+      "style": "loose_passive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4773,
+        "failed_forecasts": 0,
+        "public_forecasts": 20,
+        "ranges": 20,
+        "showdown_selected": 4,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "unseen_player_test",
+      "style": "tight_weak"
+    },
+    {
+      "counts": {
+        "all_action_labels": 6557,
+        "failed_forecasts": 0,
+        "public_forecasts": 36,
+        "ranges": 36,
+        "showdown_selected": 17,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "unseen_player_test",
+      "style": "mixed"
+    },
+    {
+      "counts": {
+        "all_action_labels": 6734,
+        "failed_forecasts": 0,
+        "public_forecasts": 30,
+        "ranges": 30,
+        "showdown_selected": 11,
+        "terminal_hands": 432
+      },
+      "source": "audit_recipes",
+      "split": "unseen_player_test",
+      "style": "unseen_combination"
+    },
+    {
+      "counts": {
+        "all_action_labels": 3427,
+        "failed_forecasts": 0,
+        "public_forecasts": 20,
+        "ranges": 20,
+        "showdown_selected": 10,
+        "terminal_hands": 288
+      },
+      "source": "rank_price_tree",
+      "split": "validation",
+      "style": "tight_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5259,
+        "failed_forecasts": 0,
+        "public_forecasts": 19,
+        "ranges": 19,
+        "showdown_selected": 8,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "seen_test",
+      "style": "tight_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4037,
+        "failed_forecasts": 0,
+        "public_forecasts": 27,
+        "ranges": 27,
+        "showdown_selected": 7,
+        "terminal_hands": 288
+      },
+      "source": "rank_price_tree",
+      "split": "validation",
+      "style": "loose_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5932,
+        "failed_forecasts": 0,
+        "public_forecasts": 31,
+        "ranges": 31,
+        "showdown_selected": 7,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "seen_test",
+      "style": "loose_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5409,
+        "failed_forecasts": 0,
+        "public_forecasts": 34,
+        "ranges": 34,
+        "showdown_selected": 20,
+        "terminal_hands": 288
+      },
+      "source": "rank_price_tree",
+      "split": "validation",
+      "style": "loose_passive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 8199,
+        "failed_forecasts": 0,
+        "public_forecasts": 46,
+        "ranges": 46,
+        "showdown_selected": 28,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "seen_test",
+      "style": "loose_passive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 3162,
+        "failed_forecasts": 0,
+        "public_forecasts": 15,
+        "ranges": 15,
+        "showdown_selected": 3,
+        "terminal_hands": 288
+      },
+      "source": "rank_price_tree",
+      "split": "validation",
+      "style": "tight_weak"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4849,
+        "failed_forecasts": 0,
+        "public_forecasts": 32,
+        "ranges": 32,
+        "showdown_selected": 11,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "seen_test",
+      "style": "tight_weak"
+    },
+    {
+      "counts": {
+        "all_action_labels": 4882,
+        "failed_forecasts": 0,
+        "public_forecasts": 33,
+        "ranges": 33,
+        "showdown_selected": 15,
+        "terminal_hands": 288
+      },
+      "source": "rank_price_tree",
+      "split": "validation",
+      "style": "mixed"
+    },
+    {
+      "counts": {
+        "all_action_labels": 7260,
+        "failed_forecasts": 0,
+        "public_forecasts": 37,
+        "ranges": 37,
+        "showdown_selected": 11,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "seen_test",
+      "style": "mixed"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5639,
+        "failed_forecasts": 0,
+        "public_forecasts": 28,
+        "ranges": 28,
+        "showdown_selected": 7,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "unseen_player_test",
+      "style": "tight_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 6151,
+        "failed_forecasts": 0,
+        "public_forecasts": 24,
+        "ranges": 24,
+        "showdown_selected": 7,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "unseen_player_test",
+      "style": "loose_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 9510,
+        "failed_forecasts": 0,
+        "public_forecasts": 51,
+        "ranges": 51,
+        "showdown_selected": 40,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "unseen_player_test",
+      "style": "loose_passive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5278,
+        "failed_forecasts": 0,
+        "public_forecasts": 31,
+        "ranges": 31,
+        "showdown_selected": 10,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "unseen_player_test",
+      "style": "tight_weak"
+    },
+    {
+      "counts": {
+        "all_action_labels": 7045,
+        "failed_forecasts": 0,
+        "public_forecasts": 33,
+        "ranges": 33,
+        "showdown_selected": 14,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "unseen_player_test",
+      "style": "mixed"
+    },
+    {
+      "counts": {
+        "all_action_labels": 7112,
+        "failed_forecasts": 0,
+        "public_forecasts": 44,
+        "ranges": 44,
+        "showdown_selected": 17,
+        "terminal_hands": 432
+      },
+      "source": "rank_price_tree",
+      "split": "unseen_player_test",
+      "style": "unseen_combination"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5492,
+        "failed_forecasts": 0,
+        "public_forecasts": 28,
+        "ranges": 28,
+        "showdown_selected": 6,
+        "terminal_hands": 432
+      },
+      "source": "categorical_budget",
+      "split": "held_source_test",
+      "style": "tight_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5724,
+        "failed_forecasts": 0,
+        "public_forecasts": 43,
+        "ranges": 43,
+        "showdown_selected": 6,
+        "terminal_hands": 432
+      },
+      "source": "categorical_budget",
+      "split": "held_source_test",
+      "style": "loose_aggressive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 6338,
+        "failed_forecasts": 0,
+        "public_forecasts": 33,
+        "ranges": 33,
+        "showdown_selected": 15,
+        "terminal_hands": 432
+      },
+      "source": "categorical_budget",
+      "split": "held_source_test",
+      "style": "loose_passive"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5933,
+        "failed_forecasts": 0,
+        "public_forecasts": 36,
+        "ranges": 36,
+        "showdown_selected": 15,
+        "terminal_hands": 432
+      },
+      "source": "categorical_budget",
+      "split": "held_source_test",
+      "style": "tight_weak"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5985,
+        "failed_forecasts": 0,
+        "public_forecasts": 28,
+        "ranges": 28,
+        "showdown_selected": 9,
+        "terminal_hands": 432
+      },
+      "source": "categorical_budget",
+      "split": "held_source_test",
+      "style": "mixed"
+    },
+    {
+      "counts": {
+        "all_action_labels": 5636,
+        "failed_forecasts": 0,
+        "public_forecasts": 33,
+        "ranges": 33,
+        "showdown_selected": 9,
+        "terminal_hands": 432
+      },
+      "source": "categorical_budget",
+      "split": "held_source_test",
+      "style": "unseen_combination"
+    }
+  ],
+  "domains": [
+    [
+      "training",
+      "6e51a009d9323e67"
+    ],
+    [
+      "validation",
+      "3d651b42cbd2a173"
+    ],
+    [
+      "seen_test",
+      "97ea0c76a20e1b94"
+    ],
+    [
+      "unseen_player_test",
+      "bac294876fa5d9b4"
+    ],
+    [
+      "held_source_test",
+      "c1288e764b63f090"
+    ]
+  ],
+  "failed_or_late_forecasts": 0,
+  "format": "zoom8-public-range-export-v1",
+  "model_sha256": "976325aad96fbcc4e3c1ca13a879849e237fcf27688d5dce8a2284061ad45c7b",
+  "public_action_and_range_sample": 1177,
+  "rows_sha256": "d5cc99223785bdb93d38dba607063da3a010b6b3d10719a591d3854aa1ecbd95",
+  "showdown": "selection-conditioned diagnostic; no propensity weighting claim",
+  "wire_path": "experiments/generated/public-range-v1/predictions.jsonl"
+}

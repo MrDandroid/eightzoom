@@ -19,6 +19,8 @@ enum Mode {
     RiverTrial(river_trial::Args),
     /// Attribute changes in the Adaptive river policy on matched deals.
     Attribution(attribution::Args),
+    /// Train, score and independently evaluate public-history ranges.
+    PublicRange(range::Args),
     /// Analyze the released policies against independent rule and behavior references.
     Audit {
         #[command(subcommand)]
@@ -567,6 +569,7 @@ pub(super) fn run(
         Mode::Adaptive(args) => adaptive::run(&teacher,args),
         Mode::RiverTrial(args) => river_trial::run(&teacher, args),
         Mode::Attribution(args) => attribution::run(&teacher, args),
+        Mode::PublicRange(args) => range::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
             let student = load
@@ -835,3 +838,11 @@ mod adaptive;
 mod river_trial;
 #[path = "zoom8fit_attribution.rs"]
 mod attribution;
+#[path = "zoom8fit_public_range.rs"]
+mod public_range;
+#[path = "zoom8fit_range_data.rs"]
+mod range_data;
+#[path = "zoom8fit_range_bench.rs"]
+mod range_bench;
+#[path = "zoom8fit_range.rs"]
+mod range;

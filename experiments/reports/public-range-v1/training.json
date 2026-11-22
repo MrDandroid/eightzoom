@@ -1,0 +1,476 @@
+{
+  "action_classes": [
+    "fold",
+    "check",
+    "call",
+    "raise_small",
+    "raise_medium",
+    "raise_large",
+    "raise_all_in"
+  ],
+  "cohorts": [
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          12837,
+          580,
+          1795,
+          425,
+          657,
+          104,
+          18
+        ],
+        [
+          513,
+          1406,
+          122,
+          20,
+          479,
+          70,
+          27
+        ],
+        [
+          269,
+          771,
+          119,
+          4,
+          300,
+          47,
+          37
+        ],
+        [
+          116,
+          470,
+          71,
+          3,
+          155,
+          19,
+          36
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "audit_recipes",
+      "style": "tight_aggressive"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          10940,
+          269,
+          5774,
+          961,
+          1346,
+          673,
+          204
+        ],
+        [
+          801,
+          3060,
+          426,
+          10,
+          343,
+          247,
+          151
+        ],
+        [
+          581,
+          1899,
+          411,
+          8,
+          255,
+          196,
+          204
+        ],
+        [
+          295,
+          1180,
+          293,
+          3,
+          157,
+          129,
+          140
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "audit_recipes",
+      "style": "loose_aggressive"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          8286,
+          1479,
+          6756,
+          441,
+          139,
+          23,
+          11
+        ],
+        [
+          561,
+          7064,
+          338,
+          114,
+          202,
+          8,
+          6
+        ],
+        [
+          525,
+          6219,
+          539,
+          127,
+          298,
+          13,
+          9
+        ],
+        [
+          453,
+          5446,
+          740,
+          139,
+          348,
+          21,
+          35
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "audit_recipes",
+      "style": "loose_passive"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          12695,
+          992,
+          1464,
+          62,
+          48,
+          5,
+          0
+        ],
+        [
+          203,
+          2149,
+          72,
+          99,
+          88,
+          9,
+          0
+        ],
+        [
+          172,
+          1795,
+          111,
+          117,
+          95,
+          8,
+          1
+        ],
+        [
+          137,
+          1490,
+          159,
+          101,
+          116,
+          7,
+          2
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "audit_recipes",
+      "style": "tight_weak"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          11371,
+          703,
+          4124,
+          602,
+          661,
+          194,
+          25
+        ],
+        [
+          580,
+          3233,
+          311,
+          50,
+          324,
+          165,
+          31
+        ],
+        [
+          434,
+          2343,
+          379,
+          56,
+          304,
+          168,
+          70
+        ],
+        [
+          302,
+          1673,
+          390,
+          55,
+          264,
+          138,
+          87
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "audit_recipes",
+      "style": "mixed"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          12497,
+          544,
+          2088,
+          124,
+          1123,
+          0,
+          0
+        ],
+        [
+          154,
+          2550,
+          74,
+          29,
+          133,
+          0,
+          1
+        ],
+        [
+          183,
+          2159,
+          139,
+          27,
+          211,
+          0,
+          2
+        ],
+        [
+          157,
+          1793,
+          199,
+          18,
+          250,
+          0,
+          20
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "rank_price_tree",
+      "style": "tight_aggressive"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          11659,
+          407,
+          3613,
+          0,
+          1873,
+          277,
+          60
+        ],
+        [
+          653,
+          2854,
+          207,
+          0,
+          399,
+          41,
+          76
+        ],
+        [
+          418,
+          1883,
+          238,
+          0,
+          318,
+          64,
+          92
+        ],
+        [
+          295,
+          1083,
+          245,
+          0,
+          256,
+          83,
+          90
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "rank_price_tree",
+      "style": "loose_aggressive"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          9109,
+          1281,
+          5837,
+          689,
+          62,
+          0,
+          1
+        ],
+        [
+          158,
+          6764,
+          99,
+          75,
+          15,
+          0,
+          0
+        ],
+        [
+          339,
+          6110,
+          401,
+          234,
+          51,
+          0,
+          0
+        ],
+        [
+          344,
+          5090,
+          992,
+          447,
+          114,
+          0,
+          3
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "rank_price_tree",
+      "style": "loose_passive"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          12769,
+          755,
+          1567,
+          694,
+          0,
+          0,
+          0
+        ],
+        [
+          40,
+          2319,
+          13,
+          37,
+          0,
+          0,
+          0
+        ],
+        [
+          74,
+          2151,
+          59,
+          93,
+          0,
+          0,
+          0
+        ],
+        [
+          116,
+          1834,
+          155,
+          189,
+          0,
+          0,
+          0
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "rank_price_tree",
+      "style": "tight_weak"
+    },
+    {
+      "hands": 2016,
+      "labels_by_street_class": [
+        [
+          10276,
+          923,
+          4958,
+          290,
+          889,
+          64,
+          4
+        ],
+        [
+          699,
+          5093,
+          212,
+          15,
+          346,
+          16,
+          12
+        ],
+        [
+          601,
+          3867,
+          415,
+          64,
+          389,
+          38,
+          22
+        ],
+        [
+          416,
+          2776,
+          728,
+          119,
+          400,
+          71,
+          69
+        ]
+      ],
+      "rejected": 0,
+      "sessions": 84,
+      "source": "rank_price_tree",
+      "style": "mixed"
+    }
+  ],
+  "excluded_from_fit": {
+    "source": "categorical_budget",
+    "style_in_every_source": "unseen_combination"
+  },
+  "folded_cards": "known only as synthetic supervision",
+  "format": "zoom8-public-range-training-v1",
+  "hands": 20160,
+  "hands_per_session": 24,
+  "labels": 290511,
+  "model_sha256": "976325aad96fbcc4e3c1ca13a879849e237fcf27688d5dce8a2284061ad45c7b",
+  "observations": 290511,
+  "sessions": 840,
+  "training_domain": "6e51a009d9323e67"
+}

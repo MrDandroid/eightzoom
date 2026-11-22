@@ -365,14 +365,16 @@ fn one_draw(
     axis: ProbeAxis,
     posterior: Option<&RiverPosterior>,
     constrain: Option<&dyn Fn(&Hand, PlayerAction) -> PlayerAction>,
+    learned: Option<&public_range::Prepared>,
 ) -> Option<([f64; 3], [[i64; sizing::SIZES]; 3])> {
     if Instant::now() >= deadline {
         return None;
     }
     let hero = hand.to_act();
-    let (world, weights) = match posterior {
-        Some(posterior) => (posterior.world(hand, rng), [1.; 3]),
-        None => {
+    let (world, weights) = match (learned, posterior) {
+        (Some(posterior), _) => (posterior.world(hand, rng)?, [1.; 3]),
+        (_, Some(posterior)) => (posterior.world(hand, rng), [1.; 3]),
+        _ => {
             let mut world = hand.clone();
             world.resample_hidden(Some(hero), rng);
             let weights = if axis == ProbeAxis::LegacyRange {
@@ -575,6 +577,7 @@ pub(super) enum RiverInput<'a> {
     ForcedSchedule,
     SharedPosterior,
     CompactMenu(&'a dyn Fn(&Hand) -> Vec<PlayerAction>),
+    Learned(&'a dyn Fn(&Hand, Instant) -> Option<public_range::Prepared>),
 }
 
 pub(super) fn decide(
@@ -736,6 +739,17 @@ pub(super) fn decide_with_river_input(
         return result;
     }
     let beliefs = beliefs::Beliefs::new(hand, profile);
+    let learned = if let RiverInput::Learned(prepare) = input {
+        let Some(posterior) = prepare(hand, deadline) else {
+            result.timed_out = Instant::now() >= deadline;
+            result.reason = "public-range-unavailable";
+            result.elapsed_us = start_time_us(started);
+            return result;
+        };
+        Some(posterior)
+    } else {
+        None
+    };
     let posterior = if matches!(input, RiverInput::SharedPosterior) {
         let posterior = beliefs
             .paired_ranges(hand, full, deadline)
@@ -786,6 +800,7 @@ pub(super) fn decide_with_river_input(
             config.probe_axis,
             posterior.as_ref(),
             constrain,
+            learned.as_ref(),
         ) else {
             result.timed_out = true;
             break;
