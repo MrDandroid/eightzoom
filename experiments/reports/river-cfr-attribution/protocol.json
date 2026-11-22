@@ -1,0 +1,58 @@
+{
+  "format": "eightzoom-river-cfr-correctness-and-attribution-v1",
+  "comparison_commit": "2f2a01c16fb3ef3bc854eeb515a66a538711125c",
+  "scope": "Eight-seat 1/2/4 live UTG straddle, no ante, 50–300BB, 200 ticks/BB, 5% rake capped at 5BB. Experiment only. Teacher, Student B and published Adaptive stay frozen.",
+  "cfr_correctness": {
+    "reference": "Independent normal-form enumeration and equilibrium certificates. Compare against the concrete eightzoom RiverSolver, including its two seat passes, positive regret truncation, reach-weighted linear strategy averages, exact chip settlement, hole-card blockers and action extraction.",
+    "fixtures": [
+      "pure value versus bluff-catcher",
+      "value and bluff versus a bluff-catcher with weighted types",
+      "check versus bet and two concrete sizes",
+      "asymmetric stacks and varying pots",
+      "tying ranks and odd chips",
+      "card removal",
+      "uncapped action-dependent rake",
+      "constant capped rake and zero-rake controls"
+    ],
+    "settlement_tolerance_ticks": 0,
+    "probability_tolerance_absolute": 1e-10,
+    "counterfactual_and_best_response_tolerance_root_pots": 1e-8,
+    "deployment_iterations": 96,
+    "max_deployment_nashconv_root_pots": 0.02,
+    "max_high_iteration_constant_sum_nashconv_root_pots": 0.005,
+    "high_iteration_checkpoint_at_least": 1536,
+    "nashconv_definition": "Sum of the two independent unilateral gains from best-responding to the extracted average; heads-up constant-sum exploitability is half of this sum. A general-sum Nash gap is valid; zero-sum minimax guarantees require strategic equivalence.",
+    "required": "Exact settlement and structural invariants in every fixture; all fixture average strategies must meet the 96-iteration Nash gap. Constant-sum and strategically transformed zero-sum controls must meet the tighter high-iteration gap. Compare probabilities only against identified optimum or invariant, and retain all fixture rows before and after any implementation correction.",
+    "stop": "If a correctness condition fails after any isolated implementation fix, do not run CFR range-response or performance arms. Do not alter the accuracy gate or fixtures after observing the audit."
+  },
+  "adaptive_attribution": {
+    "arms": [
+      "original scheduling, original range, original menu",
+      "forced deep scheduling, original range, original menu",
+      "original scheduling, new public-history range, original menu",
+      "original scheduling, original range, new concrete menu",
+      "forced deep scheduling, new public-history range, new concrete menu"
+    ],
+    "datasets": "Replay the published 14,784-hand development diagnostic and run a disjoint synthetic deck domain, balanced across fixed seats and stacks.",
+    "report": "Whole-hand net BB/100 with 95% intervals over independent six-deck clusters, each single input change relative to original, combined effect, and combined-minus-sum interaction residual. An effect is supported in the fresh diagnostic if its two-sided interval excludes zero. A residual that excludes zero leaves part of the change unattributable to a single input. These five arms do not identify individual interaction terms.",
+    "independent_of_cfr_correctness": true
+  },
+  "cfr_range_response_gate": {
+    "requires_cfr_correctness_pass": true,
+    "conditions": "Rotate only separately constructed range priors and response policies on identical public snapshots/action menu/fixed iteration cap and seeds. Any synthetic calibration must be described as synthetic. No reuse of original Teacher response for the independent condition or naive use of observed showdown ranges."
+  },
+  "cfr_promotion_gate": {
+    "requires_cfr_correctness_pass": true,
+    "independent_fresh_decks_only": true,
+    "minimum_gain_bb100": 3,
+    "minimum_lower95_vs_teacher_bb100": 0,
+    "minimum_lower95_vs_forced_deep_bb100": 0,
+    "loose_aggressive_lower95_vs_teacher_floor_bb100": -15,
+    "cvar10_max_loss_bb": 2,
+    "worst_hand_max_loss_bb": 25,
+    "maximum_end_to_end_ms": 3000,
+    "preflight_machine_cap_seconds": 1200,
+    "reference_full_deck_clusters": 71610,
+    "stop": "No blind when correctness is blocked, the frozen practical gain is underpowered within the local cap, or the independently grounded range and response rankings fail to stabilize. One prespecified independent full-hand evaluation at most."
+  }
+}
