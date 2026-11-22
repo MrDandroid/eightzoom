@@ -39,7 +39,15 @@
   },
   "cfr_range_response_gate": {
     "requires_cfr_correctness_pass": true,
-    "conditions": "Rotate only separately constructed range priors and response policies on identical public snapshots/action menu/fixed iteration cap and seeds. Any synthetic calibration must be described as synthetic. No reuse of original Teacher response for the independent condition or naive use of observed showdown ranges."
+    "conditions": "Rotate only separately constructed range priors and response policies on identical public snapshots/action menu/fixed iteration cap and seeds. Any synthetic calibration must be described as synthetic. No reuse of original Teacher response for the independent condition or naive use of observed showdown ranges.",
+    "deck_domain": "edf3055b6a1ca82e",
+    "deals_per_cell": 48,
+    "wall_cap_minutes": 8,
+    "arm_A": "original ranges, original endogenous CFR+ opponent",
+    "arm_B": "independent range, original endogenous CFR+ opponent",
+    "arm_C": "original ranges, independently fitted fixed opponent",
+    "arm_D": "independent range, independently fitted fixed opponent",
+    "main_effects": "Average of both conditional effects, with deck-cluster paired intervals. Interaction is D minus B minus C plus A."
   },
   "cfr_promotion_gate": {
     "requires_cfr_correctness_pass": true,
@@ -53,6 +61,10 @@
     "maximum_end_to_end_ms": 3000,
     "preflight_machine_cap_seconds": 1200,
     "reference_full_deck_clusters": 71610,
+    "candidate": "Always the model with both independent synthetic components, specified before observing factor outcomes.",
+    "pilot": "24 decks/cell on the old development domain for throughput and clustered variance, duration cap 6 minutes. No pilot outcomes are used for admission.",
+    "reserved_blind_domain": "39cc12fa383444db",
+    "planning": "Use the higher of raw and within-cell design-equivalent variances. Two-sided 95% intervals and 80% marginal power for +3 BB/100 against both Teacher and forced deep and for the loose-aggressive noninferiority floor, rounded up to complete cells, with 25% runtime allowance.",
     "stop": "No blind when correctness is blocked, the frozen practical gain is underpowered within the local cap, or the independently grounded range and response rankings fail to stabilize. One prespecified independent full-hand evaluation at most."
   }
 }
