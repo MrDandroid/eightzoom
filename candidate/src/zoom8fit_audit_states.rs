@@ -6,6 +6,9 @@ use std::io::{BufWriter, Write};
 pub(super) const TRAIN: u64 = 0xb142_d8a5_61c7_e023;
 const DEVELOPMENT: u64 = 0x3168_af24_71d0_ce5b;
 const FINAL: u64 = 0xe1c8_582f_36b0_9ad4;
+pub(super) const SIZE_TRAIN: u64 = 0x6124_78ef_5b2a_f0d9;
+pub(super) const SIZE_DEV: u64 = 0x5bce_e3a0_b861_2207;
+pub(super) const SIZE_FINAL: u64 = 0xac80_70ef_9922_d4f3;
 const SESSION_HANDS: usize = 16;
 const MATERIAL_BB: f64 = 2.;
 
@@ -99,7 +102,12 @@ fn sample_positions(
                                 _ => profile.action(&teacher.planner, &hand, &history, key, base),
                             };
                             if data::slot(menu(&hand), base).is_some()
-                                && (!for_training || teacher.planner.accepts(&hand, base))
+                                && (!for_training
+                                    || if domain == SIZE_TRAIN {
+                                        sizing::eligible(&hand)
+                                    } else {
+                                        teacher.planner.accepts(&hand, base)
+                                    })
                             {
                                 counts[street] += 1;
                                 if rng.random_range(0..counts[street]) == 0 {
@@ -297,25 +305,12 @@ fn reference(
 ) -> Reference {
     let hand = &state.hand;
     let hero = hand.to_act();
-    let mut moves: Vec<_> = menu(hand).into_iter().flatten().collect();
+    let moves: Vec<_> = if extra_sizes {
+        sizing::menu_wide(hand).into_iter().flatten().collect()
+    } else {
+        menu(hand).into_iter().flatten().collect()
+    };
     let baseline = moves.iter().position(|&a| a == state.base).unwrap();
-    if extra_sizes {
-        if let Some((lo, hi)) = hand.raise_bounds() {
-            let call = hand.to_call().min(hand.stack(hero));
-            let pot = public_pot(hand) + call;
-            for size in [
-                lo,
-                (hand.current_bet() + pot / 3).clamp(lo, hi),
-                (hand.current_bet() + pot * 3 / 4).clamp(lo, hi),
-                hi,
-            ] {
-                let action = PlayerAction::RaiseTo(size);
-                if !moves.contains(&action) {
-                    moves.push(action);
-                }
-            }
-        }
-    }
     let mut absolute = vec![[Difference::default(); 2]; moves.len()];
     let mut delta = absolute.clone();
     let mut rows: [Vec<_>; 2] = Default::default();
@@ -407,6 +402,68 @@ pub(super) fn collect(
     };
     data::validate_groups(&dataset)?;
     Ok(dataset)
+}
+
+pub(super) fn fit_sizing(
+    teacher: &Teacher<'_>,
+    original: &model::Model,
+    parent: [u8; 32],
+    positions: u32,
+    samples: u32,
+    epochs: u32,
+    seed: u64,
+    margin: f32,
+    exposure_cost: f32,
+) -> Result<(sizing::Policy, serde_json::Value), String> {
+    let markets = populations(teacher, SIZE_TRAIN);
+    let cases = sample_positions(teacher, original, &markets, SIZE_TRAIN, positions, true)?;
+    eprintln!(
+        "Expanded action labels: {} decisions with {samples} paired draws per reference",
+        cases.len()
+    );
+    let rows = cases
+        .into_par_iter()
+        .map(|state| {
+            let hand = &state.hand;
+            let fallback = original
+                .choose(
+                    model::Student::B,
+                    teacher,
+                    hand,
+                    &state.history,
+                    &state.profile,
+                    state.base,
+                )
+                .action;
+            let actions = sizing::menu_wide(hand);
+            let r = reference(teacher, &state, &markets, samples, true);
+            let fallback_ref = r.slot(fallback);
+            let scale = f64::from(data::eligible_chips(hand)) / f64::from(BB);
+            sizing::Sample {
+                input: sizing::features_wide(
+                    hand,
+                    &state.history,
+                    &state.profile,
+                    state.base,
+                    fallback,
+                    actions,
+                ),
+                stratum: data::stratum(hand),
+                base: actions.iter().position(|a| *a == Some(fallback)).unwrap(),
+                session: state.session,
+                hand: state.hand_id,
+                decision: state.path.len(),
+                validation: state.validation,
+                pair: actions.map(|a| a.map_or([None; 2], |a| r.regret(r.slot(a), fallback_ref))),
+                scale,
+                incremental_exposure: sizing::incremental_exposure(hand, actions, fallback),
+            }
+        })
+        .collect();
+    let (head, mut report) =
+        sizing::fit(rows, parent, samples, seed, epochs, margin, exposure_cost)?;
+    report["deck_domain"] = format!("{SIZE_TRAIN:016x}").into();
+    Ok((head, report))
 }
 
 #[derive(Default, Serialize)]
@@ -751,10 +808,11 @@ pub(super) fn audit(
     samples: u32,
     details: Option<&Path>,
 ) -> Result<serde_json::Value, String> {
-    let domain = if split == Split::Final {
-        FINAL
-    } else {
-        DEVELOPMENT
+    let domain = match (candidate.0.has_sizing(), split) {
+        (true, Split::Final) => SIZE_FINAL,
+        (true, Split::Calibration) => SIZE_DEV,
+        (false, Split::Final) => FINAL,
+        (false, Split::Calibration) => DEVELOPMENT,
     };
     let markets = populations(teacher, domain);
     let states = sample_positions(teacher, &original.0, &markets, domain, positions, false)?;

@@ -110,6 +110,25 @@ enum Mode {
 
 #[derive(Subcommand)]
 enum AuditMode {
+    /// Fit an offline value correction over the expanded, engine-legal size menu.
+    Widen {
+        #[arg(long)]
+        load: PathBuf,
+        #[arg(long)]
+        save: PathBuf,
+        #[arg(long, default_value_t = 56000, value_parser = clap::value_parser!(u32).range(128..=200000))]
+        positions: u32,
+        #[arg(long, default_value_t = 128, value_parser = clap::value_parser!(u32).range(64..=1024))]
+        samples: u32,
+        #[arg(long, default_value_t = 48, value_parser = clap::value_parser!(u32).range(1..=120))]
+        epochs: u32,
+        #[arg(long, default_value_t = 868291)]
+        seed: u64,
+        #[arg(long, default_value_t = 0.22)]
+        margin: f32,
+        #[arg(long, default_value_t = 0.08)]
+        exposure_cost: f32,
+    },
     Math {
         #[arg(long, default_value_t = 1874631)]
         seed: u64,
@@ -731,6 +750,19 @@ fn run_audit(teacher: &Teacher<'_>, operation: AuditMode) -> Result<(), String> 
 
 fn audit_report(teacher: &Teacher<'_>, operation: AuditMode) -> Result<(), String> {
     let report = match operation {
+        AuditMode::Widen { load, save, positions, samples, epochs, seed, margin, exposure_cost } => {
+            if save.exists() || !(0.05..=2.).contains(&margin) || !(0.0..=1.).contains(&exposure_cost) {
+                return Err("sizing output exists or decision/exposure margins are invalid".into());
+            }
+            let (mut original, original_sha) = model::Model::load(teacher, &load)?;
+            if original.has_sizing() {
+                return Err("load the frozen original Student B as sizing fallback".into());
+            }
+            let (head, mut stats) = audit_states::fit_sizing(teacher, &original, original_sha, positions, samples, epochs, seed, margin, exposure_cost)?;
+            original.save_sizing(&save, head)?;
+            stats["model_sha256"] = hex(&hash(&fs::read(&save).map_err(|e|e.to_string())?)).into();
+            stats
+        }
         AuditMode::Math { seed, cases } => audit_math::run(seed, cases)?,
         AuditMode::States { load, candidate, split, positions, samples, details } => {
             let original = model::Model::load(teacher, &load)?;
@@ -785,3 +817,5 @@ mod audit_behavior;
 mod audit_math;
 #[path = "zoom8fit_audit_states.rs"]
 mod audit_states;
+#[path = "zoom8fit_sizing.rs"]
+mod sizing;

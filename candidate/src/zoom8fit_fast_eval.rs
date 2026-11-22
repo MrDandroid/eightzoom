@@ -193,7 +193,7 @@ impl Match<'_> {
                 let base = self.teacher.planner.base(&hand);
                 if track_eligible && (self.teacher.gate(&hand, profile, base)
                     || self.audit_candidate.is_some_and(|m|m.permits_independent_context(&hand,profile)
-                        && self.teacher.planner.accepts(&hand,base))) {
+                        && if m.has_sizing() {sizing::eligible(&hand)} else {self.teacher.planner.accepts(&hand,base)})) {
                     eligible |= 1 << street;
                 }
                 let acted_variant = if switch_street.is_some_and(|s| s != street) {
@@ -371,6 +371,8 @@ fn risk(mut values: Vec<i64>) -> Risk {
 
 pub(super) const AUDIT_DEVELOPMENT_DOMAIN: u64 = 0x8fa4_7621_35bc_9d03;
 pub(super) const AUDIT_FINAL_DOMAIN: u64 = 0xd02f_5a91_87e3_4c16;
+pub(super) const SIZE_DEV_DOMAIN: u64 = 0xdbbe_0591_63ef_2dc4;
+pub(super) const SIZE_FINAL_DOMAIN: u64 = 0x96ab_75c1_2ff0_d834;
 
 pub(super) fn evaluate_audit(
     teacher: &Teacher<'_>, original: &Model, candidate: &Model,
@@ -380,7 +382,12 @@ pub(super) fn evaluate_audit(
     if deals % (SPAN * 3) != 0 || deals < SPAN * 6 {
         return Err("audit deals must be divisible by 36 and include at least two clusters per market".into());
     }
-    let domain = if split == Split::Final { AUDIT_FINAL_DOMAIN } else { AUDIT_DEVELOPMENT_DOMAIN };
+    let domain = match (candidate.has_sizing(),split) {
+        (true,Split::Final) => SIZE_FINAL_DOMAIN,
+        (true,Split::Calibration) => SIZE_DEV_DOMAIN,
+        (false,Split::Final) => AUDIT_FINAL_DOMAIN,
+        (false,Split::Calibration) => AUDIT_DEVELOPMENT_DOMAIN,
+    };
     let seeds: [u64; 3] = std::array::from_fn(|i| scramble(domain ^ 0x85d1_2217_e56a_1bc4 ^ i as u64));
     let markets = seeds.map(|seed| audit_behavior::Population::new(seed, teacher.fees));
     let names = audit_behavior::POOLS;
@@ -753,6 +760,7 @@ impl crate::zoom8mix::LocalPolicy for Practice<'_> {
                 "{}",
                 self.model.explain(
                     self.student,
+                    self.teacher,
                     hand,
                     &self.history,
                     &self.profile,

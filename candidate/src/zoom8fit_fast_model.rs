@@ -4,6 +4,7 @@ use data::{eligible_chips, inputs, mask, stratum, Driver};
 
 pub(super) const MAGIC: &[u8; 8] = b"NR8FSM01";
 const INDEPENDENT_MAGIC: &[u8; 8] = b"NR8FSM02";
+const SIZING_MAGIC: &[u8;8] = b"NR8FSM03";
 const A_LAYOUT: &[usize] = &[data::FEATURES, 64, 40, 2 * ACTIONS];
 const B_LAYOUT: &[usize] = &[data::FEATURES, 64, 40, 6 * ACTIONS];
 const MIN_SCOPE: u32 = 12;
@@ -88,6 +89,8 @@ pub(super) struct Model {
     nets: [StreetNetworks; 4],
     #[serde(skip)]
     independent_support: Option<Vec<[u32; 32]>>,
+    #[serde(skip)]
+    sizing: Option<sizing::Policy>,
 }
 
 impl Model {
@@ -99,6 +102,11 @@ impl Model {
             let ((mut model, counts), digest): ((Self, Vec<[u32; 32]>), _) = read_envelope(path, INDEPENDENT_MAGIC)?;
             if counts.len() != data::STRATA {return Err("invalid independent support layout".into());}
             model.independent_support = Some(counts);
+            (model, digest)
+        } else if &header == SIZING_MAGIC {
+            let ((mut model, sizing), digest): ((Self, sizing::Policy), _) = read_envelope(path, SIZING_MAGIC)?;
+            sizing.validate()?;
+            model.sizing = Some(sizing);
             (model, digest)
         } else {
             read_envelope(path, MAGIC)?
@@ -124,8 +132,18 @@ impl Model {
         write_envelope(path, INDEPENDENT_MAGIC, &(self, support))
     }
 
+    pub(super) fn has_sizing(&self) -> bool {self.sizing.is_some()}
+
+    pub(super) fn save_sizing(&mut self, path: &Path, sizing: sizing::Policy) -> Result<(),String> {
+        if self.independent_support.is_some() || self.sizing.is_some() {
+            return Err("sizing fallback must be the original model format".into());
+        }
+        sizing.validate()?;
+        write_envelope(path, SIZING_MAGIC, &(self, sizing))
+    }
+
     pub(super) fn permits_independent_context(&self, hand: &Hand, profile: &opponents::Profile) -> bool {
-        self.independent_support.is_some() && (0..8).filter(|&p|p!=hand.to_act()&&!hand.folded(p))
+        (self.independent_support.is_some() || self.sizing.is_some()) && (0..8).filter(|&p|p!=hand.to_act()&&!hand.folded(p))
             .all(|p|profile.opening_evidence(p).0.into_iter().sum::<u32>()>=80)
     }
 
@@ -145,6 +163,17 @@ impl Model {
         profile: &opponents::Profile,
         base: PlayerAction,
     ) -> Choice {
+        let fallback = self.choose_standard(student,teacher,hand,history,profile,base);
+        if let Some(sizing) = self.sizing.as_ref().filter(|_| student == Student::B) {
+            if self.permits_independent_context(hand,profile) && sizing::eligible(hand) {
+                return sizing.choose(hand,history,profile,base,fallback);
+            }
+        }
+        fallback
+    }
+
+    fn choose_standard(&self, student: Student, teacher: &Teacher<'_>, hand: &Hand,
+        history: &league::PublicHistory, profile: &opponents::Profile, base:PlayerAction) -> Choice {
         let stopped = |route| Choice {
             action: base,
             route,
@@ -152,7 +181,8 @@ impl Model {
             nearest_scope_samples: 0,
         };
         let pressured = profile.prefer_lookahead(hand);
-        let independent = !pressured && student == Student::B && self.permits_independent_context(hand, profile);
+        let independent = !pressured && student == Student::B && self.independent_support.is_some()
+            && self.permits_independent_context(hand, profile);
         if !pressured && !independent {
             return stopped(Route::InactiveProfile);
         }
@@ -195,12 +225,17 @@ impl Model {
     pub(super) fn explain(
         &self,
         student: Student,
+        teacher: &Teacher<'_>,
         hand: &Hand,
         history: &league::PublicHistory,
         profile: &opponents::Profile,
         base: PlayerAction,
         choice: &Choice,
     ) -> serde_json::Value {
+        if let Some(sizing) = self.sizing.as_ref().filter(|_| student == Student::B) {
+            let fallback=self.choose_standard(student,teacher,hand,history,profile,base);
+            return sizing.explain(hand,history,profile,base,fallback.action,choice);
+        }
         let moves = menu(hand);
         let result = self
             .head(student, hand.street() as usize)
@@ -505,6 +540,7 @@ pub(super) fn fit(
         support,
         nets: nets.try_into().ok().unwrap(),
         independent_support: None,
+        sizing: None,
     };
     let validation:Vec<_>=[Student::A,Student::B].into_iter().map(|student| {
         let mut totals=[[0u64;8];4];

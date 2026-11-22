@@ -89,6 +89,22 @@ $work = 'experiments/generated/teacher-audit'
 
 外部对照从 [GTOpen 固定提交](https://github.com/MatthewPDingle/GTOpen/tree/eb5ccd671223293527f36d219cfe33baf0b0475c) 构建。将 [对照适配器](verification/gtopen_river_reference.rs) 放入上游 `crates/solver/examples/eightzoom_river_reference.rs`，在上游根目录运行 `cargo run --locked --release -p solver --example eightzoom_river_reference`。该对照固定河牌行动、底池、有效筹码、抽水和指定对手范围。NoRegrets 源码仅用于 2–6 人桌的架构对照。
 
+#### 下注尺寸终验
+
+`pluribus-sizing-study.exe` 中的 `audit widen` 保留原 B 的决策作为回退，并逐局面加入最小合法加注、三分之一底池、四分之三底池和全下。重复尺寸会被合并。新网络以两套独立回应下相对原 B 的配对收益为目标，预测收益必须同时覆盖预设优势和额外投入成本。最终独立留出与历史所有审计使用不同的牌序域。终验仍观测到相同的 49 个共同大幅落后局面，因此新模型未晋级，仅供复现。[下注尺寸终验](experiments/reports/zoom8-sizing-final.json)
+
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated/sizing-final
+$base = @('zoom8-fit', '--anchor', 'zoom8-mix-trained.nrm', 'fast')
+$old = 'models/zoom8-fast-v1-r3.nrf'
+$wide = 'models/zoom8-sizing-study.nrf'
+$work = 'experiments/generated/sizing-final'
+.\pluribus-sizing-study.exe @base audit widen --load $old --save "$work/local-model.nrf" --positions 56000 --samples 128 --epochs 48 --seed 868291 --margin 0.22 --exposure-cost 0.08
+.\pluribus-sizing-study.exe @base profile --load $wide --hands 1800 | Set-Content -Encoding Ascii "$work/local-perf.json"
+.\pluribus-sizing-study.exe @base audit states --load $old --candidate $wide --split final --positions 3600 --samples 256 --details "$work/local-states.jsonl" | Set-Content -Encoding Ascii "$work/local-states.json"
+.\pluribus-sizing-study.exe @base audit compare --load $old --candidate $wide --split final --deals 3600 --performance "$work/local-perf.json" | Set-Content -Encoding Ascii "$work/local-matches.json"
+~~~
+
 ### 一键离线练习
 
 双击 [Play-Zoom8.cmd](Play-Zoom8.cmd) 后选择座位和机器人风格。程序先按所选风格模拟一批历史公开行动，随后轮到你决定下注。每手完成后，程序把对手公开行动纳入画像，后续牌局可按证据启用四街推演。一键入口每次启动新会话。使用下面的命令可保存或恢复会话画像、牌序进度和统计。
