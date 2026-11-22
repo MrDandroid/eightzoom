@@ -285,6 +285,21 @@ impl Hand {
         self.advance(p);
     }
 
+    /// Voluntarily relinquish pot eligibility, including out of turn and when
+    /// checking is free. Reserved for explicit fast-fold UI actions; the normal
+    /// policy action semantics remain unchanged. Committed chips stay in the pot.
+    pub fn fold_seat(&mut self, seat: usize) -> Result<(), &'static str> {
+        if seat >= self.n || self.terminal || self.folded[seat] || self.allin[seat] {
+            return Err("cannot_fold_inactive_seat");
+        }
+        let pending = self.to_act;
+        self.folded[seat] = true;
+        self.acted[seat] = true;
+        // Starting just before the pending actor preserves that actor when an
+        // unrelated seat leaves; advance handles round completion and winners.
+        self.advance(if pending == seat { seat } else { (pending+self.n-1)%self.n });
+        Ok(())
+    }
     pub fn is_zoom8(&self) -> bool {
         self.zoom.is_some()
     }
@@ -336,6 +351,23 @@ impl Hand {
     fn settle(&self, rank: impl Fn(usize) -> u32) -> [i64; MAX_PLAYERS] {
         debug_assert!(self.terminal);
         let mut winnings = [0u64; MAX_PLAYERS];
+        let mut contributions = self.hand_commit;
+        // A voluntary out-of-turn fold can leave the folder as the unique
+        // largest contributor. Their uncalled excess is a refund, not dead
+        // matched money, even though their hand is no longer eligible to win.
+        // Ordinary live-largest settlement remains unchanged below.
+        let mut refund = 0u64;
+        for seat in 0..self.n {
+            if !self.folded[seat] { continue; }
+            let covered = (0..self.n).filter(|&p| p != seat)
+                .map(|p| contributions[p]).max().unwrap_or(0);
+            if contributions[seat] > covered {
+                refund = u64::from(contributions[seat] - covered);
+                contributions[seat] = covered;
+                winnings[seat] = refund;
+                break;
+            }
+        }
         let matched = if self.zoom.is_some() { self.matched_pot() } else { 0 };
         let rake = self.rake_on(matched);
 
@@ -346,7 +378,7 @@ impl Hand {
             .filter(|&p| !self.folded[p])
             .collect();
         if live.len() == 1 {
-            winnings[live[0]] = u64::from(self.pot()) - rake;
+            winnings[live[0]] += u64::from(self.pot()) - refund - rake;
         } else {
             // Showdown across side-pot layers.
             debug_assert_eq!(self.board_len, 5);
@@ -359,20 +391,29 @@ impl Hand {
             // does not create its own pot or award an extra odd chip.
             let mut levels: Vec<u32> = (0..self.n)
                 .filter(|&p| !self.is_zoom8() || !self.folded[p])
-                .map(|p| self.hand_commit[p])
+                .map(|p| contributions[p])
                 .filter(|&c| c > 0)
                 .collect();
+            let highest_live = live.iter().map(|&p| contributions[p]).max().unwrap_or(0);
+            // If every hand contesting a side-pot layer has voluntarily folded,
+            // its matched dead chips join the highest remaining eligible layer.
+            // This has no effect on states reached by ordinary in-turn play.
+            let dead_tail: u64 = contributions[..self.n].iter()
+                .map(|&c| u64::from(c.saturating_sub(highest_live))).sum();
+            levels.retain(|&level| level <= highest_live);
+            if levels.is_empty() && dead_tail > 0 { levels.push(0); }
             levels.sort_unstable();
             levels.dedup();
 
             let mut prev = 0u32;
             let mut settled_matched = 0;
             let mut settled_rake = 0;
-            for &level in &levels {
-                let layer: u64 = self.hand_commit[..self.n]
+            for (index, &level) in levels.iter().enumerate() {
+                let mut layer: u64 = contributions[..self.n]
                     .iter()
                     .map(|&c| (c.min(level).saturating_sub(prev)) as u64)
                     .sum();
+                if index + 1 == levels.len() { layer += dead_tail; }
                 // Allocate the single hand fee proportionally. Cumulative
                 // rounding charges exactly the fee, never rakes a refund,
                 // and does not depend on how many side pots were formed.
@@ -1219,6 +1260,120 @@ mod tests {
                     assert!(u[p] >= -(stacks[p] as i64), "lost more than stack");
                 }
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod voluntary_fold_tests {
+    use super::*;
+    #[test]
+    fn voluntary_fold_preserves_pending_actor_and_paid_blind() {
+        let cfg=HandConfig{num_players:8,stack:20000,sb:100,bb:200};
+        let mut h=Hand::new_zoom8(&cfg,7,crate::cards::fresh_deck(),&[20000;8],&ZoomRules::default());
+        assert_eq!(h.hand_commit(0),100);
+        let actor=h.to_act();
+        h.fold_seat(0).unwrap();
+        assert!(h.folded(0)); assert_eq!(h.to_act(),actor);
+        while !h.is_terminal(){h.apply(PlayerAction::CheckCall);}
+        assert_eq!(h.utilities()[0],-100);
+        assert_eq!(h.utilities().iter().sum::<i64>(),-(h.rake_chips() as i64));
+        assert!(h.fold_seat(1).is_err());
+    }
+    #[test]
+    fn voluntary_fold_allin_rejected_and_free_check_relinquishes_eligibility() {
+        let cfg=HandConfig{num_players:8,stack:20000,sb:100,bb:200};
+        let mut h=Hand::new_zoom8(&cfg,0,crate::cards::fresh_deck(),&[20000;8],&ZoomRules::default());
+        while h.street()==Street::Preflop {h.apply(PlayerAction::CheckCall);}
+        assert!(h.can_check()); let seat=h.to_act(); h.fold_seat(seat).unwrap(); assert!(h.folded(seat));
+        let mut h=Hand::new_zoom8(&cfg,0,crate::cards::fresh_deck(),&[100;8],&ZoomRules::default());
+        assert!(h.all_in(1)); let before=h.clone(); assert!(h.fold_seat(1).is_err()); assert_eq!(h.to_act(),before.to_act()); assert_eq!(h.folded(1),before.folded(1));
+    }
+}
+
+#[cfg(test)]
+mod voluntary_fold_settlement_tests {
+    use super::*;
+    fn raised(stacks: [u32;8]) -> Hand {
+        let cfg=HandConfig{num_players:8,stack:20000,sb:100,bb:200};
+        let mut h=Hand::new_zoom8(&cfg,4,crate::cards::fresh_deck(),&stacks,&ZoomRules::default());
+        assert_eq!(h.to_act(),0);
+        h.apply(PlayerAction::RaiseTo(19000)); h
+    }
+    #[test]
+    fn voluntary_fold_refunds_unique_unmatched_excess_at_showdown() {
+        let mut h=raised([20000,10000,10000,10000,10000,10000,10000,10000]);
+        h.fold_seat(0).unwrap();
+        while !h.is_terminal(){h.apply(PlayerAction::CheckCall);}
+        assert_eq!(h.pot(),89000); assert_eq!(h.rake_chips(),1000);
+        assert_eq!(h.utilities().iter().sum::<i64>(),-1000);
+        assert_eq!(h.utilities()[0],-10000,"uncalled 9000 must return even after fold");
+    }
+    #[test]
+    fn voluntary_fold_refunds_unique_excess_with_one_survivor() {
+        let mut h=raised([20000,10000,10000,10000,10000,10000,10000,10000]);
+        h.fold_seat(0).unwrap();
+        while !h.is_terminal(){h.apply(PlayerAction::Fold);}
+        assert_eq!(h.live_count(),1); assert_eq!(h.rake_chips(),0);
+        assert_eq!(h.utilities().iter().sum::<i64>(),0);
+        assert_eq!(h.utilities()[0],-400,"only 400 of folded raise was covered");
+        assert_eq!(h.utilities()[7],700);
+    }
+    #[test]
+    fn voluntary_fold_matched_dead_money_above_all_live_levels_is_awarded() {
+        let mut h=raised([30000,30000,10000,10000,10000,10000,10000,10000]);
+        h.apply(PlayerAction::CheckCall); // second deep seat matches 19000
+        h.fold_seat(0).unwrap(); h.fold_seat(1).unwrap();
+        while !h.is_terminal(){h.apply(PlayerAction::CheckCall);}
+        assert_eq!(h.pot(),98000); assert_eq!(h.rake_chips(),1000);
+        let u=h.utilities();
+        assert_eq!(u.iter().sum::<i64>(),-1000);
+        assert_eq!(u[0],-19000); assert_eq!(u[1],-19000);
+    }
+    #[test]
+    fn voluntary_fold_refund_and_matched_dead_tail_can_coexist() {
+        let cfg=HandConfig{num_players:8,stack:50000,sb:100,bb:200};
+        let mut h=Hand::new_zoom8(&cfg,4,crate::cards::fresh_deck(),&[50000,40000,40000,10000,10000,10000,10000,10000],&ZoomRules::default());
+        h.apply(PlayerAction::RaiseTo(15000));
+        h.apply(PlayerAction::CheckCall);
+        h.apply(PlayerAction::RaiseTo(30000));
+        while h.to_act()!=0 { h.apply(PlayerAction::CheckCall); }
+        h.apply(PlayerAction::RaiseTo(45000));
+        h.fold_seat(0).expect("seat0"); h.fold_seat(1).expect("seat1"); h.fold_seat(2).expect("seat2");
+        assert!(h.is_terminal()); assert_eq!(h.rake_chips(),1000);
+        let u=h.utilities();
+        assert_eq!(u.iter().sum::<i64>(),-1000);
+        assert_eq!(u[0],-30000); assert_eq!(u[1],-15000); assert_eq!(u[2],-30000);
+    }
+    #[test]
+    fn voluntary_fold_fuzz_preserves_every_tick_across_side_pots() {
+        use rand::SeedableRng;
+        use rand::seq::SliceRandom;
+        let mut rng=SmallRng::seed_from_u64(903771);
+        let cfg=HandConfig{num_players:8,stack:20000,sb:100,bb:200};
+        for case in 0..1000 {
+            let stacks=std::array::from_fn::<_,8,_>(|_|rng.random_range(1000..60000));
+            let mut deck=crate::cards::fresh_deck(); deck.shuffle(&mut rng);
+            let rules=ZoomRules{rake_preflop:case%2==0,..ZoomRules::default()};
+            let mut h=Hand::new_zoom8(&cfg,rng.random_range(0..8),deck,&stacks,&rules);
+            let mut moves=0;
+            while !h.is_terminal() {
+                if rng.random_range(0..5)==0 {
+                    let _=h.fold_seat(rng.random_range(0..8));
+                } else {
+                    let a=match rng.random_range(0..4) {
+                        0=>PlayerAction::Fold,
+                        1=>h.raise_bounds().map(|b|PlayerAction::RaiseTo(b.0)).unwrap_or(PlayerAction::CheckCall),
+                        2=>h.raise_bounds().map(|b|PlayerAction::RaiseTo(b.1)).unwrap_or(PlayerAction::CheckCall),
+                        _=>PlayerAction::CheckCall,
+                    };
+                    h.apply(a);
+                }
+                moves+=1; assert!(moves<2000,"case {case} failed to terminate");
+            }
+            let u=h.utilities();
+            assert_eq!(u.iter().sum::<i64>(),-(h.rake_chips() as i64),"case {case}: {h:?}");
+            for seat in 0..8 { assert!(u[seat]>=-i64::from(stacks[seat])); }
         }
     }
 }

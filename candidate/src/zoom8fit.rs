@@ -97,6 +97,7 @@ enum Mode {
     Adapt(opponents::Args),
     /// Play a local table that updates and saves its observations between hands.
     Practice(practice::Args),
+    Web(web::Args),
     /// Profile and train a fast approximation of the validated planner.
     Fast(fast::Args),
 }
@@ -634,6 +635,7 @@ pub fn run(args: FitArgs) -> Result<(), String> {
         Mode::Plan(mode) => planning::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Adapt(mode) => opponents::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Practice(mode) => practice::run(mode, &anchor, anchor_hash, &args.fees)?,
+        Mode::Web(mode) => web::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Fast(mode) => fast::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Bench { load, split, deals } => {
             let (file, sha) = read(&load, anchor_hash, &args.fees)?;
@@ -671,3 +673,6 @@ mod league;
 #[cfg(test)]
 #[path = "zoom8fit_tests.rs"]
 mod tests;
+
+#[path = "zoom8fit_web.rs"]
+mod web;

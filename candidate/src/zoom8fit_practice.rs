@@ -85,7 +85,7 @@ struct State {
     profile: Profile,
 }
 
-fn common_population(anchor: &StackPolicy, rounds: &[Round], fees: &Fees) -> Counts {
+pub(super) fn common_population(anchor: &StackPolicy, rounds: &[Round], fees: &Fees) -> Counts {
     (0..league::POOLS.len())
         .into_par_iter()
         .map(|pool| {
