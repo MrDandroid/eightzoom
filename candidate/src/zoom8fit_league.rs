@@ -78,7 +78,7 @@ pub(super) struct SeenAction {
     pub(super) action: PlayerAction,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct PublicHistory {
     pub(super) moves: [[Option<SeenAction>; 8]; 4],
 }

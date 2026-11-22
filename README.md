@@ -21,6 +21,28 @@
 
 pluribus-universal.exe 是当前源码编译的独立命令行程序。Play-Zoom8-Audit.cmd 和原有程序继续运行冻结审计版；说明见 [README.txt](README.txt)。
 
+### Fast Strategy V1
+
+`zoom8-fit fast` 提供规划器耗时分解、公开状态采集、动作模仿模型 A、动作价值模型 B、学生轨迹补采、四版本配对评估和本地候选试玩。两名学生使用同一批数据。动作限制在 Teacher 的有限下注菜单内，每条样本另存引擎的完整合法加注区间。未知牌只进入模拟收益，样本仅导出决策时可见信息和估值。
+
+最终合成留出上，A 判为 `FAIL`，B 判为 `INCONCLUSIVE`。B 相对 Teacher 的总体收益差为 +10.72 BB/100，95% 区间 [+6.76, +14.68]。只替换翻前时，收益差为 −11.40 BB/100，95% 区间 [−20.79, −2.01]，低于预设的分组下界要求。默认练习桌继续使用已验收的 Teacher，`fast play` 显式加载研究候选。见 [最终留出](experiments/reports/fast-v1-final.json)、[Windows 延迟](experiments/reports/fast-v1-windows-profile.json) 和 [训练与诊断](experiments/reports/fast-v1-training.json)。
+
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated/fast-v1
+$fast = @('zoom8-fit', '--anchor', 'zoom8-mix-trained.nrm', 'fast')
+.\pluribus-universal.exe @fast collect --legacy-session-stream --positions 20000 --seed 831731 --save experiments/generated/fast-v1/train1.ckpt
+.\pluribus-universal.exe @fast train --dataset experiments/generated/fast-v1/train1.ckpt --epochs 32 --save experiments/generated/fast-v1/model1.ckpt
+.\pluribus-universal.exe @fast collect --legacy-session-stream --positions 16000 --seed 970132 --parent-dataset experiments/generated/fast-v1/train1.ckpt --behavior experiments/generated/fast-v1/model1.ckpt --save experiments/generated/fast-v1/train2.ckpt
+.\pluribus-universal.exe @fast train --dataset experiments/generated/fast-v1/train2.ckpt --epochs 36 --save experiments/generated/fast-v1/model2.ckpt
+.\pluribus-universal.exe @fast profile --hands 1800 --load models/zoom8-fast-v1.nrf | Set-Content -Encoding Ascii experiments/generated/fast-v1/local-perf.json
+.\pluribus-universal.exe @fast compare --split final --deals 1800 --load models/zoom8-fast-v1.nrf --performance experiments/generated/fast-v1/local-perf.json | Set-Content -Encoding Ascii experiments/generated/fast-v1/local-final.json
+.\pluribus-universal.exe @fast play --load models/zoom8-fast-v1.nrf --student b --seat 0 --hands 20 --explain
+python verification/fast_profile.py .\pluribus-universal.exe
+python verification/fast_cli.py .\pluribus-universal.exe models/zoom8-fast-v1.nrf experiments/generated/fast-v1/train2.ckpt
+~~~
+
+原实验的采集命令保留了种子流兼容选项。新采集默认按不同会话组合派生种子，加载时检查重复决策、牌局和会话分区。独立对照报告包含六类对手、七个等深档和四组混合筹码、逐街开关收益、尾部损失及回退原因。测试环境为本地 Windows Release。出手计时覆盖内存中的决策入口，`--explain` 的额外诊断和控制台 I/O 单独看待。
+
 ### 一键离线练习
 
 双击 [Play-Zoom8.cmd](Play-Zoom8.cmd) 后选择座位和机器人风格。程序先按所选风格模拟一批历史公开行动，随后轮到你决定下注。每手完成后，程序把对手公开行动纳入画像，后续牌局可按证据启用四街推演。一键入口每次启动新会话。使用下面的命令可保存或恢复会话画像、牌序进度和统计。

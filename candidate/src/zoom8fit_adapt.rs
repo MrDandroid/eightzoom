@@ -155,6 +155,14 @@ pub(super) struct Profile {
 }
 
 impl Profile {
+    pub(super) fn opening_evidence(&self, seat: usize) -> ([u32; 3], [u32; 3], bool) {
+        (
+            self.own.seats[seat][1],
+            self.population.seats[seat][1],
+            self.pressure_player(seat),
+        )
+    }
+
     pub(super) fn from_store(path: &Path, players: Vec<String>) -> Result<Self, String> {
         use crate::learning::{LearningStore, ObservedAction};
         let players: [String; 8] = players

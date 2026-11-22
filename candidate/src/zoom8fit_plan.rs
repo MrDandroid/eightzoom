@@ -17,7 +17,7 @@ pub(super) struct Args {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-struct Difference {
+pub(super) struct Difference {
     samples: u32,
     mass: f64,
     square_mass: f64,
@@ -39,7 +39,7 @@ impl Difference {
         self.square += weight * delta * delta;
     }
 
-    fn guarded_gain(self) -> f64 {
+    pub(super) fn guarded_gain(self) -> f64 {
         if self.mass == 0. {
             return f64::NEG_INFINITY;
         }
@@ -51,12 +51,48 @@ impl Difference {
         let variance = (self.square / self.mass - mean * mean).max(0.0);
         mean - 1.25 * (variance / (n - 1.0)).sqrt()
     }
+
+    pub(super) fn statistics(self, multiplier: f64) -> Option<RolloutEstimate> {
+        if self.mass == 0.0 {
+            return None;
+        }
+        let mean = self.sum / self.mass;
+        let n = self.mass * self.mass / self.square_mass;
+        let variance = (self.square / self.mass - mean * mean).max(0.);
+        let interval = (n > 1.0).then(|| 1.96 * (variance / (n - 1.0)).sqrt() * multiplier);
+        Some(RolloutEstimate {
+            samples: self.samples,
+            effective_samples: n,
+            mean_bb: mean * multiplier,
+            variance_bb2: variance * multiplier * multiplier,
+            interval95_bb: interval
+                .map(|half| [mean * multiplier - half, mean * multiplier + half]),
+        })
+    }
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub(super) struct RolloutEstimate {
+    pub(super) samples: u32,
+    pub(super) effective_samples: f64,
+    pub(super) mean_bb: f64,
+    pub(super) variance_bb2: f64,
+    pub(super) interval95_bb: Option<[f64; 2]>,
+}
+
+#[derive(Default)]
+pub(super) struct ProjectionAudit {
+    pub(super) timing: bool,
+    pub(super) settlements_ns: Vec<u64>,
+    pub(super) end_to_end_rollouts_ns: Vec<u64>,
+    pub(super) sampled_actions: u64,
+    pub(super) absolute: [[Difference; ACTIONS]; 2],
 }
 
 #[derive(Debug, PartialEq)]
-struct Projection {
-    moves: Moves,
-    estimates: [[Difference; ACTIONS]; 2],
+pub(super) struct Projection {
+    pub(super) moves: Moves,
+    pub(super) estimates: [[Difference; ACTIONS]; 2],
 }
 
 impl Projection {
@@ -67,7 +103,7 @@ impl Projection {
         }
     }
 
-    fn choose(&self, base: PlayerAction) -> PlayerAction {
+    pub(super) fn choose(&self, base: PlayerAction) -> PlayerAction {
         let mut picked = base;
         let mut best = 0.10;
         for (i, action) in self.moves.iter().enumerate() {
@@ -153,7 +189,10 @@ impl Planner<'_> {
         key: u64,
         model: usize,
         profile: Option<&opponents::Profile>,
+        audit: Option<&mut ProjectionAudit>,
     ) -> i64 {
+        let start = audit.as_ref().filter(|a| a.timing).map(|_| Instant::now());
+        let mut actions = 1;
         hand.apply(first);
         let mut ordinals = Ordinals::default();
         while !hand.is_terminal() {
@@ -178,8 +217,20 @@ impl Planner<'_> {
                 action
             };
             hand.apply(action);
+            actions += 1;
         }
-        hand.utilities()[hero]
+        let settle = start.map(|_| Instant::now());
+        let result = hand.utilities()[hero];
+        if let Some(audit) = audit.filter(|a| a.timing) {
+            audit.sampled_actions += actions;
+            audit
+                .settlements_ns
+                .push(settle.unwrap().elapsed().as_nanos() as u64);
+            audit
+                .end_to_end_rollouts_ns
+                .push(start.unwrap().elapsed().as_nanos() as u64);
+        }
+        result
     }
 
     fn project(
@@ -189,6 +240,29 @@ impl Planner<'_> {
         key: u64,
         base: PlayerAction,
         profile: Option<&opponents::Profile>,
+    ) -> Projection {
+        self.project_inner(hand, history, key, base, profile, None)
+    }
+
+    pub(super) fn project_audit(
+        &self,
+        hand: &Hand,
+        history: &PublicHistory,
+        key: u64,
+        base: PlayerAction,
+        audit: &mut ProjectionAudit,
+    ) -> Projection {
+        self.project_inner(hand, history, key, base, None, Some(audit))
+    }
+
+    fn project_inner(
+        &self,
+        hand: &Hand,
+        history: &PublicHistory,
+        key: u64,
+        base: PlayerAction,
+        profile: Option<&opponents::Profile>,
+        mut audit: Option<&mut ProjectionAudit>,
     ) -> Projection {
         let moves = menu(hand);
         let mut result = Projection::new(moves);
@@ -201,18 +275,40 @@ impl Planner<'_> {
             imagined.resample_hidden(Some(hero), &mut rng);
             let weight = range_weight(&imagined, history);
             for model in 0..2 {
-                let reference =
-                    self.endpoint(imagined.clone(), hero, base, sample_key, model, profile);
+                let reference = self.endpoint(
+                    imagined.clone(),
+                    hero,
+                    base,
+                    sample_key,
+                    model,
+                    profile,
+                    audit.as_deref_mut(),
+                );
                 for (slot, action) in moves.iter().enumerate() {
-                    if let Some(action) = action.filter(|&a| a != base) {
-                        let payoff = self.endpoint(
-                            imagined.clone(),
-                            hero,
-                            action,
-                            sample_key,
-                            model,
-                            profile,
-                        );
+                    if let Some(action) = *action {
+                        if action == base && audit.is_none() {
+                            continue;
+                        }
+                        let payoff = if action == base {
+                            reference
+                        } else {
+                            self.endpoint(
+                                imagined.clone(),
+                                hero,
+                                action,
+                                sample_key,
+                                model,
+                                profile,
+                                audit.as_deref_mut(),
+                            )
+                        };
+                        if let Some(audit) = audit.as_deref_mut() {
+                            audit.absolute[model][slot]
+                                .add_weighted(payoff as f64 / f64::from(BB), weight);
+                        }
+                        if action == base {
+                            continue;
+                        }
                         result.estimates[model][slot]
                             .add_weighted((payoff - reference) as f64 / norm, weight);
                     }
@@ -220,6 +316,14 @@ impl Planner<'_> {
             }
         }
         result
+    }
+
+    pub(super) fn accepts(&self, hand: &Hand, base: PlayerAction) -> bool {
+        menu(hand).iter().flatten().count() > 1
+            && (hand.n_raises() != 0
+                || hand.live_count() <= 4
+                || base != self.anchor.decide(hand).0)
+            && crate::exact_river::dominant_action(hand).is_none()
     }
 
     pub(super) fn action(
@@ -241,10 +345,7 @@ impl Planner<'_> {
         proposal: Option<(PlayerAction, bool)>,
     ) -> PlayerAction {
         let base = self.base(hand);
-        if menu(hand).iter().flatten().count() <= 1
-            || (hand.n_raises() == 0 && hand.live_count() > 4 && base == self.anchor.decide(hand).0)
-            || crate::exact_river::dominant_action(hand).is_some()
-        {
+        if !self.accepts(hand, base) {
             return base;
         }
         let projection = self.project(hand, history, key, base, profile);

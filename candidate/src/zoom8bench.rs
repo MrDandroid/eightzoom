@@ -140,17 +140,26 @@ fn opponent_equity(hand: &Hand, rng: &mut SmallRng) -> f64 {
 }
 
 fn script(hand: &Hand, style: Style, rng: &mut SmallRng) -> PlayerAction {
+    let parameters = match style {
+        Style::Tight => (0.66, 0.76, 0.035, 0.67),
+        Style::Loose => (0.45, 0.89, 0.012, 0.50),
+        Style::Aggro => (0.58, 0.68, 0.13, 0.85),
+    };
+    scripted_action(hand, parameters, style == Style::Loose, rng)
+}
+
+fn scripted_action(
+    hand: &Hand,
+    (call, raise, bluff, fraction): (f64, f64, f64, f64),
+    wide_open: bool,
+    rng: &mut SmallRng,
+) -> PlayerAction {
     let pre = hand.street() == Street::Preflop;
     let seat = hand.to_act();
     let score = if pre {
         pocket_score(hand.hole(seat))
     } else {
         opponent_equity(hand, rng)
-    };
-    let (call, raise, bluff, fraction): (f64, f64, f64, f64) = match style {
-        Style::Tight => (0.66, 0.76, 0.035, 0.67),
-        Style::Loose => (0.45, 0.89, 0.012, 0.50),
-        Style::Aggro => (0.58, 0.68, 0.13, 0.85),
     };
     let cost = hand.to_call().min(hand.stack(seat));
     let odds = cost as f64 / (hand.pot() + cost) as f64;
@@ -173,7 +182,7 @@ fn script(hand: &Hand, style: Style, rng: &mut SmallRng) -> PlayerAction {
     if raises < 3 && (score > raise_at || try_bluff) {
         if let Some((lo, hi)) = hand.raise_bounds() {
             let target = if pre && raises == 0 {
-                (if style == Style::Loose { 5 } else { 4 }) * BB
+                (if wide_open { 5 } else { 4 }) * BB
             } else if pre {
                 hand.current_bet().saturating_mul(3)
             } else {
@@ -187,6 +196,27 @@ fn script(hand: &Hand, style: Style, rng: &mut SmallRng) -> PlayerAction {
     } else {
         PlayerAction::Fold
     }
+}
+
+/// Independent evaluation populations with stable seat-level variation.
+pub(crate) fn distill_opponent(hand: &Hand, pool: usize, identity_seed: u64, key: u64, mixed: &[usize;8]) -> PlayerAction {
+    let seat = hand.to_act();
+    let mut traits = SmallRng::seed_from_u64(scramble(identity_seed ^ seat as u64));
+    let kind = if pool == 4 { mixed[seat] } else { pool };
+    let (call, raise, bluff, size) = match kind {
+        0 => (0.66, 0.76, 0.035, 0.67),
+        1 => (0.52, 0.66, 0.14, 0.82),
+        2 => (0.46, 0.90, 0.012, 0.50),
+        3 => (0.70, 0.88, 0.02, 0.61),
+        _ => (0.57, 0.69, 0.15, 0.95),
+    };
+    let parameters = (
+        call + traits.random_range(-0.026..0.026),
+        raise + traits.random_range(-0.027..0.027),
+        bluff + traits.random_range(0.0..0.024),
+        size + traits.random_range(-0.14..0.14),
+    );
+    scripted_action(hand, parameters, kind == 2, &mut SmallRng::seed_from_u64(key))
 }
 
 /// Frozen synthetic opponents shared by independent evaluation harnesses.
