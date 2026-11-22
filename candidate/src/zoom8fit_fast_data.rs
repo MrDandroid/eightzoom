@@ -14,6 +14,7 @@ pub(super) const POOLS: [&str; 6] = [
 pub(super) const FEATURES: usize = INPUTS + 8 * 4 + 4 * 8 * 3 + ACTIONS;
 pub(super) const STRATA: usize = 4 * 3 * 3 * 2;
 const SESSION_HANDS: usize = 25;
+const REFINEMENT_POPULATIONS: usize = 12;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) enum Driver {
@@ -256,6 +257,10 @@ pub(super) struct Row {
 }
 
 impl Row {
+    pub(super) fn rollout_samples(&self) -> u32 {
+        self.labels[self.base].and_then(|l| l.q_bb[0]).map_or(0, |q| q.samples)
+    }
+
     pub(super) fn validation(&self) -> bool {
         self.group.validation
     }
@@ -280,6 +285,32 @@ pub(super) struct Dataset {
     pub(super) fees: Fees,
     pub(super) seeds: Vec<u64>,
     pub(super) rows: Vec<Row>,
+}
+
+impl Dataset {
+    pub(super) fn preflop_appendix(&self, parent: [u8; 32]) -> Result<&[Row], String> {
+        let (last, earlier) = self.seeds.split_last().ok_or("missing campaign seeds")?;
+        let first = self.rows.iter().position(|r| r.group.campaign == *last)
+            .ok_or("missing preflop refinement rows")?;
+        let appendix = &self.rows[first..];
+        if earlier.is_empty() || appendix.iter().any(|r| {
+            r.group.campaign != *last || !r.eligible || r.state.street != 0
+                || r.rollout_samples() < 64 || r.rollout_samples() != appendix[0].rollout_samples()
+        }) {
+            return Err("expected one append-only campaign of eligible, high-sample preflop decisions".into());
+        }
+        let payload = bincode::serialize(&(
+            &self.anchor, &self.teacher, &self.fees, earlier, &self.rows[..first],
+        )).map_err(|e| e.to_string())?;
+        let mut bytes = Vec::with_capacity(MAGIC.len() + 32 + payload.len());
+        bytes.extend_from_slice(MAGIC);
+        bytes.extend_from_slice(&hash(&payload));
+        bytes.extend_from_slice(&payload);
+        if hash(&bytes) != parent {
+            return Err("refinement model must match the parent dataset exactly".into());
+        }
+        Ok(appendix)
+    }
 }
 
 pub(super) fn load(teacher: &Teacher<'_>, path: &Path) -> Result<(Dataset, [u8; 32]), String> {
@@ -410,7 +441,7 @@ type Control<'a> = dyn Fn(
 
 struct Collection<'a> {
     teacher: &'a Teacher<'a>,
-    population: &'a Population,
+    populations: &'a [Population],
     control: Option<&'a Control<'a>>,
     seed: u64,
     legacy_stream: bool,
@@ -419,7 +450,9 @@ struct Collection<'a> {
 impl Collection<'_> {
     fn session(&self, index: u64) -> Vec<Snapshot> {
         let pool = index as usize % POOLS.len();
-        let mut profile = self.population.initial[pool].clone();
+        let market = index as usize / (2 * POOLS.len()) % self.populations.len();
+        let population = &self.populations[market];
+        let mut profile = population.initial[pool].clone();
         let session = if self.legacy_stream {
             scramble(self.seed ^ index ^ 0xacd2_1e38_0df3_43db)
         } else {
@@ -495,7 +528,7 @@ impl Collection<'_> {
                     }
                     action
                 } else {
-                    let action = self.population.action(&hand, pool, key);
+                    let action = population.action(&hand, pool, key);
                     pending.record(&hand, action);
                     action
                 };
@@ -586,11 +619,20 @@ pub(super) fn collect(
     choices: u32,
     control: Option<&Control<'_>>,
     legacy_stream: bool,
+    preflop_label_samples: Option<u32>,
 ) -> Result<Vec<Row>, String> {
-    let population = Population::new(scramble(seed ^ 0x6b8d_2792_32a2_5297), teacher.fees);
+    let population_seed = scramble(seed ^ 0x6b8d_2792_32a2_5297);
+    let populations = if preflop_label_samples.is_some() {
+        (0..REFINEMENT_POPULATIONS)
+            .map(|market| Population::with_lineup(
+                scramble(population_seed ^ market as u64), teacher.fees, true))
+            .collect()
+    } else {
+        vec![Population::new(population_seed, teacher.fees)]
+    };
     let pipeline = Collection {
         teacher,
-        population: &population,
+        populations: &populations,
         control,
         seed,
         legacy_stream,
@@ -598,13 +640,18 @@ pub(super) fn collect(
     let start = Instant::now();
     let mut groups = [0u32; STRATA];
     let mut saved = Vec::with_capacity(choices as usize);
-    let cap = choices.div_ceil(26).max(10);
+    let cap = choices.div_ceil(if preflop_label_samples.is_some() { 3 } else { 26 }).max(10);
     for first in (0..u64::from(choices)).step_by(24) {
         let batch: Vec<_> = (first..first + 24)
             .into_par_iter()
             .map(|s| pipeline.session(s))
             .collect();
         for snapshot in batch.into_iter().flatten() {
+            if preflop_label_samples.is_some()
+                && (snapshot.hand.street() as usize != 0 || !snapshot.eligible)
+            {
+                continue;
+            }
             let region = stratum(&snapshot.hand);
             if groups[region] < cap || saved.len() < (choices / 3) as usize {
                 groups[region] += 1;
@@ -626,9 +673,16 @@ pub(super) fn collect(
         saved.len(),
         start.elapsed().as_secs_f64()
     );
+    let refined = Teacher {
+        planner: planning::Planner {
+            samples: preflop_label_samples.unwrap_or(teacher.planner.samples),
+            ..teacher.planner
+        },
+        ..*teacher
+    };
     let rows: Vec<_> = saved
         .into_par_iter()
-        .map(|snap| label(teacher, snap))
+        .map(|snap| label(&refined, snap))
         .collect();
     eprintln!(
         "labelled {} states in {:.1}s",
@@ -675,7 +729,7 @@ pub(super) fn diagnose(
     let population = Population::new(scramble(seed ^ 0x6b8d_2792_32a2_5297), teacher.fees);
     let generator = Collection {
         teacher,
-        population: &population,
+        populations: std::slice::from_ref(&population),
         control: None,
         seed,
         legacy_stream: false,

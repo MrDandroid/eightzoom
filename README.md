@@ -25,7 +25,9 @@ pluribus-universal.exe 是当前源码编译的独立命令行程序。Play-Zoom
 
 `zoom8-fit fast` 提供规划器耗时分解、公开状态采集、动作模仿模型 A、动作价值模型 B、学生轨迹补采、四版本配对评估和本地候选试玩。两名学生使用同一批数据。动作限制在 Teacher 的有限下注菜单内，每条样本另存引擎的完整合法加注区间。未知牌只进入模拟收益，样本仅导出决策时可见信息和估值。
 
-最终合成留出上，A 判为 `FAIL`，B 判为 `INCONCLUSIVE`。B 相对 Teacher 的总体收益差为 +10.72 BB/100，95% 区间 [+6.76, +14.68]。只替换翻前时，收益差为 −11.40 BB/100，95% 区间 [−20.79, −2.01]，低于预设的分组下界要求。默认练习桌继续使用已验收的 Teacher，`fast play` 显式加载研究候选。见 [最终留出](experiments/reports/fast-v1-final.json)、[Windows 延迟](experiments/reports/fast-v1-windows-profile.json) 和 [训练与诊断](experiments/reports/fast-v1-training.json)。
+当前交付的翻前重训版 B 已在 237,600 个新牌序上通过晋级，适用于隔离本地试玩和实时影子测试。整体比 Teacher 高 +35.06 BB/100，95% 区间 [+32.01, +38.11]。只替换翻前时为 +13.71 BB/100，95% 区间 [+9.41, +18.02]。同一批会触发规划的局面中，B 的 P99 为 24.1 微秒，Teacher 为 7.06 毫秒。双击 [Play-Zoom8-Fast.cmd](Play-Zoom8-Fast.cmd) 开始本地试打，按 Enter 采纳 B 的建议，也可以手动选动作。常规练习入口使用已验收的 Teacher。见 [独立留出](experiments/reports/fast-v1-replication.json)、[Windows 性能](experiments/reports/fast-v1-refinement-windows.json) 和 [重训记录与模型哈希](experiments/reports/fast-v1-refinement.json)。
+
+原始 B 在首轮留出判为 `INCONCLUSIVE`，翻前收益的置信下界越过门槛。A 在两次独立留出均判为 `FAIL`。原始结果和训练配置见 [首轮留出](experiments/reports/fast-v1-final.json)、[Windows 延迟](experiments/reports/fast-v1-windows-profile.json) 和 [训练与诊断](experiments/reports/fast-v1-training.json)。
 
 ~~~powershell
 New-Item -ItemType Directory -Force experiments/generated/fast-v1
@@ -36,12 +38,25 @@ $fast = @('zoom8-fit', '--anchor', 'zoom8-mix-trained.nrm', 'fast')
 .\pluribus-universal.exe @fast train --dataset experiments/generated/fast-v1/train2.ckpt --epochs 36 --save experiments/generated/fast-v1/model2.ckpt
 .\pluribus-universal.exe @fast profile --hands 1800 --load models/zoom8-fast-v1.nrf | Set-Content -Encoding Ascii experiments/generated/fast-v1/local-perf.json
 .\pluribus-universal.exe @fast compare --split final --deals 1800 --load models/zoom8-fast-v1.nrf --performance experiments/generated/fast-v1/local-perf.json | Set-Content -Encoding Ascii experiments/generated/fast-v1/local-final.json
-.\pluribus-universal.exe @fast play --load models/zoom8-fast-v1.nrf --student b --seat 0 --hands 20 --explain
+.\pluribus-universal.exe @fast play --load models/zoom8-fast-v1-r3.nrf --student b --seat 0 --hands 20 --explain
 python verification/fast_profile.py .\pluribus-universal.exe
 python verification/fast_cli.py .\pluribus-universal.exe models/zoom8-fast-v1.nrf experiments/generated/fast-v1/train2.ckpt
 ~~~
 
 原实验的采集命令保留了种子流兼容选项。新采集默认按不同会话组合派生种子，加载时检查重复决策、牌局和会话分区。独立对照报告包含六类对手、七个等深档和四组混合筹码、逐街开关收益、尾部损失及回退原因。测试环境为本地 Windows Release。出手计时覆盖内存中的决策入口，`--explain` 的额外诊断和控制台 I/O 单独看待。
+
+#### 翻前重训
+
+沿用上面的 `train2.ckpt`，从两名学生的牌局中补采 20,000 个符合规划条件的翻前状态，分布于 12 套独立合成对手配置。每个候选动作在两套后续模型下分别做 192 次离线配对推演。只重训 B 的翻前网络，A、B 的翻后网络、回退条件和决策阈值沿用原版。新留出每组 3,600 个独立牌序，由四套对手配置交替参与，每个牌序都进行逐街切换对照。
+
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated/fast-refine
+.\pluribus-universal.exe @fast collect --positions 20000 --seed 1127311 --preflop-label-samples 192 --parent-dataset experiments/generated/fast-v1/train2.ckpt --behavior models/zoom8-fast-v1.nrf --save experiments/generated/fast-refine/train3.ckpt
+.\pluribus-universal.exe @fast train --dataset experiments/generated/fast-refine/train3.ckpt --epochs 48 --refine-preflop models/zoom8-fast-v1.nrf --save experiments/generated/fast-refine/refit.nrf
+.\pluribus-universal.exe @fast profile --hands 1800 --load experiments/generated/fast-refine/refit.nrf | Set-Content -Encoding Ascii experiments/generated/fast-refine/local-perf.json
+.\pluribus-universal.exe @fast compare --split final --replication --deals 3600 --load experiments/generated/fast-refine/refit.nrf --performance experiments/generated/fast-refine/local-perf.json | Set-Content -Encoding Ascii experiments/generated/fast-refine/local-replication.json
+python verification/fast_refinement.py .\pluribus-universal.exe experiments/generated/fast-refine/train3.ckpt models/zoom8-fast-v1-r3.nrf experiments/reports/fast-v1-refinement.json
+~~~
 
 ### 一键离线练习
 

@@ -291,6 +291,87 @@ fn label(student: Student, row: &data::Row) -> Example {
     (row.x.clone(), target, weight)
 }
 
+fn train_head(student: Student, examples: &[Example], key: u64, epochs: u32) -> (Mlp, f32, f32) {
+    let mut net = Mlp::new(student.layout(), key);
+    let mut optimizer = Adam::new(&net, 0.0015);
+    let mut rng = SmallRng::seed_from_u64(scramble(key));
+    let mut first = 0.;
+    let mut last = 0.;
+    for i in 0..epochs {
+        last = train_epoch(&mut net, &mut optimizer, examples, 128, &mut rng);
+        if i == 0 {
+            first = last;
+        }
+    }
+    (net, first, last)
+}
+
+pub(super) fn refine_preflop(
+    mut parent: Model,
+    parent_sha: [u8; 32],
+    dataset: data::Dataset,
+    data_sha: [u8; 32],
+    seed: u64,
+    epochs: u32,
+    b_margin: f32,
+) -> Result<(Model, serde_json::Value), String> {
+    if b_margin != parent.b_margin {
+        return Err("preflop refinement retains the parent model's decision margin".into());
+    }
+    let rows = dataset.preflop_appendix(parent.dataset)?;
+    let training: Vec<_> = rows.iter().filter(|r| !r.validation()).collect();
+    let validation: Vec<_> = rows.iter().filter(|r| r.validation()).collect();
+    if training.len() < 16 || validation.is_empty() {
+        return Err("insufficient training or validation coverage in preflop refinement".into());
+    }
+    let examples: Vec<_> = training.iter().map(|r| label(Student::B, r)).collect();
+    let key = scramble(seed ^ Student::B as u64);
+    let (net, first, last) = train_head(Student::B, &examples, key, epochs);
+    // Both students share this mask. Keep the parent support to ensure that the
+    // control and all postflop behavior are byte-identical to the parent bundle.
+    let validation_report = |head: &Mlp| {
+        let mut counts = [0; 3];
+        let mut mean_q_error = 0.;
+        let mut q_count = 0u64;
+        for row in &validation {
+            let predictions = head.forward(&row.x);
+            let (action, _, _) = select(Student::B, &predictions, row.legal_mask(), row.base,
+                parent.a_margin, parent.b_margin);
+            let supported = parent.support[row.stratum][row.legal_mask() as usize] >= MIN_SCOPE;
+            let action = if supported { action } else { row.base };
+            counts[0] += u32::from(action == row.teacher);
+            counts[1] += u32::from(action != row.base);
+            counts[2] += u32::from(action == row.teacher && row.eligible_change());
+            for (slot, estimates) in row.labels.iter().enumerate().filter_map(|(i, l)| l.map(|l| (i, l.q_bb))) {
+                for (h, q) in estimates.into_iter().enumerate() {
+                    if let Some(q) = q {
+                        let predicted = f64::from(predictions[h * ACTIONS + slot]) * row.unit_bb - row.committed_bb;
+                        mean_q_error += (predicted - q.mean_bb).abs();
+                        q_count += 1;
+                    }
+                }
+            }
+        }
+        serde_json::json!({"matched_teacher":counts[0],"overrides":counts[1],
+            "matched_teacher_overrides":counts[2],"q_mae_bb":mean_q_error / q_count.max(1) as f64})
+    };
+    let report = serde_json::json!({
+        "format":"zoom8-fast-preflop-refit-v1", "parent_model_sha256":hex(&parent_sha),
+        "dataset_sha256":hex(&data_sha), "rollouts_per_action_and_continuation":rows[0].rollout_samples(),
+        "seed":seed,"epochs":epochs,"b_margin":b_margin,"training_states":training.len(),
+        "first_weighted_mse":first,"last_weighted_mse":last,"validation_states":validation.len(),
+        "validation_teacher_overrides":validation.iter().filter(|r| r.eligible_change()).count(),
+        "parent_validation":validation_report(&parent.nets[0].b), "refit_validation":validation_report(&net),
+        "data":data::summary(&dataset)
+    });
+    parent.nets[0].b = net;
+    parent.dataset = data_sha;
+    parent.campaign_seeds = dataset.seeds;
+    parent.seed = seed;
+    parent.epochs = epochs;
+    Ok((parent, report))
+}
+
 pub(super) fn fit(
     teacher: &Teacher<'_>,
     dataset: data::Dataset,
@@ -324,17 +405,7 @@ pub(super) fn fit(
         for student in [Student::A, Student::B] {
             let data: Vec<_> = training.iter().map(|r| label(student, r)).collect();
             let key = scramble(seed ^ ((street as u64) << 12) ^ (student as u64));
-            let mut net = Mlp::new(student.layout(), key);
-            let mut optimizer = Adam::new(&net, 0.0015);
-            let mut rng = SmallRng::seed_from_u64(scramble(key));
-            let mut first = 0.;
-            let mut last = 0.;
-            for i in 0..epochs {
-                last = train_epoch(&mut net, &mut optimizer, &data, 128, &mut rng);
-                if i == 0 {
-                    first = last;
-                }
-            }
+            let (net, first, last) = train_head(student, &data, key, epochs);
             eprintln!(
                 "{} {} train={} weighted MSE {:.4} to {:.4}",
                 STREET_NAMES[street],

@@ -140,6 +140,7 @@ struct Match<'a> {
     population: &'a data::Population,
     pool: usize,
     stacks: [u32; 8],
+    dense_switch: bool,
 }
 
 impl Match<'_> {
@@ -235,8 +236,9 @@ impl Match<'_> {
             for hero in 0..8 {
                 let mut values = [0; 4];
                 let mut teacher_street_mask = 0;
-                let sample_switch = k % 4 == 0;
-                let switch_street = (index as usize + k as usize / 4 + hero) % 4;
+                let sample_switch = self.dense_switch || k % 4 == 0;
+                let offset = if self.dense_switch { k } else { k / 4 };
+                let switch_street = (index as usize + offset as usize + hero) % 4;
                 let teacher_before = sample_switch.then(|| profiles[hero * 4 + 1].clone());
                 for i in 0..4 {
                     let (v, reach, eligible) = self.game(
@@ -346,22 +348,30 @@ pub(super) fn evaluate(
     split: Split,
     deals: u32,
     performance: Option<&serde_json::Value>,
+    replication: bool,
 ) -> Result<serde_json::Value, String> {
     if deals % SPAN != 0 || deals < 2 * SPAN {
         return Err(format!(
             "deals must be divisible by {SPAN} and provide two clusters per cell"
         ));
     }
-    let domain = if split == Split::Calibration {
+    if replication && split != Split::Final {
+        return Err("replication requires the final split".into());
+    }
+    let domain = if replication {
+        0x7195_f126_ef6d_ba84
+    } else if split == Split::Calibration {
         0xb3c7_d1a9_6229_cbfe
     } else {
         0x4538_1cd6_159d_ef77
     };
-    let market = data::Population::with_lineup(
-        league::policy_seed(domain ^ 0xdd1c_a885_9a2d_1d80),
-        teacher.fees,
-        split == Split::Final,
-    );
+    let markets: Vec<_> = (0..if replication { 4 } else { 1 })
+        .map(|i| data::Population::with_lineup(
+            league::policy_seed(domain ^ 0xdd1c_a885_9a2d_1d80 ^ i),
+            teacher.fees,
+            split == Split::Final,
+        ))
+        .collect();
     let lineups = profiles(split);
     let mut all = Vec::new();
     let mut tails: [Vec<i64>; 4] = Default::default();
@@ -370,17 +380,17 @@ pub(super) fn evaluate(
     let cpu = cpu_us();
     for (lineup, (name, stacks)) in lineups.iter().enumerate() {
         for (pool, style) in data::POOLS.iter().enumerate() {
-            let opponents = Match {
-                teacher,
-                model,
-                population: &market,
-                pool,
-                stacks: *stacks,
-            };
             let key = domain ^ ((lineup as u64) << 44) ^ ((pool as u64) << 37);
             let sampled: Vec<_> = (0..deals / SPAN)
                 .into_par_iter()
-                .map(|idx| opponents.session(key, idx))
+                .map(|idx| Match {
+                    teacher,
+                    model,
+                    population: &markets[idx as usize % markets.len()],
+                    pool,
+                    stacks: *stacks,
+                    dense_switch: replication,
+                }.session(key, idx))
                 .collect::<Result<_, _>>()?;
             let mut cell = Cell::default();
             for sample in sampled {
@@ -527,16 +537,19 @@ pub(super) fn evaluate(
             })
         })
         .collect();
+    let switch_sample = if replication {"on every deck"} else {"on a deterministic quarter of decks"};
     Ok(serde_json::json!({
         "format":"zoom8-fast-compare-v1","model_sha256":sha_hex,"teacher_sha256":hex(&teacher.champion_hash),
         "anchor_sha256":hex(&teacher.anchor_hash),"fees":teacher.fees,"split":split,"deck_domain":format!("{domain:016x}"),
         "deals_per_cell":deals,"combined_deck_count":u64::from(deals)*all.len() as u64, "total_hand_replays":u64::from(deals)*all.len() as u64*32,
         "cluster_deals":SPAN,"policies":NAME,"pairs":PAIR_NAMES,"pools":data::POOLS,"stack_profiles":lineups,
-        "mixed_pool_seat_style_ids":market.mixed,
+        "mixed_pool_seat_style_ids":markets[0].mixed,
+        "opponent_population_count":markets.len(),
+        "opponent_population_mixed_seats":markets.iter().map(|m|m.mixed).collect::<Vec<_>>(),
         "overall":aggregate,"excluding_loose_passive":diverse,"by_pool":by_pool,"by_stack":by_stack,"by_street":by_street,
         "street_statistic":"whole-hand paired net conditional on the teacher hero acting on this street; not additive EV",
         "street_switch_student_minus_teacher_bb100":street_switch,
-        "street_switch_statistic":"on a deterministic quarter of decks, assign one street per hero rotation; switch only that street and retain the teacher in all other streets; report whole-hand paired net",
+        "street_switch_statistic":format!("{switch_sample}, assign one street per hero rotation; switch only that street and retain the teacher in all other streets; report whole-hand paired net"),
         "whole_hand_terminal_risk":risks,"decisions":counters.decisions,"changed":counters.chosen,
         "fallback_reasons":Route::LABELS,"routes":counters.routes,"fallback_rate_by_street":fallbacks,"illegal":0,
         "noninferiority_margin_bb100":NONINFERIOR_BB100,"major_subgroup_regression_bb100":SUBGROUP_LOSS_BB100,

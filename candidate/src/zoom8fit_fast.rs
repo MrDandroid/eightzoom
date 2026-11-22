@@ -35,6 +35,9 @@ enum Mode {
         /// Reproduce the original experimental streams and check dataset overlap.
         #[arg(long)]
         legacy_session_stream: bool,
+        /// Label new eligible preflop states with more paired rollouts per continuation.
+        #[arg(long, requires = "parent_dataset", conflicts_with = "legacy_session_stream", value_parser = clap::value_parser!(u32).range(64..=512))]
+        preflop_label_samples: Option<u32>,
     },
     Export {
         #[arg(long)]
@@ -55,6 +58,9 @@ enum Mode {
         a_margin: f32,
         #[arg(long, default_value_t = 0.10)]
         b_margin: f32,
+        /// Replace only Student B's preflop network using the high-sample appendix.
+        #[arg(long)]
+        refine_preflop: Option<PathBuf>,
     },
     Compare {
         #[arg(long)]
@@ -65,6 +71,9 @@ enum Mode {
         deals: u32,
         #[arg(long)]
         performance: Option<PathBuf>,
+        /// Evaluate a frozen candidate on the separate replication holdout.
+        #[arg(long)]
+        replication: bool,
     },
     Diagnose {
         #[arg(long, default_value_t = 160, value_parser = clap::value_parser!(u32).range(10..=2000))]
@@ -484,6 +493,7 @@ pub(super) fn run(
             parent_dataset,
             behavior,
             legacy_session_stream,
+            preflop_label_samples,
         } => {
             if save.exists() {
                 return Err("data destination already exists".into());
@@ -519,6 +529,7 @@ pub(super) fn run(
                     positions,
                     Some(&control),
                     legacy_session_stream,
+                    preflop_label_samples,
                 )?);
                 dataset.seeds.push(seed);
                 dataset
@@ -528,7 +539,7 @@ pub(super) fn run(
                     teacher: teacher.champion_hash,
                     fees: teacher.fees.clone(),
                     seeds: vec![seed],
-                    rows: data::collect(&teacher, seed, positions, None, legacy_session_stream)?,
+                    rows: data::collect(&teacher, seed, positions, None, legacy_session_stream, None)?,
                 }
             };
             data::validate_groups(&dataset)?;
@@ -553,6 +564,7 @@ pub(super) fn run(
             epochs,
             a_margin,
             b_margin,
+            refine_preflop,
         } => {
             if save.exists()
                 || ![a_margin, b_margin]
@@ -562,8 +574,12 @@ pub(super) fn run(
                 return Err("model destination exists or decision margin is invalid".into());
             }
             let (dataset, digest) = data::load(&teacher, &dataset)?;
-            let (candidate, mut report) =
-                model::fit(&teacher, dataset, digest, seed, epochs, a_margin, b_margin)?;
+            let (candidate, mut report) = if let Some(path) = refine_preflop {
+                let (parent, parent_sha) = model::Model::load(&teacher, &path)?;
+                model::refine_preflop(parent, parent_sha, dataset, digest, seed, epochs, b_margin)?
+            } else {
+                model::fit(&teacher, dataset, digest, seed, epochs, a_margin, b_margin)?
+            };
             write_envelope(&save, model::MAGIC, &candidate)?;
             report["model_sha256"] =
                 hex(&hash(&fs::read(&save).map_err(|e| e.to_string())?)).into();
@@ -578,6 +594,7 @@ pub(super) fn run(
             split,
             deals,
             performance,
+            replication,
         } => {
             let (m, sha) = model::Model::load(&teacher, &load)?;
             let performance: Option<serde_json::Value> = performance
@@ -586,7 +603,7 @@ pub(super) fn run(
                         .map_err(|e| e.to_string())
                 })
                 .transpose()?;
-            let report = eval::evaluate(&teacher, &m, sha, split, deals, performance.as_ref())?;
+            let report = eval::evaluate(&teacher, &m, sha, split, deals, performance.as_ref(), replication)?;
             println!(
                 "{}",
                 serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?

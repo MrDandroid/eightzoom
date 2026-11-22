@@ -1,0 +1,499 @@
+{
+  "admission": "isolated local trial and shadow testing",
+  "deck_and_sessions": {
+    "dataset_hands": 39299,
+    "dataset_sessions": 3490,
+    "labeled_decisions": 56000,
+    "model_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+    "refined_labels": 20000,
+    "replication_deck_key_overlaps": 0,
+    "replication_decks": 237600
+  },
+  "development_control": {
+    "combined_deck_count": 79200,
+    "deals_per_cell": 1200,
+    "deck_domain": "b3c7d1a96229cbfe",
+    "excluding_loose_passive": {
+      "bb100": [
+        48.322707386363625,
+        85.42238920454547,
+        71.42468560606062,
+        96.17940625
+      ],
+      "independent_clusters": 5500,
+      "paired": [
+        {
+          "lower95": 30.48681074495883,
+          "mean": 37.099681818181836,
+          "upper95": 43.71255289140484
+        },
+        {
+          "lower95": 19.373285486622088,
+          "mean": 23.10197821969697,
+          "upper95": 26.830670952771854
+        },
+        {
+          "lower95": 42.61218891569989,
+          "mean": 47.856698863636375,
+          "upper95": 53.10120881157286
+        },
+        {
+          "lower95": -19.97642681835771,
+          "mean": -13.997703598484845,
+          "upper95": -8.018980378611982
+        },
+        {
+          "lower95": 4.9993083306375725,
+          "mean": 10.757017045454548,
+          "upper95": 16.514725760271524
+        }
+      ]
+    },
+    "gates": [
+      {
+        "noninferiority": false,
+        "performance_gate": null,
+        "risk_ok": true,
+        "status": "FAIL",
+        "student": "student-a",
+        "subgroup_bound": false,
+        "sufficient_sample": true,
+        "superiority": true,
+        "superiority_excluding_loose_passive": true
+      },
+      {
+        "noninferiority": true,
+        "performance_gate": null,
+        "risk_ok": true,
+        "status": "INCONCLUSIVE",
+        "student": "student-b",
+        "subgroup_bound": true,
+        "sufficient_sample": true,
+        "superiority": true,
+        "superiority_excluding_loose_passive": true
+      }
+    ],
+    "model_sha256": "406b44ca2c583394556dee390765e07e01fb5aab7238dd6576a68733de9665c9",
+    "overall": {
+      "bb100": [
+        127.18857875631312,
+        158.10498027146465,
+        146.4402272727273,
+        167.0691611426768
+      ],
+      "independent_clusters": 6600,
+      "paired": [
+        {
+          "lower95": 25.405675620799027,
+          "mean": 30.91640151515153,
+          "upper95": 36.42712740950404
+        },
+        {
+          "lower95": 16.144404572185074,
+          "mean": 19.251648516414143,
+          "upper95": 22.35889246064321
+        },
+        {
+          "lower95": 35.51015742974991,
+          "mean": 39.88058238636364,
+          "upper95": 44.251007342977374
+        },
+        {
+          "lower95": -16.647022348631424,
+          "mean": -11.664752998737372,
+          "upper95": -6.682483648843319
+        },
+        {
+          "lower95": 4.16609027553131,
+          "mean": 8.964180871212124,
+          "upper95": 13.762271466892937
+        }
+      ]
+    },
+    "street_switch_student_minus_teacher_bb100": [
+      [
+        {
+          "lower95": -17.40498663504285,
+          "mean": -5.693863636363637,
+          "upper95": 6.017259362315577
+        },
+        {
+          "lower95": -7.796882761592977,
+          "mean": 4.196161616161616,
+          "upper95": 16.18920599391621
+        }
+      ],
+      [
+        {
+          "lower95": 12.41799015324565,
+          "mean": 26.382916666666674,
+          "upper95": 40.34784318008769
+        },
+        {
+          "lower95": 5.6923623728182555,
+          "mean": 19.833042929292937,
+          "upper95": 33.97372348576762
+        }
+      ],
+      [
+        {
+          "lower95": -12.865152953830801,
+          "mean": -4.160290404040402,
+          "upper95": 4.544572145749997
+        },
+        {
+          "lower95": -2.423288810853192,
+          "mean": 4.7112247474747475,
+          "upper95": 11.845738305802687
+        }
+      ],
+      [
+        {
+          "lower95": -5.529602419381351,
+          "mean": -1.943813131313132,
+          "upper95": 1.6419761567550868
+        },
+        {
+          "lower95": -5.634918994051034,
+          "mean": -2.043560606060607,
+          "upper95": 1.54779778192982
+        }
+      ]
+    ]
+  },
+  "development_refit": {
+    "combined_deck_count": 79200,
+    "deals_per_cell": 1200,
+    "deck_domain": "b3c7d1a96229cbfe",
+    "excluding_loose_passive": {
+      "bb100": [
+        48.322707386363625,
+        85.42238920454547,
+        71.42468560606062,
+        125.7363390151515
+      ],
+      "independent_clusters": 5500,
+      "paired": [
+        {
+          "lower95": 30.48681074495883,
+          "mean": 37.099681818181836,
+          "upper95": 43.71255289140484
+        },
+        {
+          "lower95": 19.373285486622088,
+          "mean": 23.10197821969697,
+          "upper95": 26.830670952771854
+        },
+        {
+          "lower95": 71.11437040433864,
+          "mean": 77.41363162878787,
+          "upper95": 83.7128928532371
+        },
+        {
+          "lower95": -19.97642681835771,
+          "mean": -13.997703598484845,
+          "upper95": -8.018980378611982
+        },
+        {
+          "lower95": 33.96917645497972,
+          "mean": 40.31394981060605,
+          "upper95": 46.65872316623238
+        }
+      ]
+    },
+    "gates": [
+      {
+        "noninferiority": false,
+        "performance_gate": null,
+        "risk_ok": true,
+        "status": "FAIL",
+        "student": "student-a",
+        "subgroup_bound": false,
+        "sufficient_sample": true,
+        "superiority": true,
+        "superiority_excluding_loose_passive": true
+      },
+      {
+        "noninferiority": true,
+        "performance_gate": null,
+        "risk_ok": true,
+        "status": "INCONCLUSIVE",
+        "student": "student-b",
+        "subgroup_bound": true,
+        "sufficient_sample": true,
+        "superiority": true,
+        "superiority_excluding_loose_passive": true
+      }
+    ],
+    "model_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+    "overall": {
+      "bb100": [
+        127.18857875631312,
+        158.10498027146465,
+        146.4402272727273,
+        191.69993844696964
+      ],
+      "independent_clusters": 6600,
+      "paired": [
+        {
+          "lower95": 25.405675620799027,
+          "mean": 30.91640151515153,
+          "upper95": 36.42712740950404
+        },
+        {
+          "lower95": 16.144404572185074,
+          "mean": 19.251648516414143,
+          "upper95": 22.35889246064321
+        },
+        {
+          "lower95": 59.26197533694886,
+          "mean": 64.51135969065655,
+          "upper95": 69.76074404436424
+        },
+        {
+          "lower95": -16.647022348631424,
+          "mean": -11.664752998737372,
+          "upper95": -6.682483648843319
+        },
+        {
+          "lower95": 28.30764704581643,
+          "mean": 33.59495817550504,
+          "upper95": 38.88226930519365
+        }
+      ]
+    },
+    "street_switch_student_minus_teacher_bb100": [
+      [
+        {
+          "lower95": -17.40498663504285,
+          "mean": -5.693863636363637,
+          "upper95": 6.017259362315577
+        },
+        {
+          "lower95": 1.7179008105632079,
+          "mean": 17.19400252525252,
+          "upper95": 32.670104239941836
+        }
+      ],
+      [
+        {
+          "lower95": 12.41799015324565,
+          "mean": 26.382916666666674,
+          "upper95": 40.34784318008769
+        },
+        {
+          "lower95": 5.6923623728182555,
+          "mean": 19.833042929292937,
+          "upper95": 33.97372348576762
+        }
+      ],
+      [
+        {
+          "lower95": -12.865152953830801,
+          "mean": -4.160290404040402,
+          "upper95": 4.544572145749997
+        },
+        {
+          "lower95": -2.423288810853192,
+          "mean": 4.7112247474747475,
+          "upper95": 11.845738305802687
+        }
+      ],
+      [
+        {
+          "lower95": -5.529602419381351,
+          "mean": -1.943813131313132,
+          "upper95": 1.6419761567550868
+        },
+        {
+          "lower95": -5.634918994051034,
+          "mean": -2.043560606060607,
+          "upper95": 1.54779778192982
+        }
+      ]
+    ]
+  },
+  "fit": {
+    "b_margin": 0.10000000149011612,
+    "data": {
+      "by_driver_and_street": [
+        [
+          6515,
+          6649,
+          4319,
+          2517
+        ],
+        [
+          12632,
+          2627,
+          1761,
+          1060
+        ],
+        [
+          12666,
+          2591,
+          1693,
+          970
+        ]
+      ],
+      "by_pool": [
+        4500,
+        15401,
+        11007,
+        5864,
+        7447,
+        11781
+      ],
+      "campaign_seeds": [
+        831731,
+        970132,
+        1127311
+      ],
+      "eligible": 27850,
+      "pool_names": [
+        "tight-aggressive",
+        "loose-aggressive",
+        "loose-passive",
+        "tight-passive",
+        "mixed",
+        "varied-pressure"
+      ],
+      "rows": 56000,
+      "sessions": 3490,
+      "strata": [
+        99,
+        490,
+        100,
+        849,
+        211,
+        4794,
+        205,
+        1057,
+        209,
+        1649,
+        509,
+        8994,
+        201,
+        1092,
+        218,
+        1617,
+        426,
+        9093,
+        784,
+        360,
+        392,
+        122,
+        672,
+        56,
+        1386,
+        812,
+        884,
+        212,
+        1353,
+        89,
+        1386,
+        821,
+        860,
+        217,
+        1373,
+        88,
+        632,
+        206,
+        261,
+        68,
+        314,
+        15,
+        1361,
+        490,
+        539,
+        123,
+        587,
+        56,
+        1350,
+        502,
+        563,
+        122,
+        524,
+        60,
+        336,
+        81,
+        136,
+        34,
+        216,
+        35,
+        820,
+        196,
+        326,
+        79,
+        395,
+        54,
+        820,
+        202,
+        341,
+        85,
+        349,
+        42
+      ],
+      "teacher_overrides": 3482,
+      "teacher_retains": 52518,
+      "validation": 11002
+    },
+    "dataset_sha256": "14a4f7f979d99367198ad689a46b65407dc24715e16ab08855109d9bc74f9311",
+    "epochs": 48,
+    "first_weighted_mse": 8.217784881591797,
+    "format": "zoom8-fast-preflop-refit-v1",
+    "last_weighted_mse": 1.4864096641540527,
+    "model_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+    "parent_model_sha256": "406b44ca2c583394556dee390765e07e01fb5aab7238dd6576a68733de9665c9",
+    "parent_validation": {
+      "matched_teacher": 3468,
+      "matched_teacher_overrides": 42,
+      "overrides": 116,
+      "q_mae_bb": 4.415928791404772
+    },
+    "refit_validation": {
+      "matched_teacher": 3462,
+      "matched_teacher_overrides": 138,
+      "overrides": 437,
+      "q_mae_bb": 3.9493792154655094
+    },
+    "rollouts_per_action_and_continuation": 192,
+    "seed": 918113,
+    "training_states": 16011,
+    "validation_states": 3989,
+    "validation_teacher_overrides": 543
+  },
+  "format": "zoom8-fast-refinement-delivery-v1",
+  "frozen_before_replication": {
+    "candidate_model_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+    "protocol": {
+      "development_decks_per_cell": 1200,
+      "epochs": 48,
+      "first_released_candidate": "b8d6f8ed4a600f3b5fa8a2ebbaff6922f1b3f777",
+      "format": "zoom8-fast-refinement-protocol-v1",
+      "label_populations": 12,
+      "label_seed": 1127311,
+      "label_states": 20000,
+      "overall_and_non_loose_passive_improvement_over_v1_requires_positive_lower95": true,
+      "replication_decks_per_cell": 3600,
+      "replication_domain": "7195f126ef6dba84",
+      "replication_opponent_populations": 4,
+      "replication_street_intervention": "one street preassigned per hero per deck, every replication deck",
+      "rollouts_per_action_per_continuation": 192,
+      "training_seed": 918113,
+      "unchanged_quality_bounds": {
+        "cvar10_bb": -2,
+        "overall_vs_teacher_bb100": -5,
+        "subgroup_vs_teacher_bb100": -15,
+        "worst_hand_bb": -25
+      }
+    },
+    "windows_exe_sha256": "724301c3239fbd127ff90a0d31dc4e2e5a5cd84277412e9065a5b90ab10d3452"
+  },
+  "repeated_training_bitwise_identical": true,
+  "teacher_practice_regression": {
+    "exact_evaluation_match": true,
+    "published_file": "experiments/reports/zoom8-practice-final.json",
+    "published_sha256": "ca346680172eb2e32a4e1cefd29dd264e23640b8c1b77b45ec5d6f73ef8bd3f3"
+  }
+}
