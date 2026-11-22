@@ -155,6 +155,12 @@ pub(super) struct Profile {
 }
 
 impl Profile {
+    pub(super) fn from_btn_relative(mut self, button: usize) -> Self {
+        self.own.seats.rotate_right(button);
+        self.population.seats.rotate_right(button);
+        self
+    }
+
     pub(super) fn opening_evidence(&self, seat: usize) -> ([u32; 3], [u32; 3], bool) {
         (
             self.own.seats[seat][1],

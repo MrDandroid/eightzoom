@@ -3,6 +3,9 @@ use super::*;
 use planning::{Difference, ProjectionAudit};
 use std::io::{BufWriter, Write};
 
+#[path = "zoom8fit_adaptive_diag.rs"]
+pub(super) mod adaptive_diag;
+
 pub(super) const TRAIN: u64 = 0xb142_d8a5_61c7_e023;
 const DEVELOPMENT: u64 = 0x3168_af24_71d0_ce5b;
 const FINAL: u64 = 0xe1c8_582f_36b0_9ad4;

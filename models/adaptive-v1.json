@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "budgets_ms": [
+    20,
+    300,
+    1000,
+    3000
+  ],
+  "adaptive_draws": [
+    48,
+    192,
+    640,
+    4096
+  ],
+  "teacher_draws": [
+    64,
+    128,
+    256,
+    512
+  ],
+  "minimum_draws": 16,
+  "min_openers": 36,
+  "decision_z": 2.4,
+  "min_gain_bb": 0.2,
+  "gain_pot_fraction": 0.025,
+  "new_commitment_cost": 0.055
+}

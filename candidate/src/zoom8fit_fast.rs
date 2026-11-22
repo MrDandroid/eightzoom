@@ -13,6 +13,8 @@ pub(super) struct Args {
 
 #[derive(Subcommand)]
 enum Mode {
+    /// Compare or run the bounded real-time Adaptive Decision Engine.
+    Adaptive(adaptive::Args),
     /// Analyze the released policies against independent rule and behavior references.
     Audit {
         #[command(subcommand)]
@@ -558,6 +560,7 @@ pub(super) fn run(
         fees,
     };
     match args.mode {
+        Mode::Adaptive(args) => adaptive::run(&teacher,args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
             let student = load
@@ -819,3 +822,6 @@ mod audit_math;
 mod audit_states;
 #[path = "zoom8fit_sizing.rs"]
 mod sizing;
+
+#[path = "zoom8fit_adaptive.rs"]
+mod adaptive;

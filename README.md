@@ -105,6 +105,28 @@ $work = 'experiments/generated/sizing-final'
 .\pluribus-sizing-study.exe @base audit compare --load $old --candidate $wide --split final --deals 3600 --performance "$work/local-perf.json" | Set-Content -Encoding Ascii "$work/local-matches.json"
 ~~~
 
+### Adaptive Decision Engine V1
+
+`pluribus-adaptive-v1.exe` 使用冻结的 v1、Teacher 和原 Student B。调度器在分歧或高压局面追加搜索。三个假设分别使用不同的回应规律、完整公开行动和具体尺寸来加权重抽对手范围。各动作共享抽到的隐藏牌和后续随机条件。没有达到升级门槛时沿用基础建议，输出 `LOW_CONFIDENCE` 或 `MODEL_SENSITIVE`。预算是在 Windows 上检查的协作式截止时间。
+
+最终判定为 `INCONCLUSIVE`，未晋级。20 毫秒、300 毫秒和 1 秒三个预算的整手结果相同。3 秒档比 1 秒档高 +0.67 BB/100，95% 配对区间 [+0.23, +1.10]，相对 Teacher 的总体及松凶分组仍无法通过门槛。每档使用同一批 11,088 个全新牌序。双击 [Play-Zoom8-Adaptive.cmd](Play-Zoom8-Adaptive.cmd) 可运行本地实验桌。见 [四档截图](experiments/reports/adaptive-v1-budget-results.png) 和 [EV 收敛图](experiments/reports/adaptive-v1-ev-convergence.png)。
+
+配置在 [adaptive-v1.json](models/adaptive-v1.json)。预算上限为 20、300、1000、3000 毫秒，到证据足够、模型冲突或样本上限时可以提前返回。`decide` 接受手中的两张牌、当前公共牌、起始筹码和公开动作，筹码输入按 0.005BB 的整数计量。它会拒绝与行动序列不符的公共牌、错误座位和非法加注。
+
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated/adaptive-v1
+$root = @('zoom8-fit', '--anchor', 'zoom8-mix-trained.nrm', 'fast', 'adaptive', '--config', 'models/adaptive-v1.json')
+.\pluribus-adaptive-v1.exe @root decide --state experiments/fixtures/adaptive-v1-public-spot.json --tier 1
+.\pluribus-adaptive-v1.exe @root play --hero 0 --pool 1 --tier 1 --hands 16 --trace
+.\pluribus-adaptive-v1.exe @root profile --hands 180
+.\pluribus-adaptive-v1.exe @root diagnose --cases experiments/fixtures/adaptive-v1-49.jsonl
+foreach ($tier in 0..3) {
+    .\pluribus-adaptive-v1.exe @root bench --split final --deals 144 --tier $tier
+}
+~~~
+
+四档每档使用相同的新牌序。按街数据是 Teacher 到达该街的配对整手结果。历史 49 个局面只用于诊断。完整配置、逐档区间和 Windows 分解见 [Adaptive V1 终验](experiments/reports/adaptive-v1-final.json)。
+
 ### 一键离线练习
 
 双击 [Play-Zoom8.cmd](Play-Zoom8.cmd) 后选择座位和机器人风格。程序先按所选风格模拟一批历史公开行动，随后轮到你决定下注。每手完成后，程序把对手公开行动纳入画像，后续牌局可按证据启用四街推演。一键入口每次启动新会话。使用下面的命令可保存或恢复会话画像、牌序进度和统计。

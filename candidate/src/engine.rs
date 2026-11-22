@@ -82,7 +82,7 @@ impl Street {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 pub enum PlayerAction {
     Fold,
     /// Check when nothing to call, otherwise call (all-in call if short).
@@ -414,6 +414,15 @@ impl Hand {
     /// are resampled (used by subgame resolving, where the solver trains all
     /// buckets and the hero's real bucket is queried afterwards).
     pub fn resample_hidden(&mut self, keep: Option<usize>, rng: &mut SmallRng) {
+        self.resample_hidden_inner(keep,rng,false);
+    }
+
+    pub(crate) fn resample_hidden_profiled(&mut self, keep: Option<usize>, rng: &mut SmallRng) -> [u64;2] {
+        self.resample_hidden_inner(keep,rng,true)
+    }
+
+    fn resample_hidden_inner(&mut self, keep: Option<usize>, rng: &mut SmallRng, timed: bool) -> [u64;2] {
+        let started=timed.then(std::time::Instant::now);
         let mut used = [false; 52];
         for &c in self.board() {
             used[c as usize] = true;
@@ -436,11 +445,15 @@ impl Hand {
                 next += 2;
             }
         }
+        let board_started=timed.then(std::time::Instant::now);
         let base = 2 * self.n;
         for i in self.board_len..5 {
             self.deck[base + i] = unseen[next];
             next += 1;
         }
+        if let (Some(started),Some(board_started))=(started,board_started) {
+            [board_started.duration_since(started).as_nanos() as u64,board_started.elapsed().as_nanos() as u64]
+        } else {[0;2]}
     }
 
     /// Like `resample_hidden`, but seats with `Some(combo)` receive exactly

@@ -87,6 +87,11 @@ pub(super) struct ProjectionAudit {
     pub(super) end_to_end_rollouts_ns: Vec<u64>,
     pub(super) sampled_actions: u64,
     pub(super) absolute: [[Difference; ACTIONS]; 2],
+    pub(super) complete_draws: u32,
+    pub(super) hidden_deal_ns: Vec<u64>,
+    pub(super) future_board_ns: Vec<u64>,
+    pub(super) range_likelihood_ns: Vec<u64>,
+    pub(super) model_ns: [Vec<u64>; 2],
 }
 
 #[derive(Debug, PartialEq)]
@@ -147,7 +152,7 @@ fn action_likelihood(move_seen: SeenAction, power: f64, preflop: bool) -> f64 {
     0.15 + 0.85 * estimate
 }
 
-fn range_weight(hand: &Hand, history: &PublicHistory) -> f64 {
+pub(super) fn range_weight(hand: &Hand, history: &PublicHistory) -> f64 {
     let hero = hand.to_act();
     let board = hand.board();
     let mut weight = 1.0;
@@ -241,7 +246,7 @@ impl Planner<'_> {
         base: PlayerAction,
         profile: Option<&opponents::Profile>,
     ) -> Projection {
-        self.project_inner(hand, history, key, base, profile, None)
+        self.project_inner(hand, history, key, base, profile, None, None)
     }
 
     pub(super) fn project_audit(
@@ -252,7 +257,14 @@ impl Planner<'_> {
         base: PlayerAction,
         audit: &mut ProjectionAudit,
     ) -> Projection {
-        self.project_inner(hand, history, key, base, None, Some(audit))
+        self.project_inner(hand, history, key, base, None, Some(audit), None)
+    }
+
+    pub(super) fn project_until(
+        &self, hand: &Hand, history: &PublicHistory, key: u64, base: PlayerAction,
+        audit: &mut ProjectionAudit, deadline: Instant,
+    ) -> Projection {
+        self.project_inner(hand, history, key, base, None, Some(audit), Some(deadline))
     }
 
     fn project_inner(
@@ -263,6 +275,7 @@ impl Planner<'_> {
         base: PlayerAction,
         profile: Option<&opponents::Profile>,
         mut audit: Option<&mut ProjectionAudit>,
+        deadline: Option<Instant>,
     ) -> Projection {
         let moves = menu(hand);
         let mut result = Projection::new(moves);
@@ -270,11 +283,25 @@ impl Planner<'_> {
         let norm = f64::from(public_pot(hand) + hand.to_call().min(hand.stack(hero)));
         let mut rng = SmallRng::seed_from_u64(scramble(key ^ 0x66a4_efbc_80a5_e384));
         for i in 0..self.samples {
+            if deadline.is_some_and(|stop| Instant::now() >= stop) { break; }
             let sample_key = scramble(key ^ u64::from(i));
             let mut imagined = hand.clone();
-            imagined.resample_hidden(Some(hero), &mut rng);
+            let measuring = audit.as_ref().is_some_and(|a|a.timing);
+            if measuring {
+                let [deal,board] = imagined.resample_hidden_profiled(Some(hero),&mut rng);
+                let audit=audit.as_deref_mut().unwrap();
+                audit.hidden_deal_ns.push(deal);
+                audit.future_board_ns.push(board);
+            } else {
+                imagined.resample_hidden(Some(hero), &mut rng);
+            }
+            let range_started = measuring.then(Instant::now);
             let weight = range_weight(&imagined, history);
+            if let Some(started)=range_started {
+                audit.as_deref_mut().unwrap().range_likelihood_ns.push(started.elapsed().as_nanos() as u64);
+            }
             for model in 0..2 {
+                let model_started = measuring.then(Instant::now);
                 let reference = self.endpoint(
                     imagined.clone(),
                     hero,
@@ -313,7 +340,11 @@ impl Planner<'_> {
                             .add_weighted((payoff - reference) as f64 / norm, weight);
                     }
                 }
+                if let Some(started)=model_started {
+                    audit.as_deref_mut().unwrap().model_ns[model].push(started.elapsed().as_nanos() as u64);
+                }
             }
+            if let Some(audit)=audit.as_deref_mut() {audit.complete_draws+=1;}
         }
         result
     }
