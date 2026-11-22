@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "base_commit": "9fe6a571cc56f5a56af4db56d3aa8b1e5d392471",
+  "milestone": "Independent eight-seat fixed-100BB blueprint, self-play, persistent average strategy, exact resumability, reference-game qualification and independent whole-hand evaluation.",
+  "rules": {"seats":8,"sb_ticks":100,"bb_ticks":200,"utg_live_straddle_ticks":400,"ante_ticks":0,"stacks_ticks":[20000,20000,20000,20000,20000,20000,20000,20000],"rake_bps":500,"cap_bb":5,"rake_preflop":false},
+  "algorithm": "External sampling MCCFR with traverser enumeration, sampled other players and full dealt chance, linear weighting. Average strategy uses a separate full-support trajectory with inverse sampling-reach correction. Persist all sufficient statistics and iteration seeds.",
+  "assumptions": "The eight-player and action-dependent-rake game is general-sum. No general Nash or monotonic strength guarantee. Card bucketing and capped raise menus define a restricted abstraction and require separate coverage reporting.",
+  "reference_before_poker": {
+    "seeds":[0,1,2],
+    "checkpoints":[1000,10000,50000],
+    "matching_pennies_and_rps_nashconv_max":0.06,
+    "kuhn_nashconv_max":0.05,
+    "kuhn_value_target":-0.05555555555555555,
+    "kuhn_value_error_max":0.04,
+    "probability_tolerance":1e-10,
+    "sampled_gradient_tolerance":"six empirical standard errors plus 1e-9 floor",
+    "multiplayer_check":"Validate estimator and action/payoff consistency; no Nash admission claim."
+  },
+  "training": {
+    "seeds":[0,1,2],
+    "initial_throughput_stage":1000,
+    "requested_stage":10000,
+    "conditional_stages":[100000,1000000],
+    "threads":1,
+    "max_nodes":2000000,
+    "initial_stage_max_seconds":600,
+    "ten_thousand_stage_max_seconds":1200,
+    "expansion_rule":"Run seed0 1k and 10k and evaluate them on fixed disjoint development deals. Extend to100k only if 10k-minus1k paired lower95 is above0 and no source/style upper95 is below -15 BB/100, within node/memory budget. Extend to1M using the same prespecified incremental gate. Complete 10k for other two seeds if resources permit, report any actual stop.",
+    "abort":"Keep last complete traversal/checkpoint. No partial epoch is exported as complete. Never substitute Teacher terminal values or a trained prior."
+  },
+  "evaluation": {
+    "development_domain":"2250a739841cef0d",
+    "independent_final_domain":"d3c16e40791b5a22",
+    "sources":["audit_recipes","rank_price_tree","categorical_budget"],
+    "styles":["tight_aggressive","loose_aggressive","loose_passive","tight_weak","mixed","unseen_combination"],
+    "development_deals_per_cell":24,
+    "final_deals_per_cell":192,
+    "cluster_deals":6,
+    "hero_rotations":8,
+    "primary_stack_bb":100,
+    "arms":"Uniform engine-legal abstract actions; frozen Teacher; frozen Student B; each learned average-strategy checkpoint.",
+    "reports":["net BB/100","paired cluster 95% CI","CVaR10","worst10 mean","worst hand","street conditional","position","hole category","source/style","trained lookup fraction","actual legal action count","memory and wall time"],
+    "admission":"Keep Teacher as practice default unless new independent whole-hand results meet frozen +3 BB/100 point improvement and positive lower95 vs Teacher, no source/style lower95 below -15 and CVaR10 not worse by2 BB, worst hand not worse by25BB. Reference correctness alone certifies neither poker strength nor human profitability."
+  },
+  "references":[
+    "https://noambrown.com/papers/19-Science-Superhuman_Supp.pdf",
+    "https://proceedings.neurips.cc/paper_files/paper/2009/file/00411460f7c92d2124a67ea0f4cb5f85-Paper.pdf",
+    "https://mlanctot.info/files/papers/nips09mccfr_appendix.pdf"
+  ],
+  "future_gates":"Mixed-stack training and realtime search require the fixed100BB base milestone to demonstrate strategy quality. Existing modules remain distinct frozen controls."
+}
