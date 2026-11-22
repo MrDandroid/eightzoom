@@ -15,6 +15,8 @@ pub(super) struct Args {
 enum Mode {
     /// Compare or run the bounded real-time Adaptive Decision Engine.
     Adaptive(adaptive::Args),
+    /// Compare heads-up river policies on paired full-table deals.
+    RiverTrial(river_trial::Args),
     /// Analyze the released policies against independent rule and behavior references.
     Audit {
         #[command(subcommand)]
@@ -561,6 +563,7 @@ pub(super) fn run(
     };
     match args.mode {
         Mode::Adaptive(args) => adaptive::run(&teacher,args),
+        Mode::RiverTrial(args) => river_trial::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
             let student = load
@@ -825,3 +828,5 @@ mod sizing;
 
 #[path = "zoom8fit_adaptive.rs"]
 mod adaptive;
+#[path = "zoom8fit_river_trial.rs"]
+mod river_trial;

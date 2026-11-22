@@ -16,10 +16,12 @@
 use crate::abstraction::{AbsAction, Abstraction};
 use crate::cards::Card;
 use crate::cfr::qre_distribution;
-use crate::engine::Hand;
+use crate::engine::{Hand, PlayerAction, MAX_PLAYERS};
 use crate::eval::eval_hole_board;
 use crate::search::{all_combos, combo_index, NUM_COMBOS};
+use std::time::Instant;
 
+#[derive(Clone, Copy)]
 enum Kid {
     Node(usize),
     End(usize),
@@ -33,15 +35,29 @@ struct Node {
     /// Flattened [combo][action].
     regret: Vec<f64>,
     strat: Vec<f64>,
+    /// Zoom uses scratch buffers so both alternating passes can finish before
+    /// publishing any updates from a time-bounded iteration.
+    pending: Option<NodeStrategy>,
+}
+
+struct NodeStrategy {
+    regret: Vec<f64>,
+    strat: Vec<f64>,
+}
+
+#[derive(Clone, Copy)]
+struct Pass {
+    player: usize,
+    weight: f64,
+    qre_lambda: Option<f64>,
+    deadline: Option<Instant>,
 }
 
 enum Terminal {
     /// Betting ended by a fold: per-solver-player net chips (hole-independent).
     Fold { util: [f64; 2] },
-    /// Showdown: `matched` = the called portion each live player has in,
-    /// `dead` = folded players' money. Net: win -> matched + dead,
-    /// lose -> -matched, tie -> dead / 2.
-    Showdown { matched: f64, dead: f64 },
+    /// Per-player net chips in [win, tie, loss] order.
+    Showdown { payoffs: [[f64; 3]; 2] },
 }
 
 /// Resolving gadget (Burch et al. 2014): before entering the subgame, the
@@ -68,6 +84,7 @@ pub struct RiverSolver {
     rank: Vec<u32>,
     nodes: Vec<Node>,
     terminals: Vec<Terminal>,
+    concrete_root: Option<Vec<PlayerAction>>,
     gadget: Option<Gadget>,
     /// Linear-weighted root counterfactual value sums per solver player.
     root_vals: [Vec<f64>; 2],
@@ -80,13 +97,49 @@ impl RiverSolver {
     /// live players, `h.to_act()` becomes solver player 0). `ranges` are the
     /// tracked weights (indexed by `combo_index`) for [to_act, other].
     pub fn build(h: &Hand, abs: &Abstraction, ranges: [&[f64]; 2]) -> Option<RiverSolver> {
+        let seats = Self::live_seats(h)?;
+        let mut solver = Self::from_ranges(h, ranges, None)?;
+        solver.expand(h.clone(), abs, seats);
+        Some(solver)
+    }
+
+    /// Build a concrete-action river game in seat order [to_act, other].
+    /// Both public decision nodes and terminals count against the tree cap.
+    pub(crate) fn build_zoom(
+        h: &Hand,
+        ranges: [&[f64]; 2],
+        menu: &impl Fn(&Hand) -> Vec<PlayerAction>,
+        max_nodes: usize,
+        deadline: Instant,
+    ) -> Option<RiverSolver> {
+        if !h.is_zoom8() || max_nodes == 0 || Instant::now() >= deadline {
+            return None;
+        }
+        let seats = Self::live_seats(h)?;
+        let mut solver = Self::from_ranges(h, ranges, Some(deadline))?;
+        if Instant::now() >= deadline {
+            return None;
+        }
+        let acts = menu(h);
+        let mut remaining = max_nodes;
+        solver.expand_zoom(h, &acts, menu, seats, &mut remaining, deadline)?;
+        if Instant::now() >= deadline {
+            return None;
+        }
+        solver.concrete_root = Some(acts);
+        Some(solver)
+    }
+
+    fn live_seats(h: &Hand) -> Option<[usize; 2]> {
         if h.board().len() != 5 || h.is_terminal() || h.live_count() != 2 {
             return None;
         }
         let hero = h.to_act();
         let villain = (0..h.num_players()).find(|&p| p != hero && !h.folded(p))?;
-        let seats = [hero, villain];
+        Some([hero, villain])
+    }
 
+    fn from_ranges(h: &Hand, ranges: [&[f64]; 2], deadline: Option<Instant>) -> Option<Self> {
         let combos = all_combos();
         let board: Vec<Card> = h.board().to_vec();
         let mut on_board = [false; 52];
@@ -98,12 +151,18 @@ impl RiverSolver {
         let mut range = [vec![0.0; NUM_COMBOS], vec![0.0; NUM_COMBOS]];
         for (pi, r) in range.iter_mut().enumerate() {
             let src = ranges[pi];
+            if deadline.is_some() && src.len() != NUM_COMBOS {
+                return None;
+            }
             let mut total = 0.0;
             for (ci, combo) in combos.iter().enumerate() {
                 if valid(combo) && src[ci] > 0.0 {
                     r[ci] = src[ci];
                     total += src[ci];
                 }
+            }
+            if deadline.is_some() && (!total.is_finite() || total <= 0.0) {
+                return None;
             }
             if total <= 0.0 {
                 // Degenerate tracked range: fall back to uniform over valid.
@@ -114,35 +173,33 @@ impl RiverSolver {
         }
 
         let board5: [Card; 5] = board.as_slice().try_into().ok()?;
-        let rank: Vec<u32> = combos
-            .iter()
-            .map(|c| {
-                if valid(c) {
-                    eval_hole_board(c, &board5)
-                } else {
-                    0
-                }
-            })
-            .collect();
+        let mut rank = vec![0; NUM_COMBOS];
+        for (ci, c) in combos.iter().enumerate() {
+            if ci % 32 == 0 && deadline.is_some_and(|limit| Instant::now() >= limit) {
+                return None;
+            }
+            if valid(c) {
+                rank[ci] = eval_hole_board(c, &board5);
+            }
+        }
         let mut sorted: Vec<u32> = (0..NUM_COMBOS as u32)
             .filter(|&ci| valid(&combos[ci as usize]))
             .collect();
         sorted.sort_by_key(|&ci| rank[ci as usize]);
 
-        let mut solver = RiverSolver {
+        Some(RiverSolver {
             combos,
             range,
             sorted,
             rank,
             nodes: Vec::new(),
             terminals: Vec::new(),
+            concrete_root: None,
             gadget: None,
             root_vals: [vec![0.0; NUM_COMBOS], vec![0.0; NUM_COMBOS]],
             weight_sum: 0.0,
             iters: 0,
-        };
-        solver.expand(h.clone(), abs, seats);
-        Some(solver)
+        })
     }
 
     /// Enable safe resolving: `alt[ci]` is solver player 1's per-combo
@@ -174,8 +231,7 @@ impl RiverSolver {
                 );
                 let matched = c0.min(c1);
                 Terminal::Showdown {
-                    matched,
-                    dead: h.pot() as f64 - c0 - c1,
+                    payoffs: [legacy_showdown_payoffs(matched, h.pot() as f64 - c0 - c1); 2],
                 }
             };
             self.terminals.push(t);
@@ -200,8 +256,79 @@ impl RiverSolver {
             kids,
             regret: vec![0.0; NUM_COMBOS * n_acts],
             strat: vec![0.0; NUM_COMBOS * n_acts],
+            pending: None,
         });
         Kid::Node(self.nodes.len() - 1)
+    }
+
+    fn expand_zoom(
+        &mut self,
+        h: &Hand,
+        acts: &[PlayerAction],
+        menu: &impl Fn(&Hand) -> Vec<PlayerAction>,
+        seats: [usize; 2],
+        remaining: &mut usize,
+        deadline: Instant,
+    ) -> Option<Kid> {
+        if *remaining == 0 || Instant::now() >= deadline {
+            return None;
+        }
+        *remaining -= 1;
+        if h.is_terminal() {
+            let terminal = if h.live_count() == 1 {
+                let u = h.utilities_with_ranks([0; MAX_PLAYERS]);
+                Terminal::Fold {
+                    util: seats.map(|p| u[p] as f64),
+                }
+            } else {
+                let mut payoffs = [[0.0; 3]; 2];
+                for (outcome, [r0, r1]) in [[2, 1], [1, 1], [1, 2]].into_iter().enumerate() {
+                    let mut ranks = [0; MAX_PLAYERS];
+                    ranks[seats[0]] = r0;
+                    ranks[seats[1]] = r1;
+                    let u = h.utilities_with_ranks(ranks);
+                    payoffs[0][outcome] = u[seats[0]] as f64;
+                    payoffs[1][2 - outcome] = u[seats[1]] as f64;
+                }
+                Terminal::Showdown { payoffs }
+            };
+            self.terminals.push(terminal);
+            return Some(Kid::End(self.terminals.len() - 1));
+        }
+        if acts.is_empty() || acts.len() > *remaining {
+            return None;
+        }
+
+        let player = usize::from(h.to_act() != seats[0]);
+        debug_assert_eq!(h.to_act(), seats[player]);
+        let mut kids = Vec::with_capacity(acts.len());
+        for &action in acts {
+            if *remaining == 0 || Instant::now() >= deadline {
+                return None;
+            }
+            let mut child = h.clone();
+            child.apply(action);
+            let child_acts = if child.is_terminal() {
+                Vec::new()
+            } else {
+                menu(&child)
+            };
+            kids.push(self.expand_zoom(&child, &child_acts, menu, seats, remaining, deadline)?);
+        }
+
+        let strategy_len = NUM_COMBOS * acts.len();
+        self.nodes.push(Node {
+            player,
+            acts: Vec::new(),
+            kids,
+            regret: vec![0.0; strategy_len],
+            strat: vec![0.0; strategy_len],
+            pending: Some(NodeStrategy {
+                regret: vec![0.0; strategy_len],
+                strat: vec![0.0; strategy_len],
+            }),
+        });
+        Some(Kid::Node(self.nodes.len() - 1))
     }
 
     fn root(&self) -> usize {
@@ -213,7 +340,7 @@ impl RiverSolver {
     /// With a gadget, player 1's subgame reach is scaled by its current
     /// enter probability and the enter/alternative choice is regret-matched.
     pub fn solve(&mut self, max_iters: u64, time_ms: u64, qre_lambda: Option<f64>) {
-        let start = std::time::Instant::now();
+        let start = Instant::now();
         while self.iters < max_iters && (start.elapsed().as_millis() as u64) < time_ms {
             self.iters += 1;
             let t = self.iters as f64;
@@ -225,7 +352,15 @@ impl RiverSolver {
                 .zip(&enter)
                 .map(|(&w, &e)| w * e)
                 .collect();
-            let v0 = self.walk(Kid::Node(self.root()), 0, &reach_own, &reach_opp, t, qre_lambda);
+            let pass = Pass {
+                player: 0,
+                weight: t,
+                qre_lambda,
+                deadline: None,
+            };
+            let v0 = self
+                .walk(Kid::Node(self.root()), &reach_own, &reach_opp, pass)
+                .unwrap();
             for (acc, &x) in self.root_vals[0].iter_mut().zip(&v0) {
                 *acc += t * x;
             }
@@ -236,8 +371,10 @@ impl RiverSolver {
                 .map(|(&w, &e)| w * e)
                 .collect();
             let reach_opp = self.range[0].clone();
-            let v_enter =
-                self.walk(Kid::Node(self.root()), 1, &reach_own, &reach_opp, t, qre_lambda);
+            let pass = Pass { player: 1, ..pass };
+            let v_enter = self
+                .walk(Kid::Node(self.root()), &reach_own, &reach_opp, pass)
+                .unwrap();
             for (acc, &x) in self.root_vals[1].iter_mut().zip(&v_enter) {
                 *acc += t * x;
             }
@@ -246,6 +383,49 @@ impl RiverSolver {
             }
             self.weight_sum += t;
         }
+    }
+
+    /// Run bounded alternating CFR+ on a concrete tree, publishing full
+    /// iterations only. Returns the number of new iterations completed.
+    pub(crate) fn solve_until(&mut self, max_iters: usize, deadline: Instant) -> usize {
+        if max_iters == 0 || self.concrete_root.is_none() || Instant::now() >= deadline {
+            return 0;
+        }
+        let [r0, r1] = self.range.clone();
+        let root = Kid::Node(self.root());
+        let mut completed = 0;
+        for _ in 0..max_iters {
+            let t = (self.iters + 1) as f64;
+            let pass = Pass {
+                player: 0,
+                weight: t,
+                qre_lambda: None,
+                deadline: Some(deadline),
+            };
+            let Some(v0) = self.walk(root, &r0, &r1, pass) else {
+                break;
+            };
+            let Some(v1) = self.walk(root, &r1, &r0, Pass { player: 1, ..pass }) else {
+                break;
+            };
+            if Instant::now() >= deadline {
+                break;
+            }
+            for node in &mut self.nodes {
+                let pending = node.pending.as_mut().unwrap();
+                std::mem::swap(&mut node.regret, &mut pending.regret);
+                std::mem::swap(&mut node.strat, &mut pending.strat);
+            }
+            for (values, pass_values) in self.root_vals.iter_mut().zip([v0, v1]) {
+                for (acc, x) in values.iter_mut().zip(pass_values) {
+                    *acc += t * x;
+                }
+            }
+            self.iters += 1;
+            self.weight_sum += t;
+            completed += 1;
+        }
+        completed
     }
 
     /// Metareasoning staged solve: spend `PROBE_FRAC` of the time budget,
@@ -272,7 +452,11 @@ impl RiverSolver {
                 return true;
             }
         }
-        self.solve(max_iters, time_ms.saturating_sub(time_ms / PROBE_FRAC), qre_lambda);
+        self.solve(
+            max_iters,
+            time_ms.saturating_sub(time_ms / PROBE_FRAC),
+            qre_lambda,
+        );
         false
     }
 
@@ -371,7 +555,7 @@ impl RiverSolver {
             Kid::Node(ni) => ni,
         };
         let node = &self.nodes[ni];
-        let n_acts = node.acts.len();
+        let n_acts = node.kids.len();
         if node.player == u {
             let mut vals = vec![f64::NEG_INFINITY; NUM_COMBOS];
             for a in 0..n_acts {
@@ -411,7 +595,7 @@ impl RiverSolver {
     /// Per-combo linear-average strategy at a node (uniform where unvisited).
     fn node_avg_sigma(&self, ni: usize) -> Vec<f64> {
         let node = &self.nodes[ni];
-        let n_acts = node.acts.len();
+        let n_acts = node.kids.len();
         let mut sigma = vec![0.0; NUM_COMBOS * n_acts];
         for ci in 0..NUM_COMBOS {
             let s = &node.strat[ci * n_acts..(ci + 1) * n_acts];
@@ -458,15 +642,34 @@ impl RiverSolver {
     /// with the root's action list. None if the combo never got weight.
     pub fn root_strategy(&self, hole: [Card; 2]) -> Option<(Vec<AbsAction>, Vec<f64>)> {
         let node = &self.nodes[self.root()];
+        if node.acts.is_empty() {
+            return None;
+        }
+        Some((node.acts.clone(), self.root_probabilities(hole)?))
+    }
+
+    pub(crate) fn root_concrete_strategy(
+        &self,
+        hole: [Card; 2],
+    ) -> Option<(Vec<PlayerAction>, Vec<f64>)> {
+        let acts = self.concrete_root.as_ref()?;
+        Some((acts.clone(), self.root_probabilities(hole)?))
+    }
+
+    fn root_probabilities(&self, hole: [Card; 2]) -> Option<Vec<f64>> {
+        if hole[0] == hole[1] || hole.iter().any(|&c| c >= 52) {
+            return None;
+        }
+        let node = &self.nodes[self.root()];
         debug_assert_eq!(node.player, 0);
-        let n_acts = node.acts.len();
+        let n_acts = node.kids.len();
         let ci = combo_index(hole[0], hole[1]);
         let s = &node.strat[ci * n_acts..(ci + 1) * n_acts];
         let total: f64 = s.iter().sum();
-        if total <= 0.0 {
+        if !total.is_finite() || total <= 0.0 {
             return None;
         }
-        Some((node.acts.clone(), s.iter().map(|&x| x / total).collect()))
+        Some(s.iter().map(|&x| x / total).collect())
     }
 
     /// One CFR pass updating player `u`. Returns counterfactual values per
@@ -474,22 +677,24 @@ impl RiverSolver {
     fn walk(
         &mut self,
         at: Kid,
-        u: usize,
         reach_own: &[f64],
         reach_opp: &[f64],
-        t: f64,
-        qre_lambda: Option<f64>,
-    ) -> Vec<f64> {
+        pass: Pass,
+    ) -> Option<Vec<f64>> {
+        if pass.deadline.is_some_and(|limit| Instant::now() >= limit) {
+            return None;
+        }
+        let u = pass.player;
         let ni = match at {
-            Kid::End(ti) => return self.terminal_values(ti, u, reach_opp),
+            Kid::End(ti) => return Some(self.terminal_values(ti, u, reach_opp)),
             Kid::Node(ni) => ni,
         };
-        let n_acts = self.nodes[ni].acts.len();
+        let n_acts = self.nodes[ni].kids.len();
         let player = self.nodes[ni].player;
 
         // Current strategy per combo: RM+ for the updating player and the
         // hero; logit QRE for the modeled opponent (player 1) if enabled.
-        let sigma = self.node_sigma(ni, qre_lambda);
+        let sigma = self.node_sigma(ni, pass);
 
         if player == u {
             let mut vals = vec![0.0; NUM_COMBOS];
@@ -499,11 +704,8 @@ impl RiverSolver {
                 for ci in 0..NUM_COMBOS {
                     own[ci] = reach_own[ci] * sigma[ci * n_acts + a];
                 }
-                let kid = match &self.nodes[ni].kids[a] {
-                    Kid::Node(x) => Kid::Node(*x),
-                    Kid::End(x) => Kid::End(*x),
-                };
-                let v = self.walk(kid, u, &own, reach_opp, t, qre_lambda);
+                let kid = self.nodes[ni].kids[a];
+                let v = self.walk(kid, &own, reach_opp, pass)?;
                 for ci in 0..NUM_COMBOS {
                     vals[ci] += sigma[ci * n_acts + a] * v[ci];
                 }
@@ -511,14 +713,25 @@ impl RiverSolver {
             }
             // RM+ regret update and linear strategy averaging.
             let node = &mut self.nodes[ni];
+            let mut pending = node.pending.as_mut().filter(|_| pass.deadline.is_some());
             for ci in 0..NUM_COMBOS {
+                if ci % 128 == 0 && pass.deadline.is_some_and(|limit| Instant::now() >= limit) {
+                    return None;
+                }
                 for (a, av) in act_vals.iter().enumerate() {
                     let idx = ci * n_acts + a;
-                    node.regret[idx] = (node.regret[idx] + av[ci] - vals[ci]).max(0.0);
-                    node.strat[idx] += t * reach_own[ci] * sigma[idx];
+                    let regret = (node.regret[idx] + av[ci] - vals[ci]).max(0.0);
+                    let strat = node.strat[idx] + pass.weight * reach_own[ci] * sigma[idx];
+                    if let Some(pending) = pending.as_deref_mut() {
+                        pending.regret[idx] = regret;
+                        pending.strat[idx] = strat;
+                    } else {
+                        node.regret[idx] = regret;
+                        node.strat[idx] = strat;
+                    }
                 }
             }
-            vals
+            Some(vals)
         } else {
             // Opponent node on u's pass: weight opponent reach by their
             // strategy and sum child values.
@@ -528,29 +741,34 @@ impl RiverSolver {
                 for ci in 0..NUM_COMBOS {
                     opp[ci] = reach_opp[ci] * sigma[ci * n_acts + a];
                 }
-                let kid = match &self.nodes[ni].kids[a] {
-                    Kid::Node(x) => Kid::Node(*x),
-                    Kid::End(x) => Kid::End(*x),
-                };
-                let v = self.walk(kid, u, reach_own, &opp, t, qre_lambda);
+                let kid = self.nodes[ni].kids[a];
+                let v = self.walk(kid, reach_own, &opp, pass)?;
                 for ci in 0..NUM_COMBOS {
                     vals[ci] += v[ci];
                 }
             }
-            vals
+            Some(vals)
         }
     }
 
     /// Per-combo strategy at a node: regret matching+ (or logit QRE for the
     /// modeled opponent, solver player 1).
-    fn node_sigma(&self, ni: usize, qre_lambda: Option<f64>) -> Vec<f64> {
+    fn node_sigma(&self, ni: usize, pass: Pass) -> Vec<f64> {
         let node = &self.nodes[ni];
-        let n_acts = node.acts.len();
+        let n_acts = node.kids.len();
         let mut sigma = vec![0.0; NUM_COMBOS * n_acts];
-        let qre = qre_lambda.filter(|_| node.player == 1);
+        let qre = pass.qre_lambda.filter(|_| node.player == 1);
+        // In the second alternating pass, player 0 uses the regrets from
+        // the first pass of this iteration even though they are still staged.
+        let regret = match &node.pending {
+            Some(pending) if pass.deadline.is_some() && pass.player == 1 && node.player == 0 => {
+                &pending.regret
+            }
+            _ => &node.regret,
+        };
         let mut buf = Vec::with_capacity(n_acts);
         for ci in 0..NUM_COMBOS {
-            let r = &node.regret[ci * n_acts..(ci + 1) * n_acts];
+            let r = &regret[ci * n_acts..(ci + 1) * n_acts];
             match qre {
                 Some(l) => qre_distribution(r, l, &mut buf),
                 None => {
@@ -593,12 +811,19 @@ impl RiverSolver {
                 }
                 vals
             }
-            Terminal::Showdown { matched, dead } => {
-                self.showdown_values(u, reach_opp, total, &card, *matched, *dead)
-            }
+            Terminal::Showdown { payoffs } => showdown_sweep_payoffs(
+                &self.combos,
+                &self.sorted,
+                &self.rank,
+                reach_opp,
+                total,
+                &card,
+                payoffs[u],
+            ),
         }
     }
 
+    #[cfg(test)]
     fn showdown_values(
         &self,
         _u: usize,
@@ -622,12 +847,7 @@ impl RiverSolver {
 
     #[cfg(test)]
     /// Naive O(N^2) showdown evaluation for differential testing.
-    fn showdown_values_naive(
-        &self,
-        reach_opp: &[f64],
-        matched: f64,
-        dead: f64,
-    ) -> Vec<f64> {
+    fn showdown_values_naive(&self, reach_opp: &[f64], matched: f64, dead: f64) -> Vec<f64> {
         let mut vals = vec![0.0; NUM_COMBOS];
         for &ci in &self.sorted {
             let ci = ci as usize;
@@ -671,10 +891,30 @@ pub(crate) fn showdown_sweep(
     matched: f64,
     dead: f64,
 ) -> Vec<f64> {
-    let win_v = matched + dead;
-    let tie_v = dead / 2.0;
-    let lose_v = -matched;
+    showdown_sweep_payoffs(
+        combos,
+        sorted,
+        rank,
+        reach_opp,
+        total,
+        card,
+        legacy_showdown_payoffs(matched, dead),
+    )
+}
 
+fn legacy_showdown_payoffs(matched: f64, dead: f64) -> [f64; 3] {
+    [matched + dead, dead / 2.0, -matched]
+}
+
+fn showdown_sweep_payoffs(
+    combos: &[[Card; 2]],
+    sorted: &[u32],
+    rank: &[u32],
+    reach_opp: &[f64],
+    total: f64,
+    card: &[f64; 52],
+    [win_v, tie_v, lose_v]: [f64; 3],
+) -> Vec<f64> {
     let mut vals = vec![0.0; NUM_COMBOS];
     let mut below_total = 0.0f64;
     let mut below_card = [0.0f64; 52];
@@ -728,6 +968,175 @@ mod tests {
     use crate::engine::{HandConfig, PlayerAction};
     use rand::rngs::SmallRng;
     use rand::{Rng, SeedableRng};
+    use std::time::{Duration, Instant};
+
+    fn zoom_river(hole0: &str, hole6: &str, reverse_unseen: bool) -> Hand {
+        let hole0 = parse_cards(hole0).unwrap();
+        let hole6 = parse_cards(hole6).unwrap();
+        let board = parse_cards("2c 7h 9s Jh 4c").unwrap();
+        let known: Vec<Card> = hole0.iter().chain(&hole6).chain(&board).copied().collect();
+        let mut unseen: Vec<Card> = fresh_deck()
+            .into_iter()
+            .filter(|c| !known.contains(c))
+            .collect();
+        if reverse_unseen {
+            unseen.reverse();
+        }
+        let mut deck = fresh_deck();
+        deck[..2].copy_from_slice(&hole0);
+        deck[2..12].copy_from_slice(&unseen[..10]);
+        deck[12..14].copy_from_slice(&hole6);
+        deck[14..16].copy_from_slice(&unseen[10..12]);
+        deck[16..21].copy_from_slice(&board);
+        deck[21..].copy_from_slice(&unseen[12..]);
+        let cfg = HandConfig {
+            num_players: 8,
+            ..HandConfig::default()
+        };
+        let rules = crate::engine::ZoomRules {
+            cap_bb: 3,
+            ..Default::default()
+        };
+        let mut stacks = [10_000; 8];
+        stacks[0] = 4000;
+        let mut hand = Hand::new_zoom8(&cfg, 1, deck, &stacks, &rules);
+        for action in [
+            PlayerAction::Fold,
+            PlayerAction::RaiseTo(401),
+            PlayerAction::Fold,
+            PlayerAction::CheckCall,
+            PlayerAction::Fold,
+            PlayerAction::Fold,
+            PlayerAction::Fold,
+            PlayerAction::Fold,
+        ] {
+            hand.apply(action);
+        }
+        while hand.board().len() < 5 {
+            hand.apply(PlayerAction::CheckCall);
+        }
+        assert_eq!((hand.to_act(), hand.live_count(), hand.pot()), (6, 2, 1152));
+        hand
+    }
+
+    fn zoom_fold_call(hand: &Hand) -> Vec<PlayerAction> {
+        if hand.can_check() {
+            vec![PlayerAction::CheckCall]
+        } else {
+            vec![PlayerAction::Fold, PlayerAction::CheckCall]
+        }
+    }
+
+    #[test]
+    fn zoom_solver_showdown_uses_odd_chip_and_exact_capped_refund_in_both_orientations() {
+        let h = zoom_river("Ks Kh", "As Ah", false);
+        let ranges = vec![1.0; NUM_COMBOS];
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let check =
+            RiverSolver::build_zoom(&h, [&ranges, &ranges], &zoom_fold_call, 3, deadline).unwrap();
+        let mut checked = h.clone();
+        checked.apply(PlayerAction::CheckCall);
+        let reverse =
+            RiverSolver::build_zoom(&checked, [&ranges, &ranges], &zoom_fold_call, 2, deadline)
+                .unwrap();
+        for (solver, seats, tie) in [
+            (&check, [6, 0], [147.0, 146.0]),
+            (&reverse, [0, 6], [146.0, 147.0]),
+        ] {
+            let mut tie_hand = zoom_river("Ad Ac", "As Ah", true);
+            tie_hand.apply(PlayerAction::CheckCall);
+            tie_hand.apply(PlayerAction::CheckCall);
+            let actual = tie_hand.utilities();
+            assert_eq!(seats.map(|p| actual[p] as f64), tie);
+            for (u, (own, opp)) in [("As Ah", "Ad Ac"), ("Ad Ac", "As Ah")]
+                .into_iter()
+                .enumerate()
+            {
+                let own = parse_cards(own).unwrap();
+                let opp = parse_cards(opp).unwrap();
+                let mut reach = vec![0.0; NUM_COMBOS];
+                reach[combo_index(opp[0], opp[1])] = 1.0;
+                let v = solver.terminal_values(0, u, &reach);
+                assert_eq!(v[combo_index(own[0], own[1])], tie[u]);
+            }
+        }
+
+        let mut shove = h.clone();
+        shove.apply(PlayerAction::RaiseTo(8000));
+        assert_eq!(shove.to_act(), 0);
+        let solver =
+            RiverSolver::build_zoom(&shove, [&ranges, &ranges], &zoom_fold_call, 3, deadline)
+                .unwrap();
+        for (hole0, hole6, expected) in [
+            ("Ks Kh", "As Ah", [-4000, 4050]),
+            ("As Ah", "Ks Kh", [4050, -4000]),
+            ("Ad Ac", "As Ah", [25, 25]),
+        ] {
+            let mut terminal = zoom_river(hole0, hole6, true);
+            terminal.apply(PlayerAction::RaiseTo(8000));
+            terminal.apply(PlayerAction::CheckCall);
+            assert_eq!(terminal.rake_chips(), 300);
+            assert_eq!([terminal.utilities()[0], terminal.utilities()[6]], expected);
+            let holes = [terminal.hole(0), terminal.hole(6)];
+            for u in 0..2 {
+                let own = holes[u];
+                let opp = holes[1 - u];
+                let mut reach = vec![0.0; NUM_COMBOS];
+                reach[combo_index(opp[0], opp[1])] = 1.0;
+                let ci = combo_index(own[0], own[1]);
+                assert_eq!(solver.terminal_values(0, u, &reach)[ci], [-401.0, 694.0][u]);
+                assert_eq!(solver.terminal_values(1, u, &reach)[ci], expected[u] as f64);
+            }
+        }
+    }
+
+    #[test]
+    fn zoom_solver_budget_and_concrete_strategy_depend_only_on_public_cards_and_ranges() {
+        let a = zoom_river("Ks Kh", "As Ah", false);
+        let b = zoom_river("As Ah", "Ks Kh", true);
+        let ranges = vec![1.0; NUM_COMBOS];
+        let expired = Instant::now();
+        let deadline = expired + Duration::from_secs(10);
+        let menu = |hand: &Hand| {
+            assert_eq!(hand.board().len(), 5);
+            let mut acts = zoom_fold_call(hand);
+            if let Some((_, hi)) = hand.raise_bounds().filter(|_| hand.n_raises() == 0) {
+                acts.push(PlayerAction::RaiseTo(8000.min(hi)));
+            }
+            acts
+        };
+        assert!(RiverSolver::build_zoom(&a, [&ranges, &ranges], &menu, 8, deadline).is_none());
+        assert!(RiverSolver::build_zoom(&a, [&ranges, &ranges], &menu, 9, expired).is_none());
+        let mut a = RiverSolver::build_zoom(&a, [&ranges, &ranges], &menu, 9, deadline).unwrap();
+        let mut b = RiverSolver::build_zoom(&b, [&ranges, &ranges], &menu, 9, deadline).unwrap();
+        let hole = parse_cards("As Ah").unwrap().try_into().unwrap();
+        assert_eq!(
+            a.range
+                .iter()
+                .map(|r| r.iter().sum::<f64>())
+                .collect::<Vec<_>>(),
+            vec![1081.0, 1081.0]
+        );
+        let [r0, r1] = a.range.clone();
+        let pass = Pass {
+            player: 0,
+            weight: 1.0,
+            qre_lambda: None,
+            deadline: Some(deadline),
+        };
+        a.walk(Kid::Node(a.root()), &r0, &r1, pass).unwrap();
+        assert_eq!(a.solve_until(20, expired), 0);
+        assert!(a.root_concrete_strategy(hole).is_none());
+        assert_eq!(a.solve_until(20, deadline), 20);
+        b.solve(20, 10_000, None);
+        let (acts, probs) = a.root_concrete_strategy(hole).unwrap();
+        assert_eq!(
+            acts,
+            vec![PlayerAction::CheckCall, PlayerAction::RaiseTo(8000)]
+        );
+        assert!((probs.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+        assert_eq!(Some((acts, probs)), b.root_concrete_strategy(hole));
+    }
 
     fn abs_small() -> Abstraction {
         Abstraction::new(AbsConfig {
@@ -800,7 +1209,13 @@ mod tests {
         let mut rng = SmallRng::seed_from_u64(55);
         for _ in 0..3 {
             let reach: Vec<f64> = (0..NUM_COMBOS)
-                .map(|_| if rng.random::<f64>() < 0.3 { 0.0 } else { rng.random::<f64>() })
+                .map(|_| {
+                    if rng.random::<f64>() < 0.3 {
+                        0.0
+                    } else {
+                        rng.random::<f64>()
+                    }
+                })
                 .collect();
             let (matched, dead) = (1900.0, 0.0);
             let mut total = 0.0;

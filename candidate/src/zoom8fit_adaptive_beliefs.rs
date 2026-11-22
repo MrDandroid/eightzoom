@@ -1,5 +1,6 @@
 //! Public action likelihoods and opponent continuations for adaptive search.
 use super::*;
+use crate::search::{all_combos, NUM_COMBOS};
 
 pub(super) const MODELS: [&str; 3] = ["tight_value", "loose_passive", "polarized_pressure"];
 
@@ -476,13 +477,19 @@ impl Response {
     }
 }
 
-pub(super) struct Beliefs {
+pub(in super::super) struct RangePair {
+    pub weights: [Vec<f64>; 2],
+    pub evidence_events: [usize; 2],
+    pub uniform: [bool; 2],
+}
+
+pub(in super::super) struct Beliefs {
     hero: usize,
     prior: [SeatPrior; 8],
 }
 
 impl Beliefs {
-    pub(super) fn new(hand: &Hand, profile: &opponents::Profile) -> Self {
+    pub(in super::super) fn new(hand: &Hand, profile: &opponents::Profile) -> Self {
         Self {
             hero: hand.to_act(),
             prior: std::array::from_fn(|seat| SeatPrior::from_profile(profile, seat)),
@@ -505,6 +512,105 @@ impl Beliefs {
             }
         }
         weights
+    }
+
+    /// Public river posteriors for [to_act, other live seat], in combo-index order.
+    pub(in super::super) fn paired_ranges(
+        &self,
+        hand: &Hand,
+        full: &[Event],
+        deadline: Instant,
+    ) -> Option<RangePair> {
+        if Instant::now() >= deadline
+            || hand.is_terminal()
+            || hand.board().len() != 5
+            || hand.live_count() != 2
+        {
+            return None;
+        }
+        let hero = hand.to_act();
+        let opponent = (0..hand.num_players()).find(|&seat| seat != hero && !hand.folded(seat))?;
+        let seats = [hero, opponent];
+        let mut evidence_events = [0; 2];
+        let events: Vec<_> = full
+            .iter()
+            .filter_map(|event| {
+                let side = seats.iter().position(|&seat| seat == event.context.seat)?;
+                evidence_events[side] += 1;
+                Some((side, event))
+            })
+            .collect();
+
+        let on_board = hand
+            .board()
+            .iter()
+            .fold(0u64, |bits, &card| bits | 1u64 << card);
+        let mut logs =
+            std::array::from_fn::<_, 2, _>(|_| vec![[f64::NEG_INFINITY; MODELS.len()]; NUM_COMBOS]);
+        let mut maxima = [[f64::NEG_INFINITY; MODELS.len()]; 2];
+        for (ci, combo) in all_combos().into_iter().enumerate() {
+            if on_board & (1u64 << combo[0] | 1u64 << combo[1]) != 0 {
+                continue;
+            }
+            if Instant::now() >= deadline {
+                return None;
+            }
+            let mut combo_logs = [[0.0; MODELS.len()]; 2];
+            let mut previous_board: Option<(&[u8], Strength)> = None;
+            for &(side, event) in &events {
+                let context = &event.context;
+                let board = event.board.as_slice();
+                let power = match previous_board {
+                    Some((cached_board, strength)) if cached_board == board => strength,
+                    _ => {
+                        let strength = Strength::new(combo, board);
+                        previous_board = Some((board, strength));
+                        strength
+                    }
+                };
+                for (log_weight, style) in combo_logs[side].iter_mut().zip(&STYLES) {
+                    let response = Response::new(context, power, self.prior[context.seat], style);
+                    *log_weight += response.probability(context, style, event.action).ln();
+                }
+            }
+            for (side, model_logs) in combo_logs.into_iter().enumerate() {
+                for (maximum, model_log) in maxima[side].iter_mut().zip(model_logs) {
+                    *maximum = maximum.max(model_log);
+                }
+                logs[side][ci] = model_logs;
+            }
+        }
+
+        // Each style contributes equally after its own posterior is normalized.
+        let mut weights = std::array::from_fn(|_| vec![0.0; NUM_COMBOS]);
+        for (side, model_logs) in logs.iter_mut().enumerate() {
+            let mut totals = [0.0; MODELS.len()];
+            for combo_logs in model_logs.iter_mut() {
+                for (model, log_weight) in combo_logs.iter_mut().enumerate() {
+                    *log_weight = (*log_weight - maxima[side][model]).exp();
+                    totals[model] += *log_weight;
+                }
+            }
+            if totals
+                .iter()
+                .any(|&total| !total.is_finite() || total <= 0.0)
+            {
+                return None;
+            }
+            let scales = totals.map(|total| 1.0 / (MODELS.len() as f64 * total));
+            for (weight, shifted) in weights[side].iter_mut().zip(model_logs) {
+                *weight = shifted
+                    .iter()
+                    .zip(scales)
+                    .map(|(mass, scale)| mass * scale)
+                    .sum();
+            }
+        }
+        (Instant::now() < deadline).then_some(RangePair {
+            weights,
+            evidence_events,
+            uniform: evidence_events.map(|count| count == 0),
+        })
     }
 
     pub(super) fn action(&self, hand: &Hand, scenario: usize, key: u64) -> PlayerAction {
@@ -609,6 +715,86 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn paired_river_ranges_use_each_seats_public_actions_with_no_hidden_cards() {
+        let mut hand = seat_four_cards(["As", "Ah"], 100 * BB);
+        let mut history = Vec::new();
+        for action in [
+            RaiseTo(4 * BB),
+            Fold,
+            Fold,
+            Fold,
+            Fold,
+            Fold,
+            Fold,
+            CheckCall,
+            CheckCall,
+            RaiseTo(4 * BB),
+            CheckCall,
+            CheckCall,
+            CheckCall,
+            CheckCall,
+            RaiseTo(8 * BB),
+        ] {
+            history.push(record(&hand, action));
+            hand.apply(action);
+        }
+        let hero = hand.to_act();
+        let opponent = (0..hand.num_players())
+            .find(|&seat| seat != hero && !hand.folded(seat))
+            .unwrap();
+        assert_eq!(hand.board().len(), 5);
+        assert_eq!(hand.live_count(), 2);
+        assert_eq!(history.last().unwrap().context.seat, opponent);
+
+        let mut other = hand.clone();
+        other.resample_hidden(None, &mut SmallRng::seed_from_u64(88));
+        for seat in [hero, opponent] {
+            assert_ne!(hand.hole(seat), other.hole(seat));
+        }
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let beliefs = Beliefs::new(&hand, &cold());
+        let ranges = beliefs.paired_ranges(&hand, &history, deadline).unwrap();
+        let other_ranges = Beliefs::new(&other, &cold())
+            .paired_ranges(&other, &history, deadline)
+            .unwrap();
+        assert_eq!(ranges.weights, other_ranges.weights);
+        assert_eq!(ranges.evidence_events, [5, 4]);
+        assert_eq!(ranges.uniform, [false, false]);
+        for weights in &ranges.weights {
+            let combos = crate::search::all_combos();
+            assert_eq!(weights.len(), combos.len());
+            assert!((weights.iter().sum::<f64>() - 1.0).abs() < 1e-12);
+            for (weight, combo) in weights.iter().zip(combos) {
+                if combo.iter().any(|c| hand.board().contains(c)) {
+                    assert_eq!(*weight, 0.0);
+                } else {
+                    assert!(*weight > 0.0);
+                }
+            }
+        }
+        let before_bet = beliefs
+            .paired_ranges(&hand, &history[..history.len() - 1], deadline)
+            .unwrap();
+        assert_eq!(before_bet.weights[0], ranges.weights[0]);
+        assert_ne!(before_bet.weights[1], ranges.weights[1]);
+
+        let river_bet_alone = beliefs
+            .paired_ranges(&hand, &history[history.len() - 1..], deadline)
+            .unwrap();
+        assert_eq!(river_bet_alone.evidence_events, [0, 1]);
+        assert_eq!(river_bet_alone.uniform, [true, false]);
+        assert_ne!(river_bet_alone.weights[0], ranges.weights[0]);
+        assert_ne!(river_bet_alone.weights[1], ranges.weights[1]);
+        let uniform_weight = 1.0 / 1081.0; // C(47, 2)
+        for &weight in &river_bet_alone.weights[0] {
+            assert!(weight == 0.0 || (weight - uniform_weight).abs() < 1e-15);
+        }
+        assert!(beliefs
+            .paired_ranges(&hand, &history, Instant::now())
+            .is_none());
     }
 
     #[test]

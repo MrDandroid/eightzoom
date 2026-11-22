@@ -1,0 +1,61 @@
+{
+  "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+  "authorized": false,
+  "config_sha256": "23ba3a26cbf57965935d61fe59ed9e54caeee2cd1ac6b27a2f27df9164350101",
+  "cvar10_max_loss_bb": 2.0,
+  "deals_per_cell": 5580,
+  "dev_sha256": "8a3a4b33019064848b6c3f49e6ab5c664ea1a82e607729496d82d47a3887668d",
+  "development_measured_clusters_per_second": 23.812703070460188,
+  "development_measured_wall_seconds": 21.558991900000002,
+  "development_trigger_hands": 5574,
+  "development_whole_hands": 88704,
+  "executable_sha256": "2b04ca3559314f75cbb03601a3819207b8cae36b7287576e64ae44c3764fdacd",
+  "final_budget_minutes": 19,
+  "format": "zoom8-hu-river-frozen-v1",
+  "frozen_deck_domain": "cf8105e76842bd9a",
+  "loose_aggressive_lower_bound_floor_bb100": -15.0,
+  "max_feasible_clusters": 21714,
+  "maximum_decision_ms": 3000,
+  "maximum_machine_wall_seconds": 1200,
+  "min_detectable_gain_within_cap_bb100": {
+    "D-A": 5.217139752700078,
+    "D-C": 5.446062966144687
+  },
+  "planned_size_by_contrast": {
+    "D-A": {
+      "cluster_variance_bb100_squared": 75298.44475307806,
+      "development_cluster_count": 308,
+      "required_clusters_per_cell": 853,
+      "target_difference_bb100": 3.0,
+      "unrounded_required_clusters": 65670
+    },
+    "D-C": {
+      "cluster_variance_bb100_squared": 82051.47297322395,
+      "development_cluster_count": 308,
+      "required_clusters_per_cell": 930,
+      "target_difference_bb100": 3.0,
+      "unrounded_required_clusters": 71559
+    },
+    "loose-aggressive D-A noninferiority": {
+      "cluster_variance_bb100_squared": 41989.14845740059,
+      "development_cluster_count": 44,
+      "required_clusters_per_cell": 134,
+      "target_difference_bb100": 15.0,
+      "unrounded_required_clusters": 1465
+    }
+  },
+  "planning": "95% cluster-normal CI and 80% marginal power at +3 BB/100 vs zero for each overall contrast. The +3 D-A point gate is separate. LAG is powered at a zero true effect vs the -15 floor. Uses max(raw, design-equivalent) variance.",
+  "primary_minimum_gain_bb100": 3.0,
+  "projected_final_wall_seconds": 3007.21844925,
+  "projected_final_with_margin_seconds": 3759.0230615625,
+  "reason": "required frozen size exceeds the machine limit",
+  "required_decks": 429660,
+  "required_independent_clusters": 71610,
+  "scan_sha256": "7a73ef2f613fcbb535f447579158a2683abf952bba7800a18fe138d010720755",
+  "stop_rule": "No blind if projected cost exceeds cap or variance is unavailable. One fixed-size final run at most. No early significance looks. Incomplete final or overlapping intervals retain Teacher. D-A upper95 below the minimum or D-C upper95 at/below zero stops investment.",
+  "student_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+  "target_power_against_zero": 0.8,
+  "teacher_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+  "throughput_margin": 1.25,
+  "worst_hand_max_loss_bb": 25.0
+}

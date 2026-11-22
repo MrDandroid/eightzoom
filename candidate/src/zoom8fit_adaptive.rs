@@ -56,7 +56,7 @@ impl Default for Config {
 }
 
 impl Config {
-    fn read(path: Option<&Path>) -> Result<Self, String> {
+    pub(super) fn read(path: Option<&Path>) -> Result<Self, String> {
         let config: Self = match path {
             Some(path) => serde_json::from_slice(&fs::read(path).map_err(|e| e.to_string())?)
                 .map_err(|e| e.to_string())?,
@@ -214,6 +214,7 @@ fn endpoint(
     scenario: usize,
     deadline: Instant,
     axis: ProbeAxis,
+    constrain: Option<&dyn Fn(&Hand, PlayerAction) -> PlayerAction>,
 ) -> Option<i64> {
     if Instant::now() >= deadline {
         return None;
@@ -246,6 +247,7 @@ fn endpoint(
         } else {
             beliefs.action(&hand, scenario, rng_key)
         };
+        let play = constrain.map_or(play, |size| size(&hand, play));
         hand.apply(play);
     }
     Some(hand.utilities()[hero])
@@ -387,11 +389,147 @@ fn one_draw(
                     m,
                     deadline,
                     axis,
+                    None,
                 )?;
             }
         }
     }
     Some((weights, payoff))
+}
+
+fn project_to_menu(action: PlayerAction, menu: &[PlayerAction]) -> PlayerAction {
+    if menu.contains(&action) {
+        return action;
+    }
+    if let PlayerAction::RaiseTo(target) = action {
+        if let Some(nearest) = menu
+            .iter()
+            .filter_map(|&size| match size {
+                PlayerAction::RaiseTo(amount) => Some((amount.abs_diff(target), size)),
+                _ => None,
+            })
+            .min_by_key(|&(distance, _)| distance)
+        {
+            return nearest.1;
+        }
+    }
+    PlayerAction::CheckCall
+}
+
+/// Forced Adaptive rollout under the same public posterior and tree menu as the CFR arm.
+pub(super) fn matched_river(
+    teacher: &Teacher<'_>,
+    student: &model::Model,
+    config: &Config,
+    hand: &Hand,
+    history: &league::PublicHistory,
+    profile: &opponents::Profile,
+    beliefs: &beliefs::Beliefs,
+    opponent_range: &[f64],
+    menu: &impl Fn(&Hand) -> Vec<PlayerAction>,
+    key: u64,
+    deadline: Instant,
+) -> (Option<PlayerAction>, u32) {
+    let hero = hand.to_act();
+    let hole = hand.hole(hero);
+    let opponent = (0..8).find(|&p| p != hero && !hand.folded(p)).unwrap();
+    let mut total = 0.;
+    let posterior: Vec<_> = crate::search::all_combos()
+        .into_iter()
+        .zip(opponent_range)
+        .filter(|(cards, weight)| **weight > 0. && cards.iter().all(|c| !hole.contains(c)))
+        .map(|(cards, weight)| {
+            total += weight;
+            (total, cards)
+        })
+        .collect();
+    if total == 0. {
+        return (None, 0);
+    }
+    let base = teacher.planner.base(hand);
+    let recommendation = student.choose(model::Student::B, teacher, hand, history, profile, base);
+    let root_menu = menu(hand);
+    let fast = project_to_menu(recommendation.action, &root_menu);
+    let actions = std::array::from_fn(|slot| root_menu.get(slot).copied());
+    let baseline = root_menu.iter().position(|&a| a == fast).unwrap();
+    let pot = f64::from(data::eligible_chips(hand)) / f64::from(BB);
+    let minimum = profile
+        .opening_evidence(opponent)
+        .0
+        .into_iter()
+        .sum::<u32>();
+    let costs = sizing::incremental_exposure(hand, actions, fast).map(|exposure| {
+        let uncertainty = if minimum < config.min_openers {
+            0.025
+        } else {
+            0.
+        };
+        config.min_gain_bb
+            + (config.gain_pot_fraction + uncertainty) * pot
+            + config.new_commitment_cost * f64::from(exposure) * pot
+    });
+    let mut delta = [[Difference::default(); sizing::SIZES]; 3];
+    let mut rng = SmallRng::seed_from_u64(scramble(key ^ 0x888e_5065_2d10_d32a));
+    let constrain = |state: &Hand, action| project_to_menu(action, &menu(state));
+    let mut last_support = None;
+    let mut stable = false;
+    let maximum = config.adaptive_draws[3];
+    for i in 0..maximum {
+        if Instant::now() >= deadline {
+            return (None, i);
+        }
+        let ticket = rng.random::<f64>() * total;
+        let index = posterior
+            .partition_point(|&(weight, _)| weight <= ticket)
+            .min(posterior.len() - 1);
+        let mut known = [None; 8];
+        known[hero] = Some(hole);
+        known[opponent] = Some(posterior[index].1);
+        let mut world = hand.clone();
+        world.resample_hidden_with(&known, &mut rng);
+        let sample_key = scramble(key ^ 0xdb78_1368_e852_c21d ^ u64::from(i));
+        for (scenario, estimates) in delta.iter_mut().enumerate() {
+            let settle = |action| {
+                endpoint(
+                    teacher,
+                    beliefs,
+                    world.clone(),
+                    hero,
+                    action,
+                    sample_key,
+                    scenario,
+                    deadline,
+                    ProbeAxis::Full,
+                    Some(&constrain),
+                )
+            };
+            let Some(reference) = settle(fast) else {
+                return (None, i);
+            };
+            for (slot, &action) in root_menu.iter().enumerate() {
+                if slot != baseline {
+                    let Some(payoff) = settle(action) else {
+                        return (None, i);
+                    };
+                    estimates[slot].add_weighted((payoff - reference) as f64 / f64::from(BB), 1.);
+                }
+            }
+        }
+        let n = i + 1;
+        if n >= 8 && (n.is_power_of_two() || n == maximum || n % 128 == 0) {
+            let current = resolve(&delta, actions, baseline, costs, config);
+            stable = current.support.is_some() && current.support == last_support;
+            last_support = current.support;
+        }
+    }
+    (
+        Some(
+            last_support
+                .filter(|_| stable)
+                .map_or(fast, |slot| root_menu[slot]),
+        ),
+        maximum,
+    )
 }
 
 pub(super) fn decide(

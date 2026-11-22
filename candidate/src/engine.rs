@@ -325,6 +325,15 @@ impl Hand {
 
     /// Net chip result per seat. Only valid when terminal.
     pub fn utilities(&self) -> [i64; MAX_PLAYERS] {
+        self.settle(|seat| eval_hole_board(&self.holes[seat], &self.board))
+    }
+
+    /// Settle this terminal using hypothetical ranks instead of dealt holes.
+    pub(crate) fn utilities_with_ranks(&self, ranks: [u32; MAX_PLAYERS]) -> [i64; MAX_PLAYERS] {
+        self.settle(|seat| ranks[seat])
+    }
+
+    fn settle(&self, rank: impl Fn(usize) -> u32) -> [i64; MAX_PLAYERS] {
         debug_assert!(self.terminal);
         let mut winnings = [0u64; MAX_PLAYERS];
         let matched = if self.zoom.is_some() { self.matched_pot() } else { 0 };
@@ -343,7 +352,7 @@ impl Hand {
             debug_assert_eq!(self.board_len, 5);
             let mut strength = [0u32; MAX_PLAYERS];
             for &p in &live {
-                strength[p] = eval_hole_board(&self.holes[p], &self.board);
+                strength[p] = rank(p);
             }
 
             // Folded money contributes to each layer below, but a fold
