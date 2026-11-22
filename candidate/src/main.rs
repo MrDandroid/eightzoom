@@ -33,6 +33,11 @@ mod universal_cli;
 mod universal_eval;
 mod learning;
 mod learning_cli;
+mod blueprint;
+mod blueprint_mccfr;
+mod blueprint_cli;
+#[cfg(test)]
+mod blueprint_reference;
 
 // Solver walks allocate range-vector scratch at every node visit; mimalloc
 // is measurably faster than the system allocator on that churn.
@@ -61,6 +66,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Train and query the independent eight-seat self-play blueprint.
+    Zoom8Blueprint(blueprint_cli::Args),
     /// Store public observations and query source-backed candidate knowledge.
     #[command(name="zoom8-learning")]
     Zoom8Learning(learning_cli::Args),
@@ -532,6 +539,12 @@ enum Cmd {
 
 fn main() {
     match Cli::parse().cmd {
+        Cmd::Zoom8Blueprint(args) => {
+            if let Err(message)=blueprint_cli::run(args) {
+                eprintln!("{message}");
+                std::process::exit(2);
+            }
+        }
         Cmd::Zoom8Learning(args)=>{
             if let Err(message)=learning_cli::run(args) {eprintln!("{message}");std::process::exit(2);}
         }

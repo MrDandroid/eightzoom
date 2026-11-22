@@ -1,0 +1,44 @@
+{
+  "release_tests": {
+    "passed": 226,
+    "failed": 0,
+    "command": "cargo test --release --locked --offline --manifest-path candidate/Cargo.toml --target-dir candidate/target"
+  },
+  "windows_release": {
+    "exe_sha256": "a8912c42f5ebd93a162749663e5eec5f77f1c043b182a05197d166abc2cabbe3",
+    "cpu": "Intel Core Ultra7 265KF",
+    "cores": 20,
+    "os": "Windows-11-10.0.26100-SP0"
+  },
+  "reference_protocol_seeds": [
+    0,
+    1,
+    2
+  ],
+  "reference_protocol_status": "PASS",
+  "verification_deviation": {
+    "detail": "Initial extra reference study used seeds5817/71863/128431 instead of protocol0/1/2. Detected during delivery audit and reran the exact protocol seeds with unchanged kernel and unchanged thresholds. Both sets pass. Protocol rerun occurred after the poker holdout; no poker model, admission criterion or holdout was changed.",
+    "extra_raw": "reference-additional-seeds-raw.json",
+    "protocol_raw": "reference-raw.json"
+  },
+  "exact_resume_checks": {
+    "same_checkpoint_bytes": true,
+    "same_average_policy_bytes": true,
+    "checkpoint_sha256": "bafbd38b4215b0f6b9e2e13657b5ee441907c92ad76bc3372d7f3d1698e32644",
+    "policy_sha256": "3c556ba5dde2eb51d344233e9719f067fb24251cb8a19f3c6116a81f31c402cc"
+  },
+  "full_reproduction_script": {
+    "executed": true,
+    "independent_final_repeated": false,
+    "all_four_checkpoint_and_policy_hashes_identical": true,
+    "development_scores_and_intervals_identical": true
+  },
+  "frozen_controls_changed": [],
+  "formal_final_runs": 1,
+  "paired_intervals_independently_recomputed": 462,
+  "remaining_work": [
+    "Redesign or learn a reusable information-set abstraction and verify postflop repeat coverage before scaling.",
+    "100k/1M stage advancement not allowed by frozen development gate.",
+    "Mixed-stack training, blueprint initialized live search and human profitability remain unverified."
+  ]
+}

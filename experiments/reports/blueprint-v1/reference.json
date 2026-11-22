@@ -1,0 +1,2500 @@
+{
+  "format": "zoom8-blueprint-independent-reference-v1",
+  "status": "PASS",
+  "solver_correctness_gate": true,
+  "gates": {
+    "independent_terminal_payoffs": true,
+    "first_update_clipping_and_timing": true,
+    "second_update_linear_and_cfr_plus_weighting": true,
+    "abort_retry_preserve_state": true,
+    "weighted_chance_three_player_gradient": true,
+    "own_reach_time_weighted_average": true,
+    "held_foreknown_equilibrium": true
+  },
+  "thresholds": {
+    "probability_absolute": 1e-10,
+    "gradient_absolute_floor": 1e-09,
+    "sampling_z": 6.0,
+    "late_nashconv_native_units": {
+      "matching_pennies": 0.06,
+      "rock_paper_scissors": 0.06,
+      "three_card_kuhn": 0.05
+    },
+    "kuhn_value_absolute_error": 0.04,
+    "scored_at_steps": 50000
+  },
+  "terminal_payoffs": {
+    "matching_pennies": {
+      "tested_terminals": 4,
+      "all_chip_payoffs_exact": true,
+      "total_utility_set": [
+        0
+      ]
+    },
+    "rock_paper_scissors": {
+      "tested_terminals": 9,
+      "all_chip_payoffs_exact": true,
+      "total_utility_set": [
+        0
+      ]
+    },
+    "three_card_kuhn": {
+      "tested_terminals": 30,
+      "all_chip_payoffs_exact": true,
+      "total_utility_set": [
+        0
+      ]
+    },
+    "weighted_chance_three_player": {
+      "tested_terminals": 16,
+      "all_chip_payoffs_exact": true,
+      "total_utility_set": [
+        -2,
+        -1,
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        10,
+        13,
+        14
+      ]
+    }
+  },
+  "first_update": {
+    "linear": {
+      "passed": true,
+      "reference_regrets": [
+        1.0,
+        -1.0
+      ],
+      "reference_pre_update_average": [
+        0.5,
+        0.5
+      ],
+      "production": {
+        "actions": [
+          0,
+          1
+        ],
+        "algorithm": "linear",
+        "average": [
+          0.5,
+          0.5
+        ],
+        "current": [
+          1.0,
+          0.0
+        ],
+        "regrets": [
+          1.0,
+          -1.0
+        ],
+        "strategy_sum": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "cfr_plus": {
+      "passed": true,
+      "reference_regrets": [
+        1.0,
+        0.0
+      ],
+      "reference_pre_update_average": [
+        0.5,
+        0.5
+      ],
+      "production": {
+        "actions": [
+          0,
+          1
+        ],
+        "algorithm": "cfr_plus",
+        "average": [
+          0.5,
+          0.5
+        ],
+        "current": [
+          1.0,
+          0.0
+        ],
+        "regrets": [
+          1.0,
+          0.0
+        ],
+        "strategy_sum": [
+          0.5,
+          0.5
+        ]
+      }
+    }
+  },
+  "second_update": {
+    "linear": {
+      "passed": true,
+      "reference_regrets_at_step_2": [
+        2.0,
+        -2.0
+      ],
+      "reference_sum_at_step_2": [
+        1.5,
+        1.5
+      ],
+      "production": {
+        "algorithm": "linear",
+        "average": [
+          0.5,
+          0.5
+        ],
+        "current": [
+          1.0,
+          0.0
+        ],
+        "regrets": [
+          2.0,
+          -2.0
+        ],
+        "strategy_sum": [
+          1.5,
+          1.5
+        ]
+      }
+    },
+    "cfr_plus": {
+      "passed": true,
+      "reference_regrets_at_step_2": [
+        1.0,
+        0.0
+      ],
+      "reference_sum_at_step_2": [
+        1.5,
+        1.5
+      ],
+      "production": {
+        "algorithm": "cfr_plus",
+        "average": [
+          0.5,
+          0.5
+        ],
+        "current": [
+          1.0,
+          0.0
+        ],
+        "regrets": [
+          1.0,
+          0.0
+        ],
+        "strategy_sum": [
+          1.5,
+          1.5
+        ]
+      }
+    }
+  },
+  "abort_rollback": [
+    {
+      "actual": "node_budget",
+      "expected": "node_budget",
+      "retry_matches_uninterrupted": true,
+      "state_unchanged": true,
+      "passed": true
+    },
+    {
+      "actual": "deadline",
+      "expected": "deadline",
+      "retry_matches_uninterrupted": true,
+      "state_unchanged": true,
+      "passed": true
+    }
+  ],
+  "weighted_gradient": {
+    "passed": true,
+    "chance": {
+      "n": 30000,
+      "sample_type_1": 0.24973333333333333,
+      "exact_type_1": 0.25,
+      "tolerance": 0.015000000999999999,
+      "passed": true
+    },
+    "gradients": [
+      {
+        "action": 0,
+        "exact_gradient": "-7/10",
+        "sample_mean": -0.7,
+        "theory_standard_error": 0.016380883167074155,
+        "sample_second_moment": 8.518866666666666,
+        "theory_second_moment": 8.54,
+        "passed": true
+      },
+      {
+        "action": 1,
+        "exact_gradient": "7/10",
+        "sample_mean": 0.7,
+        "theory_standard_error": 0.016380883167074155,
+        "sample_second_moment": 8.518866666666666,
+        "theory_second_moment": 8.54,
+        "passed": true
+      }
+    ],
+    "scope": "three-player non-constant-sum chip payoffs; estimator only"
+  },
+  "own_reach_averaging": {
+    "passed": true,
+    "regimes": [
+      {
+        "regime": 0,
+        "visits": 19193,
+        "n": 40000,
+        "sampler_probability": 0.48360000000000003,
+        "visits_passed": true,
+        "updates": [
+          {
+            "action": 0,
+            "expected_weight": 935988300.0,
+            "observed_weight": 927161670.9677403,
+            "six_sigma_tolerance": 33505212.046816267,
+            "passed": true
+          },
+          {
+            "action": 1,
+            "expected_weight": 103998699.99999997,
+            "observed_weight": 103017963.44085833,
+            "six_sigma_tolerance": 3722801.3385351403,
+            "passed": true
+          }
+        ]
+      },
+      {
+        "regime": 1,
+        "visits": 3340,
+        "n": 40000,
+        "sampler_probability": 0.08360000000000001,
+        "visits_passed": true,
+        "updates": [
+          {
+            "action": 0,
+            "expected_weight": 56002100.0,
+            "observed_weight": 56484978.169856526,
+            "six_sigma_tolerance": 6422886.770523138,
+            "passed": true
+          },
+          {
+            "action": 1,
+            "expected_weight": 504018900.0,
+            "observed_weight": 508364803.5287083,
+            "six_sigma_tolerance": 57805980.93470824,
+            "passed": true
+          }
+        ]
+      }
+    ],
+    "production_average": [
+      0.6166949895747312,
+      0.3833050104252687
+    ],
+    "independent_own_reach_time_weighted": [
+      0.6199909000454997,
+      0.3800090999545002
+    ],
+    "biased_visit_conditioned_comparator": [
+      0.782082420415803,
+      0.21791757958419708
+    ],
+    "last_strategy": [
+      0.1,
+      0.9
+    ],
+    "strategy_sum_normalization_passed": true
+  },
+  "known_answer_games": [
+    {
+      "game": "matching_pennies",
+      "algorithm": "linear",
+      "seed": 0,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.0022629895100487185,
+              0.0022629895100487185
+            ],
+            "best_response": [
+              0.023167780692712303,
+              0.09767830333271971
+            ],
+            "unilateral_improvement": [
+              0.02543077020276102,
+              0.09541531382267099
+            ],
+            "nashconv": 0.12084608402543201
+          },
+          "current": {
+            "payoff": [
+              -0.0019410331494802424,
+              0.0019410331494802424
+            ],
+            "best_response": [
+              0.03378658706659854,
+              0.057449814201538996
+            ],
+            "unilateral_improvement": [
+              0.03572762021607878,
+              0.05550878105205875
+            ],
+            "nashconv": 0.09123640126813753
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.02011424456559041,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -2.3860879083625885e-05,
+              2.3860879083625885e-05
+            ],
+            "best_response": [
+              0.012757162243720976,
+              0.001870390814800893
+            ],
+            "unilateral_improvement": [
+              0.012781023122804602,
+              0.001846529935717267
+            ],
+            "nashconv": 0.01462755305852187
+          },
+          "current": {
+            "payoff": [
+              -1.0,
+              1.0
+            ],
+            "best_response": [
+              1.0,
+              1.0
+            ],
+            "unilateral_improvement": [
+              2.0,
+              0.0
+            ],
+            "nashconv": 2.0
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.4990648045925996,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -0.00016868878408748955,
+              0.00016868878408748955
+            ],
+            "best_response": [
+              0.01323391903093929,
+              0.01274669912163473
+            ],
+            "unilateral_improvement": [
+              0.013402607815026779,
+              0.01257801033754724
+            ],
+            "nashconv": 0.02598061815257402
+          },
+          "current": {
+            "payoff": [
+              0.8713716706240415,
+              -0.8713716706240415
+            ],
+            "best_response": [
+              0.8713716706240415,
+              1.0
+            ],
+            "unilateral_improvement": [
+              0.0,
+              1.8713716706240415
+            ],
+            "nashconv": 1.8713716706240415
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.5063733495608174,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "matching_pennies",
+      "algorithm": "linear",
+      "seed": 1,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.0006017745309714606,
+              0.0006017745309714606
+            ],
+            "best_response": [
+              0.021160651781592044,
+              0.0284383740719632
+            ],
+            "unilateral_improvement": [
+              0.021762426312563504,
+              0.02783659954099174
+            ],
+            "nashconv": 0.049599025853555245
+          },
+          "current": {
+            "payoff": [
+              1.0,
+              -1.0
+            ],
+            "best_response": [
+              1.0,
+              1.0
+            ],
+            "unilateral_improvement": [
+              0.0,
+              2.0
+            ],
+            "nashconv": 2.0
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.5142191870359816,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -3.0924119506614556e-05,
+              3.0924119506614556e-05
+            ],
+            "best_response": [
+              0.0034578218942924455,
+              0.008943236653582487
+            ],
+            "unilateral_improvement": [
+              0.00348874601379906,
+              0.008912312534075872
+            ],
+            "nashconv": 0.012401058547874932
+          },
+          "current": {
+            "payoff": [
+              0.014690230614474054,
+              -0.014690230614474054
+            ],
+            "best_response": [
+              1.0,
+              0.014690230614474054
+            ],
+            "unilateral_improvement": [
+              0.985309769385526,
+              0.029380461228948107
+            ],
+            "nashconv": 1.014690230614474
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.4982710890528538,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -5.800681867340618e-06,
+              5.800681867340618e-06
+            ],
+            "best_response": [
+              0.003814653346131569,
+              0.0015206314548263933
+            ],
+            "unilateral_improvement": [
+              0.0038204540279989097,
+              0.0015148307729590527
+            ],
+            "nashconv": 0.005335284800957962
+          },
+          "current": {
+            "payoff": [
+              0.9373257036182139,
+              -0.9373257036182139
+            ],
+            "best_response": [
+              0.9373257036182139,
+              1.0
+            ],
+            "unilateral_improvement": [
+              0.0,
+              1.9373257036182139
+            ],
+            "nashconv": 1.9373257036182139
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.5007603157274132,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "matching_pennies",
+      "algorithm": "linear",
+      "seed": 2,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              0.00045802388370991265,
+              -0.00045802388370991265
+            ],
+            "best_response": [
+              0.013638741376712726,
+              0.03358256242705354
+            ],
+            "unilateral_improvement": [
+              0.013180717493002814,
+              0.034040586310763454
+            ],
+            "nashconv": 0.04722130380376627
+          },
+          "current": {
+            "payoff": [
+              0.04240630333397792,
+              -0.04240630333397792
+            ],
+            "best_response": [
+              0.8853425879754857,
+              0.047898185301295026
+            ],
+            "unilateral_improvement": [
+              0.8429362846415078,
+              0.09030448863527295
+            ],
+            "nashconv": 0.9332407732767808
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.44949066467609927,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.0002570570308119968,
+              0.0002570570308119968
+            ],
+            "best_response": [
+              0.012683365587421835,
+              0.020267257065186728
+            ],
+            "unilateral_improvement": [
+              0.012940422618233832,
+              0.02001020003437473
+            ],
+            "nashconv": 0.03295062265260856
+          },
+          "current": {
+            "payoff": [
+              0.2013423382486748,
+              -0.2013423382486748
+            ],
+            "best_response": [
+              0.6115092070921507,
+              0.3292547943899293
+            ],
+            "unilateral_improvement": [
+              0.4101668688434759,
+              0.5305971326386041
+            ],
+            "nashconv": 0.94076400148208
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.2994129207523645,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -1.7941043178870686e-07,
+              1.7941043178870686e-07
+            ],
+            "best_response": [
+              1.354188710223081e-05,
+              0.013248554681745406
+            ],
+            "unilateral_improvement": [
+              1.3721297534019516e-05,
+              0.013248375271313617
+            ],
+            "nashconv": 0.013262096568847637
+          },
+          "current": {
+            "payoff": [
+              -1.0,
+              1.0
+            ],
+            "best_response": [
+              1.0,
+              1.0
+            ],
+            "unilateral_improvement": [
+              2.0,
+              0.0
+            ],
+            "nashconv": 2.0
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.49999322905644894,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "matching_pennies",
+      "algorithm": "cfr_plus",
+      "seed": 0,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.0002054696246676091,
+              0.0002054696246676091
+            ],
+            "best_response": [
+              0.06636991911279794,
+              0.0030958245454300037
+            ],
+            "unilateral_improvement": [
+              0.06657538873746555,
+              0.0028903549207623946
+            ],
+            "nashconv": 0.06946574365822794
+          },
+          "current": {
+            "payoff": [
+              -0.012083661035262636,
+              0.012083661035262636
+            ],
+            "best_response": [
+              0.02444926037206896,
+              0.4942342161428791
+            ],
+            "unilateral_improvement": [
+              0.036532921407331595,
+              0.48215055510761645
+            ],
+            "nashconv": 0.5186834765149481
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.2486650203441546,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              6.1450602094059725e-06,
+              -6.1450602094059725e-06
+            ],
+            "best_response": [
+              0.002116266888174234,
+              0.0029037264835315435
+            ],
+            "unilateral_improvement": [
+              0.002110121827964828,
+              0.0029098715437409495
+            ],
+            "nashconv": 0.005019993371705778
+          },
+          "current": {
+            "payoff": [
+              -6.257833384973321e-05,
+              6.257833384973321e-05
+            ],
+            "best_response": [
+              0.0009033250113400504,
+              0.06927554652442813
+            ],
+            "unilateral_improvement": [
+              0.0009659033451897836,
+              0.0692129681905784
+            ],
+            "nashconv": 0.07017887153576818
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.03318591002044835,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -1.4752502875331475e-05,
+              1.4752502875331475e-05
+            ],
+            "best_response": [
+              0.0024367404958785532,
+              0.006054195307331145
+            ],
+            "unilateral_improvement": [
+              0.0024514929987538847,
+              0.0060394428044558135
+            ],
+            "nashconv": 0.008490935803209698
+          },
+          "current": {
+            "payoff": [
+              0.0018967019425674692,
+              -0.0018967019425674692
+            ],
+            "best_response": [
+              0.0018967019425674692,
+              1.0
+            ],
+            "unilateral_improvement": [
+              0.0,
+              1.0018967019425675
+            ],
+            "nashconv": 1.0018967019425675
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.49697290234633446,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "matching_pennies",
+      "algorithm": "cfr_plus",
+      "seed": 1,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.00033813563128651247,
+              0.00033813563128651247
+            ],
+            "best_response": [
+              0.02964636109886648,
+              0.011405636940023667
+            ],
+            "unilateral_improvement": [
+              0.029984496730152993,
+              0.011067501308737154
+            ],
+            "nashconv": 0.04105199803889015
+          },
+          "current": {
+            "payoff": [
+              -0.024946872274448362,
+              0.024946872274448362
+            ],
+            "best_response": [
+              0.23056753717428508,
+              0.10819767856387807
+            ],
+            "unilateral_improvement": [
+              0.25551440944873344,
+              0.08325080628942971
+            ],
+            "nashconv": 0.33876521573816315
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.1004605880377093,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              5.445208178886385e-05,
+              -5.445208178886385e-05
+            ],
+            "best_response": [
+              0.016157051925998922,
+              0.0033701743386262417
+            ],
+            "unilateral_improvement": [
+              0.016102599844210058,
+              0.0034246264204151056
+            ],
+            "nashconv": 0.019527226264625164
+          },
+          "current": {
+            "payoff": [
+              -0.0365853375548406,
+              0.0365853375548406
+            ],
+            "best_response": [
+              0.06086808169752017,
+              0.6010594803471712
+            ],
+            "unilateral_improvement": [
+              0.09745341925236077,
+              0.5644741427923305
+            ],
+            "nashconv": 0.6619275620446913
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.29884465300427243,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -2.4869615274175638e-05,
+              2.4869615274175638e-05
+            ],
+            "best_response": [
+              0.003326787990008684,
+              0.007475563621387182
+            ],
+            "unilateral_improvement": [
+              0.0033516576052828595,
+              0.007450694006113007
+            ],
+            "nashconv": 0.010802351611395866
+          },
+          "current": {
+            "payoff": [
+              0.24623128487226142,
+              -0.24623128487226142
+            ],
+            "best_response": [
+              0.3709345480002938,
+              0.6638132959027219
+            ],
+            "unilateral_improvement": [
+              0.12470326312803237,
+              0.9100445807749833
+            ],
+            "nashconv": 1.0347478439030158
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.33564442976205455,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "matching_pennies",
+      "algorithm": "cfr_plus",
+      "seed": 2,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              0.00012166433089119688,
+              -0.00012166433089119688
+            ],
+            "best_response": [
+              0.01242837228540794,
+              0.00978924094783068
+            ],
+            "unilateral_improvement": [
+              0.012306707954516743,
+              0.009910905278721877
+            ],
+            "nashconv": 0.02221761323323862
+          },
+          "current": {
+            "payoff": [
+              0.011066497071596376,
+              -0.011066497071596376
+            ],
+            "best_response": [
+              0.08934565570474456,
+              0.12386161346408614
+            ],
+            "unilateral_improvement": [
+              0.07827915863314819,
+              0.13492811053568252
+            ],
+            "nashconv": 0.2132072691688307
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.057036186258127786,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -1.6099720384882277e-05,
+              1.6099720384882277e-05
+            ],
+            "best_response": [
+              0.007464214368644806,
+              0.0021569209550729718
+            ],
+            "unilateral_improvement": [
+              0.007480314089029688,
+              0.0021408212346880895
+            ],
+            "nashconv": 0.009621135323717778
+          },
+          "current": {
+            "payoff": [
+              0.21090791077410675,
+              -0.21090791077410675
+            ],
+            "best_response": [
+              0.37495308787705056,
+              0.5624914625140113
+            ],
+            "unilateral_improvement": [
+              0.1640451771029438,
+              0.773399373288118
+            ],
+            "nashconv": 0.9374445503910618
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.2823241917345422,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -6.519750792632895e-06,
+              6.519750792632895e-06
+            ],
+            "best_response": [
+              0.0046523388400819266,
+              0.0014013920775743927
+            ],
+            "unilateral_improvement": [
+              0.0046588585908745594,
+              0.0013948723267817598
+            ],
+            "nashconv": 0.006053730917656319
+          },
+          "current": {
+            "payoff": [
+              -0.04334579510461589,
+              0.04334579510461589
+            ],
+            "best_response": [
+              0.272728079090698,
+              0.15893411213518993
+            ],
+            "unilateral_improvement": [
+              0.3160738741953139,
+              0.11558831703057404
+            ],
+            "nashconv": 0.43166219122588795
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.13869020896539003,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "rock_paper_scissors",
+      "algorithm": "linear",
+      "seed": 0,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              0.0023963776967261957,
+              -0.0023963776967261957
+            ],
+            "best_response": [
+              0.04946865837786418,
+              0.06354334628345826
+            ],
+            "unilateral_improvement": [
+              0.04707228068113799,
+              0.06593972398018445
+            ],
+            "nashconv": 0.11301200466132244
+          },
+          "current": {
+            "payoff": [
+              -0.055382478051053535,
+              0.055382478051053535
+            ],
+            "best_response": [
+              0.2448126392183499,
+              0.3589580194052441
+            ],
+            "unilateral_improvement": [
+              0.3001951172694034,
+              0.3035755413541905
+            ],
+            "nashconv": 0.6037706586235939
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.3212032793848009,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              0.00022883221483122052,
+              -0.00022883221483122052
+            ],
+            "best_response": [
+              0.021809300805489984,
+              0.015613818223561005
+            ],
+            "unilateral_improvement": [
+              0.021580468590658763,
+              0.015842650438392225
+            ],
+            "nashconv": 0.03742311902905099
+          },
+          "current": {
+            "payoff": [
+              -0.042866449801979664,
+              0.042866449801979664
+            ],
+            "best_response": [
+              0.5582154448925527,
+              0.38016177698615716
+            ],
+            "unilateral_improvement": [
+              0.6010818946945323,
+              0.3372953271841775
+            ],
+            "nashconv": 0.9383772218787099
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.33921578989222945,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              8.407511770586185e-06,
+              -8.407511770586185e-06
+            ],
+            "best_response": [
+              0.004670099919717008,
+              0.005515804565846105
+            ],
+            "unilateral_improvement": [
+              0.004661692407946422,
+              0.005524212077616691
+            ],
+            "nashconv": 0.010185904485563113
+          },
+          "current": {
+            "payoff": [
+              0.10186995120048932,
+              -0.10186995120048932
+            ],
+            "best_response": [
+              0.5418525816141285,
+              0.22988741300871177
+            ],
+            "unilateral_improvement": [
+              0.4399826304136392,
+              0.3317573642092011
+            ],
+            "nashconv": 0.7717399946228403
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.331685136848661,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "rock_paper_scissors",
+      "algorithm": "linear",
+      "seed": 1,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.0011428786581177824,
+              0.0011428786581177824
+            ],
+            "best_response": [
+              0.018458972943576235,
+              0.05914175847514214
+            ],
+            "unilateral_improvement": [
+              0.019601851601694018,
+              0.057998879817024354
+            ],
+            "nashconv": 0.07760073141871837
+          },
+          "current": {
+            "payoff": [
+              0.11893431952768903,
+              -0.11893431952768903
+            ],
+            "best_response": [
+              0.49160123600702804,
+              0.22813875850462312
+            ],
+            "unilateral_improvement": [
+              0.372666916479339,
+              0.34707307803231213
+            ],
+            "nashconv": 0.7197399945116512
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.3206006988028613,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.00017314260423550998,
+              0.00017314260423550998
+            ],
+            "best_response": [
+              0.013426185969399373,
+              0.00940458385849302
+            ],
+            "unilateral_improvement": [
+              0.013599328573634883,
+              0.00923144125425751
+            ],
+            "nashconv": 0.022830769827892394
+          },
+          "current": {
+            "payoff": [
+              0.07242899428625652,
+              -0.07242899428625652
+            ],
+            "best_response": [
+              0.11860329158636035,
+              0.5358232760102464
+            ],
+            "unilateral_improvement": [
+              0.046174297300103834,
+              0.6082522702965029
+            ],
+            "nashconv": 0.6544265675966067
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.3391374117910158,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -2.5923805814925815e-06,
+              2.5923805814925815e-06
+            ],
+            "best_response": [
+              0.004416952876564684,
+              0.00685392739914803
+            ],
+            "unilateral_improvement": [
+              0.004419545257146176,
+              0.006851335018566537
+            ],
+            "nashconv": 0.011270880275712714
+          },
+          "current": {
+            "payoff": [
+              -0.05283898070401437,
+              0.05283898070401437
+            ],
+            "best_response": [
+              0.9849436382464294,
+              0.47518230674149725
+            ],
+            "unilateral_improvement": [
+              1.0377826189504438,
+              0.42234332603748287
+            ],
+            "nashconv": 1.4601259449879267
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.661612589299064,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "rock_paper_scissors",
+      "algorithm": "linear",
+      "seed": 2,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              0.00047082824561711645,
+              -0.00047082824561711645
+            ],
+            "best_response": [
+              0.0285999681505123,
+              0.022293667298788233
+            ],
+            "unilateral_improvement": [
+              0.028129139904895184,
+              0.02276449554440535
+            ],
+            "nashconv": 0.050893635449300534
+          },
+          "current": {
+            "payoff": [
+              0.060059645838238356,
+              -0.060059645838238356
+            ],
+            "best_response": [
+              0.25212473800330903,
+              0.44792631781432296
+            ],
+            "unilateral_improvement": [
+              0.19206509216507067,
+              0.5079859636525613
+            ],
+            "nashconv": 0.700051055817632
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.279266134671572,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.00031477375654771766,
+              0.00031477375654771766
+            ],
+            "best_response": [
+              0.009834831060166305,
+              0.027743196711541185
+            ],
+            "unilateral_improvement": [
+              0.010149604816714022,
+              0.027428422954993467
+            ],
+            "nashconv": 0.03757802777170749
+          },
+          "current": {
+            "payoff": [
+              -0.280817744333832,
+              0.280817744333832
+            ],
+            "best_response": [
+              0.8575718556369472,
+              0.4476738501505724
+            ],
+            "unilateral_improvement": [
+              1.1383895999707792,
+              0.16685610581674043
+            ],
+            "nashconv": 1.3052457057875195
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.5226093614720935,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              3.420218533135844e-05,
+              -3.420218533135844e-05
+            ],
+            "best_response": [
+              0.005385713523500035,
+              0.006386069935155225
+            ],
+            "unilateral_improvement": [
+              0.005351511338168677,
+              0.006420272120486584
+            ],
+            "nashconv": 0.01177178345865526
+          },
+          "current": {
+            "payoff": [
+              -0.019057608286100647,
+              0.019057608286100647
+            ],
+            "best_response": [
+              0.13967250645483997,
+              0.49000185224330767
+            ],
+            "unilateral_improvement": [
+              0.15873011474094062,
+              0.470944243957207
+            ],
+            "nashconv": 0.6296743586981477
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.33060668725576564,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "rock_paper_scissors",
+      "algorithm": "cfr_plus",
+      "seed": 0,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              0.0038654780935454547,
+              -0.0038654780935454547
+            ],
+            "best_response": [
+              0.0740568672822855,
+              0.022135504378432702
+            ],
+            "unilateral_improvement": [
+              0.07019138918874004,
+              0.026000982471978157
+            ],
+            "nashconv": 0.0961923716607182
+          },
+          "current": {
+            "payoff": [
+              0.0891482668811777,
+              -0.0891482668811777
+            ],
+            "best_response": [
+              0.14929548782349733,
+              0.38259401242931224
+            ],
+            "unilateral_improvement": [
+              0.060147220942319626,
+              0.47174227931048995
+            ],
+            "nashconv": 0.5318895002528096
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.31441789281236965,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              0.0007190457108207648,
+              -0.0007190457108207648
+            ],
+            "best_response": [
+              0.023485121099817097,
+              0.015996387727419403
+            ],
+            "unilateral_improvement": [
+              0.022766075388996332,
+              0.016715433438240168
+            ],
+            "nashconv": 0.0394815088272365
+          },
+          "current": {
+            "payoff": [
+              0.004469726515727503,
+              -0.004469726515727503
+            ],
+            "best_response": [
+              0.16837381071671426,
+              0.3101149497962584
+            ],
+            "unilateral_improvement": [
+              0.16390408420098676,
+              0.31458467631198594
+            ],
+            "nashconv": 0.47848876051297273
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.1826455722547059,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -1.413487775937805e-05,
+              1.413487775937805e-05
+            ],
+            "best_response": [
+              0.0075695960003770435,
+              0.002088690931445536
+            ],
+            "unilateral_improvement": [
+              0.0075837308781364215,
+              0.002074556053686158
+            ],
+            "nashconv": 0.00965828693182258
+          },
+          "current": {
+            "payoff": [
+              -0.03152094039497125,
+              0.03152094039497125
+            ],
+            "best_response": [
+              0.33941316570570546,
+              0.07861527251170514
+            ],
+            "unilateral_improvement": [
+              0.3709341061006767,
+              0.04709433211673389
+            ],
+            "nashconv": 0.41802843821741054
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.17713824198274392,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "rock_paper_scissors",
+      "algorithm": "cfr_plus",
+      "seed": 1,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              0.001214825203907824,
+              -0.001214825203907824
+            ],
+            "best_response": [
+              0.015522919694931026,
+              0.07398774617946513
+            ],
+            "unilateral_improvement": [
+              0.014308094491023202,
+              0.07520257138337295
+            ],
+            "nashconv": 0.08951066587439616
+          },
+          "current": {
+            "payoff": [
+              0.0005189565551789975,
+              -0.0005189565551789975
+            ],
+            "best_response": [
+              0.41507867423196454,
+              0.05726026824797492
+            ],
+            "unilateral_improvement": [
+              0.41455971767678557,
+              0.05777922480315392
+            ],
+            "nashconv": 0.47233894247993946
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.36148952262927275,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              1.625941804837827e-05,
+              -1.625941804837827e-05
+            ],
+            "best_response": [
+              0.0034582987122956377,
+              0.012290913889643984
+            ],
+            "unilateral_improvement": [
+              0.0034420392942472594,
+              0.012307173307692362
+            ],
+            "nashconv": 0.01574921260193962
+          },
+          "current": {
+            "payoff": [
+              0.027881844952230117,
+              -0.027881844952230117
+            ],
+            "best_response": [
+              0.0816547301324218,
+              0.34358376585261385
+            ],
+            "unilateral_improvement": [
+              0.05377288518019169,
+              0.37146561080484397
+            ],
+            "nashconv": 0.42523849598503566
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.2151291274454803,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              9.068995842839711e-06,
+              -9.068995842839711e-06
+            ],
+            "best_response": [
+              0.005359338463839791,
+              0.006645798826759863
+            ],
+            "unilateral_improvement": [
+              0.0053502694679969515,
+              0.006654867822602703
+            ],
+            "nashconv": 0.012005137290599655
+          },
+          "current": {
+            "payoff": [
+              0.010878900742041536,
+              -0.010878900742041536
+            ],
+            "best_response": [
+              0.4619173925358403,
+              0.048237271881507504
+            ],
+            "unilateral_improvement": [
+              0.45103849179379873,
+              0.05911617262354904
+            ],
+            "nashconv": 0.5101546644173478
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.31116704386884125,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "rock_paper_scissors",
+      "algorithm": "cfr_plus",
+      "seed": 2,
+      "passed": true,
+      "final_nashconv_limit": 0.06,
+      "final_kuhn_value_error": null,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.0004159755488083866,
+              0.0004159755488083866
+            ],
+            "best_response": [
+              0.05904435938979913,
+              0.025108531416950353
+            ],
+            "unilateral_improvement": [
+              0.059460334938607515,
+              0.024692555868141966
+            ],
+            "nashconv": 0.08415289080674948
+          },
+          "current": {
+            "payoff": [
+              -0.03407588667902563,
+              0.03407588667902563
+            ],
+            "best_response": [
+              0.3416253101496216,
+              0.3352226179192714
+            ],
+            "unilateral_improvement": [
+              0.3757011968286472,
+              0.30114673124024577
+            ],
+            "nashconv": 0.676847928068893
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.28989749492217337,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -1.0753514245731566e-05,
+              1.0753514245731566e-05
+            ],
+            "best_response": [
+              0.014534271302117152,
+              0.007602310295473869
+            ],
+            "unilateral_improvement": [
+              0.014545024816362884,
+              0.007591556781228137
+            ],
+            "nashconv": 0.02213658159759102
+          },
+          "current": {
+            "payoff": [
+              0.04338885929367898,
+              -0.04338885929367898
+            ],
+            "best_response": [
+              0.22048482984353387,
+              0.17598923009776374
+            ],
+            "unilateral_improvement": [
+              0.1770959705498549,
+              0.2193780893914427
+            ],
+            "nashconv": 0.3964740599412976
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.157612241672794,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              8.832606714484492e-05,
+              -8.832606714484492e-05
+            ],
+            "best_response": [
+              0.009710427230634366,
+              0.007703011504129331
+            ],
+            "unilateral_improvement": [
+              0.009622101163489521,
+              0.007791337571274176
+            ],
+            "nashconv": 0.017413438734763698
+          },
+          "current": {
+            "payoff": [
+              -0.0072426780700146146,
+              0.0072426780700146146
+            ],
+            "best_response": [
+              0.33599434664075967,
+              0.3385340272481059
+            ],
+            "unilateral_improvement": [
+              0.3432370247107743,
+              0.3312913491780913
+            ],
+            "nashconv": 0.6745283738888656
+          },
+          "known_information_sets": 2,
+          "positive_average_support": 2,
+          "max_average_current_difference": 0.18456165993065055,
+          "max_average_normalization_error": 1.1102230246251565e-16
+        }
+      ]
+    },
+    {
+      "game": "three_card_kuhn",
+      "algorithm": "linear",
+      "seed": 0,
+      "passed": true,
+      "final_nashconv_limit": 0.05,
+      "final_kuhn_value_error": -3.844619338835842e-05,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.06073339465960111,
+              0.06073339465960111
+            ],
+            "best_response": [
+              0.0067506387910580695,
+              0.08161631365306705
+            ],
+            "unilateral_improvement": [
+              0.06748403345065918,
+              0.020882918993465942
+            ],
+            "nashconv": 0.08836695244412512
+          },
+          "current": {
+            "payoff": [
+              0.16666666666666666,
+              -0.16666666666666666
+            ],
+            "best_response": [
+              0.16666666666666666,
+              0.3333333333333333
+            ],
+            "unilateral_improvement": [
+              0.0,
+              0.5
+            ],
+            "nashconv": 0.5
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.5992480878524447,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.055806410003914224,
+              0.055806410003914224
+            ],
+            "best_response": [
+              -0.030914169693139273,
+              0.05819919922608533
+            ],
+            "unilateral_improvement": [
+              0.02489224031077495,
+              0.0023927892221711072
+            ],
+            "nashconv": 0.027285029532946058
+          },
+          "current": {
+            "payoff": [
+              -0.006374479851562307,
+              0.006374479851562307
+            ],
+            "best_response": [
+              0.15512695007742366,
+              0.3468851261108783
+            ],
+            "unilateral_improvement": [
+              0.16150142992898597,
+              0.340510646259316
+            ],
+            "nashconv": 0.502012076188302
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.6531845123337221,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -0.05559400174894391,
+              0.05559400174894391
+            ],
+            "best_response": [
+              -0.04236696084049851,
+              0.06247884132642082
+            ],
+            "unilateral_improvement": [
+              0.013227040908445398,
+              0.00688483957747691
+            ],
+            "nashconv": 0.020111880485922308
+          },
+          "current": {
+            "payoff": [
+              0.16145667953630574,
+              -0.16145667953630574
+            ],
+            "best_response": [
+              0.2274775108052896,
+              0.3679583374620323
+            ],
+            "unilateral_improvement": [
+              0.06602083126898387,
+              0.529415016998338
+            ],
+            "nashconv": 0.5954358482673219
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.7028006583923548,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "three_card_kuhn",
+      "algorithm": "linear",
+      "seed": 1,
+      "passed": true,
+      "final_nashconv_limit": 0.05,
+      "final_kuhn_value_error": -0.00012493229649810506,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.05274814640452573,
+              0.05274814640452573
+            ],
+            "best_response": [
+              -0.003337686992448138,
+              0.09757983328327273
+            ],
+            "unilateral_improvement": [
+              0.04941045941207759,
+              0.044831686878747
+            ],
+            "nashconv": 0.09424214629082459
+          },
+          "current": {
+            "payoff": [
+              -0.07934051091296171,
+              0.07934051091296171
+            ],
+            "best_response": [
+              0.14510183683816516,
+              0.2149649304449418
+            ],
+            "unilateral_improvement": [
+              0.22444234775112687,
+              0.1356244195319801
+            ],
+            "nashconv": 0.36006676728310694
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.47115415322063486,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.055608150017183895,
+              0.055608150017183895
+            ],
+            "best_response": [
+              -0.04699998710404952,
+              0.05727351193128143
+            ],
+            "unilateral_improvement": [
+              0.008608162913134376,
+              0.0016653619140975379
+            ],
+            "nashconv": 0.010273524827231914
+          },
+          "current": {
+            "payoff": [
+              -0.06571074048325232,
+              0.06571074048325232
+            ],
+            "best_response": [
+              0.0668278605923712,
+              0.13470803725907762
+            ],
+            "unilateral_improvement": [
+              0.1325386010756235,
+              0.0689972967758253
+            ],
+            "nashconv": 0.20153589785144882
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.5242385728925743,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -0.05568048785205366,
+              0.05568048785205366
+            ],
+            "best_response": [
+              -0.04403411168950296,
+              0.05794987727541875
+            ],
+            "unilateral_improvement": [
+              0.011646376162550695,
+              0.0022693894233650896
+            ],
+            "nashconv": 0.013915765585915785
+          },
+          "current": {
+            "payoff": [
+              0.07430166047122755,
+              -0.07430166047122755
+            ],
+            "best_response": [
+              0.13269091669345742,
+              0.45117298750195867
+            ],
+            "unilateral_improvement": [
+              0.058389256222229874,
+              0.5254746479731862
+            ],
+            "nashconv": 0.5838639041954161
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.7038796650129422,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "three_card_kuhn",
+      "algorithm": "linear",
+      "seed": 2,
+      "passed": true,
+      "final_nashconv_limit": 0.05,
+      "final_kuhn_value_error": -1.9411519293105473e-05,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.05043836027676144,
+              0.05043836027676144
+            ],
+            "best_response": [
+              -0.015473223857944047,
+              0.07171130599334465
+            ],
+            "unilateral_improvement": [
+              0.03496513641881739,
+              0.021272945716583204
+            ],
+            "nashconv": 0.056238082135400595
+          },
+          "current": {
+            "payoff": [
+              0.11701365052842855,
+              -0.11701365052842855
+            ],
+            "best_response": [
+              0.1348757579548095,
+              0.4164860889377159
+            ],
+            "unilateral_improvement": [
+              0.017862107426380947,
+              0.5334997394661445
+            ],
+            "nashconv": 0.5513618468925254
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.9492685200216248,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.0548468225312522,
+              0.0548468225312522
+            ],
+            "best_response": [
+              -0.029617897534040535,
+              0.062410443700810635
+            ],
+            "unilateral_improvement": [
+              0.025228924997211664,
+              0.007563621169558436
+            ],
+            "nashconv": 0.032792546166770103
+          },
+          "current": {
+            "payoff": [
+              -0.11014816783228767,
+              0.11014816783228767
+            ],
+            "best_response": [
+              0.12577138866923493,
+              0.11014816783228767
+            ],
+            "unilateral_improvement": [
+              0.2359195565015226,
+              0.0
+            ],
+            "nashconv": 0.2359195565015226
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.4338225456617232,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -0.05557496707484866,
+              0.05557496707484866
+            ],
+            "best_response": [
+              -0.04211380455729862,
+              0.060019177323067774
+            ],
+            "unilateral_improvement": [
+              0.013461162517550036,
+              0.004444210248219116
+            ],
+            "nashconv": 0.017905372765769152
+          },
+          "current": {
+            "payoff": [
+              0.03879581482274466,
+              -0.03879581482274466
+            ],
+            "best_response": [
+              0.20546248148941132,
+              0.16666666666666666
+            ],
+            "unilateral_improvement": [
+              0.16666666666666666,
+              0.20546248148941132
+            ],
+            "nashconv": 0.372129148156078
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.6056359027750454,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "three_card_kuhn",
+      "algorithm": "cfr_plus",
+      "seed": 0,
+      "passed": true,
+      "final_nashconv_limit": 0.05,
+      "final_kuhn_value_error": -0.00046175581441353086,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.060477974466950676,
+              0.060477974466950676
+            ],
+            "best_response": [
+              0.0005923709731039118,
+              0.07703851923025659
+            ],
+            "unilateral_improvement": [
+              0.06107034544005459,
+              0.016560544763305915
+            ],
+            "nashconv": 0.0776308902033605
+          },
+          "current": {
+            "payoff": [
+              -0.050076454611020726,
+              0.050076454611020726
+            ],
+            "best_response": [
+              0.035185735097070764,
+              0.06596981078407882
+            ],
+            "unilateral_improvement": [
+              0.08526218970809149,
+              0.015893356173058093
+            ],
+            "nashconv": 0.10115554588114958
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.23454609532297674,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.05681568239872523,
+              0.05681568239872523
+            ],
+            "best_response": [
+              -0.03412667487508311,
+              0.06471780734519866
+            ],
+            "unilateral_improvement": [
+              0.02268900752364212,
+              0.00790212494647343
+            ],
+            "nashconv": 0.03059113247011555
+          },
+          "current": {
+            "payoff": [
+              -0.08358276390338805,
+              0.08358276390338805
+            ],
+            "best_response": [
+              0.05062214778635583,
+              0.10647894256906128
+            ],
+            "unilateral_improvement": [
+              0.13420491168974388,
+              0.022896178665673228
+            ],
+            "nashconv": 0.1571010903554171
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.28252484611835504,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -0.05601731136996908,
+              0.05601731136996908
+            ],
+            "best_response": [
+              -0.050121827771220345,
+              0.06190870971380087
+            ],
+            "unilateral_improvement": [
+              0.005895483598748738,
+              0.0058913983438317885
+            ],
+            "nashconv": 0.011786881942580527
+          },
+          "current": {
+            "payoff": [
+              -0.0319501283306841,
+              0.0319501283306841
+            ],
+            "best_response": [
+              0.15201073531209255,
+              0.10268855098139912
+            ],
+            "unilateral_improvement": [
+              0.18396086364277664,
+              0.07073842265071502
+            ],
+            "nashconv": 0.25469928629349164
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.300285708167209,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "three_card_kuhn",
+      "algorithm": "cfr_plus",
+      "seed": 1,
+      "passed": true,
+      "final_nashconv_limit": 0.05,
+      "final_kuhn_value_error": -0.0011412589077493401,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.06664937189304358,
+              0.06664937189304358
+            ],
+            "best_response": [
+              -0.02077717626533637,
+              0.1196316603893335
+            ],
+            "unilateral_improvement": [
+              0.04587219562770721,
+              0.052982288496289914
+            ],
+            "nashconv": 0.09885448412399712
+          },
+          "current": {
+            "payoff": [
+              -0.0858750402380025,
+              0.0858750402380025
+            ],
+            "best_response": [
+              0.1195293109372766,
+              0.10910704042438123
+            ],
+            "unilateral_improvement": [
+              0.2054043511752791,
+              0.02323200018637872
+            ],
+            "nashconv": 0.22863635136165783
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.3197721436029506,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.056596700089953524,
+              0.056596700089953524
+            ],
+            "best_response": [
+              -0.04267719020546869,
+              0.06687520495600549
+            ],
+            "unilateral_improvement": [
+              0.013919509884484836,
+              0.010278504866051967
+            ],
+            "nashconv": 0.024198014750536803
+          },
+          "current": {
+            "payoff": [
+              -0.032380378427252686,
+              0.032380378427252686
+            ],
+            "best_response": [
+              0.026827752859157658,
+              0.18158067630315622
+            ],
+            "unilateral_improvement": [
+              0.059208131286410344,
+              0.14920029787590353
+            ],
+            "nashconv": 0.20840842916231386
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.24198862425420775,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -0.05669681446330489,
+              0.05669681446330489
+            ],
+            "best_response": [
+              -0.048291169587812086,
+              0.05890433637924377
+            ],
+            "unilateral_improvement": [
+              0.008405644875492807,
+              0.0022075219159388773
+            ],
+            "nashconv": 0.010613166791431684
+          },
+          "current": {
+            "payoff": [
+              -0.06432617458232828,
+              0.06432617458232828
+            ],
+            "best_response": [
+              -0.018990088922154313,
+              0.13171054517804842
+            ],
+            "unilateral_improvement": [
+              0.04533608566017397,
+              0.06738437059572014
+            ],
+            "nashconv": 0.11272045625589411
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.19655413063997562,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    },
+    {
+      "game": "three_card_kuhn",
+      "algorithm": "cfr_plus",
+      "seed": 2,
+      "passed": true,
+      "final_nashconv_limit": 0.05,
+      "final_kuhn_value_error": 0.00026522515134607544,
+      "checkpoints": [
+        {
+          "steps": 1000,
+          "average": {
+            "payoff": [
+              -0.04686749757648248,
+              0.04686749757648248
+            ],
+            "best_response": [
+              0.03986640584356739,
+              0.08130862625911806
+            ],
+            "unilateral_improvement": [
+              0.08673390342004987,
+              0.034441128682635574
+            ],
+            "nashconv": 0.12117503210268545
+          },
+          "current": {
+            "payoff": [
+              -0.0693207006538378,
+              0.0693207006538378
+            ],
+            "best_response": [
+              0.02837251120847413,
+              0.09058587027709457
+            ],
+            "unilateral_improvement": [
+              0.09769321186231193,
+              0.021265169623256766
+            ],
+            "nashconv": 0.1189583814855687
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.4251451416867196,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 10000,
+          "average": {
+            "payoff": [
+              -0.0554036975935886,
+              0.0554036975935886
+            ],
+            "best_response": [
+              -0.03518979647130009,
+              0.06488597318617634
+            ],
+            "unilateral_improvement": [
+              0.020213901122288505,
+              0.009482275592587741
+            ],
+            "nashconv": 0.029696176714876246
+          },
+          "current": {
+            "payoff": [
+              -0.059191762032709996,
+              0.059191762032709996
+            ],
+            "best_response": [
+              -0.014861682642856464,
+              0.10447658142733611
+            ],
+            "unilateral_improvement": [
+              0.04433007938985353,
+              0.045284819394626113
+            ],
+            "nashconv": 0.08961489878447965
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.19652108356943387,
+          "max_average_normalization_error": 0.0
+        },
+        {
+          "steps": 50000,
+          "average": {
+            "payoff": [
+              -0.05529033040420948,
+              0.05529033040420948
+            ],
+            "best_response": [
+              -0.039834779539831784,
+              0.06426336831761287
+            ],
+            "unilateral_improvement": [
+              0.015455550864377693,
+              0.00897303791340339
+            ],
+            "nashconv": 0.024428588777781084
+          },
+          "current": {
+            "payoff": [
+              -0.06012279595081142,
+              0.06012279595081142
+            ],
+            "best_response": [
+              -0.01977600441932474,
+              0.11969503476840043
+            ],
+            "unilateral_improvement": [
+              0.04034679153148668,
+              0.05957223881758901
+            ],
+            "nashconv": 0.09991903034907569
+          },
+          "known_information_sets": 12,
+          "positive_average_support": 12,
+          "max_average_current_difference": 0.17776100909089004,
+          "max_average_normalization_error": 0.0
+        }
+      ]
+    }
+  ],
+  "method": "Independent exhaustive chance and terminal enumeration; pure best responses over complete imperfect-information plans; no regret update loop in the reference.",
+  "scope": "The two-player zero-sum cases test the sampled kernel on their finite games. The three-player variable-sum case tests expected gradients and normalization only. Neither result establishes convergence or win rate for abstract eight-seat post-rake poker.",
+  "references": [
+    "https://proceedings.neurips.cc/paper/2009/hash/00411460f7c92d2124a67ea0f4cb5f85-Abstract.html",
+    "https://proceedings.mlr.press/v97/brown19b.html"
+  ]
+}

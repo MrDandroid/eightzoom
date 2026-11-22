@@ -1,0 +1,95 @@
+{
+  "format": "zoom8-blueprint-delivery-v1",
+  "base_commit": "9fe6a571cc56f5a56af4db56d3aa8b1e5d392471",
+  "protocol_commit": "a417603",
+  "final_freeze_commit": "1eb648a",
+  "program": {
+    "path": "pluribus-blueprint-v1.exe",
+    "sha256": "a8912c42f5ebd93a162749663e5eec5f77f1c043b182a05197d166abc2cabbe3"
+  },
+  "profile": {
+    "path": "models/blueprint-v1/profile.json",
+    "sha256": "d5f289e6c083b2572f47b7a78bf5b489b0852c0f016db930e119d45048194764"
+  },
+  "policies": [
+    {
+      "name": "seed0-1000",
+      "artifacts": {
+        ".chk": {
+          "path": "models/blueprint-v1/seed0-1000.chk",
+          "bytes": 2982115,
+          "sha256": "8791230c78ea076a577e8e4d9bfa21301bc36acd2a00218c7ea5271ff7425116"
+        },
+        ".policy": {
+          "path": "models/blueprint-v1/seed0-1000.policy",
+          "bytes": 762509,
+          "sha256": "fe20550401e04751fffc8e3d231cfb6ae2f4f64eb542ce3f0dee39c8b14f5813"
+        }
+      },
+      "promotion": "FAIL",
+      "practice_default": false
+    },
+    {
+      "name": "seed0-10000",
+      "artifacts": {
+        ".chk": {
+          "path": "models/blueprint-v1/seed0-10000.chk",
+          "bytes": 23753071,
+          "sha256": "bafbd38b4215b0f6b9e2e13657b5ee441907c92ad76bc3372d7f3d1698e32644"
+        },
+        ".policy": {
+          "path": "models/blueprint-v1/seed0-10000.policy",
+          "bytes": 5391797,
+          "sha256": "3c556ba5dde2eb51d344233e9719f067fb24251cb8a19f3c6116a81f31c402cc"
+        }
+      },
+      "promotion": "FAIL",
+      "practice_default": false
+    },
+    {
+      "name": "seed1-10000",
+      "artifacts": {
+        ".chk": {
+          "path": "models/blueprint-v1/seed1-10000.chk",
+          "bytes": 21878713,
+          "sha256": "3d61864bd2b19d8e4b0c5b3d4618b1073d24564e6da6943a07b8d508b6b9d86f"
+        },
+        ".policy": {
+          "path": "models/blueprint-v1/seed1-10000.policy",
+          "bytes": 4992633,
+          "sha256": "afab08569e3c6b441f07d13461dddebee4b7141c9127fbeed168b1a200cbe014"
+        }
+      },
+      "promotion": "FAIL",
+      "practice_default": false
+    },
+    {
+      "name": "seed2-10000",
+      "artifacts": {
+        ".chk": {
+          "path": "models/blueprint-v1/seed2-10000.chk",
+          "bytes": 22435435,
+          "sha256": "b4bd726ea6cb90408c28c5f395806e318c4db7c0431df0f4e12fddace78a8883"
+        },
+        ".policy": {
+          "path": "models/blueprint-v1/seed2-10000.policy",
+          "bytes": 4895699,
+          "sha256": "60c5ab94ca6f9f0524c9ddc4b6bf02cce810b950649818c8d3bb2cafa13529a3"
+        }
+      },
+      "promotion": "FAIL",
+      "practice_default": false
+    }
+  ],
+  "algorithm": "External-sampling MCCFR, linear regret/time weights, separately sampled realization-weighted average. Vanilla and stochastic CFR+ also available.",
+  "average_policy_only": true,
+  "teacher_used_for_training": false,
+  "practice_default": "Play-Zoom8.cmd / frozen Teacher",
+  "strategy_verdict": "FAIL",
+  "reference_gate": "PASS",
+  "implementation_scope": "Complete four-street 8-player self-play and engine settlement; fixed100BB training. Profile supports eight individual stack values. Mixed-stack generalization and realtime search are not admitted.",
+  "abstraction": "25 preflop bins plus postflop rank/draw and board textures with own prior bucket recall; full abstract public action history; stack/pot/effective/price bins; max raises3/2/2/2. Off-menu raises projected in history only; actual engine contributions remain exact.",
+  "mathematical_scope": "Multiplayer raked cash game is general sum; no general Nash convergence or monotonic playing-strength guarantee. Independent implementation inspired by public papers, not original Pluribus.",
+  "reproduce": "powershell -NoProfile -ExecutionPolicy Bypass -File verification/blueprint_reproduce.ps1 -Build -IndependentFinal",
+  "raw_results": "experiments/reports/blueprint-v1/final.json"
+}

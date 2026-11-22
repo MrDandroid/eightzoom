@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "independent_paired_intervals_recomputed": 462,
+  "checks": [
+    "all arm means",
+    "overall/source/style/position/hole-class paired intervals",
+    "whole-hand partition conservation",
+    "frozen models, opponents and evaluation source",
+    "distinct train/development/final shuffle seeds"
+  ],
+  "shuffle_seed_counts": {
+    "training": 30000,
+    "development": 432,
+    "final": 3456
+  },
+  "shuffle_seed_overlap": 0,
+  "scope": "Seed separation verifies distinct shuffle streams; the evaluation still uses synthetic opponents, not human data.",
+  "input_sha256": "fad3a491bd50b63220efd978c4807ecaab9e8dc06330ead2eb20a7011cec90b1"
+}

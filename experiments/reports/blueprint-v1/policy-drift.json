@@ -1,0 +1,53 @@
+{
+  "by_street": {
+    "flop": {
+      "lost": 0,
+      "max_tv": 0.0,
+      "mean_tv": 0.0,
+      "new": 15240,
+      "shared": 1909
+    },
+    "preflop": {
+      "lost": 0,
+      "max_tv": 0.9865759920494611,
+      "mean_tv": 0.05894590458097511,
+      "new": 35251,
+      "shared": 6405
+    },
+    "river": {
+      "lost": 0,
+      "max_tv": 0.0,
+      "mean_tv": 0.0,
+      "new": 735,
+      "shared": 111
+    },
+    "turn": {
+      "lost": 0,
+      "max_tv": 0.0,
+      "mean_tv": 0.0,
+      "new": 3202,
+      "shared": 441
+    }
+  },
+  "format": "eightzoom-blueprint-average-policy-drift-v1",
+  "left": {
+    "completed": 1000,
+    "nodes": 8866,
+    "seed": 0
+  },
+  "left_sha256": "fe20550401e04751fffc8e3d231cfb6ae2f4f64eb542ce3f0dee39c8b14f5813",
+  "right": {
+    "completed": 10000,
+    "nodes": 63294,
+    "seed": 0
+  },
+  "right_sha256": "3c556ba5dde2eb51d344233e9719f067fb24251cb8a19f3c6116a81f31c402cc",
+  "total": {
+    "lost": 0,
+    "max_tv": 0.9865759920494611,
+    "mean_tv": 0.04258386181379941,
+    "new": 54428,
+    "shared": 8866
+  },
+  "weighting": "unweighted over shared average-policy keys"
+}

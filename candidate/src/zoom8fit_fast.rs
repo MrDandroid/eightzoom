@@ -21,6 +21,8 @@ enum Mode {
     Attribution(attribution::Args),
     /// Train, score and independently evaluate public-history ranges.
     PublicRange(range::Args),
+    /// Independently evaluate eight-seat self-play average strategies.
+    BlueprintEval(blueprint_eval::Args),
     /// Analyze the released policies against independent rule and behavior references.
     Audit {
         #[command(subcommand)]
@@ -570,6 +572,7 @@ pub(super) fn run(
         Mode::RiverTrial(args) => river_trial::run(&teacher, args),
         Mode::Attribution(args) => attribution::run(&teacher, args),
         Mode::PublicRange(args) => range::run(&teacher, args),
+        Mode::BlueprintEval(args) => blueprint_eval::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
             let student = load
@@ -846,3 +849,5 @@ mod range_data;
 mod range_bench;
 #[path = "zoom8fit_range.rs"]
 mod range;
+#[path = "zoom8fit_blueprint_eval.rs"]
+mod blueprint_eval;

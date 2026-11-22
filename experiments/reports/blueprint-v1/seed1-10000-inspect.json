@@ -1,0 +1,256 @@
+{
+  "action_ids": [
+    "fold",
+    "check_call",
+    "min_raise",
+    "jam",
+    "open_0",
+    "open_1",
+    "preflop_raise_0",
+    "preflop_raise_1",
+    "preflop_raise_2",
+    "postflop_raise_0",
+    "postflop_raise_1",
+    "postflop_raise_2",
+    "postflop_raise_3"
+  ],
+  "algorithm": "linear",
+  "completed": 10000,
+  "counters": {
+    "average_visits": 113136,
+    "external_decisions": 802821,
+    "regret_visits": 127900,
+    "terminal_visits": 245636,
+    "traversers": [
+      1250,
+      1250,
+      1250,
+      1250,
+      1250,
+      1250,
+      1250,
+      1250
+    ]
+  },
+  "coverage": {
+    "actions": 503678,
+    "average_by_seat": [
+      7391,
+      9736,
+      9901,
+      10280,
+      5563,
+      4571,
+      5100,
+      6098
+    ],
+    "average_by_street": [
+      38906,
+      15596,
+      3383,
+      755
+    ],
+    "average_nodes": 58640,
+    "by_action_id": [
+      142238,
+      177948,
+      57388,
+      66107,
+      669,
+      669,
+      5488,
+      5488,
+      5488,
+      17876,
+      12447,
+      7396,
+      4476
+    ],
+    "by_seat": [
+      12632,
+      32376,
+      24082,
+      18588,
+      25691,
+      25073,
+      22665,
+      16841
+    ],
+    "by_street": [
+      53401,
+      40351,
+      38129,
+      46067
+    ],
+    "street_diagnostics": [
+      {
+        "average_visits": {
+          "max_per_row": 1525,
+          "repeated_rows": 7685,
+          "total": 93402,
+          "visited_rows": 38906
+        },
+        "forced_action_rows": 0,
+        "regret_visits": {
+          "max_per_row": 186,
+          "repeated_rows": 1349,
+          "total": 23087,
+          "visited_rows": 18024
+        },
+        "rows_with_average_and_regret": 3529,
+        "uniform_multi_action_average_rows": 36252,
+        "zero_average_rows": 14495
+      },
+      {
+        "average_visits": {
+          "max_per_row": 1,
+          "repeated_rows": 0,
+          "total": 15596,
+          "visited_rows": 15596
+        },
+        "forced_action_rows": 0,
+        "regret_visits": {
+          "max_per_row": 1,
+          "repeated_rows": 0,
+          "total": 24755,
+          "visited_rows": 24755
+        },
+        "rows_with_average_and_regret": 0,
+        "uniform_multi_action_average_rows": 15596,
+        "zero_average_rows": 24755
+      },
+      {
+        "average_visits": {
+          "max_per_row": 1,
+          "repeated_rows": 0,
+          "total": 3383,
+          "visited_rows": 3383
+        },
+        "forced_action_rows": 0,
+        "regret_visits": {
+          "max_per_row": 1,
+          "repeated_rows": 0,
+          "total": 34746,
+          "visited_rows": 34746
+        },
+        "rows_with_average_and_regret": 0,
+        "uniform_multi_action_average_rows": 3383,
+        "zero_average_rows": 34746
+      },
+      {
+        "average_visits": {
+          "max_per_row": 1,
+          "repeated_rows": 0,
+          "total": 755,
+          "visited_rows": 755
+        },
+        "forced_action_rows": 0,
+        "regret_visits": {
+          "max_per_row": 1,
+          "repeated_rows": 0,
+          "total": 45312,
+          "visited_rows": 45312
+        },
+        "rows_with_average_and_regret": 0,
+        "uniform_multi_action_average_rows": 755,
+        "zero_average_rows": 45312
+      }
+    ]
+  },
+  "kind": "checkpoint",
+  "nodes": 177948,
+  "profile": {
+    "bb": 200,
+    "cap_bb": 5,
+    "max_raises": [
+      3,
+      2,
+      2,
+      2
+    ],
+    "postflop_fractions": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "preflop_open_bb": [
+      4,
+      5
+    ],
+    "preflop_raise_multipliers": [
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "rake_bps": 500,
+    "rake_preflop": false,
+    "sb": 100,
+    "stacks": [
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000
+    ]
+  },
+  "regrets": {
+    "magnitudes": {
+      "max_absolute": 20490380.82240396,
+      "negative_l1": 45330028287.61411,
+      "positive_l1": 45075043657.57692
+    },
+    "magnitudes_by_street": [
+      {
+        "max_absolute": 20490380.82240396,
+        "negative_l1": 6323334961.081355,
+        "positive_l1": 6068350331.043876
+      },
+      {
+        "max_absolute": 3027213.2770000002,
+        "negative_l1": 8746941889.487755,
+        "positive_l1": 8746941889.487764
+      },
+      {
+        "max_absolute": 3173160.0,
+        "negative_l1": 13172582440.808876,
+        "positive_l1": 13172582440.808548
+      },
+      {
+        "max_absolute": 3313787.235,
+        "negative_l1": 17087168996.235912,
+        "positive_l1": 17087168996.235737
+      }
+    ],
+    "mean_current_vs_average_tv": 0.014331271973136016,
+    "negative": 173224,
+    "nodes_with_updates": 122837,
+    "positive": 169471,
+    "zero": 160983
+  },
+  "seed": 1
+}
