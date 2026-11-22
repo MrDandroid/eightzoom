@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base_commit": "f3faec161e07a7b60292a24ce9b6c01bc6cff30f",
+  "candidate": "Hierarchical public-history range likelihoods and public-only individual profiles injected into original Adaptive, all four streets. Original menus, scheduling, budgets, downstream response and Student remain the same.",
+  "training_sources": [0, 1],
+  "held_source": 2,
+  "validation": "Hold complete player/hand/session/time blocks. Seen-player later-session, entirely new identity, entirely held source. All synthetic actor holes enter labels only during fitting and independent evaluation.",
+  "sources": [
+    "existing independent audit behavior",
+    "new explicit rank and public-price decision rules",
+    "new categorical utility and history-state behavior"
+  ],
+  "comparison": ["Teacher", "published Adaptive", "public range candidate", "previous river-only forced deep otherwise Teacher"],
+  "development_deck_domain": "17bde6700ca9352f",
+  "final_deck_domain": "749ac8f40d3681be",
+  "development_decks_per_cell": 12,
+  "maximum_evaluation_wall_seconds": 1800,
+  "minimum_final_decks_per_cell": 24,
+  "cluster": "Six independent decks with eight Hero rotations. Sessions and public-only player profiles remain inside their cluster and branch. Balance cold and previously observed cohorts.",
+  "practical_gain_bb100": 3,
+  "power_against_zero": 0.8,
+  "confidence_z": 1.96,
+  "planning_margin": 1.25,
+  "promotion": {
+    "C_minus_A_mean_at_least_bb100": 3,
+    "C_minus_A_lower95_above_bb100": 0,
+    "C_minus_A_each_source_lower95_above_bb100": -15,
+    "C_minus_A_loose_aggressive_lower95_above_bb100": -15,
+    "C_minus_A_cold_lower95_above_bb100": 0,
+    "cvar10_loss_vs_A_and_B_at_most_bb": 2,
+    "worst_hand_loss_vs_A_and_B_at_most_bb": 25,
+    "max_end_to_end_ms": 3000,
+    "range_scoring": "Public action multiclass Brier and log-loss versus frozen pool prior and uniform legal, with uncertainty by whole player-session. An independent range-combo log score must improve over board-compatible uniform on at least new identities and held source to claim range accuracy. Showdown-selected metrics are conditional only; all-deal synthetic truth reported independently. Report every group calibration and sample size."
+  },
+  "stop": "Do not open the one-shot final if measured development variance and throughput require more than the remaining 1800-second evaluation budget. An incomplete final or missing independent accuracy evidence yields INCONCLUSIVE; repeatable material regressions or excluding the practical gain yields FAIL. No tuning based on heldout scores or final games.",
+  "real_player_evidence": "No matching authorized real-player corpus supplied. All estimated improvements remain synthetic.",
+  "execution": "The 30-minute local game evaluation cap and accuracy gates are autonomous choices frozen before data. Keep original artifacts."
+}
