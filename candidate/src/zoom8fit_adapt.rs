@@ -28,10 +28,22 @@ pub(super) struct Args {
     #[arg(long, requires = "base_control")]
     portfolio: bool,
     /// Use the separate integration deck suite for the portfolio.
-    #[arg(long, requires = "portfolio")]
+    #[arg(long, requires = "portfolio", conflicts_with = "cfr")]
     integration: bool,
     #[arg(long)]
     forecast_only: bool,
+    #[arg(long, requires_all = ["portfolio", "diverse_cfr"])]
+    cfr: Option<PathBuf>,
+    #[arg(long, requires = "cfr")]
+    diverse_cfr: Option<PathBuf>,
+    #[arg(long, requires = "cfr")]
+    against_portfolio: bool,
+    /// Permit the regret proposal if the default planner defers to the base policy.
+    #[arg(long, requires = "cfr")]
+    wide_cfr: bool,
+    /// Use the same observation warmup and population prior as local practice.
+    #[arg(long, requires = "portfolio", conflicts_with_all = ["integration", "cfr"])]
+    practice_profiles: bool,
 }
 
 fn category(action: PlayerAction) -> usize {
@@ -60,25 +72,35 @@ fn scope(hand: &Hand) -> (usize, bool, bool) {
     )
 }
 
-#[derive(Clone, Default, Serialize)]
-struct Counts {
+#[derive(Clone, Default, Serialize, Deserialize)]
+pub(super) struct Counts {
     seats: [[[u32; 3]; SCOPES]; 8],
 }
 
 impl Counts {
-    fn record(&mut self, hand: &Hand, action: PlayerAction) {
+    pub(super) fn record(&mut self, hand: &Hand, action: PlayerAction) {
         let (slot, _, _) = scope(hand);
-        self.seats[hand.to_act()][slot][category(action)] += 1;
+        let value = &mut self.seats[hand.to_act()][slot][category(action)];
+        *value = value.saturating_add(1);
     }
 
-    fn merge(&mut self, other: &Self) {
+    pub(super) fn merge(&mut self, other: &Self) {
         for (player, other) in self.seats.iter_mut().zip(&other.seats) {
             for (spot, other) in player.iter_mut().zip(other) {
                 for (event, other) in spot.iter_mut().zip(other) {
-                    *event += other;
+                    *event = event.saturating_add(*other);
                 }
             }
         }
+    }
+
+    pub(super) fn observations(&self) -> u64 {
+        self.seats
+            .iter()
+            .flatten()
+            .flatten()
+            .map(|&n| u64::from(n))
+            .sum()
     }
 }
 
@@ -126,10 +148,10 @@ fn posterior(own: [u32; 3], pool: [u32; 3], facing: bool, raise: bool) -> Predic
     }
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub(super) struct Profile {
-    own: Counts,
-    population: Counts,
+    pub(super) own: Counts,
+    pub(super) population: Counts,
 }
 
 impl Profile {
@@ -204,7 +226,7 @@ impl Profile {
         pressure * 3 >= (hand.live_count() - 1) * 2
     }
 
-    fn action(
+    pub(super) fn action(
         &self,
         planner: &planning::Planner<'_>,
         hand: &Hand,
@@ -310,7 +332,7 @@ impl crate::zoom8mix::LocalPolicy for LocalCoach<'_> {
     }
 }
 
-fn play_observed(
+pub(super) fn play_observed(
     pool: usize,
     key: u64,
     anchor: &StackPolicy,
@@ -440,7 +462,19 @@ pub(super) fn run(
     fees: &Fees,
 ) -> Result<(), String> {
     let (champion, champion_hash) = read(&args.champion, anchor_hash, fees)?;
-    let profiles = learn(args.observation_hands, anchor, &champion.rounds, fees);
+    let advice = args
+        .cfr
+        .as_ref()
+        .zip(args.diverse_cfr.as_ref())
+        .map(|(first, second)| {
+            neural_cfr::Advice::load(first, second, anchor_hash, champion_hash, fees)
+        })
+        .transpose()?;
+    let profiles = if args.practice_profiles {
+        practice::study_profiles(args.observation_hands, anchor, &champion.rounds, fees)
+    } else {
+        learn(args.observation_hands, anchor, &champion.rounds, fees)
+    };
     let profile_bytes = bincode::serialize(&profiles).map_err(|e| e.to_string())?;
     let profile_hash = hash(&profile_bytes);
     let measured = forecasts(
@@ -460,8 +494,11 @@ pub(super) fn run(
             samples: args.samples,
         };
         let fixed = |hand: &Hand, _, _: &PublicHistory, _: Option<&Profile>| planner.base(hand);
-        let reference = |hand: &Hand, key, history: &PublicHistory, _: Option<&Profile>| {
-            if args.base_control {
+        let reference = |hand: &Hand, key, history: &PublicHistory, profile: Option<&Profile>| {
+            if args.against_portfolio {
+                let base = planner.base(hand);
+                profile.map_or(base, |p| p.action(&planner, hand, history, key, base))
+            } else if args.base_control {
                 planner.base(hand)
             } else {
                 planner.action(hand, history, key, None)
@@ -471,13 +508,25 @@ pub(super) fn run(
             if args.portfolio {
                 let base = planner.base(hand);
                 profile.map_or(base, |profile| {
-                    profile.action(&planner, hand, history, key, base)
+                    if let Some(advice) = advice.as_ref().filter(|_| profile.prefer_lookahead(hand))
+                    {
+                        let proposal = advice.action(hand, base, 0.12);
+                        planner.action_with_proposal(
+                            hand,
+                            history,
+                            key,
+                            None,
+                            Some((proposal, args.wide_cfr)),
+                        )
+                    } else {
+                        profile.action(&planner, hand, history, key, base)
+                    }
                 })
             } else {
                 planner.action(hand, history, key, profile)
             }
         };
-        let candidate_hash = hash(
+        let portfolio_hash = hash(
             &[
                 champion_hash.as_slice(),
                 profile_hash.as_slice(),
@@ -487,7 +536,21 @@ pub(super) fn run(
             ]
             .concat(),
         );
-        let reference_policy_hash = if args.base_control {
+        let candidate_hash = if let Some(advice) = &advice {
+            hash(
+                &[
+                    portfolio_hash.as_slice(),
+                    advice.identity.as_slice(),
+                    &[u8::from(args.wide_cfr)],
+                ]
+                .concat(),
+            )
+        } else {
+            portfolio_hash
+        };
+        let reference_policy_hash = if args.against_portfolio {
+            portfolio_hash
+        } else if args.base_control {
             champion_hash
         } else {
             hash(
@@ -507,13 +570,18 @@ pub(super) fn run(
             adaptive_ablation: Some(league::AdaptiveAblation {
                 profiles: &profiles,
                 fixed_opponent: &fixed,
-                is_base_control: args.base_control,
+                is_base_control: args.base_control && !args.against_portfolio,
                 reference_policy_hash,
+                profile_reference: args.against_portfolio,
             }),
             champion_hash,
             anchor_hash,
             suite: if args.integration {
                 league::Suite::Integration
+            } else if args.practice_profiles {
+                league::Suite::Practice
+            } else if advice.is_some() {
+                league::Suite::RegretAssisted
             } else {
                 league::Suite::Adaptation
             },
@@ -531,8 +599,11 @@ pub(super) fn run(
         "opening_raise_rates": profiles.each_ref().map(Profile::opening_raises),
         "pressure_flags": profiles.each_ref().map(|p| std::array::from_fn::<_, 8, _>(|seat| p.pressure_player(seat))),
         "portfolio": args.portfolio,
+        "mccfr_advice_sha256": advice.as_ref().map(|m| hex(&m.identity)),
+        "wide_cfr": args.wide_cfr,
+        "practice_profiles": args.practice_profiles,
         "forecast": measured,
-        "control": if args.base_control { "fitted-without-planner" } else { "lookahead-without-personal-profiles" },
+        "control": if args.against_portfolio { "selective-lookahead" } else if args.base_control { "fitted-without-planner" } else { "lookahead-without-personal-profiles" },
         "evaluation": evaluation,
     });
     println!(

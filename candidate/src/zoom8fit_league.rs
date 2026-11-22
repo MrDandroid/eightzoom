@@ -12,6 +12,7 @@ pub(super) const POOLS: [&str; 5] = [
     "champion-self-play",
 ];
 const MIN_DEALS: u32 = 1_200;
+const PRACTICE_HANDS_PER_SESSION: u32 = 25;
 
 #[derive(Clone, Copy, Debug, Serialize)]
 pub(super) enum Suite {
@@ -20,6 +21,8 @@ pub(super) enum Suite {
     Lookahead,
     Adaptation,
     Integration,
+    RegretAssisted,
+    Practice,
 }
 
 impl Suite {
@@ -30,6 +33,8 @@ impl Suite {
             Self::Lookahead => 0x19eb_b0a0_a194_78f3,
             Self::Adaptation => 0x9b64_1ed3_276b_ae2f,
             Self::Integration => 0xd649_1c5a_c08e_2a3f,
+            Self::RegretAssisted => 0xa92f_3c7d_3398_24ea,
+            Self::Practice => 0x688f_be90_271d_f58a,
         };
         match split {
             Split::Calibration => stream,
@@ -127,7 +132,9 @@ pub(super) struct Report {
     pinned_champion: bool,
     stack_profiles: [[u32; 8]; 6],
     deals_per_cell: u32,
-    independent_deals: u64,
+    independent_deals: Option<u64>,
+    independent_sessions: Option<u64>,
+    shuffled_deals: u64,
     played_hands: u64,
     pool_names: [&'static str; 5],
     pub(super) overall: Estimate,
@@ -165,6 +172,8 @@ fn play(
     champion: &Policy<'_>,
     fixed_opponent: &Policy<'_>,
     profile: Option<&opponents::Profile>,
+    profile_reference: bool,
+    mut observations: Option<&mut opponents::Counts>,
     activity: &mut Activity,
 ) -> Result<i64, String> {
     let mut ordinals = Ordinals::default();
@@ -173,7 +182,7 @@ fn play(
         let actor = hand.to_act();
         let key = decision_seed(&hand, &mut ordinals, seed);
         let action = if actor == hero {
-            let reference = champion(&hand, key, &history, None);
+            let reference = champion(&hand, key, &history, profile.filter(|_| profile_reference));
             if let Some(policy) = candidate {
                 let street = hand.street() as usize;
                 let action = policy(&hand, key, &history, profile);
@@ -197,6 +206,11 @@ fn play(
             ));
         }
         history.record(&hand, action);
+        if actor != hero {
+            if let Some(counts) = observations.as_deref_mut() {
+                counts.record(&hand, action);
+            }
+        }
         hand.apply(action);
     }
     let utility = hand.utilities();
@@ -212,6 +226,7 @@ struct Game<'a> {
     champion: &'a Policy<'a>,
     fixed_opponent: &'a Policy<'a>,
     profiles: Option<&'a [opponents::Profile; POOLS.len()]>,
+    profile_reference: bool,
 }
 
 impl Game<'_> {
@@ -220,6 +235,7 @@ impl Game<'_> {
         stacks: &[u32; 8],
         pool: usize,
         seed: u64,
+        mut session: Option<&mut [opponents::Profile; 8]>,
     ) -> Result<(i64, i64, Activity), String> {
         let mut deck = fresh_deck();
         deck.shuffle(&mut SmallRng::seed_from_u64(seed));
@@ -230,6 +246,8 @@ impl Game<'_> {
         let mut candidate = 0;
         let mut reference = 0;
         for hero in 0..8 {
+            let current = session.as_ref().map(|state| &state[hero]).or(profile);
+            let mut observed = opponents::Counts::default();
             candidate += play(
                 initial.clone(),
                 hero,
@@ -238,9 +256,14 @@ impl Game<'_> {
                 Some(self.candidate),
                 self.champion,
                 self.fixed_opponent,
-                profile,
+                current,
+                self.profile_reference,
+                session.is_some().then_some(&mut observed),
                 &mut activity,
             )?;
+            if let Some(state) = session.as_deref_mut() {
+                state[hero].own.merge(&observed);
+            }
             reference += play(
                 initial.clone(),
                 hero,
@@ -249,11 +272,41 @@ impl Game<'_> {
                 None,
                 self.champion,
                 self.fixed_opponent,
+                profile,
+                self.profile_reference,
                 None,
                 &mut activity,
             )?;
         }
         Ok((candidate, reference, activity))
+    }
+
+    fn cluster(
+        &self,
+        stacks: &[u32; 8],
+        pool: usize,
+        key: u64,
+        cluster: u32,
+        span: u32,
+    ) -> Result<(i64, i64, Activity), String> {
+        let mut session = if span > 1 {
+            let initial = &self
+                .profiles
+                .ok_or("practice evaluation requires initial observations")?[pool];
+            Some(std::array::from_fn(|_| initial.clone()))
+        } else {
+            None
+        };
+        let mut result = (0, 0, Activity::default());
+        for i in 0..span {
+            let d = cluster * span + i;
+            let (left, right, activity) =
+                self.deck(stacks, pool, scramble(key ^ u64::from(d)), session.as_mut())?;
+            result.0 += left;
+            result.1 += right;
+            result.2.add(activity);
+        }
+        Ok(result)
     }
 }
 
@@ -281,10 +334,19 @@ pub(super) struct AdaptiveAblation<'a> {
     pub(super) fixed_opponent: &'a Policy<'a>,
     pub(super) is_base_control: bool,
     pub(super) reference_policy_hash: [u8; 32],
+    pub(super) profile_reference: bool,
 }
 
 pub(super) fn evaluate(e: Experiment<'_>) -> Result<Report, String> {
     let profiles = profiles(e.split);
+    let span = if matches!(e.suite, Suite::Practice) {
+        PRACTICE_HANDS_PER_SESSION
+    } else {
+        1
+    };
+    if !e.deals.is_multiple_of(span) || e.deals / span < 2 {
+        return Err(format!("paired evaluation requires a multiple of {span} deals and at least two clusters per cell"));
+    }
     let domain = e.suite.domain(e.split);
     let game = Game {
         fees: e.fees,
@@ -295,16 +357,20 @@ pub(super) fn evaluate(e: Experiment<'_>) -> Result<Report, String> {
             .as_ref()
             .map_or(e.champion, |m| m.fixed_opponent),
         profiles: e.adaptive_ablation.as_ref().map(|m| m.profiles),
+        profile_reference: e
+            .adaptive_ablation
+            .as_ref()
+            .is_some_and(|m| m.profile_reference),
     };
     let mut cells = Vec::new();
     let mut total = Activity::default();
-    let unit = 1.0 / f64::from(BB * 8);
+    let unit = 1.0 / f64::from(BB * 8 * span);
     for (profile, stacks) in profiles.iter().enumerate() {
         for (pool, name) in POOLS.iter().enumerate() {
             let cell_key = domain ^ ((profile as u64) << 40) ^ ((pool as u64) << 32);
-            let values: Vec<_> = (0..e.deals)
+            let values: Vec<_> = (0..e.deals / span)
                 .into_par_iter()
-                .map(|d| game.deck(stacks, pool, scramble(cell_key ^ u64::from(d))))
+                .map(|cluster| game.cluster(stacks, pool, cell_key, cluster, span))
                 .collect::<Result<_, _>>()?;
             let mut cell = Cell::default();
             for (candidate, reference, activity) in values {
@@ -359,7 +425,9 @@ pub(super) fn evaluate(e: Experiment<'_>) -> Result<Report, String> {
         pinned_champion,
         stack_profiles: profiles,
         deals_per_cell: e.deals,
-        independent_deals: u64::from(e.deals) * cells.len() as u64,
+        independent_deals: (span == 1).then_some(u64::from(e.deals) * cells.len() as u64),
+        independent_sessions: (span > 1).then_some(u64::from(e.deals / span) * cells.len() as u64),
+        shuffled_deals: u64::from(e.deals) * cells.len() as u64,
         played_hands: u64::from(e.deals) * cells.len() as u64 * 16,
         pool_names: POOLS,
         overall,
@@ -370,7 +438,11 @@ pub(super) fn evaluate(e: Experiment<'_>) -> Result<Report, String> {
         candidate_decisions: total.decisions,
         passes_numeric_gate,
         promotable: e.split == Split::Final && pinned_champion && passes_numeric_gate,
-        interval_method: "paired deck-cluster normal 95%, equal weight per stack profile and pool",
+        interval_method: if span > 1 {
+            "paired 25-deal session-cluster normal 95%, equal weight per stack profile and pool"
+        } else {
+            "paired deck-cluster normal 95%, equal weight per stack profile and pool"
+        },
     })
 }
 

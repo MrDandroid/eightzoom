@@ -1,0 +1,359 @@
+{
+  "control": "fitted-without-planner",
+  "elapsed_seconds": 88.7390028,
+  "evaluation": {
+    "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+    "benchmark": "zoom8-challenger-league-v2",
+    "by_pool": [
+      {
+        "anchor_bb100": 55.70072048611112,
+        "candidate_bb100": 55.70072048611112,
+        "paired_bb100": 0.0,
+        "paired_l95": 0.0,
+        "paired_u95": 0.0
+      },
+      {
+        "anchor_bb100": 495.03176793981487,
+        "candidate_bb100": 495.03176793981487,
+        "paired_bb100": 0.0,
+        "paired_l95": 0.0,
+        "paired_u95": 0.0
+      },
+      {
+        "anchor_bb100": 194.15853587962968,
+        "candidate_bb100": 216.12116608796302,
+        "paired_bb100": 21.962630208333334,
+        "paired_l95": 14.035778927267542,
+        "paired_u95": 29.889481489399124
+      },
+      {
+        "anchor_bb100": 11.435306712962966,
+        "candidate_bb100": 86.14496238425927,
+        "paired_bb100": 74.7096556712963,
+        "paired_l95": 61.3187340499601,
+        "paired_u95": 88.10057729263251
+      },
+      {
+        "anchor_bb100": -24.281597222222224,
+        "candidate_bb100": 2.7613946759259287,
+        "paired_bb100": 27.04299189814815,
+        "paired_l95": 16.91719648445978,
+        "paired_u95": 37.16878731183652
+      }
+    ],
+    "by_stack_profile": [
+      {
+        "anchor_bb100": 132.54974305555552,
+        "candidate_bb100": 159.05507291666663,
+        "paired_bb100": 26.505329861111115,
+        "paired_l95": 18.501844508613885,
+        "paired_u95": 34.508815213608344
+      },
+      {
+        "anchor_bb100": 128.58373611111108,
+        "candidate_bb100": 149.03109027777776,
+        "paired_bb100": 20.447354166666663,
+        "paired_l95": 12.452443055488533,
+        "paired_u95": 28.442265277844793
+      },
+      {
+        "anchor_bb100": 116.65762847222224,
+        "candidate_bb100": 143.88592013888888,
+        "paired_bb100": 27.228291666666657,
+        "paired_l95": 20.679265423003173,
+        "paired_u95": 33.77731791033014
+      },
+      {
+        "anchor_bb100": 146.11496180555562,
+        "candidate_bb100": 174.4823090277779,
+        "paired_bb100": 28.36734722222222,
+        "paired_l95": 18.798788714855117,
+        "paired_u95": 37.93590572958932
+      },
+      {
+        "anchor_bb100": 78.12943750000002,
+        "candidate_bb100": 101.03640277777778,
+        "paired_bb100": 22.90696527777778,
+        "paired_l95": 18.887380985870955,
+        "paired_u95": 26.926549569684603
+      },
+      {
+        "anchor_bb100": 276.4181736111112,
+        "candidate_bb100": 299.42121875000004,
+        "paired_bb100": 23.003045138888886,
+        "paired_l95": 8.246157809665421,
+        "paired_u95": 37.75993246811235
+      }
+    ],
+    "candidate_decisions": [
+      946644,
+      333901,
+      205583,
+      123017
+    ],
+    "candidate_sha256": "e40c7e1d0e285da3307d0705012aa91ac171b0b26f1cfdfb0f281e86c070925f",
+    "changed_decisions": [
+      20040,
+      7963,
+      2129,
+      331
+    ],
+    "deals_per_cell": 3600,
+    "deck_domain": "9580be81699ae093",
+    "fees": {
+      "cap_bb": 5,
+      "rake_bps": 500,
+      "rake_preflop": false
+    },
+    "incumbent_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+    "independent_deals": null,
+    "independent_opponents": {
+      "anchor_bb100": 189.08158275462966,
+      "candidate_bb100": 213.2496542245371,
+      "paired_bb100": 24.16807146990741,
+      "paired_l95": 20.277764982134695,
+      "paired_u95": 28.058377957680126
+    },
+    "independent_sessions": 4320,
+    "interval_method": "paired 25-deal session-cluster normal 95%, equal weight per stack profile and pool",
+    "overall": {
+      "anchor_bb100": 146.4089467592593,
+      "candidate_bb100": 171.15200231481487,
+      "paired_bb100": 24.743055555555557,
+      "paired_l95": 21.02992487721537,
+      "paired_u95": 28.456186233895743
+    },
+    "passes_numeric_gate": true,
+    "pinned_champion": true,
+    "played_hands": 1728000,
+    "pool_names": [
+      "tight-aggressive",
+      "loose-passive",
+      "mixed",
+      "pressure",
+      "champion-self-play"
+    ],
+    "promotable": true,
+    "reference_policy_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+    "shuffled_deals": 108000,
+    "split": "Final",
+    "stack_profiles": [
+      [
+        10001,
+        18001,
+        24001,
+        32001,
+        42001,
+        52001,
+        58001,
+        59999
+      ],
+      [
+        58001,
+        12001,
+        50001,
+        22001,
+        16001,
+        56001,
+        36001,
+        40001
+      ],
+      [
+        19001,
+        21001,
+        19501,
+        20501,
+        27001,
+        17001,
+        37001,
+        57001
+      ],
+      [
+        51001,
+        59001,
+        41001,
+        54001,
+        31001,
+        46001,
+        23001,
+        11001
+      ],
+      [
+        17510,
+        10001,
+        13060,
+        16123,
+        12222,
+        11666,
+        15123,
+        13542
+      ],
+      [
+        55001,
+        59999,
+        55789,
+        54010,
+        59850,
+        55999,
+        53888,
+        59023
+      ]
+    ],
+    "suite": "Practice"
+  },
+  "forecast": [
+    {
+      "decisions": 41496,
+      "heldout_hands": 3600,
+      "personal_log_loss": 0.6489724842770568,
+      "pool": "tight-aggressive",
+      "population_log_loss": 0.7440049464487535,
+      "supported_decisions": 40471
+    },
+    {
+      "decisions": 89602,
+      "heldout_hands": 3600,
+      "personal_log_loss": 0.4328796737159337,
+      "pool": "loose-passive",
+      "population_log_loss": 0.5394842733201712,
+      "supported_decisions": 88710
+    },
+    {
+      "decisions": 65624,
+      "heldout_hands": 3600,
+      "personal_log_loss": 0.6407099175374823,
+      "pool": "mixed",
+      "population_log_loss": 0.7235089560408385,
+      "supported_decisions": 64320
+    },
+    {
+      "decisions": 44645,
+      "heldout_hands": 3600,
+      "personal_log_loss": 0.7738718693367059,
+      "pool": "pressure",
+      "population_log_loss": 0.8412779384115104,
+      "supported_decisions": 43519
+    },
+    {
+      "decisions": 41917,
+      "heldout_hands": 3600,
+      "personal_log_loss": 0.6653010414173126,
+      "pool": "champion-self-play",
+      "population_log_loss": 0.9119011619125493,
+      "supported_decisions": 40397
+    }
+  ],
+  "mccfr_advice_sha256": null,
+  "observation_hands_per_table": 1500,
+  "opening_raise_rates": [
+    [
+      0.18298368298368298,
+      0.12553495007132667,
+      0.10929853181076672,
+      0.0,
+      0.11933333333333333,
+      0.12490537471612415,
+      0.10553633217993079,
+      0.1702127659574468
+    ],
+    [
+      0.0576194086429113,
+      0.019308125502815767,
+      0.022149302707136997,
+      0.0,
+      0.02666666666666667,
+      0.021232876712328767,
+      0.01469559132260322,
+      0.06321022727272728
+    ],
+    [
+      0.3341176470588235,
+      0.024734982332155476,
+      0.1068840579710145,
+      0.0,
+      0.02666666666666667,
+      0.12191780821917808,
+      0.014040561622464899,
+      0.3275316455696203
+    ],
+    [
+      0.33608247422680415,
+      0.22981366459627328,
+      0.24596774193548387,
+      0.0,
+      0.21533333333333332,
+      0.21580288870008496,
+      0.19718309859154928,
+      0.34547908232118757
+    ],
+    [
+      0.3116883116883117,
+      0.9735849056603774,
+      1.0,
+      0.0,
+      0.31666666666666665,
+      0.3229268292682927,
+      0.3069164265129683,
+      0.1995841995841996
+    ]
+  ],
+  "portfolio": true,
+  "practice_profiles": true,
+  "pressure_flags": [
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false
+    ]
+  ],
+  "profile_sha256": "ab78d86813a381d72364d323ebb0a6f26ade0d31b35b66fd08a510a72d3ddab4",
+  "samples_per_decision": 32,
+  "split": "Final",
+  "synthetic_public_action_model": true,
+  "wide_cfr": false
+}

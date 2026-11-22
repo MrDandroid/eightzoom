@@ -95,6 +95,8 @@ enum Mode {
     Plan(planning::Args),
     /// Measure action forecasts and opponent-specific rollout adaptation.
     Adapt(opponents::Args),
+    /// Play a local table that updates and saves its observations between hands.
+    Practice(practice::Args),
 }
 
 #[derive(Serialize, Deserialize)]
@@ -629,6 +631,7 @@ pub fn run(args: FitArgs) -> Result<(), String> {
         Mode::Cfr(mode) => neural_cfr::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Plan(mode) => planning::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Adapt(mode) => opponents::run(mode, &anchor, anchor_hash, &args.fees)?,
+        Mode::Practice(mode) => practice::run(mode, &anchor, anchor_hash, &args.fees)?,
         Mode::Bench { load, split, deals } => {
             let (file, sha) = read(&load, anchor_hash, &args.fees)?;
             let report = bench::evaluate(&anchor, &file, sha, split, deals)?;
@@ -646,6 +649,9 @@ mod bench;
 
 #[path = "zoom8fit_adapt.rs"]
 mod opponents;
+
+#[path = "zoom8fit_practice.rs"]
+mod practice;
 
 #[path = "zoom8fit_plan.rs"]
 mod planning;

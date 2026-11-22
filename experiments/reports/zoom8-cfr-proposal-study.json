@@ -1,0 +1,1456 @@
+{
+  "experiment": "zoom8-regret-proposals",
+  "previous_release": "40c9773455daad1e338a8bcb6dc68a2752cc3565",
+  "primary_checkpoint_sha256": "7ad676ddd64c2296676464f31b7524fb43275ab1ce6086fb2a5c2eb97e79d44b",
+  "diversified_checkpoint_sha256": "8164c23c1f9b63bd60c85e7dcb2be033f973e9dc72e5324f65d84f664938870a",
+  "diversified_training": [
+    {
+      "checkpoint": "experiments/generated/complete-study/diverse1.ckpt",
+      "diversified_opponents": true,
+      "iterations": 1,
+      "memory_per_street_per_head": 24000,
+      "seen_regrets_and_averages": [
+        [
+          71644,
+          224992
+        ],
+        [
+          146240,
+          229219
+        ],
+        [
+          245587,
+          221073
+        ],
+        [
+          372766,
+          174054
+        ]
+      ],
+      "traversals": 24000
+    },
+    {
+      "checkpoint": "experiments/generated/complete-study/diverse2.ckpt",
+      "diversified_opponents": true,
+      "iterations": 2,
+      "memory_per_street_per_head": 24000,
+      "seen_regrets_and_averages": [
+        [
+          288038,
+          887550
+        ],
+        [
+          581861,
+          886660
+        ],
+        [
+          988217,
+          845838
+        ],
+        [
+          1519716,
+          650821
+        ]
+      ],
+      "traversals": 96000
+    }
+  ],
+  "consensus_against_fitted_v1": [
+    {
+      "checkpoint_sha256": "7ad676ddd64c2296676464f31b7524fb43275ab1ce6086fb2a5c2eb97e79d44b",
+      "diverse_checkpoint_sha256": "8164c23c1f9b63bd60c85e7dcb2be033f973e9dc72e5324f65d84f664938870a",
+      "evaluation": {
+        "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+        "benchmark": "zoom8-challenger-league-v2",
+        "by_pool": [
+          {
+            "anchor_bb100": 59.15061848958338,
+            "candidate_bb100": 21.210768229166696,
+            "paired_bb100": -37.93985026041667,
+            "paired_l95": -56.35737957711123,
+            "paired_u95": -19.522320943722107
+          },
+          {
+            "anchor_bb100": 471.5021093750002,
+            "candidate_bb100": 346.94164062500005,
+            "paired_bb100": -124.56046875000006,
+            "paired_l95": -155.58869650556406,
+            "paired_u95": -93.53224099443605
+          },
+          {
+            "anchor_bb100": 205.77398437500008,
+            "candidate_bb100": 172.38152343750005,
+            "paired_bb100": -33.392460937500026,
+            "paired_l95": -59.0987911636214,
+            "paired_u95": -7.686130711378649
+          },
+          {
+            "anchor_bb100": 9.198964843750026,
+            "candidate_bb100": 48.08807942708335,
+            "paired_bb100": 38.88911458333334,
+            "paired_l95": 18.622381367577173,
+            "paired_u95": 59.1558477990895
+          },
+          {
+            "anchor_bb100": -24.374837239583332,
+            "candidate_bb100": 98.97820312500001,
+            "paired_bb100": 123.35304036458336,
+            "paired_l95": 108.09709102141302,
+            "paired_u95": 138.6089897077537
+          }
+        ],
+        "by_stack_profile": [
+          {
+            "anchor_bb100": 151.7960781249999,
+            "candidate_bb100": 131.41929687499996,
+            "paired_bb100": -20.37678124999998,
+            "paired_l95": -42.77401565457569,
+            "paired_u95": 2.020453154575737
+          },
+          {
+            "anchor_bb100": 114.38960937500005,
+            "candidate_bb100": 83.72328125000007,
+            "paired_bb100": -30.666328125000042,
+            "paired_l95": -54.73359870148857,
+            "paired_u95": -6.599057548511517
+          },
+          {
+            "anchor_bb100": 127.56366406249998,
+            "candidate_bb100": 121.28814843750013,
+            "paired_bb100": -6.275515625000079,
+            "paired_l95": -25.087095423022596,
+            "paired_u95": 12.536064173022439
+          },
+          {
+            "anchor_bb100": 149.30843750000025,
+            "candidate_bb100": 131.1274609374999,
+            "paired_bb100": -18.18097656249991,
+            "paired_l95": -43.42310528442959,
+            "paired_u95": 7.061152159429767
+          },
+          {
+            "anchor_bb100": 79.8531015625001,
+            "candidate_bb100": 89.3605625,
+            "paired_bb100": 9.507460937499978,
+            "paired_l95": -3.6124237208223686,
+            "paired_u95": 22.627345595822327
+          },
+          {
+            "anchor_bb100": 242.59011718750008,
+            "candidate_bb100": 268.2015078125001,
+            "paired_bb100": 25.61139062499997,
+            "paired_l95": -13.23403782283357,
+            "paired_u95": 64.45681907283351
+          }
+        ],
+        "candidate_decisions": [
+          430907,
+          149522,
+          98353,
+          57887
+        ],
+        "candidate_sha256": "dd92957d23c04c76d8d7325db66a5816a2b07a0e38d6ecf6bbeee6eef4b588bc",
+        "changed_decisions": [
+          124494,
+          28041,
+          21315,
+          1542
+        ],
+        "deals_per_cell": 1600,
+        "deck_domain": "6c8394e019315539",
+        "fees": {
+          "cap_bb": 5,
+          "rake_bps": 500,
+          "rake_preflop": false
+        },
+        "incumbent_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "independent_deals": 48000,
+        "independent_opponents": {
+          "anchor_bb100": 186.40641927083337,
+          "candidate_bb100": 147.15550292968754,
+          "paired_bb100": -39.250916341145846,
+          "paired_l95": -51.4305925291534,
+          "paired_u95": -27.07124015313829
+        },
+        "interval_method": "paired deck-cluster normal 95%, equal weight per stack profile and pool",
+        "overall": {
+          "anchor_bb100": 144.25016796875005,
+          "candidate_bb100": 137.52004296875003,
+          "paired_bb100": -6.7301250000000135,
+          "paired_l95": -16.94042603978698,
+          "paired_u95": 3.4801760397869543
+        },
+        "passes_numeric_gate": false,
+        "pinned_champion": true,
+        "played_hands": 768000,
+        "pool_names": [
+          "tight-aggressive",
+          "loose-passive",
+          "mixed",
+          "pressure",
+          "champion-self-play"
+        ],
+        "promotable": false,
+        "reference_policy_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "split": "Calibration",
+        "stack_profiles": [
+          [
+            10100,
+            15001,
+            20100,
+            30100,
+            40100,
+            50100,
+            59900,
+            60000
+          ],
+          [
+            59900,
+            10100,
+            45001,
+            20100,
+            15001,
+            55001,
+            30100,
+            40100
+          ],
+          [
+            19901,
+            20101,
+            19999,
+            20001,
+            25001,
+            15001,
+            35001,
+            55001
+          ],
+          [
+            50101,
+            59901,
+            40101,
+            55101,
+            30101,
+            45101,
+            20101,
+            10101
+          ],
+          [
+            10000,
+            11123,
+            12456,
+            13890,
+            14789,
+            15432,
+            15999,
+            17500
+          ],
+          [
+            60000,
+            57001,
+            51020,
+            52990,
+            56900,
+            54600,
+            58505,
+            55060
+          ]
+        ],
+        "suite": "Cfr"
+      },
+      "iterations": 3,
+      "memory_per_street_per_head": 24000,
+      "proposal_margin": 0.06499999761581421,
+      "sample_percent": null,
+      "seen_regrets_and_averages": [
+        [
+          421537,
+          3252934
+        ],
+        [
+          574183,
+          1619520
+        ],
+        [
+          449955,
+          955269
+        ],
+        [
+          283200,
+          562729
+        ]
+      ],
+      "traversals": 96000
+    },
+    {
+      "checkpoint_sha256": "7ad676ddd64c2296676464f31b7524fb43275ab1ce6086fb2a5c2eb97e79d44b",
+      "diverse_checkpoint_sha256": "8164c23c1f9b63bd60c85e7dcb2be033f973e9dc72e5324f65d84f664938870a",
+      "evaluation": {
+        "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+        "benchmark": "zoom8-challenger-league-v2",
+        "by_pool": [
+          {
+            "anchor_bb100": 59.15061848958338,
+            "candidate_bb100": 33.89930338541667,
+            "paired_bb100": -25.251315104166665,
+            "paired_l95": -40.06302488992979,
+            "paired_u95": -10.439605318403533
+          },
+          {
+            "anchor_bb100": 471.5021093750002,
+            "candidate_bb100": 370.47847005208337,
+            "paired_bb100": -101.02363932291675,
+            "paired_l95": -128.78815856642203,
+            "paired_u95": -73.25912007941147
+          },
+          {
+            "anchor_bb100": 205.77398437500008,
+            "candidate_bb100": 196.6967513020834,
+            "paired_bb100": -9.077233072916691,
+            "paired_l95": -30.823989545275637,
+            "paired_u95": 12.669523399442255
+          },
+          {
+            "anchor_bb100": 9.198964843750026,
+            "candidate_bb100": 57.43177734375001,
+            "paired_bb100": 48.2328125,
+            "paired_l95": 31.42354936054319,
+            "paired_u95": 65.04207563945681
+          },
+          {
+            "anchor_bb100": -24.374837239583332,
+            "candidate_bb100": 50.70744140625,
+            "paired_bb100": 75.08227864583334,
+            "paired_l95": 62.59085406583306,
+            "paired_u95": 87.57370322583363
+          }
+        ],
+        "by_stack_profile": [
+          {
+            "anchor_bb100": 151.7960781249999,
+            "candidate_bb100": 135.86221875,
+            "paired_bb100": -15.933859374999992,
+            "paired_l95": -34.78490345477433,
+            "paired_u95": 2.9171847047743444
+          },
+          {
+            "anchor_bb100": 114.38960937500005,
+            "candidate_bb100": 101.5704296874999,
+            "paired_bb100": -12.819179687500071,
+            "paired_l95": -33.9156647380323,
+            "paired_u95": 8.277305363032156
+          },
+          {
+            "anchor_bb100": 127.56366406249998,
+            "candidate_bb100": 120.39352343750011,
+            "paired_bb100": -7.17014062500001,
+            "paired_l95": -23.560562851647596,
+            "paired_u95": 9.220281601647578
+          },
+          {
+            "anchor_bb100": 149.30843750000025,
+            "candidate_bb100": 136.47572656249991,
+            "paired_bb100": -12.832710937500023,
+            "paired_l95": -34.61989572519572,
+            "paired_u95": 8.954473850195674
+          },
+          {
+            "anchor_bb100": 79.8531015625001,
+            "candidate_bb100": 91.04873437499995,
+            "paired_bb100": 11.195632812499996,
+            "paired_l95": -0.6762466325901535,
+            "paired_u95": 23.067512257590145
+          },
+          {
+            "anchor_bb100": 242.59011718750008,
+            "candidate_bb100": 265.70585937500016,
+            "paired_bb100": 23.115742187500015,
+            "paired_l95": -9.347272334145348,
+            "paired_u95": 55.57875670914538
+          }
+        ],
+        "candidate_decisions": [
+          429243,
+          148125,
+          95794,
+          56612
+        ],
+        "candidate_sha256": "9e1f259241e2f8b035ec6316c4238a1fb406fa1b3a7581a070e4534b075be825",
+        "changed_decisions": [
+          104778,
+          18525,
+          15866,
+          798
+        ],
+        "deals_per_cell": 1600,
+        "deck_domain": "6c8394e019315539",
+        "fees": {
+          "cap_bb": 5,
+          "rake_bps": 500,
+          "rake_preflop": false
+        },
+        "incumbent_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "independent_deals": 48000,
+        "independent_opponents": {
+          "anchor_bb100": 186.40641927083337,
+          "candidate_bb100": 164.6265755208334,
+          "paired_bb100": -21.779843750000026,
+          "paired_l95": -32.22532129999814,
+          "paired_u95": -11.334366200001911
+        },
+        "interval_method": "paired deck-cluster normal 95%, equal weight per stack profile and pool",
+        "overall": {
+          "anchor_bb100": 144.25016796875005,
+          "candidate_bb100": 141.84274869791668,
+          "paired_bb100": -2.407419270833348,
+          "paired_l95": -11.12926244300302,
+          "paired_u95": 6.314423901336324
+        },
+        "passes_numeric_gate": false,
+        "pinned_champion": true,
+        "played_hands": 768000,
+        "pool_names": [
+          "tight-aggressive",
+          "loose-passive",
+          "mixed",
+          "pressure",
+          "champion-self-play"
+        ],
+        "promotable": false,
+        "reference_policy_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "split": "Calibration",
+        "stack_profiles": [
+          [
+            10100,
+            15001,
+            20100,
+            30100,
+            40100,
+            50100,
+            59900,
+            60000
+          ],
+          [
+            59900,
+            10100,
+            45001,
+            20100,
+            15001,
+            55001,
+            30100,
+            40100
+          ],
+          [
+            19901,
+            20101,
+            19999,
+            20001,
+            25001,
+            15001,
+            35001,
+            55001
+          ],
+          [
+            50101,
+            59901,
+            40101,
+            55101,
+            30101,
+            45101,
+            20101,
+            10101
+          ],
+          [
+            10000,
+            11123,
+            12456,
+            13890,
+            14789,
+            15432,
+            15999,
+            17500
+          ],
+          [
+            60000,
+            57001,
+            51020,
+            52990,
+            56900,
+            54600,
+            58505,
+            55060
+          ]
+        ],
+        "suite": "Cfr"
+      },
+      "iterations": 3,
+      "memory_per_street_per_head": 24000,
+      "proposal_margin": 0.11999999731779099,
+      "sample_percent": null,
+      "seen_regrets_and_averages": [
+        [
+          421537,
+          3252934
+        ],
+        [
+          574183,
+          1619520
+        ],
+        [
+          449955,
+          955269
+        ],
+        [
+          283200,
+          562729
+        ]
+      ],
+      "traversals": 96000
+    },
+    {
+      "checkpoint_sha256": "7ad676ddd64c2296676464f31b7524fb43275ab1ce6086fb2a5c2eb97e79d44b",
+      "diverse_checkpoint_sha256": "8164c23c1f9b63bd60c85e7dcb2be033f973e9dc72e5324f65d84f664938870a",
+      "evaluation": {
+        "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+        "benchmark": "zoom8-challenger-league-v2",
+        "by_pool": [
+          {
+            "anchor_bb100": 59.15061848958338,
+            "candidate_bb100": 42.29169921875001,
+            "paired_bb100": -16.85891927083333,
+            "paired_l95": -28.21730956091212,
+            "paired_u95": -5.500528980754538
+          },
+          {
+            "anchor_bb100": 471.5021093750002,
+            "candidate_bb100": 417.6102083333334,
+            "paired_bb100": -53.8919010416667,
+            "paired_l95": -75.74479508419215,
+            "paired_u95": -32.03900699914125
+          },
+          {
+            "anchor_bb100": 205.77398437500008,
+            "candidate_bb100": 195.15917968749986,
+            "paired_bb100": -10.614804687499998,
+            "paired_l95": -28.073927288353396,
+            "paired_u95": 6.8443179133534
+          },
+          {
+            "anchor_bb100": 9.198964843750026,
+            "candidate_bb100": 34.641933593750025,
+            "paired_bb100": 25.44296874999999,
+            "paired_l95": 13.330594431134271,
+            "paired_u95": 37.55534306886571
+          },
+          {
+            "anchor_bb100": -24.374837239583332,
+            "candidate_bb100": 10.57901041666667,
+            "paired_bb100": 34.95384765624997,
+            "paired_l95": 25.40914835068601,
+            "paired_u95": 44.49854696181393
+          }
+        ],
+        "by_stack_profile": [
+          {
+            "anchor_bb100": 151.7960781249999,
+            "candidate_bb100": 134.33891406249992,
+            "paired_bb100": -17.457164062500038,
+            "paired_l95": -32.72281865310409,
+            "paired_u95": -2.1915094718959853
+          },
+          {
+            "anchor_bb100": 114.38960937500005,
+            "candidate_bb100": 106.31298437500006,
+            "paired_bb100": -8.076624999999993,
+            "paired_l95": -24.90177924767184,
+            "paired_u95": 8.748529247671854
+          },
+          {
+            "anchor_bb100": 127.56366406249998,
+            "candidate_bb100": 119.35578906249992,
+            "paired_bb100": -8.207874999999987,
+            "paired_l95": -21.308907444218843,
+            "paired_u95": 4.893157444218868
+          },
+          {
+            "anchor_bb100": 149.30843750000025,
+            "candidate_bb100": 141.29302343749984,
+            "paired_bb100": -8.015414062500026,
+            "paired_l95": -26.086347353878644,
+            "paired_u95": 10.055519228878593
+          },
+          {
+            "anchor_bb100": 79.8531015625001,
+            "candidate_bb100": 86.00366406250004,
+            "paired_bb100": 6.150562499999992,
+            "paired_l95": -3.408982682420028,
+            "paired_u95": 15.710107682420013
+          },
+          {
+            "anchor_bb100": 242.59011718750008,
+            "candidate_bb100": 253.03406250000006,
+            "paired_bb100": 10.443945312499991,
+            "paired_l95": -12.989632241400301,
+            "paired_u95": 33.877522866400284
+          }
+        ],
+        "candidate_decisions": [
+          426850,
+          146537,
+          93028,
+          55141
+        ],
+        "candidate_sha256": "1afb3429b5d2d8d2fc882e2fb25800f3ea4405c623bfdf9a65816f526bf612e3",
+        "changed_decisions": [
+          75775,
+          8712,
+          9493,
+          318
+        ],
+        "deals_per_cell": 1600,
+        "deck_domain": "6c8394e019315539",
+        "fees": {
+          "cap_bb": 5,
+          "rake_bps": 500,
+          "rake_preflop": false
+        },
+        "incumbent_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "independent_deals": 48000,
+        "independent_opponents": {
+          "anchor_bb100": 186.40641927083337,
+          "candidate_bb100": 172.42575520833327,
+          "paired_bb100": -13.980664062500008,
+          "paired_l95": -22.112747827007833,
+          "paired_u95": -5.848580297992182
+        },
+        "interval_method": "paired deck-cluster normal 95%, equal weight per stack profile and pool",
+        "overall": {
+          "anchor_bb100": 144.25016796875005,
+          "candidate_bb100": 140.05640624999995,
+          "paired_bb100": -4.19376171875001,
+          "paired_l95": -10.973714127082037,
+          "paired_u95": 2.5861906895820166
+        },
+        "passes_numeric_gate": false,
+        "pinned_champion": true,
+        "played_hands": 768000,
+        "pool_names": [
+          "tight-aggressive",
+          "loose-passive",
+          "mixed",
+          "pressure",
+          "champion-self-play"
+        ],
+        "promotable": false,
+        "reference_policy_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "split": "Calibration",
+        "stack_profiles": [
+          [
+            10100,
+            15001,
+            20100,
+            30100,
+            40100,
+            50100,
+            59900,
+            60000
+          ],
+          [
+            59900,
+            10100,
+            45001,
+            20100,
+            15001,
+            55001,
+            30100,
+            40100
+          ],
+          [
+            19901,
+            20101,
+            19999,
+            20001,
+            25001,
+            15001,
+            35001,
+            55001
+          ],
+          [
+            50101,
+            59901,
+            40101,
+            55101,
+            30101,
+            45101,
+            20101,
+            10101
+          ],
+          [
+            10000,
+            11123,
+            12456,
+            13890,
+            14789,
+            15432,
+            15999,
+            17500
+          ],
+          [
+            60000,
+            57001,
+            51020,
+            52990,
+            56900,
+            54600,
+            58505,
+            55060
+          ]
+        ],
+        "suite": "Cfr"
+      },
+      "iterations": 3,
+      "memory_per_street_per_head": 24000,
+      "proposal_margin": 0.2199999988079071,
+      "sample_percent": null,
+      "seen_regrets_and_averages": [
+        [
+          421537,
+          3252934
+        ],
+        [
+          574183,
+          1619520
+        ],
+        [
+          449955,
+          955269
+        ],
+        [
+          283200,
+          562729
+        ]
+      ],
+      "traversals": 96000
+    }
+  ],
+  "selective_assistance_against_existing_planning": [
+    {
+      "control": "shipped-selective-lookahead",
+      "elapsed_seconds": 122.8435481,
+      "evaluation": {
+        "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+        "benchmark": "zoom8-challenger-league-v2",
+        "by_pool": [
+          {
+            "anchor_bb100": 55.943613281250016,
+            "candidate_bb100": 55.943613281250016,
+            "paired_bb100": 0.0,
+            "paired_l95": 0.0,
+            "paired_u95": 0.0
+          },
+          {
+            "anchor_bb100": 489.7475585937498,
+            "candidate_bb100": 489.7475585937498,
+            "paired_bb100": 0.0,
+            "paired_l95": 0.0,
+            "paired_u95": 0.0
+          },
+          {
+            "anchor_bb100": 225.13919921875004,
+            "candidate_bb100": 225.74103515625026,
+            "paired_bb100": 0.6018359375000001,
+            "paired_l95": -1.157455261754174,
+            "paired_u95": 2.3611271367541744
+          },
+          {
+            "anchor_bb100": 56.08826822916669,
+            "candidate_bb100": 55.00509114583334,
+            "paired_bb100": -1.083177083333334,
+            "paired_l95": -3.6269934036011415,
+            "paired_u95": 1.4606392369344734
+          },
+          {
+            "anchor_bb100": -12.686738281250014,
+            "candidate_bb100": -7.906354166666648,
+            "paired_bb100": 4.780384114583336,
+            "paired_l95": 2.6960426695851902,
+            "paired_u95": 6.8647255595814825
+          }
+        ],
+        "by_stack_profile": [
+          {
+            "anchor_bb100": 136.05949999999996,
+            "candidate_bb100": 136.27873437500006,
+            "paired_bb100": 0.21923437499999915,
+            "paired_l95": -1.765600625789583,
+            "paired_u95": 2.2040693757895813
+          },
+          {
+            "anchor_bb100": 149.17025,
+            "candidate_bb100": 150.6289140625001,
+            "paired_bb100": 1.4586640625000016,
+            "paired_l95": -0.35494947442010805,
+            "paired_u95": 3.272277599420111
+          },
+          {
+            "anchor_bb100": 117.55010937499989,
+            "candidate_bb100": 119.2570624999999,
+            "paired_bb100": 1.7069531249999992,
+            "paired_l95": -0.1285277403773597,
+            "paired_u95": 3.542433990377358
+          },
+          {
+            "anchor_bb100": 185.3009765625,
+            "candidate_bb100": 187.42458593749998,
+            "paired_bb100": 2.123609375000002,
+            "paired_l95": 0.3000195612913579,
+            "paired_u95": 3.9471991887086455
+          },
+          {
+            "anchor_bb100": 82.63724218749994,
+            "candidate_bb100": 83.77092968749994,
+            "paired_bb100": 1.1336875,
+            "paired_l95": -0.4201840753492143,
+            "paired_u95": 2.6875590753492142
+          },
+          {
+            "anchor_bb100": 306.3602031249999,
+            "candidate_bb100": 304.87690625,
+            "paired_bb100": -1.4832968749999997,
+            "paired_l95": -3.405143246625056,
+            "paired_u95": 0.43854949662505693
+          }
+        ],
+        "candidate_decisions": [
+          419911,
+          147432,
+          90302,
+          53746
+        ],
+        "candidate_sha256": "d1458d623caaa570f58c17d2eb8293ccb6e317abeff134be7eb3d5c792c1fa58",
+        "changed_decisions": [
+          300,
+          203,
+          116,
+          1
+        ],
+        "deals_per_cell": 1600,
+        "deck_domain": "a92f3c7d339824ea",
+        "fees": {
+          "cap_bb": 5,
+          "rake_bps": 500,
+          "rake_preflop": false
+        },
+        "incumbent_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "independent_deals": 48000,
+        "independent_opponents": {
+          "anchor_bb100": 206.7296598307291,
+          "candidate_bb100": 206.6093245442708,
+          "paired_bb100": -0.12033528645833345,
+          "paired_l95": -0.8935633816473453,
+          "paired_u95": 0.6528928087306783
+        },
+        "interval_method": "paired deck-cluster normal 95%, equal weight per stack profile and pool",
+        "overall": {
+          "anchor_bb100": 162.84638020833324,
+          "candidate_bb100": 163.7061888020833,
+          "paired_bb100": 0.8598085937500002,
+          "paired_l95": 0.11387062704308959,
+          "paired_u95": 1.6057465604569108
+        },
+        "passes_numeric_gate": false,
+        "pinned_champion": false,
+        "played_hands": 768000,
+        "pool_names": [
+          "tight-aggressive",
+          "loose-passive",
+          "mixed",
+          "pressure",
+          "champion-self-play"
+        ],
+        "promotable": false,
+        "reference_policy_sha256": "953fbc267f6d13a404dcbd1067347f90401eaa1fe5be612b8bd95b89ddd64484",
+        "split": "Calibration",
+        "stack_profiles": [
+          [
+            10100,
+            15001,
+            20100,
+            30100,
+            40100,
+            50100,
+            59900,
+            60000
+          ],
+          [
+            59900,
+            10100,
+            45001,
+            20100,
+            15001,
+            55001,
+            30100,
+            40100
+          ],
+          [
+            19901,
+            20101,
+            19999,
+            20001,
+            25001,
+            15001,
+            35001,
+            55001
+          ],
+          [
+            50101,
+            59901,
+            40101,
+            55101,
+            30101,
+            45101,
+            20101,
+            10101
+          ],
+          [
+            10000,
+            11123,
+            12456,
+            13890,
+            14789,
+            15432,
+            15999,
+            17500
+          ],
+          [
+            60000,
+            57001,
+            51020,
+            52990,
+            56900,
+            54600,
+            58505,
+            55060
+          ]
+        ],
+        "suite": "RegretAssisted"
+      },
+      "forecast": [
+        {
+          "decisions": 18697,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.656461451873407,
+          "pool": "tight-aggressive",
+          "population_log_loss": 0.7811396837155572,
+          "supported_decisions": 18052
+        },
+        {
+          "decisions": 39845,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.4283127587904423,
+          "pool": "loose-passive",
+          "population_log_loss": 0.7053274223762618,
+          "supported_decisions": 39581
+        },
+        {
+          "decisions": 29118,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.6510387887253264,
+          "pool": "mixed",
+          "population_log_loss": 0.7931207147353325,
+          "supported_decisions": 28526
+        },
+        {
+          "decisions": 19950,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.7729497509189226,
+          "pool": "pressure",
+          "population_log_loss": 0.8720740263701038,
+          "supported_decisions": 19299
+        },
+        {
+          "decisions": 18585,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.6727658685971559,
+          "pool": "champion-self-play",
+          "population_log_loss": 1.1365709268838626,
+          "supported_decisions": 17925
+        }
+      ],
+      "mccfr_advice_sha256": "8962a0125457568ac9670ce62a4bb7e334505c87174e8ded56a5e023db7b86c3",
+      "observation_hands_per_table": 1500,
+      "opening_raise_rates": [
+        [
+          0.16842105263157894,
+          0.13361462728551335,
+          0.14285714285714285,
+          0.0,
+          0.10933333333333334,
+          0.12425149700598802,
+          0.11623931623931624,
+          0.17311411992263057
+        ],
+        [
+          0.06561085972850679,
+          0.00887812752219532,
+          0.018729641693811076,
+          0.0,
+          0.016666666666666666,
+          0.02169491525423729,
+          0.014553014553014554,
+          0.06751054852320675
+        ],
+        [
+          0.32988505747126434,
+          0.02058319039451115,
+          0.10507880910683012,
+          0.0,
+          0.016666666666666666,
+          0.11389830508474576,
+          0.019127773527161437,
+          0.3213728549141966
+        ],
+        [
+          0.3485714285714286,
+          0.18128654970760233,
+          0.2642857142857143,
+          0.0,
+          0.204,
+          0.19514237855946398,
+          0.1987513007284079,
+          0.3181818181818182
+        ],
+        [
+          0.345,
+          0.9923664122137404,
+          1.0,
+          0.0,
+          0.31333333333333335,
+          0.32524271844660196,
+          0.3194244604316547,
+          0.1543340380549683
+        ]
+      ],
+      "portfolio": true,
+      "pressure_flags": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false
+        ]
+      ],
+      "profile_sha256": "e2e8369c4d950edf0ff53d13f1b8516b7bac1e72b3872a6d0c4f80816d55e77d",
+      "samples_per_decision": 32,
+      "split": "Calibration",
+      "synthetic_public_action_model": true,
+      "wide_cfr": false
+    },
+    {
+      "control": "shipped-selective-lookahead",
+      "elapsed_seconds": 138.7148594,
+      "evaluation": {
+        "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+        "benchmark": "zoom8-challenger-league-v2",
+        "by_pool": [
+          {
+            "anchor_bb100": 55.943613281250016,
+            "candidate_bb100": 55.943613281250016,
+            "paired_bb100": 0.0,
+            "paired_l95": 0.0,
+            "paired_u95": 0.0
+          },
+          {
+            "anchor_bb100": 489.7475585937498,
+            "candidate_bb100": 489.7475585937498,
+            "paired_bb100": 0.0,
+            "paired_l95": 0.0,
+            "paired_u95": 0.0
+          },
+          {
+            "anchor_bb100": 225.13919921875004,
+            "candidate_bb100": 225.65216796875015,
+            "paired_bb100": 0.5129687500000017,
+            "paired_l95": -3.999958512983997,
+            "paired_u95": 5.025896012984
+          },
+          {
+            "anchor_bb100": 56.08826822916669,
+            "candidate_bb100": 53.64049479166668,
+            "paired_bb100": -2.4477734375000053,
+            "paired_l95": -12.920096432236594,
+            "paired_u95": 8.024549557236583
+          },
+          {
+            "anchor_bb100": -12.686738281250014,
+            "candidate_bb100": 11.05005859374999,
+            "paired_bb100": 23.736796874999982,
+            "paired_l95": 15.96092354772594,
+            "paired_u95": 31.512670202274023
+          }
+        ],
+        "by_stack_profile": [
+          {
+            "anchor_bb100": 136.05949999999996,
+            "candidate_bb100": 137.94500781250005,
+            "paired_bb100": 1.8855078124999982,
+            "paired_l95": -3.7422671222802926,
+            "paired_u95": 7.513282747280289
+          },
+          {
+            "anchor_bb100": 149.17025,
+            "candidate_bb100": 152.03520312500007,
+            "paired_bb100": 2.864953125000002,
+            "paired_l95": -3.598867630836449,
+            "paired_u95": 9.328773880836454
+          },
+          {
+            "anchor_bb100": 117.55010937499989,
+            "candidate_bb100": 123.95785156249998,
+            "paired_bb100": 6.407742187499994,
+            "paired_l95": 1.0196700285017357,
+            "paired_u95": 11.795814346498252
+          },
+          {
+            "anchor_bb100": 185.3009765625,
+            "candidate_bb100": 193.16800781250004,
+            "paired_bb100": 7.867031249999989,
+            "paired_l95": 0.13533542736566861,
+            "paired_u95": 15.598727072634308
+          },
+          {
+            "anchor_bb100": 82.63724218749994,
+            "candidate_bb100": 89.45245312499995,
+            "paired_bb100": 6.815210937499996,
+            "paired_l95": 2.311177195773893,
+            "paired_u95": 11.319244679226099
+          },
+          {
+            "anchor_bb100": 306.3602031249999,
+            "candidate_bb100": 306.6821484374998,
+            "paired_bb100": 0.32194531249999714,
+            "paired_l95": -9.25776208015821,
+            "paired_u95": 9.901652705158204
+          }
+        ],
+        "candidate_decisions": [
+          420154,
+          146650,
+          89931,
+          53422
+        ],
+        "candidate_sha256": "4b869650eb6f2435f7bcd321fb4965277c7096802b6d2d1bb7a231da282498b0",
+        "changed_decisions": [
+          7003,
+          1821,
+          1083,
+          34
+        ],
+        "deals_per_cell": 1600,
+        "deck_domain": "a92f3c7d339824ea",
+        "fees": {
+          "cap_bb": 5,
+          "rake_bps": 500,
+          "rake_preflop": false
+        },
+        "incumbent_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+        "independent_deals": 48000,
+        "independent_opponents": {
+          "anchor_bb100": 206.7296598307291,
+          "candidate_bb100": 206.2459586588541,
+          "paired_bb100": -0.4837011718750008,
+          "paired_l95": -3.3345350563186487,
+          "paired_u95": 2.367132712568647
+        },
+        "interval_method": "paired deck-cluster normal 95%, equal weight per stack profile and pool",
+        "overall": {
+          "anchor_bb100": 162.84638020833324,
+          "candidate_bb100": 167.20677864583325,
+          "paired_bb100": 4.360398437499996,
+          "paired_l95": 1.5999617518367675,
+          "paired_u95": 7.120835123163225
+        },
+        "passes_numeric_gate": false,
+        "pinned_champion": false,
+        "played_hands": 768000,
+        "pool_names": [
+          "tight-aggressive",
+          "loose-passive",
+          "mixed",
+          "pressure",
+          "champion-self-play"
+        ],
+        "promotable": false,
+        "reference_policy_sha256": "953fbc267f6d13a404dcbd1067347f90401eaa1fe5be612b8bd95b89ddd64484",
+        "split": "Calibration",
+        "stack_profiles": [
+          [
+            10100,
+            15001,
+            20100,
+            30100,
+            40100,
+            50100,
+            59900,
+            60000
+          ],
+          [
+            59900,
+            10100,
+            45001,
+            20100,
+            15001,
+            55001,
+            30100,
+            40100
+          ],
+          [
+            19901,
+            20101,
+            19999,
+            20001,
+            25001,
+            15001,
+            35001,
+            55001
+          ],
+          [
+            50101,
+            59901,
+            40101,
+            55101,
+            30101,
+            45101,
+            20101,
+            10101
+          ],
+          [
+            10000,
+            11123,
+            12456,
+            13890,
+            14789,
+            15432,
+            15999,
+            17500
+          ],
+          [
+            60000,
+            57001,
+            51020,
+            52990,
+            56900,
+            54600,
+            58505,
+            55060
+          ]
+        ],
+        "suite": "RegretAssisted"
+      },
+      "forecast": [
+        {
+          "decisions": 18697,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.656461451873407,
+          "pool": "tight-aggressive",
+          "population_log_loss": 0.7811396837155572,
+          "supported_decisions": 18052
+        },
+        {
+          "decisions": 39845,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.4283127587904423,
+          "pool": "loose-passive",
+          "population_log_loss": 0.7053274223762618,
+          "supported_decisions": 39581
+        },
+        {
+          "decisions": 29118,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.6510387887253264,
+          "pool": "mixed",
+          "population_log_loss": 0.7931207147353325,
+          "supported_decisions": 28526
+        },
+        {
+          "decisions": 19950,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.7729497509189226,
+          "pool": "pressure",
+          "population_log_loss": 0.8720740263701038,
+          "supported_decisions": 19299
+        },
+        {
+          "decisions": 18585,
+          "heldout_hands": 1600,
+          "personal_log_loss": 0.6727658685971559,
+          "pool": "champion-self-play",
+          "population_log_loss": 1.1365709268838626,
+          "supported_decisions": 17925
+        }
+      ],
+      "mccfr_advice_sha256": "8962a0125457568ac9670ce62a4bb7e334505c87174e8ded56a5e023db7b86c3",
+      "observation_hands_per_table": 1500,
+      "opening_raise_rates": [
+        [
+          0.16842105263157894,
+          0.13361462728551335,
+          0.14285714285714285,
+          0.0,
+          0.10933333333333334,
+          0.12425149700598802,
+          0.11623931623931624,
+          0.17311411992263057
+        ],
+        [
+          0.06561085972850679,
+          0.00887812752219532,
+          0.018729641693811076,
+          0.0,
+          0.016666666666666666,
+          0.02169491525423729,
+          0.014553014553014554,
+          0.06751054852320675
+        ],
+        [
+          0.32988505747126434,
+          0.02058319039451115,
+          0.10507880910683012,
+          0.0,
+          0.016666666666666666,
+          0.11389830508474576,
+          0.019127773527161437,
+          0.3213728549141966
+        ],
+        [
+          0.3485714285714286,
+          0.18128654970760233,
+          0.2642857142857143,
+          0.0,
+          0.204,
+          0.19514237855946398,
+          0.1987513007284079,
+          0.3181818181818182
+        ],
+        [
+          0.345,
+          0.9923664122137404,
+          1.0,
+          0.0,
+          0.31333333333333335,
+          0.32524271844660196,
+          0.3194244604316547,
+          0.1543340380549683
+        ]
+      ],
+      "portfolio": true,
+      "pressure_flags": [
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        [
+          true,
+          false,
+          true,
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          true,
+          false
+        ]
+      ],
+      "profile_sha256": "e2e8369c4d950edf0ff53d13f1b8516b7bac1e72b3872a6d0c4f80816d55e77d",
+      "samples_per_decision": 32,
+      "split": "Calibration",
+      "synthetic_public_action_model": true,
+      "wide_cfr": true
+    }
+  ],
+  "outcome": "No variant demonstrated superiority on the independent synthetic opponents and none was selected for deployment.",
+  "method": {
+    "opponents": "Four fixed synthetic opponent pools plus fitted champion self-play.",
+    "action_rule": "Require predicted counterfactual advantage over the actual fitted action to exceed the margin in both training populations.",
+    "assistance": "Only add a proposal when the validated selective planner defers to v1. The narrow variant requires a positive paired guarded rollout gain, while wide omits that second check.",
+    "sample_stage": "Calibration only; no failed challenger evaluated on its final holdout."
+  }
+}

@@ -82,6 +82,17 @@ impl Projection {
         }
         picked
     }
+
+    fn gain(&self, action: PlayerAction) -> f64 {
+        self.moves
+            .iter()
+            .position(|&a| a == Some(action))
+            .map_or(f64::NEG_INFINITY, |i| {
+                self.estimates[0][i]
+                    .guarded_gain()
+                    .min(self.estimates[1][i].guarded_gain())
+            })
+    }
 }
 
 fn action_likelihood(move_seen: SeenAction, power: f64, preflop: bool) -> f64 {
@@ -218,6 +229,17 @@ impl Planner<'_> {
         key: u64,
         profile: Option<&opponents::Profile>,
     ) -> PlayerAction {
+        self.action_with_proposal(hand, history, key, profile, None)
+    }
+
+    pub(super) fn action_with_proposal(
+        &self,
+        hand: &Hand,
+        history: &PublicHistory,
+        key: u64,
+        profile: Option<&opponents::Profile>,
+        proposal: Option<(PlayerAction, bool)>,
+    ) -> PlayerAction {
         let base = self.base(hand);
         if menu(hand).iter().flatten().count() <= 1
             || (hand.n_raises() == 0 && hand.live_count() > 4 && base == self.anchor.decide(hand).0)
@@ -225,7 +247,14 @@ impl Planner<'_> {
         {
             return base;
         }
-        self.project(hand, history, key, base, profile).choose(base)
+        let projection = self.project(hand, history, key, base, profile);
+        let selected = projection.choose(base);
+        if let Some((action, wide)) = proposal {
+            if selected == base && action != base && (wide || projection.gain(action) > 0.) {
+                return action;
+            }
+        }
+        selected
     }
 }
 

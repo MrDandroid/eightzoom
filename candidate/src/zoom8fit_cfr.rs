@@ -5,6 +5,7 @@ use super::*;
 use std::time::Instant;
 
 const MAGIC: &[u8; 8] = b"NR8NCR02";
+const DIVERSE_MAGIC: &[u8; 8] = b"NR8NCD01";
 const FEATURES: usize = INPUTS + ACTIONS;
 const OUTPUTS: usize = 2 * ACTIONS;
 const NETWORK: &[usize] = &[FEATURES, 40, 24, OUTPUTS];
@@ -35,6 +36,9 @@ enum Mode {
         memory_per_street: u32,
         #[arg(long, value_parser = clap::value_parser!(u32).range(1..=40), default_value_t = 8)]
         epochs: u32,
+        /// Sample some opponents from fixed synthetic profiles during traversal.
+        #[arg(long)]
+        diverse: bool,
     },
     Bench {
         #[arg(long)]
@@ -44,8 +48,14 @@ enum Mode {
         #[arg(long, value_parser = clap::value_parser!(u32).range(2..=200000), default_value_t = 1200)]
         deals: u32,
         /// Use the learned head for this share of sampled actions.
-        #[arg(long, value_parser = clap::value_parser!(u32).range(1..=100), default_value_t = 100)]
-        percent: u32,
+        #[arg(long, value_parser = clap::value_parser!(u32).range(1..=100), conflicts_with = "proposal_margin")]
+        percent: Option<u32>,
+        /// Compare regret predictions to the exact fitted action, using this fraction of eligible pot as a margin.
+        #[arg(long)]
+        proposal_margin: Option<f32>,
+        /// Require a second network, trained against diversified opponents, to agree.
+        #[arg(long, requires = "proposal_margin")]
+        diverse_model: Option<PathBuf>,
     },
 }
 
@@ -209,6 +219,8 @@ struct Walker<'a> {
     anchor: &'a StackPolicy,
     prior: &'a [Round],
     model: &'a Model,
+    script_mask: u8,
+    style_key: u64,
 }
 
 impl Walker<'_> {
@@ -221,6 +233,12 @@ impl Walker<'_> {
     ) -> f64 {
         if hand.is_terminal() {
             return hand.utilities()[traverser] as f64 / f64::from(BB * 50);
+        }
+        if self.script_mask & (1 << hand.to_act()) != 0 {
+            let mut child = hand.clone();
+            let key = scramble(self.style_key ^ hand.to_act() as u64);
+            child.apply(training_opponent(hand, key, rng));
+            return self.walk(&child, traverser, rng, samples);
         }
         let street = hand.street() as usize;
         let moves = menu(hand);
@@ -273,18 +291,28 @@ impl Walker<'_> {
         value
     }
 
-    fn deal(&self, ordinal: u64) -> Vec<Sample> {
+    fn deal(&self, ordinal: u64, diverse: bool) -> Vec<Sample> {
         let mut rng = SmallRng::seed_from_u64(scramble(self.model.seed ^ ordinal));
         let mut deck = fresh_deck();
         deck.shuffle(&mut rng);
         let hand = deal(deck, &random_stacks(&mut rng), &self.model.fees, 0);
         let mut samples = Vec::new();
-        self.walk(&hand, (ordinal % 8) as usize, &mut rng, &mut samples);
+        let traverser = (ordinal % 8) as usize;
+        let walker = if diverse {
+            Walker {
+                script_mask: (rng.random::<u8>() | rng.random::<u8>()) & !(1 << traverser),
+                style_key: rng.random(),
+                ..*self
+            }
+        } else {
+            Walker { ..*self }
+        };
+        walker.walk(&hand, traverser, &mut rng, &mut samples);
         samples
     }
 }
 
-fn train(model: &mut Model, anchor: &StackPolicy, prior: &[Round], traversals: u32) {
+fn train(model: &mut Model, anchor: &StackPolicy, prior: &[Round], traversals: u32, diverse: bool) {
     let start = Instant::now();
     let offset = model.traversals;
     let rng_seed = scramble(model.seed ^ 0x17ab_34fa_b641_a971 ^ u64::from(model.iteration));
@@ -295,10 +323,12 @@ fn train(model: &mut Model, anchor: &StackPolicy, prior: &[Round], traversals: u
             anchor,
             prior,
             model,
+            script_mask: 0,
+            style_key: 0,
         };
         let batch: Vec<_> = (from..to)
             .into_par_iter()
-            .map(|i| walker.deal(offset + u64::from(i)))
+            .map(|i| walker.deal(offset + u64::from(i), diverse))
             .collect();
         for sample in batch.into_iter().flatten() {
             let street = &mut model.data[sample.street];
@@ -339,6 +369,88 @@ fn train(model: &mut Model, anchor: &StackPolicy, prior: &[Round], traversals: u
     model.iteration += 1;
 }
 
+fn proposal(moves: Moves, base: PlayerAction, heads: [&[f32]; 2], margin: f32) -> PlayerAction {
+    let Some(base_slot) = moves.iter().position(|&a| a == Some(base)) else {
+        return base;
+    };
+    let mut selected = base;
+    let mut best = margin;
+    for (slot, action) in moves.into_iter().enumerate() {
+        let Some(action) = action.filter(|&a| a != base) else {
+            continue;
+        };
+        let gains = heads.map(|head| head[slot] - head[base_slot]);
+        if gains
+            .into_iter()
+            .all(|gain| gain.is_finite() && gain > best)
+        {
+            best = gains[0].min(gains[1]);
+            selected = action;
+        }
+    }
+    selected
+}
+
+fn proposed_action(
+    model: &Model,
+    other: Option<&Model>,
+    hand: &Hand,
+    base: PlayerAction,
+    margin: f32,
+) -> PlayerAction {
+    let street = hand.street() as usize;
+    if model.data[street].regrets.seen < MIN_DEPLOY_SAMPLES
+        || other.is_some_and(|m| m.data[street].regrets.seen < MIN_DEPLOY_SAMPLES)
+    {
+        return base;
+    }
+    if let Some(exact) = crate::exact_river::dominant_action(hand) {
+        return exact;
+    }
+    let moves = menu(hand);
+    let x = inputs(hand, base, moves);
+    let first = model.nets.as_ref().unwrap()[street].forward(&x);
+    let second = other.map(|m| m.nets.as_ref().unwrap()[street].forward(&x));
+    let matched = public_pot(hand) + hand.to_call().min(hand.stack(hand.to_act()));
+    let min_gain = (margin * matched as f32).max(0.25 * BB as f32) / (50 * BB) as f32;
+    proposal(
+        moves,
+        base,
+        [&first, second.as_deref().unwrap_or(&first)],
+        min_gain,
+    )
+}
+
+pub(super) struct Advice {
+    primary: Model,
+    diverse: Model,
+    pub(super) identity: [u8; 32],
+}
+
+impl Advice {
+    pub(super) fn load(
+        primary: &Path,
+        diverse: &Path,
+        anchor: [u8; 32],
+        champion: [u8; 32],
+        fees: &Fees,
+    ) -> Result<Self, String> {
+        let (first, first_hash): (Model, _) = read_envelope(primary, MAGIC)?;
+        let (second, second_hash): (Model, _) = read_envelope(diverse, DIVERSE_MAGIC)?;
+        first.validate(anchor, champion, fees)?;
+        second.validate(anchor, champion, fees)?;
+        Ok(Self {
+            primary: first,
+            diverse: second,
+            identity: hash(&[first_hash, second_hash].concat()),
+        })
+    }
+
+    pub(super) fn action(&self, hand: &Hand, base: PlayerAction, margin: f32) -> PlayerAction {
+        proposed_action(&self.primary, Some(&self.diverse), hand, base, margin)
+    }
+}
+
 fn action(model: &Model, hand: &Hand, prior: PlayerAction, key: u64, percent: u32) -> PlayerAction {
     let street = hand.street() as usize;
     let mut rng = SmallRng::seed_from_u64(key);
@@ -372,12 +484,14 @@ pub(super) fn run(
             traversals,
             memory_per_street,
             epochs,
+            diverse,
         } => {
+            let magic = if diverse { DIVERSE_MAGIC } else { MAGIC };
             if save.exists() {
                 return Err("MCCFR output already exists".into());
             }
             let mut model = if let Some(path) = resume {
-                let (model, _): (Model, _) = read_envelope(&path, MAGIC)?;
+                let (model, _): (Model, _) = read_envelope(&path, magic)?;
                 model.validate(anchor_hash, champion_hash, fees)?;
                 if seed.is_some_and(|s| s != model.seed)
                     || model.cap != memory_per_street
@@ -400,15 +514,15 @@ pub(super) fn run(
                     nets: None,
                 }
             };
-            train(&mut model, anchor, &champion.rounds, traversals);
+            train(&mut model, anchor, &champion.rounds, traversals, diverse);
             model.validate(anchor_hash, champion_hash, fees)?;
-            write_envelope(&save, MAGIC, &model)?;
+            write_envelope(&save, magic, &model)?;
             println!(
                 "{}",
                 serde_json::json!({
                     "iterations": model.iteration, "traversals": model.traversals,
                     "seen_regrets_and_averages": model.observations(), "memory_per_street_per_head": model.cap,
-                    "checkpoint": save,
+                    "checkpoint": save, "diversified_opponents": diverse,
                 })
             );
         }
@@ -417,11 +531,29 @@ pub(super) fn run(
             split,
             deals,
             percent,
+            proposal_margin,
+            diverse_model,
         } => {
+            if proposal_margin.is_some_and(|m| !m.is_finite() || !(0.02..=2.).contains(&m)) {
+                return Err("proposal margin must be between 0.02 and 2.0".into());
+            }
             let (model, checkpoint_hash): (Model, _) = read_envelope(&load, MAGIC)?;
             model.validate(anchor_hash, champion_hash, fees)?;
-            let challenger_hash =
-                hash(&[checkpoint_hash.as_slice(), &percent.to_le_bytes()].concat());
+            let diverse: Option<(Model, [u8; 32])> = diverse_model
+                .as_ref()
+                .map(|path| read_envelope(path, DIVERSE_MAGIC))
+                .transpose()?;
+            if let Some((other, _)) = &diverse {
+                other.validate(anchor_hash, champion_hash, fees)?;
+            }
+            let percent = percent.unwrap_or(100);
+            let choice = if let Some(margin) = proposal_margin {
+                bincode::serialize(&(margin, diverse.as_ref().map(|(_, sha)| *sha)))
+                    .map_err(|e| e.to_string())?
+            } else {
+                percent.to_le_bytes().to_vec()
+            };
+            let challenger_hash = hash(&[checkpoint_hash.as_slice(), &choice].concat());
             let policy =
                 |hand: &Hand, _, _: &league::PublicHistory, _: Option<&opponents::Profile>| {
                     decide(hand, anchor, &champion.rounds).0
@@ -430,7 +562,12 @@ pub(super) fn run(
                              key,
                              history: &league::PublicHistory,
                              _: Option<&opponents::Profile>| {
-                action(&model, hand, policy(hand, key, history, None), key, percent)
+                let base = policy(hand, key, history, None);
+                if let Some(margin) = proposal_margin {
+                    proposed_action(&model, diverse.as_ref().map(|(m, _)| m), hand, base, margin)
+                } else {
+                    action(&model, hand, base, key, percent)
+                }
             };
             let report = league::evaluate(league::Experiment {
                 fees,
@@ -445,7 +582,9 @@ pub(super) fn run(
                 deals,
             })?;
             let report = serde_json::json!({
-                "evaluation": report, "checkpoint_sha256": hex(&checkpoint_hash), "sample_percent": percent,
+                "evaluation": report, "checkpoint_sha256": hex(&checkpoint_hash),
+                "sample_percent": proposal_margin.is_none().then_some(percent), "proposal_margin": proposal_margin,
+                "diverse_checkpoint_sha256": diverse.as_ref().map(|(_, sha)| hex(sha)),
                 "iterations": model.iteration, "traversals": model.traversals,
                 "seen_regrets_and_averages": model.observations(), "memory_per_street_per_head": model.cap,
             });

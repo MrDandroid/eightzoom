@@ -25,3 +25,31 @@ fn restricted_regret_matching_preserves_legal_mass_and_anchor() {
     assert_eq!(deployed[1], ANCHOR_MASS);
     assert_eq!(deployed[4], 0.);
 }
+
+#[test]
+fn proposals_require_minimum_advantage_over_the_actual_action() {
+    let moves = [
+        Some(PlayerAction::Fold),
+        Some(PlayerAction::CheckCall),
+        Some(PlayerAction::RaiseTo(500)),
+        None,
+        None,
+    ];
+    let base = PlayerAction::CheckCall;
+    let self_play = [-0.2, 0.1, 0.4, 999., 999.];
+    let diverse = [0.1, 0.2, 0.4, 999., 999.];
+    assert_eq!(
+        proposal(moves, base, [&self_play, &diverse], 0.15),
+        PlayerAction::RaiseTo(500)
+    );
+    assert_eq!(proposal(moves, base, [&self_play, &diverse], 0.25), base);
+    assert_eq!(
+        proposal(
+            moves,
+            PlayerAction::RaiseTo(600),
+            [&self_play, &diverse],
+            0.
+        ),
+        PlayerAction::RaiseTo(600)
+    );
+}

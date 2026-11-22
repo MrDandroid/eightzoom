@@ -9,6 +9,7 @@
 | 原审计试打版 | 冻结模型、Windows/Linux 程序、河牌守卫与复算脚本 | 保留原有适用范围，未证明真人胜率 |
 | 四街拟合自博弈 v1 | 同一策略覆盖八席独立混合筹码、配对收益训练、可复现续训和本地对局 | 通过最终合成留出；对三组独立机器人相对旧版 +23.46 BB/100，95% 置信区间 [+16.10, +30.82] |
 | 画像驱动的四街规划 | 从公开动作学习玩家与玩家池倾向，有充分证据时启用四街推演，支持本地导入画像 | 整体验收对四组独立合成对手比 v1 高 19.05 BB/100，95% 置信区间 [+15.56, +22.54] |
+| 连续学习练习桌 | 一键启动，结算后更新本桌公开行动画像，可保存与恢复 | 连续对局验收对四组独立合成对手比 v1 高 24.17 BB/100，95% 置信区间 [+20.28, +28.06] |
 | Universal MCCFR | 混合筹码训练、稳定动作身份、版本化检查点、恢复、四街对局、资源上限 | **研究原型，校准未通过，尚未替换旧模型** |
 | 独立评估 | 冻结筹码/牌序、配对轮换座位、每池/每位置区间、覆盖率和文件 SHA256 | 只有指定旧模型对照、足够样本及全部质量条件通过才有晋级资格 |
 | 对手观察 | 不可变公开事实、按位置/街道/机会区分的个人与玩家池统计、不确定性 | 尚未证明策略适应增益 |
@@ -19,6 +20,19 @@
 ## Windows 研发入口
 
 pluribus-universal.exe 是当前源码编译的独立命令行程序。Play-Zoom8-Audit.cmd 和原有程序继续运行冻结审计版；说明见 [README.txt](README.txt)。
+
+### 一键离线练习
+
+双击 [Play-Zoom8.cmd](Play-Zoom8.cmd) 后选择座位和机器人风格。程序先按所选风格模拟一批历史公开行动，随后轮到你决定下注。每手完成后，程序把对手公开行动纳入画像，后续牌局可按证据启用四街推演。一键入口每次启动新会话。使用下面的命令可保存或恢复会话画像、牌序进度和统计。
+
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm practice --hero 0 --pool pressure --warmup-hands 1500 --hands 50 --interactive --save experiments/generated/practice-1.ckpt
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm practice --resume experiments/generated/practice-1.ckpt --hands 50 --interactive --save experiments/generated/practice-2.ckpt
+.\pluribus-universal.exe zoom8-fit --anchor zoom8-mix-trained.nrm adapt --portfolio --base-control --practice-profiles --samples 32 --observation-hands 1500 --split final --deals 3600
+~~~
+
+[连续对局验收](experiments/reports/zoom8-practice-final.json) 每 25 手为一个统计单元，画像仅使用该单元内已经结算的手牌及之前的预热观察。默认只显示玩家自己的手牌、公开动作和最终公共牌。退出时会话只保存已结算的手牌。
 
 ### 画像规划版
 
@@ -44,6 +58,8 @@ pluribus-universal.exe 是当前源码编译的独立命令行程序。Play-Zoom
 ~~~
 
 函数近似 MCCFR 可以共享四街样本，保存及恢复训练状态。训练和输出都保留拟合先验，策略质量尚未通过对照。全局启用推演的候选也在松被动组退步，已交付入口使用有公开行动证据的选择性推演。[分阶段实验](experiments/reports/zoom8-delivery-study.json)
+
+追加实验分别用自博弈和多风格机器人训练 MCCFR 动作提议。双模型同意才改动作的三个候选均未通过校准。只在有画像证据的高压对局中补充建议，也没有证明优于已交付的画像规划策略。试玩采用通过验收的策略。[MCCFR 动作提议对照](experiments/reports/zoom8-cfr-proposal-study.json)
 
 ### 拟合自博弈 v1
 
@@ -88,6 +104,7 @@ python verification/universal_cli.py .\pluribus-universal.exe
 python verification/fitted_cli.py .\pluribus-universal.exe .\zoom8-mix-trained.nrm
 python verification/league_cli.py .\pluribus-universal.exe .\models\zoom8-fit-v1.nrf .\zoom8-mix-trained.nrm
 python verification/delivery_cli.py .\pluribus-universal.exe .\models\zoom8-fit-v1.nrf .\zoom8-mix-trained.nrm
+python verification/practice_cli.py .\pluribus-universal.exe .\models\zoom8-fit-v1.nrf .\zoom8-mix-trained.nrm
 python probe/smoke.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
 python verification/confirm.py .\zoom8probe.exe .\zoom8-mix-trained.nrm
 ~~~

@@ -211,9 +211,11 @@ pub(crate) fn play_policy(
 }
 
 pub(crate) trait LocalPolicy {
+    fn deal_seed(&self, _index: u64) -> Option<u64> { None }
     fn begin_hand(&mut self, _index: u64) {}
     fn recommend(&mut self, hand: &Hand) -> (crate::engine::PlayerAction, usize);
     fn observe(&mut self, _hand: &Hand, _action: crate::engine::PlayerAction) {}
+    fn settle(&mut self, _hand: &Hand) {}
 }
 
 impl<F: FnMut(&Hand) -> (crate::engine::PlayerAction, usize)> LocalPolicy for F {
@@ -238,9 +240,11 @@ pub(crate) fn play_session(
     let mut rake = 0u64;
     let menu = Abstraction::new(AbsConfig::default());
     for i in 1..=hands {
-        let stacks = fixed.unwrap_or_else(|| sample(&mut rng));
+        let mut independent = policy.deal_seed(i).map(SmallRng::seed_from_u64);
+        let deal_rng = independent.as_mut().unwrap_or(&mut rng);
+        let stacks = fixed.unwrap_or_else(|| sample(deal_rng));
         let mut deck = fresh_deck();
-        deck.shuffle(&mut rng);
+        deck.shuffle(deal_rng);
         let mut hand = deal(deck, &stacks, fees, 0);
         policy.begin_hand(i);
         if trace || seat.is_some() {
@@ -277,9 +281,10 @@ pub(crate) fn play_session(
         }
         let fee = hand.rake_chips();
         rake += fee;
+        policy.settle(&hand);
         if trace || seat.is_some() {
             let outcomes = hand.utilities().map(|v| v as f64 / f64::from(BB));
-            println!("hand={i} net_bb={outcomes:?} rake_bb={:.3}", fee as f64 / f64::from(BB));
+            println!("hand={i} net_bb={outcomes:?} rake_bb={:.3} final_board=[{}]", fee as f64 / f64::from(BB), cards_str(hand.board()));
         }
     }
     for (street, counts) in STREETS.iter().zip(coverage) {
