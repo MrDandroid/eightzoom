@@ -31,7 +31,7 @@ impl Difference {
         self.add_weighted(delta, 1.);
     }
 
-    fn add_weighted(&mut self, delta: f64, weight: f64) {
+    pub(super) fn add_weighted(&mut self, delta: f64, weight: f64) {
         self.samples += 1;
         self.mass += weight;
         self.square_mass += weight * weight;

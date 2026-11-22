@@ -13,6 +13,11 @@ pub(super) struct Args {
 
 #[derive(Subcommand)]
 enum Mode {
+    /// Analyze the released policies against independent rule and behavior references.
+    Audit {
+        #[command(subcommand)]
+        operation: AuditMode,
+    },
     Profile {
         #[arg(long, default_value_t = 600, value_parser = clap::value_parser!(u32).range(24..=20000))]
         hands: u32,
@@ -100,6 +105,66 @@ enum Mode {
         trace: bool,
         #[arg(long)]
         explain: bool,
+    },
+}
+
+#[derive(Subcommand)]
+enum AuditMode {
+    Math {
+        #[arg(long, default_value_t = 1874631)]
+        seed: u64,
+        #[arg(long, default_value_t = 2400, value_parser = clap::value_parser!(u32).range(8..=100000))]
+        cases: u32,
+    },
+    States {
+        #[arg(long)]
+        load: PathBuf,
+        #[arg(long)]
+        candidate: Option<PathBuf>,
+        #[arg(long, value_enum, default_value = "calibration")]
+        split: Split,
+        #[arg(long, default_value_t = 800, value_parser = clap::value_parser!(u32).range(40..=20000))]
+        positions: u32,
+        #[arg(long, default_value_t = 192, value_parser = clap::value_parser!(u32).range(64..=1024))]
+        samples: u32,
+        #[arg(long)]
+        details: Option<PathBuf>,
+    },
+    Collect {
+        #[arg(long)]
+        load: PathBuf,
+        #[arg(long)]
+        save: PathBuf,
+        #[arg(long, default_value_t = 16000, value_parser = clap::value_parser!(u32).range(100..=100000))]
+        positions: u32,
+        #[arg(long, default_value_t = 96, value_parser = clap::value_parser!(u32).range(64..=512))]
+        samples: u32,
+    },
+    Refit {
+        #[arg(long)]
+        load: PathBuf,
+        #[arg(long)]
+        dataset: PathBuf,
+        #[arg(long)]
+        prior_dataset: PathBuf,
+        #[arg(long)]
+        save: PathBuf,
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u32).range(1..=100))]
+        epochs: u32,
+        #[arg(long, default_value_t = 661091)]
+        seed: u64,
+    },
+    Compare {
+        #[arg(long)]
+        load: PathBuf,
+        #[arg(long)]
+        candidate: Option<PathBuf>,
+        #[arg(long, value_enum, default_value = "calibration")]
+        split: Split,
+        #[arg(long, default_value_t = 360, value_parser = clap::value_parser!(u32).range(72..=100000))]
+        deals: u32,
+        #[arg(long)]
+        performance: Option<PathBuf>,
     },
 }
 
@@ -474,6 +539,7 @@ pub(super) fn run(
         fees,
     };
     match args.mode {
+        Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
             let student = load
                 .as_ref()
@@ -649,6 +715,61 @@ pub(super) fn run(
     }
 }
 
+fn run_audit(teacher: &Teacher<'_>, operation: AuditMode) -> Result<(), String> {
+    // Windows reserves 1 MiB on the main thread. Building the independent
+    // markets and serializing the detailed report can exceed that reserve.
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .name("teacher-audit".into())
+            .stack_size(16 * 1024 * 1024)
+            .spawn_scoped(scope, || audit_report(teacher, operation))
+            .map_err(|e| e.to_string())?
+            .join()
+            .map_err(|_| "teacher audit worker panicked".to_owned())?
+    })
+}
+
+fn audit_report(teacher: &Teacher<'_>, operation: AuditMode) -> Result<(), String> {
+    let report = match operation {
+        AuditMode::Math { seed, cases } => audit_math::run(seed, cases)?,
+        AuditMode::States { load, candidate, split, positions, samples, details } => {
+            let original = model::Model::load(teacher, &load)?;
+            let candidate = candidate.map(|path| model::Model::load(teacher, &path)).transpose()?;
+            audit_states::audit(teacher, &original, candidate.as_ref().unwrap_or(&original),
+                split, positions, samples, details.as_deref())?
+        }
+        AuditMode::Collect { load, save, positions, samples } => {
+            let (original, digest) = model::Model::load(teacher, &load)?;
+            let dataset = audit_states::collect(teacher, &original, positions, samples)?;
+            write_envelope(&save, data::MAGIC, &dataset)?;
+            serde_json::json!({"format":"zoom8-audit-labels-v1","report":data::summary(&dataset),
+                "prior_model":hex(&digest),"samples_per_continuation":samples,
+                "dataset_sha256":hex(&hash(&fs::read(&save).map_err(|e|e.to_string())?))})
+        }
+        AuditMode::Refit { load, dataset, prior_dataset, save, epochs, seed } => {
+            let (original, digest) = model::Model::load(teacher, &load)?;
+            let (prior, prior_digest) = data::load(teacher,&prior_dataset)?;
+            let (labels, labels_digest) = data::load(teacher,&dataset)?;
+            let (result, mut report) = model::refit_for_audit(original,digest,prior,prior_digest,labels,labels_digest,seed,epochs)?;
+            result.save_audit(&save)?;
+            report["model_sha256"] = hex(&hash(&fs::read(&save).map_err(|e|e.to_string())?)).into();
+            report
+        }
+        AuditMode::Compare { load, candidate, split, deals, performance } => {
+            let original = model::Model::load(teacher,&load)?;
+            let candidate = candidate.map(|path| model::Model::load(teacher,&path)).transpose()?;
+            let (version, hash) = candidate.as_ref().unwrap_or(&original);
+            let perf: Option<serde_json::Value> = performance.map(|path| {
+                let bytes = fs::read(path).map_err(|e|e.to_string())?;
+                serde_json::from_slice(&bytes).map_err(|e|e.to_string())
+            }).transpose()?;
+            eval::evaluate_audit(teacher,&original.0,version,original.1,*hash,split,deals,perf.as_ref())?
+        }
+    };
+    println!("{}",serde_json::to_string_pretty(&report).map_err(|e|e.to_string())?);
+    Ok(())
+}
+
 #[path = "zoom8fit_fast_data.rs"]
 mod data;
 
@@ -657,3 +778,10 @@ mod model;
 
 #[path = "zoom8fit_fast_eval.rs"]
 mod eval;
+
+#[path = "zoom8fit_audit_behavior.rs"]
+mod audit_behavior;
+#[path = "zoom8fit_audit_math.rs"]
+mod audit_math;
+#[path = "zoom8fit_audit_states.rs"]
+mod audit_states;

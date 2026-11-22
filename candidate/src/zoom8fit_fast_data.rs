@@ -1,6 +1,6 @@
 //! Session-separated teacher labels and public-state features.
 use super::*;
-use planning::{ProjectionAudit, RolloutEstimate};
+use planning::{Difference, ProjectionAudit, RolloutEstimate};
 
 pub(super) const MAGIC: &[u8; 8] = b"NR8FDT01";
 pub(super) const POOLS: [&str; 6] = [
@@ -254,6 +254,41 @@ pub(super) struct Row {
     pub(super) unit_bb: f64,
     pub(super) committed_bb: f64,
     low_confidence: String,
+}
+
+pub(super) fn reference_row(
+    hand: &Hand, history: &league::PublicHistory, actions: &[(usize, usize, PlayerAction)],
+    profile: &opponents::Profile, ids: [u64; 3], pool: usize, validation: bool,
+    base: PlayerAction, played: PlayerAction, reference: PlayerAction, eligible: bool,
+    labels: [Option<Label>; ACTIONS],
+) -> Row {
+    let menu = menu(hand);
+    Row {
+        group: Group { campaign: ids[0], session: ids[1], hand: ids[2],
+            decision: actions.len() as u32, validation, pool, driver: Driver::StudentB },
+        state: public(hand, actions.iter().map(|&(street, seat, action)|
+            Event { street, seat, action: action.into() }).collect(), profile),
+        x: inputs(hand, history, profile, base),
+        stratum: stratum(hand), eligible, base: slot(menu,base).unwrap(),
+        teacher: slot(menu,reference).unwrap(), played: played.into(), labels,
+        unit_bb: f64::from(eligible_chips(hand)) / f64::from(BB),
+        committed_bb: f64::from(hand.hand_commit(hand.to_act())) / f64::from(BB),
+        low_confidence: if !eligible { "profile-or-planner-support" } else if reference==base {
+            "independent-models-did-not-support-change"
+        } else { "none" }.into(),
+    }
+}
+
+impl Label {
+    pub(super) fn independent(action: PlayerAction, absolute: [Difference;2], delta: [Difference;2], factor: f64) -> Self {
+        let guarded = delta.map(Difference::guarded_gain);
+        Self {
+            action: action.into(),
+            q_bb: absolute.map(|q|q.statistics(1.)),
+            delta_bb: delta.map(|q|q.statistics(1.)),
+            guarded_delta_pots: guarded.map(|v| v.is_finite().then_some(v / factor)),
+        }
+    }
 }
 
 impl Row {
@@ -695,7 +730,8 @@ pub(super) fn collect(
 pub(super) fn summary(data: &Dataset) -> serde_json::Value {
     let mut counts = [[0; 4]; 3];
     let mut strata = vec![0; STRATA];
-    let mut pool_counts = [0; POOLS.len()];
+    let names: &[&str] = if data.seeds.contains(&audit_states::TRAIN) {&audit_behavior::POOLS} else {&POOLS};
+    let mut pool_counts = vec![0; names.len()];
     let mut gated = 0;
     let mut changed = 0;
     let mut validation = 0;
@@ -717,7 +753,7 @@ pub(super) fn summary(data: &Dataset) -> serde_json::Value {
     serde_json::json!({
         "rows":data.rows.len(),"validation":validation,"sessions":visits.len(),"eligible":gated,
         "teacher_overrides":changed,"teacher_retains":data.rows.len()-changed,"by_driver_and_street":counts,
-        "strata":strata,"by_pool":pool_counts,"pool_names":POOLS,"campaign_seeds":data.seeds
+        "strata":strata,"by_pool":pool_counts,"pool_names":names,"campaign_seeds":data.seeds
     })
 }
 

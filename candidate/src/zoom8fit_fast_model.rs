@@ -3,6 +3,7 @@ use super::*;
 use data::{eligible_chips, inputs, mask, stratum, Driver};
 
 pub(super) const MAGIC: &[u8; 8] = b"NR8FSM01";
+const INDEPENDENT_MAGIC: &[u8; 8] = b"NR8FSM02";
 const A_LAYOUT: &[usize] = &[data::FEATURES, 64, 40, 2 * ACTIONS];
 const B_LAYOUT: &[usize] = &[data::FEATURES, 64, 40, 6 * ACTIONS];
 const MIN_SCOPE: u32 = 12;
@@ -85,11 +86,23 @@ pub(super) struct Model {
     pub(super) b_margin: f32,
     support: Vec<[u32; 32]>,
     nets: [StreetNetworks; 4],
+    #[serde(skip)]
+    independent_support: Option<Vec<[u32; 32]>>,
 }
 
 impl Model {
     pub(super) fn load(teacher: &Teacher<'_>, path: &Path) -> Result<(Self, [u8; 32]), String> {
-        let (m, digest): (Self, _) = read_envelope(path, MAGIC)?;
+        use std::io::Read;
+        let mut header = [0u8; 8];
+        fs::File::open(path).and_then(|mut f| f.read_exact(&mut header)).map_err(|e|e.to_string())?;
+        let (m, digest): (Self, _) = if &header == INDEPENDENT_MAGIC {
+            let ((mut model, counts), digest): ((Self, Vec<[u32; 32]>), _) = read_envelope(path, INDEPENDENT_MAGIC)?;
+            if counts.len() != data::STRATA {return Err("invalid independent support layout".into());}
+            model.independent_support = Some(counts);
+            (model, digest)
+        } else {
+            read_envelope(path, MAGIC)?
+        };
         if m.anchor != teacher.anchor_hash
             || m.teacher != teacher.champion_hash
             || m.fees != *teacher.fees
@@ -104,6 +117,16 @@ impl Model {
             return Err("invalid fast model layout, identity, or fees".into());
         }
         Ok((m, digest))
+    }
+
+    pub(super) fn save_audit(&self, path: &Path) -> Result<(), String> {
+        let support = self.independent_support.as_ref().ok_or("missing independent support")?;
+        write_envelope(path, INDEPENDENT_MAGIC, &(self, support))
+    }
+
+    pub(super) fn permits_independent_context(&self, hand: &Hand, profile: &opponents::Profile) -> bool {
+        self.independent_support.is_some() && (0..8).filter(|&p|p!=hand.to_act()&&!hand.folded(p))
+            .all(|p|profile.opening_evidence(p).0.into_iter().sum::<u32>()>=80)
     }
 
     fn head(&self, student: Student, street: usize) -> &Mlp {
@@ -128,7 +151,9 @@ impl Model {
             confidence: None,
             nearest_scope_samples: 0,
         };
-        if !profile.prefer_lookahead(hand) {
+        let pressured = profile.prefer_lookahead(hand);
+        let independent = !pressured && student == Student::B && self.permits_independent_context(hand, profile);
+        if !pressured && !independent {
             return stopped(Route::InactiveProfile);
         }
         let moves = menu(hand);
@@ -139,8 +164,10 @@ impl Model {
             return stopped(Route::Ineligible);
         }
         let bits = mask(moves);
-        let n = self.support[stratum(hand)][bits as usize];
-        if n < MIN_SCOPE {
+        let n = if independent { self.independent_support.as_ref().unwrap()[stratum(hand)][bits as usize] }
+            else {self.support[stratum(hand)][bits as usize]};
+        let minimum = if independent {40} else {MIN_SCOPE};
+        if n < minimum {
             return Choice {
                 nearest_scope_samples: n,
                 ..stopped(Route::UnseenScope)
@@ -155,7 +182,7 @@ impl Model {
             bits,
             base_slot,
             self.a_margin,
-            self.b_margin,
+            if independent {self.b_margin.max(0.15)} else {self.b_margin},
         );
         Choice {
             action: moves[slot].unwrap(),
@@ -306,6 +333,50 @@ fn train_head(student: Student, examples: &[Example], key: u64, epochs: u32) -> 
     (net, first, last)
 }
 
+pub(super) fn refit_for_audit(
+    mut parent: Model, parent_sha: [u8;32], prior: data::Dataset, prior_sha: [u8;32],
+    labels: data::Dataset, label_sha: [u8;32], seed: u64, epochs: u32,
+) -> Result<(Model, serde_json::Value),String> {
+    if parent.dataset != prior_sha || labels.seeds.iter().any(|s|prior.seeds.contains(s)) {
+        return Err("independent refit requires the exact original data and a different labeling campaign".into());
+    }
+    let mut support = vec![[0u32;32];data::STRATA];
+    for row in labels.rows.iter().filter(|r|!r.validation()) {
+        support[row.stratum][row.legal_mask() as usize] += 1;
+    }
+    let mut reports = Vec::new();
+    for street in 0..4 {
+        let new_rows: Vec<_> = labels.rows.iter().filter(|r| !r.validation() && r.stratum/18==street).collect();
+        let validation: Vec<_> = labels.rows.iter().filter(|r| r.validation() && r.stratum/18==street).collect();
+        if new_rows.len()<32 || validation.is_empty() {return Err(format!("independent refit has insufficient data on street {street}"));}
+        let mut old_rows: Vec<_> = prior.rows.iter().enumerate().filter(|(_,r)| !r.validation() && r.stratum/18==street).collect();
+        old_rows.sort_by_key(|&(index,_)|scramble(seed ^ index as u64));
+        let replay = old_rows.len().min(new_rows.len());
+        let examples: Vec<_> = new_rows.iter().map(|row| {
+            let (inputs, target, mut confidence) = label(Student::B,row);
+            if !row.eligible { confidence.iter_mut().for_each(|w| *w*=10.); }
+            (inputs, target, confidence)
+        }).chain(old_rows.into_iter().take(replay).map(|(_,row)|label(Student::B,row))).collect();
+        let net = &mut parent.nets[street].b;
+        let mut adam = Adam::new(net,0.00025);
+        let mut rng = SmallRng::seed_from_u64(scramble(seed ^ street as u64));
+        let mut last = 0.;
+        for _ in 0..epochs {last=train_epoch(net,&mut adam,&examples,128,&mut rng);}
+        reports.push(serde_json::json!({"street":STREET_NAMES[street],"independent":new_rows.len(),
+            "original_replay":replay,"independent_validation":validation.len(),"last_weighted_mse":last}));
+    }
+    parent.dataset=hash(&[prior_sha,label_sha].concat());
+    parent.campaign_seeds.extend(labels.seeds.iter().copied());
+    parent.seed=seed;
+    parent.epochs=epochs;
+    parent.independent_support=Some(support);
+    Ok((parent, serde_json::json!({"format":"zoom8-independent-response-refit-v1", "seed":seed,"epochs":epochs,
+        "learning_rate":0.00025,"parent_model_sha256":hex(&parent_sha),"original_dataset_sha256":hex(&prior_sha),
+        "independent_deferral_policy":{"minimum_per_opponent_opening_opportunities":80,"minimum_scope_observations":40,"minimum_predicted_guarded_gain_pots":0.15},
+        "independent_dataset_sha256":hex(&label_sha),"combined_provenance_sha256":hex(&hash(&[prior_sha,label_sha].concat())),
+        "labels":data::summary(&labels),"training":reports})))
+}
+
 pub(super) fn refine_preflop(
     mut parent: Model,
     parent_sha: [u8; 32],
@@ -433,6 +504,7 @@ pub(super) fn fit(
         b_margin,
         support,
         nets: nets.try_into().ok().unwrap(),
+        independent_support: None,
     };
     let validation:Vec<_>=[Student::A,Student::B].into_iter().map(|student| {
         let mut totals=[[0u64;8];4];

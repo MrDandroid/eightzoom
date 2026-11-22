@@ -134,10 +134,34 @@ struct Runout {
     teacher_street_mask: u8,
 }
 
+trait MatchPopulation: Sync {
+    fn act(&self, hand: &Hand, pool: usize, key: u64) -> PlayerAction;
+    fn prior(&self, pool: usize) -> opponents::Profile;
+}
+
+impl MatchPopulation for data::Population {
+    fn act(&self, hand: &Hand, pool: usize, key: u64) -> PlayerAction {
+        self.action(hand, pool, key)
+    }
+    fn prior(&self, pool: usize) -> opponents::Profile {
+        self.initial[pool].clone()
+    }
+}
+
+impl MatchPopulation for audit_behavior::Population {
+    fn act(&self, hand: &Hand, pool: usize, key: u64) -> PlayerAction {
+        self.action(hand, pool, key)
+    }
+    fn prior(&self, pool: usize) -> opponents::Profile {
+        self.profile(pool)
+    }
+}
+
 struct Match<'a> {
     teacher: &'a Teacher<'a>,
     model: &'a Model,
-    population: &'a data::Population,
+    population: &'a dyn MatchPopulation,
+    audit_candidate: Option<&'a Model>,
     pool: usize,
     stacks: [u32; 8],
     dense_switch: bool,
@@ -167,7 +191,9 @@ impl Match<'_> {
                 let street = hand.street() as usize;
                 reach |= 1 << street;
                 let base = self.teacher.planner.base(&hand);
-                if track_eligible && self.teacher.gate(&hand, profile, base) {
+                if track_eligible && (self.teacher.gate(&hand, profile, base)
+                    || self.audit_candidate.is_some_and(|m|m.permits_independent_context(&hand,profile)
+                        && self.teacher.planner.accepts(&hand,base))) {
                     eligible |= 1 << street;
                 }
                 let acted_variant = if switch_street.is_some_and(|s| s != street) {
@@ -179,10 +205,12 @@ impl Match<'_> {
                     0 => base,
                     1 => profile.action(&self.teacher.planner, &hand, &hist, key, base),
                     i => {
-                        let student = if i == 2 { Student::A } else { Student::B };
-                        let choice =
-                            self.model
-                                .choose(student, self.teacher, &hand, &hist, profile, base);
+                        let (model, student) = match (i, self.audit_candidate) {
+                            (3, Some(candidate)) => (candidate, Student::B),
+                            (2, None) => (self.model, Student::A),
+                            _ => (self.model, Student::B),
+                        };
+                        let choice = model.choose(student, self.teacher, &hand, &hist, profile, base);
                         if switch_street.is_none() {
                             totals.routes[i - 2][street][choice.route as usize] += 1;
                         }
@@ -195,7 +223,7 @@ impl Match<'_> {
                 }
                 selected
             } else {
-                let action = self.population.action(&hand, self.pool, key);
+                let action = self.population.act(&hand, self.pool, key);
                 recorded.record(&hand, action);
                 action
             };
@@ -227,7 +255,7 @@ impl Match<'_> {
             switch_hands: [0; 4],
         };
         let mut profiles: Vec<_> = (0..32)
-            .map(|_| self.population.initial[self.pool].clone())
+            .map(|_| self.population.prior(self.pool))
             .collect();
         for k in 0..SPAN {
             let deck_seed = scramble(key ^ u64::from(index * SPAN + k));
@@ -341,6 +369,129 @@ fn risk(mut values: Vec<i64>) -> Risk {
     }
 }
 
+pub(super) const AUDIT_DEVELOPMENT_DOMAIN: u64 = 0x8fa4_7621_35bc_9d03;
+pub(super) const AUDIT_FINAL_DOMAIN: u64 = 0xd02f_5a91_87e3_4c16;
+
+pub(super) fn evaluate_audit(
+    teacher: &Teacher<'_>, original: &Model, candidate: &Model,
+    original_sha: [u8; 32], candidate_sha: [u8; 32], split: Split, deals: u32,
+    performance: Option<&serde_json::Value>,
+) -> Result<serde_json::Value, String> {
+    if deals % (SPAN * 3) != 0 || deals < SPAN * 6 {
+        return Err("audit deals must be divisible by 36 and include at least two clusters per market".into());
+    }
+    let domain = if split == Split::Final { AUDIT_FINAL_DOMAIN } else { AUDIT_DEVELOPMENT_DOMAIN };
+    let seeds: [u64; 3] = std::array::from_fn(|i| scramble(domain ^ 0x85d1_2217_e56a_1bc4 ^ i as u64));
+    let markets = seeds.map(|seed| audit_behavior::Population::new(seed, teacher.fees));
+    let names = audit_behavior::POOLS;
+    let lineups = profiles(split);
+    let start = Instant::now();
+    let mut all = Vec::new();
+    let mut by_family: [Vec<Totals>; 3] = Default::default();
+    let mut by_position: [Vec<Totals>; 8] = Default::default();
+    let mut candidate_vs_original = Vec::new();
+    let mut tails: [Vec<i64>; 4] = Default::default();
+    let mut counters = Counters::default();
+    for (lineup, (name, stacks)) in lineups.iter().enumerate() {
+        for (pool, opp) in names.iter().enumerate() {
+            let key = domain ^ ((lineup as u64) << 44) ^ ((pool as u64) << 37);
+            let sessions: Vec<_> = (0..deals / SPAN).into_par_iter().map(|idx| Match {
+                teacher, model: original, population: &markets[idx as usize % 3],
+                audit_candidate: Some(candidate), pool, stacks: *stacks, dense_switch: true,
+            }.session(key, idx)).collect::<Result<_, _>>()?;
+            let mut cell = Cell::default();
+            let mut family = [Totals::default(); 3];
+            let mut position = [Totals::default(); 8];
+            let mut old_new = Moment::default();
+            for (sample_index, sample) in sessions.into_iter().enumerate() {
+                counters.merge(&sample.counters);
+                for street in 0..4 {
+                    for student in 0..2 {
+                        cell.switch[street][student].add(sample.switches[street][student] as f64 /
+                            f64::from(sample.switch_hands[street] * BB));
+                    }
+                }
+                let mut sum = [0i64; 4];
+                let mut positions = [[0i64; 4]; 8];
+                for (i, runout) in sample.outcomes.iter().enumerate() {
+                    for (arm, value) in runout.utilities.into_iter().enumerate() {
+                        tails[arm].push(value);
+                        sum[arm] += value;
+                        positions[i % 8][arm] += value;
+                    }
+                }
+                let values = sum.map(|payoff| payoff as f64 / f64::from(SPAN * 8 * BB));
+                cell.total.add(values);
+                family[sample_index % 3].add(values);
+                old_new.add(values[3] - values[2]);
+                for (total, values) in position.iter_mut().zip(positions) {
+                    total.add(values.map(|v| v as f64 / f64::from(SPAN * BB)));
+                }
+            }
+            all.push(cell);
+            candidate_vs_original.push(old_new);
+            for (slots, total) in by_family.iter_mut().zip(family) { slots.push(total); }
+            for (slots, total) in by_position.iter_mut().zip(position) { slots.push(total); }
+            eprintln!("Teacher audit {split:?}, {name}, {opp}, {:.1}s", start.elapsed().as_secs_f64());
+        }
+    }
+    let overall = measurements(all.iter().map(|c| c.total)).unwrap();
+    let by_pool: Vec<_> = (0..names.len()).map(|p|
+        measurements(all.iter().skip(p).step_by(names.len()).map(|c| c.total)).unwrap()).collect();
+    let by_stack: Vec<_> = all.chunks_exact(names.len()).map(|row|
+        measurements(row.iter().map(|c| c.total)).unwrap()).collect();
+    let by_family: Vec<_> = by_family.into_iter().map(|m| measurements(m).unwrap()).collect();
+    let by_position: Vec<_> = by_position.into_iter().map(|m| measurements(m).unwrap()).collect();
+    let diverse = measurements(all.iter().enumerate().filter(|(i,_)| i % names.len()!=2)
+        .map(|(_, c)|c.total)).unwrap();
+    let street_switch: [[Interval; 2]; 4] =
+        std::array::from_fn(|s| std::array::from_fn(|arm| switching_interval(&all, s, arm)));
+    let scale = 100. / all.len() as f64;
+    let gain = candidate_vs_original.iter().map(|v| v.mean).sum::<f64>() * scale;
+    let half = 1.96 * candidate_vs_original.iter().map(|v| v.variance()).sum::<f64>().sqrt() * scale;
+    let new_old = Interval { mean: gain, lower95: gain-half, upper95: gain+half };
+    let end_risk = tails.map(risk);
+    let perf = performance.map(|p| performance_gate(teacher, candidate_sha, p, 1));
+    let teacher_perf = overall.paired[0];
+    let candidate_perf = [overall.paired[2], diverse.paired[2], overall.paired[4], new_old];
+    let subgroup: Vec<Interval> = by_pool.iter().chain(&by_stack).chain(&by_family)
+        .map(|m|m.paired[4]).chain(street_switch.iter().map(|s|s[1])).collect();
+    let risk_ok = [1,2].into_iter().all(|i|end_risk[3].cvar10_bb >= end_risk[i].cvar10_bb-CVAR_LOSS_BB
+        && end_risk[3].worst_hand_bb >= end_risk[i].worst_hand_bb-SINGLE_HAND_LOSS_BB);
+    let bounds = [0., 0., -NONINFERIOR_BB100, -NONINFERIOR_BB100];
+    let major_regressions = subgroup.iter().filter(|g|g.upper95 < -SUBGROUP_LOSS_BB100).count();
+    let inconclusive_subgroups = subgroup.iter().filter(|g|g.lower95 <= -SUBGROUP_LOSS_BB100).count();
+    let pass = split == Split::Final && deals >= MIN_DEALS && perf == Some(true) && risk_ok
+        && candidate_perf.iter().zip(bounds).all(|(a,b)|a.lower95>b) && inconclusive_subgroups==0;
+    let fail = perf == Some(false) || !risk_ok || major_regressions>0
+        || candidate_perf.iter().zip(bounds).any(|(a,b)|a.upper95<b);
+    let mut report = serde_json::json!({
+        "format":"zoom8-teacher-audit-matches-v1","split":split,"deck_domain":format!("{domain:016x}"),
+        "hero_policy_order":["v1","teacher","original-student-b","audit-student-b"],
+        "pair_order":["teacher-minus-v1","original-minus-v1","candidate-minus-v1","original-minus-teacher","candidate-minus-teacher"],
+        "teacher_sha256":hex(&teacher.champion_hash),"anchor_sha256":hex(&teacher.anchor_hash),
+        "original_sha256":hex(&original_sha), "candidate_sha256":hex(&candidate_sha), "fees":teacher.fees,
+        "pools":names,"market_seeds":seeds,"market_parameters":markets.iter().map(|m|m.parameters()).collect::<Vec<_>>(),
+        "stack_profiles":lineups,"deals_per_cell":deals,"deck_count":u64::from(deals)*all.len() as u64,
+        "main_hand_replays":u64::from(deals)*all.len() as u64*32,"illegal":0,
+        "overall":overall,"excluding_loose_passive":diverse,"candidate_minus_original":new_old,"by_pool":by_pool,
+        "by_stack":by_stack,"by_position_btn_first":by_position,"by_market":by_family,
+        "street_switch_minus_teacher":street_switch,"whole_hand_terminal_risk":end_risk
+    });
+    let gates = serde_json::json!({
+        "decisions_by_street":counters.decisions,"changed_by_street":counters.chosen,
+        "routes":counters.routes,"route_names":Route::LABELS,"elapsed_seconds":start.elapsed().as_secs_f64(),
+        "performance_pass":perf,"major_subgroup_regressions":major_regressions,"inconclusive_subgroups":inconclusive_subgroups,
+        "risk_pass":risk_ok,"teacher_vs_v1_positive":teacher_perf.lower95>0.,
+        "candidate_match_gate":if fail {"FAIL"} else if pass {"PASS"} else {"INCONCLUSIVE"},
+        "matched_gate_limits":{"noninferiority_bb100":NONINFERIOR_BB100,"max_subgroup_loss_bb100":SUBGROUP_LOSS_BB100,
+            "max_cvar_loss_bb":CVAR_LOSS_BB,"max_single_hand_loss_bb":SINGLE_HAND_LOSS_BB},
+        "gate_scope":"paired full-hand strategy evidence; combine with independent exact math and state reliability audit"
+    });
+    report.as_object_mut().unwrap().extend(gates.as_object().unwrap().clone());
+    Ok(report)
+}
+
 pub(super) fn evaluate(
     teacher: &Teacher<'_>,
     model: &Model,
@@ -387,6 +538,7 @@ pub(super) fn evaluate(
                     teacher,
                     model,
                     population: &markets[idx as usize % markets.len()],
+                    audit_candidate: None,
                     pool,
                     stacks: *stacks,
                     dense_switch: replication,

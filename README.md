@@ -58,6 +58,37 @@ New-Item -ItemType Directory -Force experiments/generated/fast-refine
 python verification/fast_refinement.py .\pluribus-universal.exe experiments/generated/fast-refine/train3.ckpt models/zoom8-fast-v1-r3.nrf experiments/reports/fast-v1-refinement.json
 ~~~
 
+### Teacher Strategy Reliability Audit V1
+
+`pluribus-teacher-audit.exe` 是独立审计入口。审计由可枚举的数学参考、固定版 GTOpen 的双人河牌对照、以及七组独立行为对手组成。Teacher 和旧 Student B 作为冻结对照，审计重训模型单独使用 `NR8FSM02`。新模型仍按每街相同的小型 MLP 做本地推理。
+
+最新结论为 `INCONCLUSIVE`，审计模型未晋级。独立合成对手上，Teacher 相对 v1 为 +7.93 BB/100，原 B 相对 Teacher 为 −1.94 BB/100。新候选相对 Teacher 的整体区间满足 −5 BB/100 非劣效门槛。松凶及 200BB、300BB 分组的下界仍越过 −15 BB/100 门槛，两版各有 39 个与 Teacher 共享的参考大幅退步局面。原一键入口继续加载已发布的模型。见 [完整审计和复现配置](experiments/reports/teacher-audit-v1.json)。
+
+```text
+12 万手脚本底层 → 36 万手配对价值拟合 v1 → 公开画像门槛
+→ 可见牌与逐街最后动作加权抽样 → 两套续局 → 保守收益比较 → Teacher
+
+Teacher/A/B 轨迹 → 公开快照 → 配对价值标签 → 按会话切分 → 原 Student B
+独立对手轨迹 → 完整公开行动重放 → 独立回应估值 → 与原标签等量混合 → 审计候选
+```
+
+下列命令使用上一节生成的 `train3.ckpt`。最终留出包含按启动状态、热画像未启动和冷画像分层的决策快照，以及独立的四策略整手对照。
+
+~~~powershell
+New-Item -ItemType Directory -Force experiments/generated/teacher-audit
+$base = @('zoom8-fit', '--anchor', 'zoom8-mix-trained.nrm', 'fast')
+$old = 'models/zoom8-fast-v1-r3.nrf'
+$work = 'experiments/generated/teacher-audit'
+.\pluribus-teacher-audit.exe @base audit math --seed 1874631 --cases 3600
+.\pluribus-teacher-audit.exe @base audit collect --load $old --positions 16000 --samples 96 --save "$work/local-labels.ckpt"
+.\pluribus-teacher-audit.exe @base audit refit --load $old --dataset "$work/local-labels.ckpt" --prior-dataset experiments/generated/fast-refine/train3.ckpt --epochs 20 --seed 661091 --save "$work/local-candidate.nrf"
+.\pluribus-teacher-audit.exe @base profile --load "$work/local-candidate.nrf" --hands 1800 | Set-Content -Encoding Ascii "$work/local-perf.json"
+.\pluribus-teacher-audit.exe @base audit states --load $old --candidate "$work/local-candidate.nrf" --split final --positions 2400 --samples 256 --details "$work/local-states.jsonl" | Set-Content -Encoding Ascii "$work/local-states.json"
+.\pluribus-teacher-audit.exe @base audit compare --load $old --candidate "$work/local-candidate.nrf" --split final --deals 1800 --performance "$work/local-perf.json" | Set-Content -Encoding Ascii "$work/local-matches.json"
+~~~
+
+外部对照从 [GTOpen 固定提交](https://github.com/MatthewPDingle/GTOpen/tree/eb5ccd671223293527f36d219cfe33baf0b0475c) 构建。将 [对照适配器](verification/gtopen_river_reference.rs) 放入上游 `crates/solver/examples/eightzoom_river_reference.rs`，在上游根目录运行 `cargo run --locked --release -p solver --example eightzoom_river_reference`。该对照固定河牌行动、底池、有效筹码、抽水和指定对手范围。NoRegrets 源码仅用于 2–6 人桌的架构对照。
+
 ### 一键离线练习
 
 双击 [Play-Zoom8.cmd](Play-Zoom8.cmd) 后选择座位和机器人风格。程序先按所选风格模拟一批历史公开行动，随后轮到你决定下注。每手完成后，程序把对手公开行动纳入画像，后续牌局可按证据启用四街推演。一键入口每次启动新会话。使用下面的命令可保存或恢复会话画像、牌序进度和统计。
