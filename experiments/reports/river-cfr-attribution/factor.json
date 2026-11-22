@@ -1,0 +1,10456 @@
+{
+  "artifacts": {
+    "config_sha256": "23ba3a26cbf57965935d61fe59ed9e54caeee2cd1ac6b27a2f27df9164350101",
+    "correctness_sha256": "5ea91c15766faa58d56764b9c111d45a7e491fe970e4b642cf33cc5af787df4e",
+    "executable_sha256": "7c02f124f6d2b22378d8ad4318c59aa325f6985ea72120ce4b726621acd1f41a",
+    "freeze_sha256": null,
+    "student_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea"
+  },
+  "by_depth": {
+    "100BB": {
+      "bb100": {
+        "A": 90.80803571428571,
+        "B": 100.51692708333333,
+        "C": 181.6553199404762,
+        "D": 186.9203869047619
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -25.398635033642158,
+          "mean": 9.708891369047619,
+          "upper95": 44.8164177717374
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 46.41486351774294,
+          "mean": 90.84728422619048,
+          "upper95": 135.27970493463803
+        },
+        "D-A_both": {
+          "lower95": 51.44234638703409,
+          "mean": 96.11235119047619,
+          "upper95": 140.7823559939183
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 45.213932807172945,
+          "mean": 86.40345982142857,
+          "upper95": 127.5929868356842
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -6.465509561701958,
+          "mean": 5.265066964285714,
+          "upper95": 16.995643490273387
+        },
+        "range_main_effect": {
+          "lower95": -10.897592455533971,
+          "mean": 7.486979166666667,
+          "upper95": 25.871550788867307
+        },
+        "range_response_interaction": {
+          "lower95": -41.70398780440262,
+          "mean": -4.443824404761905,
+          "upper95": 32.81633899487881
+        },
+        "response_main_effect": {
+          "lower95": 50.046509563994746,
+          "mean": 88.62537202380952,
+          "upper95": 127.20423448362429
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 164,
+      "trigger_rate": 0.06101190476190476
+    },
+    "150BB": {
+      "bb100": {
+        "A": -65.13467261904762,
+        "B": -43.36142113095238,
+        "C": 38.77046130952381,
+        "D": 54.82105654761905
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -9.371053426456452,
+          "mean": 21.773251488095237,
+          "upper95": 52.91755640264692
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 50.892758811435854,
+          "mean": 103.90513392857143,
+          "upper95": 156.917509045707
+        },
+        "D-A_both": {
+          "lower95": 62.60996139974254,
+          "mean": 119.95572916666667,
+          "upper95": 177.3014969335908
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 45.26369013610468,
+          "mean": 98.18247767857143,
+          "upper95": 151.10126522103818
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -11.810190167309848,
+          "mean": 16.050595238095237,
+          "upper95": 43.91138064350032
+        },
+        "range_main_effect": {
+          "lower95": -0.7691920888157817,
+          "mean": 18.911923363095237,
+          "upper95": 38.59303881500625
+        },
+        "range_response_interaction": {
+          "lower95": -49.80209547405774,
+          "mean": -5.72265625,
+          "upper95": 38.35678297405774
+        },
+        "response_main_effect": {
+          "lower95": 52.8815201986973,
+          "mean": 101.04380580357143,
+          "upper95": 149.20609140844556
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 168,
+      "trigger_rate": 0.0625
+    },
+    "200BB": {
+      "bb100": {
+        "A": -20.875744047619047,
+        "B": -48.52362351190476,
+        "C": 143.99776785714286,
+        "D": 162.12667410714286
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -68.6459511176472,
+          "mean": -27.647879464285715,
+          "upper95": 13.350192189075763
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 100.71850457743577,
+          "mean": 164.8735119047619,
+          "upper95": 229.02851923208803
+        },
+        "D-A_both": {
+          "lower95": 121.93784247842625,
+          "mean": 183.0024181547619,
+          "upper95": 244.06699383109753
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 145.7822203167479,
+          "mean": 210.65029761904762,
+          "upper95": 275.51837492134734
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -7.4150021213813275,
+          "mean": 18.12890625,
+          "upper95": 43.67281462138133
+        },
+        "range_main_effect": {
+          "lower95": -28.925410752272093,
+          "mean": -4.759486607142857,
+          "upper95": 19.406437537986378
+        },
+        "range_response_interaction": {
+          "lower95": -2.500524786681659,
+          "mean": 45.776785714285715,
+          "upper95": 94.05409621525308
+        },
+        "response_main_effect": {
+          "lower95": 127.9355599652226,
+          "mean": 187.76190476190476,
+          "upper95": 247.58824955858694
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 155,
+      "trigger_rate": 0.05766369047619048
+    },
+    "250BB": {
+      "bb100": {
+        "A": 168.31863839285714,
+        "B": 185.42578125,
+        "C": 360.65308779761904,
+        "D": 376.2965029761905
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -54.64833265325046,
+          "mean": 17.107142857142858,
+          "upper95": 88.86261836753619
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 81.44811643292353,
+          "mean": 192.3344494047619,
+          "upper95": 303.22078237660025
+        },
+        "D-A_both": {
+          "lower95": 83.69190463219914,
+          "mean": 207.97786458333334,
+          "upper95": 332.2638245344675
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 58.99754356785215,
+          "mean": 190.87072172619048,
+          "upper95": 322.7438998845288
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -30.496727495170198,
+          "mean": 15.643415178571429,
+          "upper95": 61.78355785231306
+        },
+        "range_main_effect": {
+          "lower95": -28.06857467148537,
+          "mean": 16.375279017857142,
+          "upper95": 60.81913270719966
+        },
+        "range_response_interaction": {
+          "lower95": -83.0388313580216,
+          "mean": -1.4637276785714286,
+          "upper95": 80.11137600087874
+        },
+        "response_main_effect": {
+          "lower95": 76.8004401426538,
+          "mean": 191.6025855654762,
+          "upper95": 306.40473098829864
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 195,
+      "trigger_rate": 0.07254464285714286
+    },
+    "300BB": {
+      "bb100": {
+        "A": 3.1253720238095237,
+        "B": 11.864955357142858,
+        "C": 272.18284970238096,
+        "D": 274.3807663690476
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -72.42265815171018,
+          "mean": 8.739583333333334,
+          "upper95": 89.90182481837684
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 119.85828716152713,
+          "mean": 269.05747767857144,
+          "upper95": 418.25666819561576
+        },
+        "D-A_both": {
+          "lower95": 119.65622609133547,
+          "mean": 271.2553943452381,
+          "upper95": 422.85456259914065
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 135.97839696642336,
+          "mean": 262.51581101190476,
+          "upper95": 389.05322505738616
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -37.409636549985024,
+          "mean": 2.1979166666666665,
+          "upper95": 41.80546988331835
+        },
+        "range_main_effect": {
+          "lower95": -38.59588317422148,
+          "mean": 5.46875,
+          "upper95": 49.53338317422148
+        },
+        "range_response_interaction": {
+          "lower95": -98.98282547732866,
+          "mean": -6.541666666666667,
+          "upper95": 85.89949214399532
+        },
+        "response_main_effect": {
+          "lower95": 135.40368594359364,
+          "mean": 265.7866443452381,
+          "upper95": 396.1696027468825
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 177,
+      "trigger_rate": 0.06584821428571429
+    },
+    "50BB": {
+      "bb100": {
+        "A": 50.910714285714285,
+        "B": 59.932105654761905,
+        "C": 80.6875,
+        "D": 83.26264880952381
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -0.060298807941004284,
+          "mean": 9.021391369047619,
+          "upper95": 18.103081546036243
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 5.804118194814052,
+          "mean": 29.776785714285715,
+          "upper95": 53.74945323375738
+        },
+        "D-A_both": {
+          "lower95": 8.706893230976046,
+          "mean": 32.351934523809526,
+          "upper95": 55.996975816643
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 2.7287985787246534,
+          "mean": 23.330543154761905,
+          "upper95": 43.93228773079916
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -2.9994851947570123,
+          "mean": 2.5751488095238093,
+          "upper95": 8.14978281380463
+        },
+        "range_main_effect": {
+          "lower95": -0.11982253369590445,
+          "mean": 5.798270089285714,
+          "upper95": 11.716362712267333
+        },
+        "range_response_interaction": {
+          "lower95": -15.774264875547367,
+          "mean": -6.446242559523809,
+          "upper95": 2.881779756499749
+        },
+        "response_main_effect": {
+          "lower95": 4.694859945127604,
+          "mean": 26.55366443452381,
+          "upper95": 48.41246892392002
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 162,
+      "trigger_rate": 0.060267857142857144
+    },
+    "75BB": {
+      "bb100": {
+        "A": 74.2710193452381,
+        "B": 85.56212797619048,
+        "C": 123.26748511904762,
+        "D": 125.74479166666667
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -8.403464680287032,
+          "mean": 11.291108630952381,
+          "upper95": 30.985681942191796
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 18.31923109176741,
+          "mean": 48.996465773809526,
+          "upper95": 79.67370045585164
+        },
+        "D-A_both": {
+          "lower95": 21.39777920537711,
+          "mean": 51.47377232142857,
+          "upper95": 81.54976543748003
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 8.922077769748391,
+          "mean": 40.18266369047619,
+          "upper95": 71.44324961120398
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -7.120910873257609,
+          "mean": 2.4773065476190474,
+          "upper95": 12.075523968495704
+        },
+        "range_main_effect": {
+          "lower95": -2.4852913495288727,
+          "mean": 6.884207589285714,
+          "upper95": 16.253706528100302
+        },
+        "range_response_interaction": {
+          "lower95": -33.48876813564265,
+          "mean": -8.813802083333334,
+          "upper95": 15.861163968975982
+        },
+        "response_main_effect": {
+          "lower95": 16.18278750378603,
+          "mean": 44.589564732142854,
+          "upper95": 72.99634196049968
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 171,
+      "trigger_rate": 0.06361607142857142
+    },
+    "mixed-1": {
+      "bb100": {
+        "A": 65.31212797619048,
+        "B": 72.74255952380952,
+        "C": 159.6538318452381,
+        "D": 171.33537946428572
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -21.21315250914989,
+          "mean": 7.4304315476190474,
+          "upper95": 36.07401560438798
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 20.952261352777953,
+          "mean": 94.34170386904762,
+          "upper95": 167.7311463853173
+        },
+        "D-A_both": {
+          "lower95": 34.88969088306507,
+          "mean": 106.02325148809524,
+          "upper95": 177.1568120931254
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 20.338548518654804,
+          "mean": 98.59281994047619,
+          "upper95": 176.8470913622976
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -2.0762121328466545,
+          "mean": 11.681547619047619,
+          "upper95": 25.43930737094189
+        },
+        "range_main_effect": {
+          "lower95": -7.709688791670574,
+          "mean": 9.555989583333334,
+          "upper95": 26.821667958337244
+        },
+        "range_response_interaction": {
+          "lower95": -24.507310919972547,
+          "mean": 4.251116071428571,
+          "upper95": 33.009543062829685
+        },
+        "response_main_effect": {
+          "lower95": 21.98163340134164,
+          "mean": 96.4672619047619,
+          "upper95": 170.95289040818216
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 155,
+      "trigger_rate": 0.05766369047619048
+    },
+    "mixed-2": {
+      "bb100": {
+        "A": 1.5457589285714286,
+        "B": 18.338169642857142,
+        "C": 107.73102678571429,
+        "D": 115.08165922619048
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -13.380938935721034,
+          "mean": 16.792410714285715,
+          "upper95": 46.965760364292464
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 54.77413107220346,
+          "mean": 106.18526785714286,
+          "upper95": 157.59640464208226
+        },
+        "D-A_both": {
+          "lower95": 65.20024450664198,
+          "mean": 113.53590029761905,
+          "upper95": 161.87155608859612
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 44.00746745002927,
+          "mean": 96.74348958333333,
+          "upper95": 149.47951171663738
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -15.401007755222,
+          "mean": 7.350632440476191,
+          "upper95": 30.10227263617438
+        },
+        "range_main_effect": {
+          "lower95": -7.499060372329733,
+          "mean": 12.071521577380953,
+          "upper95": 31.64210352709164
+        },
+        "range_response_interaction": {
+          "lower95": -45.83004025471178,
+          "mean": -9.441778273809524,
+          "upper95": 26.94648370709273
+        },
+        "response_main_effect": {
+          "lower95": 52.66816877023943,
+          "mean": 101.4643787202381,
+          "upper95": 150.26058867023676
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 186,
+      "trigger_rate": 0.06919642857142858
+    },
+    "mixed-3": {
+      "bb100": {
+        "A": -8.335379464285714,
+        "B": 10.10639880952381,
+        "C": 67.69698660714286,
+        "D": 61.339285714285715
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -4.842219404920456,
+          "mean": 18.441778273809526,
+          "upper95": 41.72577595253951
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 34.18836831938218,
+          "mean": 76.03236607142857,
+          "upper95": 117.87636382347496
+        },
+        "D-A_both": {
+          "lower95": 27.552361269829646,
+          "mean": 69.67466517857143,
+          "upper95": 111.79696908731322
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 15.925118271001118,
+          "mean": 51.232886904761905,
+          "upper95": 86.54065553852269
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -22.0758456767555,
+          "mean": -6.357700892857143,
+          "upper95": 9.360443891041214
+        },
+        "range_main_effect": {
+          "lower95": -7.853564316950139,
+          "mean": 6.042038690476191,
+          "upper95": 19.93764169790252
+        },
+        "range_response_interaction": {
+          "lower95": -53.19064178712668,
+          "mean": -24.799479166666668,
+          "upper95": 3.5916834537933475
+        },
+        "response_main_effect": {
+          "lower95": 27.615063992156244,
+          "mean": 63.63262648809524,
+          "upper95": 99.65018898403423
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 155,
+      "trigger_rate": 0.05766369047619048
+    },
+    "mixed-4": {
+      "bb100": {
+        "A": 29.862723214285715,
+        "B": 34.57607886904762,
+        "C": 214.50409226190476,
+        "D": 207.58947172619048
+      },
+      "independent_clusters": 56,
+      "nonempty_clusters": 56,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -36.3986042604658,
+          "mean": 4.713355654761905,
+          "upper95": 45.82531556998961
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 104.59120934717619,
+          "mean": 184.64136904761904,
+          "upper95": 264.6915287480619
+        },
+        "D-A_both": {
+          "lower95": 94.77887705481666,
+          "mean": 177.72674851190476,
+          "upper95": 260.67461996899283
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 89.29307379153839,
+          "mean": 173.01339285714286,
+          "upper95": 256.7337119227473
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -28.2557382124422,
+          "mean": -6.914620535714286,
+          "upper95": 14.42649714101363
+        },
+        "range_main_effect": {
+          "lower95": -24.892559525548272,
+          "mean": -1.1006324404761905,
+          "upper95": 22.691294644595892
+        },
+        "range_response_interaction": {
+          "lower95": -56.65074738285093,
+          "mean": -11.62797619047619,
+          "upper95": 33.39479500189855
+        },
+        "response_main_effect": {
+          "lower95": 100.07588912653505,
+          "mean": 178.82738095238096,
+          "upper95": 257.57887277822687
+        }
+      },
+      "paired_terminal_hands": 2688,
+      "trigger_hands": 171,
+      "trigger_rate": 0.06361607142857142
+    }
+  },
+  "by_pool": {
+    "loose-aggressive": {
+      "bb100": {
+        "A": 217.6065340909091,
+        "B": 212.11635890151516,
+        "C": 254.0256865530303,
+        "D": 251.71235795454547
+      },
+      "independent_clusters": 88,
+      "nonempty_clusters": 88,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -19.357251046417304,
+          "mean": -5.4901751893939394,
+          "upper95": 8.376900667629423
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 5.459564862768445,
+          "mean": 36.41915246212121,
+          "upper95": 67.37874006147398
+        },
+        "D-A_both": {
+          "lower95": 2.6348273494628174,
+          "mean": 34.10582386363637,
+          "upper95": 65.57682037780992
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 8.061495352938032,
+          "mean": 39.595999053030305,
+          "upper95": 71.13050275312258
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -10.314539084865071,
+          "mean": -2.3133285984848486,
+          "upper95": 5.687881887895375
+        },
+        "range_main_effect": {
+          "lower95": -11.713148211286768,
+          "mean": -3.901751893939394,
+          "upper95": 3.9096444234079795
+        },
+        "range_response_interaction": {
+          "lower95": -13.210913305944707,
+          "mean": 3.176846590909091,
+          "upper95": 19.564606487762887
+        },
+        "response_main_effect": {
+          "lower95": 7.852628810891652,
+          "mean": 38.00757575757576,
+          "upper95": 68.16252270425986
+        }
+      },
+      "paired_terminal_hands": 4224,
+      "trigger_hands": 102,
+      "trigger_rate": 0.024147727272727272
+    },
+    "loose-passive": {
+      "bb100": {
+        "A": 42.015151515151516,
+        "B": 45.250473484848484,
+        "C": 364.70939867424244,
+        "D": 408.8303740530303
+      },
+      "independent_clusters": 88,
+      "nonempty_clusters": 88,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -48.026930110819315,
+          "mean": 3.2353219696969697,
+          "upper95": 54.49757405021325
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 225.94459887300047,
+          "mean": 322.69424715909093,
+          "upper95": 419.4438954451814
+        },
+        "D-A_both": {
+          "lower95": 267.5477145452876,
+          "mean": 366.8152225378788,
+          "upper95": 466.08273053047003
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 268.40409242074475,
+          "mean": 363.5799005681818,
+          "upper95": 458.7557087156189
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": 13.345198379170338,
+          "mean": 44.120975378787875,
+          "upper95": 74.89675237840541
+        },
+        "range_main_effect": {
+          "lower95": -6.546669200108237,
+          "mean": 23.678148674242426,
+          "upper95": 53.902966548593085
+        },
+        "range_response_interaction": {
+          "lower95": -18.23942937683421,
+          "mean": 40.88565340909091,
+          "upper95": 100.01073619501602
+        },
+        "response_main_effect": {
+          "lower95": 251.83800159896683,
+          "mean": 343.1370738636364,
+          "upper95": 434.43614612830595
+        }
+      },
+      "paired_terminal_hands": 4224,
+      "trigger_hands": 538,
+      "trigger_rate": 0.12736742424242425
+    },
+    "mixed": {
+      "bb100": {
+        "A": -81.24171401515152,
+        "B": -44.29237689393939,
+        "C": 130.55480587121212,
+        "D": 135.77414772727272
+      },
+      "independent_clusters": 88,
+      "nonempty_clusters": 88,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -5.28950378133495,
+          "mean": 36.949337121212125,
+          "upper95": 79.1881780237592
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 146.71363615221048,
+          "mean": 211.79651988636363,
+          "upper95": 276.87940362051677
+        },
+        "D-A_both": {
+          "lower95": 157.40739736255648,
+          "mean": 217.01586174242425,
+          "upper95": 276.624326122292
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 120.93814963796504,
+          "mean": 180.06652462121212,
+          "upper95": 239.1948996044592
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -15.71771151235425,
+          "mean": 5.219341856060606,
+          "upper95": 26.15639522447546
+        },
+        "range_main_effect": {
+          "lower95": -0.46643431528795887,
+          "mean": 21.084339488636363,
+          "upper95": 42.63511329256069
+        },
+        "range_response_interaction": {
+          "lower95": -82.59468206152752,
+          "mean": -31.729995265151516,
+          "upper95": 19.13469153122449
+        },
+        "response_main_effect": {
+          "lower95": 139.19379978510722,
+          "mean": 195.93152225378788,
+          "upper95": 252.66924472246853
+        }
+      },
+      "paired_terminal_hands": 4224,
+      "trigger_hands": 342,
+      "trigger_rate": 0.08096590909090909
+    },
+    "random-parameterized": {
+      "bb100": {
+        "A": -1.046993371212121,
+        "B": 11.302320075757576,
+        "C": 105.83238636363636,
+        "D": 98.41785037878788
+      },
+      "independent_clusters": 88,
+      "nonempty_clusters": 88,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -13.831174721078758,
+          "mean": 12.349313446969697,
+          "upper95": 38.52980161501815
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 51.751051115509426,
+          "mean": 106.87937973484848,
+          "upper95": 162.00770835418754
+        },
+        "D-A_both": {
+          "lower95": 40.65008122099784,
+          "mean": 99.46484375,
+          "upper95": 158.27960627900217
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 25.73750229781568,
+          "mean": 87.1155303030303,
+          "upper95": 148.49355830824493
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -20.034164264358814,
+          "mean": -7.414535984848484,
+          "upper95": 5.205092294661847
+        },
+        "range_main_effect": {
+          "lower95": -12.365396698008238,
+          "mean": 2.467388731060606,
+          "upper95": 17.30017416012945
+        },
+        "range_response_interaction": {
+          "lower95": -48.21204555954297,
+          "mean": -19.763849431818183,
+          "upper95": 8.684346695906605
+        },
+        "response_main_effect": {
+          "lower95": 40.421201136634664,
+          "mean": 96.99745501893939,
+          "upper95": 153.57370890124412
+        }
+      },
+      "paired_terminal_hands": 4224,
+      "trigger_hands": 216,
+      "trigger_rate": 0.05113636363636364
+    },
+    "tight-aggressive": {
+      "bb100": {
+        "A": 27.800071022727273,
+        "B": 35.18832859848485,
+        "C": 39.24419981060606,
+        "D": 40.16915246212121
+      },
+      "independent_clusters": 88,
+      "nonempty_clusters": 88,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -5.55871251794615,
+          "mean": 7.388257575757576,
+          "upper95": 20.335227669461304
+        },
+        "C-A_response_with_original_range": {
+          "lower95": -3.8015543099197036,
+          "mean": 11.444128787878787,
+          "upper95": 26.68981188567728
+        },
+        "D-A_both": {
+          "lower95": -2.29998607432489,
+          "mean": 12.36908143939394,
+          "upper95": 27.038148953112767
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": -3.3736205754584603,
+          "mean": 4.980823863636363,
+          "upper95": 13.335268302731187
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -2.240570379524286,
+          "mean": 0.9249526515151515,
+          "upper95": 4.090475682554589
+        },
+        "range_main_effect": {
+          "lower95": -2.0699512828581286,
+          "mean": 4.156605113636363,
+          "upper95": 10.383161510130854
+        },
+        "range_response_interaction": {
+          "lower95": -20.612832234357548,
+          "mean": -6.463304924242424,
+          "upper95": 7.686222385872698
+        },
+        "response_main_effect": {
+          "lower95": -1.8404594010481539,
+          "mean": 8.212476325757576,
+          "upper95": 18.265412052563306
+        }
+      },
+      "paired_terminal_hands": 4224,
+      "trigger_hands": 67,
+      "trigger_rate": 0.015861742424242424
+    },
+    "tight-weak": {
+      "bb100": {
+        "A": 14.326586174242424,
+        "B": 26.373224431818183,
+        "C": 95.50118371212122,
+        "D": 100.13600852272727
+      },
+      "independent_clusters": 88,
+      "nonempty_clusters": 88,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -29.75044302287744,
+          "mean": 12.046638257575758,
+          "upper95": 53.84371953802896
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 24.51691333274261,
+          "mean": 81.17459753787878,
+          "upper95": 137.83228174301496
+        },
+        "D-A_both": {
+          "lower95": 27.682979699325635,
+          "mean": 85.80942234848484,
+          "upper95": 143.93586499764405
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 9.976089995701592,
+          "mean": 73.7627840909091,
+          "upper95": 137.5494781861166
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -8.00658095779825,
+          "mean": 4.6348248106060606,
+          "upper95": 17.27623057901037
+        },
+        "range_main_effect": {
+          "lower95": -13.327420175745809,
+          "mean": 8.340731534090908,
+          "upper95": 30.008883243927627
+        },
+        "range_response_interaction": {
+          "lower95": -51.406893770234426,
+          "mean": -7.411813446969697,
+          "upper95": 36.583266876295035
+        },
+        "response_main_effect": {
+          "lower95": 21.294622167200245,
+          "mean": 77.46869081439394,
+          "upper95": 133.64275946158762
+        }
+      },
+      "paired_terminal_hands": 4224,
+      "trigger_hands": 293,
+      "trigger_rate": 0.0693655303030303
+    },
+    "unseen-combinations": {
+      "bb100": {
+        "A": 28.60037878787879,
+        "B": 24.085345643939394,
+        "C": 124.27805397727273,
+        "D": 122.44105113636364
+      },
+      "independent_clusters": 88,
+      "nonempty_clusters": 88,
+      "paired_bb100": {
+        "B-A_range_with_self_play": {
+          "lower95": -34.78709819889731,
+          "mean": -4.515033143939394,
+          "upper95": 25.757031911018526
+        },
+        "C-A_response_with_original_range": {
+          "lower95": 34.59558565633816,
+          "mean": 95.67767518939394,
+          "upper95": 156.75976472244972
+        },
+        "D-A_both": {
+          "lower95": 24.169112097310673,
+          "mean": 93.84067234848484,
+          "upper95": 163.512232599659
+        },
+        "D-B_response_with_independent_range": {
+          "lower95": 42.55486177381656,
+          "mean": 98.35570549242425,
+          "upper95": 154.15654921103194
+        },
+        "D-C_range_with_independent_response": {
+          "lower95": -33.041775441375165,
+          "mean": -1.8370028409090908,
+          "upper95": 29.367769759556985
+        },
+        "range_main_effect": {
+          "lower95": -27.303190223842005,
+          "mean": -3.176017992424242,
+          "upper95": 20.95115423899352
+        },
+        "range_response_interaction": {
+          "lower95": -35.42432857327578,
+          "mean": 2.678030303030303,
+          "upper95": 40.78038917933639
+        },
+        "response_main_effect": {
+          "lower95": 41.70457166216333,
+          "mean": 97.0166903409091,
+          "upper95": 152.32880901965484
+        }
+      },
+      "paired_terminal_hands": 4224,
+      "trigger_hands": 301,
+      "trigger_rate": 0.0712594696969697
+    }
+  },
+  "completed": true,
+  "completed_clusters": 616,
+  "deck_count": 3696,
+  "excluding_loose_aggressive": {
+    "bb100": {
+      "A": 5.075580018939394,
+      "B": 16.317885890151516,
+      "C": 143.3533380681818,
+      "D": 150.96143071338383
+    },
+    "independent_clusters": 528,
+    "nonempty_clusters": 528,
+    "paired_bb100": {
+      "B-A_range_with_self_play": {
+        "lower95": -3.5979304352492196,
+        "mean": 11.242305871212121,
+        "upper95": 26.08254217767346
+      },
+      "C-A_response_with_original_range": {
+        "lower95": 112.56084051464352,
+        "mean": 138.27775804924244,
+        "upper95": 163.99467558384134
+      },
+      "D-A_both": {
+        "lower95": 119.36836451146141,
+        "mean": 145.88585069444446,
+        "upper95": 172.4033368774275
+      },
+      "D-B_response_with_independent_range": {
+        "lower95": 109.05376021226994,
+        "mean": 134.64354482323233,
+        "upper95": 160.23332943419473
+      },
+      "D-C_range_with_independent_response": {
+        "lower95": -1.033420822587158,
+        "mean": 7.60809264520202,
+        "upper95": 16.2496061129912
+      },
+      "range_main_effect": {
+        "lower95": 0.78359087904958,
+        "mean": 9.425199258207071,
+        "upper95": 18.066807637364562
+      },
+      "range_response_interaction": {
+        "lower95": -20.696075837585965,
+        "mean": -3.634213226010101,
+        "upper95": 13.427649385565765
+      },
+      "response_main_effect": {
+        "lower95": 112.26722933405573,
+        "mean": 136.46065143623738,
+        "upper95": 160.65407353841903
+      }
+    },
+    "paired_terminal_hands": 25344,
+    "trigger_hands": 1757,
+    "trigger_rate": 0.06932607323232323
+  },
+  "factor_arm_definitions": [
+    "original ranges + endogenous CFR+ opponent",
+    "independent synthetic ranges + endogenous CFR+ opponent",
+    "original ranges + fixed independent synthetic opponent",
+    "independent synthetic ranges + fixed independent synthetic opponent"
+  ],
+  "factor_calibration": {
+    "action_classes": [
+      "fold",
+      "check_or_call",
+      "small_raise",
+      "pot_raise",
+      "large_raise",
+      "jam"
+    ],
+    "domains": {
+      "range_training": "01944d87c1d95bd3",
+      "range_validation": "4cdbf2802875afd1",
+      "response_training": "7a118349ae0f9825",
+      "response_validation": "951c650bd732e688"
+    },
+    "features": "street, BTN-relative seat, call price, raise availability and pressure, binned hypothetical made strength and draw",
+    "format": "zoom8-independent-river-calibration-v1",
+    "inference_inputs": "public prefix and board for range updates; hypothetical cards only for response",
+    "label_source": "independent frozen audit opponents with simulated actor holes, all action categories",
+    "range_training_by_street": [
+      [
+        39358,
+        18230,
+        3262,
+        1089,
+        273,
+        158
+      ],
+      [
+        2253,
+        13825,
+        749,
+        891,
+        149,
+        112
+      ],
+      [
+        1579,
+        11107,
+        704,
+        736,
+        154,
+        197
+      ],
+      [
+        1128,
+        8945,
+        741,
+        573,
+        142,
+        233
+      ]
+    ],
+    "range_training_hands": 7200,
+    "range_validation_by_street": [
+      {
+        "conditioned_log_loss": 0.6177002252149846,
+        "labels": 30074,
+        "pooled_log_loss": 0.8304953734804262
+      },
+      {
+        "conditioned_log_loss": 0.4357417586366081,
+        "labels": 8158,
+        "pooled_log_loss": 0.5438341758265903
+      },
+      {
+        "conditioned_log_loss": 0.5108371348234453,
+        "labels": 6630,
+        "pooled_log_loss": 0.6396033661412251
+      },
+      {
+        "conditioned_log_loss": 0.5996559951812672,
+        "labels": 5449,
+        "pooled_log_loss": 0.7715047796585393
+      }
+    ],
+    "response_training_by_street": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        683,
+        5473,
+        634,
+        540,
+        112,
+        230
+      ]
+    ],
+    "response_training_hands": 12600,
+    "response_validation_by_street": [
+      {
+        "conditioned_log_loss": null,
+        "labels": 0,
+        "pooled_log_loss": null
+      },
+      {
+        "conditioned_log_loss": null,
+        "labels": 0,
+        "pooled_log_loss": null
+      },
+      {
+        "conditioned_log_loss": null,
+        "labels": 0,
+        "pooled_log_loss": null
+      },
+      {
+        "conditioned_log_loss": 0.6839700410796558,
+        "labels": 2030,
+        "pooled_log_loss": 0.836679573060483
+      }
+    ],
+    "smoothing": "add-one legal pooled frequencies; hierarchical shrinkage by public context, strength and position",
+    "validation_hands_per_model": 3500
+  },
+  "format": "zoom8-hu-river-paired-v1",
+  "hero_hands": 29568,
+  "historical_first_action_D_vs_C_by_pool": {
+    "loose-aggressive": [],
+    "loose-passive": [],
+    "mixed": [],
+    "random-parameterized": [],
+    "tight-aggressive": [],
+    "tight-weak": [],
+    "unseen-combinations": []
+  },
+  "illegal_actions": 0,
+  "inputs": {
+    "adaptive_config": {
+      "adaptive_draws": [
+        48,
+        192,
+        640,
+        4096
+      ],
+      "budgets_ms": [
+        20,
+        300,
+        1000,
+        3000
+      ],
+      "decision_z": 2.4,
+      "gain_pot_fraction": 0.025,
+      "min_gain_bb": 0.2,
+      "min_openers": 36,
+      "minimum_draws": 16,
+      "new_commitment_cost": 0.055,
+      "teacher_draws": [
+        64,
+        128,
+        256,
+        512
+      ],
+      "version": 1
+    },
+    "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+    "arm_order": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "benchmark_source_sha256": "af1ee27c0b8f1862faa4d7c1990099fe4938d7587157e809f6a8e763cceb876c",
+    "cluster_deals": 6,
+    "deal_seed_domain": "035b76b4d94ac842",
+    "deals_per_cell": 48,
+    "deck_domain": "edf3055b6a1ca82e",
+    "fees": {
+      "cap_bb": 5,
+      "rake_bps": 500,
+      "rake_preflop": false
+    },
+    "hero_seat_order": [
+      "BTN",
+      "SB",
+      "BB",
+      "UTG",
+      "UTG+1",
+      "LJ",
+      "HJ",
+      "CO"
+    ],
+    "market_seed": "583b3b58e245c4ee",
+    "market_seed_domain": "99595a6c3e02143d",
+    "opponent_source_sha256": "ba50b67f91d1a781c6ae713908b9491edb276432433abe36eea1f60a0582449d",
+    "phase": "factor",
+    "pool_order": [
+      "tight-aggressive",
+      "loose-aggressive",
+      "loose-passive",
+      "tight-weak",
+      "mixed",
+      "random-parameterized",
+      "unseen-combinations"
+    ],
+    "runtime_budget_minutes": 8,
+    "stack_profiles_btn_first_chips": [
+      [
+        "50BB",
+        [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ]
+      ],
+      [
+        "75BB",
+        [
+          15000,
+          15000,
+          15000,
+          15000,
+          15000,
+          15000,
+          15000,
+          15000
+        ]
+      ],
+      [
+        "100BB",
+        [
+          20000,
+          20000,
+          20000,
+          20000,
+          20000,
+          20000,
+          20000,
+          20000
+        ]
+      ],
+      [
+        "150BB",
+        [
+          30000,
+          30000,
+          30000,
+          30000,
+          30000,
+          30000,
+          30000,
+          30000
+        ]
+      ],
+      [
+        "200BB",
+        [
+          40000,
+          40000,
+          40000,
+          40000,
+          40000,
+          40000,
+          40000,
+          40000
+        ]
+      ],
+      [
+        "250BB",
+        [
+          50000,
+          50000,
+          50000,
+          50000,
+          50000,
+          50000,
+          50000,
+          50000
+        ]
+      ],
+      [
+        "300BB",
+        [
+          60000,
+          60000,
+          60000,
+          60000,
+          60000,
+          60000,
+          60000,
+          60000
+        ]
+      ],
+      [
+        "mixed-1",
+        [
+          10001,
+          18001,
+          24001,
+          32001,
+          42001,
+          52001,
+          58001,
+          59999
+        ]
+      ],
+      [
+        "mixed-2",
+        [
+          58001,
+          12001,
+          50001,
+          22001,
+          16001,
+          56001,
+          36001,
+          40001
+        ]
+      ],
+      [
+        "mixed-3",
+        [
+          19001,
+          21001,
+          19501,
+          20501,
+          27001,
+          17001,
+          37001,
+          57001
+        ]
+      ],
+      [
+        "mixed-4",
+        [
+          51001,
+          59001,
+          41001,
+          54001,
+          31001,
+          46001,
+          23001,
+          11001
+        ]
+      ]
+    ],
+    "student_dataset_sha256": "14a4f7f979d99367198ad689a46b65407dc24715e16ab08855109d9bc74f9311",
+    "teacher_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d"
+  },
+  "inputs_sha256": "393f750810763c1c100ab7fa74bc22492e3aeb1c2809ceef795530005b4d1613",
+  "matching": "The four arms share a frozen Teacher prefix through the first eligible Hero turn, the same public-history-only opponent profile from disjoint warmups, and opponent randomness keyed by deck, street, seat and action ordinal. Each arm continues from that state. Later eligible Hero decisions run that arm again. Trigger frequency counts a hand once.",
+  "overall": {
+    "bb100": {
+      "A": 35.43714488636363,
+      "B": 44.28909632034632,
+      "C": 159.1636735660173,
+      "D": 165.35442031926408
+    },
+    "independent_clusters": 616,
+    "nonempty_clusters": 616,
+    "paired_bb100": {
+      "B-A_range_with_self_play": {
+        "lower95": -4.0215856404735195,
+        "mean": 8.851951433982684,
+        "upper95": 21.725488508438886
+      },
+      "C-A_response_with_original_range": {
+        "lower95": 101.24413167727714,
+        "mean": 123.72652867965368,
+        "upper95": 146.2089256820302
+      },
+      "D-A_both": {
+        "lower95": 106.74762680198491,
+        "mean": 129.91727543290042,
+        "upper95": 153.08692406381596
+      },
+      "D-B_response_with_independent_range": {
+        "lower95": 98.67337953117045,
+        "mean": 121.06532399891775,
+        "upper95": 143.45726846666503
+      },
+      "D-C_range_with_independent_response": {
+        "lower95": -1.3039405484366453,
+        "mean": 6.190746753246753,
+        "upper95": 13.685434054930152
+      },
+      "range_main_effect": {
+        "lower95": 0.03066897128152224,
+        "mean": 7.5213490936147185,
+        "upper95": 15.012029215947916
+      },
+      "range_response_interaction": {
+        "lower95": -17.47185741227868,
+        "mean": -2.661204680735931,
+        "upper95": 12.149448050806818
+      },
+      "response_main_effect": {
+        "lower95": 101.21598730665426,
+        "mean": 122.39592633928571,
+        "upper95": 143.57586537191716
+      }
+    },
+    "paired_terminal_hands": 29568,
+    "trigger_hands": 1859,
+    "trigger_rate": 0.06287202380952381
+  },
+  "paired_deck_clusters": [
+    {
+      "all_net_chips_by_arm": [
+        [
+          1078,
+          1078,
+          1078,
+          1078
+        ],
+        [
+          -15954,
+          -15954,
+          -15954,
+          -15954
+        ],
+        [
+          24499,
+          24499,
+          24499,
+          24499
+        ],
+        [
+          17561,
+          17561,
+          17561,
+          17561
+        ],
+        [
+          28902,
+          25132,
+          25132,
+          25132
+        ],
+        [
+          7764,
+          9854,
+          9854,
+          9854
+        ],
+        [
+          -4505,
+          -4505,
+          -4505,
+          -4505
+        ],
+        [
+          6049,
+          6049,
+          6049,
+          6049
+        ]
+      ],
+      "lineup": "50BB",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          1240,
+          1240,
+          1240,
+          1240
+        ],
+        [
+          -2250,
+          -2250,
+          -2250,
+          -2250
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1470,
+          -2300,
+          -2300,
+          -2300
+        ],
+        [
+          -800,
+          1290,
+          1290,
+          1290
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -19411,
+          -19411,
+          -19411,
+          -19411
+        ],
+        [
+          36966,
+          36966,
+          36966,
+          36966
+        ],
+        [
+          1065,
+          1065,
+          1065,
+          1065
+        ],
+        [
+          5696,
+          5696,
+          10390,
+          10390
+        ],
+        [
+          5240,
+          5240,
+          5240,
+          5240
+        ],
+        [
+          45683,
+          48183,
+          48183,
+          48183
+        ],
+        [
+          -49691,
+          -49691,
+          -46391,
+          -49691
+        ],
+        [
+          -10960,
+          -10960,
+          -10960,
+          -10960
+        ]
+      ],
+      "lineup": "50BB",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -400,
+          -400,
+          -400,
+          -400
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -10000,
+          -10000,
+          -5306,
+          -5306
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6200,
+          8700,
+          8700,
+          8700
+        ],
+        [
+          -5750,
+          -5750,
+          -2450,
+          -5750
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -13979,
+          -13979,
+          -12376,
+          -13979
+        ],
+        [
+          -21355,
+          -25975,
+          -17655,
+          -17655
+        ],
+        [
+          21750,
+          21750,
+          21750,
+          21750
+        ],
+        [
+          -19060,
+          -4560,
+          -14860,
+          -12360
+        ],
+        [
+          44560,
+          44560,
+          45842,
+          44560
+        ],
+        [
+          -64844,
+          -64844,
+          -58755,
+          -54655
+        ],
+        [
+          30255,
+          31992,
+          27288,
+          31488
+        ],
+        [
+          -22506,
+          -21906,
+          -8072,
+          -12432
+        ]
+      ],
+      "lineup": "50BB",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        3,
+        4,
+        0,
+        4,
+        1,
+        10,
+        7,
+        8
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -9456,
+          -9456,
+          -7853,
+          -9456
+        ],
+        [
+          7500,
+          2880,
+          11200,
+          11200
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -22250,
+          -7750,
+          -18050,
+          -15550
+        ],
+        [
+          283,
+          283,
+          1565,
+          283
+        ],
+        [
+          -64039,
+          -64039,
+          -57950,
+          -53850
+        ],
+        [
+          -9796,
+          -8059,
+          -12763,
+          -8563
+        ],
+        [
+          -28186,
+          -27586,
+          -13752,
+          -18112
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -3594,
+          1098,
+          29999,
+          31099
+        ],
+        [
+          21725,
+          21725,
+          21725,
+          21725
+        ],
+        [
+          11245,
+          14388,
+          4945,
+          8088
+        ],
+        [
+          3615,
+          3615,
+          6915,
+          6915
+        ],
+        [
+          -6805,
+          -8800,
+          95,
+          95
+        ],
+        [
+          -24206,
+          -26456,
+          -19956,
+          -19956
+        ],
+        [
+          -28455,
+          -28455,
+          -23217,
+          -23217
+        ],
+        [
+          28718,
+          28718,
+          30830,
+          30830
+        ]
+      ],
+      "lineup": "50BB",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        11,
+        0,
+        5,
+        4,
+        5,
+        5,
+        3,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -18794,
+          -14102,
+          14799,
+          15899
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          14900,
+          18043,
+          8600,
+          11743
+        ],
+        [
+          -12730,
+          -12730,
+          -9430,
+          -9430
+        ],
+        [
+          -4805,
+          -6800,
+          2095,
+          2095
+        ],
+        [
+          -9600,
+          -11850,
+          -5350,
+          -5350
+        ],
+        [
+          -18625,
+          -18625,
+          -13387,
+          -13387
+        ],
+        [
+          -12407,
+          -12407,
+          -10295,
+          -10295
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          18125,
+          21535,
+          25875,
+          29595
+        ],
+        [
+          2836,
+          179,
+          2806,
+          149
+        ],
+        [
+          16188,
+          16188,
+          16188,
+          16188
+        ],
+        [
+          16038,
+          17388,
+          18738,
+          18738
+        ],
+        [
+          1431,
+          4747,
+          1431,
+          4747
+        ],
+        [
+          -22894,
+          -28194,
+          -22658,
+          -22658
+        ],
+        [
+          -47277,
+          -36197,
+          -12279,
+          -10959
+        ],
+        [
+          -1894,
+          90,
+          5309,
+          7935
+        ]
+      ],
+      "lineup": "50BB",
+      "pool": "mixed",
+      "trigger_hands": [
+        5,
+        5,
+        2,
+        3,
+        1,
+        6,
+        10,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -19070,
+          -15660,
+          -11320,
+          -7600
+        ],
+        [
+          1011,
+          -1646,
+          981,
+          -1676
+        ],
+        [
+          5725,
+          5725,
+          5725,
+          5725
+        ],
+        [
+          2900,
+          4250,
+          5600,
+          5600
+        ],
+        [
+          -6082,
+          -2766,
+          -6082,
+          -2766
+        ],
+        [
+          -28336,
+          -33636,
+          -28100,
+          -28100
+        ],
+        [
+          -58037,
+          -46957,
+          -23039,
+          -21719
+        ],
+        [
+          -8938,
+          -6954,
+          -1735,
+          891
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -23670,
+          -18720,
+          -10470,
+          -10470
+        ],
+        [
+          -7088,
+          -4988,
+          12087,
+          12087
+        ],
+        [
+          44046,
+          44046,
+          17558,
+          17558
+        ],
+        [
+          23165,
+          21975,
+          25365,
+          25365
+        ],
+        [
+          41339,
+          50931,
+          49499,
+          49499
+        ],
+        [
+          22424,
+          22424,
+          22424,
+          22424
+        ],
+        [
+          -26518,
+          -26518,
+          -26518,
+          -26518
+        ],
+        [
+          12430,
+          13652,
+          12430,
+          12430
+        ]
+      ],
+      "lineup": "50BB",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        3,
+        6,
+        5,
+        3,
+        7,
+        1,
+        1,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -17780,
+          -12830,
+          -4580,
+          -4580
+        ],
+        [
+          -26300,
+          -24200,
+          -7125,
+          -7125
+        ],
+        [
+          27102,
+          27102,
+          614,
+          614
+        ],
+        [
+          15162,
+          13972,
+          17362,
+          17362
+        ],
+        [
+          16855,
+          26447,
+          25015,
+          25015
+        ],
+        [
+          -2084,
+          -2084,
+          -2084,
+          -2084
+        ],
+        [
+          -2150,
+          -2150,
+          -2150,
+          -2150
+        ],
+        [
+          1620,
+          2842,
+          1620,
+          1620
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          29645,
+          29645,
+          15545,
+          23245
+        ],
+        [
+          33218,
+          32173,
+          33218,
+          32173
+        ],
+        [
+          28999,
+          32059,
+          35389,
+          35389
+        ],
+        [
+          32944,
+          32944,
+          34949,
+          29315
+        ],
+        [
+          35252,
+          35252,
+          35252,
+          35252
+        ],
+        [
+          -13225,
+          -13225,
+          -9137,
+          -9137
+        ],
+        [
+          29576,
+          29576,
+          29576,
+          29576
+        ],
+        [
+          -8440,
+          -8440,
+          -2095,
+          -2095
+        ]
+      ],
+      "lineup": "50BB",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        3,
+        1,
+        3,
+        3,
+        1,
+        1,
+        1,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -8400,
+          -8400,
+          -22500,
+          -14800
+        ],
+        [
+          1290,
+          245,
+          1290,
+          245
+        ],
+        [
+          5335,
+          8395,
+          11725,
+          11725
+        ],
+        [
+          5254,
+          5254,
+          7259,
+          1625
+        ],
+        [
+          11000,
+          11000,
+          11000,
+          11000
+        ],
+        [
+          -10000,
+          -10000,
+          -5912,
+          -5912
+        ],
+        [
+          -2650,
+          -2650,
+          -2650,
+          -2650
+        ],
+        [
+          -10800,
+          -10800,
+          -4455,
+          -4455
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          11095,
+          11095,
+          -2905,
+          -2905
+        ],
+        [
+          16417,
+          16417,
+          10898,
+          10898
+        ],
+        [
+          22288,
+          22288,
+          22288,
+          22288
+        ],
+        [
+          29,
+          -277,
+          9925,
+          9925
+        ],
+        [
+          -14313,
+          -6825,
+          -9521,
+          -9521
+        ],
+        [
+          8894,
+          8894,
+          8894,
+          8894
+        ],
+        [
+          14764,
+          14764,
+          14764,
+          14764
+        ],
+        [
+          9618,
+          9618,
+          9618,
+          9618
+        ]
+      ],
+      "lineup": "75BB",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        1,
+        1,
+        0,
+        1,
+        2,
+        0,
+        1,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -1000,
+          -1000,
+          -15000,
+          -15000
+        ],
+        [
+          8379,
+          8379,
+          2860,
+          2860
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -14694,
+          -15000,
+          -4798,
+          -4798
+        ],
+        [
+          -14526,
+          -7038,
+          -9734,
+          -9734
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2534,
+          2534,
+          2534,
+          2534
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -51974,
+          -51974,
+          -51974,
+          -51974
+        ],
+        [
+          11113,
+          11113,
+          11113,
+          11113
+        ],
+        [
+          -11338,
+          -11338,
+          -1838,
+          -1838
+        ],
+        [
+          -26791,
+          -19056,
+          -30862,
+          -30862
+        ],
+        [
+          106892,
+          106892,
+          106892,
+          106892
+        ],
+        [
+          65200,
+          72450,
+          81240,
+          81240
+        ],
+        [
+          7415,
+          7415,
+          7415,
+          7415
+        ],
+        [
+          -2579,
+          -2579,
+          -2579,
+          -8089
+        ]
+      ],
+      "lineup": "75BB",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        0,
+        0,
+        1,
+        3,
+        0,
+        3,
+        0,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -15000,
+          -15000,
+          -5500,
+          -5500
+        ],
+        [
+          579,
+          8314,
+          -3492,
+          -3492
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6918,
+          14168,
+          22958,
+          22958
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          4635,
+          4635,
+          4635,
+          -875
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          25836,
+          26001,
+          31786,
+          34386
+        ],
+        [
+          48861,
+          86721,
+          92491,
+          88991
+        ],
+        [
+          -45279,
+          -37479,
+          -20234,
+          -16534
+        ],
+        [
+          57273,
+          61473,
+          28843,
+          30943
+        ],
+        [
+          25883,
+          27533,
+          25883,
+          29483
+        ],
+        [
+          9008,
+          14192,
+          35362,
+          33062
+        ],
+        [
+          -51672,
+          -51672,
+          -29317,
+          -29317
+        ],
+        [
+          -11813,
+          -28625,
+          2237,
+          13387
+        ]
+      ],
+      "lineup": "75BB",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        3,
+        8,
+        6,
+        11,
+        4,
+        7,
+        6,
+        11
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -6430,
+          -6265,
+          -480,
+          2120
+        ],
+        [
+          520,
+          38380,
+          44150,
+          40650
+        ],
+        [
+          -32845,
+          -25045,
+          -7800,
+          -4100
+        ],
+        [
+          27335,
+          31535,
+          -1095,
+          1005
+        ],
+        [
+          1300,
+          2950,
+          1300,
+          4900
+        ],
+        [
+          -40650,
+          -35466,
+          -14296,
+          -16596
+        ],
+        [
+          -550,
+          -550,
+          21805,
+          21805
+        ],
+        [
+          -31208,
+          -48020,
+          -17158,
+          -6008
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          35576,
+          31027,
+          47496,
+          41989
+        ],
+        [
+          -31610,
+          -31610,
+          -10910,
+          -10910
+        ],
+        [
+          -27912,
+          -27912,
+          -40267,
+          -40267
+        ],
+        [
+          12424,
+          8074,
+          16774,
+          16774
+        ],
+        [
+          15528,
+          -3051,
+          22245,
+          23545
+        ],
+        [
+          26200,
+          26200,
+          28575,
+          26200
+        ],
+        [
+          36558,
+          36558,
+          62450,
+          62450
+        ],
+        [
+          26940,
+          26940,
+          26940,
+          26940
+        ]
+      ],
+      "lineup": "75BB",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        6,
+        4,
+        3,
+        1,
+        11,
+        3,
+        8,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          11011,
+          6462,
+          22931,
+          17424
+        ],
+        [
+          -52250,
+          -52250,
+          -31550,
+          -31550
+        ],
+        [
+          -11579,
+          -11579,
+          -23934,
+          -23934
+        ],
+        [
+          -8250,
+          -12600,
+          -3900,
+          -3900
+        ],
+        [
+          -2567,
+          -21146,
+          4150,
+          5450
+        ],
+        [
+          -458,
+          -458,
+          1917,
+          -458
+        ],
+        [
+          -7892,
+          -7892,
+          18000,
+          18000
+        ],
+        [
+          1375,
+          1375,
+          1375,
+          1375
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -1154,
+          2116,
+          2561,
+          5831
+        ],
+        [
+          13936,
+          13936,
+          13936,
+          13936
+        ],
+        [
+          -9487,
+          -9487,
+          -5257,
+          -5257
+        ],
+        [
+          -40542,
+          -40542,
+          -51340,
+          -51340
+        ],
+        [
+          6276,
+          19796,
+          16404,
+          10464
+        ],
+        [
+          47712,
+          43833,
+          46862,
+          46862
+        ],
+        [
+          -59446,
+          -67046,
+          -45486,
+          -45486
+        ],
+        [
+          230,
+          3680,
+          3680,
+          3680
+        ]
+      ],
+      "lineup": "75BB",
+      "pool": "mixed",
+      "trigger_hands": [
+        4,
+        1,
+        3,
+        3,
+        6,
+        4,
+        6,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          17316,
+          20586,
+          21031,
+          24301
+        ],
+        [
+          8480,
+          8480,
+          8480,
+          8480
+        ],
+        [
+          -7320,
+          -7320,
+          -3090,
+          -3090
+        ],
+        [
+          5220,
+          5220,
+          -5578,
+          -5578
+        ],
+        [
+          -8100,
+          5420,
+          2028,
+          -3912
+        ],
+        [
+          -25997,
+          -29876,
+          -26847,
+          -26847
+        ],
+        [
+          -29960,
+          -37560,
+          -16000,
+          -16000
+        ],
+        [
+          -6150,
+          -2700,
+          -2700,
+          -2700
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          2805,
+          2805,
+          6405,
+          6405
+        ],
+        [
+          -20358,
+          -20358,
+          -20358,
+          -11531
+        ],
+        [
+          -19177,
+          -19177,
+          -19177,
+          -19177
+        ],
+        [
+          87143,
+          87143,
+          87143,
+          87143
+        ],
+        [
+          5409,
+          5409,
+          5409,
+          5409
+        ],
+        [
+          24687,
+          24687,
+          27347,
+          27347
+        ],
+        [
+          20069,
+          20069,
+          16867,
+          20069
+        ],
+        [
+          14144,
+          14144,
+          32961,
+          21276
+        ]
+      ],
+      "lineup": "75BB",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        4,
+        2,
+        2,
+        1,
+        0,
+        2,
+        1,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -10552,
+          -10552,
+          -6952,
+          -6952
+        ],
+        [
+          11773,
+          11773,
+          11773,
+          20600
+        ],
+        [
+          -4144,
+          -4144,
+          -4144,
+          -4144
+        ],
+        [
+          16764,
+          16764,
+          16764,
+          16764
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -2000,
+          -2000,
+          660,
+          660
+        ],
+        [
+          3434,
+          3434,
+          232,
+          3434
+        ],
+        [
+          -11784,
+          -11784,
+          7033,
+          -4652
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -9499,
+          -9499,
+          -9499,
+          -9499
+        ],
+        [
+          -11720,
+          -11720,
+          -8720,
+          -8720
+        ],
+        [
+          -5838,
+          -438,
+          -10588,
+          -15338
+        ],
+        [
+          -14006,
+          1023,
+          7673,
+          12773
+        ],
+        [
+          10997,
+          11972,
+          20572,
+          20572
+        ],
+        [
+          10357,
+          6157,
+          6157,
+          6157
+        ],
+        [
+          5716,
+          5716,
+          5716,
+          15752
+        ],
+        [
+          22496,
+          22496,
+          29696,
+          29696
+        ]
+      ],
+      "lineup": "75BB",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        1,
+        3,
+        3,
+        4,
+        2,
+        3,
+        2,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          5290,
+          5290,
+          5290,
+          5290
+        ],
+        [
+          -8350,
+          -8350,
+          -5350,
+          -5350
+        ],
+        [
+          7450,
+          12850,
+          2700,
+          -2050
+        ],
+        [
+          -35238,
+          -20209,
+          -13559,
+          -8459
+        ],
+        [
+          -14600,
+          -13625,
+          -5025,
+          -5025
+        ],
+        [
+          4160,
+          -40,
+          -40,
+          -40
+        ],
+        [
+          -9494,
+          -9494,
+          -9494,
+          542
+        ],
+        [
+          5600,
+          5600,
+          12800,
+          12800
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -24629,
+          -24629,
+          -28409,
+          -28409
+        ],
+        [
+          -3320,
+          -3320,
+          14580,
+          14580
+        ],
+        [
+          13275,
+          13275,
+          13275,
+          13275
+        ],
+        [
+          -18904,
+          -18904,
+          -21534,
+          -21534
+        ],
+        [
+          19258,
+          19258,
+          22976,
+          22976
+        ],
+        [
+          -424,
+          1409,
+          1409,
+          1409
+        ],
+        [
+          1678,
+          1678,
+          1678,
+          1678
+        ],
+        [
+          -1440,
+          23683,
+          33503,
+          33503
+        ]
+      ],
+      "lineup": "100BB",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        2,
+        1,
+        0,
+        3,
+        1,
+        1,
+        0,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          3941,
+          3941,
+          161,
+          161
+        ],
+        [
+          -20000,
+          -20000,
+          -2100,
+          -2100
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -24030,
+          -24030,
+          -26660,
+          -26660
+        ],
+        [
+          55,
+          55,
+          3773,
+          3773
+        ],
+        [
+          -5399,
+          -3566,
+          -3566,
+          -3566
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3207,
+          28330,
+          38150,
+          38150
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -26414,
+          -21664,
+          -28914,
+          -28914
+        ],
+        [
+          -6095,
+          -6095,
+          -18635,
+          -18635
+        ],
+        [
+          13175,
+          18007,
+          17393,
+          17393
+        ],
+        [
+          76324,
+          76324,
+          76324,
+          76324
+        ],
+        [
+          95445,
+          95445,
+          95445,
+          95445
+        ],
+        [
+          10702,
+          10702,
+          10702,
+          10702
+        ],
+        [
+          61022,
+          61022,
+          61022,
+          61022
+        ],
+        [
+          2714,
+          25614,
+          38014,
+          38014
+        ]
+      ],
+      "lineup": "100BB",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -2250,
+          2500,
+          -4750,
+          -4750
+        ],
+        [
+          6590,
+          6590,
+          -5950,
+          -5950
+        ],
+        [
+          -11284,
+          -6452,
+          -7066,
+          -7066
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -40000,
+          -17100,
+          -4700,
+          -4700
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -15788,
+          -12422,
+          17640,
+          16860
+        ],
+        [
+          75031,
+          59371,
+          81787,
+          87187
+        ],
+        [
+          -19023,
+          -26523,
+          5897,
+          22097
+        ],
+        [
+          39869,
+          39869,
+          38777,
+          55227
+        ],
+        [
+          95561,
+          69711,
+          90672,
+          90672
+        ],
+        [
+          -9040,
+          3690,
+          40650,
+          45650
+        ],
+        [
+          -40601,
+          -17901,
+          -7335,
+          -7335
+        ],
+        [
+          43312,
+          31812,
+          37357,
+          37357
+        ]
+      ],
+      "lineup": "100BB",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        8,
+        5,
+        6,
+        4,
+        7,
+        7,
+        8,
+        5
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          464,
+          3830,
+          33892,
+          33112
+        ],
+        [
+          30310,
+          14650,
+          37066,
+          42466
+        ],
+        [
+          -19870,
+          -27370,
+          5050,
+          21250
+        ],
+        [
+          5086,
+          5086,
+          3994,
+          20444
+        ],
+        [
+          -33561,
+          -59411,
+          -38450,
+          -38450
+        ],
+        [
+          -33790,
+          -21060,
+          15900,
+          20900
+        ],
+        [
+          -63066,
+          -40366,
+          -29800,
+          -29800
+        ],
+        [
+          -2050,
+          -13550,
+          -8005,
+          -8005
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -46919,
+          -2395,
+          2905,
+          2905
+        ],
+        [
+          22649,
+          22649,
+          22649,
+          22649
+        ],
+        [
+          -31612,
+          -35289,
+          -35839,
+          -18039
+        ],
+        [
+          28175,
+          28175,
+          30375,
+          30375
+        ],
+        [
+          21690,
+          21690,
+          21690,
+          21690
+        ],
+        [
+          54034,
+          54034,
+          51834,
+          51834
+        ],
+        [
+          -48208,
+          -90340,
+          -8724,
+          -8724
+        ],
+        [
+          -473,
+          -473,
+          -473,
+          -473
+        ]
+      ],
+      "lineup": "100BB",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        3,
+        0,
+        7,
+        2,
+        0,
+        1,
+        5,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -57124,
+          -12600,
+          -7300,
+          -7300
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -31723,
+          -35400,
+          -35950,
+          -18150
+        ],
+        [
+          -3605,
+          -3605,
+          -1405,
+          -1405
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          19400,
+          19400,
+          17200,
+          17200
+        ],
+        [
+          -57868,
+          -100000,
+          -18384,
+          -18384
+        ],
+        [
+          3120,
+          3120,
+          3120,
+          3120
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          39784,
+          39784,
+          39784,
+          39784
+        ],
+        [
+          44114,
+          44114,
+          44114,
+          44114
+        ],
+        [
+          -53911,
+          -53911,
+          -36960,
+          -36960
+        ],
+        [
+          -31160,
+          -22490,
+          -28174,
+          -24684
+        ],
+        [
+          103695,
+          103695,
+          96479,
+          89567
+        ],
+        [
+          -83046,
+          -91898,
+          -55567,
+          -55567
+        ],
+        [
+          2008,
+          2008,
+          16058,
+          16058
+        ],
+        [
+          -15289,
+          -13315,
+          31995,
+          31355
+        ]
+      ],
+      "lineup": "100BB",
+      "pool": "mixed",
+      "trigger_hands": [
+        2,
+        0,
+        7,
+        6,
+        3,
+        5,
+        2,
+        10
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          19632,
+          19632,
+          19632,
+          19632
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -56665,
+          -56665,
+          -39714,
+          -39714
+        ],
+        [
+          5604,
+          14274,
+          8590,
+          12080
+        ],
+        [
+          36735,
+          36735,
+          29519,
+          22607
+        ],
+        [
+          -11676,
+          -20528,
+          15803,
+          15803
+        ],
+        [
+          -20800,
+          -20800,
+          -6750,
+          -6750
+        ],
+        [
+          -9382,
+          -7408,
+          37902,
+          37262
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          111094,
+          115624,
+          125719,
+          125719
+        ],
+        [
+          464,
+          30654,
+          39854,
+          39854
+        ],
+        [
+          -41308,
+          -46775,
+          -46775,
+          -46775
+        ],
+        [
+          -19312,
+          -19312,
+          -19375,
+          -19375
+        ],
+        [
+          21047,
+          18198,
+          21047,
+          21047
+        ],
+        [
+          -28763,
+          -20963,
+          -28763,
+          -28763
+        ],
+        [
+          -8372,
+          -8372,
+          -8372,
+          -8372
+        ],
+        [
+          -20784,
+          -20784,
+          -20784,
+          -20784
+        ]
+      ],
+      "lineup": "100BB",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        2,
+        5,
+        1,
+        3,
+        1,
+        1,
+        0,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          6895,
+          11425,
+          21520,
+          21520
+        ],
+        [
+          -27090,
+          3100,
+          12300,
+          12300
+        ],
+        [
+          -14533,
+          -20000,
+          -20000,
+          -20000
+        ],
+        [
+          20158,
+          20158,
+          20095,
+          20095
+        ],
+        [
+          -5448,
+          -8297,
+          -5448,
+          -5448
+        ],
+        [
+          8200,
+          16000,
+          8200,
+          8200
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3810,
+          3810,
+          3810,
+          3810
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          16092,
+          -1458,
+          7542,
+          7542
+        ],
+        [
+          34976,
+          28176,
+          42176,
+          28876
+        ],
+        [
+          -47380,
+          -43030,
+          -34630,
+          -38579
+        ],
+        [
+          15310,
+          15310,
+          26837,
+          16383
+        ],
+        [
+          22557,
+          22557,
+          28939,
+          28939
+        ],
+        [
+          -8301,
+          -19941,
+          -8301,
+          -8301
+        ],
+        [
+          33629,
+          33629,
+          33629,
+          33629
+        ],
+        [
+          20016,
+          31416,
+          31416,
+          31416
+        ]
+      ],
+      "lineup": "100BB",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        3,
+        7,
+        6,
+        3,
+        2,
+        5,
+        0,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          660,
+          -16890,
+          -7890,
+          -7890
+        ],
+        [
+          -1900,
+          -8700,
+          5300,
+          -8000
+        ],
+        [
+          -40846,
+          -36496,
+          -28096,
+          -32045
+        ],
+        [
+          -22568,
+          -22568,
+          -11041,
+          -21495
+        ],
+        [
+          18109,
+          18109,
+          24491,
+          24491
+        ],
+        [
+          -25825,
+          -37465,
+          -25825,
+          -25825
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8800,
+          20200,
+          20200,
+          20200
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          1229,
+          1229,
+          1229,
+          1229
+        ],
+        [
+          20873,
+          20873,
+          20873,
+          20873
+        ],
+        [
+          10168,
+          10168,
+          10168,
+          10168
+        ],
+        [
+          48344,
+          48344,
+          48344,
+          48344
+        ],
+        [
+          -5583,
+          -5583,
+          -5583,
+          -5583
+        ],
+        [
+          7576,
+          4783,
+          709,
+          709
+        ],
+        [
+          -11525,
+          -11525,
+          -11525,
+          -11525
+        ],
+        [
+          18992,
+          18992,
+          18992,
+          18992
+        ]
+      ],
+      "lineup": "150BB",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        0,
+        2,
+        0,
+        0,
+        2,
+        2,
+        0,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -6757,
+          -6757,
+          -6757,
+          -6757
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -9543,
+          -9543,
+          -9543,
+          -9543
+        ],
+        [
+          -9,
+          -2802,
+          -6876,
+          -6876
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          36468,
+          36468,
+          36468,
+          36468
+        ],
+        [
+          16964,
+          16964,
+          16964,
+          16964
+        ],
+        [
+          86078,
+          86078,
+          86078,
+          86078
+        ],
+        [
+          94516,
+          96507,
+          111506,
+          111506
+        ],
+        [
+          -109963,
+          -109963,
+          -109963,
+          -109963
+        ],
+        [
+          -12543,
+          -12543,
+          -12543,
+          -12543
+        ],
+        [
+          52131,
+          52131,
+          52131,
+          52131
+        ],
+        [
+          -37854,
+          -37854,
+          -37854,
+          -37854
+        ]
+      ],
+      "lineup": "150BB",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        1,
+        2,
+        4,
+        2,
+        0,
+        1,
+        1,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          6792,
+          6792,
+          6792,
+          6792
+        ],
+        [
+          36744,
+          36744,
+          36744,
+          36744
+        ],
+        [
+          17245,
+          17245,
+          17245,
+          17245
+        ],
+        [
+          17530,
+          19521,
+          34520,
+          34520
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -2500,
+          -2500,
+          -2500,
+          -2500
+        ],
+        [
+          15945,
+          15945,
+          15945,
+          15945
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -5422,
+          30128,
+          36473,
+          53073
+        ],
+        [
+          -29755,
+          -25613,
+          -18263,
+          -24184
+        ],
+        [
+          22080,
+          30030,
+          68730,
+          78130
+        ],
+        [
+          102182,
+          87701,
+          126044,
+          104960
+        ],
+        [
+          -63769,
+          -95579,
+          -73869,
+          -18119
+        ],
+        [
+          -54892,
+          -35102,
+          25305,
+          25305
+        ],
+        [
+          -62245,
+          -43804,
+          356,
+          23356
+        ],
+        [
+          -195343,
+          -177693,
+          -97613,
+          -97613
+        ]
+      ],
+      "lineup": "150BB",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        9,
+        11,
+        3,
+        6,
+        11,
+        10,
+        8,
+        7
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -35395,
+          155,
+          6500,
+          23100
+        ],
+        [
+          -91857,
+          -87715,
+          -80365,
+          -86286
+        ],
+        [
+          -38050,
+          -30100,
+          8600,
+          18000
+        ],
+        [
+          71522,
+          57041,
+          95384,
+          74300
+        ],
+        [
+          -7370,
+          -39180,
+          -17470,
+          38280
+        ],
+        [
+          -165317,
+          -145527,
+          -85120,
+          -85120
+        ],
+        [
+          -97501,
+          -79060,
+          -34900,
+          -11900
+        ],
+        [
+          -141988,
+          -124338,
+          -44258,
+          -44258
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          5770,
+          5770,
+          5770,
+          5770
+        ],
+        [
+          17885,
+          17885,
+          17885,
+          17885
+        ],
+        [
+          21150,
+          21150,
+          21150,
+          21150
+        ],
+        [
+          23642,
+          23642,
+          23642,
+          23642
+        ],
+        [
+          -46316,
+          -57692,
+          980,
+          7980
+        ],
+        [
+          35739,
+          39189,
+          64918,
+          64918
+        ],
+        [
+          18985,
+          18985,
+          -5965,
+          -5965
+        ],
+        [
+          -41041,
+          -29365,
+          -8765,
+          -8765
+        ]
+      ],
+      "lineup": "150BB",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        1,
+        0,
+        0,
+        1,
+        4,
+        5,
+        1,
+        7
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -800,
+          -800,
+          -800,
+          -800
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6767,
+          6767,
+          6767,
+          6767
+        ],
+        [
+          -59456,
+          -70832,
+          -12160,
+          -5160
+        ],
+        [
+          24507,
+          27957,
+          53686,
+          53686
+        ],
+        [
+          -5050,
+          -5050,
+          -30000,
+          -30000
+        ],
+        [
+          -53386,
+          -41710,
+          -21110,
+          -21110
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -943,
+          13207,
+          3057,
+          -17193
+        ],
+        [
+          -28630,
+          -28630,
+          -11130,
+          -11130
+        ],
+        [
+          -58287,
+          -66967,
+          -45017,
+          -45017
+        ],
+        [
+          -74291,
+          -47741,
+          -58943,
+          -54779
+        ],
+        [
+          -32500,
+          -32500,
+          -14256,
+          -5349
+        ],
+        [
+          -73111,
+          -73111,
+          -103261,
+          -103261
+        ],
+        [
+          -16638,
+          -16638,
+          -5691,
+          -5691
+        ],
+        [
+          77482,
+          78482,
+          78482,
+          79482
+        ]
+      ],
+      "lineup": "150BB",
+      "pool": "mixed",
+      "trigger_hands": [
+        3,
+        4,
+        2,
+        8,
+        4,
+        5,
+        2,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -8550,
+          5600,
+          -4550,
+          -24800
+        ],
+        [
+          -17960,
+          -17960,
+          -460,
+          -460
+        ],
+        [
+          -51320,
+          -60000,
+          -38050,
+          -38050
+        ],
+        [
+          5478,
+          32028,
+          20826,
+          24990
+        ],
+        [
+          -15590,
+          -15590,
+          2654,
+          11561
+        ],
+        [
+          -85312,
+          -85312,
+          -115462,
+          -115462
+        ],
+        [
+          -11647,
+          -11647,
+          -700,
+          -700
+        ],
+        [
+          -2900,
+          -1900,
+          -1900,
+          -900
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          48103,
+          44703,
+          20703,
+          9158
+        ],
+        [
+          -8835,
+          -8835,
+          -8835,
+          -8835
+        ],
+        [
+          4483,
+          4483,
+          4483,
+          4483
+        ],
+        [
+          -34489,
+          -38352,
+          -20174,
+          -31257
+        ],
+        [
+          38214,
+          38214,
+          61858,
+          61858
+        ],
+        [
+          -44747,
+          -44747,
+          -44747,
+          -44747
+        ],
+        [
+          -70780,
+          -40330,
+          -35000,
+          -35000
+        ],
+        [
+          2821,
+          2821,
+          17840,
+          17840
+        ]
+      ],
+      "lineup": "150BB",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        3,
+        0,
+        1,
+        6,
+        4,
+        0,
+        5,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          92,
+          -3308,
+          -27308,
+          -38853
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -5650,
+          -5650,
+          -5650,
+          -5650
+        ],
+        [
+          -16943,
+          -20806,
+          -2628,
+          -13711
+        ],
+        [
+          1884,
+          1884,
+          25528,
+          25528
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -52266,
+          -21816,
+          -16486,
+          -16486
+        ],
+        [
+          -20791,
+          -20791,
+          -5772,
+          -5772
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -46834,
+          -46834,
+          -69534,
+          -69534
+        ],
+        [
+          21,
+          21,
+          21,
+          21
+        ],
+        [
+          36477,
+          36477,
+          36477,
+          36477
+        ],
+        [
+          33555,
+          44180,
+          53180,
+          53180
+        ],
+        [
+          -64233,
+          -64233,
+          -64233,
+          -64233
+        ],
+        [
+          4832,
+          22273,
+          14563,
+          42013
+        ],
+        [
+          13916,
+          13916,
+          13916,
+          13916
+        ],
+        [
+          -20271,
+          -47671,
+          -28101,
+          -25201
+        ]
+      ],
+      "lineup": "150BB",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        5,
+        0,
+        5
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -580,
+          -580,
+          -23280,
+          -23280
+        ],
+        [
+          30400,
+          30400,
+          30400,
+          30400
+        ],
+        [
+          21532,
+          21532,
+          21532,
+          21532
+        ],
+        [
+          9875,
+          20500,
+          29500,
+          29500
+        ],
+        [
+          -2800,
+          -2800,
+          -2800,
+          -2800
+        ],
+        [
+          -18231,
+          -790,
+          -8500,
+          18950
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2550,
+          -24850,
+          -5280,
+          -2380
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -29138,
+          -29138,
+          -29138,
+          -29138
+        ],
+        [
+          -9959,
+          -9959,
+          -9959,
+          -9959
+        ],
+        [
+          33467,
+          33467,
+          33467,
+          33467
+        ],
+        [
+          11640,
+          11640,
+          14781,
+          14781
+        ],
+        [
+          -5628,
+          -5628,
+          -5628,
+          -5628
+        ],
+        [
+          5439,
+          5439,
+          5439,
+          5439
+        ],
+        [
+          -41481,
+          -41481,
+          -41481,
+          -41481
+        ],
+        [
+          -10983,
+          -10983,
+          -10983,
+          -10983
+        ]
+      ],
+      "lineup": "200BB",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        0,
+        3,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -78,
+          -78,
+          -78,
+          -78
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -2016,
+          -2016,
+          1125,
+          1125
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          125884,
+          110887,
+          97487,
+          110887
+        ],
+        [
+          96886,
+          96886,
+          96886,
+          96886
+        ],
+        [
+          -21044,
+          -21044,
+          -21044,
+          -21044
+        ],
+        [
+          -23110,
+          -23110,
+          -23110,
+          -23110
+        ],
+        [
+          -35533,
+          -35533,
+          -35533,
+          -35533
+        ],
+        [
+          16334,
+          16334,
+          3178,
+          3178
+        ],
+        [
+          -18333,
+          -18333,
+          3462,
+          13198
+        ],
+        [
+          105373,
+          105373,
+          105373,
+          105373
+        ]
+      ],
+      "lineup": "200BB",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        2,
+        0,
+        2,
+        0,
+        0,
+        2,
+        1,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -12725,
+          -27722,
+          -41122,
+          -27722
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1800,
+          1800,
+          1800,
+          1800
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38166,
+          38166,
+          25010,
+          25010
+        ],
+        [
+          -40000,
+          -40000,
+          -18205,
+          -8469
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          60565,
+          50919,
+          50375,
+          50375
+        ],
+        [
+          -101085,
+          -124191,
+          947,
+          -31561
+        ],
+        [
+          33088,
+          -37583,
+          62654,
+          70054
+        ],
+        [
+          104258,
+          97484,
+          179833,
+          179833
+        ],
+        [
+          -15754,
+          -11240,
+          25396,
+          25396
+        ],
+        [
+          37637,
+          37637,
+          64437,
+          64437
+        ],
+        [
+          -56048,
+          -56048,
+          -19354,
+          5246
+        ],
+        [
+          118696,
+          137859,
+          177436,
+          177436
+        ]
+      ],
+      "lineup": "200BB",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        4,
+        7,
+        8,
+        9,
+        7,
+        5,
+        8,
+        7
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          4664,
+          -4982,
+          -5526,
+          -5526
+        ],
+        [
+          -68610,
+          -91716,
+          33422,
+          914
+        ],
+        [
+          3591,
+          -67080,
+          33157,
+          40557
+        ],
+        [
+          22424,
+          15650,
+          97999,
+          97999
+        ],
+        [
+          -48145,
+          -43631,
+          -6995,
+          -6995
+        ],
+        [
+          41263,
+          41263,
+          68063,
+          68063
+        ],
+        [
+          -14300,
+          -14300,
+          22394,
+          46994
+        ],
+        [
+          8258,
+          27421,
+          66998,
+          66998
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -18372,
+          -18372,
+          -13672,
+          -13672
+        ],
+        [
+          16795,
+          16795,
+          16795,
+          16795
+        ],
+        [
+          15525,
+          15525,
+          15525,
+          15525
+        ],
+        [
+          42109,
+          26269,
+          42109,
+          42109
+        ],
+        [
+          14360,
+          14360,
+          14360,
+          14360
+        ],
+        [
+          -34188,
+          1247,
+          -22855,
+          2862
+        ],
+        [
+          37504,
+          37504,
+          63305,
+          63305
+        ],
+        [
+          -10155,
+          -10155,
+          22645,
+          22645
+        ]
+      ],
+      "lineup": "200BB",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        3,
+        0,
+        0,
+        3,
+        0,
+        4,
+        2,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -11000,
+          -11000,
+          -6300,
+          -6300
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          25869,
+          10029,
+          25869,
+          25869
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -54583,
+          -19148,
+          -43250,
+          -17533
+        ],
+        [
+          8899,
+          8899,
+          34700,
+          34700
+        ],
+        [
+          -31210,
+          -31210,
+          1590,
+          1590
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          13487,
+          3007,
+          23779,
+          37151
+        ],
+        [
+          -60990,
+          -33002,
+          -34555,
+          -34555
+        ],
+        [
+          -41025,
+          -10815,
+          4345,
+          4345
+        ],
+        [
+          -11553,
+          -16803,
+          -6303,
+          -6303
+        ],
+        [
+          4140,
+          -27722,
+          23380,
+          23380
+        ],
+        [
+          -55432,
+          -53232,
+          -42632,
+          -42632
+        ],
+        [
+          -25000,
+          -22300,
+          -11000,
+          -8900
+        ],
+        [
+          31133,
+          40233,
+          70233,
+          70233
+        ]
+      ],
+      "lineup": "200BB",
+      "pool": "mixed",
+      "trigger_hands": [
+        4,
+        5,
+        4,
+        1,
+        3,
+        3,
+        6,
+        5
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          1564,
+          -8916,
+          11856,
+          25228
+        ],
+        [
+          -88485,
+          -60497,
+          -62050,
+          -62050
+        ],
+        [
+          -28950,
+          1260,
+          16420,
+          16420
+        ],
+        [
+          -9750,
+          -15000,
+          -4500,
+          -4500
+        ],
+        [
+          2546,
+          -29316,
+          21786,
+          21786
+        ],
+        [
+          -19600,
+          -17400,
+          -6800,
+          -6800
+        ],
+        [
+          11875,
+          14575,
+          25875,
+          27975
+        ],
+        [
+          47880,
+          56980,
+          86980,
+          86980
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -51285,
+          -51285,
+          -51285,
+          -51285
+        ],
+        [
+          -27659,
+          -27659,
+          -27659,
+          -27659
+        ],
+        [
+          -68587,
+          -75575,
+          2905,
+          4909
+        ],
+        [
+          4680,
+          -1476,
+          -1476,
+          -1476
+        ],
+        [
+          12151,
+          12151,
+          12151,
+          12151
+        ],
+        [
+          -115007,
+          -102458,
+          -50476,
+          -50476
+        ],
+        [
+          -169909,
+          -169909,
+          -74549,
+          -74549
+        ],
+        [
+          83861,
+          83861,
+          117433,
+          117433
+        ]
+      ],
+      "lineup": "200BB",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        1,
+        0,
+        6,
+        1,
+        1,
+        5,
+        4,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -40000,
+          -40000,
+          -40000,
+          -40000
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -89662,
+          -96650,
+          -18170,
+          -16166
+        ],
+        [
+          3266,
+          -2890,
+          -2890,
+          -2890
+        ],
+        [
+          -3800,
+          -3800,
+          -3800,
+          -3800
+        ],
+        [
+          -76781,
+          -64232,
+          -12250,
+          -12250
+        ],
+        [
+          -128360,
+          -128360,
+          -33000,
+          -33000
+        ],
+        [
+          6428,
+          6428,
+          40000,
+          40000
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -157745,
+          -175799,
+          -142749,
+          -138449
+        ],
+        [
+          46577,
+          41067,
+          47067,
+          47067
+        ],
+        [
+          -2807,
+          -14653,
+          -17883,
+          16317
+        ],
+        [
+          80712,
+          42292,
+          42292,
+          55432
+        ],
+        [
+          -4606,
+          -606,
+          -4606,
+          -24606
+        ],
+        [
+          -31708,
+          -31708,
+          2492,
+          2492
+        ],
+        [
+          -65775,
+          -76519,
+          -39769,
+          -39769
+        ],
+        [
+          55370,
+          45220,
+          69864,
+          69864
+        ]
+      ],
+      "lineup": "200BB",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        5,
+        2,
+        3,
+        2,
+        3,
+        1,
+        3,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -111246,
+          -129300,
+          -96250,
+          -91950
+        ],
+        [
+          -5590,
+          -11100,
+          -5100,
+          -5100
+        ],
+        [
+          -14978,
+          -26824,
+          -30054,
+          4146
+        ],
+        [
+          22910,
+          -15510,
+          -15510,
+          -2370
+        ],
+        [
+          -21000,
+          -17000,
+          -21000,
+          -41000
+        ],
+        [
+          -40000,
+          -40000,
+          -5800,
+          -5800
+        ],
+        [
+          -29506,
+          -40250,
+          -3500,
+          -3500
+        ],
+        [
+          53884,
+          43734,
+          68378,
+          68378
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -56769,
+          -56769,
+          -56769,
+          -56769
+        ],
+        [
+          -27192,
+          -27192,
+          -27192,
+          -27192
+        ],
+        [
+          13242,
+          13242,
+          13242,
+          13242
+        ],
+        [
+          313,
+          313,
+          313,
+          313
+        ],
+        [
+          -38928,
+          -50428,
+          -50428,
+          -50428
+        ],
+        [
+          31085,
+          68897,
+          68897,
+          68897
+        ],
+        [
+          23729,
+          23729,
+          23729,
+          23729
+        ],
+        [
+          3984,
+          4095,
+          4095,
+          4095
+        ]
+      ],
+      "lineup": "250BB",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2392,
+          2392,
+          2392,
+          2392
+        ],
+        [
+          -150,
+          -150,
+          -150,
+          -150
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          6320,
+          -5180,
+          -5180,
+          -5180
+        ],
+        [
+          11288,
+          49100,
+          49100,
+          49100
+        ],
+        [
+          -2480,
+          -2480,
+          -2480,
+          -2480
+        ],
+        [
+          -550,
+          -439,
+          -439,
+          -439
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          136933,
+          159197,
+          159197,
+          159197
+        ],
+        [
+          153547,
+          153547,
+          153547,
+          153547
+        ],
+        [
+          156578,
+          156578,
+          135440,
+          135440
+        ],
+        [
+          26324,
+          1842,
+          26324,
+          26324
+        ],
+        [
+          125093,
+          125093,
+          125093,
+          125093
+        ],
+        [
+          -43681,
+          -51616,
+          -2710,
+          -2710
+        ],
+        [
+          -63362,
+          -63362,
+          -63362,
+          -63362
+        ],
+        [
+          129878,
+          107573,
+          129878,
+          129878
+        ]
+      ],
+      "lineup": "250BB",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        3,
+        0,
+        1,
+        2,
+        0,
+        6,
+        0,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          129187,
+          151451,
+          151451,
+          151451
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          61825,
+          61825,
+          40687,
+          40687
+        ],
+        [
+          1000,
+          -23482,
+          1000,
+          1000
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -11507,
+          -19442,
+          29464,
+          29464
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          52470,
+          30165,
+          52470,
+          52470
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          72770,
+          13378,
+          85812,
+          104086
+        ],
+        [
+          47406,
+          51478,
+          -27489,
+          -70289
+        ],
+        [
+          -24253,
+          -19853,
+          -27038,
+          -18838
+        ],
+        [
+          -49352,
+          -32852,
+          52398,
+          52398
+        ],
+        [
+          71902,
+          52112,
+          105990,
+          105990
+        ],
+        [
+          106673,
+          88834,
+          109649,
+          109649
+        ],
+        [
+          -54112,
+          -42512,
+          -42512,
+          -1354
+        ],
+        [
+          105202,
+          105202,
+          83952,
+          126102
+        ]
+      ],
+      "lineup": "250BB",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        8,
+        11,
+        9,
+        4,
+        4,
+        8,
+        2,
+        7
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -36029,
+          -95421,
+          -22987,
+          -4713
+        ],
+        [
+          -71936,
+          -67864,
+          -146831,
+          -189631
+        ],
+        [
+          21639,
+          26039,
+          18854,
+          27054
+        ],
+        [
+          -54650,
+          -38150,
+          47100,
+          47100
+        ],
+        [
+          79504,
+          59714,
+          113592,
+          113592
+        ],
+        [
+          -25252,
+          -43091,
+          -22276,
+          -22276
+        ],
+        [
+          -7800,
+          3800,
+          3800,
+          44958
+        ],
+        [
+          106350,
+          106350,
+          85100,
+          127250
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -74310,
+          -26010,
+          -19110,
+          -9910
+        ],
+        [
+          12276,
+          12276,
+          15756,
+          15756
+        ],
+        [
+          11166,
+          11166,
+          12817,
+          12817
+        ],
+        [
+          149525,
+          177940,
+          175930,
+          175930
+        ],
+        [
+          -77629,
+          -90945,
+          38471,
+          38471
+        ],
+        [
+          -16425,
+          -123247,
+          -27112,
+          -12262
+        ],
+        [
+          -69400,
+          -30350,
+          -9850,
+          350
+        ],
+        [
+          30369,
+          30369,
+          4770,
+          4770
+        ]
+      ],
+      "lineup": "250BB",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        7,
+        1,
+        1,
+        3,
+        6,
+        6,
+        5,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -80900,
+          -32600,
+          -25700,
+          -16500
+        ],
+        [
+          -2000,
+          -2000,
+          1480,
+          1480
+        ],
+        [
+          -4603,
+          -4603,
+          -2952,
+          -2952
+        ],
+        [
+          22595,
+          51010,
+          49000,
+          49000
+        ],
+        [
+          -86959,
+          -100275,
+          29141,
+          29141
+        ],
+        [
+          -33213,
+          -140035,
+          -43900,
+          -29050
+        ],
+        [
+          -85550,
+          -46500,
+          -26000,
+          -15800
+        ],
+        [
+          25199,
+          25199,
+          -400,
+          -400
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -124158,
+          -75758,
+          -76763,
+          -32538
+        ],
+        [
+          6729,
+          6729,
+          6729,
+          6729
+        ],
+        [
+          -108337,
+          -122397,
+          36853,
+          36853
+        ],
+        [
+          2802,
+          19452,
+          135937,
+          135937
+        ],
+        [
+          -59924,
+          -31184,
+          8510,
+          21160
+        ],
+        [
+          -64427,
+          12085,
+          24254,
+          24254
+        ],
+        [
+          -99083,
+          -52183,
+          -53183,
+          -47783
+        ],
+        [
+          33124,
+          33124,
+          12215,
+          12215
+        ]
+      ],
+      "lineup": "250BB",
+      "pool": "mixed",
+      "trigger_hands": [
+        7,
+        0,
+        7,
+        5,
+        12,
+        3,
+        3,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -55445,
+          -7045,
+          -8050,
+          36175
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -36075,
+          -50135,
+          109115,
+          109115
+        ],
+        [
+          20140,
+          36790,
+          153275,
+          153275
+        ],
+        [
+          -62289,
+          -33549,
+          6145,
+          18795
+        ],
+        [
+          -50100,
+          26412,
+          38581,
+          38581
+        ],
+        [
+          -56000,
+          -9100,
+          -10100,
+          -4700
+        ],
+        [
+          45872,
+          45872,
+          24963,
+          24963
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          19914,
+          19914,
+          17934,
+          17934
+        ],
+        [
+          -25132,
+          -29332,
+          -29977,
+          -29977
+        ],
+        [
+          21437,
+          21437,
+          21437,
+          21437
+        ],
+        [
+          149873,
+          151973,
+          103089,
+          69990
+        ],
+        [
+          11121,
+          11121,
+          16953,
+          16953
+        ],
+        [
+          95533,
+          95533,
+          113049,
+          108090
+        ],
+        [
+          -60303,
+          -98703,
+          16397,
+          16397
+        ],
+        [
+          30550,
+          30550,
+          30550,
+          30550
+        ]
+      ],
+      "lineup": "250BB",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        2,
+        3,
+        0,
+        3,
+        2,
+        2,
+        6,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          5900,
+          5900,
+          3920,
+          3920
+        ],
+        [
+          -9702,
+          -13902,
+          -14547,
+          -14547
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          59933,
+          62033,
+          13149,
+          -19950
+        ],
+        [
+          -12584,
+          -12584,
+          -6752,
+          -6752
+        ],
+        [
+          -30857,
+          -30857,
+          -13341,
+          -18300
+        ],
+        [
+          -39650,
+          -78050,
+          37050,
+          37050
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          139944,
+          142444,
+          231379,
+          231379
+        ],
+        [
+          -36813,
+          -26613,
+          -49113,
+          -1513
+        ],
+        [
+          5573,
+          2473,
+          21073,
+          21073
+        ],
+        [
+          50470,
+          50470,
+          30395,
+          30395
+        ],
+        [
+          136707,
+          177077,
+          203958,
+          203958
+        ],
+        [
+          21530,
+          3035,
+          16670,
+          -28680
+        ],
+        [
+          -46339,
+          -59803,
+          -69211,
+          -69211
+        ],
+        [
+          -8492,
+          -26320,
+          -1992,
+          -45592
+        ]
+      ],
+      "lineup": "250BB",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        3,
+        7,
+        4,
+        2,
+        4,
+        3,
+        2,
+        8
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -49235,
+          -46735,
+          42200,
+          42200
+        ],
+        [
+          -58450,
+          -48250,
+          -70750,
+          -23150
+        ],
+        [
+          -31950,
+          -35050,
+          -16450,
+          -16450
+        ],
+        [
+          19375,
+          19375,
+          -700,
+          -700
+        ],
+        [
+          18454,
+          58824,
+          85705,
+          85705
+        ],
+        [
+          -11936,
+          -30431,
+          -16796,
+          -62146
+        ],
+        [
+          -40342,
+          -53806,
+          -63214,
+          -63214
+        ],
+        [
+          -7835,
+          -25663,
+          -1335,
+          -44935
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          9647,
+          9647,
+          9647,
+          9647
+        ],
+        [
+          5838,
+          3638,
+          5838,
+          5838
+        ],
+        [
+          -44548,
+          -44548,
+          -44548,
+          -44548
+        ],
+        [
+          15714,
+          15714,
+          15714,
+          15714
+        ],
+        [
+          20779,
+          20779,
+          20779,
+          20779
+        ],
+        [
+          5293,
+          6943,
+          6943,
+          6943
+        ],
+        [
+          -10117,
+          -10117,
+          -10117,
+          -10117
+        ],
+        [
+          -4013,
+          -4013,
+          -4013,
+          -4013
+        ]
+      ],
+      "lineup": "300BB",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        3,
+        1,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -8650,
+          -8650,
+          -8650,
+          -8650
+        ],
+        [
+          -1900,
+          -4100,
+          -1900,
+          -1900
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -11230,
+          -9580,
+          -9580,
+          -9580
+        ],
+        [
+          761,
+          761,
+          761,
+          761
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          79409,
+          79409,
+          79409,
+          79409
+        ],
+        [
+          -88834,
+          -88834,
+          -88834,
+          -88834
+        ],
+        [
+          303064,
+          303064,
+          303064,
+          303064
+        ],
+        [
+          -16005,
+          -16005,
+          30995,
+          30995
+        ],
+        [
+          57569,
+          57569,
+          96119,
+          98319
+        ],
+        [
+          10019,
+          10019,
+          65719,
+          65719
+        ],
+        [
+          86821,
+          86821,
+          86821,
+          86821
+        ],
+        [
+          25945,
+          25945,
+          37945,
+          37945
+        ]
+      ],
+      "lineup": "300BB",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        0,
+        0,
+        0,
+        1,
+        3,
+        3,
+        0,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -60000,
+          -60000,
+          -13000,
+          -13000
+        ],
+        [
+          14800,
+          14800,
+          53350,
+          55550
+        ],
+        [
+          -68380,
+          -68380,
+          -12680,
+          -12680
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          40667,
+          40667,
+          52667,
+          52667
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -201403,
+          -271553,
+          -42786,
+          -39086
+        ],
+        [
+          -3380,
+          30560,
+          107170,
+          164730
+        ],
+        [
+          -306661,
+          -206529,
+          -31461,
+          -31461
+        ],
+        [
+          90480,
+          90480,
+          134626,
+          134626
+        ],
+        [
+          -29910,
+          -41900,
+          -55700,
+          -55700
+        ],
+        [
+          -18927,
+          -54271,
+          51649,
+          51649
+        ],
+        [
+          -55239,
+          -44889,
+          30651,
+          44851
+        ],
+        [
+          225712,
+          205922,
+          218686,
+          230686
+        ]
+      ],
+      "lineup": "300BB",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        8,
+        8,
+        9,
+        2,
+        7,
+        8,
+        5,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -105772,
+          -175922,
+          52845,
+          56545
+        ],
+        [
+          3350,
+          37290,
+          113900,
+          171460
+        ],
+        [
+          -307410,
+          -207278,
+          -32210,
+          -32210
+        ],
+        [
+          18204,
+          18204,
+          62350,
+          62350
+        ],
+        [
+          32670,
+          20680,
+          6880,
+          6880
+        ],
+        [
+          40124,
+          4780,
+          110700,
+          110700
+        ],
+        [
+          -58540,
+          -48190,
+          27350,
+          41550
+        ],
+        [
+          23401,
+          3611,
+          16375,
+          28375
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -22169,
+          -7067,
+          -97163,
+          -97163
+        ],
+        [
+          20090,
+          20090,
+          20090,
+          20090
+        ],
+        [
+          22086,
+          22086,
+          18666,
+          18666
+        ],
+        [
+          14000,
+          14000,
+          14000,
+          14000
+        ],
+        [
+          -93713,
+          -93713,
+          -129100,
+          -129100
+        ],
+        [
+          29270,
+          29270,
+          19275,
+          19275
+        ],
+        [
+          -69532,
+          -60234,
+          21545,
+          21545
+        ],
+        [
+          30662,
+          33665,
+          19415,
+          21815
+        ]
+      ],
+      "lineup": "300BB",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        3,
+        0,
+        1,
+        0,
+        2,
+        2,
+        4,
+        5
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -39587,
+          -24485,
+          -114581,
+          -114581
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1720,
+          1720,
+          -1700,
+          -1700
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -84613,
+          -84613,
+          -120000,
+          -120000
+        ],
+        [
+          629,
+          629,
+          -9366,
+          -9366
+        ],
+        [
+          -90402,
+          -81104,
+          675,
+          675
+        ],
+        [
+          19332,
+          22335,
+          8085,
+          10485
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          37061,
+          2421,
+          61411,
+          61411
+        ],
+        [
+          15739,
+          15739,
+          15739,
+          15739
+        ],
+        [
+          12041,
+          12041,
+          12041,
+          12041
+        ],
+        [
+          -44730,
+          -680,
+          118470,
+          62670
+        ],
+        [
+          107715,
+          -6351,
+          75905,
+          84805
+        ],
+        [
+          -29439,
+          -29439,
+          28212,
+          28212
+        ],
+        [
+          57737,
+          57737,
+          96667,
+          96667
+        ],
+        [
+          -10040,
+          16960,
+          74368,
+          74368
+        ]
+      ],
+      "lineup": "300BB",
+      "pool": "mixed",
+      "trigger_hands": [
+        5,
+        1,
+        1,
+        6,
+        7,
+        4,
+        2,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          61235,
+          26595,
+          85585,
+          85585
+        ],
+        [
+          59300,
+          59300,
+          59300,
+          59300
+        ],
+        [
+          37,
+          37,
+          37,
+          37
+        ],
+        [
+          -55715,
+          -11665,
+          107485,
+          51685
+        ],
+        [
+          14650,
+          -99416,
+          -17160,
+          -8260
+        ],
+        [
+          -53932,
+          -53932,
+          3719,
+          3719
+        ],
+        [
+          -60400,
+          -60400,
+          -21470,
+          -21470
+        ],
+        [
+          -25958,
+          1042,
+          58450,
+          58450
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -26005,
+          -23005,
+          -66653,
+          -66653
+        ],
+        [
+          -62114,
+          -48272,
+          -34430,
+          -34430
+        ],
+        [
+          4896,
+          -7829,
+          70470,
+          70470
+        ],
+        [
+          21701,
+          21701,
+          21701,
+          21701
+        ],
+        [
+          -39416,
+          -35166,
+          -35166,
+          -29020
+        ],
+        [
+          23378,
+          84075,
+          96984,
+          96984
+        ],
+        [
+          18235,
+          18235,
+          -22741,
+          -43729
+        ],
+        [
+          21308,
+          21308,
+          21308,
+          21308
+        ]
+      ],
+      "lineup": "300BB",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        6,
+        3,
+        3,
+        0,
+        2,
+        3,
+        3,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -22792,
+          -19792,
+          -63440,
+          -63440
+        ],
+        [
+          18274,
+          32116,
+          45958,
+          45958
+        ],
+        [
+          -82246,
+          -94971,
+          -16672,
+          -16672
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -23567,
+          -19317,
+          -19317,
+          -13171
+        ],
+        [
+          -74681,
+          -13984,
+          -1075,
+          -1075
+        ],
+        [
+          16914,
+          16914,
+          -24062,
+          -45050
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          50049,
+          50049,
+          50049,
+          50049
+        ],
+        [
+          -39266,
+          -57334,
+          -73698,
+          -126224
+        ],
+        [
+          -114680,
+          -164643,
+          -125404,
+          -121004
+        ],
+        [
+          -102929,
+          -102893,
+          -95075,
+          -60877
+        ],
+        [
+          -91042,
+          -64741,
+          -38192,
+          -38192
+        ],
+        [
+          70281,
+          80265,
+          91795,
+          75721
+        ],
+        [
+          19320,
+          29070,
+          24570,
+          29070
+        ],
+        [
+          29055,
+          72590,
+          183880,
+          190880
+        ]
+      ],
+      "lineup": "300BB",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        0,
+        8,
+        5,
+        9,
+        4,
+        8,
+        4,
+        6
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -14593,
+          -32661,
+          -49025,
+          -101551
+        ],
+        [
+          -131263,
+          -181226,
+          -141987,
+          -137587
+        ],
+        [
+          -49100,
+          -49064,
+          -41246,
+          -7048
+        ],
+        [
+          -93350,
+          -67049,
+          -40500,
+          -40500
+        ],
+        [
+          52806,
+          62790,
+          74320,
+          58246
+        ],
+        [
+          39950,
+          49700,
+          45200,
+          49700
+        ],
+        [
+          -62705,
+          -19170,
+          92120,
+          99120
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -4357,
+          -4357,
+          -4357,
+          -4357
+        ],
+        [
+          -55394,
+          -55394,
+          -55394,
+          -55394
+        ],
+        [
+          -47334,
+          -47334,
+          -47334,
+          -47334
+        ],
+        [
+          2114,
+          19998,
+          22334,
+          19998
+        ],
+        [
+          34068,
+          34068,
+          34068,
+          34068
+        ],
+        [
+          14050,
+          14050,
+          14050,
+          14050
+        ],
+        [
+          -18233,
+          -18233,
+          -18233,
+          -18233
+        ],
+        [
+          12901,
+          547,
+          547,
+          13388
+        ]
+      ],
+      "lineup": "mixed-1",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -18001,
+          -18001,
+          -18001,
+          -18001
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -22506,
+          -4622,
+          -2286,
+          -4622
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -14017,
+          -26371,
+          -26371,
+          -13530
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -12303,
+          -12303,
+          15891,
+          15891
+        ],
+        [
+          128734,
+          128734,
+          128734,
+          128734
+        ],
+        [
+          76062,
+          76062,
+          76062,
+          76062
+        ],
+        [
+          -37844,
+          -51920,
+          17583,
+          17583
+        ],
+        [
+          20050,
+          20050,
+          20050,
+          20050
+        ],
+        [
+          37337,
+          37337,
+          37337,
+          37337
+        ],
+        [
+          14499,
+          14499,
+          14499,
+          14499
+        ],
+        [
+          36093,
+          36093,
+          36093,
+          29837
+        ]
+      ],
+      "lineup": "mixed-1",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        3,
+        3,
+        0,
+        3,
+        1,
+        1,
+        0,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          12637,
+          12637,
+          40831,
+          40831
+        ],
+        [
+          20840,
+          20840,
+          20840,
+          20840
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -20176,
+          -34252,
+          35251,
+          35251
+        ],
+        [
+          23559,
+          23559,
+          23559,
+          23559
+        ],
+        [
+          -2350,
+          -2350,
+          -2350,
+          -2350
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3679,
+          3679,
+          3679,
+          -2577
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          4652,
+          -17778,
+          141724,
+          129943
+        ],
+        [
+          8418,
+          8418,
+          25968,
+          25968
+        ],
+        [
+          80578,
+          80578,
+          123978,
+          123978
+        ],
+        [
+          5128,
+          44379,
+          54729,
+          66898
+        ],
+        [
+          -76958,
+          -76958,
+          -116236,
+          -116236
+        ],
+        [
+          24275,
+          4974,
+          26475,
+          26475
+        ],
+        [
+          -17801,
+          16990,
+          24641,
+          24641
+        ],
+        [
+          19037,
+          19037,
+          22737,
+          22737
+        ]
+      ],
+      "lineup": "mixed-1",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        14,
+        2,
+        4,
+        7,
+        3,
+        5,
+        3,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          13317,
+          -9113,
+          150389,
+          138608
+        ],
+        [
+          4750,
+          4750,
+          22300,
+          22300
+        ],
+        [
+          39447,
+          39447,
+          82847,
+          82847
+        ],
+        [
+          -52575,
+          -13324,
+          -2974,
+          9195
+        ],
+        [
+          11993,
+          11993,
+          -27285,
+          -27285
+        ],
+        [
+          7951,
+          -11350,
+          10151,
+          10151
+        ],
+        [
+          -22641,
+          12150,
+          19801,
+          19801
+        ],
+        [
+          -6550,
+          -6550,
+          -2850,
+          -2850
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          23040,
+          23040,
+          42024,
+          40273
+        ],
+        [
+          15980,
+          15980,
+          15980,
+          15980
+        ],
+        [
+          -15859,
+          -15859,
+          -15859,
+          -7909
+        ],
+        [
+          -9568,
+          -9568,
+          -9568,
+          -9568
+        ],
+        [
+          -25326,
+          -25326,
+          -56359,
+          -56359
+        ],
+        [
+          -948,
+          -948,
+          -39061,
+          -39061
+        ],
+        [
+          6820,
+          6820,
+          10282,
+          12882
+        ],
+        [
+          19052,
+          19052,
+          19052,
+          19052
+        ]
+      ],
+      "lineup": "mixed-1",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        4,
+        0,
+        2,
+        1,
+        1,
+        1,
+        3,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          7540,
+          7540,
+          26524,
+          24773
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -15250,
+          -15250,
+          -15250,
+          -7300
+        ],
+        [
+          -10001,
+          -10001,
+          -10001,
+          -10001
+        ],
+        [
+          -10968,
+          -10968,
+          -42001,
+          -42001
+        ],
+        [
+          -19888,
+          -19888,
+          -58001,
+          -58001
+        ],
+        [
+          16600,
+          16600,
+          20062,
+          22662
+        ],
+        [
+          -950,
+          -950,
+          -950,
+          -950
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          117794,
+          117794,
+          117794,
+          117794
+        ],
+        [
+          -8175,
+          -11288,
+          -488,
+          3912
+        ],
+        [
+          -33543,
+          -31592,
+          -27242,
+          -27242
+        ],
+        [
+          7213,
+          7213,
+          7213,
+          7213
+        ],
+        [
+          -34716,
+          -27088,
+          6997,
+          6997
+        ],
+        [
+          13329,
+          19029,
+          2728,
+          2728
+        ],
+        [
+          -84877,
+          -95836,
+          -5627,
+          -5627
+        ],
+        [
+          1118,
+          1118,
+          -14333,
+          -14333
+        ]
+      ],
+      "lineup": "mixed-1",
+      "pool": "mixed",
+      "trigger_hands": [
+        0,
+        6,
+        3,
+        0,
+        9,
+        2,
+        9,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -21208,
+          -24321,
+          -13521,
+          -9121
+        ],
+        [
+          -10301,
+          -8350,
+          -4000,
+          -4000
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -19508,
+          -11880,
+          22205,
+          22205
+        ],
+        [
+          -16050,
+          -10350,
+          -26651,
+          -26651
+        ],
+        [
+          -63469,
+          -74428,
+          15781,
+          15781
+        ],
+        [
+          -399,
+          -399,
+          -15850,
+          -15850
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          26399,
+          39186,
+          55287,
+          55287
+        ],
+        [
+          87610,
+          87610,
+          87610,
+          87610
+        ],
+        [
+          -54594,
+          -54594,
+          -53193,
+          -53193
+        ],
+        [
+          -48602,
+          -48602,
+          -48602,
+          -48602
+        ],
+        [
+          22148,
+          22148,
+          24348,
+          24348
+        ],
+        [
+          35644,
+          25855,
+          70830,
+          70830
+        ],
+        [
+          59837,
+          59837,
+          68837,
+          68837
+        ],
+        [
+          -10800,
+          -12763,
+          -34067,
+          -12763
+        ]
+      ],
+      "lineup": "mixed-1",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        3,
+        1,
+        5,
+        0,
+        3,
+        9,
+        2,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -1737,
+          11050,
+          27151,
+          27151
+        ],
+        [
+          -950,
+          -950,
+          -950,
+          -950
+        ],
+        [
+          33159,
+          33159,
+          34560,
+          34560
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          28701,
+          28701,
+          30901,
+          30901
+        ],
+        [
+          17288,
+          7499,
+          52474,
+          52474
+        ],
+        [
+          17687,
+          17687,
+          26687,
+          26687
+        ],
+        [
+          -17089,
+          -19052,
+          -40356,
+          -19052
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -23385,
+          -28635,
+          -4135,
+          -4135
+        ],
+        [
+          -3597,
+          -15298,
+          -1397,
+          803
+        ],
+        [
+          -1398,
+          -1398,
+          16238,
+          16238
+        ],
+        [
+          -23301,
+          -15900,
+          -11398,
+          7262
+        ],
+        [
+          44844,
+          44844,
+          55641,
+          55641
+        ],
+        [
+          -14081,
+          -14081,
+          -41282,
+          -41282
+        ],
+        [
+          25301,
+          49390,
+          31260,
+          34060
+        ],
+        [
+          -10013,
+          -10613,
+          -7157,
+          -7157
+        ]
+      ],
+      "lineup": "mixed-1",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        2,
+        2,
+        1,
+        10,
+        1,
+        1,
+        6,
+        5
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -30000,
+          -35250,
+          -10750,
+          -10750
+        ],
+        [
+          -12450,
+          -24151,
+          -10250,
+          -8050
+        ],
+        [
+          5465,
+          5465,
+          23101,
+          23101
+        ],
+        [
+          -31812,
+          -24411,
+          -19909,
+          -1249
+        ],
+        [
+          20504,
+          20504,
+          31301,
+          31301
+        ],
+        [
+          -4800,
+          -4800,
+          -32001,
+          -32001
+        ],
+        [
+          -10269,
+          13820,
+          -4310,
+          -1510
+        ],
+        [
+          -8731,
+          -9331,
+          -5875,
+          -5875
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -3809,
+          -13772,
+          -1118,
+          -3809
+        ],
+        [
+          19093,
+          19093,
+          19093,
+          19093
+        ],
+        [
+          5157,
+          5157,
+          5157,
+          5157
+        ],
+        [
+          19752,
+          19752,
+          19752,
+          19752
+        ],
+        [
+          21722,
+          21722,
+          21722,
+          21722
+        ],
+        [
+          -8197,
+          -5769,
+          -8197,
+          -8197
+        ],
+        [
+          112886,
+          112886,
+          112886,
+          112886
+        ],
+        [
+          10111,
+          10111,
+          12765,
+          12765
+        ]
+      ],
+      "lineup": "mixed-2",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        6,
+        1,
+        0,
+        0,
+        1,
+        2,
+        2,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -9969,
+          -19932,
+          -7278,
+          -9969
+        ],
+        [
+          1470,
+          1470,
+          1470,
+          1470
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1470,
+          1470,
+          1470,
+          1470
+        ],
+        [
+          -20707,
+          -18279,
+          -20707,
+          -20707
+        ],
+        [
+          -1745,
+          -1745,
+          -1745,
+          -1745
+        ],
+        [
+          -3731,
+          -3731,
+          -1077,
+          -1077
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          90890,
+          90890,
+          90890,
+          90890
+        ],
+        [
+          -54267,
+          -54267,
+          -54267,
+          -54267
+        ],
+        [
+          -112100,
+          -112100,
+          -88050,
+          -102349
+        ],
+        [
+          -7132,
+          -7132,
+          27869,
+          27869
+        ],
+        [
+          -81252,
+          -81252,
+          -84357,
+          -84357
+        ],
+        [
+          -50660,
+          -56689,
+          -50660,
+          -47424
+        ],
+        [
+          58713,
+          67332,
+          58713,
+          67332
+        ],
+        [
+          -39657,
+          -49651,
+          -50047,
+          -60041
+        ]
+      ],
+      "lineup": "mixed-2",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        1,
+        0,
+        2,
+        1,
+        3,
+        3,
+        2,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          12601,
+          12601,
+          12601,
+          12601
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -12847,
+          -12847,
+          11203,
+          -3096
+        ],
+        [
+          15500,
+          15500,
+          50501,
+          50501
+        ],
+        [
+          11270,
+          11270,
+          8165,
+          8165
+        ],
+        [
+          -6172,
+          -12201,
+          -6172,
+          -2936
+        ],
+        [
+          -14948,
+          -6329,
+          -14948,
+          -6329
+        ],
+        [
+          9491,
+          -503,
+          -899,
+          -10893
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          71683,
+          82134,
+          88635,
+          98986
+        ],
+        [
+          94967,
+          85065,
+          86166,
+          92766
+        ],
+        [
+          -31967,
+          -28621,
+          -14320,
+          -14320
+        ],
+        [
+          58265,
+          58265,
+          40840,
+          75341
+        ],
+        [
+          -27787,
+          -37963,
+          73441,
+          76941
+        ],
+        [
+          -18072,
+          -18072,
+          9828,
+          9828
+        ],
+        [
+          -56202,
+          -63255,
+          18245,
+          21445
+        ],
+        [
+          -5436,
+          34165,
+          41815,
+          41815
+        ]
+      ],
+      "lineup": "mixed-2",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        6,
+        4,
+        6,
+        5,
+        7,
+        2,
+        9,
+        9
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          61051,
+          71502,
+          78003,
+          88354
+        ],
+        [
+          25084,
+          15182,
+          16283,
+          22883
+        ],
+        [
+          -24117,
+          -20771,
+          -6470,
+          -6470
+        ],
+        [
+          4526,
+          4526,
+          -12899,
+          21602
+        ],
+        [
+          12726,
+          2550,
+          113954,
+          117454
+        ],
+        [
+          30501,
+          30501,
+          58401,
+          58401
+        ],
+        [
+          -5891,
+          -12944,
+          68556,
+          71756
+        ],
+        [
+          12329,
+          51930,
+          59580,
+          59580
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          2920,
+          25420,
+          419,
+          2920
+        ],
+        [
+          15485,
+          15485,
+          15485,
+          15485
+        ],
+        [
+          50870,
+          50870,
+          38710,
+          38710
+        ],
+        [
+          -36033,
+          -28683,
+          -13561,
+          -18062
+        ],
+        [
+          -19131,
+          -19131,
+          -1920,
+          -1920
+        ],
+        [
+          18,
+          -13733,
+          17638,
+          17638
+        ],
+        [
+          -36182,
+          -6416,
+          -33086,
+          -32071
+        ],
+        [
+          3714,
+          11640,
+          525,
+          525
+        ]
+      ],
+      "lineup": "mixed-2",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        2,
+        0,
+        3,
+        11,
+        4,
+        6,
+        8,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -500,
+          22000,
+          -3001,
+          -500
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          22280,
+          22280,
+          10120,
+          10120
+        ],
+        [
+          -51210,
+          -43860,
+          -28738,
+          -33239
+        ],
+        [
+          -32711,
+          -32711,
+          -15500,
+          -15500
+        ],
+        [
+          -29647,
+          -43398,
+          -12027,
+          -12027
+        ],
+        [
+          -63012,
+          -33246,
+          -59916,
+          -58901
+        ],
+        [
+          6459,
+          14385,
+          3270,
+          3270
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          14449,
+          14449,
+          14600,
+          22700
+        ],
+        [
+          -14424,
+          -11268,
+          10518,
+          10518
+        ],
+        [
+          -21082,
+          -16142,
+          13409,
+          -21082
+        ],
+        [
+          1579,
+          1579,
+          -157,
+          3243
+        ],
+        [
+          64109,
+          64109,
+          82950,
+          82950
+        ],
+        [
+          -794,
+          196,
+          18085,
+          18085
+        ],
+        [
+          -61046,
+          -57346,
+          -54337,
+          -37138
+        ],
+        [
+          9849,
+          20159,
+          14099,
+          18349
+        ]
+      ],
+      "lineup": "mixed-2",
+      "pool": "mixed",
+      "trigger_hands": [
+        2,
+        6,
+        1,
+        4,
+        5,
+        4,
+        3,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          6500,
+          6500,
+          6651,
+          14751
+        ],
+        [
+          -10902,
+          -7746,
+          14040,
+          14040
+        ],
+        [
+          5210,
+          10150,
+          39701,
+          5210
+        ],
+        [
+          -72365,
+          -72365,
+          -74101,
+          -70701
+        ],
+        [
+          37937,
+          37937,
+          56778,
+          56778
+        ],
+        [
+          -20561,
+          -19571,
+          -1682,
+          -1682
+        ],
+        [
+          -41810,
+          -38110,
+          -35101,
+          -17902
+        ],
+        [
+          1349,
+          11659,
+          5599,
+          9849
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          9217,
+          9217,
+          9217,
+          12217
+        ],
+        [
+          -15164,
+          -2413,
+          3987,
+          3987
+        ],
+        [
+          -42964,
+          -45964,
+          -39964,
+          -39964
+        ],
+        [
+          -41292,
+          -41292,
+          -41292,
+          -41292
+        ],
+        [
+          -35244,
+          -35244,
+          -35244,
+          -35244
+        ],
+        [
+          64933,
+          48648,
+          64933,
+          48648
+        ],
+        [
+          -93,
+          -93,
+          -93,
+          -93
+        ],
+        [
+          8361,
+          18297,
+          18297,
+          18297
+        ]
+      ],
+      "lineup": "mixed-2",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        5,
+        1,
+        1,
+        0,
+        1,
+        1,
+        0,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          10250,
+          10250,
+          10250,
+          13250
+        ],
+        [
+          -22001,
+          -9250,
+          -2850,
+          -2850
+        ],
+        [
+          -5300,
+          -8300,
+          -2300,
+          -2300
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -5400,
+          -5400,
+          -5400,
+          -5400
+        ],
+        [
+          11243,
+          -5042,
+          11243,
+          -5042
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          41873,
+          51809,
+          51809,
+          51809
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -84523,
+          -104312,
+          -79474,
+          -69373
+        ],
+        [
+          67696,
+          67696,
+          67696,
+          67696
+        ],
+        [
+          -8984,
+          -4230,
+          15661,
+          23362
+        ],
+        [
+          6166,
+          6166,
+          6166,
+          5966
+        ],
+        [
+          -36966,
+          -36966,
+          -36966,
+          -36966
+        ],
+        [
+          -7008,
+          17992,
+          13156,
+          13156
+        ],
+        [
+          -15720,
+          -1680,
+          22373,
+          25817
+        ],
+        [
+          98893,
+          73547,
+          90531,
+          81791
+        ]
+      ],
+      "lineup": "mixed-2",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        7,
+        0,
+        5,
+        1,
+        0,
+        7,
+        4,
+        7
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -46651,
+          -66440,
+          -41602,
+          -31501
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -20955,
+          -16201,
+          3690,
+          11391
+        ],
+        [
+          300,
+          300,
+          300,
+          100
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -45763,
+          -20763,
+          -25599,
+          -25599
+        ],
+        [
+          -60903,
+          -46863,
+          -22810,
+          -19366
+        ],
+        [
+          50727,
+          25381,
+          42365,
+          33625
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -56917,
+          -56917,
+          -56917,
+          -56917
+        ],
+        [
+          15266,
+          15266,
+          15266,
+          15266
+        ],
+        [
+          2980,
+          2980,
+          2980,
+          2980
+        ],
+        [
+          -7017,
+          1154,
+          -7017,
+          -7017
+        ],
+        [
+          20758,
+          20758,
+          20758,
+          20758
+        ],
+        [
+          15879,
+          16591,
+          15546,
+          15546
+        ],
+        [
+          -11658,
+          -11658,
+          -2719,
+          -2719
+        ],
+        [
+          -8427,
+          -8427,
+          -3384,
+          -3384
+        ]
+      ],
+      "lineup": "mixed-3",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        3,
+        1,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -19501,
+          -11330,
+          -19501,
+          -19501
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1078,
+          1790,
+          745,
+          745
+        ],
+        [
+          -19501,
+          -19501,
+          -10562,
+          -10562
+        ],
+        [
+          -2304,
+          -2304,
+          2739,
+          2739
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -27234,
+          -27234,
+          -45664,
+          -45664
+        ],
+        [
+          65899,
+          65899,
+          65899,
+          65899
+        ],
+        [
+          14767,
+          14767,
+          14767,
+          14767
+        ],
+        [
+          284,
+          284,
+          284,
+          284
+        ],
+        [
+          138562,
+          140552,
+          138562,
+          140552
+        ],
+        [
+          -21799,
+          -21799,
+          -20754,
+          -21799
+        ],
+        [
+          47193,
+          47193,
+          47193,
+          47193
+        ],
+        [
+          -105807,
+          -105807,
+          -122946,
+          -122946
+        ]
+      ],
+      "lineup": "mixed-3",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        1,
+        0,
+        1,
+        2,
+        1,
+        1,
+        0,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          10380,
+          10380,
+          -8050,
+          -8050
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          20901,
+          20901,
+          20901,
+          20901
+        ],
+        [
+          6932,
+          6932,
+          6932,
+          6932
+        ],
+        [
+          -3830,
+          -1840,
+          -3830,
+          -1840
+        ],
+        [
+          -400,
+          -400,
+          645,
+          -400
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -3862,
+          -3862,
+          -21001,
+          -21001
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -47732,
+          -46195,
+          10541,
+          14441
+        ],
+        [
+          4521,
+          4521,
+          34913,
+          34913
+        ],
+        [
+          -622,
+          -12573,
+          3128,
+          3128
+        ],
+        [
+          -15796,
+          -5396,
+          7804,
+          11204
+        ],
+        [
+          20442,
+          25243,
+          14693,
+          14693
+        ],
+        [
+          13462,
+          10162,
+          35562,
+          35562
+        ],
+        [
+          -70359,
+          -51708,
+          -46808,
+          -60868
+        ],
+        [
+          38833,
+          38833,
+          38833,
+          38833
+        ]
+      ],
+      "lineup": "mixed-3",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        9,
+        4,
+        1,
+        7,
+        7,
+        4,
+        7,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -37321,
+          -35784,
+          20952,
+          24852
+        ],
+        [
+          6840,
+          6840,
+          37232,
+          37232
+        ],
+        [
+          -7050,
+          -19001,
+          -3300,
+          -3300
+        ],
+        [
+          -5248,
+          5152,
+          18352,
+          21752
+        ],
+        [
+          49036,
+          53837,
+          43287,
+          43287
+        ],
+        [
+          -31540,
+          -34840,
+          -9440,
+          -9440
+        ],
+        [
+          -631,
+          18020,
+          22920,
+          8860
+        ],
+        [
+          -7900,
+          -7900,
+          -7900,
+          -7900
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -94921,
+          -85230,
+          -67379,
+          -77070
+        ],
+        [
+          -73360,
+          -45258,
+          -15405,
+          -26381
+        ],
+        [
+          18348,
+          18618,
+          18958,
+          19228
+        ],
+        [
+          16078,
+          16078,
+          16078,
+          16078
+        ],
+        [
+          -5484,
+          -2184,
+          44,
+          3344
+        ],
+        [
+          49082,
+          39011,
+          49082,
+          49082
+        ],
+        [
+          5130,
+          5130,
+          5130,
+          5130
+        ],
+        [
+          -43542,
+          -62537,
+          -38242,
+          -38242
+        ]
+      ],
+      "lineup": "mixed-3",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        5,
+        8,
+        3,
+        0,
+        5,
+        3,
+        0,
+        4
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -69883,
+          -60192,
+          -42341,
+          -52032
+        ],
+        [
+          -72515,
+          -44413,
+          -14560,
+          -25536
+        ],
+        [
+          -1200,
+          -930,
+          -590,
+          -320
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -23028,
+          -19728,
+          -17500,
+          -14200
+        ],
+        [
+          8274,
+          -1797,
+          8274,
+          8274
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -34557,
+          -53552,
+          -29257,
+          -29257
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -28684,
+          -28684,
+          -28684,
+          -28684
+        ],
+        [
+          47836,
+          52316,
+          35836,
+          40436
+        ],
+        [
+          29603,
+          29603,
+          29603,
+          29603
+        ],
+        [
+          11646,
+          11646,
+          20646,
+          23346
+        ],
+        [
+          35445,
+          35445,
+          27750,
+          27750
+        ],
+        [
+          1117,
+          -2633,
+          22778,
+          21278
+        ],
+        [
+          -6657,
+          -6657,
+          -19758,
+          -19758
+        ],
+        [
+          -166,
+          22259,
+          17584,
+          22259
+        ]
+      ],
+      "lineup": "mixed-3",
+      "pool": "mixed",
+      "trigger_hands": [
+        1,
+        4,
+        0,
+        2,
+        4,
+        5,
+        5,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -17001,
+          -17001,
+          -17001,
+          -17001
+        ],
+        [
+          -8580,
+          -4100,
+          -20580,
+          -15980
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -18200,
+          -18200,
+          -9200,
+          -6500
+        ],
+        [
+          -15452,
+          -15452,
+          -23147,
+          -23147
+        ],
+        [
+          8390,
+          4640,
+          30051,
+          28551
+        ],
+        [
+          9207,
+          9207,
+          -3894,
+          -3894
+        ],
+        [
+          -25975,
+          -3550,
+          -8225,
+          -3550
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          8721,
+          7011,
+          4419,
+          7011
+        ],
+        [
+          -21148,
+          -21148,
+          4959,
+          -4602
+        ],
+        [
+          20276,
+          20276,
+          24076,
+          24076
+        ],
+        [
+          -48583,
+          -48583,
+          -48583,
+          -48583
+        ],
+        [
+          -32775,
+          -32775,
+          -32775,
+          -32775
+        ],
+        [
+          2999,
+          6361,
+          6361,
+          9153
+        ],
+        [
+          -31341,
+          -33641,
+          -31341,
+          -27041
+        ],
+        [
+          38535,
+          57767,
+          63218,
+          65618
+        ]
+      ],
+      "lineup": "mixed-3",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        2,
+        5,
+        1,
+        0,
+        2,
+        3,
+        2,
+        6
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          3716,
+          2006,
+          -586,
+          2006
+        ],
+        [
+          -46334,
+          -46334,
+          -20227,
+          -29788
+        ],
+        [
+          -7450,
+          -7450,
+          -3650,
+          -3650
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -3800,
+          -3800,
+          -3800,
+          -3800
+        ],
+        [
+          5403,
+          8765,
+          8765,
+          11557
+        ],
+        [
+          -8250,
+          -10550,
+          -8250,
+          -3950
+        ],
+        [
+          57702,
+          76934,
+          82385,
+          84785
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -10268,
+          -10268,
+          -17068,
+          -16918
+        ],
+        [
+          -15207,
+          -7256,
+          -1366,
+          -1366
+        ],
+        [
+          14334,
+          8254,
+          33897,
+          994
+        ],
+        [
+          54406,
+          54406,
+          54406,
+          54406
+        ],
+        [
+          -12377,
+          -5127,
+          30698,
+          34398
+        ],
+        [
+          21969,
+          17394,
+          26169,
+          26169
+        ],
+        [
+          32352,
+          20172,
+          24372,
+          24372
+        ],
+        [
+          -53653,
+          -31923,
+          -12044,
+          -7256
+        ]
+      ],
+      "lineup": "mixed-3",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        3,
+        4,
+        6,
+        0,
+        7,
+        3,
+        2,
+        5
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -9162,
+          -9162,
+          -15962,
+          -15812
+        ],
+        [
+          -28102,
+          -20151,
+          -14261,
+          -14261
+        ],
+        [
+          -5200,
+          -11280,
+          14363,
+          -18540
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          29229,
+          36479,
+          72304,
+          76004
+        ],
+        [
+          10526,
+          5951,
+          14726,
+          14726
+        ],
+        [
+          8780,
+          -3400,
+          800,
+          800
+        ],
+        [
+          -59488,
+          -37758,
+          -17879,
+          -13091
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -19,
+          -19,
+          -19,
+          -19
+        ],
+        [
+          -20424,
+          -20424,
+          -20424,
+          -20424
+        ],
+        [
+          5009,
+          5009,
+          5009,
+          5009
+        ],
+        [
+          -5910,
+          -5910,
+          -5910,
+          -5910
+        ],
+        [
+          38860,
+          38860,
+          38860,
+          38860
+        ],
+        [
+          -1928,
+          -1928,
+          -1928,
+          -1928
+        ],
+        [
+          18699,
+          18699,
+          18699,
+          18699
+        ],
+        [
+          4006,
+          4006,
+          4006,
+          4006
+        ]
+      ],
+      "lineup": "mixed-4",
+      "pool": "tight-aggressive",
+      "trigger_hands": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -61043,
+          -61043,
+          -61043,
+          -81563
+        ],
+        [
+          -92398,
+          -92398,
+          -92398,
+          -92398
+        ],
+        [
+          14237,
+          -9317,
+          -13927,
+          -13927
+        ],
+        [
+          107894,
+          100054,
+          100054,
+          102254
+        ],
+        [
+          5677,
+          5677,
+          5677,
+          5677
+        ],
+        [
+          -29122,
+          -29122,
+          -29122,
+          -29122
+        ],
+        [
+          -76155,
+          -76155,
+          -76155,
+          -76155
+        ],
+        [
+          -729,
+          -729,
+          -729,
+          -729
+        ]
+      ],
+      "lineup": "mixed-4",
+      "pool": "loose-aggressive",
+      "trigger_hands": [
+        3,
+        0,
+        2,
+        2,
+        0,
+        1,
+        0,
+        0
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          29913,
+          29913,
+          29913,
+          9393
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          41242,
+          17688,
+          13078,
+          13078
+        ],
+        [
+          1340,
+          -6500,
+          -6500,
+          -4300
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -2448,
+          -2448,
+          -2448,
+          -2448
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -43205,
+          -33976,
+          31647,
+          37647
+        ],
+        [
+          75193,
+          92361,
+          66422,
+          66422
+        ],
+        [
+          81790,
+          51683,
+          56389,
+          56389
+        ],
+        [
+          59841,
+          28791,
+          95643,
+          98143
+        ],
+        [
+          95296,
+          99797,
+          152098,
+          152098
+        ],
+        [
+          -121264,
+          -103063,
+          -65462,
+          -61062
+        ],
+        [
+          5793,
+          12993,
+          5711,
+          9411
+        ],
+        [
+          72631,
+          78144,
+          173143,
+          182643
+        ]
+      ],
+      "lineup": "mixed-4",
+      "pool": "loose-passive",
+      "trigger_hands": [
+        8,
+        2,
+        3,
+        3,
+        4,
+        7,
+        6,
+        10
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -43825,
+          -34596,
+          31027,
+          37027
+        ],
+        [
+          63467,
+          80635,
+          54696,
+          54696
+        ],
+        [
+          1,
+          -30106,
+          -25400,
+          -25400
+        ],
+        [
+          33650,
+          2600,
+          69452,
+          71952
+        ],
+        [
+          33500,
+          38001,
+          90302,
+          90302
+        ],
+        [
+          -92412,
+          -74211,
+          -36610,
+          -32210
+        ],
+        [
+          -6717,
+          483,
+          -6799,
+          -3099
+        ],
+        [
+          45908,
+          51421,
+          146420,
+          155920
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          106249,
+          125451,
+          125451,
+          125451
+        ],
+        [
+          7326,
+          -31674,
+          18806,
+          18806
+        ],
+        [
+          19270,
+          19270,
+          19270,
+          19270
+        ],
+        [
+          -31279,
+          -34173,
+          2410,
+          4510
+        ],
+        [
+          -7879,
+          31002,
+          38576,
+          38576
+        ],
+        [
+          41656,
+          37391,
+          44586,
+          36785
+        ],
+        [
+          51464,
+          51464,
+          32657,
+          -1923
+        ],
+        [
+          -22900,
+          -20344,
+          -59212,
+          -55321
+        ]
+      ],
+      "lineup": "mixed-4",
+      "pool": "tight-weak",
+      "trigger_hands": [
+        2,
+        4,
+        0,
+        6,
+        4,
+        8,
+        7,
+        8
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          61700,
+          80902,
+          80902,
+          80902
+        ],
+        [
+          -15150,
+          -54150,
+          -3670,
+          -3670
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          -36838,
+          -39732,
+          -3149,
+          -1049
+        ],
+        [
+          -24639,
+          14242,
+          21816,
+          21816
+        ],
+        [
+          27801,
+          23536,
+          30731,
+          22930
+        ],
+        [
+          37749,
+          37749,
+          18942,
+          -15638
+        ],
+        [
+          -35912,
+          -33356,
+          -72224,
+          -68333
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          27789,
+          27789,
+          70219,
+          70219
+        ],
+        [
+          -15478,
+          -15478,
+          -15478,
+          -15478
+        ],
+        [
+          1202,
+          8042,
+          67514,
+          67514
+        ],
+        [
+          25985,
+          29085,
+          75377,
+          75377
+        ],
+        [
+          -82925,
+          -74225,
+          -43974,
+          -34674
+        ],
+        [
+          12850,
+          52052,
+          64152,
+          65252
+        ],
+        [
+          -110798,
+          -110798,
+          -72397,
+          -78298
+        ],
+        [
+          67197,
+          67197,
+          93198,
+          93198
+        ]
+      ],
+      "lineup": "mixed-4",
+      "pool": "mixed",
+      "trigger_hands": [
+        1,
+        2,
+        6,
+        5,
+        7,
+        5,
+        3,
+        1
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          8571,
+          8571,
+          51001,
+          51001
+        ],
+        [
+          -8049,
+          -8049,
+          -8049,
+          -8049
+        ],
+        [
+          1942,
+          8782,
+          68254,
+          68254
+        ],
+        [
+          8910,
+          12010,
+          58302,
+          58302
+        ],
+        [
+          -45450,
+          -36750,
+          -6499,
+          2801
+        ],
+        [
+          -11555,
+          27647,
+          39747,
+          40847
+        ],
+        [
+          -42401,
+          -42401,
+          -4000,
+          -9901
+        ],
+        [
+          15500,
+          15500,
+          41501,
+          41501
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -2513,
+          13951,
+          13951,
+          13951
+        ],
+        [
+          17410,
+          14170,
+          62411,
+          62411
+        ],
+        [
+          21120,
+          27829,
+          27829,
+          27829
+        ],
+        [
+          -9828,
+          -28932,
+          -28132,
+          -28132
+        ],
+        [
+          -55178,
+          -55178,
+          -55178,
+          -55178
+        ],
+        [
+          135456,
+          135456,
+          160795,
+          160795
+        ],
+        [
+          -73785,
+          -50918,
+          -6617,
+          -6617
+        ],
+        [
+          -66514,
+          -110938,
+          12188,
+          12188
+        ]
+      ],
+      "lineup": "mixed-4",
+      "pool": "random-parameterized",
+      "trigger_hands": [
+        1,
+        2,
+        1,
+        3,
+        1,
+        1,
+        7,
+        3
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -23224,
+          -6760,
+          -6760,
+          -6760
+        ],
+        [
+          4850,
+          1610,
+          49851,
+          49851
+        ],
+        [
+          -2931,
+          3778,
+          3778,
+          3778
+        ],
+        [
+          -8600,
+          -27704,
+          -26904,
+          -26904
+        ],
+        [
+          3120,
+          3120,
+          3120,
+          3120
+        ],
+        [
+          15162,
+          15162,
+          40501,
+          40501
+        ],
+        [
+          -82558,
+          -59691,
+          -15390,
+          -15390
+        ],
+        [
+          -100502,
+          -144926,
+          -21800,
+          -21800
+        ]
+      ]
+    },
+    {
+      "all_net_chips_by_arm": [
+        [
+          -43126,
+          -41776,
+          -36411,
+          -36411
+        ],
+        [
+          2409,
+          5709,
+          4920,
+          8220
+        ],
+        [
+          -10364,
+          -10364,
+          -6964,
+          -2864
+        ],
+        [
+          -22030,
+          -11742,
+          89493,
+          89493
+        ],
+        [
+          17079,
+          14109,
+          -3212,
+          5439
+        ],
+        [
+          -2248,
+          -2248,
+          -2248,
+          -2248
+        ],
+        [
+          54316,
+          49353,
+          99283,
+          64750
+        ],
+        [
+          -24120,
+          -26641,
+          -26330,
+          -20910
+        ]
+      ],
+      "lineup": "mixed-4",
+      "pool": "unseen-combinations",
+      "trigger_hands": [
+        8,
+        4,
+        2,
+        10,
+        4,
+        0,
+        2,
+        2
+      ],
+      "trigger_net_chips_by_arm": [
+        [
+          -24254,
+          -22904,
+          -17539,
+          -17539
+        ],
+        [
+          -2760,
+          540,
+          -249,
+          3051
+        ],
+        [
+          -13500,
+          -13500,
+          -10100,
+          -6000
+        ],
+        [
+          -16480,
+          -6192,
+          95043,
+          95043
+        ],
+        [
+          -8941,
+          -11911,
+          -29232,
+          -20581
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          27335,
+          22372,
+          72302,
+          37769
+        ],
+        [
+          -19481,
+          -22002,
+          -21691,
+          -16271
+        ]
+      ]
+    }
+  ],
+  "paired_interval_method": "95% normal intervals with cluster residuals centered within stack profile and opponent pool. Each cluster contains six decks, all eight Hero rotations and every arm.",
+  "planned_clusters": 616,
+  "promotion_candidate": null,
+  "settlement_conservation_failures": 0,
+  "strategy": {
+    "additional_raise_cap": 2,
+    "cfr_max_iterations": 96,
+    "cfr_min_iterations": 32,
+    "decision_limit_ms": 3000,
+    "range_and_action_alignment": "C/D share public ranges and capped half-pot, pot and jam",
+    "return_reserve_ms": 100
+  },
+  "terminal_risk": {
+    "A": {
+      "absolute_cvar10_bb": 56.794053094352385,
+      "cvar10_bb": -56.794053094352385,
+      "tail_hands": 2957,
+      "terminal_hands": 29568,
+      "worst_hand_bb": -300.0
+    },
+    "B": {
+      "absolute_cvar10_bb": 55.983958403787625,
+      "cvar10_bb": -55.983958403787625,
+      "tail_hands": 2957,
+      "terminal_hands": 29568,
+      "worst_hand_bb": -300.0
+    },
+    "C": {
+      "absolute_cvar10_bb": 49.70676699357457,
+      "cvar10_bb": -49.70676699357457,
+      "tail_hands": 2957,
+      "terminal_hands": 29568,
+      "worst_hand_bb": -300.0
+    },
+    "D": {
+      "absolute_cvar10_bb": 48.3825701724721,
+      "cvar10_bb": -48.3825701724721,
+      "tail_hands": 2957,
+      "terminal_hands": 29568,
+      "worst_hand_bb": -300.0
+    }
+  },
+  "throughput": {
+    "cluster_D-A_bb100_sample_variance": 108636.42412663312,
+    "measured_clusters_per_second": 22.913428525262688,
+    "measured_decks_per_second": 137.48057115157613,
+    "measured_hero_hands_per_second": 1099.844569212609,
+    "peak_process_memory_bytes": 132694016,
+    "wall_seconds": 26.8837987,
+    "windows_process_cpu_seconds": 329.25
+  },
+  "timing": {
+    "A": {
+      "eligible_decisions": 2034,
+      "empty_ranges": 0,
+      "fallback_rate": 0.0,
+      "fallback_reasons": {},
+      "fallbacks": 0,
+      "iterations": 195264,
+      "latency": {
+        "max_us": 152879.6,
+        "n": 2034,
+        "p50_us": 44498.8,
+        "p90_us": 85574.8,
+        "p95_us": 98071.9,
+        "p99_us": 123296.8,
+        "total_us": 98055298.10000001
+      },
+      "over_1000ms": 0,
+      "uniform_ranges": 0
+    },
+    "B": {
+      "eligible_decisions": 2037,
+      "empty_ranges": 0,
+      "fallback_rate": 0.0,
+      "fallback_reasons": {},
+      "fallbacks": 0,
+      "iterations": 195552,
+      "latency": {
+        "max_us": 173090.9,
+        "n": 2037,
+        "p50_us": 42936.7,
+        "p90_us": 84512.9,
+        "p95_us": 97749.9,
+        "p99_us": 122410.3,
+        "total_us": 96656144.99999991
+      },
+      "over_1000ms": 0,
+      "uniform_ranges": 0
+    },
+    "C": {
+      "eligible_decisions": 2040,
+      "empty_ranges": 0,
+      "fallback_rate": 0.0,
+      "fallback_reasons": {},
+      "fallbacks": 0,
+      "iterations": 195840,
+      "latency": {
+        "max_us": 133555.6,
+        "n": 2040,
+        "p50_us": 37591.9,
+        "p90_us": 70867.9,
+        "p95_us": 81770.3,
+        "p99_us": 103002.0,
+        "total_us": 81917810.99999994
+      },
+      "over_1000ms": 0,
+      "uniform_ranges": 0
+    },
+    "D": {
+      "eligible_decisions": 2052,
+      "empty_ranges": 0,
+      "fallback_rate": 0.0,
+      "fallback_reasons": {},
+      "fallbacks": 0,
+      "iterations": 196992,
+      "latency": {
+        "max_us": 133093.5,
+        "n": 2052,
+        "p50_us": 35909.2,
+        "p90_us": 69976.9,
+        "p95_us": 80623.3,
+        "p99_us": 100919.1,
+        "total_us": 80245178.80000009
+      },
+      "over_1000ms": 0,
+      "uniform_ranges": 0
+    }
+  },
+  "timing_scope": "Wall latency for each eligible Hero decision, measured during the paired Windows run when run on Windows. Non-trigger decisions use the common Teacher.",
+  "trigger_hands": 1859,
+  "trigger_rate": 0.06287202380952381,
+  "triggered_hands": {
+    "bb100": {
+      "A": -1325.4677245831092,
+      "B": -1184.6745562130177,
+      "C": 642.4429800968262,
+      "D": 740.9088219472835
+    },
+    "independent_clusters": 616,
+    "nonempty_clusters": 496,
+    "paired_bb100": {
+      "B-A_range_with_self_play": {
+        "lower95": -63.90768862136113,
+        "mean": 140.79316837009145,
+        "upper95": 345.494025361544
+      },
+      "C-A_response_with_original_range": {
+        "lower95": 1628.6793737593625,
+        "mean": 1967.9107046799354,
+        "upper95": 2307.1420356005083
+      },
+      "D-A_both": {
+        "lower95": 1716.199303328402,
+        "mean": 2066.3765465303927,
+        "upper95": 2416.5537897323834
+      },
+      "D-B_response_with_independent_range": {
+        "lower95": 1586.6478429867807,
+        "mean": 1925.5833781603012,
+        "upper95": 2264.5189133338217
+      },
+      "D-C_range_with_independent_response": {
+        "lower95": -20.789397415947278,
+        "mean": 98.46584185045724,
+        "upper95": 217.72108111686174
+      },
+      "range_main_effect": {
+        "lower95": 0.4990949437035539,
+        "mean": 119.62950511027434,
+        "upper95": 238.7599152768451
+      },
+      "range_response_interaction": {
+        "lower95": -277.86986489693754,
+        "mean": -42.32732651963421,
+        "upper95": 193.21521185766915
+      },
+      "response_main_effect": {
+        "lower95": 1628.7729472010355,
+        "mean": 1946.7470414201184,
+        "upper95": 2264.7211356392013
+      }
+    },
+    "paired_terminal_hands": 1859,
+    "trigger_hands": 1859,
+    "trigger_rate": 0.06287202380952381
+  }
+}

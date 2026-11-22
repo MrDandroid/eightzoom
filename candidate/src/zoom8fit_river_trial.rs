@@ -7,6 +7,9 @@ use std::time::Duration;
 #[path = "zoom8fit_river_trial_bench.rs"]
 mod bench;
 
+#[path = "zoom8fit_river_independent.rs"]
+mod independent;
+
 const DECISION_LIMIT_MS: u64 = 3000;
 const RETURN_RESERVE_MS: u64 = 100;
 const CFR_ITERATIONS: usize = 96;
@@ -38,7 +41,7 @@ pub(super) fn eligible(hand: &Hand) -> bool {
         && hand.raise_bounds().is_some()
 }
 
-fn menu(hand: &Hand, raise_limit: u8) -> Vec<PlayerAction> {
+pub(super) fn menu(hand: &Hand, raise_limit: u8) -> Vec<PlayerAction> {
     let mut actions = Vec::with_capacity(5);
     if !hand.can_check() {
         actions.push(PlayerAction::Fold);
@@ -123,42 +126,10 @@ pub(super) fn choose(
                         action.ok_or("deep-timeout-or-empty-support")
                     }
                     Arm::Cfr => {
-                        let solver = crate::river::RiverSolver::build_zoom(
-                            hand,
-                            ranges,
-                            &common_menu,
-                            CFR_MAX_NODES,
-                            deadline,
-                        );
-                        if let Some(mut solver) = solver {
-                            let iterations = solver.solve_until(CFR_ITERATIONS, deadline);
-                            result.iterations = iterations as u64;
-                            if iterations < CFR_MIN_ITERATIONS {
-                                Err("cfr-incomplete")
-                            } else {
-                                // The true Hero cards enter the CFR policy only for this lookup.
-                                solver
-                                    .root_concrete_strategy(hand.hole(hand.to_act()))
-                                    .and_then(|(actions, probabilities)| {
-                                        let mut rng = SmallRng::seed_from_u64(scramble(
-                                            key ^ 0x9e1b_6c54_d772_c817,
-                                        ));
-                                        let mut draw = rng.random::<f64>();
-                                        for (action, probability) in
-                                            actions.into_iter().zip(probabilities)
-                                        {
-                                            draw -= probability;
-                                            if draw < 0. {
-                                                return Some(action);
-                                            }
-                                        }
-                                        None
-                                    })
-                                    .ok_or("cfr-missing-strategy")
-                            }
-                        } else {
-                            Err("cfr-tree-or-deadline")
-                        }
+                        let (action, iterations) =
+                            solve_cfr(hand, ranges, &common_menu, key, deadline, None);
+                        result.iterations = iterations;
+                        action
                     }
                     _ => unreachable!(),
                 };
@@ -173,6 +144,135 @@ pub(super) fn choose(
                 result.fallback = Some("range-deadline-or-invalid");
             }
         }
+    }
+    result.elapsed_us = start.elapsed().as_secs_f64() * 1e6;
+    result
+}
+
+type Response<'a> = &'a dyn Fn(&Hand, [u8; 2], &[PlayerAction]) -> Vec<f64>;
+
+fn solve_cfr(
+    hand: &Hand,
+    ranges: [&[f64]; 2],
+    menu: &impl Fn(&Hand) -> Vec<PlayerAction>,
+    key: u64,
+    deadline: Instant,
+    response: Option<Response<'_>>,
+) -> (Result<PlayerAction, &'static str>, u64) {
+    use crate::river::RiverSolver;
+    let solver = match response {
+        Some(response) => RiverSolver::build_zoom_with_response(
+            hand,
+            ranges,
+            menu,
+            CFR_MAX_NODES,
+            deadline,
+            Some(response),
+        ),
+        None => RiverSolver::build_zoom(hand, ranges, menu, CFR_MAX_NODES, deadline),
+    };
+    let Some(mut solver) = solver else {
+        return (Err("cfr-tree-or-deadline"), 0);
+    };
+    let iterations = solver.solve_until(CFR_ITERATIONS, deadline) as u64;
+    if iterations < CFR_MIN_ITERATIONS as u64 {
+        return (Err("cfr-incomplete"), iterations);
+    }
+    // The actual Hero cards enter the CFR strategy only at this lookup.
+    let action = solver
+        .root_concrete_strategy(hand.hole(hand.to_act()))
+        .and_then(|(actions, probabilities)| {
+            let mut rng = SmallRng::seed_from_u64(scramble(key ^ 0x9e1b_6c54_d772_c817));
+            let mut draw = rng.random::<f64>();
+            actions
+                .into_iter()
+                .zip(probabilities)
+                .find_map(|(action, probability)| {
+                    draw -= probability;
+                    (draw < 0.).then_some(action)
+                })
+        })
+        .ok_or("cfr-missing-strategy");
+    (action, iterations)
+}
+
+fn choose_factor(
+    calibration: &independent::Calibration,
+    use_new_range: bool,
+    use_new_response: bool,
+    teacher: &Teacher<'_>,
+    student: &model::Model,
+    config: &adaptive::Config,
+    hand: &Hand,
+    history: &league::PublicHistory,
+    full: &[adaptive::beliefs::Event],
+    path: &[(Hand, PlayerAction)],
+    profile: &opponents::Profile,
+    key: u64,
+) -> TrialDecision {
+    if !use_new_range && !use_new_response {
+        return choose(
+            Arm::Cfr,
+            teacher,
+            student,
+            config,
+            hand,
+            history,
+            full,
+            profile,
+            key,
+        );
+    }
+    let start = Instant::now();
+    let mut result = choose(
+        Arm::Teacher,
+        teacher,
+        student,
+        config,
+        hand,
+        history,
+        full,
+        profile,
+        key,
+    );
+    let deadline = start + Duration::from_millis(DECISION_LIMIT_MS - RETURN_RESERVE_MS);
+    let ranges = if use_new_range {
+        calibration.paired_ranges(hand, path, deadline)
+    } else {
+        adaptive::beliefs::Beliefs::new(hand, profile)
+            .paired_ranges(hand, full, deadline)
+            .map(|pair| {
+                result.empty_ranges =
+                    pair.evidence_events.iter().filter(|&&n| n == 0).count() as u32;
+                result.uniform_ranges =
+                    pair.uniform.iter().filter(|&&uniform| uniform).count() as u32;
+                pair.weights
+            })
+    };
+    if let Some(ranges) = ranges {
+        let raise_limit = hand.n_raises().saturating_add(2);
+        let menu = |state: &Hand| menu(state, raise_limit);
+        let response =
+            |state: &Hand, hole, legal: &[PlayerAction]| calibration.response(state, hole, legal);
+        let response = use_new_response.then_some(&response as Response<'_>);
+        let (action, iterations) = solve_cfr(
+            hand,
+            [&ranges[0], &ranges[1]],
+            &menu,
+            key,
+            deadline,
+            response,
+        );
+        result.iterations = iterations;
+        match action {
+            Ok(action) if Instant::now() < deadline && adaptive::legal(hand, action) => {
+                result.action = action;
+            }
+            Ok(_) => result.fallback = Some("late-or-illegal-candidate"),
+            Err(reason) => result.fallback = Some(reason),
+        }
+    } else {
+        result.fallback = Some("range-deadline-or-invalid");
     }
     result.elapsed_us = start.elapsed().as_secs_f64() * 1e6;
     result
@@ -194,6 +294,8 @@ pub(super) struct Args {
     output: PathBuf,
     #[arg(long)]
     freeze: Option<PathBuf>,
+    #[arg(long)]
+    correctness: Option<PathBuf>,
 }
 
 #[derive(Deserialize)]
@@ -218,8 +320,37 @@ pub(super) fn run(teacher: &Teacher<'_>, args: Args) -> Result<(), String> {
     if config.budgets_ms[3] != DECISION_LIMIT_MS {
         return Err("the registered shared decision budget is 3000 ms".into());
     }
-    let deck_domain = format!("{:016x}", bench::Phase::Final.domain());
-    let freeze_hash = if matches!(args.phase, bench::Phase::Final) {
+    let correctness_hash = if args.phase.requires_calibration() {
+        if matches!(args.phase, bench::Phase::Factor)
+            && (args.deals != 48 || args.budget_minutes != 8)
+        {
+            return Err("the frozen factor design uses 48 deals per cell and 8 minutes".into());
+        }
+        if matches!(args.phase, bench::Phase::PromotionPilot)
+            && (args.deals != 24 || args.budget_minutes != 6)
+        {
+            return Err("the frozen promotion pilot uses 24 deals per cell and 6 minutes".into());
+        }
+        let path = args
+            .correctness
+            .as_ref()
+            .ok_or("factor phase requires --correctness")?;
+        let raw = fs::read(path).map_err(|e| e.to_string())?;
+        let correctness: serde_json::Value =
+            serde_json::from_slice(&raw).map_err(|e| e.to_string())?;
+        if correctness["format"] != "zoom8-independent-river-matrix-v1"
+            || correctness["status"] != "PASS"
+            || correctness["tolerances"]["deployed_iterations"] != CFR_ITERATIONS
+            || correctness["tolerances"]["deployed_nashconv_pots"] != 0.02
+        {
+            return Err("the independent reference gate must pass before the factor test".into());
+        }
+        Some(hex(&hash(&raw)))
+    } else {
+        None
+    };
+    let deck_domain = format!("{:016x}", args.phase.domain());
+    let freeze_hash = if args.phase.is_blind() {
         let path = args
             .freeze
             .as_ref()
@@ -271,6 +402,7 @@ pub(super) fn run(teacher: &Teacher<'_>, args: Args) -> Result<(), String> {
         "config_sha256": config_hash,
         "student_sha256": student_hash,
         "freeze_sha256": freeze_hash,
+        "correctness_sha256": correctness_hash,
     });
     let mut bytes = serde_json::to_vec_pretty(&report).map_err(|e| e.to_string())?;
     bytes.push(b'\n');

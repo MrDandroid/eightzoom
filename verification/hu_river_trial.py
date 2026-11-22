@@ -144,7 +144,8 @@ def score(args):
     final = load(args.final)
     inputs = final["inputs"]
     artifacts = final["artifacts"]
-    if (inputs["phase"] != "final" or inputs["deck_domain"] != protocol["frozen_deck_domain"]
+    if (inputs["phase"] != protocol.get("expected_phase", "final")
+            or inputs["deck_domain"] != protocol["frozen_deck_domain"]
             or inputs["deals_per_cell"] != protocol["deals_per_cell"]
             or final["planned_clusters"] != protocol["required_independent_clusters"]
             or inputs["teacher_sha256"] != protocol["teacher_sha256"]
@@ -152,6 +153,7 @@ def score(args):
             or artifacts["executable_sha256"] != protocol["executable_sha256"]
             or artifacts["config_sha256"] != protocol["config_sha256"]
             or artifacts["student_sha256"] != protocol["student_sha256"]
+            or artifacts.get("correctness_sha256") != protocol.get("correctness_sha256")
             or artifacts["freeze_sha256"] != digest(args.freeze)):
         raise ValueError("final inputs differ from the frozen plan")
     contrasts = final["overall"]["paired_bb100"]

@@ -363,17 +363,25 @@ fn one_draw(
     deadline: Instant,
     legacy: &league::PublicHistory,
     axis: ProbeAxis,
+    posterior: Option<&RiverPosterior>,
+    constrain: Option<&dyn Fn(&Hand, PlayerAction) -> PlayerAction>,
 ) -> Option<([f64; 3], [[i64; sizing::SIZES]; 3])> {
     if Instant::now() >= deadline {
         return None;
     }
-    let mut world = hand.clone();
     let hero = hand.to_act();
-    world.resample_hidden(Some(hero), rng);
-    let weights = if axis == ProbeAxis::LegacyRange {
-        [planning::range_weight(&world, legacy); 3]
-    } else {
-        beliefs.weights(&world, history)
+    let (world, weights) = match posterior {
+        Some(posterior) => (posterior.world(hand, rng), [1.; 3]),
+        None => {
+            let mut world = hand.clone();
+            world.resample_hidden(Some(hero), rng);
+            let weights = if axis == ProbeAxis::LegacyRange {
+                [planning::range_weight(&world, legacy); 3]
+            } else {
+                beliefs.weights(&world, history)
+            };
+            (world, weights)
+        }
     };
     let mut payoff = [[0i64; sizing::SIZES]; 3];
     for m in 0..3 {
@@ -389,7 +397,7 @@ fn one_draw(
                     m,
                     deadline,
                     axis,
-                    None,
+                    constrain,
                 )?;
             }
         }
@@ -416,6 +424,53 @@ fn project_to_menu(action: PlayerAction, menu: &[PlayerAction]) -> PlayerAction 
     PlayerAction::CheckCall
 }
 
+struct RiverPosterior {
+    hero: usize,
+    opponent: usize,
+    hole: [u8; 2],
+    cumulative: Vec<(f64, [u8; 2])>,
+    total: f64,
+}
+
+impl RiverPosterior {
+    fn new(hand: &Hand, opponent_range: &[f64]) -> Option<Self> {
+        let hero = hand.to_act();
+        let hole = hand.hole(hero);
+        let opponent = (0..8).find(|&p| p != hero && !hand.folded(p))?;
+        let mut total = 0.;
+        let cumulative = crate::search::all_combos()
+            .into_iter()
+            .zip(opponent_range)
+            .filter(|(cards, weight)| **weight > 0. && cards.iter().all(|c| !hole.contains(c)))
+            .map(|(cards, weight)| {
+                total += weight;
+                (total, cards)
+            })
+            .collect();
+        (total > 0.).then_some(Self {
+            hero,
+            opponent,
+            hole,
+            cumulative,
+            total,
+        })
+    }
+
+    fn world(&self, hand: &Hand, rng: &mut SmallRng) -> Hand {
+        let ticket = rng.random::<f64>() * self.total;
+        let index = self
+            .cumulative
+            .partition_point(|&(weight, _)| weight <= ticket)
+            .min(self.cumulative.len() - 1);
+        let mut known = [None; 8];
+        known[self.hero] = Some(self.hole);
+        known[self.opponent] = Some(self.cumulative[index].1);
+        let mut world = hand.clone();
+        world.resample_hidden_with(&known, rng);
+        world
+    }
+}
+
 /// Forced Adaptive rollout under the same public posterior and tree menu as the CFR arm.
 pub(super) fn matched_river(
     teacher: &Teacher<'_>,
@@ -430,22 +485,11 @@ pub(super) fn matched_river(
     key: u64,
     deadline: Instant,
 ) -> (Option<PlayerAction>, u32) {
-    let hero = hand.to_act();
-    let hole = hand.hole(hero);
-    let opponent = (0..8).find(|&p| p != hero && !hand.folded(p)).unwrap();
-    let mut total = 0.;
-    let posterior: Vec<_> = crate::search::all_combos()
-        .into_iter()
-        .zip(opponent_range)
-        .filter(|(cards, weight)| **weight > 0. && cards.iter().all(|c| !hole.contains(c)))
-        .map(|(cards, weight)| {
-            total += weight;
-            (total, cards)
-        })
-        .collect();
-    if total == 0. {
+    let Some(posterior) = RiverPosterior::new(hand, opponent_range) else {
         return (None, 0);
-    }
+    };
+    let hero = posterior.hero;
+    let opponent = posterior.opponent;
     let base = teacher.planner.base(hand);
     let recommendation = student.choose(model::Student::B, teacher, hand, history, profile, base);
     let root_menu = menu(hand);
@@ -478,15 +522,7 @@ pub(super) fn matched_river(
         if Instant::now() >= deadline {
             return (None, i);
         }
-        let ticket = rng.random::<f64>() * total;
-        let index = posterior
-            .partition_point(|&(weight, _)| weight <= ticket)
-            .min(posterior.len() - 1);
-        let mut known = [None; 8];
-        known[hero] = Some(hole);
-        known[opponent] = Some(posterior[index].1);
-        let mut world = hand.clone();
-        world.resample_hidden_with(&known, &mut rng);
+        let world = posterior.world(hand, &mut rng);
         let sample_key = scramble(key ^ 0xdb78_1368_e852_c21d ^ u64::from(i));
         for (scenario, estimates) in delta.iter_mut().enumerate() {
             let settle = |action| {
@@ -532,6 +568,15 @@ pub(super) fn matched_river(
     )
 }
 
+#[derive(Clone, Copy, Default)]
+pub(super) enum RiverInput<'a> {
+    #[default]
+    Original,
+    ForcedSchedule,
+    SharedPosterior,
+    CompactMenu(&'a dyn Fn(&Hand) -> Vec<PlayerAction>),
+}
+
 pub(super) fn decide(
     policy: Policy,
     teacher: &Teacher<'_>,
@@ -543,6 +588,34 @@ pub(super) fn decide(
     full: &[beliefs::Event],
     profile: &opponents::Profile,
     key: u64,
+) -> Decision {
+    decide_with_river_input(
+        policy,
+        teacher,
+        student,
+        config,
+        tier,
+        hand,
+        history,
+        full,
+        profile,
+        key,
+        RiverInput::Original,
+    )
+}
+
+pub(super) fn decide_with_river_input(
+    policy: Policy,
+    teacher: &Teacher<'_>,
+    student: &model::Model,
+    config: &Config,
+    tier: usize,
+    hand: &Hand,
+    history: &league::PublicHistory,
+    full: &[beliefs::Event],
+    profile: &opponents::Profile,
+    key: u64,
+    input: RiverInput<'_>,
 ) -> Decision {
     let started = Instant::now();
     let deadline = started + Duration::from_millis(config.budgets_ms[tier]);
@@ -572,7 +645,7 @@ pub(super) fn decide(
         );
     }
     let recommendation = student.choose(model::Student::B, teacher, hand, history, profile, base);
-    let fast = if legal(hand, recommendation.action) {
+    let mut fast = if legal(hand, recommendation.action) {
         recommendation.action
     } else {
         base
@@ -626,7 +699,9 @@ pub(super) fn decide(
     let all_in = (0..8).any(|s| s != hero && !hand.folded(s) && hand.all_in(s));
     let covered = recommendation.confidence.is_some();
     let street = hand.street() as usize;
-    let worthwhile = config.force_analysis
+    let forced_schedule = matches!(input, RiverInput::ForcedSchedule);
+    let force_analysis = config.force_analysis || forced_schedule;
+    let worthwhile = force_analysis
         || fast != slow
         || hand.n_raises() >= 1 && call >= 3.
         || all_in && call > 0.
@@ -643,7 +718,15 @@ pub(super) fn decide(
         result.elapsed_us = start_time_us(started);
         return result;
     }
-    let actions = sizing::menu_wide(hand);
+    let actions = match input {
+        RiverInput::CompactMenu(menu) => {
+            let menu = menu(hand);
+            fast = project_to_menu(fast, &menu);
+            result.action = fast;
+            std::array::from_fn(|i| menu.get(i).copied())
+        }
+        _ => sizing::menu_wide(hand),
+    };
     let Some(baseline) = actions.iter().position(|&a| a == Some(fast)) else {
         result.elapsed_us = start_time_us(started);
         return result;
@@ -653,6 +736,26 @@ pub(super) fn decide(
         return result;
     }
     let beliefs = beliefs::Beliefs::new(hand, profile);
+    let posterior = if matches!(input, RiverInput::SharedPosterior) {
+        let posterior = beliefs
+            .paired_ranges(hand, full, deadline)
+            .and_then(|pair| RiverPosterior::new(hand, &pair.weights[1]));
+        let Some(posterior) = posterior else {
+            result.timed_out = Instant::now() >= deadline;
+            result.reason = "shared-river-posterior-unavailable";
+            result.elapsed_us = start_time_us(started);
+            return result;
+        };
+        Some(posterior)
+    } else {
+        None
+    };
+    let constrain = |state: &Hand, action| match input {
+        RiverInput::CompactMenu(menu) => project_to_menu(action, &menu(state)),
+        _ => action,
+    };
+    let constrain: Option<&dyn Fn(&Hand, PlayerAction) -> PlayerAction> =
+        matches!(input, RiverInput::CompactMenu(_)).then_some(&constrain);
     let costs = sizing::incremental_exposure(hand, actions, fast).map(|exposure| {
         config.min_gain_bb
             + (config.gain_pot_fraction
@@ -681,6 +784,8 @@ pub(super) fn decide(
             deadline,
             history,
             config.probe_axis,
+            posterior.as_ref(),
+            constrain,
         ) else {
             result.timed_out = true;
             break;
@@ -724,7 +829,7 @@ pub(super) fn decide(
                     } else {
                         "repeatable-paired-improvement-across-models"
                     };
-                    if !config.force_analysis {
+                    if !force_analysis {
                         break;
                     }
                 }
@@ -732,14 +837,14 @@ pub(super) fn decide(
                 result.reason = "plausible-models-support-opposite-actions";
                 result.reliability = Status::ModelSensitive;
                 result.action = fast;
-                if !config.force_analysis {
+                if !force_analysis {
                     break;
                 }
-            } else if current.no_gain && n >= config.minimum_draws * 2 && !config.force_analysis {
+            } else if current.no_gain && n >= config.minimum_draws * 2 && !force_analysis {
                 result.reason = "alternatives-lack-a-supported-advantage";
                 result.reliability = Status::Supported;
                 break;
-            } else if !current.promising && n >= evidence_floor && !config.force_analysis {
+            } else if !current.promising && n >= evidence_floor && !force_analysis {
                 result.reason = "early-estimates-do-not-support-spending-more-budget";
                 result.reliability = Status::LowConfidence;
                 break;
@@ -747,7 +852,21 @@ pub(super) fn decide(
         }
     }
     let remaining = resolve(&delta, actions, baseline, costs, config);
-    if result.reliability == Status::Baseline
+    if forced_schedule {
+        result.action = if result.timed_out {
+            slow
+        } else {
+            last_support
+                .filter(|_| repeated >= 2)
+                .and_then(|slot| actions[slot])
+                .unwrap_or(fast)
+        };
+        result.reason = if result.timed_out {
+            "forced-schedule-timeout"
+        } else {
+            "forced-schedule-complete"
+        };
+    } else if result.reliability == Status::Baseline
         || (config.force_analysis && remaining.support.is_none())
     {
         result.reliability = if remaining.model_sensitive {

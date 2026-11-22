@@ -1,6 +1,6 @@
 //! Paired eight-seat cash games branching from a common Teacher river prefix.
 use super::super::*;
-use super::{choose, eligible, Arm, TrialDecision};
+use super::{choose, choose_factor, eligible, independent, Arm, TrialDecision};
 use adaptive::beliefs;
 use serde_json::{json, Value};
 use std::time::Duration;
@@ -8,18 +8,38 @@ use std::time::Duration;
 const SCAN_DOMAIN: u64 = 0xf571_63bd_f040_38c9;
 const DEV_DOMAIN: u64 = 0xab32_7936_0d59_247b;
 const FINAL_DOMAIN: u64 = 0xcf81_05e7_6842_bd9a;
+const FACTOR_DOMAIN: u64 = 0xedf3_055b_6a1c_a82e;
+const PROMOTION_DOMAIN: u64 = 0x39cc_12fa_3834_44db;
 const MARKET_DOMAIN: u64 = 0x9959_5a6c_3e02_143d;
 const DEAL_DOMAIN: u64 = 0x035b_76b4_d94a_c842;
 const CLUSTER_DEALS: u32 = 6;
 const SEATS: usize = 8;
 const ARMS: [Arm; 4] = [Arm::Teacher, Arm::Adaptive, Arm::Deep, Arm::Cfr];
 const LABELS: [&str; ARMS.len()] = ["A", "B", "C", "D"];
-const CONTRASTS: [(&str, usize, usize); 3] = [("D-A", 3, 0), ("D-C", 3, 2), ("C-B", 2, 1)];
+type Contrast = (&'static str, [f64; ARMS.len()]);
+const CONTRASTS: [Contrast; 3] = [
+    ("D-A", [-1., 0., 0., 1.]),
+    ("D-C", [0., 0., -1., 1.]),
+    ("C-B", [0., -1., 1., 0.]),
+];
+const FACTOR_CONTRASTS: [Contrast; 8] = [
+    ("B-A_range_with_self_play", [-1., 1., 0., 0.]),
+    ("C-A_response_with_original_range", [-1., 0., 1., 0.]),
+    ("D-C_range_with_independent_response", [0., 0., -1., 1.]),
+    ("D-B_response_with_independent_range", [0., -1., 0., 1.]),
+    ("range_main_effect", [-0.5, 0.5, -0.5, 0.5]),
+    ("response_main_effect", [-0.5, -0.5, 0.5, 0.5]),
+    ("range_response_interaction", [1., -1., -1., 1.]),
+    ("D-A_both", [-1., 0., 0., 1.]),
+];
 
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
 pub(super) enum Phase {
     Scan,
     Dev,
+    Factor,
+    PromotionPilot,
+    PromotionFinal,
     Final,
 }
 
@@ -27,7 +47,9 @@ impl Phase {
     pub(super) fn domain(self) -> u64 {
         match self {
             Self::Scan => SCAN_DOMAIN,
-            Self::Dev => DEV_DOMAIN,
+            Self::Dev | Self::PromotionPilot => DEV_DOMAIN,
+            Self::Factor => FACTOR_DOMAIN,
+            Self::PromotionFinal => PROMOTION_DOMAIN,
             Self::Final => FINAL_DOMAIN,
         }
     }
@@ -35,15 +57,26 @@ impl Phase {
     fn arm_count(self) -> usize {
         match self {
             Self::Scan => 1,
-            Self::Dev | Self::Final => ARMS.len(),
+            _ => ARMS.len(),
         }
+    }
+
+    pub(super) fn requires_calibration(self) -> bool {
+        matches!(
+            self,
+            Self::Factor | Self::PromotionPilot | Self::PromotionFinal
+        )
+    }
+
+    pub(super) fn is_blind(self) -> bool {
+        matches!(self, Self::Final | Self::PromotionFinal)
     }
 }
 
 fn lineups(phase: Phase) -> Vec<(&'static str, [u32; SEATS])> {
     let split = match phase {
-        Phase::Scan | Phase::Dev => Split::Calibration,
-        Phase::Final => Split::Final,
+        Phase::Scan | Phase::Dev | Phase::PromotionPilot => Split::Calibration,
+        _ => Split::Final,
     };
     [50, 75, 100, 150, 200, 250, 300]
         .into_iter()
@@ -147,6 +180,68 @@ struct Played {
     cluster: Cluster,
     timing: [Timing; ARMS.len()],
     outcomes: Vec<[i64; ARMS.len()]>,
+    opening: OpeningActions,
+}
+
+type ActionPair = (&'static str, &'static str);
+
+#[derive(Default)]
+struct OpeningActions(BTreeMap<ActionPair, Matched>);
+
+impl OpeningActions {
+    fn observe(
+        &mut self,
+        hand: &Hand,
+        first: [PlayerAction; ARMS.len()],
+        values: [i64; ARMS.len()],
+    ) {
+        let label = |action| match action {
+            PlayerAction::Fold => "fold",
+            PlayerAction::CheckCall if hand.can_check() => "check",
+            PlayerAction::CheckCall => "call",
+            PlayerAction::RaiseTo(amount)
+                if hand.raise_bounds().is_some_and(|(_, hi)| amount == hi) =>
+            {
+                "all-in"
+            }
+            PlayerAction::RaiseTo(amount)
+                if amount - hand.current_bet() <= (hand.pot() + hand.to_call()) / 2 =>
+            {
+                "at-most-half-pot"
+            }
+            PlayerAction::RaiseTo(_) => "over-half-pot",
+        };
+        self.0
+            .entry((label(first[2]), label(first[3])))
+            .or_default()
+            .add(values);
+    }
+
+    fn merge(&mut self, other: Self) {
+        for (pair, incoming) in other.0 {
+            let total = self.0.entry(pair).or_default();
+            total.hands += incoming.hands;
+            for (sum, u) in total.utility.iter_mut().zip(incoming.utility) {
+                *sum += u;
+            }
+        }
+    }
+
+    fn report(&self, hands: u64) -> Vec<Value> {
+        self.0
+            .iter()
+            .map(|(&(deep, cfr), outcomes)| {
+                let delta = outcomes.difference(3, 2) / f64::from(BB);
+                json!({
+                    "deep_first_action": deep,
+                    "cfr_first_action": cfr,
+                    "hands": outcomes.hands,
+                    "conditional_D_minus_C_net_bb_per_hand": delta / outcomes.hands as f64,
+                    "contribution_to_all_hands_D_minus_C_bb100": delta * 100. / hands as f64,
+                })
+            })
+            .collect()
+    }
 }
 
 #[derive(Clone)]
@@ -155,6 +250,7 @@ struct Replay {
     history: league::PublicHistory,
     full: beliefs::History,
     ordinals: Ordinals,
+    path: Vec<(Hand, PlayerAction)>,
 }
 
 impl Replay {
@@ -164,6 +260,7 @@ impl Replay {
             history: league::PublicHistory::default(),
             full: Vec::with_capacity(32),
             ordinals: Ordinals::default(),
+            path: Vec::new(),
         }
     }
 
@@ -187,6 +284,7 @@ struct Game<'a> {
     pool: usize,
     stacks: [u32; SEATS],
     phase: Phase,
+    calibration: Option<&'a independent::Calibration>,
 }
 
 impl Game<'_> {
@@ -197,22 +295,41 @@ impl Game<'_> {
         arm: usize,
         seed: u64,
         timing: Option<&mut Timing>,
-    ) -> Result<(), String> {
+    ) -> Result<PlayerAction, String> {
         let key = decision_seed(&replay.hand, &mut replay.ordinals, seed);
         let action = if replay.hand.to_act() == hero {
             let triggered = eligible(&replay.hand);
             let policy = if triggered { ARMS[arm] } else { Arm::Teacher };
-            let decision = choose(
-                policy,
-                self.teacher,
-                self.student,
-                self.config,
-                &replay.hand,
-                &replay.history,
-                &replay.full,
-                self.profile,
-                key,
-            );
+            let calibration = self
+                .calibration
+                .filter(|_| triggered && (matches!(self.phase, Phase::Factor) || arm == 3));
+            let decision = match calibration {
+                Some(calibration) => choose_factor(
+                    calibration,
+                    arm % 2 == 1,
+                    arm >= 2,
+                    self.teacher,
+                    self.student,
+                    self.config,
+                    &replay.hand,
+                    &replay.history,
+                    &replay.full,
+                    &replay.path,
+                    self.profile,
+                    key,
+                ),
+                None => choose(
+                    policy,
+                    self.teacher,
+                    self.student,
+                    self.config,
+                    &replay.hand,
+                    &replay.history,
+                    &replay.full,
+                    self.profile,
+                    key,
+                ),
+            };
             if let Some(timing) = timing.filter(|_| triggered) {
                 timing.record(&decision);
             }
@@ -228,8 +345,11 @@ impl Game<'_> {
         }
         replay.history.record(&replay.hand, action);
         replay.full.push(beliefs::record(&replay.hand, action));
+        if self.calibration.is_some() {
+            replay.path.push((replay.hand.clone(), action));
+        }
         replay.hand.apply(action);
-        Ok(())
+        Ok(action)
     }
 
     fn cluster(
@@ -264,17 +384,23 @@ impl Game<'_> {
                     [common.settle(hero, deck_seed)?; ARMS.len()]
                 } else {
                     let mut values = [0; ARMS.len()];
+                    let mut first_actions = [PlayerAction::CheckCall; ARMS.len()];
                     // Alternate execution order across rotations and decks.
                     let first = (deck_index as usize + hero) % arms;
                     for i in 0..arms {
                         let arm = (first + i) % arms;
                         let mut branch = common.clone();
+                        first_actions[arm] =
+                            self.step(&mut branch, hero, arm, seed, Some(&mut played.timing[arm]))?;
                         while !branch.hand.is_terminal() {
                             self.step(&mut branch, hero, arm, seed, Some(&mut played.timing[arm]))?;
                         }
                         values[arm] = branch.settle(hero, deck_seed)?;
                     }
                     played.cluster.triggered.add(values);
+                    if matches!(self.phase, Phase::Dev) {
+                        played.opening.observe(&common.hand, first_actions, values);
+                    }
                     values
                 };
                 played.cluster.all.add(values);
@@ -285,7 +411,7 @@ impl Game<'_> {
     }
 }
 
-fn summary(strata: &[&Stratum], triggered: bool, arms: usize) -> Value {
+fn summary(strata: &[&Stratum], triggered: bool, arms: usize, factorial: bool) -> Value {
     let mut all_hands = 0;
     let mut hands = 0;
     let mut trigger_hands = 0;
@@ -319,8 +445,20 @@ fn summary(strata: &[&Stratum], triggered: bool, arms: usize) -> Value {
         .collect();
     let mut intervals = BTreeMap::new();
     if arms == ARMS.len() && hands > 0 {
-        for (label, left, right) in CONTRASTS {
-            let mean = (utility[left] - utility[right]) as f64 / n;
+        let contrasts: &[Contrast] = if factorial {
+            &FACTOR_CONTRASTS
+        } else {
+            &CONTRASTS
+        };
+        for &(label, coefficients) in contrasts {
+            let contrast = |values: &[i64; ARMS.len()]| {
+                values
+                    .iter()
+                    .zip(coefficients)
+                    .map(|(&u, c)| u as f64 * c)
+                    .sum::<f64>()
+            };
+            let mean = contrast(&utility) / n;
             let mut variance = 0.;
             let mut estimable = nonempty >= 2;
             for stratum in strata {
@@ -337,7 +475,7 @@ fn summary(strata: &[&Stratum], triggered: bool, arms: usize) -> Value {
                     } else {
                         &cluster.all
                     };
-                    let residual = sample.difference(left, right) - mean * sample.hands as f64;
+                    let residual = contrast(&sample.utility) - mean * sample.hands as f64;
                     sum += residual;
                     sq += residual * residual;
                 }
@@ -411,6 +549,9 @@ pub(super) fn run(
         .ok_or("invalid river trial deadline")?;
     let cpu_before = cpu_us();
     let domain = phase.domain();
+    let calibration = phase
+        .requires_calibration()
+        .then(|| independent::Calibration::fit(teacher));
     let market_seed = scramble(domain ^ MARKET_DOMAIN);
     let population = audit_behavior::Population::new(market_seed, teacher.fees);
     let pools = audit_behavior::POOLS;
@@ -430,6 +571,7 @@ pub(super) fn run(
     let planned = deals / CLUSTER_DEALS;
     let mut decisions: [Timing; ARMS.len()] = Default::default();
     let mut tails: [Vec<i64>; ARMS.len()] = Default::default();
+    let mut opening: [OpeningActions; audit_behavior::POOLS.len()] = Default::default();
     let mut completed = 0_u64;
     let mut next_log = Duration::ZERO;
     for index in 0..planned {
@@ -449,6 +591,7 @@ pub(super) fn run(
                     pool,
                     stacks: lineups[stratum.lineup].1,
                     phase,
+                    calibration: calibration.as_ref(),
                 }
                 .cluster(stratum.lineup, index, deadline)
             })
@@ -460,6 +603,7 @@ pub(super) fn run(
                 for (total, timing) in decisions.iter_mut().zip(played.timing) {
                     total.merge(timing);
                 }
+                opening[stratum.pool].merge(played.opening);
                 for values in played.outcomes {
                     for (tail, value) in tails.iter_mut().zip(values).take(phase.arm_count()) {
                         tail.push(value);
@@ -484,8 +628,9 @@ pub(super) fn run(
         .filter(|s| pools[s.pool] != "loose-aggressive")
         .collect();
     let arms = phase.arm_count();
-    let overall = summary(&all, false, arms);
-    let triggered = summary(&all, true, arms);
+    let factor = matches!(phase, Phase::Factor);
+    let overall = summary(&all, false, arms, factor);
+    let triggered = summary(&all, true, arms, factor);
     let by_pool: BTreeMap<_, _> = pools
         .into_iter()
         .enumerate()
@@ -496,6 +641,7 @@ pub(super) fn run(
                     &strata.iter().filter(|s| s.pool == i).collect::<Vec<_>>(),
                     false,
                     arms,
+                    factor,
                 ),
             )
         })
@@ -510,6 +656,7 @@ pub(super) fn run(
                     &strata.iter().filter(|s| s.lineup == i).collect::<Vec<_>>(),
                     false,
                     arms,
+                    factor,
                 ),
             )
         })
@@ -536,9 +683,26 @@ pub(super) fn run(
     let planned_clusters = u64::from(planned) * cells as u64;
     let deck_count = completed * u64::from(CLUSTER_DEALS);
     let hands = deck_count * SEATS as u64;
+    let opening_by_pool: BTreeMap<_, _> = pools
+        .iter()
+        .enumerate()
+        .map(|(pool, &name)| {
+            let hands = strata
+                .iter()
+                .filter(|s| s.pool == pool)
+                .flat_map(|s| &s.clusters)
+                .map(|c| c.all.hands)
+                .sum();
+            (name, opening[pool].report(hands))
+        })
+        .collect();
     let trigger_hands = overall["trigger_hands"].as_u64().unwrap_or(0);
     let inputs = json!({
-        "phase": format!("{phase:?}").to_lowercase(),
+        "phase": match phase {
+            Phase::PromotionPilot => "promotion-pilot".into(),
+            Phase::PromotionFinal => "promotion-final".into(),
+            _ => format!("{phase:?}").to_lowercase(),
+        },
         "deck_domain": format!("{domain:016x}"),
         "deal_seed_domain": format!("{DEAL_DOMAIN:016x}"),
         "market_seed_domain": format!("{MARKET_DOMAIN:016x}"),
@@ -574,12 +738,20 @@ pub(super) fn run(
         "settlement_conservation_failures": 0,
         "overall": overall,
         "triggered_hands": triggered,
-        "excluding_loose_aggressive": summary(&excluding, false, arms),
+        "excluding_loose_aggressive": summary(&excluding, false, arms, factor),
         "by_pool": by_pool,
         "by_depth": by_depth,
         "paired_deck_clusters": paired_deck_clusters,
         "terminal_risk": risk,
         "timing": timing,
+        "historical_first_action_D_vs_C_by_pool": opening_by_pool,
+        "factor_calibration": calibration.as_ref().map(independent::Calibration::report),
+        "factor_arm_definitions": factor.then_some([
+            "original ranges + endogenous CFR+ opponent", "independent synthetic ranges + endogenous CFR+ opponent",
+            "original ranges + fixed independent synthetic opponent", "independent synthetic ranges + fixed independent synthetic opponent",
+        ]),
+        "promotion_candidate": matches!(phase, Phase::PromotionPilot | Phase::PromotionFinal)
+            .then_some("D uses both independent synthetic components; A is Teacher and C is the frozen forced-deep arm"),
         "throughput": {
             "wall_seconds": eval_seconds,
             "windows_process_cpu_seconds": cpu_before.zip(cpu_us()).map(|(before, after)| after.saturating_sub(before) as f64 / 1e6),

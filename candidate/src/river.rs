@@ -19,7 +19,12 @@ use crate::cfr::qre_distribution;
 use crate::engine::{Hand, PlayerAction, MAX_PLAYERS};
 use crate::eval::eval_hole_board;
 use crate::search::{all_combos, combo_index, NUM_COMBOS};
+use rand::{rngs::SmallRng, SeedableRng};
 use std::time::Instant;
+
+#[cfg(test)]
+#[path = "river_correctness_probe.rs"]
+mod correctness_probe;
 
 #[derive(Clone, Copy)]
 enum Kid {
@@ -38,12 +43,16 @@ struct Node {
     /// Zoom uses scratch buffers so both alternating passes can finish before
     /// publishing any updates from a time-bounded iteration.
     pending: Option<NodeStrategy>,
+    /// Flattened [combo][action] policy at a locked opponent node.
+    fixed_response: Option<Vec<f64>>,
 }
 
 struct NodeStrategy {
     regret: Vec<f64>,
     strat: Vec<f64>,
 }
+
+type FixedResponse<'a> = dyn Fn(&Hand, [Card; 2], &[PlayerAction]) -> Vec<f64> + 'a;
 
 #[derive(Clone, Copy)]
 struct Pass {
@@ -112,6 +121,20 @@ impl RiverSolver {
         max_nodes: usize,
         deadline: Instant,
     ) -> Option<RiverSolver> {
+        Self::build_zoom_with_response(h, ranges, menu, max_nodes, deadline, None)
+    }
+
+    /// Build the concrete game with an optional fixed opponent policy.
+    /// The policy receives the public state, the opponent's hypothesized hole,
+    /// and the ordered legal actions. Other hole cards are placeholders.
+    pub(crate) fn build_zoom_with_response(
+        h: &Hand,
+        ranges: [&[f64]; 2],
+        menu: &impl Fn(&Hand) -> Vec<PlayerAction>,
+        max_nodes: usize,
+        deadline: Instant,
+        response: Option<&FixedResponse<'_>>,
+    ) -> Option<RiverSolver> {
         if !h.is_zoom8() || max_nodes == 0 || Instant::now() >= deadline {
             return None;
         }
@@ -122,7 +145,7 @@ impl RiverSolver {
         }
         let acts = menu(h);
         let mut remaining = max_nodes;
-        solver.expand_zoom(h, &acts, menu, seats, &mut remaining, deadline)?;
+        solver.expand_zoom(h, &acts, menu, seats, &mut remaining, deadline, response)?;
         if Instant::now() >= deadline {
             return None;
         }
@@ -257,6 +280,7 @@ impl RiverSolver {
             regret: vec![0.0; NUM_COMBOS * n_acts],
             strat: vec![0.0; NUM_COMBOS * n_acts],
             pending: None,
+            fixed_response: None,
         });
         Kid::Node(self.nodes.len() - 1)
     }
@@ -269,6 +293,7 @@ impl RiverSolver {
         seats: [usize; 2],
         remaining: &mut usize,
         deadline: Instant,
+        response: Option<&FixedResponse<'_>>,
     ) -> Option<Kid> {
         if *remaining == 0 || Instant::now() >= deadline {
             return None;
@@ -313,10 +338,22 @@ impl RiverSolver {
             } else {
                 menu(&child)
             };
-            kids.push(self.expand_zoom(&child, &child_acts, menu, seats, remaining, deadline)?);
+            kids.push(self.expand_zoom(
+                &child,
+                &child_acts,
+                menu,
+                seats,
+                remaining,
+                deadline,
+                response,
+            )?);
         }
 
         let strategy_len = NUM_COMBOS * acts.len();
+        let fixed_response = match response {
+            Some(policy) if player == 1 => Some(self.fixed_response(h, acts, policy, deadline)?),
+            _ => None,
+        };
         self.nodes.push(Node {
             player,
             acts: Vec::new(),
@@ -327,8 +364,56 @@ impl RiverSolver {
                 regret: vec![0.0; strategy_len],
                 strat: vec![0.0; strategy_len],
             }),
+            fixed_response,
         });
         Some(Kid::Node(self.nodes.len() - 1))
+    }
+
+    fn fixed_response(
+        &self,
+        h: &Hand,
+        acts: &[PlayerAction],
+        policy: &FixedResponse<'_>,
+        deadline: Instant,
+    ) -> Option<Vec<f64>> {
+        let action_count = acts.len();
+        let mut result = vec![1.0 / action_count as f64; NUM_COMBOS * action_count];
+        let mut public = h.clone();
+        let actor = h.to_act();
+        let mut assigned = [None; MAX_PLAYERS];
+        for (ci, &hole) in self.combos.iter().enumerate() {
+            if self.range[1][ci] <= 0.0 {
+                continue;
+            }
+            if Instant::now() >= deadline {
+                return None;
+            }
+            assigned[actor] = Some(hole);
+            public.resample_hidden_with(&assigned, &mut SmallRng::seed_from_u64(0));
+            // Rebuild the deck from the public board and hypothetical holes.
+            public.install_board_prefix(h.board(), &[actor]).ok()?;
+            let mut row = policy(&public, hole, acts);
+            if Instant::now() >= deadline
+                || row.len() != action_count
+                || row.iter().any(|&p| !p.is_finite() || p < 0.0)
+            {
+                return None;
+            }
+            // Scale before summing so even large finite input weights normalize.
+            let max = row.iter().copied().fold(0.0, f64::max);
+            if max <= 0.0 {
+                return None;
+            }
+            for p in &mut row {
+                *p /= max;
+            }
+            let total = row.iter().sum::<f64>();
+            let out = &mut result[ci * action_count..(ci + 1) * action_count];
+            for (p, weight) in out.iter_mut().zip(row) {
+                *p = weight / total;
+            }
+        }
+        Some(result)
     }
 
     fn root(&self) -> usize {
@@ -595,6 +680,9 @@ impl RiverSolver {
     /// Per-combo linear-average strategy at a node (uniform where unvisited).
     fn node_avg_sigma(&self, ni: usize) -> Vec<f64> {
         let node = &self.nodes[ni];
+        if let Some(fixed) = &node.fixed_response {
+            return fixed.clone();
+        }
         let n_acts = node.kids.len();
         let mut sigma = vec![0.0; NUM_COMBOS * n_acts];
         for ci in 0..NUM_COMBOS {
@@ -713,6 +801,9 @@ impl RiverSolver {
             }
             // RM+ regret update and linear strategy averaging.
             let node = &mut self.nodes[ni];
+            if node.fixed_response.is_some() {
+                return Some(vals);
+            }
             let mut pending = node.pending.as_mut().filter(|_| pass.deadline.is_some());
             for ci in 0..NUM_COMBOS {
                 if ci % 128 == 0 && pass.deadline.is_some_and(|limit| Instant::now() >= limit) {
@@ -755,6 +846,9 @@ impl RiverSolver {
     /// modeled opponent, solver player 1).
     fn node_sigma(&self, ni: usize, pass: Pass) -> Vec<f64> {
         let node = &self.nodes[ni];
+        if let Some(fixed) = &node.fixed_response {
+            return fixed.clone();
+        }
         let n_acts = node.kids.len();
         let mut sigma = vec![0.0; NUM_COMBOS * n_acts];
         let qre = pass.qre_lambda.filter(|_| node.player == 1);
@@ -1136,6 +1230,79 @@ mod tests {
         );
         assert!((probs.iter().sum::<f64>() - 1.0).abs() < 1e-12);
         assert_eq!(Some((acts, probs)), b.root_concrete_strategy(hole));
+    }
+
+    #[test]
+    fn zoom_fixed_response_makes_a_losing_bluff_bet_only_when_opponent_folds() {
+        let h = zoom_river("Ks Kh", "As Ah", false);
+        let weak: [Card; 2] = parse_cards("8c 6d").unwrap().try_into().unwrap();
+        let strong: [Card; 2] = parse_cards("Ad Ac").unwrap().try_into().unwrap();
+        let mut ranges = [vec![0.; NUM_COMBOS], vec![0.; NUM_COMBOS]];
+        ranges[0][combo_index(weak[0], weak[1])] = 1.;
+        ranges[1][combo_index(strong[0], strong[1])] = 1.;
+        let menu = |hand: &Hand| {
+            if hand.to_act() == 6 {
+                vec![PlayerAction::CheckCall, PlayerAction::RaiseTo(600)]
+            } else {
+                zoom_fold_call(hand)
+            }
+        };
+        let deadline = Instant::now() + Duration::from_secs(10);
+        for (fixed, wanted) in [(PlayerAction::Fold, 1), (PlayerAction::CheckCall, 0)] {
+            let response = |hand: &Hand, hole: [Card; 2], actions: &[PlayerAction]| {
+                assert_eq!(hand.to_act(), 0);
+                assert_eq!(
+                    combo_index(hole[0], hole[1]),
+                    combo_index(strong[0], strong[1])
+                );
+                assert_eq!(hand.hole(hand.to_act()), hole);
+                actions
+                    .iter()
+                    .map(|&action| {
+                        if actions.len() == 1 || action == fixed {
+                            3.
+                        } else {
+                            0.
+                        }
+                    })
+                    .collect()
+            };
+            let mut solver = RiverSolver::build_zoom_with_response(
+                &h,
+                [&ranges[0], &ranges[1]],
+                &menu,
+                8,
+                deadline,
+                Some(&response),
+            )
+            .unwrap();
+            assert_eq!(solver.solve_until(32, deadline), 32);
+            let (_, prob) = solver.root_concrete_strategy(weak).unwrap();
+            assert!(prob[wanted] > 0.99, "{fixed:?}: {prob:?}");
+            let Kid::Node(ni) = solver.nodes[solver.root()].kids[1] else {
+                panic!("bet response is a decision node")
+            };
+            let ci = combo_index(strong[0], strong[1]);
+            let locked = if fixed == PlayerAction::Fold {
+                [1., 0.]
+            } else {
+                [0., 1.]
+            };
+            assert_eq!(solver.node_avg_sigma(ni)[ci * 2..(ci + 1) * 2], locked);
+        }
+
+        for row in [vec![f64::NAN], vec![-1.], vec![0.], vec![]] {
+            let response = |_: &Hand, _: [Card; 2], _: &[PlayerAction]| row.clone();
+            assert!(RiverSolver::build_zoom_with_response(
+                &h,
+                [&ranges[0], &ranges[1]],
+                &menu,
+                8,
+                deadline,
+                Some(&response),
+            )
+            .is_none());
+        }
     }
 
     fn abs_small() -> Abstraction {

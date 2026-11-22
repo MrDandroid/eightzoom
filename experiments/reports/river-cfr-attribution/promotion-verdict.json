@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "deadline_gate": true,
+    "full_sample": true,
+    "legal_and_balanced": true,
+    "loose_aggressive_gate": true,
+    "practical_gain": true,
+    "superior_to_deep_adaptive": false,
+    "superior_to_teacher": true,
+    "tail_risk_gate": false
+  },
+  "final_sha256": "66287ea217fb77c5ad0e8806d0355a3f18fca9cc3044eed0b714a5c92876a07a",
+  "loose_aggressive_D-A": {
+    "lower95": 5.374389692506893,
+    "mean": 9.328367284889024,
+    "upper95": 13.282344877271157
+  },
+  "paired_bb100": {
+    "C-B": {
+      "lower95": 27.525145526507046,
+      "mean": 29.201965606856913,
+      "upper95": 30.87878568720678
+    },
+    "D-A": {
+      "lower95": 22.106419785517645,
+      "mean": 24.432137608768045,
+      "upper95": 26.757855432018445
+    },
+    "D-C": {
+      "lower95": -6.240747665439096,
+      "mean": -4.441207795827361,
+      "upper95": -2.641667926215626
+    }
+  },
+  "verdict": "STOP"
+}

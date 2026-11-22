@@ -1,0 +1,7942 @@
+{
+  "adaptive_source_sha256": "628688638218796090b28cabae2fadd7e6bdb36721c68449ab3c21a0d1c64a9a",
+  "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+  "arm_design": [
+    "Released Adaptive Maximum scheduling, range weighting, and candidate menu.",
+    "Force analysis to the Maximum draw cap and use the final repeated support check. Preserve original ranges, actions, continuations, and costs.",
+    "Retain the original scheduler, menu, continuations, and costs. At analyzed decisions, draw from the paired public opponent range conditioned on Hero blockers, using the same sampled cards for all three continuation models.",
+    "Retain the original analysis gate, posterior, and stopping rules. At analyzed decisions, project the Student comparison action and simulated continuation actions onto the same half-pot, pot, and jam menu and additional two-raise cap as Combined.",
+    "Replay the registered Part 1 C endpoint, combining forced analysis, the paired public range, and the compact menu. Require stable support at the final two checkpoints, reserve 100 ms, and return the precomputed Teacher action on timeout or invalid range."
+  ],
+  "arm_order": [
+    "original",
+    "forced",
+    "posterior",
+    "menu",
+    "combined"
+  ],
+  "attribution_source_sha256": "ab3634d976e8593f1d69e1d5d357d04e0dd112bac5e9504cd51a2a6ce54eb2d2",
+  "by_pool": {
+    "loose-aggressive": {
+      "bb100": {
+        "combined": 45.78006628787879,
+        "forced": 13.41998106060606,
+        "menu": 13.41998106060606,
+        "original": 13.41998106060606,
+        "posterior": 22.443418560606062
+      },
+      "hands": 2112,
+      "independent_clusters": 44,
+      "paired_bb100": {
+        "combined_minus_original": {
+          "lower95": -30.777181031631827,
+          "mean": 32.36008522727273,
+          "upper95": 95.49735148617728
+        },
+        "forced_minus_original": {
+          "lower95": 0.0,
+          "mean": 0.0,
+          "upper95": 0.0
+        },
+        "interaction_residual": {
+          "lower95": -30.113279482768164,
+          "mean": 23.336647727272727,
+          "upper95": 76.78657493731362
+        },
+        "menu_minus_original": {
+          "lower95": 0.0,
+          "mean": 0.0,
+          "upper95": 0.0
+        },
+        "posterior_minus_original": {
+          "lower95": -20.728460088322027,
+          "mean": 9.0234375,
+          "upper95": 38.775335088322024
+        }
+      }
+    },
+    "loose-passive": {
+      "bb100": {
+        "combined": 323.4424715909091,
+        "forced": 282.59659090909093,
+        "menu": 280.359375,
+        "original": 280.359375,
+        "posterior": 310.39133522727275
+      },
+      "hands": 2112,
+      "independent_clusters": 44,
+      "paired_bb100": {
+        "combined_minus_original": {
+          "lower95": 18.49200632497883,
+          "mean": 43.08309659090909,
+          "upper95": 67.67418685683936
+        },
+        "forced_minus_original": {
+          "lower95": -0.8948863636363642,
+          "mean": 2.237215909090909,
+          "upper95": 5.3693181818181825
+        },
+        "interaction_residual": {
+          "lower95": -2.11613240815786,
+          "mean": 10.813920454545455,
+          "upper95": 23.74397331724877
+        },
+        "menu_minus_original": {
+          "lower95": 0.0,
+          "mean": 0.0,
+          "upper95": 0.0
+        },
+        "posterior_minus_original": {
+          "lower95": 3.3740691611565055,
+          "mean": 30.031960227272727,
+          "upper95": 56.68985129338895
+        }
+      }
+    },
+    "mixed": {
+      "bb100": {
+        "combined": 96.23413825757576,
+        "forced": 63.32741477272727,
+        "menu": 61.71756628787879,
+        "original": 61.71756628787879,
+        "posterior": 97.42140151515152
+      },
+      "hands": 2112,
+      "independent_clusters": 44,
+      "paired_bb100": {
+        "combined_minus_original": {
+          "lower95": 11.359588545239362,
+          "mean": 34.51657196969697,
+          "upper95": 57.673555394154576
+        },
+        "forced_minus_original": {
+          "lower95": -0.6366750129113632,
+          "mean": 1.609848484848485,
+          "upper95": 3.8563719826083336
+        },
+        "interaction_residual": {
+          "lower95": -6.244566066389615,
+          "mean": -2.7971117424242427,
+          "upper95": 0.6503425815411301
+        },
+        "menu_minus_original": {
+          "lower95": 0.0,
+          "mean": 0.0,
+          "upper95": 0.0
+        },
+        "posterior_minus_original": {
+          "lower95": 12.46962348770759,
+          "mean": 35.70383522727273,
+          "upper95": 58.93804696683786
+        }
+      }
+    },
+    "random-parameterized": {
+      "bb100": {
+        "combined": 111.00804924242425,
+        "forced": 106.06557765151516,
+        "menu": 98.5703125,
+        "original": 98.5703125,
+        "posterior": 109.25331439393939
+      },
+      "hands": 2112,
+      "independent_clusters": 44,
+      "paired_bb100": {
+        "combined_minus_original": {
+          "lower95": -21.256954284975002,
+          "mean": 12.437736742424242,
+          "upper95": 46.13242776982349
+        },
+        "forced_minus_original": {
+          "lower95": -4.872201030467816,
+          "mean": 7.495265151515151,
+          "upper95": 19.862731333498118
+        },
+        "interaction_residual": {
+          "lower95": -18.57913189389035,
+          "mean": -5.740530303030303,
+          "upper95": 7.098071287829741
+        },
+        "menu_minus_original": {
+          "lower95": 0.0,
+          "mean": 0.0,
+          "upper95": 0.0
+        },
+        "posterior_minus_original": {
+          "lower95": -22.4555713329914,
+          "mean": 10.683001893939394,
+          "upper95": 43.82157512087019
+        }
+      }
+    },
+    "tight-aggressive": {
+      "bb100": {
+        "combined": 104.32765151515152,
+        "forced": 94.1846590909091,
+        "menu": 94.09777462121212,
+        "original": 94.09777462121212,
+        "posterior": 103.4971590909091
+      },
+      "hands": 2112,
+      "independent_clusters": 44,
+      "paired_bb100": {
+        "combined_minus_original": {
+          "lower95": -4.9071769863102634,
+          "mean": 10.229876893939394,
+          "upper95": 25.36693077418905
+        },
+        "forced_minus_original": {
+          "lower95": -0.08340909090909095,
+          "mean": 0.08688446969696968,
+          "upper95": 0.2571780303030303
+        },
+        "interaction_residual": {
+          "lower95": -0.715694713216146,
+          "mean": 0.7436079545454546,
+          "upper95": 2.202910622307055
+        },
+        "menu_minus_original": {
+          "lower95": 0.0,
+          "mean": 0.0,
+          "upper95": 0.0
+        },
+        "posterior_minus_original": {
+          "lower95": -5.864510012094728,
+          "mean": 9.399384469696969,
+          "upper95": 24.663278951488664
+        }
+      }
+    },
+    "tight-weak": {
+      "bb100": {
+        "combined": -8.230587121212121,
+        "forced": -38.53787878787879,
+        "menu": -36.781723484848484,
+        "original": -36.568655303030305,
+        "posterior": 4.0241477272727275
+      },
+      "hands": 2112,
+      "independent_clusters": 44,
+      "paired_bb100": {
+        "combined_minus_original": {
+          "lower95": -25.788745603683783,
+          "mean": 28.338068181818183,
+          "upper95": 82.46488196732015
+        },
+        "forced_minus_original": {
+          "lower95": -21.731911204286703,
+          "mean": -1.969223484848485,
+          "upper95": 17.793464234589734
+        },
+        "interaction_residual": {
+          "lower95": -31.261760441519755,
+          "mean": -10.072443181818182,
+          "upper95": 11.11687407788339
+        },
+        "menu_minus_original": {
+          "lower95": -0.6306818181818181,
+          "mean": -0.21306818181818182,
+          "upper95": 0.20454545454545453
+        },
+        "posterior_minus_original": {
+          "lower95": -0.08767422839349592,
+          "mean": 40.59280303030303,
+          "upper95": 81.27328028899956
+        }
+      }
+    },
+    "unseen-combinations": {
+      "bb100": {
+        "combined": 97.53480113636364,
+        "forced": 79.484375,
+        "menu": 82.42613636363636,
+        "original": 82.42613636363636,
+        "posterior": 98.01538825757576
+      },
+      "hands": 2112,
+      "independent_clusters": 44,
+      "paired_bb100": {
+        "combined_minus_original": {
+          "lower95": -23.898160172229105,
+          "mean": 15.108664772727273,
+          "upper95": 54.11548971768365
+        },
+        "forced_minus_original": {
+          "lower95": -8.707613636363636,
+          "mean": -2.9417613636363638,
+          "upper95": 2.8240909090909088
+        },
+        "interaction_residual": {
+          "lower95": -3.816422370810036,
+          "mean": 2.461174242424242,
+          "upper95": 8.73877085565852
+        },
+        "menu_minus_original": {
+          "lower95": 0.0,
+          "mean": 0.0,
+          "upper95": 0.0
+        },
+        "posterior_minus_original": {
+          "lower95": -23.417940294783275,
+          "mean": 15.589251893939394,
+          "upper95": 54.59644408266206
+        }
+      }
+    }
+  },
+  "cluster_deals": 6,
+  "config": {
+    "adaptive_draws": [
+      48,
+      192,
+      640,
+      4096
+    ],
+    "budgets_ms": [
+      20,
+      300,
+      1000,
+      3000
+    ],
+    "decision_z": 2.4,
+    "gain_pot_fraction": 0.025,
+    "min_gain_bb": 0.2,
+    "min_openers": 36,
+    "minimum_draws": 16,
+    "new_commitment_cost": 0.055,
+    "teacher_draws": [
+      64,
+      128,
+      256,
+      512
+    ],
+    "version": 1
+  },
+  "deal_seed_domain": "035b76b4d94ac842",
+  "deals_per_cell": 24,
+  "decision_and_risk_metrics": {
+    "combined": {
+      "cvar10_bb": -47.248526031102095,
+      "decisions_at_4096_cap": 1036,
+      "draws": 4243456,
+      "eligible_latency": {
+        "max_us": 188951.7,
+        "n": 1036,
+        "p50_us": 39176.4,
+        "p90_us": 89757.7,
+        "p95_us": 99394.5,
+        "p99_us": 128457.7,
+        "total_us": 46741085.1
+      },
+      "fallback_reasons": {},
+      "paired_wins_ties_losses_vs_original": [
+        120,
+        14619,
+        45
+      ],
+      "worst_hand_bb": -300.0
+    },
+    "forced": {
+      "cvar10_bb": -47.77399256254226,
+      "decisions_at_4096_cap": 1042,
+      "draws": 4268032,
+      "eligible_latency": {
+        "max_us": 206754.7,
+        "n": 1042,
+        "p50_us": 61494.5,
+        "p90_us": 112948.7,
+        "p95_us": 124438.9,
+        "p99_us": 147672.3,
+        "total_us": 71092731.80000003
+      },
+      "fallback_reasons": {},
+      "paired_wins_ties_losses_vs_original": [
+        16,
+        14761,
+        7
+      ],
+      "worst_hand_bb": -300.0
+    },
+    "menu": {
+      "cvar10_bb": -47.81823529411765,
+      "decisions_at_4096_cap": 1,
+      "draws": 368704,
+      "eligible_latency": {
+        "max_us": 34029.1,
+        "n": 1040,
+        "p50_us": 3074.2,
+        "p90_us": 5786.6,
+        "p95_us": 6582.7,
+        "p99_us": 8721.9,
+        "total_us": 3403850.7
+      },
+      "fallback_reasons": {},
+      "paired_wins_ties_losses_vs_original": [
+        0,
+        14783,
+        1
+      ],
+      "worst_hand_bb": -300.0
+    },
+    "original": {
+      "cvar10_bb": -47.815192697768765,
+      "decisions_at_4096_cap": 1,
+      "draws": 371648,
+      "eligible_latency": {
+        "max_us": 66796.3,
+        "n": 1041,
+        "p50_us": 5480.5,
+        "p90_us": 10679.8,
+        "p95_us": 11615.4,
+        "p99_us": 15381.9,
+        "total_us": 6263689.900000001
+      },
+      "fallback_reasons": {},
+      "paired_wins_ties_losses_vs_original": [
+        0,
+        14784,
+        0
+      ],
+      "worst_hand_bb": -300.0
+    },
+    "posterior": {
+      "cvar10_bb": -47.1693509127789,
+      "decisions_at_4096_cap": 26,
+      "draws": 292128,
+      "eligible_latency": {
+        "max_us": 188328.8,
+        "n": 1044,
+        "p50_us": 2068.5,
+        "p90_us": 12382.5,
+        "p95_us": 32742.2,
+        "p99_us": 118889.0,
+        "total_us": 8056345.200000002
+      },
+      "fallback_reasons": {},
+      "paired_wins_ties_losses_vs_original": [
+        104,
+        14627,
+        53
+      ],
+      "worst_hand_bb": -300.0
+    }
+  },
+  "deck_domain": "ab3279360d59247b",
+  "fees": {
+    "cap_bb": 5,
+    "rake_bps": 500,
+    "rake_preflop": false
+  },
+  "format": "zoom8-adaptive-river-attribution-v1",
+  "illegal_actions": 0,
+  "interaction_residual": "Combined gain minus the sum of the three single-input gains. It includes interactions between inputs and any effect of retaining the historical Combined endpoint and its deadline/fallback behavior. The ordinary exact river jam resolver cannot trigger in these raise-available states. The five-arm design does not separate individual higher-order interactions.",
+  "lineups_btn_first_chips": [
+    [
+      "50BB",
+      [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ]
+    ],
+    [
+      "75BB",
+      [
+        15000,
+        15000,
+        15000,
+        15000,
+        15000,
+        15000,
+        15000,
+        15000
+      ]
+    ],
+    [
+      "100BB",
+      [
+        20000,
+        20000,
+        20000,
+        20000,
+        20000,
+        20000,
+        20000,
+        20000
+      ]
+    ],
+    [
+      "150BB",
+      [
+        30000,
+        30000,
+        30000,
+        30000,
+        30000,
+        30000,
+        30000,
+        30000
+      ]
+    ],
+    [
+      "200BB",
+      [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    ],
+    [
+      "250BB",
+      [
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000,
+        50000
+      ]
+    ],
+    [
+      "300BB",
+      [
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000,
+        60000
+      ]
+    ],
+    [
+      "mixed-1",
+      [
+        10100,
+        15001,
+        20100,
+        30100,
+        40100,
+        50100,
+        59900,
+        60000
+      ]
+    ],
+    [
+      "mixed-2",
+      [
+        59900,
+        10100,
+        45001,
+        20100,
+        15001,
+        55001,
+        30100,
+        40100
+      ]
+    ],
+    [
+      "mixed-3",
+      [
+        19901,
+        20101,
+        19999,
+        20001,
+        25001,
+        15001,
+        35001,
+        55001
+      ]
+    ],
+    [
+      "mixed-4",
+      [
+        50101,
+        59901,
+        40101,
+        55101,
+        30101,
+        45101,
+        20101,
+        10101
+      ]
+    ]
+  ],
+  "market_seed": "27dbf1aa154ce86e",
+  "market_seed_domain": "99595a6c3e02143d",
+  "mixed_stacks": {
+    "bb100": {
+      "combined": 96.498046875,
+      "forced": 82.74181547619047,
+      "menu": 80.55226934523809,
+      "original": 80.55226934523809,
+      "posterior": 90.99432663690476
+    },
+    "hands": 5376,
+    "independent_clusters": 112,
+    "paired_bb100": {
+      "combined_minus_original": {
+        "lower95": 0.46887843690537423,
+        "mean": 15.945777529761905,
+        "upper95": 31.422676622618436
+      },
+      "forced_minus_original": {
+        "lower95": -0.2967530395552487,
+        "mean": 2.189546130952381,
+        "upper95": 4.6758453014600105
+      },
+      "interaction_residual": {
+        "lower95": -3.2809893046697716,
+        "mean": 3.314174107142857,
+        "upper95": 9.909337518955486
+      },
+      "menu_minus_original": {
+        "lower95": 0.0,
+        "mean": 0.0,
+        "upper95": 0.0
+      },
+      "posterior_minus_original": {
+        "lower95": -4.997384809539955,
+        "mean": 10.442057291666664,
+        "upper95": 25.881499392873284
+      }
+    }
+  },
+  "opponent_source_sha256": "ba50b67f91d1a781c6ae713908b9491edb276432433abe36eea1f60a0582449d",
+  "overall": {
+    "bb100": {
+      "combined": 110.0137987012987,
+      "forced": 85.79153138528139,
+      "menu": 84.82991747835497,
+      "original": 84.86035579004329,
+      "posterior": 106.4351663961039
+    },
+    "hands": 14784,
+    "independent_clusters": 308,
+    "paired_bb100": {
+      "combined_minus_original": {
+        "lower95": 10.20933687296625,
+        "mean": 25.15344291125541,
+        "upper95": 40.097548949544574
+      },
+      "forced_minus_original": {
+        "lower95": -2.54365821508551,
+        "mean": 0.9311755952380952,
+        "upper95": 4.406009405561701
+      },
+      "interaction_residual": {
+        "lower95": -6.001567680810542,
+        "mean": 2.6778950216450217,
+        "upper95": 11.357357724100584
+      },
+      "menu_minus_original": {
+        "lower95": -0.0900974025974026,
+        "mean": -0.03043831168831169,
+        "upper95": 0.02922077922077922
+      },
+      "posterior_minus_original": {
+        "lower95": 9.93106748107742,
+        "mean": 21.574810606060606,
+        "upper95": 33.21855373104379
+      }
+    }
+  },
+  "paired_deck_clusters": [
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -18386,
+              -18386,
+              -18386,
+              -18386,
+              -18386
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              4919,
+              4919,
+              4919,
+              4919,
+              3519
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -800,
+              -800,
+              -800,
+              -800,
+              -2200
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -28074,
+              -28074,
+              -28074,
+              -28074,
+              -28074
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              10466,
+              10466,
+              10466,
+              10466,
+              10466
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -8037,
+              -8037,
+              -8037,
+              -8037,
+              -8037
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "50BB",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -35357,
+              -35357,
+              -35357,
+              -35357,
+              -35357
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              9889,
+              9889,
+              9889,
+              9889,
+              9889
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              42060,
+              42060,
+              41860,
+              42060,
+              46689
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -4122,
+              -4122,
+              -4322,
+              -4122,
+              507
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -10563,
+              -10563,
+              -8591,
+              -10563,
+              -8591
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -4872,
+              -4872,
+              -2900,
+              -4872,
+              -2900
+            ]
+          }
+        }
+      ],
+      "lineup": "50BB",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              2286,
+              2286,
+              2286,
+              2286,
+              4376
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              3554,
+              3554,
+              3554,
+              3554,
+              5644
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -4800,
+              -4800,
+              -4800,
+              -4800,
+              -4800
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -1418,
+              -1418,
+              -1418,
+              -1418,
+              -1418
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              7840,
+              7840,
+              7840,
+              7840,
+              7840
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              5500,
+              5500,
+              5500,
+              5500,
+              5500
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              20552,
+              20552,
+              20352,
+              20552,
+              20552
+            ]
+          },
+          "triggered": {
+            "hands": 13,
+            "net_chips": [
+              1300,
+              1300,
+              1100,
+              1300,
+              1300
+            ]
+          }
+        }
+      ],
+      "lineup": "50BB",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -19388,
+              -19388,
+              -14905,
+              -19388,
+              -12530
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -14625,
+              -14625,
+              -10142,
+              -14625,
+              -7767
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              18392,
+              18392,
+              18392,
+              18392,
+              18392
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -11300,
+              -11300,
+              -11300,
+              -11300,
+              -11300
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -35085,
+              -35085,
+              -35085,
+              -35085,
+              -33470
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -22920,
+              -22920,
+              -22920,
+              -22920,
+              -21305
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -16755,
+              -16755,
+              -19973,
+              -16755,
+              -19973
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -100,
+              -100,
+              -3318,
+              -100,
+              -3318
+            ]
+          }
+        }
+      ],
+      "lineup": "50BB",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -23044,
+              -23044,
+              -23044,
+              -23044,
+              -23044
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -8625,
+              -8625,
+              -8625,
+              -8625,
+              -8625
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11673,
+              11673,
+              11673,
+              11673,
+              10423
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -13235,
+              -13235,
+              -13235,
+              -13235,
+              -14485
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              20721,
+              20721,
+              20721,
+              20721,
+              20721
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              489,
+              489,
+              489,
+              489,
+              489
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -3500,
+              -3500,
+              -3500,
+              -3500,
+              -3500
+            ]
+          }
+        }
+      ],
+      "lineup": "50BB",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              39876,
+              39876,
+              39876,
+              39876,
+              39876
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -10012,
+              -10012,
+              -10012,
+              -10012,
+              -10012
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              4624,
+              4624,
+              4624,
+              4624,
+              4624
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -1850,
+              -1850,
+              -1850,
+              -1850,
+              -1850
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              15742,
+              15742,
+              21092,
+              15742,
+              21092
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -10000,
+              -10000,
+              -4650,
+              -10000,
+              -4650
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              51300,
+              51300,
+              38700,
+              51300,
+              38900
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              28860,
+              28860,
+              16260,
+              28860,
+              16460
+            ]
+          }
+        }
+      ],
+      "lineup": "50BB",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              8583,
+              8583,
+              8583,
+              8583,
+              8583
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -6532,
+              -6532,
+              -6532,
+              -6532,
+              -6532
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -26336,
+              -26336,
+              -26336,
+              -26336,
+              -26336
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -8294,
+              -8294,
+              -8294,
+              -8294,
+              -8294
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              33603,
+              33603,
+              30466,
+              33603,
+              30466
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1900,
+              -1900,
+              -5037,
+              -1900,
+              -5037
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              27519,
+              27519,
+              27519,
+              27519,
+              27519
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "50BB",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              24965,
+              24965,
+              24965,
+              24965,
+              24965
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              77,
+              77,
+              77,
+              77,
+              77
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -15332,
+              -15332,
+              -15332,
+              -15332,
+              -12824
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -3570,
+              -3570,
+              -3570,
+              -3570,
+              -1062
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -5641,
+              -5641,
+              -5641,
+              -5641,
+              -5641
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -33219,
+              -33219,
+              -33219,
+              -33219,
+              -33219
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "75BB",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -42672,
+              -42672,
+              -42672,
+              -42672,
+              -42672
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              28944,
+              28944,
+              28944,
+              28944,
+              28944
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -11953,
+              -11953,
+              -11953,
+              -11953,
+              -11953
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              4980,
+              4980,
+              4980,
+              4980,
+              4980
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              72094,
+              72094,
+              72094,
+              72094,
+              72094
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -3400,
+              -3400,
+              -3400,
+              -3400,
+              -3400
+            ]
+          }
+        }
+      ],
+      "lineup": "75BB",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -32096,
+              -32096,
+              -26696,
+              -32096,
+              -26696
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              -9182,
+              -9182,
+              -3782,
+              -9182,
+              -3782
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              220,
+              4270,
+              8670,
+              220,
+              8870
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              24840,
+              28890,
+              33290,
+              24840,
+              33490
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              841,
+              841,
+              841,
+              841,
+              841
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -9768,
+              -9768,
+              -9768,
+              -9768,
+              -9768
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -37005,
+              -37005,
+              -30338,
+              -37005,
+              -29135
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -7500,
+              -7500,
+              -833,
+              -7500,
+              370
+            ]
+          }
+        }
+      ],
+      "lineup": "75BB",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              9524,
+              9524,
+              9524,
+              9524,
+              9524
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              28613,
+              28613,
+              28613,
+              28613,
+              28613
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              14800,
+              14800,
+              14800,
+              14800,
+              14800
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              14160,
+              33501,
+              35201,
+              14160,
+              36301
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              -14035,
+              5306,
+              7006,
+              -14035,
+              8106
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11000,
+              -300,
+              11000,
+              11000,
+              -300
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -3700,
+              -15000,
+              -3700,
+              -3700,
+              -15000
+            ]
+          }
+        }
+      ],
+      "lineup": "75BB",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              33504,
+              33504,
+              33304,
+              33504,
+              33504
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              3883,
+              3883,
+              3683,
+              3883,
+              3883
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -35664,
+              -35664,
+              -35664,
+              -35664,
+              -35664
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              -31799,
+              -31799,
+              -31799,
+              -31799,
+              -31799
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -35823,
+              -35823,
+              -35823,
+              -35823,
+              -35823
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -14030,
+              -14030,
+              -14030,
+              -14030,
+              -14030
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              10929,
+              10929,
+              10929,
+              10929,
+              10929
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              14600,
+              14600,
+              14600,
+              14600,
+              14600
+            ]
+          }
+        }
+      ],
+      "lineup": "75BB",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              5841,
+              5841,
+              5841,
+              5841,
+              4541
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -7150,
+              -7150,
+              -7150,
+              -7150,
+              -8450
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              31045,
+              31045,
+              31045,
+              31045,
+              31045
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              10525,
+              10525,
+              10525,
+              10525,
+              10525
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              3640,
+              3640,
+              3640,
+              3640,
+              3640
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -8461,
+              -8461,
+              -8461,
+              -8461,
+              -8461
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -4195,
+              -4195,
+              -4195,
+              -4195,
+              -4195
+            ]
+          }
+        }
+      ],
+      "lineup": "75BB",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -59711,
+              -59711,
+              -59711,
+              -59711,
+              -59711
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -8666,
+              -8666,
+              -8666,
+              -8666,
+              -8666
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -19430,
+              -19430,
+              -19430,
+              -19430,
+              -19430
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -15000,
+              -15000,
+              -15000,
+              -15000,
+              -15000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              42433,
+              30007,
+              22727,
+              42433,
+              22727
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              36706,
+              24280,
+              17000,
+              36706,
+              17000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              47153,
+              47153,
+              47153,
+              47153,
+              47153
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              15600,
+              15600,
+              15600,
+              15600,
+              15600
+            ]
+          }
+        }
+      ],
+      "lineup": "75BB",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -20077,
+              -20077,
+              -20077,
+              -20077,
+              -20077
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              20085,
+              20085,
+              20085,
+              20085,
+              20085
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              6318,
+              6318,
+              6318,
+              6318,
+              6318
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -4348,
+              -4348,
+              -4348,
+              -4348,
+              -4348
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              7015,
+              7015,
+              7015,
+              7015,
+              7015
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -17580,
+              -17580,
+              -17580,
+              -17580,
+              -17580
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "100BB",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -81554,
+              -81554,
+              -81554,
+              -81554,
+              -81554
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              8668,
+              8668,
+              8668,
+              8668,
+              8668
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11471,
+              11471,
+              11471,
+              11471,
+              11471
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              63113,
+              63113,
+              63113,
+              63113,
+              63113
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -3508,
+              -3508,
+              -3508,
+              -3508,
+              -3508
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -86,
+              -86,
+              -86,
+              -86,
+              -86
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -8314,
+              -8314,
+              -8314,
+              -8314,
+              -8314
+            ]
+          }
+        }
+      ],
+      "lineup": "100BB",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              8790,
+              8790,
+              29563,
+              8790,
+              29563
+            ]
+          },
+          "triggered": {
+            "hands": 10,
+            "net_chips": [
+              -26488,
+              -26488,
+              -5715,
+              -26488,
+              -5715
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              37918,
+              37918,
+              37918,
+              37918,
+              37918
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              50705,
+              50705,
+              50705,
+              50705,
+              50705
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              20700,
+              20700,
+              20700,
+              20700,
+              20700
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              134333,
+              134333,
+              134333,
+              134333,
+              134333
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              15280,
+              15280,
+              15280,
+              15280,
+              15280
+            ]
+          }
+        }
+      ],
+      "lineup": "100BB",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              14300,
+              4500,
+              4500,
+              14300,
+              4500
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -16100,
+              -25900,
+              -25900,
+              -16100,
+              -25900
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              14405,
+              14405,
+              14405,
+              14405,
+              15405
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1900,
+              -1900,
+              -1900,
+              -1900,
+              -900
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11863,
+              11863,
+              12850,
+              11863,
+              12850
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1837,
+              -1837,
+              -850,
+              -1837,
+              -850
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              16730,
+              16730,
+              16730,
+              16730,
+              16730
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "100BB",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              9343,
+              9343,
+              9343,
+              9343,
+              9343
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -3000,
+              -3000,
+              -3000,
+              -3000,
+              -3000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -17862,
+              -17862,
+              -17862,
+              -17862,
+              -17862
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              33700,
+              33700,
+              33700,
+              33700,
+              33700
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              20555,
+              23555,
+              23555,
+              20555,
+              23555
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              -21498,
+              -18498,
+              -18498,
+              -21498,
+              -18498
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -2159,
+              -2159,
+              -2159,
+              -2159,
+              -2159
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              21703,
+              21703,
+              21703,
+              21703,
+              21703
+            ]
+          }
+        }
+      ],
+      "lineup": "100BB",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              8609,
+              -1641,
+              -1641,
+              8609,
+              -1441
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              8062,
+              -2188,
+              -2188,
+              8062,
+              -1988
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -1084,
+              -1084,
+              5319,
+              -1084,
+              5319
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -7666,
+              -7666,
+              -1263,
+              -7666,
+              -1263
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              14338,
+              14338,
+              14338,
+              14338,
+              14338
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -24544,
+              -24544,
+              -24544,
+              -24544,
+              -24544
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              27038,
+              27038,
+              27038,
+              27038,
+              29638
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              8500,
+              8500,
+              8500,
+              8500,
+              11100
+            ]
+          }
+        }
+      ],
+      "lineup": "100BB",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              17974,
+              17974,
+              23061,
+              17974,
+              17974
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -4372,
+              -4372,
+              715,
+              -4372,
+              -4372
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -17939,
+              -17939,
+              -17939,
+              -17939,
+              -17939
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -950,
+              -950,
+              -950,
+              -950,
+              -950
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              38197,
+              38197,
+              42848,
+              38197,
+              42848
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              28070,
+              28070,
+              32721,
+              28070,
+              32721
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11565,
+              11565,
+              11565,
+              11565,
+              11565
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2168,
+              -2168,
+              -2168,
+              -2168,
+              -2168
+            ]
+          }
+        }
+      ],
+      "lineup": "100BB",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              2542,
+              2542,
+              2542,
+              2542,
+              2542
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -12115,
+              -12115,
+              -12115,
+              -12115,
+              -12115
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              16644,
+              16644,
+              16644,
+              16644,
+              16644
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              16711,
+              16711,
+              16711,
+              16711,
+              16711
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              13978,
+              14345,
+              13978,
+              13978,
+              15078
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -4994,
+              -4627,
+              -4994,
+              -4994,
+              -3894
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              22558,
+              22558,
+              22558,
+              22558,
+              22558
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "150BB",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              15540,
+              15540,
+              15540,
+              15540,
+              15540
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -12572,
+              -12572,
+              -12572,
+              -12572,
+              -12572
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -60589,
+              -60589,
+              -60589,
+              -60589,
+              -60589
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              300,
+              300,
+              300,
+              300,
+              300
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              29450,
+              29450,
+              29450,
+              29450,
+              29450
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -45196,
+              -45196,
+              -45196,
+              -45196,
+              -45196
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "150BB",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              2079,
+              2079,
+              2079,
+              2079,
+              2079
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -19550,
+              -19550,
+              -19550,
+              -19550,
+              -19550
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              107550,
+              107550,
+              107550,
+              107550,
+              107550
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              67900,
+              67900,
+              67900,
+              67900,
+              67900
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              10934,
+              10934,
+              20247,
+              10934,
+              22121
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              9313,
+              9313,
+              18626,
+              9313,
+              20500
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              60801,
+              60801,
+              60401,
+              60801,
+              60801
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              57810,
+              57810,
+              57410,
+              57810,
+              57810
+            ]
+          }
+        }
+      ],
+      "lineup": "150BB",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              16555,
+              16555,
+              16555,
+              16555,
+              14465
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              1290,
+              1290,
+              1290,
+              1290,
+              -800
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              32290,
+              32290,
+              62840,
+              32290,
+              63040
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              21450,
+              21450,
+              52000,
+              21450,
+              52200
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -58712,
+              -58712,
+              -42236,
+              -58712,
+              -42236
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -66132,
+              -66132,
+              -49656,
+              -66132,
+              -49656
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              36900,
+              36900,
+              48447,
+              36900,
+              47857
+            ]
+          },
+          "triggered": {
+            "hands": 11,
+            "net_chips": [
+              29325,
+              29325,
+              40872,
+              29325,
+              40282
+            ]
+          }
+        }
+      ],
+      "lineup": "150BB",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              9291,
+              9291,
+              21422,
+              9291,
+              21422
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -53485,
+              -53485,
+              -41354,
+              -53485,
+              -41354
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -72646,
+              -72646,
+              -51466,
+              -72646,
+              -51466
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              38720,
+              38720,
+              59900,
+              38720,
+              59900
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              76777,
+              76777,
+              76777,
+              76777,
+              76777
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              26885,
+              26885,
+              26885,
+              26885,
+              26885
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -66661,
+              -66661,
+              -66661,
+              -66661,
+              -66661
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2150,
+              -2150,
+              -2150,
+              -2150,
+              -2150
+            ]
+          }
+        }
+      ],
+      "lineup": "150BB",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              40213,
+              40213,
+              41047,
+              40213,
+              40213
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              30429,
+              30429,
+              31263,
+              30429,
+              30429
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -1895,
+              -1895,
+              769,
+              -1895,
+              2569
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -19490,
+              -19490,
+              -16826,
+              -19490,
+              -15026
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              80251,
+              80251,
+              80251,
+              80251,
+              80251
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -5050,
+              -5050,
+              -5050,
+              -5050,
+              -5050
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              58315,
+              58315,
+              63445,
+              58315,
+              63445
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -15800,
+              -15800,
+              -10670,
+              -15800,
+              -10670
+            ]
+          }
+        }
+      ],
+      "lineup": "150BB",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              31108,
+              31108,
+              33754,
+              31108,
+              34854
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -3218,
+              -3218,
+              -572,
+              -3218,
+              528
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11430,
+              11430,
+              11430,
+              11430,
+              11430
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -6651,
+              -6651,
+              -6651,
+              -6651,
+              -6651
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              28785,
+              28785,
+              28785,
+              28785,
+              28785
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              1770,
+              1770,
+              1770,
+              1770,
+              1770
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              17701,
+              17701,
+              17701,
+              17701,
+              17701
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              30100,
+              30100,
+              30100,
+              30100,
+              30100
+            ]
+          }
+        }
+      ],
+      "lineup": "150BB",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -36393,
+              -36393,
+              -4309,
+              -36393,
+              -4309
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -42620,
+              -42620,
+              -10536,
+              -42620,
+              -10536
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              17061,
+              17061,
+              17061,
+              17061,
+              17061
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -8717,
+              -8717,
+              -8717,
+              -8717,
+              -8717
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              136079,
+              136079,
+              136079,
+              136079,
+              137179
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2050,
+              -2050,
+              -2050,
+              -2050,
+              -950
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              46760,
+              46760,
+              48760,
+              46760,
+              48960
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -4100,
+              -4100,
+              -2100,
+              -4100,
+              -1900
+            ]
+          }
+        }
+      ],
+      "lineup": "200BB",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              4681,
+              4681,
+              4681,
+              4681,
+              4681
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1850,
+              -1850,
+              -1850,
+              -1850,
+              -1850
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              21185,
+              21185,
+              21185,
+              21185,
+              21185
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              6351,
+              6351,
+              6351,
+              6351,
+              6351
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -131149,
+              -131149,
+              -131149,
+              -131149,
+              -131149
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -16335,
+              -16335,
+              -16335,
+              -16335,
+              -16335
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -57462,
+              -57462,
+              -12682,
+              -57462,
+              -12682
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -5480,
+              -5480,
+              39300,
+              -5480,
+              39300
+            ]
+          }
+        }
+      ],
+      "lineup": "200BB",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -20668,
+              -20668,
+              -20668,
+              -20668,
+              -21885
+            ]
+          },
+          "triggered": {
+            "hands": 10,
+            "net_chips": [
+              6457,
+              6457,
+              6457,
+              6457,
+              5240
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              49724,
+              49724,
+              28724,
+              49724,
+              31289
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              32000,
+              32000,
+              11000,
+              32000,
+              13565
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -40775,
+              -40775,
+              -40775,
+              -40775,
+              -40775
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              17610,
+              17610,
+              17610,
+              17610,
+              17610
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              46768,
+              46768,
+              51668,
+              46768,
+              51668
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              10748,
+              10748,
+              15648,
+              10748,
+              15648
+            ]
+          }
+        }
+      ],
+      "lineup": "200BB",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              18875,
+              18875,
+              18875,
+              18875,
+              18875
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              19015,
+              19015,
+              19015,
+              19015,
+              19015
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              3010,
+              3010,
+              3010,
+              3010,
+              3010
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -33274,
+              -33274,
+              -33274,
+              -33274,
+              -33274
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              40500,
+              40500,
+              40500,
+              40500,
+              40500
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -58968,
+              -70253,
+              -66744,
+              -58968,
+              -66544
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              9982,
+              -1303,
+              2206,
+              9982,
+              2406
+            ]
+          }
+        }
+      ],
+      "lineup": "200BB",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              3682,
+              3682,
+              3682,
+              3682,
+              3682
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -33200,
+              -33200,
+              -33200,
+              -33200,
+              -33200
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              58341,
+              58341,
+              58341,
+              58341,
+              58341
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -3000,
+              -3000,
+              -3000,
+              -3000,
+              -3000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -12560,
+              -12560,
+              -12560,
+              -12560,
+              -12560
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -15024,
+              -15024,
+              -15024,
+              -15024,
+              -15024
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -53371,
+              -53371,
+              -38711,
+              -53371,
+              -38711
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -23150,
+              -23150,
+              -8490,
+              -23150,
+              -8490
+            ]
+          }
+        }
+      ],
+      "lineup": "200BB",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -6416,
+              -6416,
+              -12062,
+              -6416,
+              -6416
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -3638,
+              -3638,
+              -9284,
+              -3638,
+              -3638
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -5919,
+              -5919,
+              -5919,
+              -5919,
+              -5919
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -12072,
+              -12072,
+              -12072,
+              -12072,
+              -12072
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -56815,
+              -56815,
+              -31317,
+              -56815,
+              -31317
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -50524,
+              -50524,
+              -25026,
+              -50524,
+              -25026
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -7788,
+              -7788,
+              -7788,
+              -7788,
+              -7788
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "200BB",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              18725,
+              18725,
+              18725,
+              18725,
+              18725
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2300,
+              -2300,
+              -2300,
+              -2300,
+              -2300
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              28529,
+              28529,
+              28529,
+              28529,
+              28529
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              92623,
+              92623,
+              92623,
+              92623,
+              92623
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              39300,
+              39300,
+              39300,
+              39300,
+              39300
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              16990,
+              16990,
+              16990,
+              16990,
+              16990
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -14100,
+              -14100,
+              -14100,
+              -14100,
+              -14100
+            ]
+          }
+        }
+      ],
+      "lineup": "200BB",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              82660,
+              82660,
+              82660,
+              82660,
+              82660
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              172256,
+              172256,
+              172256,
+              172256,
+              172256
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -74394,
+              -74394,
+              -74394,
+              -74394,
+              -74394
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -4206,
+              -4206,
+              -4206,
+              -4206,
+              -4206
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "250BB",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              210035,
+              210035,
+              229943,
+              210035,
+              229943
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              20586,
+              20586,
+              40494,
+              20586,
+              40494
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -35348,
+              -35348,
+              -35348,
+              -35348,
+              -35348
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -16715,
+              -16715,
+              -16715,
+              -16715,
+              -16715
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -112035,
+              -112035,
+              -112035,
+              -112035,
+              -112035
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -83376,
+              -83376,
+              -83376,
+              -83376,
+              -83376
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              83681,
+              83681,
+              83681,
+              83681,
+              83681
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -11127,
+              -11127,
+              -11127,
+              -11127,
+              -11127
+            ]
+          }
+        }
+      ],
+      "lineup": "250BB",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              36993,
+              36993,
+              42674,
+              36993,
+              53373
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              92513,
+              92513,
+              98194,
+              92513,
+              108893
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -1547,
+              -1547,
+              -1747,
+              -1547,
+              -1547
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -9985,
+              -9985,
+              -10185,
+              -9985,
+              -9985
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              45107,
+              45107,
+              45107,
+              45107,
+              45107
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -16550,
+              -16550,
+              -16550,
+              -16550,
+              -16550
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              74247,
+              74247,
+              74247,
+              74247,
+              74247
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              41290,
+              41290,
+              41290,
+              41290,
+              41290
+            ]
+          }
+        }
+      ],
+      "lineup": "250BB",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -73636,
+              -73636,
+              -63610,
+              -73636,
+              -63610
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -54156,
+              -54156,
+              -44130,
+              -54156,
+              -44130
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -26345,
+              -14395,
+              38505,
+              -26345,
+              38705
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -36050,
+              -24100,
+              28800,
+              -36050,
+              29000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              2530,
+              2530,
+              2530,
+              2530,
+              2530
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              1150,
+              1150,
+              1150,
+              1150,
+              1150
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -25992,
+              -25992,
+              -25992,
+              -25992,
+              -40193
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -31013,
+              -31013,
+              -31013,
+              -31013,
+              -45214
+            ]
+          }
+        }
+      ],
+      "lineup": "250BB",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -17928,
+              -17928,
+              -17928,
+              -17928,
+              -17928
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              7954,
+              7954,
+              7954,
+              7954,
+              7954
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -71465,
+              -71465,
+              -71465,
+              -71465,
+              -71465
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -51450,
+              -51450,
+              -51450,
+              -51450,
+              -51450
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -50275,
+              -50275,
+              -23375,
+              -50275,
+              -23375
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -1488,
+              -1488,
+              25412,
+              -1488,
+              25412
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              45936,
+              45936,
+              45936,
+              45936,
+              45936
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              49990,
+              49990,
+              49990,
+              49990,
+              49990
+            ]
+          }
+        }
+      ],
+      "lineup": "250BB",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              3980,
+              22207,
+              22207,
+              3980,
+              22207
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              27237,
+              45464,
+              45464,
+              27237,
+              45464
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              33523,
+              33523,
+              33523,
+              33523,
+              33523
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -11938,
+              -11938,
+              -11938,
+              -11938,
+              -11938
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -24710,
+              -1027,
+              15051,
+              -24710,
+              15051
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              37247,
+              60930,
+              77008,
+              37247,
+              77008
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              90040,
+              90040,
+              90040,
+              90040,
+              90040
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              110036,
+              110036,
+              110036,
+              110036,
+              110036
+            ]
+          }
+        }
+      ],
+      "lineup": "250BB",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -74215,
+              -74215,
+              -55462,
+              -74215,
+              -55262
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              -6791,
+              -6791,
+              11962,
+              -6791,
+              12162
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -17515,
+              -17515,
+              -17515,
+              -17515,
+              -17515
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -9936,
+              -9936,
+              -9936,
+              -9936,
+              -9936
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              7290,
+              7290,
+              7290,
+              7290,
+              7290
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              68139,
+              68139,
+              68139,
+              68139,
+              68139
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              33066,
+              33066,
+              33066,
+              33066,
+              33066
+            ]
+          }
+        }
+      ],
+      "lineup": "250BB",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              64969,
+              64969,
+              64969,
+              64969,
+              64969
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              4580,
+              4580,
+              4580,
+              4580,
+              4580
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -3255,
+              -3255,
+              -3255,
+              -3255,
+              -3255
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -9724,
+              -9724,
+              -9724,
+              -9724,
+              -9724
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "300BB",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -31077,
+              -31077,
+              -45617,
+              -31077,
+              -84710
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -70643,
+              -70643,
+              -85183,
+              -70643,
+              -124276
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -15708,
+              -15708,
+              -15708,
+              -15708,
+              80545
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -34927,
+              -34927,
+              -34927,
+              -34927,
+              61326
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -22553,
+              -22553,
+              -22553,
+              -22553,
+              -22553
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -34839,
+              -34839,
+              -71414,
+              -34839,
+              -34839
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -36171,
+              -36171,
+              -72746,
+              -36171,
+              -36171
+            ]
+          }
+        }
+      ],
+      "lineup": "300BB",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -51196,
+              -51196,
+              -42996,
+              -51196,
+              -42796
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              29801,
+              29801,
+              38001,
+              29801,
+              38201
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              155477,
+              155477,
+              181277,
+              155477,
+              181277
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              144629,
+              144629,
+              170429,
+              144629,
+              170429
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -23654,
+              -23654,
+              18346,
+              -23654,
+              18046
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -81500,
+              -81500,
+              -39500,
+              -81500,
+              -39800
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              204534,
+              204534,
+              208934,
+              204534,
+              209334
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -21448,
+              -21448,
+              -17048,
+              -21448,
+              -16648
+            ]
+          }
+        }
+      ],
+      "lineup": "300BB",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              18717,
+              18717,
+              18717,
+              18717,
+              18717
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -67637,
+              -67637,
+              -88347,
+              -67637,
+              -87349
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -2098,
+              -2098,
+              -22808,
+              -2098,
+              -21810
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -55050,
+              -55050,
+              -51600,
+              -55050,
+              -49800
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -60200,
+              -60200,
+              -56750,
+              -60200,
+              -54950
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -90041,
+              -115407,
+              -108391,
+              -90941,
+              -159241
+            ]
+          },
+          "triggered": {
+            "hands": 11,
+            "net_chips": [
+              -88181,
+              -113547,
+              -106531,
+              -89081,
+              -157381
+            ]
+          }
+        }
+      ],
+      "lineup": "300BB",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              28294,
+              28294,
+              28294,
+              28294,
+              26204
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              59013,
+              59013,
+              59013,
+              59013,
+              56923
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -3401,
+              -3401,
+              -3401,
+              -3401,
+              -3401
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1650,
+              -1650,
+              -1650,
+              -1650,
+              -1650
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              155201,
+              159001,
+              166001,
+              155201,
+              166401
+            ]
+          },
+          "triggered": {
+            "hands": 10,
+            "net_chips": [
+              11065,
+              14865,
+              21865,
+              11065,
+              22265
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              54090,
+              54090,
+              54090,
+              54090,
+              54090
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -4183,
+              -4183,
+              -4183,
+              -4183,
+              -4183
+            ]
+          }
+        }
+      ],
+      "lineup": "300BB",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              36987,
+              36987,
+              39287,
+              36987,
+              36987
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              11563,
+              11563,
+              13863,
+              11563,
+              11563
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              64289,
+              64289,
+              74114,
+              64289,
+              74114
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              61975,
+              61975,
+              71800,
+              61975,
+              71800
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -48153,
+              -48153,
+              -55932,
+              -48153,
+              -59823
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -1623,
+              -1623,
+              -9402,
+              -1623,
+              -13293
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -4427,
+              -4427,
+              -4427,
+              -4427,
+              -4427
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -11000,
+              -11000,
+              -11000,
+              -11000,
+              -11000
+            ]
+          }
+        }
+      ],
+      "lineup": "300BB",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -15687,
+              -15687,
+              -15687,
+              -15687,
+              -15687
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              4062,
+              4062,
+              4062,
+              4062,
+              4062
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              4728,
+              4728,
+              4728,
+              4728,
+              4728
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              18852,
+              18852,
+              18852,
+              18852,
+              18852
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              2255,
+              2255,
+              2255,
+              2255,
+              2255
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -9212,
+              -9212,
+              67188,
+              -9212,
+              67188
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -17000,
+              -17000,
+              59400,
+              -17000,
+              59400
+            ]
+          }
+        }
+      ],
+      "lineup": "300BB",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -28311,
+              -28311,
+              -28311,
+              -28311,
+              -28311
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -4600,
+              -4600,
+              -4600,
+              -4600,
+              -4600
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -31768,
+              -31768,
+              -31768,
+              -31768,
+              -31768
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1450,
+              -1450,
+              -1450,
+              -1450,
+              -1450
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              7789,
+              7789,
+              7789,
+              7789,
+              7789
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              333,
+              333,
+              -3010,
+              333,
+              -3010
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              6786,
+              6786,
+              3443,
+              6786,
+              3443
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-1",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              49804,
+              49804,
+              49804,
+              49804,
+              49804
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -7611,
+              -7611,
+              -7611,
+              -7611,
+              -7611
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              8477,
+              8477,
+              8477,
+              8477,
+              8477
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              3897,
+              3897,
+              3897,
+              3897,
+              3897
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              101324,
+              101324,
+              101324,
+              101324,
+              101324
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              12241,
+              12241,
+              12241,
+              12241,
+              12241
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-1",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -40097,
+              -34697,
+              -41291,
+              -40097,
+              -38691
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -22215,
+              -16815,
+              -23409,
+              -22215,
+              -20809
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -9014,
+              -9014,
+              -9014,
+              -9014,
+              -9014
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              -1531,
+              -1531,
+              -1531,
+              -1531,
+              -1531
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              52721,
+              52721,
+              64180,
+              52721,
+              64180
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              52891,
+              52891,
+              64350,
+              52891,
+              64350
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              73731,
+              73731,
+              73731,
+              73731,
+              73731
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              19130,
+              19130,
+              19130,
+              19130,
+              19130
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-1",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              24108,
+              24108,
+              24108,
+              24108,
+              24108
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              10051,
+              10051,
+              10051,
+              10051,
+              10051
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              795,
+              8636,
+              35010,
+              795,
+              35010
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -23660,
+              -15819,
+              10555,
+              -23660,
+              10555
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              18959,
+              18959,
+              18959,
+              18959,
+              18959
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1850,
+              -1850,
+              -1850,
+              -1850,
+              -1850
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              12140,
+              12140,
+              12140,
+              12140,
+              12140
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-1",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -10155,
+              -10155,
+              -10155,
+              -10155,
+              -10155
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2350,
+              -2350,
+              -2350,
+              -2350,
+              -2350
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              4111,
+              4111,
+              3985,
+              4111,
+              3985
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -32213,
+              -32213,
+              -32339,
+              -32213,
+              -32339
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -8188,
+              -8188,
+              -8188,
+              -8188,
+              -8188
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              10742,
+              10742,
+              10742,
+              10742,
+              10742
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              18943,
+              18943,
+              18943,
+              18943,
+              18943
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              10500,
+              10500,
+              10500,
+              10500,
+              10500
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-1",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              21435,
+              21435,
+              21435,
+              21435,
+              21435
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -104455,
+              -104455,
+              -104455,
+              -104455,
+              -104455
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              10990,
+              10990,
+              10990,
+              10990,
+              10990
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              26199,
+              26199,
+              26199,
+              26199,
+              26199
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              12322,
+              12322,
+              12322,
+              12322,
+              12322
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-1",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              41654,
+              41654,
+              48939,
+              41654,
+              48939
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -8634,
+              -8634,
+              -1349,
+              -8634,
+              -1349
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -20,
+              -20,
+              -10116,
+              -20,
+              -10116
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              18863,
+              18863,
+              8767,
+              18863,
+              8767
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              17734,
+              17734,
+              17734,
+              17734,
+              17734
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              14300,
+              14300,
+              14300,
+              14300,
+              14300
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -8532,
+              -8532,
+              -8532,
+              -8532,
+              -8532
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              16758,
+              16758,
+              16758,
+              16758,
+              16758
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-1",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -10804,
+              -10804,
+              -10804,
+              -10804,
+              -10804
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -6163,
+              -6163,
+              -6163,
+              -6163,
+              -6163
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -5394,
+              -5394,
+              -5394,
+              -5394,
+              -5394
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              9575,
+              9575,
+              9575,
+              9575,
+              9575
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              48008,
+              48008,
+              56970,
+              48008,
+              56970
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              11301,
+              11301,
+              20263,
+              11301,
+              20263
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-2",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -6677,
+              -6677,
+              15923,
+              -6677,
+              15923
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              21100,
+              21100,
+              43700,
+              21100,
+              43700
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -29943,
+              -29943,
+              -29943,
+              -29943,
+              -29943
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              1100,
+              1100,
+              1100,
+              1100,
+              1100
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -57389,
+              -57389,
+              -57389,
+              -57389,
+              -57389
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -50698,
+              -50698,
+              -50698,
+              -50698,
+              -50698
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -45001,
+              -45001,
+              -45001,
+              -45001,
+              -45001
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-2",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              25515,
+              25515,
+              25515,
+              25515,
+              25515
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              4350,
+              4350,
+              4350,
+              4350,
+              4350
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              58147,
+              58147,
+              33852,
+              58147,
+              58147
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              18650,
+              18650,
+              -5645,
+              18650,
+              18650
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              28687,
+              28687,
+              28687,
+              28687,
+              29787
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              900,
+              900,
+              900,
+              900,
+              2000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              58966,
+              58966,
+              62974,
+              58966,
+              62974
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              14300,
+              14300,
+              18308,
+              14300,
+              18308
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-2",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              50895,
+              50895,
+              50895,
+              50895,
+              69155
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              15109,
+              15109,
+              15109,
+              15109,
+              33369
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              26143,
+              26143,
+              26143,
+              26143,
+              26143
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              2533,
+              2533,
+              2533,
+              2533,
+              2533
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -7254,
+              2497,
+              -21540,
+              -7254,
+              -22440
+            ]
+          },
+          "triggered": {
+            "hands": 8,
+            "net_chips": [
+              -2964,
+              6787,
+              -17250,
+              -2964,
+              -18150
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -16486,
+              -16486,
+              -13126,
+              -16486,
+              -13107
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -30278,
+              -30278,
+              -26918,
+              -30278,
+              -26899
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-2",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              14944,
+              14944,
+              4604,
+              14944,
+              4604
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              42845,
+              42845,
+              32505,
+              42845,
+              32505
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              2889,
+              2889,
+              2799,
+              2889,
+              5454
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              23779,
+              23779,
+              23689,
+              23779,
+              26344
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -10928,
+              -10928,
+              -10928,
+              -10928,
+              -10928
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              14950,
+              14950,
+              14950,
+              14950,
+              14950
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              5696,
+              5696,
+              10540,
+              5696,
+              10540
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -10100,
+              -10100,
+              -5256,
+              -10100,
+              -5256
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-2",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -40559,
+              -40559,
+              -39159,
+              -40559,
+              -36359
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -24100,
+              -24100,
+              -22700,
+              -24100,
+              -19900
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -24961,
+              -24961,
+              -20811,
+              -24961,
+              -18331
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -9250,
+              -9250,
+              -5100,
+              -9250,
+              -2620
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -60525,
+              -60525,
+              -60525,
+              -60525,
+              -60525
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              1165,
+              1165,
+              1165,
+              1165,
+              1165
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -18539,
+              -18539,
+              -63790,
+              -18539,
+              -63790
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -9750,
+              -9750,
+              -55001,
+              -9750,
+              -55001
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-2",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              7582,
+              7582,
+              7582,
+              7582,
+              7582
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              13851,
+              13851,
+              13851,
+              13851,
+              13851
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -12714,
+              -12714,
+              -12714,
+              -12714,
+              -11479
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -5587,
+              -5587,
+              -5587,
+              -5587,
+              -4352
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              8940,
+              8940,
+              8740,
+              8940,
+              8940
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2300,
+              -2300,
+              -2500,
+              -2300,
+              -2300
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              1190,
+              1190,
+              1190,
+              1190,
+              1190
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -4500,
+              -4500,
+              -4500,
+              -4500,
+              -4500
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-2",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -4946,
+              -4946,
+              -4946,
+              -4946,
+              -4946
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11847,
+              11847,
+              11847,
+              11847,
+              11847
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              23666,
+              23666,
+              23666,
+              23666,
+              23666
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              4402,
+              4402,
+              4402,
+              4402,
+              4402
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -19115,
+              -19115,
+              -19115,
+              -19115,
+              -19115
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-3",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              62634,
+              62634,
+              62634,
+              62634,
+              62634
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              19905,
+              19905,
+              19905,
+              19905,
+              19905
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              25342,
+              25342,
+              25342,
+              25342,
+              25342
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -10074,
+              -10074,
+              -10074,
+              -10074,
+              -10074
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              107936,
+              107936,
+              107936,
+              107936,
+              107936
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              22905,
+              22905,
+              22905,
+              22905,
+              22905
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              11868,
+              11868,
+              11868,
+              11868,
+              11868
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -3108,
+              -3108,
+              -3108,
+              -3108,
+              -3108
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-3",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -19380,
+              -19380,
+              -21713,
+              -19380,
+              -19380
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              -18009,
+              -18009,
+              -20342,
+              -18009,
+              -18009
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              84193,
+              84193,
+              84373,
+              84193,
+              84193
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              960,
+              960,
+              1140,
+              960,
+              960
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -17720,
+              -17720,
+              -13079,
+              -17720,
+              -12879
+            ]
+          },
+          "triggered": {
+            "hands": 9,
+            "net_chips": [
+              -4700,
+              -4700,
+              -59,
+              -4700,
+              141
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -29567,
+              -29567,
+              -18816,
+              -29567,
+              -18816
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -7951,
+              -7951,
+              2800,
+              -7951,
+              2800
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-3",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -26850,
+              -26850,
+              -26850,
+              -26850,
+              -26850
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              6041,
+              6041,
+              6041,
+              6041,
+              6041
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              26,
+              26,
+              25079,
+              26,
+              25279
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -41081,
+              -41081,
+              -16028,
+              -41081,
+              -15828
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -42005,
+              -42005,
+              -27256,
+              -42005,
+              -27056
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              -31624,
+              -31624,
+              -16875,
+              -31624,
+              -16675
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -11930,
+              -11380,
+              -7113,
+              -11930,
+              -7113
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -14376,
+              -13826,
+              -9559,
+              -14376,
+              -9559
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-3",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              90886,
+              90886,
+              90886,
+              90886,
+              90886
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -17983,
+              -17983,
+              -17983,
+              -17983,
+              -17983
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -7887,
+              -7887,
+              -16287,
+              -7887,
+              -16287
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              22051,
+              22051,
+              13651,
+              22051,
+              13651
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              34738,
+              34738,
+              34738,
+              34738,
+              34738
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -35022,
+              -35022,
+              -29892,
+              -35022,
+              -35022
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              -10250,
+              -10250,
+              -5120,
+              -10250,
+              -10250
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-3",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -16255,
+              -16255,
+              -16255,
+              -16255,
+              -16255
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -4000,
+              -4000,
+              -4000,
+              -4000,
+              -4000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              15749,
+              15749,
+              15749,
+              15749,
+              15749
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2350,
+              -2350,
+              -2350,
+              -2350,
+              -2350
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              117775,
+              117775,
+              117775,
+              117775,
+              117786
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              31491,
+              31491,
+              31491,
+              31491,
+              31502
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -17256,
+              -17256,
+              -17256,
+              -17256,
+              -17256
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              691,
+              691,
+              691,
+              691,
+              691
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-3",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -2367,
+              -2367,
+              -2601,
+              -2367,
+              -2679
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              531,
+              531,
+              297,
+              531,
+              219
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -16587,
+              -16587,
+              -16787,
+              -16587,
+              -16587
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -30661,
+              -30661,
+              -30861,
+              -30661,
+              -30661
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -25847,
+              -25847,
+              -25847,
+              -25847,
+              -25847
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -6642,
+              -6642,
+              -6642,
+              -6642,
+              -6642
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              38051,
+              38051,
+              38051,
+              38051,
+              38051
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              18501,
+              18501,
+              18501,
+              18501,
+              18501
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-3",
+      "pool": "unseen-combinations"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              5504,
+              5504,
+              5504,
+              5504,
+              5504
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              14671,
+              14671,
+              14671,
+              14671,
+              14671
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -1000,
+              -1000,
+              -1000,
+              -1000,
+              -1000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              21866,
+              21866,
+              21866,
+              21866,
+              21866
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              -4029,
+              -4029,
+              -4029,
+              -4029,
+              -4029
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              3927,
+              3927,
+              3927,
+              3927,
+              3927
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              1041,
+              1041,
+              1041,
+              1041,
+              1041
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-4",
+      "pool": "tight-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -5068,
+              -5068,
+              -5068,
+              -5068,
+              -5068
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              5101,
+              5101,
+              5101,
+              5101,
+              5101
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              90129,
+              90129,
+              90129,
+              90129,
+              90129
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              30897,
+              30897,
+              30897,
+              30897,
+              30897
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -12353,
+              -12353,
+              -12183,
+              -12353,
+              -12173
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              10201,
+              10201,
+              10371,
+              10201,
+              10381
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -90511,
+              -90511,
+              -90511,
+              -90511,
+              -90511
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-4",
+      "pool": "loose-aggressive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              31046,
+              31046,
+              31046,
+              31046,
+              31046
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              21025,
+              21025,
+              21025,
+              21025,
+              21025
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -28000,
+              -28000,
+              -28000,
+              -28000,
+              -28000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              43893,
+              43893,
+              43893,
+              43893,
+              43893
+            ]
+          },
+          "triggered": {
+            "hands": 5,
+            "net_chips": [
+              -50401,
+              -50401,
+              -50401,
+              -50401,
+              -50401
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -23866,
+              -23866,
+              -20012,
+              -23866,
+              -13746
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -35001,
+              -35001,
+              -31147,
+              -35001,
+              -24881
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-4",
+      "pool": "loose-passive"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -29029,
+              -29029,
+              -29029,
+              -29029,
+              -29029
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -24484,
+              -24484,
+              -24484,
+              -24484,
+              -24484
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              56491,
+              56491,
+              56491,
+              56491,
+              56491
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              46115,
+              46115,
+              46115,
+              46115,
+              46115
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              20651,
+              20651,
+              20651,
+              20651,
+              20651
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              20430,
+              20430,
+              20430,
+              20430,
+              20430
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              -2350,
+              -2350,
+              -2350,
+              -2350,
+              -2350
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-4",
+      "pool": "tight-weak"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              67193,
+              67193,
+              81694,
+              67193,
+              81694
+            ]
+          },
+          "triggered": {
+            "hands": 4,
+            "net_chips": [
+              75886,
+              75886,
+              90387,
+              75886,
+              90387
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              22277,
+              22277,
+              57296,
+              22277,
+              57296
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              19682,
+              19682,
+              54701,
+              19682,
+              54701
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              79344,
+              79344,
+              98748,
+              79344,
+              98748
+            ]
+          },
+          "triggered": {
+            "hands": 6,
+            "net_chips": [
+              -48196,
+              -48196,
+              -28792,
+              -48196,
+              -28792
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -84113,
+              -84113,
+              -81713,
+              -84113,
+              -81513
+            ]
+          },
+          "triggered": {
+            "hands": 15,
+            "net_chips": [
+              -84500,
+              -84500,
+              -82100,
+              -84500,
+              -81900
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-4",
+      "pool": "mixed"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -42315,
+              -42315,
+              -42315,
+              -42315,
+              -42315
+            ]
+          },
+          "triggered": {
+            "hands": 3,
+            "net_chips": [
+              79752,
+              79752,
+              79752,
+              79752,
+              79752
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              59969,
+              59969,
+              62169,
+              59969,
+              62169
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              35501,
+              35501,
+              37701,
+              35501,
+              37701
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              19335,
+              19335,
+              22244,
+              19335,
+              22244
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              17092,
+              17092,
+              20001,
+              17092,
+              20001
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              17574,
+              17574,
+              17574,
+              17574,
+              17574
+            ]
+          },
+          "triggered": {
+            "hands": 2,
+            "net_chips": [
+              7405,
+              7405,
+              7405,
+              7405,
+              7405
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-4",
+      "pool": "random-parameterized"
+    },
+    {
+      "clusters": [
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -41183,
+              -41183,
+              -41183,
+              -41183,
+              -41183
+            ]
+          },
+          "triggered": {
+            "hands": 1,
+            "net_chips": [
+              1000,
+              1000,
+              1000,
+              1000,
+              1000
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              20570,
+              20570,
+              20570,
+              20570,
+              20570
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -10670,
+              -10670,
+              -10670,
+              -10670,
+              -10670
+            ]
+          },
+          "triggered": {
+            "hands": 0,
+            "net_chips": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "all": {
+            "hands": 48,
+            "net_chips": [
+              -1515,
+              -1515,
+              -16915,
+              -1515,
+              -16715
+            ]
+          },
+          "triggered": {
+            "hands": 7,
+            "net_chips": [
+              23259,
+              23259,
+              7859,
+              23259,
+              8059
+            ]
+          }
+        }
+      ],
+      "lineup": "mixed-4",
+      "pool": "unseen-combinations"
+    }
+  ],
+  "paired_interval_method": "95% normal paired cluster intervals, stratified by depth and opponent pool. Six decks and all eight rotations per cluster.",
+  "sample": "pilot",
+  "settlement_conservation_failures": 0,
+  "student_dataset_sha256": "14a4f7f979d99367198ad689a46b65407dc24715e16ab08855109d9bc74f9311",
+  "student_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+  "teacher_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+  "triggered": {
+    "bb100": {
+      "combined": 427.1657866948257,
+      "forced": 49.022175290390706,
+      "menu": 34.01003167898627,
+      "original": 34.48521647307286,
+      "posterior": 371.2983104540654
+    },
+    "hands": 947,
+    "independent_clusters": 308,
+    "paired_bb100": {
+      "combined_minus_original": {
+        "lower95": 158.47150592663655,
+        "mean": 392.68057022175293,
+        "upper95": 626.8896345168694
+      },
+      "forced_minus_original": {
+        "lower95": -39.61493424216386,
+        "mean": 14.536958817317846,
+        "upper95": 68.68885187679956
+      },
+      "interaction_residual": {
+        "lower95": -94.01635425164417,
+        "mean": 41.805702217529046,
+        "upper95": 177.62775868670226
+      },
+      "menu_minus_original": {
+        "lower95": -1.4008169348500137,
+        "mean": -0.4751847940865892,
+        "upper95": 0.45044734667683517
+      },
+      "posterior_minus_original": {
+        "lower95": 155.3421035033176,
+        "mean": 336.8130939809926,
+        "upper95": 518.2840844586676
+      }
+    }
+  },
+  "wall_seconds": 67.8123864
+}

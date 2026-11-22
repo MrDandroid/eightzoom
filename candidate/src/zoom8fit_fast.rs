@@ -17,6 +17,8 @@ enum Mode {
     Adaptive(adaptive::Args),
     /// Compare heads-up river policies on paired full-table deals.
     RiverTrial(river_trial::Args),
+    /// Attribute changes in the Adaptive river policy on matched deals.
+    Attribution(attribution::Args),
     /// Analyze the released policies against independent rule and behavior references.
     Audit {
         #[command(subcommand)]
@@ -564,6 +566,7 @@ pub(super) fn run(
     match args.mode {
         Mode::Adaptive(args) => adaptive::run(&teacher,args),
         Mode::RiverTrial(args) => river_trial::run(&teacher, args),
+        Mode::Attribution(args) => attribution::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
             let student = load
@@ -830,3 +833,5 @@ mod sizing;
 mod adaptive;
 #[path = "zoom8fit_river_trial.rs"]
 mod river_trial;
+#[path = "zoom8fit_attribution.rs"]
+mod attribution;
