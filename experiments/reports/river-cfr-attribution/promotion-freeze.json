@@ -1,0 +1,57 @@
+{
+  "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+  "authorized": true,
+  "clusters_feasible_under_cap": 36113,
+  "config_sha256": "23ba3a26cbf57965935d61fe59ed9e54caeee2cd1ac6b27a2f27df9164350101",
+  "correctness_sha256": "5ea91c15766faa58d56764b9c111d45a7e491fe970e4b642cf33cc5af787df4e",
+  "cvar10_max_loss_bb": 2,
+  "deals_per_cell": 1794,
+  "diagnostics_wall_seconds": 34.6470262,
+  "executable_sha256": "7c02f124f6d2b22378d8ad4318c59aa325f6985ea72120ce4b726621acd1f41a",
+  "expected_phase": "promotion-final",
+  "factor_sha256": "2e2fe5e26ddb91df48207f81dc3b29d4cefbcb96c6914040f21604c7d95ef210",
+  "final_budget_minutes": 19,
+  "format": "zoom8-revised-cfr-frozen-v1",
+  "frozen_deck_domain": "39cc12fa383444db",
+  "loose_aggressive_lower_bound_floor_bb100": -15,
+  "maximum_decision_ms": 3000,
+  "maximum_machine_wall_seconds": 1200,
+  "min_detectable_gain_within_cap_bb100": {
+    "D-A": 2.3922327293923016,
+    "D-C": 1.6995342220985863
+  },
+  "pilot_sha256": "6bc95acada31149591f3de7dd86bf0c33234bc2a4702b987326b5257036bd5bc",
+  "planned_size_by_contrast": {
+    "D-A": {
+      "cluster_variance_bb100_squared": 26330.04828498323,
+      "development_cluster_count": 308,
+      "required_clusters_per_cell": 299,
+      "target_difference_bb100": 3,
+      "unrounded_required_clusters": 22963
+    },
+    "D-C": {
+      "cluster_variance_bb100_squared": 13289.377180825177,
+      "development_cluster_count": 308,
+      "required_clusters_per_cell": 151,
+      "target_difference_bb100": 3,
+      "unrounded_required_clusters": 11590
+    },
+    "loose-aggressive D-A": {
+      "cluster_variance_bb100_squared": 56531.38235545561,
+      "development_cluster_count": 44,
+      "required_clusters_per_cell": 180,
+      "target_difference_bb100": 15,
+      "unrounded_required_clusters": 1973
+    }
+  },
+  "primary_minimum_gain_bb100": 3,
+  "projected_final_wall_seconds": 580.301255625,
+  "projected_final_with_margin_seconds": 725.37656953125,
+  "protocol_sha256": "9dfbd212edf615659d4bbcf7e503acca49675e794887cc82665d45a8f1d869cb",
+  "reason": "frozen design fits cap",
+  "required_decks": 138138,
+  "required_independent_clusters": 23023,
+  "student_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+  "teacher_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+  "worst_hand_max_loss_bb": 25
+}
