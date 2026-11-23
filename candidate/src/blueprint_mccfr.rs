@@ -458,3 +458,67 @@ pub(crate) fn step<G: Game>(
     clock.completed = next;
     Ok(stats)
 }
+
+// Compact pilot: identical transactional regret pass, without perfect-recall averaging.
+pub(crate) fn step_regret_only<G: Game>(
+    game: &G,
+    table: &mut Table<G::Key>,
+    clock: &mut Clock,
+    algorithm: Algorithm,
+    limits: Limits,
+) -> Result<Step, Stop> {
+    if game.players() < 2 {
+        return Err(Stop::InvalidGame);
+    }
+    if table.len() > limits.max_nodes {
+        return Err(Stop::NodeBudget);
+    }
+    let next = clock
+        .completed
+        .checked_add(1)
+        .ok_or(Stop::CounterOverflow)?;
+    let iteration = clock.plan(game.players());
+    let mut pass = Traversal {
+        game,
+        table,
+        pending: BTreeMap::new(),
+        new_nodes: 0,
+        limits,
+        stats: Step {
+            traverser: iteration.traverser,
+            ..Default::default()
+        },
+    };
+    pass.check_time()?;
+    let root = game.root(iteration.deal_seed);
+    let average_weight = next as f64;
+    let regret_weight = match algorithm {
+        Algorithm::Linear => average_weight,
+        Algorithm::Vanilla | Algorithm::CfrPlus => 1.,
+    };
+    pass.regret(
+        root.clone(),
+        regret_weight,
+        &mut SmallRng::seed_from_u64(iteration.regret_seed),
+    )?;
+    pass.checked_changes(algorithm)?;
+    let Traversal { pending, stats, .. } = pass;
+    // This publication contains no fallible work. A deadline never interrupts it.
+    for (key, change) in pending {
+        let row = table
+            .rows
+            .entry(key)
+            .or_insert_with(|| Row::new(&change.actions));
+        for i in 0..row.actions.len() {
+            row.regrets[i] += change.regrets[i];
+            if algorithm == Algorithm::CfrPlus {
+                row.regrets[i] = row.regrets[i].max(0.);
+            }
+            row.strategy_sum[i] += change.strategy_sum[i];
+        }
+        row.regret_visits = row.regret_visits.saturating_add(change.regret_visits);
+        row.average_visits = row.average_visits.saturating_add(change.average_visits);
+    }
+    clock.completed = next;
+    Ok(stats)
+}

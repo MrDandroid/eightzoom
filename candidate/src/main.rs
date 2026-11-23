@@ -36,6 +36,7 @@ mod learning_cli;
 mod blueprint;
 mod blueprint_mccfr;
 mod blueprint_cli;
+mod compact_blueprint_cli;
 mod neural_multiway;
 #[cfg(test)]
 mod blueprint_reference;
@@ -71,6 +72,7 @@ enum Cmd {
     Zoom8Neural(neural_multiway::Args),
     /// Train and query the independent eight-seat self-play blueprint.
     Zoom8Blueprint(blueprint_cli::Args),
+    Zoom8Compact(compact_blueprint_cli::Args),
     /// Store public observations and query source-backed candidate knowledge.
     #[command(name="zoom8-learning")]
     Zoom8Learning(learning_cli::Args),
@@ -544,6 +546,9 @@ fn main() {
     match Cli::parse().cmd {
         Cmd::Zoom8Neural(args) => {
             if let Err(message)=neural_multiway::run(args) {eprintln!("{message}");std::process::exit(2);}
+        }
+        Cmd::Zoom8Compact(args) => {
+            if let Err(message)=compact_blueprint_cli::run(args) { eprintln!("{message}"); std::process::exit(2); }
         }
         Cmd::Zoom8Blueprint(args) => {
             if let Err(message)=blueprint_cli::run(args) {

@@ -6,6 +6,9 @@
 //! recalls earlier abstract observations and own actions, not exact cards
 //! or off-tree raise sizes. It is a lossy approximation of the full game.
 
+#[path = "compact_blueprint.rs"]
+pub(crate) mod compact;
+
 pub(crate) use crate::blueprint_mccfr::Algorithm;
 use crate::blueprint_mccfr::{self as core, Clock, Game, Table};
 use crate::cards::{fresh_deck, rank, suit, Card};

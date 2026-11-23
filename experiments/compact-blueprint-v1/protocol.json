@@ -1,0 +1,104 @@
+{
+  "format": "compact-abstraction-blueprint-pilot-protocol-v1",
+  "frozen_before_new_probes_or_training": true,
+  "base_commit": "2e1cb1ab8665c0bcf3c7dfbe9851afcb24cdc7b2",
+  "scope": "One representation A/B experiment; no NFSP training, no Teacher edits, no search, no automatic successor",
+  "rules": {
+    "players": 8,
+    "starting_stack_ticks": 20000,
+    "sb_ticks": 100,
+    "bb_ticks": 200,
+    "utg_live_straddle_ticks": 400,
+    "tick_chip": 0.01,
+    "rake_bps": 500,
+    "cap_original_bb": 5,
+    "rake_preflop": false
+  },
+  "representation": {
+    "A": "Exact existing blueprint::key cumulative private/public bucket path",
+    "B": "Same key except postflop private=current postflop_bucket.0 and public_board=current postflop_bucket.1; preflop identical",
+    "unchanged": ["128-bit full abstract public action history", "geometry", "legal action ID mask", "position", "street", "Profile", "concrete action generation"],
+    "card_features": "Existing deterministic made-hand/draw/current-texture buckets; this pilot does not introduce learned equity clusters",
+    "recall": "B loses earlier abstract private and board observations; imperfect recall relative to A. A is not a lossless full-game representation. No perfect-recall Nash guarantee is claimed."
+  },
+  "training": {
+    "paired_seeds": [11011, 22022, 33033],
+    "throughput_only_seed": 99117,
+    "throughput_traversals_per_arm": 5000,
+    "algorithm": "External sampling; Linear iteration-weighted sampled regrets; no pruning; same regret-only step both arms",
+    "opponents": "Other seven seats use current abstract regret-matching strategy; no Teacher labels/leaf values/fallback",
+    "legacy_average_pass": "Not used in either arm; its perfect-recall own-reach assumption is not transferred",
+    "main_traversals": "Freeze from pilot throughput, memory and disk before main training; identical requested/completed count for paired arms",
+    "traversal_candidates": [10000, 50000, 100000, 250000, 500000],
+    "snapshot_fractions": [0.1, 0.5, 1.0],
+    "snapshot_rule": "Each seat chooses snapshot with probability proportional to its traversal timestamp before the hand and keeps it for that hand. Early/mid/late mixtures use available snapshot prefixes. Individual snapshots also evaluated.",
+    "missing_row": "Uniform on exactly the same finite legal menu, explicitly counted; never Teacher or hand-strength fallback"
+  },
+  "probes": {
+    "hands": 1200,
+    "seed": 713903,
+    "generator": "Before any new data, freeze3 public-only on-menu profiles by handID modulo3: loose65%call otherwise uniform; tight priced65%fold30%call5%minimum-raise and free85%check15%minimum-raise; mixed priced30%fold50%call20%minimum-raise and free80%check20%minimum-raise. If raising unavailable usecheck/call. No hidden cards or learned models.",
+    "per_street_weight": "Each distinct source hand equal; each street's decisions within that hand sum to1",
+    "effective_coverage": "Expected hit mass under snapshot weights on identical exogenous probes; missing snapshots count0; not union of keys",
+    "threshold_each_flop_turn_river": 0.8,
+    "minimum_clusters_each_street_for_gate": 30
+  },
+  "aliasing": {
+    "reference": "Independent Action Value Oracle; visible-only finite joint ranges; exact bounded river continuation under station,price_rank,polar responses",
+    "max_live": 4,
+    "max_worlds": 64,
+    "max_nodes_per_response": 20000,
+    "max_natural_ev_groups_per_key_type": 10,
+    "max_states_per_group": 4,
+    "serious_gate": {
+      "minimum_natural_groups": 10,
+      "cluster_equal_mean_loss_bb_greater_than": 5,
+      "fraction_groups_loss_greater_than5_at_least": 0.25,
+      "minimum_response_models": 2
+    },
+    "unknown": "Nonriver,5+live,capped,unsupported collision groups remain unknown; no population loss claim",
+    "menu_ruling": "Different abstract ID semantics is an error. Concrete amount variation for the same relative sizing ID is disclosed, not automatically illegal; independent replay validates each concrete menu."
+  },
+  "evaluation": {
+    "sources": ["audit_recipes", "rank_price_tree", "categorical_budget"],
+    "shared_dependencies": "Existing common rules/rank/price/card utilities; action-generation mechanisms differ; synthetic only, not calibrated target humans",
+    "styles": ["tight_aggressive", "loose_aggressive", "loose_passive", "tight_weak", "mixed", "unseen_combination"],
+    "development_domain": "8ca4217e9d33b2f4",
+    "final_domain": "d65919e8331c8501",
+    "development_deals_per_source_style": 24,
+    "maximum_final_deals_per_source_style": 3996,
+    "cluster": "Six decks with all eight Hero rotations; cluster IDs include phase/source/style/batch, shared across training seeds",
+    "opponent_sizes": "Original frozen behavior proposals at actual amounts; no on-menu projection in primary return evaluation",
+    "controls": ["Teacher", "constant_fold_or_free_check"],
+    "Teacher_role": "External evaluation arm only; frozen Student file may be loaded solely because existing Teacher call signature requires it",
+    "one_final_per_seed": true,
+    "inference": "Pure Blueprint individual or per-hand historical mixture; no search or Teacher fallback",
+    "street_reporting": "Complete terminal returns for frozen Teacher-reached street cohorts, not causal street-local EV"
+  },
+  "statistics": {
+    "primary": "B-A complete-hand net BB/100, pooled seeds with shared deck clusters averaged before SE",
+    "interval": "Two-sided normal approximation95% on independent cluster means; min30 clusters",
+    "seed_intervals": "Bonferroni3 two-sided95% family",
+    "seed_gate": "At least2of3 seeds: estimate>=25BB/100 and lowerCI>0; pooled primary must satisfy same",
+    "power_alternative_bb100": 50,
+    "observed_point_floor_bb100": 25,
+    "power_target_at_least_two_of_three": 0.8,
+    "power_dependence": "Conservative bound permits arbitrary cross-seed dependence; no false80% power claim at true25 point boundary",
+    "pooled_primary_power": "Plan using all3 seed gates as sufficient event: full-return power lower bound max(0,3*per-seed-power-2), covering pooled primary as well as2of3. Use worst-seed development variance. Additional engineering/coverage/alias gates do not inherit this power estimate.",
+    "variance_and_throughput_source": "Development data only; formal sample size frozen before final",
+    "B_fold_gate": "Reject if pooled B-fold95% upper bound<0; not a claim of proven noninferiority if interval is wide",
+    "tail_gate": "B CVaR10 and worst10 mean may not fall more than5BB below A; worst single return may not worsen more than25BB",
+    "source_gate": "Reject reproducible source regression: pooled source B-A95% upper bound<-25BB/100; all source results disclosed",
+    "Teacher_promotion": "Not permitted by pilot PASS; existing formal+3BB/100 and risk standards unchanged"
+  },
+  "resources": {
+    "development_calendar_hours": 16,
+    "aggregate_subprocess_wall_seconds": 28800,
+    "initial_setup_conservative_charge_seconds": 600,
+    "rss_cap": "min(8GiB,free RAM at budget initialization minus2GiB)",
+    "new_artifact_disk_cap_gib": 10,
+    "paid_model_api_budget_usd": 0,
+    "automatic_extensions": false
+  },
+  "stop": "Correctness/recall-method failure, serious conditional aliasing, ineffective reuse, unstable or regressing returns, or resource/power insufficiency. End PASS/FAIL/INCONCLUSIVE; no next algorithm or training."
+}

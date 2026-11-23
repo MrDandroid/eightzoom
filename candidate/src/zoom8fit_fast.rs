@@ -27,6 +27,7 @@ enum Mode {
     ActionOracle(action_oracle::Args),
     /// Independently evaluate eight-seat self-play average strategies.
     BlueprintEval(blueprint_eval::Args),
+    CompactEval(compact_eval::Args),
     /// Analyze the released policies against independent rule and behavior references.
     Audit {
         #[command(subcommand)]
@@ -580,6 +581,7 @@ pub(super) fn run(
         Mode::NeuralEval(args) => neural_eval::run(&teacher, args),
         Mode::ActionOracle(args) => action_oracle::run(&teacher, args),
         Mode::BlueprintEval(args) => blueprint_eval::run(&teacher, args),
+        Mode::CompactEval(args) => compact_eval::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
             let student = load
@@ -869,3 +871,6 @@ mod action_oracle;
 
 #[path = "zoom8fit_neural_eval.rs"]
 mod neural_eval;
+
+#[path = "zoom8fit_compact_eval.rs"]
+mod compact_eval;
