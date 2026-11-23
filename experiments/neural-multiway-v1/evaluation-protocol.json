@@ -1,0 +1,110 @@
+{
+  "format": "neural-multiway-evaluation-protocol-v1",
+  "status": "design_only_no_strength_claim",
+  "engine": {
+    "seats": 8,
+    "starting_stack_bb": 100,
+    "ticks_per_chip": 100,
+    "sb_ticks": 100,
+    "bb_ticks": 200,
+    "mandatory_utg_straddle_ticks": 400,
+    "rake_bps": 500,
+    "cap_bb": 5,
+    "rake_preflop": false
+  },
+  "arms": [
+    "A_random_legal_same_finite_menu",
+    "B_frozen_teacher",
+    "C_frozen_student_b",
+    "D_frozen_blueprint_v1_seed0_10000",
+    "E_exported_neural_average_each_registered_seed_and_stage"
+  ],
+  "inference": {
+    "policy": "exported average network, exact legal masking, seeded categorical draw",
+    "history": "All observed actions recorded before engine apply, including arbitrary opponent raise amounts; no history truncation in the network input",
+    "teacher_fallback": "forbidden; an inference error aborts evaluation",
+    "random_fallback": "forbidden for neural policies; frozen Blueprint V1 retains its published uniform missing-row behavior",
+    "best_response": "separate --best-response development diagnostic; rejected for final average-policy examination",
+    "checkpoint_identity": "metadata.seed and metadata.stage required; stage counts collected decision transitions"
+  },
+  "sources": [
+    {
+      "name": "audit_recipes",
+      "mandatory_independent_subset": true
+    },
+    {
+      "name": "rank_price_tree",
+      "mandatory_independent_subset": true
+    },
+    {
+      "name": "categorical_budget",
+      "mandatory_independent_subset": true
+    },
+    {
+      "name": "newparams_practice_npc",
+      "mandatory_independent_subset": false,
+      "disclosure": "Known aggressive practice NPC pressure test, frozen mechanism with independently generated parameters; shared generic rank/price utilities and response tree. Not a strategy oracle. Not used as labels or training opponents by pure neural selfplay."
+    },
+    {
+      "name": "unseen_history_regime",
+      "mandatory_independent_subset": false,
+      "disclosure": "Held-out public conditional combination of all three independent mechanisms and parametric NPC; per-seat and street regime switches respond to raise count. Shares those component mechanisms."
+    },
+    {
+      "name": "frozen_teacher_pool",
+      "mandatory_independent_subset": false,
+      "disclosure": "All seven opponents follow frozen Teacher; ordinary evaluation pool, not a training oracle."
+    },
+    {
+      "name": "optional_historical_neural_pools",
+      "mandatory_independent_subset": false,
+      "disclosure": "Each explicitly supplied --pool-models checkpoint forms a seven-opponent historical average-policy lineup."
+    }
+  ],
+  "styles": [
+    "tight_aggressive",
+    "loose_aggressive",
+    "loose_passive",
+    "tight_weak",
+    "mixed",
+    "unseen_combination"
+  ],
+  "domains": {
+    "training_namespace": "7e2a641db905f3c8",
+    "dev": "6197b3a8062fce51",
+    "final": "ac47091e6db283f5",
+    "deal": "3a6cc3e4d1598b27",
+    "population": "950eb62a7f431cd8"
+  },
+  "pairing": "Same shuffled deck, source/style, population seed and decision seed channels across all arms; all eight Hero positions. Six shuffled decks and their eight rotations form one independent cluster within a source/style stratum. Arm order cycles by deck and position.",
+  "dev_decks_per_source_style": 24,
+  "final_decks_per_source_style": 192,
+  "estimands": [
+    "full-terminal net BB/100",
+    "all pairwise paired mean differences and two-sided nominal 95% normal cluster-residual intervals stratified by source/style",
+    "CVaR10 mean of bottom ceil(N/10) terminal hands in BB",
+    "worst10_bb is the same bottom-decile mean; worst_hand_bb is the minimum",
+    "position/source/style and frozen-Teacher-reached-street cohorts; street values remain full-terminal returns, not street-local EV"
+  ],
+  "formal_freeze": "Create --phase final --freeze-only with all exact selected models/pools and development-derived --criteria. This writes artifact hashes, opponent/inference/evaluator source hashes, domain and criterion hashes before constructing populations or playing final games. Final evaluation requires identical --freeze contents and inputs. Existing outputs are never overwritten. Freeze also binds the exact running executable SHA256 and engine.rs SHA256, covering compiled decision-engine dependencies.",
+  "feasibility_gates": [
+    "Complete fixed final design, zero illegal actions/settlement errors/inference fallback",
+    "Latest checkpoint for at least two independent training seeds passes every following gate",
+    "Overall paired lower95 above zero versus random",
+    "Mandatory original-three-source paired lower95 above zero versus random",
+    "Overall paired lower95 above zero versus earlier same-seed average checkpoint",
+    "CVaR10 point degradation versus prior stage within development-predeclared BB budget",
+    "Every source paired lower95 versus prior stage above negative development-predeclared BB/100 budget"
+  ],
+  "criterion_constraints": "Risk margins and development_report_sha256 must be fixed before final. The point CVaR gate is a descriptive risk constraint; it is not a tail-confidence bound. No +3BB/100 practical-policy claim is attached to these research feasibility criteria.",
+  "resource_accounting": "Each report records actual wall time, Windows process CPU time, peak process memory, completed clusters, throughput and cap. Partial/deadline-truncated runs cannot pass formal gates. Entire project budget is 72 hours; no strength result exists merely from this protocol.",
+  "generalization_attribution": {
+    "flags": "Development --ablation none|cards|history; final rejects masked observations. --probes-output FILE --probe-limit 2048 optionally captures bounded diverse held-out visible inputs only.",
+    "cards_mask": "Zero all 208 visible card channels (own hole cards and currently public board), retain legal menu and all other inputs.",
+    "history_mask": "Remove entire recurrent token sequence and set global history-length scalar index19 to zero. Current public state, current raise count, commitments and legal masks remain available.",
+    "pairing": "Same weights, actor/deck/population/policy random keys and arm order across none/cards/history runs. compare_ablations.py matches raw terminal cluster/deck/Hero identities and reports normal-minus-masked full-terminal effects overall, original-three-source subset and source.",
+    "limits": "Coverage or nonuniform outputs alone are not evidence of useful strategic generalization. Positive paired attribution supports usefulness only on these held-out synthetic trajectories. Probe observations are diagnostic inputs without action target labels; they are never training data. Probe sampling uses bounded per-source/style/street/facing quotas and can vary in arrival order under parallel execution.",
+    "postflop_only": "cards-postflop/history-postflop masks activate only after preflop; these diagnose postflop channel usefulness while preserving preflop network features and decisions. All-street attribution alone does not establish postflop decision utility."
+  },
+  "final_sample_size_configuration": "Default192; an explicit --deals multiple of6 up to the predeclared cap768 is allowed before freeze. Exact count, models, sources, seeds and cap are bound in final freeze; mismatches abort. Changing count after final opening is prohibited."
+}

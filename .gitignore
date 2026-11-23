@@ -6,3 +6,12 @@ experiments/generated/
 *.uni
 *.ckpt
 web/node_modules/
+
+# Neural V1 retains exact-byte gzip evaluation archives in Git and originals locally.
+experiments/neural-multiway-v1/development-*.json
+experiments/neural-multiway-v1/attribution-*-none.json
+experiments/neural-multiway-v1/attribution-*-cards.json
+experiments/neural-multiway-v1/attribution-*-history.json
+experiments/neural-multiway-v1/attribution-*-cards-postflop.json
+experiments/neural-multiway-v1/attribution-*-history-postflop.json
+experiments/neural-multiway-v1/final-independent-1m.json

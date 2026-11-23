@@ -1,0 +1,34 @@
+{
+  "recorded_utc": "2026-11-23T09:36:27.374399+00:00",
+  "rust_release_tests": {
+    "command": "cargo test --release --locked --manifest-path candidate/Cargo.toml",
+    "passed": 273,
+    "failed": 0
+  },
+  "python_tests": {
+    "command": "python -m unittest discover -s neural_multiway -p test_*.py -v",
+    "passed": 35,
+    "failed": 0
+  },
+  "independent_review": {
+    "p1_blockers": 0,
+    "raw_cluster_statistics_recomputed": true,
+    "freeze_and_provenance_verified": true,
+    "verdict_confirmed": "INCONCLUSIVE",
+    "minor_limitation": "Summary helper does not independently reject measured wall exceeding cap; this run is separately checked below1800s."
+  },
+  "explicit_checks": {
+    "complete_final": true,
+    "wall_below_frozen_cap": true,
+    "invalid_actions": 0,
+    "settlement_errors": 0,
+    "frozen_inputs_equal": true,
+    "production_cpu_export_parity": true,
+    "all_device_strict_parity": false,
+    "strict_failure_preserved": "CUDA seed33 average logit1.049041748e-5 vs fixed1e-5; see FP64 note, no tolerance relaxation"
+  },
+  "release_sha256": "6ab479b9daf7d6d4931aab82b820e5de45371f25131aa47e6ba6d43ac7f43e76",
+  "frozen_versions_unchanged_file": "frozen-integrity.json",
+  "numeric_note": "small-numeric-note.json",
+  "actual_final_seconds": 1673.1279319
+}

@@ -1,0 +1,40 @@
+test_all_weights_and_hidden_biases_are_zero (test_constant_control.ConstantControlTests.test_all_weights_and_hidden_biases_are_zero) ... ok
+test_masked_distribution_folds_if_facing_and_checks_if_free (test_constant_control.ConstantControlTests.test_masked_distribution_folds_if_facing_and_checks_if_free) ... ok
+test_bad_mask_nonfinite_input_and_hidden_fields_abort (test_decide.DecisionAdapterTests.test_bad_mask_nonfinite_input_and_hidden_fields_abort) ... ok
+test_fold_check_call_raise_semantics (test_decide.DecisionAdapterTests.test_fold_check_call_raise_semantics) ... ok
+test_illegal_missing_duplicate_and_unnormalized_probabilities_abort (test_decide.DecisionAdapterTests.test_illegal_missing_duplicate_and_unnormalized_probabilities_abort) ... ok
+test_seeded_mixed_policy_is_deterministic_and_samples_both (test_decide.DecisionAdapterTests.test_seeded_mixed_policy_is_deterministic_and_samples_both) ... ok
+test_tick_roundtrip_uses_checkpoint_bb_and_chip_rule (test_decide.DecisionAdapterTests.test_tick_roundtrip_uses_checkpoint_bb_and_chip_rule) ... ok
+test_artifact_or_pool_changes_rejected (test_policy_mode_report.PolicyModeReportTests.test_artifact_or_pool_changes_rejected) ... ok
+test_exact_paired_mode_difference_and_label (test_policy_mode_report.PolicyModeReportTests.test_exact_paired_mode_difference_and_label) ... ok
+test_wrong_modes_or_checkpoint_weights_rejected (test_policy_mode_report.PolicyModeReportTests.test_wrong_modes_or_checkpoint_weights_rejected) ... ok
+test_comparator_gzip_matches_original_hash_semantics (test_report.SessionAccountingTests.test_comparator_gzip_matches_original_hash_semantics) ... ok
+test_discovery_prefers_plain_and_uses_gzip_when_plain_absent (test_report.SessionAccountingTests.test_discovery_prefers_plain_and_uses_gzip_when_plain_absent) ... ok
+test_gzip_keeps_original_byte_hash_and_records_compressed_hash (test_report.SessionAccountingTests.test_gzip_keeps_original_byte_hash_and_records_compressed_hash) ... ok
+test_ledger_collects_one_evaluation_with_plain_and_gzip (test_report.SessionAccountingTests.test_ledger_collects_one_evaluation_with_plain_and_gzip) ... ok
+test_resource_endpoint_splits_even_when_resume_wall_is_larger (test_report.SessionAccountingTests.test_resource_endpoint_splits_even_when_resume_wall_is_larger) ... ok
+test_resource_snapshot_without_progress_is_preserved (test_report.SessionAccountingTests.test_resource_snapshot_without_progress_is_preserved) ... ok
+test_resume_adds_wall_but_keeps_sampler_cpu_cumulative (test_report.SessionAccountingTests.test_resume_adds_wall_but_keeps_sampler_cpu_cumulative) ... ok
+test_family_upper_uses_existing_paired_standard_error (test_summarize_final.FinalSummaryArithmeticTests.test_family_upper_uses_existing_paired_standard_error) ... ok
+test_reverse_contrast_reverses_interval_endpoints (test_summarize_final.FinalSummaryArithmeticTests.test_reverse_contrast_reverses_interval_endpoints) ... ok
+test_whole_input_and_hash_mismatches_are_rejected (test_summarize_final.FinalSummaryArithmeticTests.test_whole_input_and_hash_mismatches_are_rejected) ... ok
+test_all_kuhn_rewards (test_toy_nfsp.ToySemantics.test_all_kuhn_rewards) ... ok
+test_information (test_toy_nfsp.ToySemantics.test_information) ... ok
+test_mask (test_toy_nfsp.ToySemantics.test_mask) ... ok
+test_mode_conditioning (test_toy_nfsp.ToySemantics.test_mode_conditioning) ... ok
+test_neural_known_best_response_and_ce (test_toy_nfsp.ToySemantics.test_neural_known_best_response_and_ce) ... ok
+test_reservoir (test_toy_nfsp.ToySemantics.test_reservoir) ... ok
+test_rewards_transitions (test_toy_nfsp.ToySemantics.test_rewards_transitions) ... ok
+test_double_q_bootstrap_cannot_choose_an_illegal_action (test_training.MathematicalTests.test_double_q_bootstrap_cannot_choose_an_illegal_action) ... ok
+test_empty_nonterminal_menu_is_rejected (test_training.MathematicalTests.test_empty_nonterminal_menu_is_rejected) ... ok
+test_mask_and_complete_public_sequence (test_training.MathematicalTests.test_mask_and_complete_public_sequence) ... ok
+test_reproduction_budget_cannot_silently_exceed_72_hours (test_training.MathematicalTests.test_reproduction_budget_cannot_silently_exceed_72_hours) ... ok
+test_reservoir_does_not_only_retain_recent_experience (test_training.MathematicalTests.test_reservoir_does_not_only_retain_recent_experience) ... ok
+test_reservoir_resume_preserves_the_sample_stream (test_training.MathematicalTests.test_reservoir_resume_preserves_the_sample_stream) ... ok
+test_resume_rejects_a_changed_sampler (test_training.MathematicalTests.test_resume_rejects_a_changed_sampler) ... ok
+test_training_resume_preserves_optimizer_rng_replay_and_next_updates (test_training.MathematicalTests.test_training_resume_preserves_optimizer_rng_replay_and_next_updates) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.064s
+
+OK

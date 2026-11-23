@@ -2,6 +2,23 @@
 
 八人桌 1/2/4 活 Straddle 现金局 AI 研究项目。每席独立 50–300 个原始 BB；默认抽水 5%、每手封顶 5BB、翻前结束不抽水。保留上游 MIT 许可证和版权声明。
 
+## Neural Multiway Learning V1（2026-11-23，独立实验分支）
+
+本轮采用 NFSP：Double DQN 近似最佳回应、仅 BR 行为进入的均匀 reservoir，以及独立平均策略网络。固定八席100BB，使用原规则引擎；训练和纯网络推理不使用 Teacher 标签或回退。三个种子共完成3,000,007条决策样本、184,221手自我对弈；九个策略检查点与六个完整训练状态分别保留。
+
+最终结论 **INCONCLUSIVE，不晋级**。唯一冻结盲测完整执行4,608个独立牌序簇、每版221,184手。三个种子在三类主要独立合成对手上的100k→1M增益均显著为正，但只有一个种子通过全部跨来源门槛，翻后牌面信息利用也未跨种子稳定复现。当前网络远落后于 Teacher 和简单弃牌对照。没有启动1000万样本、混合筹码或下一轮实验；现有练习桌与旧模型保持原样。所有数据限于合成对手，未验证真人牌力。
+
+[完整结果](experiments/neural-multiway-v1/final-result.json)、[学习与资源曲线](experiments/neural-multiway-v1/learning-curves-final.png)、[原始结果压缩包索引](experiments/neural-multiway-v1/raw-evaluation-manifest.json)、[模型与完整状态 SHA256](experiments/neural-multiway-v1/model-checkpoint-manifest.json)。完整训练状态与固定采样程序保存在本地 `experiments/generated/neural-multiway-v1/`，不将大型回放数据冒充为 Git 内已发布文件。
+
+Windows Release 与公开状态推理（动作金额明确区分 Chip、BB、整数 tick；`RAISE_TO` 为本街累计投入）：
+
+```powershell
+cargo build --release --locked --manifest-path candidate/Cargo.toml
+./scripts/neural-multiway-v1.ps1 -Action infer -Checkpoint models/neural-multiway-v1/seed22-1000007.json -Observation experiments/neural-multiway-v1/sample-observation.jsonl -Seed 11
+```
+
+推理适配器只需 Python 标准库。训练需要独立 Python3.12 环境及 `requirements-neural-multiway-v1.txt`；训练/恢复/冻结评估入口见 `scripts/neural-multiway-v1.ps1`。未来复现必须显式选择新的预算上下文，不自动延长本轮72小时预算。多人抽水博弈没有从双人零和 NFSP/CFR 文献直接继承 Nash 收敛保证。
+
 ## 当前交付状态
 
 | 部分 | 已实现和测试 | 策略质量 |

@@ -1,0 +1,43 @@
+{
+  "status": "FROZEN_NUMERIC_RESEARCH_FEASIBILITY_MARGINS_BEFORE_1M_DEVELOPMENT_AND_FINAL",
+  "recorded_utc": "2026-11-23T08:32:35.553294+00:00",
+  "development_report_sha256": "e8d4cb67889ea1416ff00ebdd270c8351c6873b3194771905e2deb858e05b83a",
+  "max_cvar10_drop_bb": 5.0,
+  "max_source_loss_bb100": 25.0,
+  "rationale": "Research comparison to preceding same-seed neural checkpoint: at most5BB bottom-decile mean worsening and25BB/100 source noninferiority margin. These are not permission to replace Teacher, nor evidence of acceptable real-money risk. Require at least two seeds, positive paired lower95 vs random overall and original3, positive vs preceding same-seed stage, and all engineering/math/generalization checks. Do not relax after seeing 1M or blind data.",
+  "maximum_final_wall_seconds": 1800,
+  "maximum_final_deals_per_source_style": 768,
+  "final_once": true,
+  "nonstatistical_requirements": [
+    "No Teacher labels/fallback",
+    "Toy arithmetic/legality and learning diagnostics explicitly distinguished",
+    "Postflop utility and independent generalization evidence; nonuniform outputs alone insufficient",
+    "No claim of human strength or multiplayer Nash convergence"
+  ],
+  "precision_estimates_from_100k": [
+    {
+      "seed": 11,
+      "original3_clusters": 288,
+      "standard_error_bb100": 47.80089653004517,
+      "expected_standard_error_at_max_final_clusters": 16.900169041595728,
+      "normal_80pct_power_effect_approx_bb100": 47.34751358693458,
+      "note": "Development-only variance extrapolation; no guarantee of final variance or effect."
+    },
+    {
+      "seed": 22,
+      "original3_clusters": 288,
+      "standard_error_bb100": 50.41727380507283,
+      "expected_standard_error_at_max_final_clusters": 17.825198098252944,
+      "normal_80pct_power_effect_approx_bb100": 49.93907499206545,
+      "note": "Development-only variance extrapolation; no guarantee of final variance or effect."
+    },
+    {
+      "seed": 33,
+      "original3_clusters": 288,
+      "standard_error_bb100": 46.48367370793586,
+      "expected_standard_error_at_max_final_clusters": 16.434460446672137,
+      "normal_80pct_power_effect_approx_bb100": 46.042784387396665,
+      "note": "Development-only variance extrapolation; no guarantee of final variance or effect."
+    }
+  ]
+}

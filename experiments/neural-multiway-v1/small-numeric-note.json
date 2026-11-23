@@ -1,0 +1,330 @@
+{
+  "scope": "Numerical diagnosis only; original fixed1e-5 strict failure remains unchanged. No threshold relaxation or production changes.",
+  "strict_report": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\neural-multiway-v1\\runtime-verification-1m.json",
+    "sha256": "c38f5cc1e567c5d9dc3fe56184fafb3b0d1515cf187d65c8025eaadd249daf43",
+    "pass": false,
+    "seed33_cuda_comparison": {
+      "device": "cuda",
+      "legal_q_logit_max_abs_error": 1.3709068298339844e-06,
+      "legal_average_logit_max_abs_error": 1.049041748046875e-05,
+      "masked_average_probability_max_abs_error": 2.384185791015625e-06,
+      "legal_q_argmax_changes": 0,
+      "average_probability_argmax_changes": 0,
+      "pass": false
+    }
+  },
+  "model": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\models\\neural-multiway-v1\\seed33-1000000.json",
+    "sha256": "7bfe9f933b4fa087f85f75b87a3de2a0de71dea10a9f74315a945738833aa1cb",
+    "metadata": {
+      "seed": 33,
+      "stage": 1000000,
+      "full_hands": 61622,
+      "br_samples": 97167,
+      "q_updates": 31187,
+      "average_updates": 31187,
+      "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+      "algorithm": "NFSP with masked DoubleDQN approximate best response",
+      "feature_version": 1,
+      "teacher_fallback": false,
+      "teacher_labels": false
+    }
+  },
+  "inputs": {
+    "count": 2048,
+    "observations_sha256": "be04e32394357e68d9e22203c43982ec167ea89923c6a2fa35b3f014bd9fc108",
+    "saved_rust_outputs_sha256": "4dd9cd3606e6aed2c73c797ebb3d12368a418339e1bd14cb07eb79615d8cfddd"
+  },
+  "reference_definition": "CPU float64 evaluation after promoting exactly the exported float32 weights and float32-rounded observation inputs; reference improves accumulation precision, not an exact-real arithmetic proof.",
+  "torch_version": "2.9.1+cu128",
+  "cpu_threads": 2,
+  "tf32": false,
+  "helper_sha256": "997b033c423ad857072472a82cdaae6eaedbe61addb467d0fa99b6eb3a5de5a3",
+  "quantity_definitions": {
+    "q": "raw Q-network logits/values",
+    "avg": "raw average-policy logits, not probabilities",
+    "avg_probability": "masked softmax of average-policy logits"
+  },
+  "comparisons": {
+    "rust_fp32_vs_cpu_fp64_reference": {
+      "q": {
+        "max_abs_error": 1.2117264659439186e-06,
+        "mean_abs_error": 1.0843499576005633e-07,
+        "max_relative_error": 0.0033257771798422963,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 1854,
+        "worst_relative_action_id": 1,
+        "worst_relative_value": 5.476176738739014e-05,
+        "worst_relative_reference": 5.494450055348876e-05,
+        "absolute_error_at_worst_relative": 1.8273316609862533e-07,
+        "worst_abs_state_index": 46,
+        "worst_abs_action_id": 3,
+        "value_at_worst_abs": 0.9623414874076843,
+        "reference_at_worst_abs": 0.9623402756812184
+      },
+      "avg": {
+        "max_abs_error": 8.355313819041754e-06,
+        "mean_abs_error": 8.753998450156805e-07,
+        "max_relative_error": 0.09151747284384298,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 697,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": -5.663558840751648e-05,
+        "worst_relative_reference": -6.234086701128322e-05,
+        "absolute_error_at_worst_relative": 5.705278603766739e-06,
+        "worst_abs_state_index": 1610,
+        "worst_abs_action_id": 1,
+        "value_at_worst_abs": -2.365586757659912,
+        "reference_at_worst_abs": -2.365578402346093
+      },
+      "avg_probability": {
+        "max_abs_error": 2.0399773444923497e-06,
+        "mean_abs_error": 1.0668433112469742e-07,
+        "max_relative_error": 1.0787292728491761e-05,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 1416,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": 5.053173879332462e-08,
+        "worst_relative_reference": 5.0531193698546275e-08,
+        "absolute_error_at_worst_relative": 5.450947783463369e-13,
+        "worst_abs_state_index": 1999,
+        "worst_abs_action_id": 1,
+        "value_at_worst_abs": 0.5335030555725098,
+        "reference_at_worst_abs": 0.5335010155951653
+      },
+      "legal_q_argmax_changes": 0,
+      "average_probability_argmax_changes": 0
+    },
+    "cpu_fp32_vs_cpu_fp64_reference": {
+      "q": {
+        "max_abs_error": 1.1488212383614638e-06,
+        "mean_abs_error": 1.043936159659005e-07,
+        "max_relative_error": 0.0058951544054326325,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 1854,
+        "worst_relative_action_id": 1,
+        "worst_relative_value": 5.526840686798096e-05,
+        "worst_relative_reference": 5.494450055348876e-05,
+        "absolute_error_at_worst_relative": 3.23906314492195e-07,
+        "worst_abs_state_index": 1179,
+        "worst_abs_action_id": 3,
+        "value_at_worst_abs": -1.659369945526123,
+        "reference_at_worst_abs": -1.6593710943473614
+      },
+      "avg": {
+        "max_abs_error": 8.421381472167866e-06,
+        "mean_abs_error": 8.462030627086489e-07,
+        "max_relative_error": 0.07311238053547646,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 697,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": -5.778297781944275e-05,
+        "worst_relative_reference": -6.234086701128322e-05,
+        "absolute_error_at_worst_relative": 4.55788919184047e-06,
+        "worst_abs_state_index": 1378,
+        "worst_abs_action_id": 1,
+        "value_at_worst_abs": 7.366427421569824,
+        "reference_at_worst_abs": 7.366419000188352
+      },
+      "avg_probability": {
+        "max_abs_error": 1.9156555242094697e-06,
+        "mean_abs_error": 1.026005398848036e-07,
+        "max_relative_error": 1.0787292728491761e-05,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 1416,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": 5.053173879332462e-08,
+        "worst_relative_reference": 5.0531193698546275e-08,
+        "absolute_error_at_worst_relative": 5.450947783463369e-13,
+        "worst_abs_state_index": 2008,
+        "worst_abs_action_id": 0,
+        "value_at_worst_abs": 0.505801796913147,
+        "reference_at_worst_abs": 0.5057998812576228
+      },
+      "legal_q_argmax_changes": 0,
+      "average_probability_argmax_changes": 0
+    },
+    "cuda_fp32_vs_cpu_fp64_reference": {
+      "q": {
+        "max_abs_error": 7.972001763167924e-07,
+        "mean_abs_error": 5.8178774035123004e-08,
+        "max_relative_error": 0.003596981049997441,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 1854,
+        "worst_relative_action_id": 1,
+        "worst_relative_value": 5.474686622619629e-05,
+        "worst_relative_reference": 5.494450055348876e-05,
+        "absolute_error_at_worst_relative": 1.97634327292473e-07,
+        "worst_abs_state_index": 609,
+        "worst_abs_action_id": 1,
+        "value_at_worst_abs": 1.2876348495483398,
+        "reference_at_worst_abs": 1.2876340523481635
+      },
+      "avg": {
+        "max_abs_error": 5.2817857882914154e-06,
+        "mean_abs_error": 4.797621936169302e-07,
+        "max_relative_error": 0.023215570117402915,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 697,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": -6.378814578056335e-05,
+        "worst_relative_reference": -6.234086701128322e-05,
+        "absolute_error_at_worst_relative": 1.4472787692801359e-06,
+        "worst_abs_state_index": 1381,
+        "worst_abs_action_id": 2,
+        "value_at_worst_abs": 2.2324206829071045,
+        "reference_at_worst_abs": 2.232425964692893
+      },
+      "avg_probability": {
+        "max_abs_error": 1.558027655557126e-06,
+        "mean_abs_error": 5.6902185014651485e-08,
+        "max_relative_error": 7.987082089621037e-06,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 863,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": 9.056748684344029e-10,
+        "worst_relative_reference": 9.056676347926579e-10,
+        "absolute_error_at_worst_relative": 7.233641745001885e-15,
+        "worst_abs_state_index": 2008,
+        "worst_abs_action_id": 0,
+        "value_at_worst_abs": 0.5058014392852783,
+        "reference_at_worst_abs": 0.5057998812576228
+      },
+      "legal_q_argmax_changes": 0,
+      "average_probability_argmax_changes": 0
+    },
+    "cpu_fp32_vs_rust_fp32": {
+      "q": {
+        "max_abs_error": 1.1026859283447266e-06,
+        "mean_abs_error": 7.854116287532284e-08,
+        "max_relative_error": 0.00925170068027211,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 1854,
+        "worst_relative_action_id": 1,
+        "worst_relative_value": 5.526840686798096e-05,
+        "worst_relative_reference": 5.476176738739014e-05,
+        "absolute_error_at_worst_relative": 5.066394805908203e-07,
+        "worst_abs_state_index": 1655,
+        "worst_abs_action_id": 3,
+        "value_at_worst_abs": 0.2894255518913269,
+        "reference_at_worst_abs": 0.28942444920539856
+      },
+      "avg": {
+        "max_abs_error": 6.198883056640625e-06,
+        "mean_abs_error": 6.40987229595432e-07,
+        "max_relative_error": 0.02025915937643886,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 697,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": -5.778297781944275e-05,
+        "worst_relative_reference": -5.663558840751648e-05,
+        "absolute_error_at_worst_relative": 1.1473894119262695e-06,
+        "worst_abs_state_index": 927,
+        "worst_abs_action_id": 1,
+        "value_at_worst_abs": -4.223150253295898,
+        "reference_at_worst_abs": -4.223144054412842
+      },
+      "avg_probability": {
+        "max_abs_error": 1.3709068298339844e-06,
+        "mean_abs_error": 7.651994950680328e-08,
+        "max_relative_error": 8.655927545891398e-06,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 927,
+        "worst_relative_action_id": 1,
+        "worst_relative_value": 0.0001748381182551384,
+        "worst_relative_reference": 0.00017483963165432215,
+        "absolute_error_at_worst_relative": 1.5133991837501526e-09,
+        "worst_abs_state_index": 1575,
+        "worst_abs_action_id": 1,
+        "value_at_worst_abs": 0.6825278997421265,
+        "reference_at_worst_abs": 0.6825292706489563
+      }
+    },
+    "cuda_fp32_vs_rust_fp32": {
+      "q": {
+        "max_abs_error": 1.3709068298339844e-06,
+        "mean_abs_error": 1.1044948685353651e-07,
+        "max_relative_error": 0.0018061020447655294,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 1895,
+        "worst_relative_action_id": 5,
+        "worst_relative_value": 5.785748362541199e-05,
+        "worst_relative_reference": 5.7753175497055054e-05,
+        "absolute_error_at_worst_relative": 1.043081283569336e-07,
+        "worst_abs_state_index": 1655,
+        "worst_abs_action_id": 3,
+        "value_at_worst_abs": 0.2894258201122284,
+        "reference_at_worst_abs": 0.28942444920539856
+      },
+      "avg": {
+        "max_abs_error": 1.049041748046875e-05,
+        "mean_abs_error": 8.890499421300864e-07,
+        "max_relative_error": 0.12629086364533315,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 697,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": -6.378814578056335e-05,
+        "worst_relative_reference": -5.663558840751648e-05,
+        "absolute_error_at_worst_relative": 7.152557373046875e-06,
+        "worst_abs_state_index": 863,
+        "worst_abs_action_id": 2,
+        "value_at_worst_abs": -12.670422554016113,
+        "reference_at_worst_abs": -12.670433044433594
+      },
+      "avg_probability": {
+        "max_abs_error": 2.384185791015625e-06,
+        "mean_abs_error": 1.0742676131062319e-07,
+        "max_relative_error": 1.2075995967767442e-05,
+        "relative_definition": "abs(value-reference)/max(abs(reference),1e-12), over legal actions",
+        "worst_relative_state_index": 697,
+        "worst_relative_action_id": 2,
+        "worst_relative_value": 0.029151689261198044,
+        "worst_relative_reference": 0.02915204130113125,
+        "absolute_error_at_worst_relative": 3.520399332046509e-07,
+        "worst_abs_state_index": 1999,
+        "worst_abs_action_id": 1,
+        "value_at_worst_abs": 0.5335006713867188,
+        "reference_at_worst_abs": 0.5335030555725098
+      }
+    }
+  },
+  "worst_cuda_vs_rust_average_logit": {
+    "state_index": 863,
+    "legal_action_id": 2,
+    "street_id": 3,
+    "public_history_events": 17,
+    "observation_sha256": "df9aa5691b7e18b4132eb99a46dd3894440512118f3772449d0633ada5ae3d87",
+    "outputs_at_same_state_action": {
+      "rust_fp32": {
+        "q": 0.44987228512763977,
+        "avg": -12.670433044433594,
+        "avg_probability": 9.056661531836596e-10,
+        "avg_signed_error_vs_fp64": -5.440543212387183e-06
+      },
+      "cpu_fp64_reference": {
+        "q": 0.44987215393227026,
+        "avg": -12.670427603890381,
+        "avg_probability": 9.056676347926579e-10,
+        "avg_signed_error_vs_fp64": 0.0
+      },
+      "cpu_fp32": {
+        "q": 0.4498721957206726,
+        "avg": -12.670430183410645,
+        "avg_probability": 9.056645988714251e-10,
+        "avg_signed_error_vs_fp64": -2.5795202631684333e-06
+      },
+      "cuda_fp32": {
+        "q": 0.4498721957206726,
+        "avg": -12.670422554016113,
+        "avg_probability": 9.056748684344029e-10,
+        "avg_signed_error_vs_fp64": 5.049874268081567e-06
+      }
+    },
+    "float32_ulp_near_reference_average_logit": 9.5367431640625e-07,
+    "cuda_rust_gap_in_float32_ulps": 11.0
+  },
+  "strict_failure_reproduced": true,
+  "elapsed_seconds": 1.0763559001497924,
+  "assessment": "The reproduced worst CUDA/Rust average-logit gap is 11 FP32 ULPs near -12.6704. At that state, Rust lies 5.4405e-6 below the FP64 reference and CUDA 5.0499e-6 above it: the gap is the sum of opposite-signed rounding deviations. Across all 2048 states, each FP32 implementation differs from the FP64 reference by at most 8.43e-6 in legal average logits and 2.04e-6 in average probabilities, with zero Q or average-policy argmax changes. This evidence supports finite-precision accumulation/order differences; no structural layout, gate or masking mismatch is observed on these probes. It does not prove absence of all bugs or convert the original strict FAIL into a pass. Large maximum relative errors occur near cancelling, nearly-zero logits; their absolute errors and denominators are recorded separately."
+}

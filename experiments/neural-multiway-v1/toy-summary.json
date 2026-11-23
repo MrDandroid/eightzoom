@@ -1,0 +1,1794 @@
+{
+  "scope": "Actual CPU neural NFSP; finite diagnostic budget, no full-poker convergence claim",
+  "metric_notes": {
+    "nash_conv": "sum of exact unilateral deviation gains; lower better",
+    "exploitability": "NashConv/2 only two-player constant-sum; Kuhn ante units",
+    "initial": "training starts uniform average; separately recorded random pre-init NN baseline",
+    "integrated": "trapezoid average of sampled checkpoint curves; not per-step exact integral"
+  },
+  "outputs": {
+    "toy-nfsp-50k.json": {
+      "sha256": "b817f1d070a3bfcee9ae6cf454720ddd185e0a63ddbe4dfb4cabcb5a0099f862",
+      "runs": [
+        {
+          "game": "matching_pennies",
+          "seed": 11,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.6837223626216182,
+          "final_exploitability": 0.3418611813108091,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 4985,
+              "reservoir_size": 4985,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.29445838928222656,
+              "average_parameter_l2_change": 0.4561222493648529,
+              "last_losses": {
+                "rl": 0.3979724645614624,
+                "sl": 0.40774402022361755
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5015,
+              "reservoir_size": 5015,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.33535853028297424,
+              "average_parameter_l2_change": 0.22164136171340942,
+              "last_losses": {
+                "rl": 0.37243956327438354,
+                "sl": 0.6931440234184265
+              }
+            }
+          ],
+          "elapsed_seconds": 4.80264630028978
+        },
+        {
+          "game": "matching_pennies",
+          "seed": 22,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.7357275162336863,
+          "final_exploitability": 0.36786375811684313,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5018,
+              "reservoir_size": 5018,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.2992812693119049,
+              "average_parameter_l2_change": 0.5699265599250793,
+              "last_losses": {
+                "rl": 0.46143579483032227,
+                "sl": 0.39257359504699707
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5069,
+              "reservoir_size": 5069,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.3692469596862793,
+              "average_parameter_l2_change": 0.18066774308681488,
+              "last_losses": {
+                "rl": 0.4076058268547058,
+                "sl": 0.6912694573402405
+              }
+            }
+          ],
+          "elapsed_seconds": 5.1374444998800755
+        },
+        {
+          "game": "matching_pennies",
+          "seed": 33,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 1.3034769054050592,
+          "final_exploitability": 0.6517384527025296,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5004,
+              "reservoir_size": 5004,
+              "rl_updates": 1564,
+              "sl_updates": 1516,
+              "q_parameter_l2_change": 0.39915037155151367,
+              "average_parameter_l2_change": 0.396025151014328,
+              "last_losses": {
+                "rl": 0.29447314143180847,
+                "sl": 0.563198983669281
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5045,
+              "reservoir_size": 5045,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.3038838505744934,
+              "average_parameter_l2_change": 0.547764003276825,
+              "last_losses": {
+                "rl": 0.44688332080841064,
+                "sl": 0.3772925138473511
+              }
+            }
+          ],
+          "elapsed_seconds": 4.668363000266254
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 11,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.8227522902037058,
+          "final_exploitability": 0.4113761451018529,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 4985,
+              "reservoir_size": 4985,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.3603914678096771,
+              "average_parameter_l2_change": 0.7470294833183289,
+              "last_losses": {
+                "rl": 0.25506556034088135,
+                "sl": 0.8210299015045166
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5015,
+              "reservoir_size": 5015,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.480875164270401,
+              "average_parameter_l2_change": 0.5723344683647156,
+              "last_losses": {
+                "rl": 0.1983509212732315,
+                "sl": 0.8844981789588928
+              }
+            }
+          ],
+          "elapsed_seconds": 4.803088799584657
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 22,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 1.043990872586049,
+          "final_exploitability": 0.5219954362930245,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5018,
+              "reservoir_size": 5018,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.35408729314804077,
+              "average_parameter_l2_change": 0.6090870499610901,
+              "last_losses": {
+                "rl": 0.30901697278022766,
+                "sl": 0.7282280325889587
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5069,
+              "reservoir_size": 5069,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.3840268552303314,
+              "average_parameter_l2_change": 0.5374583601951599,
+              "last_losses": {
+                "rl": 0.37616175413131714,
+                "sl": 0.8448976874351501
+              }
+            }
+          ],
+          "elapsed_seconds": 4.640100899618119
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 33,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 1.23419255794136,
+          "final_exploitability": 0.61709627897068,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5004,
+              "reservoir_size": 5004,
+              "rl_updates": 1564,
+              "sl_updates": 1516,
+              "q_parameter_l2_change": 0.44734930992126465,
+              "average_parameter_l2_change": 0.8909429907798767,
+              "last_losses": {
+                "rl": 0.303374707698822,
+                "sl": 0.847237229347229
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5045,
+              "reservoir_size": 5045,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.2827727794647217,
+              "average_parameter_l2_change": 0.6458155512809753,
+              "last_losses": {
+                "rl": 0.372040331363678,
+                "sl": 0.6178569793701172
+              }
+            }
+          ],
+          "elapsed_seconds": 4.640394399873912
+        },
+        {
+          "game": "kuhn",
+          "seed": 11,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.2939153181453748,
+          "final_exploitability": 0.1469576590726874,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 66704,
+              "replay_size": 50000,
+              "br_reservoir_seen": 7069,
+              "reservoir_size": 7069,
+              "rl_updates": 1564,
+              "sl_updates": 1536,
+              "q_parameter_l2_change": 3.65539288520813,
+              "average_parameter_l2_change": 3.4468157291412354,
+              "last_losses": {
+                "rl": 0.33682817220687866,
+                "sl": 0.2858086824417114
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5037,
+              "reservoir_size": 5037,
+              "rl_updates": 1564,
+              "sl_updates": 1524,
+              "q_parameter_l2_change": 3.3630294799804688,
+              "average_parameter_l2_change": 3.554734468460083,
+              "last_losses": {
+                "rl": 0.47067323327064514,
+                "sl": 0.22495397925376892
+              }
+            }
+          ],
+          "elapsed_seconds": 4.907155499793589
+        },
+        {
+          "game": "kuhn",
+          "seed": 22,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.29798626031221276,
+          "final_exploitability": 0.14899313015610638,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 65671,
+              "replay_size": 50000,
+              "br_reservoir_seen": 6921,
+              "reservoir_size": 6921,
+              "rl_updates": 1564,
+              "sl_updates": 1536,
+              "q_parameter_l2_change": 3.394998073577881,
+              "average_parameter_l2_change": 3.1726505756378174,
+              "last_losses": {
+                "rl": 0.3303518295288086,
+                "sl": 0.3068692684173584
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 4938,
+              "reservoir_size": 4938,
+              "rl_updates": 1564,
+              "sl_updates": 1524,
+              "q_parameter_l2_change": 3.3703064918518066,
+              "average_parameter_l2_change": 3.209322452545166,
+              "last_losses": {
+                "rl": 0.22773359715938568,
+                "sl": 0.34017816185951233
+              }
+            }
+          ],
+          "elapsed_seconds": 4.879829999990761
+        },
+        {
+          "game": "kuhn",
+          "seed": 33,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.2694976873943896,
+          "final_exploitability": 0.1347488436971948,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 64411,
+              "replay_size": 50000,
+              "br_reservoir_seen": 6945,
+              "reservoir_size": 6945,
+              "rl_updates": 1564,
+              "sl_updates": 1532,
+              "q_parameter_l2_change": 3.532996892929077,
+              "average_parameter_l2_change": 3.0272679328918457,
+              "last_losses": {
+                "rl": 0.3299426734447479,
+                "sl": 0.36393243074417114
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 4925,
+              "reservoir_size": 4925,
+              "rl_updates": 1564,
+              "sl_updates": 1524,
+              "q_parameter_l2_change": 3.492964744567871,
+              "average_parameter_l2_change": 3.485352039337158,
+              "last_losses": {
+                "rl": 0.35841473937034607,
+                "sl": 0.32152611017227173
+              }
+            }
+          ],
+          "elapsed_seconds": 4.852367500308901
+        },
+        {
+          "game": "three_player_coordination",
+          "seed": 11,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.5,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.33553704377070703,
+          "final_exploitability": null,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5055,
+              "reservoir_size": 5055,
+              "rl_updates": 1564,
+              "sl_updates": 1532,
+              "q_parameter_l2_change": 0.43003255128860474,
+              "average_parameter_l2_change": 0.6324538588523865,
+              "last_losses": {
+                "rl": 0.1486768275499344,
+                "sl": 0.2554961144924164
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 4907,
+              "reservoir_size": 4907,
+              "rl_updates": 1564,
+              "sl_updates": 1524,
+              "q_parameter_l2_change": 0.741426408290863,
+              "average_parameter_l2_change": 0.8976209759712219,
+              "last_losses": {
+                "rl": 0.2818737328052521,
+                "sl": 0.2155357301235199
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5079,
+              "reservoir_size": 5079,
+              "rl_updates": 1564,
+              "sl_updates": 1524,
+              "q_parameter_l2_change": 0.9049474596977234,
+              "average_parameter_l2_change": 0.9284256100654602,
+              "last_losses": {
+                "rl": 0.5152186155319214,
+                "sl": 0.16707941889762878
+              }
+            }
+          ],
+          "elapsed_seconds": 7.014746899716556
+        },
+        {
+          "game": "three_player_coordination",
+          "seed": 22,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.5,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.36540057590002295,
+          "final_exploitability": null,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5000,
+              "reservoir_size": 5000,
+              "rl_updates": 1564,
+              "sl_updates": 1524,
+              "q_parameter_l2_change": 0.34626322984695435,
+              "average_parameter_l2_change": 0.7492715120315552,
+              "last_losses": {
+                "rl": 0.09471400082111359,
+                "sl": 0.3494788408279419
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5000,
+              "reservoir_size": 5000,
+              "rl_updates": 1564,
+              "sl_updates": 1532,
+              "q_parameter_l2_change": 0.901441752910614,
+              "average_parameter_l2_change": 0.8659202456474304,
+              "last_losses": {
+                "rl": 0.2852025330066681,
+                "sl": 0.21481069922447205
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5032,
+              "reservoir_size": 5032,
+              "rl_updates": 1564,
+              "sl_updates": 1536,
+              "q_parameter_l2_change": 0.781355619430542,
+              "average_parameter_l2_change": 0.9659388065338135,
+              "last_losses": {
+                "rl": 0.5212117433547974,
+                "sl": 0.17224545776844025
+              }
+            }
+          ],
+          "elapsed_seconds": 7.358928399626166
+        },
+        {
+          "game": "three_player_coordination",
+          "seed": 33,
+          "episodes": 50000,
+          "initial_uniform_nash_conv": 0.5,
+          "initial_random_nn_nash_conv": null,
+          "final_nash_conv": 0.38701007583011726,
+          "final_exploitability": null,
+          "final_br_gaps": [],
+          "integrated_mean_br_gap": null,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [],
+          "integrated_mean_sl_mae": null,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5074,
+              "reservoir_size": 5074,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.943100094795227,
+              "average_parameter_l2_change": 0.8524833917617798,
+              "last_losses": {
+                "rl": 0.5462816953659058,
+                "sl": 0.3156784474849701
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 4936,
+              "reservoir_size": 4936,
+              "rl_updates": 1564,
+              "sl_updates": 1520,
+              "q_parameter_l2_change": 0.9094481468200684,
+              "average_parameter_l2_change": 0.6954843997955322,
+              "last_losses": {
+                "rl": 0.2311064600944519,
+                "sl": 0.21818101406097412
+              }
+            },
+            {
+              "rl_transitions_seen": 50000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 5052,
+              "reservoir_size": 5052,
+              "rl_updates": 1564,
+              "sl_updates": 1528,
+              "q_parameter_l2_change": 0.4510316252708435,
+              "average_parameter_l2_change": 0.7023906707763672,
+              "last_losses": {
+                "rl": 0.08779036998748779,
+                "sl": 0.23926877975463867
+              }
+            }
+          ],
+          "elapsed_seconds": 7.445479799993336
+        }
+      ]
+    },
+    "toy-nfsp-200k.json": {
+      "sha256": "4e51e9e14b607bdf68a3f247038842bd9d2d8a5eb9b773637bb337714e8eece8",
+      "runs": [
+        {
+          "game": "matching_pennies",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.7784499519677881,
+          "final_nash_conv": 0.583498200310758,
+          "final_exploitability": 0.291749100155379,
+          "final_br_gaps": [
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.07617450214385986,
+          "integrated_mean_behavior_br_gap": 0.10865882481028517,
+          "final_sl_mae": [
+            0.018563774952009587,
+            0.001502940669019709
+          ],
+          "integrated_mean_sl_mae": 0.006167518784429673,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19984,
+              "reservoir_size": 19984,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.8534495830535889,
+              "average_parameter_l2_change": 0.28338366746902466,
+              "last_losses": {
+                "rl": 0.42008230090141296,
+                "sl": 0.6231700778007507
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19889,
+              "reservoir_size": 19889,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.6482550501823425,
+              "average_parameter_l2_change": 0.1771158128976822,
+              "last_losses": {
+                "rl": 0.4366012215614319,
+                "sl": 0.6360584497451782
+              }
+            }
+          ],
+          "elapsed_seconds": 19.116375300101936
+        },
+        {
+          "game": "matching_pennies",
+          "seed": 22,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.4201446771621704,
+          "final_nash_conv": 0.48156714679501755,
+          "final_exploitability": 0.24078357339750878,
+          "final_br_gaps": [
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.05609430104146904,
+          "integrated_mean_behavior_br_gap": 0.0845418555696418,
+          "final_sl_mae": [
+            0.018429627034221324,
+            0.009381799661421969
+          ],
+          "integrated_mean_sl_mae": 0.007034700050720345,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20121,
+              "reservoir_size": 20121,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.7070120573043823,
+              "average_parameter_l2_change": 0.14579668641090393,
+              "last_losses": {
+                "rl": 0.39601677656173706,
+                "sl": 0.6123958230018616
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19974,
+              "reservoir_size": 19974,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.5560969114303589,
+              "average_parameter_l2_change": 0.1044284850358963,
+              "last_losses": {
+                "rl": 0.4190402030944824,
+                "sl": 0.6723761558532715
+              }
+            }
+          ],
+          "elapsed_seconds": 18.99768320005387
+        },
+        {
+          "game": "matching_pennies",
+          "seed": 33,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.3412037390111762,
+          "final_nash_conv": 0.5263184391478126,
+          "final_exploitability": 0.2631592195739063,
+          "final_br_gaps": [
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.05295337057337039,
+          "integrated_mean_behavior_br_gap": 0.08895737044000775,
+          "final_sl_mae": [
+            0.014856552760181718,
+            0.011499641926478024
+          ],
+          "integrated_mean_sl_mae": 0.006645948035804354,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20022,
+              "reservoir_size": 20022,
+              "rl_updates": 6252,
+              "sl_updates": 6204,
+              "q_parameter_l2_change": 0.8452717661857605,
+              "average_parameter_l2_change": 0.17192679643630981,
+              "last_losses": {
+                "rl": 0.37018099427223206,
+                "sl": 0.6925244331359863
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20147,
+              "reservoir_size": 20147,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.7704983949661255,
+              "average_parameter_l2_change": 0.28436365723609924,
+              "last_losses": {
+                "rl": 0.5005781054496765,
+                "sl": 0.5807746052742004
+              }
+            }
+          ],
+          "elapsed_seconds": 18.960317800287157
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.13425174989907634,
+          "final_nash_conv": 0.5848137701329187,
+          "final_exploitability": 0.29240688506645934,
+          "final_br_gaps": [
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.0709772232472667,
+          "integrated_mean_behavior_br_gap": 0.11021930030596665,
+          "final_sl_mae": [
+            0.015208354052270565,
+            0.0018478045898225233
+          ],
+          "integrated_mean_sl_mae": 0.006031590907708641,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19984,
+              "reservoir_size": 19984,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.9550600051879883,
+              "average_parameter_l2_change": 0.33513331413269043,
+              "last_losses": {
+                "rl": 0.31501638889312744,
+                "sl": 0.9321937561035156
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19889,
+              "reservoir_size": 19889,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.0916389226913452,
+              "average_parameter_l2_change": 0.38384878635406494,
+              "last_losses": {
+                "rl": 0.24312686920166016,
+                "sl": 1.026793122291565
+              }
+            }
+          ],
+          "elapsed_seconds": 19.23816250031814
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 22,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.12566492527160056,
+          "final_nash_conv": 0.6048148514897361,
+          "final_exploitability": 0.30240742574486806,
+          "final_br_gaps": [
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.06040869625273332,
+          "integrated_mean_behavior_br_gap": 0.09794335053181173,
+          "final_sl_mae": [
+            0.01602579973406942,
+            0.0037292386493059937
+          ],
+          "integrated_mean_sl_mae": 0.0076546382445117885,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20121,
+              "reservoir_size": 20121,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.8591518998146057,
+              "average_parameter_l2_change": 0.3522314429283142,
+              "last_losses": {
+                "rl": 0.33375170826911926,
+                "sl": 0.8478412628173828
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19974,
+              "reservoir_size": 19974,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.8895874619483948,
+              "average_parameter_l2_change": 0.2732731103897095,
+              "last_losses": {
+                "rl": 0.2861095070838928,
+                "sl": 1.0391172170639038
+              }
+            }
+          ],
+          "elapsed_seconds": 18.889899000059813
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 33,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.3081825000522411,
+          "final_nash_conv": 0.6917435580346215,
+          "final_exploitability": 0.34587177901731075,
+          "final_br_gaps": [
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.07964165036456333,
+          "integrated_mean_behavior_br_gap": 0.12851593834431424,
+          "final_sl_mae": [
+            0.009625136596724431,
+            0.009932960676173247
+          ],
+          "integrated_mean_sl_mae": 0.007654361896803077,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20022,
+              "reservoir_size": 20022,
+              "rl_updates": 6252,
+              "sl_updates": 6204,
+              "q_parameter_l2_change": 0.8067840337753296,
+              "average_parameter_l2_change": 0.48568588495254517,
+              "last_losses": {
+                "rl": 0.2649322748184204,
+                "sl": 0.9632251858711243
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20147,
+              "reservoir_size": 20147,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.941882848739624,
+              "average_parameter_l2_change": 0.2986924648284912,
+              "last_losses": {
+                "rl": 0.32364705204963684,
+                "sl": 1.0714750289916992
+              }
+            }
+          ],
+          "elapsed_seconds": 18.96086349990219
+        },
+        {
+          "game": "kuhn",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": 0.8222709728460753,
+          "final_nash_conv": 0.3788949920570284,
+          "final_exploitability": 0.1894474960285142,
+          "final_br_gaps": [
+            0.1701764838078113,
+            0.13941077976050326
+          ],
+          "integrated_mean_br_gap": 0.13298613145585286,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [
+            0.005413693513460275,
+            0.00562423461908858
+          ],
+          "integrated_mean_sl_mae": 0.00791763203724651,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 280800,
+              "replay_size": 50000,
+              "br_reservoir_seen": 29110,
+              "reservoir_size": 29110,
+              "rl_updates": 6252,
+              "sl_updates": 6224,
+              "q_parameter_l2_change": 3.897317409515381,
+              "average_parameter_l2_change": 3.4091436862945557,
+              "last_losses": {
+                "rl": 0.2846316695213318,
+                "sl": 0.221770241856575
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19995,
+              "reservoir_size": 19995,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 3.444629669189453,
+              "average_parameter_l2_change": 3.6052088737487793,
+              "last_losses": {
+                "rl": 0.27537184953689575,
+                "sl": 0.33703428506851196
+              }
+            }
+          ],
+          "elapsed_seconds": 20.805786699987948
+        },
+        {
+          "game": "kuhn",
+          "seed": 22,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": 0.9762287757589514,
+          "final_nash_conv": 0.401288947305242,
+          "final_exploitability": 0.200644473652621,
+          "final_br_gaps": [
+            0.19732233059958976,
+            0.12084264741922698
+          ],
+          "integrated_mean_br_gap": 0.1263498803040175,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [
+            0.008496199463373677,
+            0.005423874077646708
+          ],
+          "integrated_mean_sl_mae": 0.008403817774693609,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 278646,
+              "replay_size": 50000,
+              "br_reservoir_seen": 28500,
+              "reservoir_size": 28500,
+              "rl_updates": 6252,
+              "sl_updates": 6224,
+              "q_parameter_l2_change": 3.721601963043213,
+              "average_parameter_l2_change": 3.3249671459198,
+              "last_losses": {
+                "rl": 0.266735315322876,
+                "sl": 0.30603480339050293
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20024,
+              "reservoir_size": 20024,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 3.4530744552612305,
+              "average_parameter_l2_change": 3.4002437591552734,
+              "last_losses": {
+                "rl": 0.3114596903324127,
+                "sl": 0.317286878824234
+              }
+            }
+          ],
+          "elapsed_seconds": 20.298345800023526
+        },
+        {
+          "game": "kuhn",
+          "seed": 33,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": 0.8887473460475082,
+          "final_nash_conv": 0.37134247689136346,
+          "final_exploitability": 0.18567123844568173,
+          "final_br_gaps": [
+            0.17181998035877194,
+            0.13173793158220945
+          ],
+          "integrated_mean_br_gap": 0.11481091459113431,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [
+            0.004455158991808987,
+            0.009853266711664206
+          ],
+          "integrated_mean_sl_mae": 0.008350309878983646,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 281000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 28975,
+              "reservoir_size": 28975,
+              "rl_updates": 6252,
+              "sl_updates": 6220,
+              "q_parameter_l2_change": 3.7540342807769775,
+              "average_parameter_l2_change": 3.4899590015411377,
+              "last_losses": {
+                "rl": 0.24120819568634033,
+                "sl": 0.21070390939712524
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20114,
+              "reservoir_size": 20114,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 3.5140953063964844,
+              "average_parameter_l2_change": 3.6223068237304688,
+              "last_losses": {
+                "rl": 0.3215012550354004,
+                "sl": 0.25522711873054504
+              }
+            }
+          ],
+          "elapsed_seconds": 19.89655590010807
+        },
+        {
+          "game": "three_player_coordination",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.5,
+          "initial_random_nn_nash_conv": 0.909276820806102,
+          "final_nash_conv": 0.29714919136756535,
+          "final_exploitability": null,
+          "final_br_gaps": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.008373333333333333,
+          "integrated_mean_behavior_br_gap": 0.011479630666666664,
+          "final_sl_mae": [
+            0.00012949657018425723,
+            0.0037622949279326884,
+            3.2202634488540105e-05
+          ],
+          "integrated_mean_sl_mae": 0.004613936414956138,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20167,
+              "reservoir_size": 20167,
+              "rl_updates": 6252,
+              "sl_updates": 6220,
+              "q_parameter_l2_change": 0.8581105470657349,
+              "average_parameter_l2_change": 0.6325896978378296,
+              "last_losses": {
+                "rl": 0.05496082454919815,
+                "sl": 0.21243669092655182
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19869,
+              "reservoir_size": 19869,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 0.9718877077102661,
+              "average_parameter_l2_change": 0.9413332939147949,
+              "last_losses": {
+                "rl": 0.1167914941906929,
+                "sl": 0.12183316051959991
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19897,
+              "reservoir_size": 19897,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 0.9832009673118591,
+              "average_parameter_l2_change": 0.8008318543434143,
+              "last_losses": {
+                "rl": 0.2664496898651123,
+                "sl": 0.1901688575744629
+              }
+            }
+          ],
+          "elapsed_seconds": 28.241635200101882
+        },
+        {
+          "game": "three_player_coordination",
+          "seed": 22,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.5,
+          "initial_random_nn_nash_conv": 0.7214928206983637,
+          "final_nash_conv": 0.28752540161589335,
+          "final_exploitability": null,
+          "final_br_gaps": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.008373333333333333,
+          "integrated_mean_behavior_br_gap": 0.011479630666666664,
+          "final_sl_mae": [
+            0.0009844928907196265,
+            0.0022839124517041592,
+            0.0036411580529605962
+          ],
+          "integrated_mean_sl_mae": 0.003458533970620795,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19972,
+              "reservoir_size": 19972,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 0.7492996454238892,
+              "average_parameter_l2_change": 0.7935737371444702,
+              "last_losses": {
+                "rl": 0.03921918943524361,
+                "sl": 0.23411032557487488
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19855,
+              "reservoir_size": 19855,
+              "rl_updates": 6252,
+              "sl_updates": 6220,
+              "q_parameter_l2_change": 0.9941611886024475,
+              "average_parameter_l2_change": 0.8522845506668091,
+              "last_losses": {
+                "rl": 0.17890407145023346,
+                "sl": 0.324085533618927
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19978,
+              "reservoir_size": 19978,
+              "rl_updates": 6252,
+              "sl_updates": 6224,
+              "q_parameter_l2_change": 0.9490712285041809,
+              "average_parameter_l2_change": 0.930760383605957,
+              "last_losses": {
+                "rl": 0.2106788158416748,
+                "sl": 0.21214798092842102
+              }
+            }
+          ],
+          "elapsed_seconds": 28.51434460002929
+        },
+        {
+          "game": "three_player_coordination",
+          "seed": 33,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.5,
+          "initial_random_nn_nash_conv": 0.5958203253558135,
+          "final_nash_conv": 0.2991814512838187,
+          "final_exploitability": null,
+          "final_br_gaps": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.008373333333333333,
+          "integrated_mean_behavior_br_gap": 0.011479630666666664,
+          "final_sl_mae": [
+            0.003984511083558469,
+            0.0006133113738515626,
+            0.00396838853733715
+          ],
+          "integrated_mean_sl_mae": 0.004063177174261119,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 20051,
+              "reservoir_size": 20051,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.0474661588668823,
+              "average_parameter_l2_change": 0.8325438499450684,
+              "last_losses": {
+                "rl": 0.136492520570755,
+                "sl": 0.18953320384025574
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19867,
+              "reservoir_size": 19867,
+              "rl_updates": 6252,
+              "sl_updates": 6208,
+              "q_parameter_l2_change": 1.0990921258926392,
+              "average_parameter_l2_change": 0.671033501625061,
+              "last_losses": {
+                "rl": 0.13609036803245544,
+                "sl": 0.19059069454669952
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 50000,
+              "br_reservoir_seen": 19978,
+              "reservoir_size": 19978,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 0.8362705707550049,
+              "average_parameter_l2_change": 0.7052377462387085,
+              "last_losses": {
+                "rl": 0.060783300548791885,
+                "sl": 0.2961215674877167
+              }
+            }
+          ],
+          "elapsed_seconds": 28.116577100008726
+        }
+      ]
+    },
+    "toy-nfsp-replay2k-ablation.json": {
+      "sha256": "a42e406cff26716882d57635047e77789bbe4e74538155c2323a43a3c28882a7",
+      "runs": [
+        {
+          "game": "matching_pennies",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.7784499519677881,
+          "final_nash_conv": 0.014216332945644616,
+          "final_exploitability": 0.007108166472822308,
+          "final_br_gaps": [
+            0.01733934775952406,
+            0.011093318131765173
+          ],
+          "integrated_mean_br_gap": 0.005841432315341119,
+          "integrated_mean_behavior_br_gap": 0.0734583234594164,
+          "final_sl_mae": [
+            0.006837964713231531,
+            0.006302943520422016
+          ],
+          "integrated_mean_sl_mae": 0.005779854136855965,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2000,
+              "br_reservoir_seen": 20051,
+              "reservoir_size": 20051,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.6256028413772583,
+              "average_parameter_l2_change": 1.9026308059692383,
+              "last_losses": {
+                "rl": 0.4946613311767578,
+                "sl": 0.6935956478118896
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2000,
+              "br_reservoir_seen": 19816,
+              "reservoir_size": 19816,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.587030291557312,
+              "average_parameter_l2_change": 1.217569351196289,
+              "last_losses": {
+                "rl": 0.4883978068828583,
+                "sl": 0.694342851638794
+              }
+            }
+          ],
+          "elapsed_seconds": 17.867994099855423
+        }
+      ]
+    },
+    "toy-nfsp-replay2048-controlled.json": {
+      "sha256": "3da6bade746df3a9ae0033b5b1c4f67a085f3b1d44bc56b803e8dee99338382c",
+      "runs": [
+        {
+          "game": "matching_pennies",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.7784499519677881,
+          "final_nash_conv": 0.02063968853013609,
+          "final_exploitability": 0.010319844265068046,
+          "final_br_gaps": [
+            0.0,
+            0.0
+          ],
+          "integrated_mean_br_gap": 0.018882696654010316,
+          "integrated_mean_behavior_br_gap": 0.05990174882069601,
+          "final_sl_mae": [
+            0.003974784838155054,
+            0.003047093713995336
+          ],
+          "integrated_mean_sl_mae": 0.010700161268233026,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 19840,
+              "reservoir_size": 19840,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.5600910186767578,
+              "average_parameter_l2_change": 1.9036184549331665,
+              "last_losses": {
+                "rl": 0.5069229006767273,
+                "sl": 0.6946699619293213
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20043,
+              "reservoir_size": 20043,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.5344147682189941,
+              "average_parameter_l2_change": 1.142866611480713,
+              "last_losses": {
+                "rl": 0.5056861042976379,
+                "sl": 0.6926651000976562
+              }
+            }
+          ],
+          "elapsed_seconds": 17.796600999776274
+        },
+        {
+          "game": "matching_pennies",
+          "seed": 22,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.4201446771621704,
+          "final_nash_conv": 0.008383631706237793,
+          "final_exploitability": 0.0041918158531188965,
+          "final_br_gaps": [
+            0.0,
+            0.009725570678710938
+          ],
+          "integrated_mean_br_gap": 0.01003477065376174,
+          "integrated_mean_behavior_br_gap": 0.08283603648690004,
+          "final_sl_mae": [
+            0.005741002981726723,
+            0.001109772532790515
+          ],
+          "integrated_mean_sl_mae": 0.005948963669024212,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20093,
+              "reservoir_size": 20093,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.40128755569458,
+              "average_parameter_l2_change": 0.858664870262146,
+              "last_losses": {
+                "rl": 0.505747377872467,
+                "sl": 0.693089485168457
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 19980,
+              "reservoir_size": 19980,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.442652940750122,
+              "average_parameter_l2_change": 1.361562728881836,
+              "last_losses": {
+                "rl": 0.503005862236023,
+                "sl": 0.6935515999794006
+              }
+            }
+          ],
+          "elapsed_seconds": 18.33501989999786
+        },
+        {
+          "game": "matching_pennies",
+          "seed": 33,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.3412037390111762,
+          "final_nash_conv": 0.0451352596282959,
+          "final_exploitability": 0.02256762981414795,
+          "final_br_gaps": [
+            0.027789831161499023,
+            0.06248068809509277
+          ],
+          "integrated_mean_br_gap": 0.011788369099072386,
+          "integrated_mean_behavior_br_gap": 0.08185961090205153,
+          "final_sl_mae": [
+            0.017815780806208298,
+            0.014056226929368587
+          ],
+          "integrated_mean_sl_mae": 0.00749982223756679,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20040,
+              "reservoir_size": 20040,
+              "rl_updates": 6252,
+              "sl_updates": 6204,
+              "q_parameter_l2_change": 1.8806132078170776,
+              "average_parameter_l2_change": 1.683133602142334,
+              "last_losses": {
+                "rl": 0.498919278383255,
+                "sl": 0.6921758055686951
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20116,
+              "reservoir_size": 20116,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.7429306507110596,
+              "average_parameter_l2_change": 1.5455689430236816,
+              "last_losses": {
+                "rl": 0.4969930052757263,
+                "sl": 0.6958595514297485
+              }
+            }
+          ],
+          "elapsed_seconds": 18.05759509978816
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.13425174989907634,
+          "final_nash_conv": 0.02714338965272317,
+          "final_exploitability": 0.013571694826361586,
+          "final_br_gaps": [
+            0.011812031269073486,
+            0.03534162149851389
+          ],
+          "integrated_mean_br_gap": 0.012888350303209777,
+          "integrated_mean_behavior_br_gap": 0.08609017952337196,
+          "final_sl_mae": [
+            0.004984053341817433,
+            0.0018001832453945858
+          ],
+          "integrated_mean_sl_mae": 0.0060258368161943705,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 19840,
+              "reservoir_size": 19840,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.5729261636734009,
+              "average_parameter_l2_change": 1.1873127222061157,
+              "last_losses": {
+                "rl": 0.30551373958587646,
+                "sl": 1.0972195863723755
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20043,
+              "reservoir_size": 20043,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.7296732664108276,
+              "average_parameter_l2_change": 1.1520798206329346,
+              "last_losses": {
+                "rl": 0.3455744683742523,
+                "sl": 1.0984699726104736
+              }
+            }
+          ],
+          "elapsed_seconds": 18.025539699941874
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 22,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.12566492527160056,
+          "final_nash_conv": 0.0435161875630562,
+          "final_exploitability": 0.0217580937815281,
+          "final_br_gaps": [
+            0.0,
+            0.0283678463587807
+          ],
+          "integrated_mean_br_gap": 0.008677247892849975,
+          "integrated_mean_behavior_br_gap": 0.07139196381739801,
+          "final_sl_mae": [
+            0.002433076603648369,
+            0.0027899819246405277
+          ],
+          "integrated_mean_sl_mae": 0.007380224085494117,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20093,
+              "reservoir_size": 20093,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.3146973848342896,
+              "average_parameter_l2_change": 2.2084786891937256,
+              "last_losses": {
+                "rl": 0.30569544434547424,
+                "sl": 1.0994724035263062
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 19980,
+              "reservoir_size": 19980,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.7331427335739136,
+              "average_parameter_l2_change": 1.607577919960022,
+              "last_losses": {
+                "rl": 0.3267669975757599,
+                "sl": 1.0978813171386719
+              }
+            }
+          ],
+          "elapsed_seconds": 18.213261900004
+        },
+        {
+          "game": "rock_paper_scissors",
+          "seed": 33,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.0,
+          "initial_random_nn_nash_conv": 0.3081825000522411,
+          "final_nash_conv": 0.0309557903242324,
+          "final_exploitability": 0.0154778951621162,
+          "final_br_gaps": [
+            0.044120727654673786,
+            0.014215736733929119
+          ],
+          "integrated_mean_br_gap": 0.016740535609701734,
+          "integrated_mean_behavior_br_gap": 0.08796102803421228,
+          "final_sl_mae": [
+            0.001029977424572411,
+            0.0072667511618036236
+          ],
+          "integrated_mean_sl_mae": 0.00777315402947419,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20040,
+              "reservoir_size": 20040,
+              "rl_updates": 6252,
+              "sl_updates": 6204,
+              "q_parameter_l2_change": 1.6312761306762695,
+              "average_parameter_l2_change": 1.3019558191299438,
+              "last_losses": {
+                "rl": 0.2806325852870941,
+                "sl": 1.098372220993042
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 20116,
+              "reservoir_size": 20116,
+              "rl_updates": 6252,
+              "sl_updates": 6216,
+              "q_parameter_l2_change": 1.4419333934783936,
+              "average_parameter_l2_change": 1.3405965566635132,
+              "last_losses": {
+                "rl": 0.3469395041465759,
+                "sl": 1.1004605293273926
+              }
+            }
+          ],
+          "elapsed_seconds": 18.48690819973126
+        }
+      ]
+    },
+    "toy-nfsp-kuhn-replay2048.json": {
+      "sha256": "18910bd5f364618b6dec272230cb3c830b6ca3d29d2e945593d9ba24f487e7b8",
+      "runs": [
+        {
+          "game": "kuhn",
+          "seed": 11,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": 0.8222709728460753,
+          "final_nash_conv": 0.34635988136908935,
+          "final_exploitability": 0.17317994068454468,
+          "final_br_gaps": [
+            0.0549989357288581,
+            0.12751971505375959
+          ],
+          "integrated_mean_br_gap": 0.1301044099987504,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [
+            0.006141586360161158,
+            0.005973867143826413
+          ],
+          "integrated_mean_sl_mae": 0.008390427694178722,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 273329,
+              "replay_size": 2048,
+              "br_reservoir_seen": 28166,
+              "reservoir_size": 28166,
+              "rl_updates": 6252,
+              "sl_updates": 6224,
+              "q_parameter_l2_change": 3.9676764011383057,
+              "average_parameter_l2_change": 3.450763463973999,
+              "last_losses": {
+                "rl": 0.1976095587015152,
+                "sl": 0.3401842713356018
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 19758,
+              "reservoir_size": 19758,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 3.4306089878082275,
+              "average_parameter_l2_change": 3.3878984451293945,
+              "last_losses": {
+                "rl": 0.2695045471191406,
+                "sl": 0.3461135923862457
+              }
+            }
+          ],
+          "elapsed_seconds": 19.30745490035042
+        },
+        {
+          "game": "kuhn",
+          "seed": 22,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": 0.9762287757589514,
+          "final_nash_conv": 0.3768216935054234,
+          "final_exploitability": 0.1884108467527117,
+          "final_br_gaps": [
+            0.19482915471606937,
+            0.13439987202907352
+          ],
+          "integrated_mean_br_gap": 0.13902068176292293,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [
+            0.0018606052184867421,
+            0.005916776093193622
+          ],
+          "integrated_mean_sl_mae": 0.007756087719936161,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 278236,
+              "replay_size": 2048,
+              "br_reservoir_seen": 28692,
+              "reservoir_size": 28692,
+              "rl_updates": 6252,
+              "sl_updates": 6224,
+              "q_parameter_l2_change": 3.7058091163635254,
+              "average_parameter_l2_change": 3.327834129333496,
+              "last_losses": {
+                "rl": 0.2611405849456787,
+                "sl": 0.300294429063797
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 19990,
+              "reservoir_size": 19990,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 3.5564022064208984,
+              "average_parameter_l2_change": 3.2588400840759277,
+              "last_losses": {
+                "rl": 0.3017502427101135,
+                "sl": 0.317105233669281
+              }
+            }
+          ],
+          "elapsed_seconds": 19.55317289987579
+        },
+        {
+          "game": "kuhn",
+          "seed": 33,
+          "episodes": 200000,
+          "initial_uniform_nash_conv": 0.9166666666666667,
+          "initial_random_nn_nash_conv": 0.8887473460475082,
+          "final_nash_conv": 0.35240335342010737,
+          "final_exploitability": 0.17620167671005368,
+          "final_br_gaps": [
+            0.17689031479180325,
+            0.13327837985570512
+          ],
+          "integrated_mean_br_gap": 0.11750653163879331,
+          "integrated_mean_behavior_br_gap": null,
+          "final_sl_mae": [
+            0.0060811887768158724,
+            0.009124551074700284
+          ],
+          "integrated_mean_sl_mae": 0.007956380639893729,
+          "actual_counts": [
+            {
+              "rl_transitions_seen": 274498,
+              "replay_size": 2048,
+              "br_reservoir_seen": 28240,
+              "reservoir_size": 28240,
+              "rl_updates": 6252,
+              "sl_updates": 6220,
+              "q_parameter_l2_change": 3.8025014400482178,
+              "average_parameter_l2_change": 3.4960997104644775,
+              "last_losses": {
+                "rl": 0.21079587936401367,
+                "sl": 0.21059079468250275
+              }
+            },
+            {
+              "rl_transitions_seen": 200000,
+              "replay_size": 2048,
+              "br_reservoir_seen": 19840,
+              "reservoir_size": 19840,
+              "rl_updates": 6252,
+              "sl_updates": 6212,
+              "q_parameter_l2_change": 3.533172369003296,
+              "average_parameter_l2_change": 3.4555087089538574,
+              "last_losses": {
+                "rl": 0.25984838604927063,
+                "sl": 0.40129438042640686
+              }
+            }
+          ],
+          "elapsed_seconds": 18.826712700072676
+        }
+      ]
+    }
+  },
+  "source_sha256_at_summary": {
+    "neural_multiway\\toy_nfsp.py": "283d398467cc009eaac421912884badcbf2b4819d5fd644289f78cc22018a325",
+    "neural_multiway\\test_toy_nfsp.py": "e78c9fa7b0c3542b86177e92bbc1a3a9f546ac0004a03021304ea7ffebddbc53",
+    "experiments\\neural-multiway-v1\\references.py": "ff14ca7efd5bc43c0735ce01e07d1e5e6d48cbebbcade21b5356a0b602e9c316",
+    "experiments\\neural-multiway-v1\\exact_br_control.py": "b2e8fb76551ce823c6a00e517a988558ad6f91857dbd23461d2748acb657b804"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "task_wall_cap_origin_utc": "2026-11-23T07:23:14Z",
+  "first_explicit_clock_observation_utc": "2026-11-23T07:29:11.5104862Z",
+  "research_and_reference_validation_finished_utc": "2026-11-23T07:33:31.5605318Z",
+  "elapsed_from_task_cap_origin_seconds": 617.5605318,
+  "verified_research_interval_lower_bound_seconds": 260.0500456,
+  "active_research_seconds": null,
+  "timing_limitation": "This subagent did not capture a UTC timestamp on its first call. Research began before the first explicit clock observation. Elapsed time since the parent task-cap origin is an upper bound on this subagent's research wall time, not a measured CPU or active-work duration. No long training or waits were included.",
+  "validation": [
+    "python experiments/neural-multiway-v1/references.py --output experiments/neural-multiway-v1/reference-self-test.json: passed",
+    "python -m json.tool experiments/neural-multiway-v1/algorithm-selection.json: passed",
+    "python -m py_compile experiments/neural-multiway-v1/references.py: passed"
+  ]
+}

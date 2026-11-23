@@ -1,0 +1,43 @@
+{
+  "recorded_utc": "2026-11-23T08:10:57.231061+00:00",
+  "decision": "ALLOW_BOUNDED_1M_STAGE_NO_10M_AUTHORIZATION",
+  "reason": "Two of three seeds improve over own initial policy on six-source development; no significant improvement yet on original three independent sources. This is ambiguous, not sufficient early failure evidence. Run one predeclared 1M stage per seed, then stop/reassess. No parameter change.",
+  "development_report_sha256": "e8d4cb67889ea1416ff00ebdd270c8351c6873b3194771905e2deb858e05b83a",
+  "source_changes_allowed": false,
+  "training_sampler_sha256": "0c9eacfad95cd9c329bce367a654ce88a87d86cbe6de4e3acc52902eccfcff4b",
+  "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+  "maximum_training_seconds_per_seed": 3600,
+  "maximum_concurrent_training_processes": 2,
+  "progression": [
+    {
+      "checkpoint": "nn_100003_seed11",
+      "incremental_bb100": {
+        "lower95": 72.35010213012244,
+        "mean": 148.6138961226852,
+        "upper95": 224.87769011524796
+      },
+      "lower95_above_zero": null,
+      "previous": "nn_0_seed11"
+    },
+    {
+      "checkpoint": "nn_100005_seed33",
+      "incremental_bb100": {
+        "lower95": -60.02739453570217,
+        "mean": 15.17798755787037,
+        "upper95": 90.3833696514429
+      },
+      "lower95_above_zero": null,
+      "previous": "nn_0_seed33"
+    },
+    {
+      "checkpoint": "nn_100023_seed22",
+      "incremental_bb100": {
+        "lower95": 11.96789467342073,
+        "mean": 90.52316623263889,
+        "upper95": 169.07843779185703
+      },
+      "lower95_above_zero": null,
+      "previous": "nn_0_seed22"
+    }
+  ]
+}

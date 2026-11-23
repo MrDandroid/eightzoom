@@ -1,0 +1,240 @@
+{
+  "status": "passed",
+  "matching_pennies_equilibrium": {
+    "on_policy_values": [
+      0.0,
+      0.0
+    ],
+    "best_response_values": [
+      0.0,
+      0.0
+    ],
+    "player_improvements": [
+      0.0,
+      0.0
+    ],
+    "nash_conv": 0.0,
+    "best_response_actions": [
+      0,
+      0
+    ],
+    "action_values": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "exploitability": 0.0
+  },
+  "matching_pennies_pure": {
+    "on_policy_values": [
+      1.0,
+      -1.0
+    ],
+    "best_response_values": [
+      1.0,
+      1.0
+    ],
+    "player_improvements": [
+      0.0,
+      2.0
+    ],
+    "nash_conv": 2.0,
+    "best_response_actions": [
+      0,
+      1
+    ],
+    "action_values": [
+      [
+        1.0,
+        -1.0
+      ],
+      [
+        -1.0,
+        1.0
+      ]
+    ],
+    "exploitability": 1.0
+  },
+  "rps_equilibrium": {
+    "on_policy_values": [
+      0.0,
+      0.0
+    ],
+    "best_response_values": [
+      0.0,
+      0.0
+    ],
+    "player_improvements": [
+      0.0,
+      0.0
+    ],
+    "nash_conv": 0.0,
+    "best_response_actions": [
+      0,
+      0
+    ],
+    "action_values": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "exploitability": 0.0
+  },
+  "three_player_uniform": {
+    "on_policy_values": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "best_response_values": [
+      0.75,
+      0.5,
+      0.75
+    ],
+    "player_improvements": [
+      0.25,
+      0.0,
+      0.25
+    ],
+    "nash_conv": 0.5,
+    "best_response_actions": [
+      0,
+      0,
+      1
+    ],
+    "action_values": [
+      [
+        0.75,
+        0.25
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.25,
+        0.75
+      ]
+    ]
+  },
+  "three_player_pure_equilibrium": {
+    "on_policy_values": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "best_response_values": [
+      3.0,
+      2.0,
+      1.0
+    ],
+    "player_improvements": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "nash_conv": 0.0,
+    "best_response_actions": [
+      0,
+      0,
+      0
+    ],
+    "action_values": [
+      [
+        3.0,
+        0.0
+      ],
+      [
+        2.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ]
+    ]
+  },
+  "kuhn_equilibrium_family": [
+    {
+      "on_policy_values": [
+        -0.055555555555555546,
+        0.055555555555555546
+      ],
+      "best_response_values": [
+        -0.05555555555555549,
+        0.0555555555555556
+      ],
+      "player_improvements": [
+        5.551115123125783e-17,
+        5.551115123125783e-17
+      ],
+      "nash_conv": 1.1102230246251565e-16,
+      "exploitability": 5.551115123125783e-17
+    },
+    {
+      "on_policy_values": [
+        -0.055555555555555546,
+        0.055555555555555546
+      ],
+      "best_response_values": [
+        -0.05555555555555549,
+        0.05555555555555558
+      ],
+      "player_improvements": [
+        5.551115123125783e-17,
+        3.469446951953614e-17
+      ],
+      "nash_conv": 9.020562075079397e-17,
+      "exploitability": 4.5102810375396984e-17
+    },
+    {
+      "on_policy_values": [
+        -0.055555555555555546,
+        0.055555555555555546
+      ],
+      "best_response_values": [
+        -0.05555555555555549,
+        0.0555555555555556
+      ],
+      "player_improvements": [
+        5.551115123125783e-17,
+        5.551115123125783e-17
+      ],
+      "nash_conv": 1.1102230246251565e-16,
+      "exploitability": 5.551115123125783e-17
+    }
+  ],
+  "kuhn_uniform": {
+    "on_policy_values": [
+      0.125,
+      -0.125
+    ],
+    "best_response_values": [
+      0.5,
+      0.4166666666666667
+    ],
+    "player_improvements": [
+      0.375,
+      0.5416666666666667
+    ],
+    "nash_conv": 0.9166666666666667,
+    "exploitability": 0.45833333333333337
+  },
+  "definitions": {
+    "nash_conv": "sum_i [max_tau_i u_i(tau_i,sigma_-i)-u_i(sigma)]",
+    "exploitability": "NashConv/2 only for two-player constant-sum games",
+    "units": "Kuhn ante chips; matrix games payoff units"
+  }
+}

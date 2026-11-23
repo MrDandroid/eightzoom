@@ -1,0 +1,176 @@
+{
+  "torch_version": "2.9.1+cu128",
+  "input_precision": {
+    "scope": "Unseen synthetic visible inputs; sensitivity and numeric precision are not evidence of profitable decisions",
+    "probes_sha256": "4c421c762103766cd3fd397b95dc7ecdb32deb1c67a078d4fb930c48577376ef",
+    "count": 2048,
+    "streets": {
+      "preflop": 413,
+      "flop": 553,
+      "turn": 550,
+      "river": 532
+    },
+    "history_events": {
+      "min": 0,
+      "max": 30
+    },
+    "models": [
+      {
+        "metadata": {
+          "seed": 11,
+          "stage": 100003,
+          "full_hands": 6901,
+          "br_samples": 10946,
+          "q_updates": 3118,
+          "average_updates": 3118,
+          "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+          "algorithm": "NFSP with masked DoubleDQN approximate best response",
+          "feature_version": 1,
+          "teacher_fallback": false,
+          "teacher_labels": false
+        },
+        "sha256": "073a3516549d61697a354655d073a0271c15de3423e2f638bb9e95f62b0bed0e",
+        "float16_replay_vs_float32_inference": {
+          "probability_tv_mean": 2.3351944037131034e-05,
+          "probability_tv_max": 0.000308401882648468,
+          "average_mode_changes": 0,
+          "q_argmax_changes": 0
+        },
+        "by_street": {
+          "flop": {
+            "count": 553,
+            "normalized_entropy": 0.5227170586585999,
+            "fold_probability": 0.13740947842597961,
+            "check_call_probability": 0.2380475103855133,
+            "raise_probability": 0.6245430707931519
+          },
+          "preflop": {
+            "count": 413,
+            "normalized_entropy": 0.7594163417816162,
+            "fold_probability": 0.14942826330661774,
+            "check_call_probability": 0.43053603172302246,
+            "raise_probability": 0.420035719871521
+          },
+          "river": {
+            "count": 532,
+            "normalized_entropy": 0.32534193992614746,
+            "fold_probability": 0.05463888496160507,
+            "check_call_probability": 0.28624582290649414,
+            "raise_probability": 0.6591152548789978
+          },
+          "turn": {
+            "count": 550,
+            "normalized_entropy": 0.44968363642692566,
+            "fold_probability": 0.1378251016139984,
+            "check_call_probability": 0.23538857698440552,
+            "raise_probability": 0.6267864108085632
+          }
+        }
+      },
+      {
+        "metadata": {
+          "seed": 22,
+          "stage": 100023,
+          "full_hands": 5625,
+          "br_samples": 9249,
+          "q_updates": 3120,
+          "average_updates": 3120,
+          "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+          "algorithm": "NFSP with masked DoubleDQN approximate best response",
+          "feature_version": 1,
+          "teacher_fallback": false,
+          "teacher_labels": false
+        },
+        "sha256": "99948ae4f2295ead3bfec456488e5df0ded70e64bc5aaafcc78c3edf2450143f",
+        "float16_replay_vs_float32_inference": {
+          "probability_tv_mean": 1.988316398637835e-05,
+          "probability_tv_max": 0.000253116711974144,
+          "average_mode_changes": 0,
+          "q_argmax_changes": 0
+        },
+        "by_street": {
+          "flop": {
+            "count": 553,
+            "normalized_entropy": 0.5356441140174866,
+            "fold_probability": 0.09530220925807953,
+            "check_call_probability": 0.3621901571750641,
+            "raise_probability": 0.5425076484680176
+          },
+          "preflop": {
+            "count": 413,
+            "normalized_entropy": 0.8388620018959045,
+            "fold_probability": 0.12266930937767029,
+            "check_call_probability": 0.32006290555000305,
+            "raise_probability": 0.5572677254676819
+          },
+          "river": {
+            "count": 532,
+            "normalized_entropy": 0.42958971858024597,
+            "fold_probability": 0.19954876601696014,
+            "check_call_probability": 0.21769727766513824,
+            "raise_probability": 0.5827539563179016
+          },
+          "turn": {
+            "count": 550,
+            "normalized_entropy": 0.4830789566040039,
+            "fold_probability": 0.11059141904115677,
+            "check_call_probability": 0.3885768949985504,
+            "raise_probability": 0.5008316040039062
+          }
+        }
+      },
+      {
+        "metadata": {
+          "seed": 33,
+          "stage": 100005,
+          "full_hands": 5512,
+          "br_samples": 9450,
+          "q_updates": 3119,
+          "average_updates": 3119,
+          "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+          "algorithm": "NFSP with masked DoubleDQN approximate best response",
+          "feature_version": 1,
+          "teacher_fallback": false,
+          "teacher_labels": false
+        },
+        "sha256": "81deac125e17430ef5c0bec07d400b18302b2219bef114f6420fe1ccc081caa7",
+        "float16_replay_vs_float32_inference": {
+          "probability_tv_mean": 1.880435047496576e-05,
+          "probability_tv_max": 0.00026561319828033447,
+          "average_mode_changes": 0,
+          "q_argmax_changes": 0
+        },
+        "by_street": {
+          "flop": {
+            "count": 553,
+            "normalized_entropy": 0.5597022771835327,
+            "fold_probability": 0.07044999301433563,
+            "check_call_probability": 0.4117698669433594,
+            "raise_probability": 0.5177801847457886
+          },
+          "preflop": {
+            "count": 413,
+            "normalized_entropy": 0.8431622385978699,
+            "fold_probability": 0.1306135058403015,
+            "check_call_probability": 0.3692436218261719,
+            "raise_probability": 0.5001429319381714
+          },
+          "river": {
+            "count": 532,
+            "normalized_entropy": 0.3522361218929291,
+            "fold_probability": 0.11877615004777908,
+            "check_call_probability": 0.4235961437225342,
+            "raise_probability": 0.45762771368026733
+          },
+          "turn": {
+            "count": 550,
+            "normalized_entropy": 0.47166815400123596,
+            "fold_probability": 0.1303766369819641,
+            "check_call_probability": 0.43571627140045166,
+            "raise_probability": 0.43390703201293945
+          }
+        }
+      }
+    ]
+  }
+}

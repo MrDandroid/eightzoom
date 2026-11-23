@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "started_utc": "2026-11-23T07:23:14Z",
+  "deadline_utc": "2026-11-26T07:23:14Z",
+  "maximum_wall_hours": 72,
+  "phase_guidance_hours": {"research":8,"implementation":24,"correctness":12,"training":16,"evaluation_delivery":12},
+  "stop_early": true,
+  "automatically_start_next_round": false,
+  "hardware": {"cpu":"Intel Core Ultra7 265KF","logical_cpus":20,"ram_kib":33253984,"gpu":"NVIDIA GeForce RTX4080","gpu_vram_mib":16376},
+  "base_commit": "e7f496838c85bc995c6a6d535b528e33ba5d5fcf",
+  "branch": "feat/neural-multiway-learning-v1"
+}

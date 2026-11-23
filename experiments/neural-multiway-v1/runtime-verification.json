@@ -1,0 +1,456 @@
+{
+  "format": "zoom8-neural-runtime-verification-v1",
+  "created_utc": "2026-11-23T08:42:45.118362+00:00",
+  "scope": "Runtime interoperability and latency only; these results do not measure playing strength.",
+  "teacher_fallback": false,
+  "teacher_labels": false,
+  "frozen_models_loaded": false,
+  "platform": "Windows-11-10.0.26100-SP0",
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "torch_version": "2.9.1+cu128",
+  "torch_cpu_threads": 2,
+  "tf32": false,
+  "cuda_available": true,
+  "binary": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\candidate\\target\\release\\pluribus.exe",
+    "sha256": "6ab479b9daf7d6d4931aab82b820e5de45371f25131aa47e6ba6d43ac7f43e76",
+    "bytes": 13065728
+  },
+  "helper_sha256": "5d6b4eeafb42e55751fa1cff6c00df3d41767c4d2faf5e4fe0fde713bf8004e2",
+  "probes": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\diverse-probes.jsonl",
+    "sha256": "4c421c762103766cd3fd397b95dc7ecdb32deb1c67a078d4fb930c48577376ef",
+    "count": 2048,
+    "street_counts": {
+      "preflop": 413,
+      "flop": 553,
+      "turn": 550,
+      "river": 532
+    },
+    "history_events_min": 0,
+    "history_events_max": 30
+  },
+  "latency_definition": "Fresh Windows executable process per observation; wall time includes process launch, ~5MB checkpoint file read and JSON parse, both network forwards, output serialization, process exit, and parent JSON parsing. OS file caches are not flushed; this is process-cold, not disk-cold. No persistent serving process.",
+  "absolute_tolerance": 1e-05,
+  "models": [
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\seed11\\policy-100003.json",
+      "sha256": "073a3516549d61697a354655d073a0271c15de3423e2f638bb9e95f62b0bed0e",
+      "bytes": 4905937,
+      "metadata": {
+        "seed": 11,
+        "stage": 100003,
+        "full_hands": 6901,
+        "br_samples": 10946,
+        "q_updates": 3118,
+        "average_updates": 3118,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      },
+      "batch_rust_end_to_end_seconds": 0.30129059962928295,
+      "parity": [
+        {
+          "device": "cpu",
+          "legal_q_logit_max_abs_error": 4.76837158203125e-07,
+          "legal_average_logit_max_abs_error": 4.76837158203125e-06,
+          "masked_average_probability_max_abs_error": 7.748603820800781e-07,
+          "legal_q_argmax_changes": 0,
+          "average_probability_argmax_changes": 0,
+          "pass": true
+        },
+        {
+          "device": "cuda",
+          "legal_q_logit_max_abs_error": 9.5367431640625e-07,
+          "legal_average_logit_max_abs_error": 5.7220458984375e-06,
+          "masked_average_probability_max_abs_error": 6.854534149169922e-07,
+          "legal_q_argmax_changes": 0,
+          "average_probability_argmax_changes": 0,
+          "pass": true
+        }
+      ],
+      "rust_outputs_exactly_equal_to_unbuffered_baseline": true,
+      "fresh_process_latency": {
+        "unit": "milliseconds",
+        "count": 100,
+        "p50": 19.97455,
+        "p95": 23.28473,
+        "p99": 28.050651000000002,
+        "max": 28.3428,
+        "min": 18.3703,
+        "mean": 20.402600000000003
+      },
+      "decide_sample": {
+        "input_scope": "Simulator replay receives full unique deck to reconstruct environment. Network inference receives only own hole cards, revealed public board, public seat state/menu, and action history. Future board and opponent holes are absent from network input.",
+        "replay_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\simulator-replay.json",
+        "replay_sha256": "1aa6449028747aaecf35ba0c198f5f3a60fbc91dec0269dc6ddca95bae57d2d7",
+        "seat": 7,
+        "visible_hole_card_count": 2.0,
+        "visible_board_card_count": 0.0,
+        "public_history_events": 3,
+        "legal_menu": [
+          {
+            "id": 0,
+            "probability": 0.507224977016449,
+            "menu_amount_bb": 0.0,
+            "menu_amount_ticks": 0,
+            "amount_semantics": "fold"
+          },
+          {
+            "id": 1,
+            "probability": 0.020882941782474518,
+            "menu_amount_bb": 1.9999999552965164,
+            "menu_amount_ticks": 400,
+            "amount_semantics": "call cost"
+          },
+          {
+            "id": 3,
+            "probability": 0.11185717582702637,
+            "menu_amount_bb": 100.0,
+            "menu_amount_ticks": 20000,
+            "amount_semantics": "total street RaiseTo"
+          },
+          {
+            "id": 4,
+            "probability": 0.21330980956554413,
+            "menu_amount_bb": 3.999999910593033,
+            "menu_amount_ticks": 800,
+            "amount_semantics": "total street RaiseTo"
+          },
+          {
+            "id": 5,
+            "probability": 0.146725133061409,
+            "menu_amount_bb": 5.000000074505806,
+            "menu_amount_ticks": 1000,
+            "amount_semantics": "total street RaiseTo"
+          }
+        ],
+        "average_policy_modal_action": {
+          "id": 0,
+          "probability": 0.507224977016449,
+          "menu_amount_bb": 0.0,
+          "menu_amount_ticks": 0,
+          "amount_semantics": "fold"
+        },
+        "selection": "modal action for illustration; CLI returns the entire policy distribution"
+      },
+      "pass": true
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\seed22\\policy-100023.json",
+      "sha256": "99948ae4f2295ead3bfec456488e5df0ded70e64bc5aaafcc78c3edf2450143f",
+      "bytes": 4908194,
+      "metadata": {
+        "seed": 22,
+        "stage": 100023,
+        "full_hands": 5625,
+        "br_samples": 9249,
+        "q_updates": 3120,
+        "average_updates": 3120,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      },
+      "batch_rust_end_to_end_seconds": 0.26942980010062456,
+      "parity": [
+        {
+          "device": "cpu",
+          "legal_q_logit_max_abs_error": 5.960464477539062e-07,
+          "legal_average_logit_max_abs_error": 3.814697265625e-06,
+          "masked_average_probability_max_abs_error": 5.364418029785156e-07,
+          "legal_q_argmax_changes": 0,
+          "average_probability_argmax_changes": 0,
+          "pass": true
+        },
+        {
+          "device": "cuda",
+          "legal_q_logit_max_abs_error": 7.152557373046875e-07,
+          "legal_average_logit_max_abs_error": 3.814697265625e-06,
+          "masked_average_probability_max_abs_error": 7.748603820800781e-07,
+          "legal_q_argmax_changes": 0,
+          "average_probability_argmax_changes": 0,
+          "pass": true
+        }
+      ],
+      "fresh_process_latency": {
+        "unit": "milliseconds",
+        "count": 100,
+        "p50": 19.08125,
+        "p95": 23.388625,
+        "p99": 28.310712000000002,
+        "max": 28.4604,
+        "min": 17.6453,
+        "mean": 19.591023
+      },
+      "decide_sample": {
+        "input_scope": "Simulator replay receives full unique deck to reconstruct environment. Network inference receives only own hole cards, revealed public board, public seat state/menu, and action history. Future board and opponent holes are absent from network input.",
+        "replay_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\simulator-replay.json",
+        "replay_sha256": "1aa6449028747aaecf35ba0c198f5f3a60fbc91dec0269dc6ddca95bae57d2d7",
+        "seat": 7,
+        "visible_hole_card_count": 2.0,
+        "visible_board_card_count": 0.0,
+        "public_history_events": 3,
+        "legal_menu": [
+          {
+            "id": 0,
+            "probability": 0.5291318297386169,
+            "menu_amount_bb": 0.0,
+            "menu_amount_ticks": 0,
+            "amount_semantics": "fold"
+          },
+          {
+            "id": 1,
+            "probability": 0.1755877286195755,
+            "menu_amount_bb": 1.9999999552965164,
+            "menu_amount_ticks": 400,
+            "amount_semantics": "call cost"
+          },
+          {
+            "id": 3,
+            "probability": 0.07612522691488266,
+            "menu_amount_bb": 100.0,
+            "menu_amount_ticks": 20000,
+            "amount_semantics": "total street RaiseTo"
+          },
+          {
+            "id": 4,
+            "probability": 0.10088995099067688,
+            "menu_amount_bb": 3.999999910593033,
+            "menu_amount_ticks": 800,
+            "amount_semantics": "total street RaiseTo"
+          },
+          {
+            "id": 5,
+            "probability": 0.11826518177986145,
+            "menu_amount_bb": 5.000000074505806,
+            "menu_amount_ticks": 1000,
+            "amount_semantics": "total street RaiseTo"
+          }
+        ],
+        "average_policy_modal_action": {
+          "id": 0,
+          "probability": 0.5291318297386169,
+          "menu_amount_bb": 0.0,
+          "menu_amount_ticks": 0,
+          "amount_semantics": "fold"
+        },
+        "selection": "modal action for illustration; CLI returns the entire policy distribution"
+      },
+      "pass": true
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\seed33\\policy-100005.json",
+      "sha256": "81deac125e17430ef5c0bec07d400b18302b2219bef114f6420fe1ccc081caa7",
+      "bytes": 4906838,
+      "metadata": {
+        "seed": 33,
+        "stage": 100005,
+        "full_hands": 5512,
+        "br_samples": 9450,
+        "q_updates": 3119,
+        "average_updates": 3119,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      },
+      "batch_rust_end_to_end_seconds": 0.3064423999749124,
+      "parity": [
+        {
+          "device": "cpu",
+          "legal_q_logit_max_abs_error": 5.960464477539062e-07,
+          "legal_average_logit_max_abs_error": 3.814697265625e-06,
+          "masked_average_probability_max_abs_error": 9.5367431640625e-07,
+          "legal_q_argmax_changes": 0,
+          "average_probability_argmax_changes": 0,
+          "pass": true
+        },
+        {
+          "device": "cuda",
+          "legal_q_logit_max_abs_error": 7.152557373046875e-07,
+          "legal_average_logit_max_abs_error": 5.7220458984375e-06,
+          "masked_average_probability_max_abs_error": 1.0281801223754883e-06,
+          "legal_q_argmax_changes": 0,
+          "average_probability_argmax_changes": 0,
+          "pass": true
+        }
+      ],
+      "fresh_process_latency": {
+        "unit": "milliseconds",
+        "count": 100,
+        "p50": 19.3036,
+        "p95": 29.693385,
+        "p99": 38.29991400000006,
+        "max": 50.2011,
+        "min": 17.8967,
+        "mean": 21.165598999999997
+      },
+      "decide_sample": {
+        "input_scope": "Simulator replay receives full unique deck to reconstruct environment. Network inference receives only own hole cards, revealed public board, public seat state/menu, and action history. Future board and opponent holes are absent from network input.",
+        "replay_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\simulator-replay.json",
+        "replay_sha256": "1aa6449028747aaecf35ba0c198f5f3a60fbc91dec0269dc6ddca95bae57d2d7",
+        "seat": 7,
+        "visible_hole_card_count": 2.0,
+        "visible_board_card_count": 0.0,
+        "public_history_events": 3,
+        "legal_menu": [
+          {
+            "id": 0,
+            "probability": 0.22010216116905212,
+            "menu_amount_bb": 0.0,
+            "menu_amount_ticks": 0,
+            "amount_semantics": "fold"
+          },
+          {
+            "id": 1,
+            "probability": 0.1675749272108078,
+            "menu_amount_bb": 1.9999999552965164,
+            "menu_amount_ticks": 400,
+            "amount_semantics": "call cost"
+          },
+          {
+            "id": 3,
+            "probability": 0.03127755969762802,
+            "menu_amount_bb": 100.0,
+            "menu_amount_ticks": 20000,
+            "amount_semantics": "total street RaiseTo"
+          },
+          {
+            "id": 4,
+            "probability": 0.4162055552005768,
+            "menu_amount_bb": 3.999999910593033,
+            "menu_amount_ticks": 800,
+            "amount_semantics": "total street RaiseTo"
+          },
+          {
+            "id": 5,
+            "probability": 0.1648397445678711,
+            "menu_amount_bb": 5.000000074505806,
+            "menu_amount_ticks": 1000,
+            "amount_semantics": "total street RaiseTo"
+          }
+        ],
+        "average_policy_modal_action": {
+          "id": 4,
+          "probability": 0.4162055552005768,
+          "menu_amount_bb": 3.999999910593033,
+          "menu_amount_ticks": 800,
+          "amount_semantics": "total street RaiseTo"
+        },
+        "selection": "modal action for illustration; CLI returns the entire policy distribution"
+      },
+      "pass": true
+    }
+  ],
+  "unbuffered_loader_baseline": {
+    "report_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-baseline\\baseline-verification.json",
+    "report_sha256": "4b93fd40df26166fb94f055d5389eb2f4d75395646aabd978750683ae3f6b533",
+    "binary": {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\baseline-unbuffered.exe",
+      "sha256": "b12300e1f5fbf77056bac8e8f967248f6a06507fbb0948f173b223b68d1a5ad4",
+      "bytes": 13057024
+    },
+    "models": [
+      {
+        "sha256": "073a3516549d61697a354655d073a0271c15de3423e2f638bb9e95f62b0bed0e",
+        "metadata": {
+          "seed": 11,
+          "stage": 100003,
+          "full_hands": 6901,
+          "br_samples": 10946,
+          "q_updates": 3118,
+          "average_updates": 3118,
+          "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+          "algorithm": "NFSP with masked DoubleDQN approximate best response",
+          "feature_version": 1,
+          "teacher_fallback": false,
+          "teacher_labels": false
+        },
+        "fresh_process_latency": {
+          "unit": "milliseconds",
+          "count": 10,
+          "p50": 5006.21075,
+          "p95": 5218.785325,
+          "p99": 5269.230505,
+          "max": 5281.8418,
+          "min": 3862.975,
+          "mean": 4697.628070000001
+        }
+      }
+    ],
+    "scope": "Earlier process-cold timing under concurrent training; I/O-only loader buffering change. Compare latencies with external workload uncontrolled."
+  },
+  "pass": true,
+  "generated_artifacts": [
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\baseline-unbuffered.exe",
+      "sha256": "b12300e1f5fbf77056bac8e8f967248f6a06507fbb0948f173b223b68d1a5ad4",
+      "bytes": 13057024
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-0-decide.json",
+      "sha256": "9f1b97976d5a866d72037442ec3273f13a252d8b0e6d923150df5e58a473b996",
+      "bytes": 3312
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-0-latency-ms.json",
+      "sha256": "98f5b89e0cc50974736cce1c9987d8305311db578c8af2eaa8f4722daa44b9c8",
+      "bytes": 884
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-0-rust-inference.jsonl",
+      "sha256": "38e59b16892902e9092f9dee1a901c4c74a88236fbb39c4ab8be3a7bf2b1f465",
+      "bytes": 1497341
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-1-decide.json",
+      "sha256": "8bbb375b788862bedb40da56d68c3aad5d4278d3229b6086414f97ceec5444ef",
+      "bytes": 3311
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-1-latency-ms.json",
+      "sha256": "7db947a17f41fe97c48663a5249ab343bdf6a8b1ffbb3e4183f0f9c7b405aebf",
+      "bytes": 891
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-1-rust-inference.jsonl",
+      "sha256": "db238ef50c4aebce6831c861563f7d9a00f33dd076dd71dc7f7affda30b7880e",
+      "bytes": 1495936
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-2-decide.json",
+      "sha256": "26dff767109fdf8b8104bd1bc872dfeab88939df6d3c292f796b0a1a06c94d9b",
+      "bytes": 3315
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-2-latency-ms.json",
+      "sha256": "920cf442b2fad7d89b003fc451234f88f4a5647d91a9763c9f0268ce27691cbb",
+      "bytes": 890
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\model-2-rust-inference.jsonl",
+      "sha256": "4a361ac9c0be09238fd2219911abc4008341d3c8544abfa4e0c259453c2a386a",
+      "bytes": 1508565
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\observations.jsonl",
+      "sha256": "be04e32394357e68d9e22203c43982ec167ea89923c6a2fa35b3f014bd9fc108",
+      "bytes": 8204329
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\one-observation.jsonl",
+      "sha256": "46b10a43608aad06278533d3a741f6450d18583814fc9e3dde8544ab7c5379a5",
+      "bytes": 3252
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\neural-multiway-v1\\runtime-verification\\simulator-replay.json",
+      "sha256": "1aa6449028747aaecf35ba0c198f5f3a60fbc91dec0269dc6ddca95bae57d2d7",
+      "bytes": 243
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "br_actions": 15,
+  "decisions": 103,
+  "epsilon": 0.05999999865889549,
+  "eta": 0.10000000149011612,
+  "hands": 10,
+  "initial_uniform_baseline": true,
+  "profile": {
+    "bb": 200,
+    "cap_bb": 5,
+    "max_raises": [
+      3,
+      2,
+      2,
+      2
+    ],
+    "postflop_fractions": [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "preflop_open_bb": [
+      4,
+      5
+    ],
+    "preflop_raise_multipliers": [
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "rake_bps": 500,
+    "rake_preflop": false,
+    "sb": 100,
+    "stacks": [
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000
+    ]
+  },
+  "rake_bb": 50.0,
+  "requested_hands": 1000000,
+  "requested_transitions": 100,
+  "seconds": 0.0011568,
+  "seed": 103,
+  "version": 1
+}

@@ -1,0 +1,71 @@
+{
+  "states": 11,
+  "history_lengths": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27,
+    300
+  ],
+  "torch_version": "2.9.1+cu128",
+  "parameters_per_network": 117661,
+  "binary_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\candidate\\target\\release\\pluribus.exe",
+  "binary_sha256": "ec35547f1ce86cbf0638ae965a400451a74b956819035d8e363818b17e5767de",
+  "results": [
+    {
+      "seed": 103,
+      "device": "cpu",
+      "q_max_abs_error": 2.2351741790771484e-08,
+      "avg_max_abs_error": 2.2351741790771484e-08,
+      "masked_probs_max_abs_error": 1.4901161193847656e-08,
+      "pass": true
+    },
+    {
+      "seed": 103,
+      "device": "cuda",
+      "q_max_abs_error": 2.3460015654563904e-06,
+      "avg_max_abs_error": 4.4442713260650635e-06,
+      "masked_probs_max_abs_error": 6.407499313354492e-07,
+      "pass": true
+    },
+    {
+      "seed": 104,
+      "device": "cpu",
+      "q_max_abs_error": 2.2351741790771484e-08,
+      "avg_max_abs_error": 2.2351741790771484e-08,
+      "masked_probs_max_abs_error": 1.4901161193847656e-08,
+      "pass": true
+    },
+    {
+      "seed": 104,
+      "device": "cuda",
+      "q_max_abs_error": 3.21120023727417e-06,
+      "avg_max_abs_error": 2.339482307434082e-06,
+      "masked_probs_max_abs_error": 3.5762786865234375e-07,
+      "pass": true
+    },
+    {
+      "seed": 105,
+      "device": "cpu",
+      "q_max_abs_error": 2.2351741790771484e-08,
+      "avg_max_abs_error": 2.2351741790771484e-08,
+      "masked_probs_max_abs_error": 2.9802322387695312e-08,
+      "pass": true
+    },
+    {
+      "seed": 105,
+      "device": "cuda",
+      "q_max_abs_error": 3.330409526824951e-06,
+      "avg_max_abs_error": 3.762543201446533e-06,
+      "masked_probs_max_abs_error": 5.513429641723633e-07,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

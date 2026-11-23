@@ -22,6 +22,7 @@ enum Mode {
     /// Train, score and independently evaluate public-history ranges.
     PublicRange(range::Args),
     QualityBench(quality_bench::Args),
+    NeuralEval(neural_eval::Args),
     /// Independently evaluate eight-seat self-play average strategies.
     BlueprintEval(blueprint_eval::Args),
     /// Analyze the released policies against independent rule and behavior references.
@@ -574,6 +575,7 @@ pub(super) fn run(
         Mode::Attribution(args) => attribution::run(&teacher, args),
         Mode::PublicRange(args) => range::run(&teacher, args),
         Mode::QualityBench(args) => quality_bench::entry(&teacher, args),
+        Mode::NeuralEval(args) => neural_eval::run(&teacher, args),
         Mode::BlueprintEval(args) => blueprint_eval::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
@@ -858,3 +860,6 @@ mod blueprint_eval;
 
 #[path = "zoom8fit_quality.rs"]
 pub(super) mod quality;
+
+#[path = "zoom8fit_neural_eval.rs"]
+mod neural_eval;

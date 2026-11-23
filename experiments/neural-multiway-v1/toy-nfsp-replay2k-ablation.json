@@ -1,0 +1,1377 @@
+{
+  "scope": "Actual neural NFSP toy diagnostics; not proof of full-poker convergence",
+  "runs": [
+    {
+      "game": "matching_pennies",
+      "seed": 11,
+      "config": {
+        "episodes": 200000,
+        "chunk": 128,
+        "updates_per_chunk": 4,
+        "replay_size": 2000,
+        "reservoir_size": 50000,
+        "eta": 0.1,
+        "epsilon_start": 0.2,
+        "epsilon_final": 0.05,
+        "network": "onehot own-infoset -> Linear32 ReLU LinearActions",
+        "algorithm": "episodic NFSP; Double DQN; CE average; uniform BR-only reservoir",
+        "device": "cpu",
+        "torch_threads": 2,
+        "torch_version": "2.9.1+cu128"
+      },
+      "elapsed_seconds": 17.867994099855423,
+      "initial_random_average_profiles": [
+        [
+          [
+            0.36793139576911926,
+            0.6320686340332031
+          ]
+        ],
+        [
+          [
+            0.7571563720703125,
+            0.2428436428308487
+          ]
+        ]
+      ],
+      "initial_random_average_metrics": {
+        "on_policy_values": [
+          -0.13584913783244573,
+          0.13584913783244573
+        ],
+        "best_response_values": [
+          0.5143127215756071,
+          0.26413723039218096
+        ],
+        "player_improvements": [
+          0.6501618594080529,
+          0.12828809255973522
+        ],
+        "nash_conv": 0.7784499519677881,
+        "best_response_actions": [
+          0,
+          0
+        ],
+        "action_values": [
+          [
+            0.5143127215756071,
+            -0.5143127215756071
+          ],
+          [
+            0.26413723039218096,
+            -0.26413723039218096
+          ]
+        ],
+        "exploitability": 0.38922497598389405
+      },
+      "counts": [
+        {
+          "rl_transitions_seen": 200000,
+          "replay_size": 2000,
+          "br_reservoir_seen": 20051,
+          "reservoir_size": 20051,
+          "rl_updates": 6252,
+          "sl_updates": 6216,
+          "q_parameter_l2_change": 1.6256028413772583,
+          "average_parameter_l2_change": 1.9026308059692383,
+          "last_losses": {
+            "rl": 0.4946613311767578,
+            "sl": 0.6935956478118896
+          }
+        },
+        {
+          "rl_transitions_seen": 200000,
+          "replay_size": 2000,
+          "br_reservoir_seen": 19816,
+          "reservoir_size": 19816,
+          "rl_updates": 6252,
+          "sl_updates": 6216,
+          "q_parameter_l2_change": 1.587030291557312,
+          "average_parameter_l2_change": 1.217569351196289,
+          "last_losses": {
+            "rl": 0.4883978068828583,
+            "sl": 0.694342851638794
+          }
+        }
+      ],
+      "curve": [
+        {
+          "episodes": 0,
+          "elapsed_seconds": 0,
+          "on_policy_values": [
+            0.0,
+            0.0
+          ],
+          "best_response_values": [
+            0.0,
+            0.0
+          ],
+          "player_improvements": [
+            0.0,
+            0.0
+          ],
+          "nash_conv": 0.0,
+          "best_response_actions": [
+            0,
+            0
+          ],
+          "action_values": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "exploitability": 0.0,
+          "profile": [
+            [
+              0.5,
+              0.5
+            ],
+            [
+              0.5,
+              0.5
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  -0.03670714795589447,
+                  0.3826085031032562
+                ]
+              ],
+              "q_greedy": [
+                1
+              ],
+              "reservoir_action_counts": [
+                [
+                  0.0,
+                  0.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.0,
+                  0.0
+                ]
+              ],
+              "sl_mean_absolute_error": null,
+              "exact_action_values_vs_average": [
+                0.0,
+                0.0
+              ],
+              "exact_action_values_vs_behavior": [
+                0.09499999999999997,
+                -0.09499999999999997
+              ],
+              "greedy_regret_vs_behavior": 0.18999999999999995,
+              "q_greedy_response_value": 0.0,
+              "exact_br_value": 0.0,
+              "q_greedy_response_gap": 0.0
+            },
+            {
+              "q_values": [
+                [
+                  0.03884972631931305,
+                  -0.012958690524101257
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  0.0,
+                  0.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.0,
+                  0.0
+                ]
+              ],
+              "sl_mean_absolute_error": null,
+              "exact_action_values_vs_average": [
+                0.0,
+                0.0
+              ],
+              "exact_action_values_vs_behavior": [
+                0.09499999999999997,
+                -0.09499999999999997
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.0,
+              "exact_br_value": 0.0,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 20096,
+          "elapsed_seconds": 1.8153567998670042,
+          "on_policy_values": [
+            -0.0203523947822975,
+            0.0203523947822975
+          ],
+          "best_response_values": [
+            0.08556619541544302,
+            0.23785555362701416
+          ],
+          "player_improvements": [
+            0.10591859019774053,
+            0.21750315884471666
+          ],
+          "nash_conv": 0.3234217490424572,
+          "best_response_actions": [
+            0,
+            0
+          ],
+          "action_values": [
+            [
+              0.08556619541544302,
+              -0.08556619541544302
+            ],
+            [
+              0.23785555362701416,
+              -0.23785555362701416
+            ]
+          ],
+          "exploitability": 0.1617108745212286,
+          "profile": [
+            [
+              0.3810722231864929,
+              0.6189277768135071
+            ],
+            [
+              0.5427830977077215,
+              0.45721690229227846
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  0.1912916898727417,
+                  -0.11578214913606644
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  760.0,
+                  1231.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.3817177297840281,
+                  0.6182822702159718
+                ]
+              ],
+              "sl_mean_absolute_error": 0.0006455065975352337,
+              "exact_action_values_vs_average": [
+                0.08556619541544302,
+                -0.08556619541544302
+              ],
+              "exact_action_values_vs_behavior": [
+                0.1720095758738987,
+                -0.1720095758738987
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.08556619541544302,
+              "exact_br_value": 0.08556619541544302,
+              "q_greedy_response_gap": 0.0
+            },
+            {
+              "q_values": [
+                [
+                  0.3553319275379181,
+                  -0.3776339292526245
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  1097.0,
+                  876.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.5560060821084643,
+                  0.44399391789153575
+                ]
+              ],
+              "sl_mean_absolute_error": 0.013222984400742738,
+              "exact_action_values_vs_average": [
+                0.23785555362701416,
+                -0.23785555362701416
+              ],
+              "exact_action_values_vs_behavior": [
+                0.11906999826431264,
+                -0.11906999826431264
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.23785555362701416,
+              "exact_br_value": 0.23785555362701416,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 40064,
+          "elapsed_seconds": 3.592673699837178,
+          "on_policy_values": [
+            0.0017397925193914365,
+            -0.0017397925193914365
+          ],
+          "best_response_values": [
+            0.030556382570051055,
+            0.056937123214859664
+          ],
+          "player_improvements": [
+            0.02881659005065962,
+            0.0586769157342511
+          ],
+          "nash_conv": 0.08749350578491072,
+          "best_response_actions": [
+            1,
+            0
+          ],
+          "action_values": [
+            [
+              -0.030556382570051055,
+              0.030556382570051055
+            ],
+            [
+              0.056937123214859664,
+              -0.056937123214859664
+            ]
+          ],
+          "exploitability": 0.04374675289245536,
+          "profile": [
+            [
+              0.47153143839257017,
+              0.5284685616074298
+            ],
+            [
+              0.48472180871497444,
+              0.5152781912850255
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  -0.010160774923861027,
+                  -0.07902470976114273
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  1926.0,
+                  2068.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.48222333500250375,
+                  0.5177766649974962
+                ]
+              ],
+              "sl_mean_absolute_error": 0.01069189660993361,
+              "exact_action_values_vs_average": [
+                -0.030556382570051055,
+                0.030556382570051055
+              ],
+              "exact_action_values_vs_behavior": [
+                0.06749925568695403,
+                -0.06749925568695403
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": -0.030556382570051055,
+              "exact_br_value": 0.030556382570051055,
+              "q_greedy_response_gap": 0.06111276514010211
+            },
+            {
+              "q_values": [
+                [
+                  0.22707362473011017,
+                  -0.19447652995586395
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  1943.0,
+                  2041.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4877008032128514,
+                  0.5122991967871486
+                ]
+              ],
+              "sl_mean_absolute_error": 0.002978994497876919,
+              "exact_action_values_vs_average": [
+                0.056937123214859664,
+                -0.056937123214859664
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.043756589106626276,
+                0.043756589106626276
+              ],
+              "greedy_regret_vs_behavior": 0.08751317821325255,
+              "q_greedy_response_value": 0.056937123214859664,
+              "exact_br_value": 0.056937123214859664,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 60032,
+          "elapsed_seconds": 5.326068999711424,
+          "on_policy_values": [
+            -0.00018398332884439483,
+            0.00018398332884439483
+          ],
+          "best_response_values": [
+            0.0052450595723074755,
+            0.035077452659606934
+          ],
+          "player_improvements": [
+            0.00542904290115187,
+            0.03489346933076254
+          ],
+          "nash_conv": 0.04032251223191441,
+          "best_response_actions": [
+            0,
+            0
+          ],
+          "action_values": [
+            [
+              0.0052450595723074755,
+              -0.0052450595723074755
+            ],
+            [
+              0.035077452659606934,
+              -0.035077452659606934
+            ]
+          ],
+          "exploitability": 0.020161256115957205,
+          "profile": [
+            [
+              0.48246127367019653,
+              0.5175387263298035
+            ],
+            [
+              0.5026225297861537,
+              0.49737747021384626
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  -0.011629764921963215,
+                  0.02287195436656475
+                ]
+              ],
+              "q_greedy": [
+                1
+              ],
+              "reservoir_action_counts": [
+                [
+                  2878.0,
+                  3142.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.47807308970099666,
+                  0.5219269102990033
+                ]
+              ],
+              "sl_mean_absolute_error": 0.004388183969199849,
+              "exact_action_values_vs_average": [
+                0.0052450595723074755,
+                -0.0052450595723074755
+              ],
+              "exact_action_values_vs_behavior": [
+                0.0997205536150767,
+                -0.0997205536150767
+              ],
+              "greedy_regret_vs_behavior": 0.1994411072301534,
+              "q_greedy_response_value": -0.0052450595723074755,
+              "exact_br_value": 0.0052450595723074755,
+              "q_greedy_response_gap": 0.010490119144614951
+            },
+            {
+              "q_values": [
+                [
+                  0.10351337492465973,
+                  -0.076983243227005
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  2953.0,
+                  3008.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4953866800872337,
+                  0.5046133199127664
+                ]
+              ],
+              "sl_mean_absolute_error": 0.007235849698920077,
+              "exact_action_values_vs_average": [
+                0.035077452659606934,
+                -0.035077452659606934
+              ],
+              "exact_action_values_vs_behavior": [
+                0.12656970739364626,
+                -0.12656970739364626
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.035077452659606934,
+              "exact_br_value": 0.035077452659606934,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 80000,
+          "elapsed_seconds": 7.107901299837977,
+          "on_policy_values": [
+            -0.0005645775539006859,
+            0.0005645775539006859
+          ],
+          "best_response_values": [
+            0.02529040054352283,
+            0.02232378854297329
+          ],
+          "player_improvements": [
+            0.025854978097423514,
+            0.021759210989072603
+          ],
+          "nash_conv": 0.04761418908649612,
+          "best_response_actions": [
+            0,
+            0
+          ],
+          "action_values": [
+            [
+              0.02529040054352283,
+              -0.02529040054352283
+            ],
+            [
+              0.02232378854297329,
+              -0.02232378854297329
+            ]
+          ],
+          "exploitability": 0.02380709454324806,
+          "profile": [
+            [
+              0.48883810572851333,
+              0.5111618942714866
+            ],
+            [
+              0.5126452002717614,
+              0.4873547997282386
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  0.11016615480184555,
+                  -0.20448312163352966
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  3915.0,
+                  4084.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4894361795224403,
+                  0.5105638204775597
+                ]
+              ],
+              "sl_mean_absolute_error": 0.0005980737939269565,
+              "exact_action_values_vs_average": [
+                0.02529040054352283,
+                -0.02529040054352283
+              ],
+              "exact_action_values_vs_behavior": [
+                0.11776136048917052,
+                -0.11776136048917052
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.02529040054352283,
+              "exact_br_value": 0.02529040054352283,
+              "q_greedy_response_gap": 0.0
+            },
+            {
+              "q_values": [
+                [
+                  0.16479340195655823,
+                  0.004823210649192333
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  4020.0,
+                  3876.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.5091185410334347,
+                  0.4908814589665654
+                ]
+              ],
+              "sl_mean_absolute_error": 0.0035266592383267625,
+              "exact_action_values_vs_average": [
+                0.02232378854297329,
+                -0.02232378854297329
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.07490859031132402,
+                0.07490859031132402
+              ],
+              "greedy_regret_vs_behavior": 0.14981718062264804,
+              "q_greedy_response_value": 0.02232378854297329,
+              "exact_br_value": 0.02232378854297329,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 100096,
+          "elapsed_seconds": 8.908150999806821,
+          "on_policy_values": [
+            1.2059659652507992e-05,
+            -1.2059659652507992e-05
+          ],
+          "best_response_values": [
+            0.0010322332382202148,
+            0.011683076271919113
+          ],
+          "player_improvements": [
+            0.0010201735785677069,
+            0.01169513593157162
+          ],
+          "nash_conv": 0.012715309510139328,
+          "best_response_actions": [
+            0,
+            1
+          ],
+          "action_values": [
+            [
+              0.0010322332382202148,
+              -0.0010322332382202148
+            ],
+            [
+              -0.011683076271919113,
+              0.011683076271919113
+            ]
+          ],
+          "exploitability": 0.006357654755069664,
+          "profile": [
+            [
+              0.5058415381359596,
+              0.49415846186404044
+            ],
+            [
+              0.5005161166191101,
+              0.4994838833808899
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  0.05405518412590027,
+                  0.041835300624370575
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  4933.0,
+                  5049.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4941895411741134,
+                  0.5058104588258866
+                ]
+              ],
+              "sl_mean_absolute_error": 0.011651996961846156,
+              "exact_action_values_vs_average": [
+                0.0010322332382202148,
+                -0.0010322332382202148
+              ],
+              "exact_action_values_vs_behavior": [
+                0.09592900991439812,
+                -0.09592900991439812
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.0010322332382202148,
+              "exact_br_value": 0.0010322332382202148,
+              "q_greedy_response_gap": 0.0
+            },
+            {
+              "q_values": [
+                [
+                  0.10281476378440857,
+                  -0.2209041714668274
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  4932.0,
+                  4873.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.5030086690464048,
+                  0.4969913309535951
+                ]
+              ],
+              "sl_mean_absolute_error": 0.002492552427294764,
+              "exact_action_values_vs_average": [
+                -0.011683076271919113,
+                0.011683076271919113
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.10551476864472725,
+                0.10551476864472725
+              ],
+              "greedy_regret_vs_behavior": 0.2110295372894545,
+              "q_greedy_response_value": -0.011683076271919113,
+              "exact_br_value": 0.011683076271919113,
+              "q_greedy_response_gap": 0.023366152543838226
+            }
+          ]
+        },
+        {
+          "episodes": 120064,
+          "elapsed_seconds": 10.699854800011963,
+          "on_policy_values": [
+            7.774524427744955e-05,
+            -7.774524427744955e-05
+          ],
+          "best_response_values": [
+            0.0039005877912394737,
+            0.019931674003601074
+          ],
+          "player_improvements": [
+            0.003822842546962024,
+            0.020009419247878524
+          ],
+          "nash_conv": 0.023832261794840548,
+          "best_response_actions": [
+            1,
+            0
+          ],
+          "action_values": [
+            [
+              -0.0039005877912394737,
+              0.0039005877912394737
+            ],
+            [
+              0.019931674003601074,
+              -0.019931674003601074
+            ]
+          ],
+          "exploitability": 0.011916130897420274,
+          "profile": [
+            [
+              0.49003416299819946,
+              0.5099658370018005
+            ],
+            [
+              0.49804970610438026,
+              0.5019502938956197
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  0.04963695630431175,
+                  -0.21021121740341187
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  5918.0,
+                  6053.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4943613733188539,
+                  0.5056386266811461
+                ]
+              ],
+              "sl_mean_absolute_error": 0.004327210320654418,
+              "exact_action_values_vs_average": [
+                -0.0039005877912394737,
+                0.0039005877912394737
+              ],
+              "exact_action_values_vs_behavior": [
+                0.0914894709878844,
+                -0.0914894709878844
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": -0.0039005877912394737,
+              "exact_br_value": 0.0039005877912394737,
+              "q_greedy_response_gap": 0.0078011755824789475
+            },
+            {
+              "q_values": [
+                [
+                  0.19996331632137299,
+                  -0.07325667887926102
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  6022.0,
+                  5842.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.5075859743762643,
+                  0.49241402562373565
+                ]
+              ],
+              "sl_mean_absolute_error": 0.009536268271884057,
+              "exact_action_values_vs_average": [
+                0.019931674003601074,
+                -0.019931674003601074
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.07706149339675905,
+                0.07706149339675905
+              ],
+              "greedy_regret_vs_behavior": 0.1541229867935181,
+              "q_greedy_response_value": 0.019931674003601074,
+              "exact_br_value": 0.019931674003601074,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 140032,
+          "elapsed_seconds": 12.502835699822754,
+          "on_policy_values": [
+            0.00012270561683952463,
+            -0.00012270561683952463
+          ],
+          "best_response_values": [
+            0.025388271373160798,
+            0.0048331615428232055
+          ],
+          "player_improvements": [
+            0.025265565756321273,
+            0.00495586715966273
+          ],
+          "nash_conv": 0.030221432915984003,
+          "best_response_actions": [
+            1,
+            0
+          ],
+          "action_values": [
+            [
+              -0.025388271373160798,
+              0.025388271373160798
+            ],
+            [
+              0.0048331615428232055,
+              -0.0048331615428232055
+            ]
+          ],
+          "exploitability": 0.015110716457992002,
+          "profile": [
+            [
+              0.4975834192285884,
+              0.5024165807714116
+            ],
+            [
+              0.4873058643134196,
+              0.5126941356865804
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  -0.11621594429016113,
+                  0.1672457754611969
+                ]
+              ],
+              "q_greedy": [
+                1
+              ],
+              "reservoir_action_counts": [
+                [
+                  6921.0,
+                  7019.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.49648493543758965,
+                  0.5035150645624104
+                ]
+              ],
+              "sl_mean_absolute_error": 0.00109848379099875,
+              "exact_action_values_vs_average": [
+                -0.025388271373160798,
+                0.025388271373160798
+              ],
+              "exact_action_values_vs_behavior": [
+                0.0721505557641553,
+                -0.0721505557641553
+              ],
+              "greedy_regret_vs_behavior": 0.1443011115283106,
+              "q_greedy_response_value": 0.025388271373160798,
+              "exact_br_value": 0.025388271373160798,
+              "q_greedy_response_gap": 0.0
+            },
+            {
+              "q_values": [
+                [
+                  0.06401659548282623,
+                  -0.15038800239562988
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  6892.0,
+                  6952.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4978329962438602,
+                  0.5021670037561399
+                ]
+              ],
+              "sl_mean_absolute_error": 0.010527131930440553,
+              "exact_action_values_vs_average": [
+                0.0048331615428232055,
+                -0.0048331615428232055
+              ],
+              "exact_action_values_vs_behavior": [
+                0.09934984538854086,
+                -0.09934984538854086
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.0048331615428232055,
+              "exact_br_value": 0.0048331615428232055,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 160000,
+          "elapsed_seconds": 14.286780999973416,
+          "on_policy_values": [
+            2.0270825080548338e-05,
+            -2.0270825080548338e-05
+          ],
+          "best_response_values": [
+            0.005893408900892183,
+            0.003439575536238415
+          ],
+          "player_improvements": [
+            0.005873138075811635,
+            0.0034598463613189634
+          ],
+          "nash_conv": 0.009332984437130598,
+          "best_response_actions": [
+            0,
+            1
+          ],
+          "action_values": [
+            [
+              0.005893408900892183,
+              -0.005893408900892183
+            ],
+            [
+              -0.003439575536238415,
+              0.003439575536238415
+            ]
+          ],
+          "exploitability": 0.004666492218565299,
+          "profile": [
+            [
+              0.5017197877681192,
+              0.4982802122318808
+            ],
+            [
+              0.5029467044504461,
+              0.4970532955495539
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  0.057752884924411774,
+                  -0.24435138702392578
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  8092.0,
+                  7904.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.5058764691172793,
+                  0.4941235308827207
+                ]
+              ],
+              "sl_mean_absolute_error": 0.004156681349160113,
+              "exact_action_values_vs_average": [
+                0.005893408900892183,
+                -0.005893408900892183
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.08969593198919701,
+                0.08969593198919701
+              ],
+              "greedy_regret_vs_behavior": 0.17939186397839402,
+              "q_greedy_response_value": 0.005893408900892183,
+              "exact_br_value": 0.005893408900892183,
+              "q_greedy_response_gap": 0.0
+            },
+            {
+              "q_values": [
+                [
+                  -0.15878097712993622,
+                  0.19428978860378265
+                ]
+              ],
+              "q_greedy": [
+                1
+              ],
+              "reservoir_action_counts": [
+                [
+                  7926.0,
+                  7877.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.5015503385433145,
+                  0.49844966145668546
+                ]
+              ],
+              "sl_mean_absolute_error": 0.001396365907131547,
+              "exact_action_values_vs_average": [
+                -0.003439575536238415,
+                0.003439575536238415
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.09809561798261462,
+                0.09809561798261462
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.003439575536238415,
+              "exact_br_value": 0.003439575536238415,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 180096,
+          "elapsed_seconds": 16.082535199820995,
+          "on_policy_values": [
+            -0.00019295815163133945,
+            0.00019295815163133945
+          ],
+          "best_response_values": [
+            0.008400380110717975,
+            0.022970169098074145
+          ],
+          "player_improvements": [
+            0.008593338262349315,
+            0.022777210946442805
+          ],
+          "nash_conv": 0.03137054920879212,
+          "best_response_actions": [
+            1,
+            1
+          ],
+          "action_values": [
+            [
+              -0.008400380110717975,
+              0.008400380110717975
+            ],
+            [
+              -0.022970169098074145,
+              0.022970169098074145
+            ]
+          ],
+          "exploitability": 0.01568527460439606,
+          "profile": [
+            [
+              0.5114850845490371,
+              0.4885149154509629
+            ],
+            [
+              0.495799809944641,
+              0.504200190055359
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  -0.18486669659614563,
+                  0.1539323925971985
+                ]
+              ],
+              "q_greedy": [
+                1
+              ],
+              "reservoir_action_counts": [
+                [
+                  9003.0,
+                  9017.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4996115427302997,
+                  0.5003884572697004
+                ]
+              ],
+              "sl_mean_absolute_error": 0.011873541818737426,
+              "exact_action_values_vs_average": [
+                -0.008400380110717975,
+                0.008400380110717975
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.10256034209964615,
+                0.10256034209964615
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": 0.008400380110717975,
+              "exact_br_value": 0.008400380110717975,
+              "q_greedy_response_gap": 0.0
+            },
+            {
+              "q_values": [
+                [
+                  -0.04367325082421303,
+                  -0.033628515899181366
+                ]
+              ],
+              "q_greedy": [
+                1
+              ],
+              "reservoir_action_counts": [
+                [
+                  8756.0,
+                  9051.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.4917167406076262,
+                  0.5082832593923737
+                ]
+              ],
+              "sl_mean_absolute_error": 0.004083069337014772,
+              "exact_action_values_vs_average": [
+                -0.022970169098074145,
+                0.022970169098074145
+              ],
+              "exact_action_values_vs_behavior": [
+                0.07432684781173332,
+                -0.07432684781173332
+              ],
+              "greedy_regret_vs_behavior": 0.14865369562346664,
+              "q_greedy_response_value": 0.022970169098074145,
+              "exact_br_value": 0.022970169098074145,
+              "q_greedy_response_gap": 0.0
+            }
+          ]
+        },
+        {
+          "episodes": 200000,
+          "elapsed_seconds": 17.862841699738055,
+          "on_policy_values": [
+            -4.8087725223411315e-05,
+            4.8087725223411315e-05
+          ],
+          "best_response_values": [
+            0.00866967387976203,
+            0.0055466590658825865
+          ],
+          "player_improvements": [
+            0.008717761604985441,
+            0.005498571340659175
+          ],
+          "nash_conv": 0.014216332945644616,
+          "best_response_actions": [
+            1,
+            1
+          ],
+          "action_values": [
+            [
+              -0.00866967387976203,
+              0.00866967387976203
+            ],
+            [
+              -0.0055466590658825865,
+              0.0055466590658825865
+            ]
+          ],
+          "exploitability": 0.007108166472822308,
+          "profile": [
+            [
+              0.5027733295329413,
+              0.4972266704670587
+            ],
+            [
+              0.495665163060119,
+              0.504334836939881
+            ]
+          ],
+          "components": [
+            {
+              "q_values": [
+                [
+                  0.07001464068889618,
+                  -0.07829492539167404
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  9944.0,
+                  10107.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.49593536481970973,
+                  0.5040646351802902
+                ]
+              ],
+              "sl_mean_absolute_error": 0.006837964713231531,
+              "exact_action_values_vs_average": [
+                -0.00866967387976203,
+                0.00866967387976203
+              ],
+              "exact_action_values_vs_behavior": [
+                0.08719729350821415,
+                -0.08719729350821415
+              ],
+              "greedy_regret_vs_behavior": 0.0,
+              "q_greedy_response_value": -0.00866967387976203,
+              "exact_br_value": 0.00866967387976203,
+              "q_greedy_response_gap": 0.01733934775952406
+            },
+            {
+              "q_values": [
+                [
+                  0.15781359374523163,
+                  -0.1969800889492035
+                ]
+              ],
+              "q_greedy": [
+                0
+              ],
+              "reservoir_action_counts": [
+                [
+                  9947.0,
+                  9869.0
+                ]
+              ],
+              "reservoir_empirical_profile": [
+                [
+                  0.501968106580541,
+                  0.498031893419459
+                ]
+              ],
+              "sl_mean_absolute_error": 0.006302943520422016,
+              "exact_action_values_vs_average": [
+                -0.0055466590658825865,
+                0.0055466590658825865
+              ],
+              "exact_action_values_vs_behavior": [
+                -0.0999919931592943,
+                0.0999919931592943
+              ],
+              "greedy_regret_vs_behavior": 0.1999839863185886,
+              "q_greedy_response_value": -0.0055466590658825865,
+              "exact_br_value": 0.0055466590658825865,
+              "q_greedy_response_gap": 0.011093318131765173
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

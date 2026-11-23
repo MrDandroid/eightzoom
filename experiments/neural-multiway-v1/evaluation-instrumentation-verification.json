@@ -1,0 +1,25 @@
+{
+  "format": "neural-evaluation-instrumentation-verification-v1",
+  "utc": "2026-11-23T08:10:14.869019+00:00",
+  "executable_sha256": "1501a13b2afe31dd89f0b858885fcc3dd0a12ca55ee20142e636aef5fd8fdb07",
+  "rust_focused_tests": {
+    "command": "cargo test --manifest-path candidate/Cargo.toml neural_eval::tests --quiet",
+    "passed": 5,
+    "failed": 0
+  },
+  "other_checks": [
+    "cargo check clean for new evaluation module",
+    "release build succeeded",
+    "CLI --help exposes ablation/probes flags",
+    "PowerShell evaluate.ps1 parser succeeded",
+    "compare_ablations.py Python compile succeeded",
+    "paired BB/100 arithmetic and unavailable-CI checks passed",
+    "raw terminal recomputation synthetic fixture passed",
+    "binary-mismatch attribution guard rejected changed executable"
+  ],
+  "limitations": [
+    "No empirical feature utility is established by these implementation checks.",
+    "Actual held-out full-terminal normal/cards/history runs are required for attribution.",
+    "Existing development runs and training-sampler.exe preserved."
+  ]
+}

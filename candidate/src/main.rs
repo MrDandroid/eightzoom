@@ -36,6 +36,7 @@ mod learning_cli;
 mod blueprint;
 mod blueprint_mccfr;
 mod blueprint_cli;
+mod neural_multiway;
 #[cfg(test)]
 mod blueprint_reference;
 
@@ -66,6 +67,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Generate independent NFSP experience or query an exported neural policy.
+    Zoom8Neural(neural_multiway::Args),
     /// Train and query the independent eight-seat self-play blueprint.
     Zoom8Blueprint(blueprint_cli::Args),
     /// Store public observations and query source-backed candidate knowledge.
@@ -539,6 +542,9 @@ enum Cmd {
 
 fn main() {
     match Cli::parse().cmd {
+        Cmd::Zoom8Neural(args) => {
+            if let Err(message)=neural_multiway::run(args) {eprintln!("{message}");std::process::exit(2);}
+        }
         Cmd::Zoom8Blueprint(args) => {
             if let Err(message)=blueprint_cli::run(args) {
                 eprintln!("{message}");

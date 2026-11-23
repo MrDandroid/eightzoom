@@ -1,0 +1,35 @@
+{
+  "recorded_utc": "2026-11-23T08:52:52.598900+00:00",
+  "status": "LOCKED_BEFORE_ANY_FINAL_DOMAIN_GAME",
+  "uses_frozen_margins": "frozen-feasibility-margins.json",
+  "final_deals_per_source_style": 768,
+  "maximum_final_seconds": 1800,
+  "formal_runs": 1,
+  "training_seeds": [
+    11,
+    22,
+    33
+  ],
+  "training_stages": "initial,100k,1M with complete-hand overshoot reported",
+  "fixed_control": "fold/check diagnostic never learned; excluded from training seed counts; descriptive only",
+  "stop_major_regression": {
+    "comparison": "each1M checkpoint vs same-seed100k, six original evaluation sources",
+    "margin_bb100": 25,
+    "comparisons": 18,
+    "family_two_sided_alpha": 0.05,
+    "normal_critical_value": 2.99131611518378,
+    "rule": "FAIL current implementation if an independent source has development negative point estimate and final family-adjusted upper bound below -25 BB/100. Never infer mathematical impossibility of neural selfplay."
+  },
+  "additional_postflop_diagnostic": {
+    "domain": "development only, disjoint from final",
+    "deals_per_source_style": 384,
+    "models": "three final1M pure-average checkpoints",
+    "interventions": [
+      "none",
+      "cards-postflop",
+      "history-postflop"
+    ],
+    "interpretation": "Nominal paired intervals for retained-information utility; zero masking is a distribution shift. Require repeatable useful postflop evidence, not entropy alone. Lack of decisive evidence is INCONCLUSIVE, not proof that neural algorithms cannot work."
+  },
+  "pass_scope": "Only worth further bounded learning research, never promotion above Teacher or human winning proof. Engineering, toy correctness/convergence limits, source stability, postflop utility, risk and majority-seed repeatability all reported separately. No relaxation after blind data."
+}

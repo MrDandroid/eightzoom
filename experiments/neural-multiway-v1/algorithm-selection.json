@@ -1,0 +1,135 @@
+{
+  "schema": "neural-multiway-algorithm-selection-v1",
+  "decision": "NFSP",
+  "status": "research recommendation; empirical feasibility, not Nash certification",
+  "target": "Eight-player imperfect-information poker with action-dependent rake and finite legal betting abstraction",
+  "rationale": [
+    "NFSP needs complete sampled trajectories rather than branching over every traverser action. This is an engineering reason to choose the baseline within the bounded experiment, not evidence that NFSP is strategically superior.",
+    "Deep CFR has stronger two-player zero-sum evidence and can be more sample efficient, but this does not establish superiority for eight-player general-sum poker.",
+    "Neither method supplies a general Nash-convergence guarantee in the target. Action-dependent rake generally makes the sum of player utilities depend on the terminal history; even a multiplayer constant-sum game would not inherit the two-player minimax guarantee.",
+    "Pluribus is evidence that specialized multiplayer CFR systems can perform well empirically. It is not evidence that generic neural NFSP or generic Deep CFR solves eight-player raked poker."
+  ],
+  "comparison": {
+    "NFSP": {
+      "mechanism": "Off-policy approximate best-response Q network plus supervised historical-behavior policy network",
+      "sampling": "Each player's BR versus average policy mode is sampled at episode start; complete legal trajectories; ordinary RL replay of all modes; uniform reservoir of own BR-mode behavior",
+      "averaging": "Reservoir is uniform over observed BR behavioral samples, not over network weights or arbitrary infoset rows. Realization-equivalent behavioral averaging depends on own reach. Changing opponent visitation and finite approximation prevent claiming an exact unbiased full-history strategy average from a reservoir alone.",
+      "advantages_for_this_experiment": ["Predictable nonbranching trajectory cost", "Simple separation between behavior, approximate BR, and exported average policy", "Small exact games expose approximation failures before expensive target runs"],
+      "risks": ["Nonstationary replay", "Approximate best response can be poor or unstable", "Rare infoset and rare action coverage", "Reservoir visitation bias under changing opponents", "A fixed positive anticipatory parameter perturbs the pure fictitious-play setting", "No general multiplayer general-sum Nash guarantee"]
+    },
+    "DeepCFR_external_sampling": {
+      "mechanism": "Approximate instantaneous counterfactual advantages/regrets with networks; sampled historical average-strategy training",
+      "sampling": "Enumerates all legal actions when the traverser acts; samples one opponent action and chance outcome; recursive traversals can branch repeatedly",
+      "averaging": "Behavioral average uses the player's own realization reach, with iteration weighting for linear variants. OpenSpiel explicitly warns its SIMPLE opponent-node average is problematic with more than two players because additional sampled players' reach does not cancel. FULL averaging uses a separate complete traversal.",
+      "advantages": ["Strong original two-player zero-sum theory and poker experiments", "Counterfactual action comparisons provide richer training targets"],
+      "risks_for_this_experiment": ["Repeated traverser branching can dominate simulator and memory cost", "Naively capping branches or terminal depth changes the estimator", "Generalizing two-player strategy-buffer sampling to eight players needs explicit sampling/reach derivation", "Training error enters the theoretical bound", "No general multiplayer general-sum Nash guarantee"],
+      "rejection_scope": "Deferred for this bounded feasibility implementation; not rejected as a research direction"
+    }
+  },
+  "implementation_contract": [
+    "Represent each player's information state from only own private cards plus public observable history and legal actions. Preserve own action/history recall; state compression introduces an abstraction and must be described as such.",
+    "Use per-player learning identities or explicitly justified parameter sharing. Agent mode is independently sampled once per episode with probability eta for BR; mode is held through that player's decisions until termination.",
+    "Use legal-action epsilon-greedy BR. Include epsilon exploration samples in SL if following the paper's beta=epsilon-greedy definition; excluding random actions is a documented variant, not the same algorithm.",
+    "RL transitions run from a player's own decision to its next decision or terminal, collecting all intervening rewards. If a folded player has outstanding experience, flush it at terminal. Do not bootstrap terminal transitions.",
+    "Replay contains all modes, whereas supervised reservoir receives only behavior generated while that player is in BR mode. Standard reservoir of capacity K replaces with probability K/n on the nth item; persist both contents and total items seen.",
+    "Evaluate the average-policy network as a stochastic behavioral strategy with illegal actions masked and remaining probabilities normalized. Greedy Q and greedy average are different policies and must be separately named.",
+    "Separate training seeds, evaluation seeds, replay RNG, reservoir RNG, and opponent RNG where possible; save RNG state, optimizer, target network, replay, reservoir counters, episode counts, and configuration for continuation.",
+    "Record all target action caps and raise abstractions. Report only performance in the resulting game; do not label an abstract-game policy full no-limit equilibrium."
+  ],
+  "metrics_and_validation": {
+    "exact_toys": "references.py provides normal_form_metrics and exhaustive information-set-consistent kuhn_best_response/kuhn_metrics, independent of trainer and target simulator.",
+    "definitions": {"unilateral_gain_i": "max_tau_i u_i(tau_i,sigma_-i) - u_i(sigma)", "NashConv": "sum of unilateral gains", "two_player_constant_sum_exploitability": "NashConv/2 by the OpenSpiel convention used here"},
+    "analytic_anchors": {"matching_pennies_uniform_nash_conv": 0, "matching_pennies_both_pure_nash_conv": 2, "rps_uniform_nash_conv": 0, "kuhn_equilibrium_player0_value": "-1/18 ante chips", "kuhn_uniform_player0_value": "1/8", "kuhn_uniform_nash_conv": "11/12", "kuhn_uniform_exploitability": "11/24", "three_player_uniform_deviation_gains": [0.25, 0, 0.25]},
+    "test_plan": [
+      "Run references.py self-test and retain machine-readable output; all policy rows must be legal finite distributions.",
+      "Convert each trained toy average policy into complete reference rows at every infoset. Freeze network evaluation and evaluate exact root values plus per-player BR values at initial and multiple saved checkpoints.",
+      "Use multiple independently initialized training seeds. Report every seed, final values, learning curves, wall time, steps, and confidence summaries; do not select only the best checkpoint or seed.",
+      "Matching Pennies/RPS check stochastic averaging and action symmetry; Kuhn additionally checks private observations, temporal credit, chance weighting, and information-set consistency.",
+      "The three-player coordination toy has exact unilateral-deviation measurements. It is not evidence of general multiplayer convergence and cannot certify poker learning.",
+      "Compare target policies against frozen baselines, use common dealt cards with rotated seats where supported, and distinguish sampled return estimates from exact exploitability.",
+      "If training a separate approximate best responder to frozen target opponents, call the result an observed deviation gain or lower bound on best-response improvement. Failure of a weak responder to improve does not establish near-equilibrium. Use held-out evaluation hands and report uncertainty."
+    ],
+    "feasible_claim": "The implementation trains and updates legal stochastic policies, passes exact small-game references, and yields measured held-out target performance within the budget.",
+    "prohibited_inference": "Small-game convergence, falling training losses, self-play returns, or failure of approximate responders to exploit do not prove low exploitability in eight-player raked poker.",
+    "units": "Report Kuhn in ante chips/hand, matrix toys in their payoff units, and target poker in explicitly normalized bb/hand or bb/100. Never silently compare across units."
+  },
+  "sources": [
+    {
+      "id": "heinrich_silver_2016_nfsp",
+      "kind": "original paper",
+      "title": "Deep Reinforcement Learning from Self-Play in Imperfect-Information Games",
+      "authors": ["Johannes Heinrich", "David Silver"],
+      "url": "https://arxiv.org/pdf/1603.01121",
+      "locations": ["Section 2.3 equation (1)", "Section 3 Algorithm 1", "Section 4.1"],
+      "paraphrase": "NFSP learns approximate responses with Q-learning and historical behavior with supervised learning. Algorithm 1 samples the policy mode once per episode, stores all transitions in RL replay and only BR behavior in SL reservoir. Equation (1) describes own-reach-weighted realization-equivalent behavioral mixing. Reported poker experiments are two-player zero-sum. Fictitious-play convergence is restricted to particular game classes; neural approximations are empirically evaluated.",
+      "direct_quote": ""
+    },
+    {
+      "id": "brown_etal_2019_deepcfr",
+      "kind": "original paper",
+      "title": "Deep Counterfactual Regret Minimization",
+      "authors": ["Noam Brown", "Adam Lerer", "Sam Gross", "Tuomas Sandholm"],
+      "url": "https://proceedings.mlr.press/v97/brown19b/brown19b.pdf",
+      "locations": ["Section 2 game assumptions", "Section 2.2 external sampling", "Section 4 and theorem", "Section 5 comparison with NFSP"],
+      "paraphrase": "The paper assumes two-player zero-sum perfect-recall games. External sampling explores every traverser action and samples opponent/chance actions. Behavioral average policies use own reach. Deep CFR learns sampled advantage targets and a historical average policy; its bound includes approximation error. Experiments show stronger sample efficiency than NFSP in the studied heads-up games, while wall-clock differences depend strongly on network training.",
+      "direct_quote": ""
+    },
+    {
+      "id": "brown_sandholm_2019_pluribus",
+      "kind": "original paper and original supplement",
+      "title": "Superhuman AI for multiplayer poker",
+      "authors": ["Noam Brown", "Tuomas Sandholm"],
+      "url": "https://noambrown.com/papers/19-Science-Superhuman.pdf",
+      "supplement_url": "https://noambrown.com/papers/19-Science-Superhuman_Supp.pdf",
+      "locations": ["Main paper theoretical and practical challenges", "Supplement equilibrium finding", "Supplement depth-limited search"],
+      "paraphrase": "Pluribus combines a specialized self-play blueprint with real-time search for six-player no-limit poker. Its supplement describes Linear MCCFR and dynamic pruning, and emphasizes depth-limited search as an important scaling technique. This empirical success does not establish a general multiplayer Nash-convergence guarantee or transfer directly to neural eight-player raked games.",
+      "direct_quote": ""
+    },
+    {
+      "id": "openspiel_nfsp",
+      "kind": "official project source",
+      "title": "OpenSpiel PyTorch NFSP agent",
+      "url": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/python/pytorch/nfsp.py",
+      "locations": ["ReservoirBuffer.append", "_sample_episode_policy", "step", "add_transition"],
+      "paraphrase": "Separates Q and average networks; samples mode once per episode; stores BR-mode behavior in reservoir; masks illegal average-policy actions; learns Q from transitions in average mode too. Current implementation stores BR probability vectors rather than only sampled action labels."
+    },
+    {
+      "id": "openspiel_external_mccfr",
+      "kind": "official project source",
+      "title": "OpenSpiel external_sampling_mccfr.py",
+      "url": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/python/algorithms/external_sampling_mccfr.py",
+      "locations": ["ExternalSamplingSolver.__init__ lines 30-46", "_full_update_average", "_update_regrets"],
+      "paraphrase": "SIMPLE averaging is explicitly flagged as problematic for more than two players: importance sampling correction must include additional sampled players, and zero opponent reach can suppress another player's updates. FULL averaging traverses separately using own reach. SIMPLE remains default for speed and empirical performance, and matches Pluribus's choice."
+    },
+    {
+      "id": "openspiel_exploitability",
+      "kind": "official project source",
+      "title": "OpenSpiel exploitability.py and best_response.py",
+      "url": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/python/algorithms/exploitability.py",
+      "related_url": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/python/algorithms/best_response.py",
+      "locations": ["nash_conv", "exploitability", "BestResponsePolicy.best_response_action"],
+      "paraphrase": "NashConv sums players' exact unilateral improvements. exploitability is restricted to two-player constant-sum sequential games and divides NashConv by two. BR action selection aggregates chance/opponent-weighted values across an information set, rather than choosing different actions for hidden states."
+    },
+    {
+      "id": "pokerrl_nfsp",
+      "kind": "author-maintained implementation; not original NFSP authors",
+      "title": "PokerRL Neural-Fictitous-Self-Play SeatActor",
+      "url": "https://github.com/EricSteinberger/Neural-Fictitous-Self-Play/blob/4462845f159554b9a9812e3af43d07c2b5cd2059/NFSP/workers/la/SeatActor.py",
+      "locations": ["init", "act", "update_if_terminal", "_pick_training_policy"],
+      "paraphrase": "Keeps separate BR/average mode per environment, refreshes mode at termination, adds RL experiences from all modes, and adds SL behavior only in BR mode. Optional exclusion of random exploration actions is a configurable implementation variant."
+    },
+    {
+      "id": "pokerrl_deepcfr",
+      "kind": "author-maintained implementation; not original Deep CFR authors",
+      "title": "PokerRL Deep CFR MultiOutcomeSampler",
+      "url": "https://github.com/EricSteinberger/Deep-CFR/blob/2e664ebbe5bf3c8f8ab56057205cbe4c2c7baeb5/DeepCFR/workers/la/sampling_algorithms/MultiOutcomeSampler.py",
+      "locations": ["class documentation", "_get_n_a_to_sample", "_traverser_act"],
+      "paraphrase": "Supports sampling multiple traverser actions; setting sample count None enumerates all legal traverser actions as external sampling. Its explicit sampled-action scaling illustrates why merely truncating the traversal is not interchangeable with the original estimator."
+    }
+  ],
+  "provenance": {
+    "research_date_utc": "2026-11-23",
+    "code_commits_observed_via_github_tree_api": {"google-deepmind/open_spiel": "4956843d7375e29a4c986425c66f897d7ac15340", "EricSteinberger/Neural-Fictitous-Self-Play": "4462845f159554b9a9812e3af43d07c2b5cd2059", "EricSteinberger/Deep-CFR": "2e664ebbe5bf3c8f8ab56057205cbe4c2c7baeb5", "EricSteinberger/PokerRL": "e02ea667061b96912e424231da071b6f20a262f7"},
+    "note": "Paper and source-code facts are paraphrased, with section/function pointers. Engineering recommendation and limits are this experiment's inference, not paper claims. No external code was copied into references.py. Research timing is recorded separately in research-timing.json."
+  }
+}

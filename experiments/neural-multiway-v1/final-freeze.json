@@ -1,0 +1,281 @@
+{
+  "final_games_played": 0,
+  "format": "zoom8-neural-final-freeze-v1",
+  "inputs": {
+    "ablation": "none",
+    "anchor_sha256": "fa62bc36f68c062164c549cd3e7d0654005cd04adc80705bb1d609fe0e7971f9",
+    "arm_order": [
+      "random_legal",
+      "teacher",
+      "student_b",
+      "blueprint_v1",
+      "nn_0_seed11",
+      "nn_0_seed22",
+      "nn_0_seed33",
+      "nn_0_seed9000001",
+      "nn_100003_seed11",
+      "nn_100005_seed33",
+      "nn_100023_seed22",
+      "nn_1000000_seed11",
+      "nn_1000000_seed33",
+      "nn_1000007_seed22"
+    ],
+    "benchmark_source_sha256": "e0ccbcfc1a7222391c50e9ce75ef8c3772fd3e97247ae63e5556a6584dfc3cd1",
+    "blueprint_profile": {
+      "bb": 200,
+      "cap_bb": 5,
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "postflop_fractions": [
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "preflop_open_bb": [
+        4,
+        5
+      ],
+      "preflop_raise_multipliers": [
+        [
+          2,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        20000,
+        20000,
+        20000,
+        20000,
+        20000,
+        20000,
+        20000,
+        20000
+      ]
+    },
+    "blueprint_profile_sha256": "69bf872aaf2418d9e2181015bf70f9f202ccab265932463b680bf5652124f9bc",
+    "blueprint_v1_sha256": "3c556ba5dde2eb51d344233e9719f067fb24251cb8a19f3c6116a81f31c402cc",
+    "cap_seconds": 1800,
+    "checkpoints": [
+      {
+        "arm": "nn_0_seed11",
+        "path": "models/neural-multiway-v1/seed11-0.json",
+        "seed": 11,
+        "sha256": "ea85aed52ca0502c42b49369700504c16ad5d7c985c242f12eff2d10ce2868a1",
+        "stage_collected_decision_transitions": 0
+      },
+      {
+        "arm": "nn_0_seed22",
+        "path": "models/neural-multiway-v1/seed22-0.json",
+        "seed": 22,
+        "sha256": "ee905e2f20047a5de86d155b724b09455c068e295edeb694ae9cede1f4ea4024",
+        "stage_collected_decision_transitions": 0
+      },
+      {
+        "arm": "nn_0_seed33",
+        "path": "models/neural-multiway-v1/seed33-0.json",
+        "seed": 33,
+        "sha256": "a37e57994cf7913cb3bd02e38eeedb72f744814bc1886ab125740fea43fb75e3",
+        "stage_collected_decision_transitions": 0
+      },
+      {
+        "arm": "nn_0_seed9000001",
+        "path": "models/neural-multiway-v1/control-fold-check.json",
+        "seed": 9000001,
+        "sha256": "68c25fdd65bb278fc306c6e4dfc191d996d935af1117ad92af37e6af1aece311",
+        "stage_collected_decision_transitions": 0
+      },
+      {
+        "arm": "nn_100003_seed11",
+        "path": "models/neural-multiway-v1/seed11-100003.json",
+        "seed": 11,
+        "sha256": "073a3516549d61697a354655d073a0271c15de3423e2f638bb9e95f62b0bed0e",
+        "stage_collected_decision_transitions": 100003
+      },
+      {
+        "arm": "nn_100005_seed33",
+        "path": "models/neural-multiway-v1/seed33-100005.json",
+        "seed": 33,
+        "sha256": "81deac125e17430ef5c0bec07d400b18302b2219bef114f6420fe1ccc081caa7",
+        "stage_collected_decision_transitions": 100005
+      },
+      {
+        "arm": "nn_100023_seed22",
+        "path": "models/neural-multiway-v1/seed22-100023.json",
+        "seed": 22,
+        "sha256": "99948ae4f2295ead3bfec456488e5df0ded70e64bc5aaafcc78c3edf2450143f",
+        "stage_collected_decision_transitions": 100023
+      },
+      {
+        "arm": "nn_1000000_seed11",
+        "path": "models/neural-multiway-v1/seed11-1000000.json",
+        "seed": 11,
+        "sha256": "e6a33a5b0ef61601572bfa22a533f526651b993c2a945acb4bdc515a44d83ed7",
+        "stage_collected_decision_transitions": 1000000
+      },
+      {
+        "arm": "nn_1000000_seed33",
+        "path": "models/neural-multiway-v1/seed33-1000000.json",
+        "seed": 33,
+        "sha256": "7bfe9f933b4fa087f85f75b87a3de2a0de71dea10a9f74315a945738833aa1cb",
+        "stage_collected_decision_transitions": 1000000
+      },
+      {
+        "arm": "nn_1000007_seed22",
+        "path": "models/neural-multiway-v1/seed22-1000007.json",
+        "seed": 22,
+        "sha256": "40dcc02fe68d791a9a4b707e1f83537e9f705f13854e75ea831af4d262519a37",
+        "stage_collected_decision_transitions": 1000007
+      }
+    ],
+    "cluster_deals": 6,
+    "criteria": {
+      "development_report_sha256": "e8d4cb67889ea1416ff00ebdd270c8351c6873b3194771905e2deb858e05b83a",
+      "final_once": true,
+      "max_cvar10_drop_bb": 5.0,
+      "max_source_loss_bb100": 25.0,
+      "maximum_final_deals_per_source_style": 768,
+      "maximum_final_wall_seconds": 1800,
+      "nonstatistical_requirements": [
+        "No Teacher labels/fallback",
+        "Toy arithmetic/legality and learning diagnostics explicitly distinguished",
+        "Postflop utility and independent generalization evidence; nonuniform outputs alone insufficient",
+        "No claim of human strength or multiplayer Nash convergence"
+      ],
+      "precision_estimates_from_100k": [
+        {
+          "expected_standard_error_at_max_final_clusters": 16.900169041595728,
+          "normal_80pct_power_effect_approx_bb100": 47.34751358693458,
+          "note": "Development-only variance extrapolation; no guarantee of final variance or effect.",
+          "original3_clusters": 288,
+          "seed": 11,
+          "standard_error_bb100": 47.80089653004517
+        },
+        {
+          "expected_standard_error_at_max_final_clusters": 17.825198098252944,
+          "normal_80pct_power_effect_approx_bb100": 49.93907499206545,
+          "note": "Development-only variance extrapolation; no guarantee of final variance or effect.",
+          "original3_clusters": 288,
+          "seed": 22,
+          "standard_error_bb100": 50.41727380507283
+        },
+        {
+          "expected_standard_error_at_max_final_clusters": 16.434460446672137,
+          "normal_80pct_power_effect_approx_bb100": 46.042784387396665,
+          "note": "Development-only variance extrapolation; no guarantee of final variance or effect.",
+          "original3_clusters": 288,
+          "seed": 33,
+          "standard_error_bb100": 46.48367370793586
+        }
+      ],
+      "rationale": "Research comparison to preceding same-seed neural checkpoint: at most5BB bottom-decile mean worsening and25BB/100 source noninferiority margin. These are not permission to replace Teacher, nor evidence of acceptable real-money risk. Require at least two seeds, positive paired lower95 vs random overall and original3, positive vs preceding same-seed stage, and all engineering/math/generalization checks. Do not relax after seeing 1M or blind data.",
+      "recorded_utc": "2026-11-23T08:32:35.553294+00:00",
+      "status": "FROZEN_NUMERIC_RESEARCH_FEASIBILITY_MARGINS_BEFORE_1M_DEVELOPMENT_AND_FINAL"
+    },
+    "deal_seed_domain": "3a6cc3e4d1598b27",
+    "deals_per_cell": 768,
+    "deck_domain": "ac47091e6db283f5",
+    "engine_source_sha256": "7371baa0144e2011be66b432a33c96cbaf652eb672e28b2c00a6cd04c418a9a0",
+    "executable_sha256": "6ab479b9daf7d6d4931aab82b820e5de45371f25131aa47e6ba6d43ac7f43e76",
+    "fees": {
+      "cap_bb": 5,
+      "rake_bps": 500,
+      "rake_preflop": false
+    },
+    "hand_class_order": [
+      "pairs",
+      "broadway",
+      "suited_other",
+      "offsuit_other"
+    ],
+    "historical_pools": [],
+    "network": "average",
+    "neural_inference_source_sha256": "31a172e693e819f51f2c35b270e9eff1a780f657ee3fb1d764b1b68c767d68f6",
+    "newparams_mechanism": "Frozen practice-quality NPC mechanism with independently generated parameters; shared generic rank/price utilities and response tree remain disclosed. This pressure-test source is not a strategy oracle and is excluded from the mandatory original-three-source evidence subset. Pure neural selfplay training never calls any evaluation population.",
+    "newparams_npc_source_sha256": "c3a2139b14c4a2a8d254b6a609781d44899422a14907e1ce7343d1870010c073",
+    "on_menu_opponents": false,
+    "opponent_source_sha256": "289c2d477af8d3c88fa73969e4b6acc3159b9d507dc663d64d54ac18b3cc3b08",
+    "phase": "final",
+    "population_seed_domain": "950eb62a7f431cd8",
+    "population_seeds": [
+      "7690a2704695ec8f",
+      "6693000bd81372c4",
+      "d10ea1c4b2cae0ad",
+      "dfd152403adaac06",
+      "1ae8c8361b373e9c",
+      "2b9a6a1d13c6006a"
+    ],
+    "probe_configuration": {
+      "enabled": false,
+      "limit": 2048
+    },
+    "seat_order": [
+      "BTN",
+      "SB",
+      "BB",
+      "UTG",
+      "UTG+1",
+      "LJ",
+      "HJ",
+      "CO"
+    ],
+    "source_order": [
+      "audit_recipes",
+      "rank_price_tree",
+      "categorical_budget",
+      "newparams_practice_npc",
+      "unseen_history_regime",
+      "frozen_teacher_pool"
+    ],
+    "stack_bb": 100,
+    "stacks_btn_first_ticks": [
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000,
+      20000
+    ],
+    "student_sha256": "d926442bf4fc5dc1dbe53faa3dc76454c64593ab32f7bea6dbabb3221d6d04ea",
+    "style_order": [
+      "tight_aggressive",
+      "loose_aggressive",
+      "loose_passive",
+      "tight_weak",
+      "mixed",
+      "unseen_combination"
+    ],
+    "teacher_sha256": "facd2ac9bd25a54668a37ce0071c326265230ac30c55e35748227bca90430a7d",
+    "training_seed_domain": "7e2a641db905f3c8"
+  },
+  "inputs_sha256": "ee44892bf2d8ed3b95cb9802e9e792ba63cdb96a93d0a8ecc7256fe70cff1d85"
+}

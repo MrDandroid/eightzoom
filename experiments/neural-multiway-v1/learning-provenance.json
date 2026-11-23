@@ -1,0 +1,12 @@
+{
+  "recorded_utc": "2026-11-23T08:28:43.900242+00:00",
+  "learning_implementation_sha256": {
+    "candidate/src/neural_multiway.rs": "7ef6396d14cfb27c1fc85025b8fd5985af1fb1eb36fec0fcb0a4f05b1f4817f6",
+    "neural_multiway/model.py": "f8839b4373e25039404397ab256d014fd4674e64ce8f6cc71e85e34c126d6dfc",
+    "neural_multiway/training.py": "9ea93b86441a1ca2aeed28076e6d2befcba2f2bb6f230f252df0774ef061ad6e",
+    "configs/neural-multiway-v1.json": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+    "configs/neural-multiway-v1-profile.json": "88b1972b5a6cc57caac207fb622c21f68f629fe511f35eea747435c0898eefdd"
+  },
+  "training_sampler_sha256": "0c9eacfad95cd9c329bce367a654ce88a87d86cbe6de4e3acc52902eccfcff4b",
+  "post_100k_changes": "Resume sampler guard, optional bounded reproduction budget CLI, evaluation diagnostics/reporting only. No changes to model forward, learning objective, sampling or main training configuration. Historical exact source before guard not attested by this later manifest; sampler bytes were pinned before 1M."
+}
