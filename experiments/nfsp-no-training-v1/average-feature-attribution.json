@@ -1,0 +1,1171 @@
+{
+  "diagnostic_only": true,
+  "comparisons": [
+    {
+      "ablation": "cards_postflop",
+      "overall": {
+        "random_legal": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "teacher": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "student_b": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "blueprint_v1": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "nn_100003_seed11": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": -83.68836805555556,
+          "lower95": -163.55612969159998,
+          "upper95": -3.8206064195111367
+        },
+        "nn_100005_seed33": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": -194.3343460648148,
+          "lower95": -305.8511991427254,
+          "upper95": -82.81749298690421
+        },
+        "nn_100023_seed22": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": -132.51251446759258,
+          "lower95": -238.51425361351954,
+          "upper95": -26.510775321665605
+        },
+        "nn_1000000_seed11": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 130.1820023148148,
+          "lower95": 59.710346938405706,
+          "upper95": 200.6536576912239
+        },
+        "nn_1000000_seed33": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 25.07125289351852,
+          "lower95": -48.68289651255108,
+          "upper95": 98.82540229958812
+        },
+        "nn_1000007_seed22": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": -47.23936631944444,
+          "lower95": -121.86735678718793,
+          "upper95": 27.388624148299044
+        }
+      },
+      "mandatory_original_three_sources": {
+        "random_legal": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "teacher": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "student_b": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "blueprint_v1": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "nn_100003_seed11": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": -68.63078703703704,
+          "lower95": -153.04987062146796,
+          "upper95": 15.78829654739387
+        },
+        "nn_100005_seed33": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": -35.02589699074074,
+          "lower95": -191.58522763424787,
+          "upper95": 121.5334336527664
+        },
+        "nn_100023_seed22": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 9.601851851851851,
+          "lower95": -146.20958785520628,
+          "upper95": 165.41329155890998
+        },
+        "nn_1000000_seed11": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 72.66710069444444,
+          "lower95": -26.092687545696748,
+          "upper95": 171.42688893458563
+        },
+        "nn_1000000_seed33": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 127.86820023148148,
+          "lower95": 23.845470535153865,
+          "upper95": 231.8909299278091
+        },
+        "nn_1000007_seed22": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": -1.505931712962963,
+          "lower95": -105.65635123411055,
+          "upper95": 102.64448780818462
+        }
+      },
+      "by_source": {
+        "audit_recipes": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -49.49305555555556,
+            "lower95": -202.32876401466297,
+            "upper95": 103.34265290355187
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 207.04383680555554,
+            "lower95": -65.6063671932339,
+            "upper95": 479.694040804345
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 26.07248263888889,
+            "lower95": -284.70909773670473,
+            "upper95": 336.85406301448256
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 13.679253472222221,
+            "lower95": -123.30257287006037,
+            "upper95": 150.66107981450483
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 77.16840277777777,
+            "lower95": -74.54992331573166,
+            "upper95": 228.8867288712872
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 9.600694444444445,
+            "lower95": -188.15056635826602,
+            "upper95": 207.35195524715493
+          }
+        },
+        "rank_price_tree": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -140.42491319444446,
+            "lower95": -287.7569300563564,
+            "upper95": 6.90710366746751
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -453.9479166666667,
+            "lower95": -716.715849966826,
+            "upper95": -191.17998336650737
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -72.83159722222223,
+            "lower95": -270.89327912941457,
+            "upper95": 125.23008468497011
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 53.900173611111114,
+            "lower95": -143.30571018632637,
+            "upper95": 251.1060574085486
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -105.53949652777777,
+            "lower95": -266.425193090044,
+            "upper95": 55.34620003448845
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -41.8359375,
+            "lower95": -192.90597542694834,
+            "upper95": 109.23410042694834
+          }
+        },
+        "categorical_budget": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -15.97439236111111,
+            "lower95": -154.08216942786498,
+            "upper95": 122.13338470564275
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 141.82638888888889,
+            "lower95": -136.04461642197188,
+            "upper95": 419.6973941997496
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 75.56467013888889,
+            "lower95": -211.97875641024726,
+            "upper95": 363.10809668802506
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 150.421875,
+            "lower95": -23.15024432433762,
+            "upper95": 323.9939943243376
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 411.97569444444446,
+            "lower95": 191.78510243303478,
+            "upper95": 632.1662864558541
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 27.717447916666668,
+            "lower95": -161.2218848586137,
+            "upper95": 216.656780691947
+          }
+        },
+        "newparams_practice_npc": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -117.83072916666667,
+            "lower95": -350.0567709587797,
+            "upper95": 114.39531262544632
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -353.5651041666667,
+            "lower95": -511.4466223235346,
+            "upper95": -195.68358600979877
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -379.46484375,
+            "lower95": -621.0684523470536,
+            "upper95": -137.86123515294634
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 241.05121527777777,
+            "lower95": 118.1008984355524,
+            "upper95": 364.00153212000316
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -183.15755208333334,
+            "lower95": -326.2671452314015,
+            "upper95": -40.04795893526517
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -182.30208333333334,
+            "lower95": -347.1168416252687,
+            "upper95": -17.48732504139798
+          }
+        },
+        "unseen_history_regime": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -14.38064236111111,
+            "lower95": -192.9522619395639,
+            "upper95": 164.19097721734167
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -344.88368055555554,
+            "lower95": -659.4356935049678,
+            "upper95": -30.33166760614324
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -173.84765625,
+            "lower95": -420.8242903499196,
+            "upper95": 73.12897784991958
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 208.19357638888889,
+            "lower95": 11.990088037627658,
+            "upper95": 404.3970647401501
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -66.015625,
+            "lower95": -227.22848532007373,
+            "upper95": 95.19723532007373
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 13.665364583333334,
+            "lower95": -187.74172914542694,
+            "upper95": 215.07245831209363
+          }
+        },
+        "frozen_teacher_pool": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -164.02647569444446,
+            "lower95": -446.30815007422456,
+            "upper95": 118.25519868533564
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -362.47960069444446,
+            "lower95": -683.7728437053728,
+            "upper95": -41.18635768351612
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -270.5681423611111,
+            "lower95": -528.7244304888291,
+            "upper95": -12.411854233393115
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 113.84592013888889,
+            "lower95": -79.5218651867554,
+            "upper95": 307.2137054645332
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 15.99609375,
+            "lower95": -211.97712253033362,
+            "upper95": 243.96931003033362
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -110.28168402777777,
+            "lower95": -297.74266576039327,
+            "upper95": 77.17929770483775
+          }
+        }
+      },
+      "control_note": "Random and frozen Blueprint should match exactly; Teacher/Student may have deadline-sensitive baseline variation. Historical Teacher opponent pools remain descriptive; original-three-source inference is mandatory.",
+      "interpretation": "Positive normal-minus-masked evidence attributes useful terminal performance to the removed feature channel on these held-out trajectories. A null/negative interval does not establish useful generalization from that channel. Coverage and nonuniform outputs alone are insufficient. This diagnostic is not a final feasibility exam."
+    },
+    {
+      "ablation": "history_postflop",
+      "overall": {
+        "random_legal": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "teacher": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "student_b": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "blueprint_v1": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "nn_100003_seed11": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": -7.262586805555555,
+          "lower95": -58.6103955740369,
+          "upper95": 44.085221962925786
+        },
+        "nn_100005_seed33": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 60.3169849537037,
+          "lower95": -13.373633205311698,
+          "upper95": 134.0076031127191
+        },
+        "nn_100023_seed22": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": -3.4856047453703702,
+          "lower95": -66.78432463890546,
+          "upper95": 59.81311514816471
+        },
+        "nn_1000000_seed11": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 43.292751736111114,
+          "lower95": -17.283371721743528,
+          "upper95": 103.86887519396575
+        },
+        "nn_1000000_seed33": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 19.73017939814815,
+          "lower95": -35.21176078788321,
+          "upper95": 74.6721195841795
+        },
+        "nn_1000007_seed22": {
+          "terminal_hands": 6912,
+          "clusters": 144,
+          "normal_minus_masked_bb100": 31.098958333333332,
+          "lower95": -28.959486294744398,
+          "upper95": 91.15740296141107
+        }
+      },
+      "mandatory_original_three_sources": {
+        "random_legal": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "teacher": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "student_b": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "blueprint_v1": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 0.0,
+          "lower95": 0.0,
+          "upper95": 0.0
+        },
+        "nn_100003_seed11": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": -94.82942708333333,
+          "lower95": -161.04205135801513,
+          "upper95": -28.616802808651528
+        },
+        "nn_100005_seed33": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": -8.352575231481481,
+          "lower95": -115.46729045303557,
+          "upper95": 98.76213999007261
+        },
+        "nn_100023_seed22": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": -6.135561342592593,
+          "lower95": -89.44426511029528,
+          "upper95": 77.17314242511009
+        },
+        "nn_1000000_seed11": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 78.71151620370371,
+          "lower95": -13.872975628200578,
+          "upper95": 171.296008035608
+        },
+        "nn_1000000_seed33": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 18.288483796296298,
+          "lower95": -47.88538175335727,
+          "upper95": 84.46234934594986
+        },
+        "nn_1000007_seed22": {
+          "terminal_hands": 3456,
+          "clusters": 72,
+          "normal_minus_masked_bb100": 37.016927083333336,
+          "lower95": -56.23112321135881,
+          "upper95": 130.2649773780255
+        }
+      },
+      "by_source": {
+        "audit_recipes": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -139.83420138888889,
+            "lower95": -225.99184440096167,
+            "upper95": -53.67655837681609
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 33.92274305555556,
+            "lower95": -117.38121480708402,
+            "upper95": 185.22670091819515
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 6.373697916666667,
+            "lower95": -137.40273470457205,
+            "upper95": 150.15013053790537
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 86.99001736111111,
+            "lower95": -47.74163953829748,
+            "upper95": 221.7216742605197
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 45.4765625,
+            "lower95": -58.645585815947186,
+            "upper95": 149.5987108159472
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 39.67144097222222,
+            "lower95": -126.83429089823227,
+            "upper95": 206.17717284267673
+          }
+        },
+        "rank_price_tree": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 4.189236111111111,
+            "lower95": -114.41858620558483,
+            "upper95": 122.79705842780706
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -85.96831597222223,
+            "lower95": -292.739646405109,
+            "upper95": 120.80301446066454
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -54.88758680555556,
+            "lower95": -155.73902047269306,
+            "upper95": 45.96384686158194
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -55.431423611111114,
+            "lower95": -235.48315021286135,
+            "upper95": 124.62030299063912
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -57.375,
+            "lower95": -135.24833734247872,
+            "upper95": 20.49833734247872
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 85.22092013888889,
+            "lower95": -65.69715172777197,
+            "upper95": 236.13899200554974
+          }
+        },
+        "categorical_budget": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -148.84331597222223,
+            "lower95": -282.880809070075,
+            "upper95": -14.805822874369454
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 26.98784722222222,
+            "lower95": -166.9574780606168,
+            "upper95": 220.93317250506126
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 30.10720486111111,
+            "lower95": -147.71401676636196,
+            "upper95": 207.9284264885842
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 204.57595486111111,
+            "lower95": 41.55525210585927,
+            "upper95": 367.59665761636296
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 66.76388888888889,
+            "lower95": -83.25326312136974,
+            "upper95": 216.7810408991475
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -13.84157986111111,
+            "lower95": -180.4440011886134,
+            "upper95": 152.76084146639118
+          }
+        },
+        "newparams_practice_npc": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 34.696614583333336,
+            "lower95": -98.94734748525963,
+            "upper95": 168.3405766519263
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 194.45963541666666,
+            "lower95": -35.50328087739919,
+            "upper95": 424.4225517107325
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -91.14236111111111,
+            "lower95": -259.0437605853284,
+            "upper95": 76.75903836310621
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 25.3359375,
+            "lower95": -93.06601409654857,
+            "upper95": 143.73788909654857
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -86.25607638888889,
+            "lower95": -202.26146013033036,
+            "upper95": 29.749307352552606
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 35.390625,
+            "lower95": -78.79663772082002,
+            "upper95": 149.57788772082
+          }
+        },
+        "unseen_history_regime": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 251.93055555555554,
+            "lower95": 119.6565542499902,
+            "upper95": 384.20455686112086
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 184.62065972222223,
+            "lower95": 34.10329862443561,
+            "upper95": 335.1380208200088
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 30.20486111111111,
+            "lower95": -119.45175297778596,
+            "upper95": 179.8614752000082
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 114.8046875,
+            "lower95": -31.798800678606938,
+            "upper95": 261.40817567860694
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 128.75477430555554,
+            "lower95": -45.722517844461436,
+            "upper95": 303.2320664555725
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 16.194010416666668,
+            "lower95": -140.49357425228834,
+            "upper95": 172.88159508562165
+          }
+        },
+        "frozen_teacher_pool": {
+          "random_legal": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "teacher": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "student_b": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "blueprint_v1": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 0.0,
+            "lower95": 0.0,
+            "upper95": 0.0
+          },
+          "nn_100003_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -45.71440972222222,
+            "lower95": -187.5008132059315,
+            "upper95": 96.07199376148705
+          },
+          "nn_100005_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 7.879340277777778,
+            "lower95": -121.31268947799504,
+            "upper95": 137.07137003355058
+          },
+          "nn_100023_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 58.43055555555556,
+            "lower95": -118.17964417458576,
+            "upper95": 235.0407552856969
+          },
+          "nn_1000000_seed11": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": -116.51866319444444,
+            "lower95": -255.9539684674312,
+            "upper95": 22.916642078542296
+          },
+          "nn_1000000_seed33": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 21.016927083333332,
+            "lower95": -138.23069651445206,
+            "upper95": 180.26455068111875
+          },
+          "nn_1000007_seed22": {
+            "terminal_hands": 1152,
+            "clusters": 24,
+            "normal_minus_masked_bb100": 23.958333333333332,
+            "lower95": -94.38896765094019,
+            "upper95": 142.30563431760686
+          }
+        }
+      },
+      "control_note": "Random and frozen Blueprint should match exactly; Teacher/Student may have deadline-sensitive baseline variation. Historical Teacher opponent pools remain descriptive; original-three-source inference is mandatory.",
+      "interpretation": "Positive normal-minus-masked evidence attributes useful terminal performance to the removed feature channel on these held-out trajectories. A null/negative interval does not establish useful generalization from that channel. Coverage and nonuniform outputs alone are insufficient. This diagnostic is not a final feasibility exam."
+    }
+  ]
+}

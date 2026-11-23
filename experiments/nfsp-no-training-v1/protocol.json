@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "frozen_utc": "2026-11-23T12:41:19.3560060+00:00",
+  "diagnostic_only": true,
+  "formal_acceptance": false,
+  "models": [
+    "models/neural-multiway-v1/seed11-100003.json",
+    "models/neural-multiway-v1/seed11-1000000.json",
+    "models/neural-multiway-v1/seed22-100023.json",
+    "models/neural-multiway-v1/seed22-1000007.json",
+    "models/neural-multiway-v1/seed33-100005.json",
+    "models/neural-multiway-v1/seed33-1000000.json"
+  ],
+  "model_provenance": [
+    {
+      "seed": 11,
+      "stage": 100003,
+      "path": "models/neural-multiway-v1/seed11-100003.json",
+      "sha256": "073a3516549d61697a354655d073a0271c15de3423e2f638bb9e95f62b0bed0e"
+    },
+    {
+      "seed": 11,
+      "stage": 1000000,
+      "path": "models/neural-multiway-v1/seed11-1000000.json",
+      "sha256": "e6a33a5b0ef61601572bfa22a533f526651b993c2a945acb4bdc515a44d83ed7"
+    },
+    {
+      "seed": 22,
+      "stage": 100023,
+      "path": "models/neural-multiway-v1/seed22-100023.json",
+      "sha256": "99948ae4f2295ead3bfec456488e5df0ded70e64bc5aaafcc78c3edf2450143f"
+    },
+    {
+      "seed": 22,
+      "stage": 1000007,
+      "path": "models/neural-multiway-v1/seed22-1000007.json",
+      "sha256": "40dcc02fe68d791a9a4b707e1f83537e9f705f13854e75ea831af4d262519a37"
+    },
+    {
+      "seed": 33,
+      "stage": 100005,
+      "path": "models/neural-multiway-v1/seed33-100005.json",
+      "sha256": "81deac125e17430ef5c0bec07d400b18302b2219bef114f6420fe1ccc081caa7"
+    },
+    {
+      "seed": 33,
+      "stage": 1000000,
+      "path": "models/neural-multiway-v1/seed33-1000000.json",
+      "sha256": "7bfe9f933b4fa087f85f75b87a3de2a0de71dea10a9f74315a945738833aa1cb"
+    }
+  ],
+  "deals_per_source_style": 24,
+  "per_run_seconds": 480,
+  "maximum_runs": 6,
+  "cpu_evaluator_threads": 8,
+  "device_forward": "cpu",
+  "source_count": 6,
+  "style_count": 6,
+  "independent_clusters_per_run": 144,
+  "hero_hands_per_arm_per_run": 6912,
+  "deck_scope": "Existing development domain only; overlaps previous diagnostics, not a new blind holdout",
+  "runs": [
+    {
+      "name": "average-none",
+      "ablation": "none",
+      "head": "average"
+    },
+    {
+      "name": "q-none",
+      "ablation": "none",
+      "head": "q"
+    },
+    {
+      "name": "average-cards-postflop",
+      "ablation": "cards-postflop",
+      "head": "average"
+    },
+    {
+      "name": "average-history-postflop",
+      "ablation": "history-postflop",
+      "head": "average"
+    },
+    {
+      "name": "q-cards-postflop",
+      "ablation": "cards-postflop",
+      "head": "q"
+    },
+    {
+      "name": "q-history-postflop",
+      "ablation": "history-postflop",
+      "head": "q"
+    }
+  ],
+  "analysis": "Existing stratified independent-deck-cluster paired confidence intervals; compare fixed heads and masked inputs only",
+  "inference_limits": [
+    "No promotion decision",
+    "No human-strength claim",
+    "No true-Q oracle",
+    "Masking may be outside training support",
+    "Exploration, historical averaging, fit and representation may remain confounded"
+  ],
+  "stop": [
+    "Global 120-minute deadline",
+    "Per-run 480 seconds; incomplete report stops remaining simulations",
+    "No automatic repetition or sample expansion"
+  ]
+}

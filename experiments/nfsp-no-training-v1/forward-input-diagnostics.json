@@ -1,0 +1,1370 @@
+{
+  "source_sha256": "4bcbd5b58622bc34bcb8846b533b42088b40f2beca14d7da47a8d26ddd8d04b3",
+  "count": 1024,
+  "by_street_count": {
+    "preflop": 256,
+    "flop": 256,
+    "turn": 256,
+    "river": 256
+  },
+  "selection": "first at most256 observations per street in frozen saved probes; arrival order is recorded in file hash; no labels",
+  "models": [
+    {
+      "seed": 11,
+      "stage": 100003,
+      "heads": {
+        "avg": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.3309836983680725,
+              "greedy_action_change_fraction": 0.4140625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.22692742943763733,
+                  "greedy_action_change_fraction": 0.47265625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.39189890027046204,
+                  "greedy_action_change_fraction": 0.41015625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4205637276172638,
+                  "greedy_action_change_fraction": 0.48828125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.2845446467399597,
+                  "greedy_action_change_fraction": 0.28515625
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.1616876870393753,
+              "greedy_action_change_fraction": 0.203125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09179794788360596,
+                  "greedy_action_change_fraction": 0.15234375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.12893898785114288,
+                  "greedy_action_change_fraction": 0.16015625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.23167401552200317,
+                  "greedy_action_change_fraction": 0.28515625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.1943398118019104,
+                  "greedy_action_change_fraction": 0.21484375
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.40791642665863037,
+              "greedy_action_change_fraction": 0.5,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.21796199679374695,
+                  "greedy_action_change_fraction": 0.421875
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4451945424079895,
+                  "greedy_action_change_fraction": 0.5078125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5022424459457397,
+                  "greedy_action_change_fraction": 0.55859375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.46626681089401245,
+                  "greedy_action_change_fraction": 0.51171875
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.4071158468723297,
+              "greedy_action_change_fraction": 0.5146484375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.2442835122346878,
+                  "greedy_action_change_fraction": 0.4921875
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4292232394218445,
+                  "greedy_action_change_fraction": 0.48046875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.46942272782325745,
+                  "greedy_action_change_fraction": 0.578125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4855339527130127,
+                  "greedy_action_change_fraction": 0.5078125
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.11538895964622498,
+          "greedy_fold_fraction": 0.099609375
+        },
+        "q": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.06810896098613739,
+              "greedy_action_change_fraction": 0.3876953125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04367078095674515,
+                  "greedy_action_change_fraction": 0.3984375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.05944289267063141,
+                  "greedy_action_change_fraction": 0.46484375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07750579714775085,
+                  "greedy_action_change_fraction": 0.30859375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09181637316942215,
+                  "greedy_action_change_fraction": 0.37890625
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.018172509968280792,
+              "greedy_action_change_fraction": 0.126953125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.011973673477768898,
+                  "greedy_action_change_fraction": 0.12109375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.016626998782157898,
+                  "greedy_action_change_fraction": 0.22265625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.01831117458641529,
+                  "greedy_action_change_fraction": 0.09375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.02577819675207138,
+                  "greedy_action_change_fraction": 0.0703125
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.09378232061862946,
+              "greedy_action_change_fraction": 0.4501953125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.044122569262981415,
+                  "greedy_action_change_fraction": 0.40625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.08157909661531448,
+                  "greedy_action_change_fraction": 0.55859375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.10464681684970856,
+                  "greedy_action_change_fraction": 0.42578125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.14478081464767456,
+                  "greedy_action_change_fraction": 0.41015625
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.08884602785110474,
+              "greedy_action_change_fraction": 0.435546875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03682629391551018,
+                  "greedy_action_change_fraction": 0.3515625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07940836250782013,
+                  "greedy_action_change_fraction": 0.53515625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09356729686260223,
+                  "greedy_action_change_fraction": 0.38671875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.1455821692943573,
+                  "greedy_action_change_fraction": 0.46875
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.13745996356010437,
+          "greedy_fold_fraction": 0.1171875
+        }
+      }
+    },
+    {
+      "seed": 11,
+      "stage": 1000000,
+      "heads": {
+        "avg": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.3858470320701599,
+              "greedy_action_change_fraction": 0.5361328125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.22455734014511108,
+                  "greedy_action_change_fraction": 0.3828125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4504720866680145,
+                  "greedy_action_change_fraction": 0.640625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4385325014591217,
+                  "greedy_action_change_fraction": 0.5859375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4298262596130371,
+                  "greedy_action_change_fraction": 0.53515625
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.2500855028629303,
+              "greedy_action_change_fraction": 0.3388671875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.17246738076210022,
+                  "greedy_action_change_fraction": 0.2734375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.268141508102417,
+                  "greedy_action_change_fraction": 0.37109375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.27996984124183655,
+                  "greedy_action_change_fraction": 0.35546875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.27976328134536743,
+                  "greedy_action_change_fraction": 0.35546875
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.3716813921928406,
+              "greedy_action_change_fraction": 0.47265625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.16304269433021545,
+                  "greedy_action_change_fraction": 0.2421875
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4303051233291626,
+                  "greedy_action_change_fraction": 0.5859375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.40026262402534485,
+                  "greedy_action_change_fraction": 0.47265625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4931151568889618,
+                  "greedy_action_change_fraction": 0.58984375
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.3833232522010803,
+              "greedy_action_change_fraction": 0.50390625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.16913537681102753,
+                  "greedy_action_change_fraction": 0.2734375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.43509888648986816,
+                  "greedy_action_change_fraction": 0.58984375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.44919830560684204,
+                  "greedy_action_change_fraction": 0.59765625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4798605144023895,
+                  "greedy_action_change_fraction": 0.5546875
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.14084398746490479,
+          "greedy_fold_fraction": 0.1494140625
+        },
+        "q": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.07784789800643921,
+              "greedy_action_change_fraction": 0.5732421875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04523620754480362,
+                  "greedy_action_change_fraction": 0.4140625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.06201973930001259,
+                  "greedy_action_change_fraction": 0.5546875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09262770414352417,
+                  "greedy_action_change_fraction": 0.7109375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.11150792241096497,
+                  "greedy_action_change_fraction": 0.61328125
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.034197621047496796,
+              "greedy_action_change_fraction": 0.25,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.021387357264757156,
+                  "greedy_action_change_fraction": 0.26171875
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.02900770679116249,
+                  "greedy_action_change_fraction": 0.296875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03704895079135895,
+                  "greedy_action_change_fraction": 0.2421875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04934646934270859,
+                  "greedy_action_change_fraction": 0.19921875
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.051029983907938004,
+              "greedy_action_change_fraction": 0.33984375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03457382693886757,
+                  "greedy_action_change_fraction": 0.36328125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.040484704077243805,
+                  "greedy_action_change_fraction": 0.35546875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.05682554095983505,
+                  "greedy_action_change_fraction": 0.34375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07223586738109589,
+                  "greedy_action_change_fraction": 0.296875
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.04820739105343819,
+              "greedy_action_change_fraction": 0.3291015625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.030823344364762306,
+                  "greedy_action_change_fraction": 0.34765625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.040813349187374115,
+                  "greedy_action_change_fraction": 0.390625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.05343769118189812,
+                  "greedy_action_change_fraction": 0.29296875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.06775517761707306,
+                  "greedy_action_change_fraction": 0.28515625
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.13580013811588287,
+          "greedy_fold_fraction": 0.076171875
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "stage": 100023,
+      "heads": {
+        "avg": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.4832880198955536,
+              "greedy_action_change_fraction": 0.6572265625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.17390526831150055,
+                  "greedy_action_change_fraction": 0.48828125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5718966722488403,
+                  "greedy_action_change_fraction": 0.7578125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.6465405225753784,
+                  "greedy_action_change_fraction": 0.8125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5408096313476562,
+                  "greedy_action_change_fraction": 0.5703125
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.2504734992980957,
+              "greedy_action_change_fraction": 0.3193359375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.08898848295211792,
+                  "greedy_action_change_fraction": 0.1953125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.127046138048172,
+                  "greedy_action_change_fraction": 0.140625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.29246005415916443,
+                  "greedy_action_change_fraction": 0.359375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4933992624282837,
+                  "greedy_action_change_fraction": 0.58203125
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.43665820360183716,
+              "greedy_action_change_fraction": 0.5791015625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.19153276085853577,
+                  "greedy_action_change_fraction": 0.4375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4814436137676239,
+                  "greedy_action_change_fraction": 0.61328125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4866064488887787,
+                  "greedy_action_change_fraction": 0.59375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5870500206947327,
+                  "greedy_action_change_fraction": 0.671875
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.42988359928131104,
+              "greedy_action_change_fraction": 0.5947265625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.18697774410247803,
+                  "greedy_action_change_fraction": 0.46484375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.504559338092804,
+                  "greedy_action_change_fraction": 0.671875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5011743903160095,
+                  "greedy_action_change_fraction": 0.609375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5268229842185974,
+                  "greedy_action_change_fraction": 0.6328125
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.1439368724822998,
+          "greedy_fold_fraction": 0.142578125
+        },
+        "q": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.08905676752328873,
+              "greedy_action_change_fraction": 0.4287109375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.031552620232105255,
+                  "greedy_action_change_fraction": 0.328125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.08654987812042236,
+                  "greedy_action_change_fraction": 0.48828125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.10738256573677063,
+                  "greedy_action_change_fraction": 0.55078125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.13074201345443726,
+                  "greedy_action_change_fraction": 0.34765625
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.021597299724817276,
+              "greedy_action_change_fraction": 0.12890625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.015145868994295597,
+                  "greedy_action_change_fraction": 0.1328125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.022442158311605453,
+                  "greedy_action_change_fraction": 0.1875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.024055562913417816,
+                  "greedy_action_change_fraction": 0.109375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.02474561147391796,
+                  "greedy_action_change_fraction": 0.0859375
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.1004260927438736,
+              "greedy_action_change_fraction": 0.4404296875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03561832755804062,
+                  "greedy_action_change_fraction": 0.34765625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07738804817199707,
+                  "greedy_action_change_fraction": 0.44140625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.1195492148399353,
+                  "greedy_action_change_fraction": 0.5
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.1691487729549408,
+                  "greedy_action_change_fraction": 0.47265625
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.09167353063821793,
+              "greedy_action_change_fraction": 0.4189453125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03555798530578613,
+                  "greedy_action_change_fraction": 0.390625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.0738697424530983,
+                  "greedy_action_change_fraction": 0.4375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.10330116003751755,
+                  "greedy_action_change_fraction": 0.45703125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.15396524965763092,
+                  "greedy_action_change_fraction": 0.390625
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.13636711239814758,
+          "greedy_fold_fraction": 0.07421875
+        }
+      }
+    },
+    {
+      "seed": 22,
+      "stage": 1000007,
+      "heads": {
+        "avg": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.39350736141204834,
+              "greedy_action_change_fraction": 0.5302734375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.21409837901592255,
+                  "greedy_action_change_fraction": 0.40625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.41089197993278503,
+                  "greedy_action_change_fraction": 0.63671875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4784965217113495,
+                  "greedy_action_change_fraction": 0.6015625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4705425500869751,
+                  "greedy_action_change_fraction": 0.4765625
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.2631717920303345,
+              "greedy_action_change_fraction": 0.3447265625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.11404236406087875,
+                  "greedy_action_change_fraction": 0.22265625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.18611320853233337,
+                  "greedy_action_change_fraction": 0.27734375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.30452707409858704,
+                  "greedy_action_change_fraction": 0.390625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.44800451397895813,
+                  "greedy_action_change_fraction": 0.48828125
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.38546156883239746,
+              "greedy_action_change_fraction": 0.541015625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.157002791762352,
+                  "greedy_action_change_fraction": 0.3359375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.38620609045028687,
+                  "greedy_action_change_fraction": 0.5859375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4618319571018219,
+                  "greedy_action_change_fraction": 0.60546875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5368053913116455,
+                  "greedy_action_change_fraction": 0.63671875
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.3693944215774536,
+              "greedy_action_change_fraction": 0.4970703125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.14959794282913208,
+                  "greedy_action_change_fraction": 0.2890625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.38362210988998413,
+                  "greedy_action_change_fraction": 0.5703125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4302417039871216,
+                  "greedy_action_change_fraction": 0.5546875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5141159296035767,
+                  "greedy_action_change_fraction": 0.57421875
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.12301120162010193,
+          "greedy_fold_fraction": 0.1171875
+        },
+        "q": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.09734240174293518,
+              "greedy_action_change_fraction": 0.5107421875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.037849508225917816,
+                  "greedy_action_change_fraction": 0.43359375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09508141130208969,
+                  "greedy_action_change_fraction": 0.55859375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.11403582245111465,
+                  "greedy_action_change_fraction": 0.5390625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.14240285754203796,
+                  "greedy_action_change_fraction": 0.51171875
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.04154747724533081,
+              "greedy_action_change_fraction": 0.2783203125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.016871580854058266,
+                  "greedy_action_change_fraction": 0.2890625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04017568379640579,
+                  "greedy_action_change_fraction": 0.25
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.050004392862319946,
+                  "greedy_action_change_fraction": 0.32421875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.059138257056474686,
+                  "greedy_action_change_fraction": 0.25
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.0766383558511734,
+              "greedy_action_change_fraction": 0.443359375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.02907198667526245,
+                  "greedy_action_change_fraction": 0.34765625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07436937093734741,
+                  "greedy_action_change_fraction": 0.51171875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.08515793830156326,
+                  "greedy_action_change_fraction": 0.4609375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.11795413494110107,
+                  "greedy_action_change_fraction": 0.453125
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.08132430911064148,
+              "greedy_action_change_fraction": 0.4541015625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03399593010544777,
+                  "greedy_action_change_fraction": 0.40234375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07572213560342789,
+                  "greedy_action_change_fraction": 0.4765625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09147949516773224,
+                  "greedy_action_change_fraction": 0.453125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.12409965693950653,
+                  "greedy_action_change_fraction": 0.484375
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.14089632034301758,
+          "greedy_fold_fraction": 0.146484375
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "stage": 100005,
+      "heads": {
+        "avg": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.5923402309417725,
+              "greedy_action_change_fraction": 0.701171875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4643772542476654,
+                  "greedy_action_change_fraction": 0.84375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.7532899379730225,
+                  "greedy_action_change_fraction": 0.859375
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5264075994491577,
+                  "greedy_action_change_fraction": 0.48828125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.6252859234809875,
+                  "greedy_action_change_fraction": 0.61328125
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.306267648935318,
+              "greedy_action_change_fraction": 0.416015625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.11627959460020065,
+                  "greedy_action_change_fraction": 0.2578125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.20497773587703705,
+                  "greedy_action_change_fraction": 0.32421875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.3382759690284729,
+                  "greedy_action_change_fraction": 0.46875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5655373334884644,
+                  "greedy_action_change_fraction": 0.61328125
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.45109373331069946,
+              "greedy_action_change_fraction": 0.568359375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.209357351064682,
+                  "greedy_action_change_fraction": 0.41796875
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.462022989988327,
+                  "greedy_action_change_fraction": 0.6015625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5535638928413391,
+                  "greedy_action_change_fraction": 0.6171875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5794306993484497,
+                  "greedy_action_change_fraction": 0.63671875
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.44181233644485474,
+              "greedy_action_change_fraction": 0.55859375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.20110583305358887,
+                  "greedy_action_change_fraction": 0.39453125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4501883387565613,
+                  "greedy_action_change_fraction": 0.62890625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4992213249206543,
+                  "greedy_action_change_fraction": 0.56640625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.6167339086532593,
+                  "greedy_action_change_fraction": 0.64453125
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.15042883157730103,
+          "greedy_fold_fraction": 0.158203125
+        },
+        "q": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.08121293783187866,
+              "greedy_action_change_fraction": 0.3369140625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04840458184480667,
+                  "greedy_action_change_fraction": 0.3515625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09974656999111176,
+                  "greedy_action_change_fraction": 0.3203125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09899820387363434,
+                  "greedy_action_change_fraction": 0.28125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07770237326622009,
+                  "greedy_action_change_fraction": 0.39453125
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.017199432477355003,
+              "greedy_action_change_fraction": 0.158203125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.009309719316661358,
+                  "greedy_action_change_fraction": 0.1953125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.018422050401568413,
+                  "greedy_action_change_fraction": 0.14453125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.020630113780498505,
+                  "greedy_action_change_fraction": 0.16796875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.020435845479369164,
+                  "greedy_action_change_fraction": 0.125
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.06312990188598633,
+              "greedy_action_change_fraction": 0.326171875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.029628094285726547,
+                  "greedy_action_change_fraction": 0.3046875
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.06277742981910706,
+                  "greedy_action_change_fraction": 0.28515625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07181287556886673,
+                  "greedy_action_change_fraction": 0.38671875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.08830120414495468,
+                  "greedy_action_change_fraction": 0.328125
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.05965784192085266,
+              "greedy_action_change_fraction": 0.310546875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03175955265760422,
+                  "greedy_action_change_fraction": 0.3125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.06599093228578568,
+                  "greedy_action_change_fraction": 0.29296875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.06913372874259949,
+                  "greedy_action_change_fraction": 0.34375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07174714654684067,
+                  "greedy_action_change_fraction": 0.29296875
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.15219122171401978,
+          "greedy_fold_fraction": 0.1220703125
+        }
+      }
+    },
+    {
+      "seed": 33,
+      "stage": 1000000,
+      "heads": {
+        "avg": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.4795423150062561,
+              "greedy_action_change_fraction": 0.60546875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.363655686378479,
+                  "greedy_action_change_fraction": 0.6328125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5599554181098938,
+                  "greedy_action_change_fraction": 0.63671875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4803524315357208,
+                  "greedy_action_change_fraction": 0.5859375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.5142057538032532,
+                  "greedy_action_change_fraction": 0.56640625
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.30395206809043884,
+              "greedy_action_change_fraction": 0.462890625,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.1515081822872162,
+                  "greedy_action_change_fraction": 0.27734375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.273104190826416,
+                  "greedy_action_change_fraction": 0.54296875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.3215909004211426,
+                  "greedy_action_change_fraction": 0.4296875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.469605028629303,
+                  "greedy_action_change_fraction": 0.6015625
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.3271593153476715,
+              "greedy_action_change_fraction": 0.4599609375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.17393045127391815,
+                  "greedy_action_change_fraction": 0.30078125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.35317283868789673,
+                  "greedy_action_change_fraction": 0.5546875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.36405807733535767,
+                  "greedy_action_change_fraction": 0.4765625
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.4174759089946747,
+                  "greedy_action_change_fraction": 0.5078125
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.3459739089012146,
+              "greedy_action_change_fraction": 0.4833984375,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.16790513694286346,
+                  "greedy_action_change_fraction": 0.30859375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.3655901253223419,
+                  "greedy_action_change_fraction": 0.56640625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.3801344633102417,
+                  "greedy_action_change_fraction": 0.5
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.47026586532592773,
+                  "greedy_action_change_fraction": 0.55859375
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.11279195547103882,
+          "greedy_fold_fraction": 0.1181640625
+        },
+        "q": {
+          "comparisons": {
+            "no_cards": {
+              "mean_policy_tv": 0.10703057050704956,
+              "greedy_action_change_fraction": 0.5830078125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04931334778666496,
+                  "greedy_action_change_fraction": 0.46484375
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.09997308254241943,
+                  "greedy_action_change_fraction": 0.61328125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.12213823199272156,
+                  "greedy_action_change_fraction": 0.6484375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.1566976010799408,
+                  "greedy_action_change_fraction": 0.60546875
+                }
+              }
+            },
+            "no_history": {
+              "mean_policy_tv": 0.03058083914220333,
+              "greedy_action_change_fraction": 0.2392578125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.020933177322149277,
+                  "greedy_action_change_fraction": 0.22265625
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.033902425318956375,
+                  "greedy_action_change_fraction": 0.25390625
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03368547558784485,
+                  "greedy_action_change_fraction": 0.23046875
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.033802278339862823,
+                  "greedy_action_change_fraction": 0.25
+                }
+              }
+            },
+            "suit_cycle": {
+              "mean_policy_tv": 0.06299103796482086,
+              "greedy_action_change_fraction": 0.4169921875,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.03527495265007019,
+                  "greedy_action_change_fraction": 0.328125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04895785078406334,
+                  "greedy_action_change_fraction": 0.3671875
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.06689237058162689,
+                  "greedy_action_change_fraction": 0.4609375
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.10083897411823273,
+                  "greedy_action_change_fraction": 0.51171875
+                }
+              }
+            },
+            "suit_reverse": {
+              "mean_policy_tv": 0.060134463012218475,
+              "greedy_action_change_fraction": 0.453125,
+              "by_street": {
+                "preflop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.034746162593364716,
+                  "greedy_action_change_fraction": 0.36328125
+                },
+                "flop": {
+                  "count": 256,
+                  "mean_policy_tv": 0.04744642227888107,
+                  "greedy_action_change_fraction": 0.453125
+                },
+                "turn": {
+                  "count": 256,
+                  "mean_policy_tv": 0.07293064892292023,
+                  "greedy_action_change_fraction": 0.48828125
+                },
+                "river": {
+                  "count": 256,
+                  "mean_policy_tv": 0.08541461825370789,
+                  "greedy_action_change_fraction": 0.5078125
+                }
+              }
+            }
+          },
+          "raw_fold_probability": 0.14095091819763184,
+          "greedy_fold_fraction": 0.099609375
+        }
+      }
+    }
+  ],
+  "limits": "TV of softmax(Q) is an uncalibrated numeric sensitivity only; Q policy is argmax. Zeroing inputs is out-of-support. Consistent suit renaming preserves poker rules but is not a profit measurement."
+}

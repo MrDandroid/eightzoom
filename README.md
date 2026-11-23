@@ -2,7 +2,7 @@
 
 八人桌 1/2/4 活 Straddle 现金局 AI 研究项目。每席独立 50–300 个原始 BB；默认抽水 5%、每手封顶 5BB、翻前结束不抽水。保留上游 MIT 许可证和版权声明。
 
-当前项目方针见[Project Charter V2](docs/PROJECT_CHARTER_V2.md)，准备状态见[项目盘点与实施准备报告](docs/PROJECT_PREPARATION_REPORT_V2.md)，本地七份PDF的来源与Cash/MTT边界见[资料清单](docs/POKER_KNOWLEDGE_CATALOG_V1.md)。目标以普通常客为主；目前没有目标真人牌谱。云API供应商/预算及无训练诊断机时尚待确认，当前仅完成轻量盘点，没有开始新训练、批量归因或Research Agent实施。
+当前项目方针见[Project Charter V2](docs/PROJECT_CHARTER_V2.md)，准备状态见[项目盘点与实施准备报告](docs/PROJECT_PREPARATION_REPORT_V2.md)，资料边界见[资料清单](docs/POKER_KNOWLEDGE_CATALOG_V1.md)。目标以普通常客为主；目前没有目标真人牌谱。研究入口确定为ChatGPT登录的Codex，额外API预算0美元；120分钟上限内的[NFSP无训练诊断](docs/NFSP_NO_TRAINING_DIAGNOSTIC_V1.md)已完成。没有启动新训练或正式盲测，Teacher和所有已发布权重保持原样；新架构及独立后台仍未实施。
 
 ## Neural Multiway Learning V1（2026-11-23，独立实验分支）
 

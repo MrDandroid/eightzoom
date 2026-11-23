@@ -1,0 +1,355 @@
+{
+  "seed": 11,
+  "stage": 1000000,
+  "sha256_before": "e257739fc3fe2c677595e9b197a4f6a237d93864a1d68f15608fd28f8dd61457",
+  "cumulative_street_samples": [
+    648824,
+    218124,
+    95149,
+    37903
+  ],
+  "cumulative_position_samples": [
+    104869,
+    157493,
+    132089,
+    116687,
+    129321,
+    128836,
+    121088,
+    109617
+  ],
+  "reservoir": {
+    "coverage": {
+      "count": 100000,
+      "by_street": [
+        63157,
+        22323,
+        10358,
+        4162
+      ],
+      "by_position": [
+        9977,
+        15879,
+        13313,
+        12131,
+        13486,
+        12438,
+        12141,
+        10635
+      ],
+      "actions": [
+        33186,
+        39682,
+        9566,
+        5514,
+        2750,
+        1833,
+        1618,
+        1529,
+        1381,
+        1173,
+        919,
+        567,
+        282
+      ],
+      "illegal_labels": 0,
+      "visible_card_count_violations": 0,
+      "visible_card_collision_violations": 0,
+      "history_length": {
+        "median": 8.0,
+        "max": 37
+      },
+      "by_street_actions": [
+        [
+          25626,
+          23193,
+          3524,
+          1703,
+          2750,
+          1833,
+          1618,
+          1529,
+          1381,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          5392,
+          9402,
+          3337,
+          1832,
+          0,
+          0,
+          0,
+          0,
+          0,
+          880,
+          751,
+          492,
+          237
+        ],
+        [
+          1537,
+          5063,
+          2046,
+          1238,
+          0,
+          0,
+          0,
+          0,
+          0,
+          237,
+          143,
+          61,
+          33
+        ],
+        [
+          631,
+          2024,
+          659,
+          741,
+          0,
+          0,
+          0,
+          0,
+          0,
+          56,
+          25,
+          14,
+          12
+        ]
+      ]
+    },
+    "retained": 100000,
+    "stream_seen": 102449,
+    "sampled_without_replacement": 4096,
+    "split": "alternating random sample indices; frequency baseline fit half only; neural model may have trained on every retained item",
+    "by_street": [
+      {
+        "street": 0,
+        "test_labels": 1296,
+        "average_label_logloss": 0.9602583646774292,
+        "mask_street_frequency_logloss": 1.1972844954414095,
+        "uniform_logloss": 1.25985110660628,
+        "average_top1_label_accuracy": 0.6141975308641975,
+        "current_q_matches_historical_behavior": 0.47453703703703703,
+        "average_mass_on_current_q_action": 0.48854681849479675,
+        "average_fold_probability": 0.3796197772026062,
+        "q_fold_fraction": 0.2924382716049383
+      },
+      {
+        "street": 1,
+        "test_labels": 464,
+        "average_label_logloss": 0.6005870699882507,
+        "mask_street_frequency_logloss": 1.0615084847608343,
+        "uniform_logloss": 1.1188984676764238,
+        "average_top1_label_accuracy": 0.7543103448275862,
+        "current_q_matches_historical_behavior": 0.5064655172413793,
+        "average_mass_on_current_q_action": 0.49855610728263855,
+        "average_fold_probability": 0.23559823632240295,
+        "q_fold_fraction": 0.2435344827586207
+      },
+      {
+        "street": 2,
+        "test_labels": 206,
+        "average_label_logloss": 0.5195555686950684,
+        "mask_street_frequency_logloss": 0.9293657642936095,
+        "uniform_logloss": 1.0397890275329937,
+        "average_top1_label_accuracy": 0.8203883495145631,
+        "current_q_matches_historical_behavior": 0.6019417475728155,
+        "average_mass_on_current_q_action": 0.5738797783851624,
+        "average_fold_probability": 0.12492518126964569,
+        "q_fold_fraction": 0.12135922330097088
+      },
+      {
+        "street": 3,
+        "test_labels": 82,
+        "average_label_logloss": 0.39737585186958313,
+        "mask_street_frequency_logloss": 0.986728566777506,
+        "uniform_logloss": 1.0017140288221724,
+        "average_top1_label_accuracy": 0.8414634146341463,
+        "current_q_matches_historical_behavior": 0.5,
+        "average_mass_on_current_q_action": 0.5210150480270386,
+        "average_fold_probability": 0.15855400264263153,
+        "q_fold_fraction": 0.0975609756097561
+      }
+    ]
+  },
+  "replay": {
+    "coverage": {
+      "count": 20000,
+      "by_street": [
+        12208,
+        4425,
+        2303,
+        1064
+      ],
+      "by_position": [
+        2028,
+        3306,
+        2586,
+        2385,
+        2673,
+        2536,
+        2327,
+        2159
+      ],
+      "actions": [
+        6288,
+        8192,
+        2098,
+        1016,
+        535,
+        403,
+        314,
+        321,
+        256,
+        251,
+        137,
+        136,
+        53
+      ],
+      "illegal_labels": 0,
+      "visible_card_count_violations": 0,
+      "visible_card_collision_violations": 0,
+      "history_length": {
+        "median": 8.0,
+        "max": 36
+      },
+      "by_street_actions": [
+        [
+          4695,
+          4623,
+          731,
+          330,
+          535,
+          403,
+          314,
+          321,
+          256,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1069,
+          1917,
+          704,
+          290,
+          0,
+          0,
+          0,
+          0,
+          0,
+          183,
+          103,
+          115,
+          44
+        ],
+        [
+          347,
+          1121,
+          506,
+          230,
+          0,
+          0,
+          0,
+          0,
+          0,
+          50,
+          28,
+          15,
+          6
+        ],
+        [
+          177,
+          531,
+          157,
+          166,
+          0,
+          0,
+          0,
+          0,
+          0,
+          18,
+          6,
+          6,
+          3
+        ]
+      ]
+    },
+    "sampled_without_replacement": 4096,
+    "nonterminal_nonzero_rewards": 0,
+    "reward_scale_bb": 100.0,
+    "reward_min_bb": -100.0,
+    "reward_max_bb": 495.5,
+    "age_transitions_p50_p95_max": [
+      19396.0,
+      19396.0,
+      29397.0
+    ],
+    "terminal_fold_count": 1297,
+    "terminal_fold_reward_plus_prior_commit_max_abs_bb": 0.02382659912109375,
+    "fold_tolerance_note": "Saved seat commits use FP16; compare with up to 0.05BB quantization tolerance",
+    "independent_double_q_target_exact_match": true,
+    "by_street": [
+      {
+        "street": 0,
+        "sampled": 2496,
+        "terminal": 1138,
+        "q_fold_fraction": 0.2724358974358974,
+        "q_check_call_fraction": 0.4286858974358974,
+        "td_mae_bb": 16.387805938720703,
+        "td_bias_pred_minus_target_bb": -1.1022135019302368,
+        "terminal_mae_bb": 13.726346015930176,
+        "terminal_zero_predictor_mae_bb": 17.832382202148438,
+        "terminal_bias_bb": -3.971102476119995,
+        "mean_max_q_bb": 14.803555488586426
+      },
+      {
+        "street": 1,
+        "sampled": 901,
+        "terminal": 363,
+        "q_fold_fraction": 0.2142064372918979,
+        "q_check_call_fraction": 0.42175360710321863,
+        "td_mae_bb": 32.319175720214844,
+        "td_bias_pred_minus_target_bb": 0.9140744209289551,
+        "terminal_mae_bb": 40.419498443603516,
+        "terminal_zero_predictor_mae_bb": 67.31473541259766,
+        "terminal_bias_bb": -5.421513557434082,
+        "mean_max_q_bb": 23.560379028320312
+      },
+      {
+        "street": 2,
+        "sampled": 510,
+        "terminal": 208,
+        "q_fold_fraction": 0.1392156862745098,
+        "q_check_call_fraction": 0.46078431372549017,
+        "td_mae_bb": 46.76576232910156,
+        "td_bias_pred_minus_target_bb": -9.43655776977539,
+        "terminal_mae_bb": 62.091552734375,
+        "terminal_zero_predictor_mae_bb": 98.34812927246094,
+        "terminal_bias_bb": -22.727052688598633,
+        "mean_max_q_bb": 23.3427677154541
+      },
+      {
+        "street": 3,
+        "sampled": 189,
+        "terminal": 144,
+        "q_fold_fraction": 0.21164021164021163,
+        "q_check_call_fraction": 0.2804232804232804,
+        "td_mae_bb": 55.15372848510742,
+        "td_bias_pred_minus_target_bb": -5.846446514129639,
+        "terminal_mae_bb": 63.36894226074219,
+        "terminal_zero_predictor_mae_bb": 104.06100463867188,
+        "terminal_bias_bb": -8.807442665100098,
+        "mean_max_q_bb": 30.903669357299805
+      }
+    ],
+    "limits": "TD/terminal residuals are on retained behavior, with stochastic terminal rewards and changing opponents. They do not measure true Q error or causal contribution to losses."
+  },
+  "on_disk_and_loaded_q_unchanged": true
+}

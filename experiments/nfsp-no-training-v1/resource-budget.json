@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "purpose": "Existing NFSP read-only diagnostics; no training or formal blind test",
+  "started_utc": "2026-11-23T12:34:35Z",
+  "deadline_utc": "2026-11-23T14:34:35Z",
+  "maximum_wall_seconds": 7200,
+  "extra_api_budget_usd": 0,
+  "model_entry": "Existing ChatGPT-authenticated Codex session only",
+  "base_commit": "7d280095d35fb6936e97cf65ea5a56df1c49904b",
+  "allowed": [
+    "source and saved model/state inspection",
+    "read-only forward diagnostics",
+    "bounded development paired simulation",
+    "reports"
+  ],
+  "forbidden": [
+    "training",
+    "optimizer update",
+    "formal blind test",
+    "Teacher or published policy change",
+    "API key usage",
+    "automatic budget extension"
+  ],
+  "priority": [
+    "data and model audit",
+    "Greedy DQN versus average policy",
+    "card and history usage",
+    "necessary small paired simulation"
+  ]
+}

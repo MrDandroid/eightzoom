@@ -1,0 +1,82 @@
+{
+  "recorded_utc": "2026-11-23T12:51:40.347003+00:00",
+  "archives": [
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\average-none.json",
+      "archive_path": "experiments\\nfsp-no-training-v1\\average-none.json.gz",
+      "original_sha256": "68b1040e3b9b9c0b6ea06d692890fd4ca9f1bd2d778320d34f9fac011caa3fe4",
+      "archive_sha256": "12883b2e022574f715c78b7a03099d709a1cd22c512371b50fe5f8e879b536c2",
+      "original_bytes": 3444661,
+      "archive_bytes": 258657
+    },
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\average-cards-postflop.json",
+      "archive_path": "experiments\\nfsp-no-training-v1\\average-cards-postflop.json.gz",
+      "original_sha256": "11d726128bb26d58c872d21282ddba6a8fa6dfc7f455d75f57bbc2b3a31b1ac0",
+      "archive_sha256": "905bcd6d5a1ee74615c3cade206746f20645e00ad112da607e69a6dbd952e7f9",
+      "original_bytes": 3398323,
+      "archive_bytes": 251222
+    },
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\average-history-postflop.json",
+      "archive_path": "experiments\\nfsp-no-training-v1\\average-history-postflop.json.gz",
+      "original_sha256": "900149bb1d8af72ec6fcb99e4ed9e9ba653fbabf3334e2e25f8eacf5469011a1",
+      "archive_sha256": "b9291b90ae30eedb7c568081665da2b1f76a25f5872d00011d46156fb03e7255",
+      "original_bytes": 3399339,
+      "archive_bytes": 256616
+    },
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\q-none.json",
+      "archive_path": "experiments\\nfsp-no-training-v1\\q-none.json.gz",
+      "original_sha256": "19a92e7aa24720546468e403da45a57249e0b05fa410da243ad31316d43138c1",
+      "archive_sha256": "46f957676ca782b3adec88b4b2e3291b6194c2c703ac51a8278ad1d46a5ccc45",
+      "original_bytes": 3440055,
+      "archive_bytes": 263543
+    },
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\q-cards-postflop.json",
+      "archive_path": "experiments\\nfsp-no-training-v1\\q-cards-postflop.json.gz",
+      "original_sha256": "335206a7710acb2dc4124f1429aaf8321b20e7330c58d34e8c0601792c74972d",
+      "archive_sha256": "9442ec8ad1a85ab6c1ca31d583c0da2e61d4b5f1df103a3554b2c91f0b963185",
+      "original_bytes": 3395013,
+      "archive_bytes": 261194
+    },
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\q-history-postflop.json",
+      "archive_path": "experiments\\nfsp-no-training-v1\\q-history-postflop.json.gz",
+      "original_sha256": "62970b155263a395d1126b37552f5b342240f7101d8559e27738b2b745d7ade8",
+      "archive_sha256": "2abd3a2b82541327d99b6a5cb95f92f600fafcabbb73d7e34f6c68178cdf559f",
+      "original_bytes": 3394482,
+      "archive_bytes": 263159
+    },
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\average-none-probes.jsonl",
+      "archive_path": "experiments\\nfsp-no-training-v1\\average-none-probes.jsonl.gz",
+      "original_sha256": "4bcbd5b58622bc34bcb8846b533b42088b40f2beca14d7da47a8d26ddd8d04b3",
+      "archive_sha256": "d545e952399cf9fcc86b2955bbf802f33b9cf4884f7623bb9bfbfafa1be1779c",
+      "original_bytes": 17010063,
+      "archive_bytes": 1205471
+    },
+    {
+      "original_path": "experiments\\generated\\nfsp-no-training-v1\\q-none-probes.jsonl",
+      "archive_path": "experiments\\nfsp-no-training-v1\\q-none-probes.jsonl.gz",
+      "original_sha256": "89c478f0da31b78fd5ca5c62ed0321d310d031953a6c49de31b4ee686e17c6d6",
+      "archive_sha256": "36c166b7b36347adf1a93d6f5a4140a5702a87de322b9f15d5fea5375c914f25",
+      "original_bytes": 17059443,
+      "archive_bytes": 1228859
+    }
+  ],
+  "old_model_and_full_state_hashes_unchanged": true,
+  "runtime_sha256": "6ab479b9daf7d6d4931aab82b820e5de45371f25131aa47e6ba6d43ac7f43e76",
+  "protocol_sha256": "d05251db3cf2199ca7ad035e40f9767413e612d85fb71d7f215681dc0b211123",
+  "budget_sha256": "30dfad316491ea6e82bdbb8cac5a93f89e3a7eb3ca59e07dc0e4bfba38d13132",
+  "diagnostic_script_sha256": "228c2cae300042cc008ff9c741f5d33738f0f406373786e15ac0aaa08ca83be2",
+  "forward_measurement_correction": "Only same FP16 input representation comparisons are published; initial mixed precision run is withdrawn and local only",
+  "limits": "Development diagnostics only; no formal blind test, optimizer step or project model API call",
+  "final_script_sha256": "c307a12784aa81bcb14a7bc7763a8553116a8954014e2004aaa5bd2ae0e75e21",
+  "summary_stage_script_archive": "experiments\\nfsp-no-training-v1\\summary-stage-script.py.gz",
+  "summary_stage_script_original_sha256": "228c2cae300042cc008ff9c741f5d33738f0f406373786e15ac0aaa08ca83be2",
+  "summary_stage_script_archive_sha256": "397e4ea681ec565c4585c782d6cbacfeb94b4b90e645b5e8c353140d5e0a1448",
+  "known_fold_value_sha256": "b31434975a38935394b5e40e69b73ba2246f05edd20e8d17e170cde68ab84f5e",
+  "script_provenance_note": "Original summary-stage hash is preserved; the final script adds only supplemental known_fold measurement and its CLI selector. Archived original script reconstructs exactly to the recorded original hash."
+}
