@@ -4,6 +4,8 @@
 
 当前项目方针见[Project Charter V2](docs/PROJECT_CHARTER_V2.md)，准备状态见[项目盘点与实施准备报告](docs/PROJECT_PREPARATION_REPORT_V2.md)，资料边界见[资料清单](docs/POKER_KNOWLEDGE_CATALOG_V1.md)。目标以普通常客为主；目前没有目标真人牌谱。研究入口确定为ChatGPT登录的Codex，额外API预算0美元；120分钟上限内的[NFSP无训练诊断](docs/NFSP_NO_TRAINING_DIAGNOSTIC_V1.md)已完成。没有启动新训练或正式盲测，Teacher和所有已发布权重保持原样；新架构及独立后台仍未实施。
 
+随后完成[Poker Action Value Oracle V1](docs/POKER_ACTION_VALUE_ORACLE_V1.md)：独立2–8人终局数学、联合范围河牌参考及少量多人Flop/Turn配对诊断。确定值题确认当前NFSP的校准、部分排序和泛化错误；不晋级、不扩大训练。固定合成回应EV不作为真人或历史训练环境的唯一真值。
+
 ## Neural Multiway Learning V1（2026-11-23，独立实验分支）
 
 本轮采用 NFSP：Double DQN 近似最佳回应、仅 BR 行为进入的均匀 reservoir，以及独立平均策略网络。固定八席100BB，使用原规则引擎；训练和纯网络推理不使用 Teacher 标签或回退。三个种子共完成3,000,007条决策样本、184,221手自我对弈；九个策略检查点与六个完整训练状态分别保留。

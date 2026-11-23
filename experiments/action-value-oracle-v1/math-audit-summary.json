@@ -1,0 +1,2512 @@
+{
+  "integer_engine_matches": 30,
+  "side_fold_terminal_matches": 4,
+  "side_fold_targets_bb": [
+    -50.0,
+    -50.0,
+    -50.0,
+    -50.0
+  ],
+  "coverage": {
+    "live_players_at_terminal": {
+      "1": 2,
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4,
+      "6": 4,
+      "7": 4,
+      "8": 4
+    },
+    "no_flop_terminals": 2,
+    "capped_rake_terminals": 14,
+    "unmatched_refund_terminals": 16,
+    "dead_money_terminals": 26,
+    "side_pot_terminals": 12,
+    "royal_tie_terminals": 14,
+    "odd_chip_terminals": 7
+  },
+  "cases": [
+    {
+      "id": "2way-checkdown_random",
+      "players_at_terminal": 2,
+      "board": [
+        40,
+        13,
+        9,
+        44,
+        47
+      ],
+      "rake_ticks": 110,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 2200,
+          "rake": 110,
+          "eligible": [
+            0,
+            5
+          ],
+          "winners": [
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -800,
+        0,
+        0,
+        0,
+        0,
+        1290,
+        -200,
+        -400
+      ],
+      "independent_utilities": [
+        -800,
+        0,
+        0,
+        0,
+        0,
+        1290,
+        -200,
+        -400
+      ]
+    },
+    {
+      "id": "2way-checkdown_royal",
+      "players_at_terminal": 2,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 110,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 2202,
+          "rake": 110,
+          "eligible": [
+            2,
+            5
+          ],
+          "winners": [
+            2,
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        0,
+        0,
+        245,
+        -200,
+        -400,
+        245,
+        0,
+        0
+      ],
+      "independent_utilities": [
+        0,
+        0,
+        245,
+        -200,
+        -400,
+        245,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "2way-flop_shove_random",
+      "players_at_terminal": 2,
+      "board": [
+        18,
+        21,
+        40,
+        5,
+        42
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 30000,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 20600,
+          "rake": 1000,
+          "eligible": [
+            2,
+            7
+          ],
+          "winners": [
+            2
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -200,
+        -400,
+        9600,
+        0,
+        0,
+        0,
+        0,
+        -10000
+      ],
+      "independent_utilities": [
+        -200,
+        -400,
+        9600,
+        0,
+        0,
+        0,
+        0,
+        -10000
+      ]
+    },
+    {
+      "id": "2way-flop_shove_royal",
+      "players_at_terminal": 2,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 30000,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 20600,
+          "rake": 1000,
+          "eligible": [
+            4,
+            7
+          ],
+          "winners": [
+            4,
+            7
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        0,
+        0,
+        0,
+        0,
+        -200,
+        -200,
+        -400,
+        -200
+      ],
+      "independent_utilities": [
+        0,
+        0,
+        0,
+        0,
+        -200,
+        -200,
+        -400,
+        -200
+      ]
+    },
+    {
+      "id": "3way-checkdown_random",
+      "players_at_terminal": 3,
+      "board": [
+        38,
+        7,
+        22,
+        26,
+        44
+      ],
+      "rake_ticks": 150,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 3000,
+          "rake": 150,
+          "eligible": [
+            1,
+            3,
+            6
+          ],
+          "winners": [
+            1
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -400,
+        2050,
+        0,
+        -800,
+        0,
+        0,
+        -800,
+        -200
+      ],
+      "independent_utilities": [
+        -400,
+        2050,
+        0,
+        -800,
+        0,
+        0,
+        -800,
+        -200
+      ]
+    },
+    {
+      "id": "3way-checkdown_royal",
+      "players_at_terminal": 3,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 150,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 3003,
+          "rake": 150,
+          "eligible": [
+            0,
+            3,
+            6
+          ],
+          "winners": [
+            3,
+            6,
+            0
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        150,
+        0,
+        0,
+        150,
+        -200,
+        -400,
+        150,
+        0
+      ],
+      "independent_utilities": [
+        150,
+        0,
+        0,
+        150,
+        -200,
+        -400,
+        150,
+        0
+      ]
+    },
+    {
+      "id": "3way-flop_shove_random",
+      "players_at_terminal": 3,
+      "board": [
+        22,
+        17,
+        47,
+        42,
+        25
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 27099,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 30600,
+          "rake": 840,
+          "eligible": [
+            0,
+            3,
+            5
+          ],
+          "winners": [
+            3
+          ]
+        },
+        {
+          "gross": 5802,
+          "rake": 160,
+          "eligible": [
+            0,
+            5
+          ],
+          "winners": [
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -12901,
+        -200,
+        -400,
+        19760,
+        0,
+        -7259,
+        0,
+        0
+      ],
+      "independent_utilities": [
+        -12901,
+        -200,
+        -400,
+        19760,
+        0,
+        -7259,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "3way-flop_shove_royal",
+      "players_at_terminal": 3,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 27099,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 30600,
+          "rake": 840,
+          "eligible": [
+            0,
+            2,
+            5
+          ],
+          "winners": [
+            5,
+            0,
+            2
+          ]
+        },
+        {
+          "gross": 5802,
+          "rake": 160,
+          "eligible": [
+            2,
+            5
+          ],
+          "winners": [
+            5,
+            2
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -80,
+        0,
+        -160,
+        0,
+        0,
+        -160,
+        -200,
+        -400
+      ],
+      "independent_utilities": [
+        -80,
+        0,
+        -160,
+        0,
+        0,
+        -160,
+        -200,
+        -400
+      ]
+    },
+    {
+      "id": "4way-checkdown_random",
+      "players_at_terminal": 4,
+      "board": [
+        4,
+        28,
+        12,
+        1,
+        44
+      ],
+      "rake_ticks": 190,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 3800,
+          "rake": 190,
+          "eligible": [
+            2,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            6
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -200,
+        -400,
+        -800,
+        0,
+        -800,
+        0,
+        2810,
+        -800
+      ],
+      "independent_utilities": [
+        -200,
+        -400,
+        -800,
+        0,
+        -800,
+        0,
+        2810,
+        -800
+      ]
+    },
+    {
+      "id": "4way-checkdown_royal",
+      "players_at_terminal": 4,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 190,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 3804,
+          "rake": 190,
+          "eligible": [
+            1,
+            3,
+            4,
+            7
+          ],
+          "winners": [
+            4,
+            7,
+            1,
+            3
+          ]
+        }
+      ],
+      "odd_chips_distributed": 2,
+      "engine_utilities": [
+        0,
+        102,
+        0,
+        102,
+        103,
+        -200,
+        -400,
+        103
+      ],
+      "independent_utilities": [
+        0,
+        102,
+        0,
+        102,
+        103,
+        -200,
+        -400,
+        103
+      ]
+    },
+    {
+      "id": "4way-flop_shove_random",
+      "players_at_terminal": 4,
+      "board": [
+        38,
+        35,
+        17,
+        29,
+        46
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 23997,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 40600,
+          "rake": 731,
+          "eligible": [
+            0,
+            1,
+            4,
+            6
+          ],
+          "winners": [
+            0
+          ]
+        },
+        {
+          "gross": 8703,
+          "rake": 157,
+          "eligible": [
+            0,
+            1,
+            6
+          ],
+          "winners": [
+            0
+          ]
+        },
+        {
+          "gross": 6204,
+          "rake": 112,
+          "eligible": [
+            0,
+            1
+          ],
+          "winners": [
+            0
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        38504,
+        -16003,
+        -200,
+        -400,
+        -10000,
+        0,
+        -12901,
+        0
+      ],
+      "independent_utilities": [
+        38504,
+        -16003,
+        -200,
+        -400,
+        -10000,
+        0,
+        -12901,
+        0
+      ]
+    },
+    {
+      "id": "4way-flop_shove_royal",
+      "players_at_terminal": 4,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 23997,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 40600,
+          "rake": 731,
+          "eligible": [
+            1,
+            3,
+            5,
+            6
+          ],
+          "winners": [
+            6,
+            1,
+            3,
+            5
+          ]
+        },
+        {
+          "gross": 8703,
+          "rake": 157,
+          "eligible": [
+            3,
+            5,
+            6
+          ],
+          "winners": [
+            6,
+            3,
+            5
+          ]
+        },
+        {
+          "gross": 6204,
+          "rake": 112,
+          "eligible": [
+            5,
+            6
+          ],
+          "winners": [
+            6,
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 3,
+      "engine_utilities": [
+        -400,
+        -33,
+        0,
+        -85,
+        0,
+        -142,
+        -140,
+        -200
+      ],
+      "independent_utilities": [
+        -400,
+        -33,
+        0,
+        -85,
+        0,
+        -142,
+        -140,
+        -200
+      ]
+    },
+    {
+      "id": "5way-checkdown_random",
+      "players_at_terminal": 5,
+      "board": [
+        26,
+        34,
+        17,
+        31,
+        23
+      ],
+      "rake_ticks": 230,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 4600,
+          "rake": 230,
+          "eligible": [
+            0,
+            3,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            7
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -800,
+        -200,
+        -400,
+        -800,
+        0,
+        -800,
+        -800,
+        3570
+      ],
+      "independent_utilities": [
+        -800,
+        -200,
+        -400,
+        -800,
+        0,
+        -800,
+        -800,
+        3570
+      ]
+    },
+    {
+      "id": "5way-checkdown_royal",
+      "players_at_terminal": 5,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 230,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 4605,
+          "rake": 230,
+          "eligible": [
+            0,
+            2,
+            3,
+            4,
+            5
+          ],
+          "winners": [
+            5,
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        74,
+        0,
+        74,
+        74,
+        74,
+        74,
+        -200,
+        -400
+      ],
+      "independent_utilities": [
+        74,
+        0,
+        74,
+        74,
+        74,
+        74,
+        -200,
+        -400
+      ]
+    },
+    {
+      "id": "5way-flop_shove_random",
+      "players_at_terminal": 5,
+      "board": [
+        10,
+        17,
+        15,
+        26,
+        7
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 20993,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 50600,
+          "rake": 652,
+          "eligible": [
+            0,
+            1,
+            2,
+            5,
+            7
+          ],
+          "winners": [
+            7
+          ]
+        },
+        {
+          "gross": 11604,
+          "rake": 150,
+          "eligible": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "winners": [
+            7
+          ]
+        },
+        {
+          "gross": 9306,
+          "rake": 120,
+          "eligible": [
+            0,
+            1,
+            2
+          ],
+          "winners": [
+            1
+          ]
+        },
+        {
+          "gross": 6008,
+          "rake": 78,
+          "eligible": [
+            0,
+            2
+          ],
+          "winners": [
+            2,
+            0
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -16042,
+        -6817,
+        -16042,
+        -200,
+        -400,
+        -10000,
+        0,
+        48501
+      ],
+      "independent_utilities": [
+        -16042,
+        -6817,
+        -16042,
+        -200,
+        -400,
+        -10000,
+        0,
+        48501
+      ]
+    },
+    {
+      "id": "5way-flop_shove_royal",
+      "players_at_terminal": 5,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 20993,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 50600,
+          "rake": 652,
+          "eligible": [
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            7,
+            2,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "gross": 11604,
+          "rake": 150,
+          "eligible": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            7,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "gross": 9306,
+          "rake": 120,
+          "eligible": [
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            7,
+            5,
+            6
+          ]
+        },
+        {
+          "gross": 6008,
+          "rake": 78,
+          "eligible": [
+            5,
+            7
+          ],
+          "winners": [
+            7,
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 5,
+      "engine_utilities": [
+        -200,
+        -400,
+        -10,
+        0,
+        -47,
+        -128,
+        -89,
+        -126
+      ],
+      "independent_utilities": [
+        -200,
+        -400,
+        -10,
+        0,
+        -47,
+        -128,
+        -89,
+        -126
+      ]
+    },
+    {
+      "id": "6way-checkdown_random",
+      "players_at_terminal": 6,
+      "board": [
+        14,
+        0,
+        10,
+        44,
+        8
+      ],
+      "rake_ticks": 270,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 5400,
+          "rake": 270,
+          "eligible": [
+            0,
+            1,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            0
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        4330,
+        -800,
+        -200,
+        -400,
+        -800,
+        -800,
+        -800,
+        -800
+      ],
+      "independent_utilities": [
+        4330,
+        -800,
+        -200,
+        -400,
+        -800,
+        -800,
+        -800,
+        -800
+      ]
+    },
+    {
+      "id": "6way-checkdown_royal",
+      "players_at_terminal": 6,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 270,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 5406,
+          "rake": 270,
+          "eligible": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "winners": [
+            6,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -400,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        -200
+      ],
+      "independent_utilities": [
+        -400,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        -200
+      ]
+    },
+    {
+      "id": "6way-flop_shove_random",
+      "players_at_terminal": 6,
+      "board": [
+        18,
+        22,
+        26,
+        41,
+        20
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 17991,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 60600,
+          "rake": 591,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            6,
+            7
+          ],
+          "winners": [
+            0
+          ]
+        },
+        {
+          "gross": 14505,
+          "rake": 141,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            7
+          ],
+          "winners": [
+            0
+          ]
+        },
+        {
+          "gross": 12408,
+          "rake": 121,
+          "eligible": [
+            1,
+            2,
+            3,
+            7
+          ],
+          "winners": [
+            2
+          ]
+        },
+        {
+          "gross": 9012,
+          "rake": 88,
+          "eligible": [
+            1,
+            3,
+            7
+          ],
+          "winners": [
+            1
+          ]
+        },
+        {
+          "gross": 6004,
+          "rake": 59,
+          "eligible": [
+            3,
+            7
+          ],
+          "winners": [
+            3
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        61472,
+        -10083,
+        -3716,
+        -16064,
+        -200,
+        -400,
+        -10000,
+        -22009
+      ],
+      "independent_utilities": [
+        61472,
+        -10083,
+        -3716,
+        -16064,
+        -200,
+        -400,
+        -10000,
+        -22009
+      ]
+    },
+    {
+      "id": "6way-flop_shove_royal",
+      "players_at_terminal": 6,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 17991,
+      "dead_money_ticks": 600,
+      "pots": [
+        {
+          "gross": 60600,
+          "rake": 591,
+          "eligible": [
+            0,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            0,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "gross": 14505,
+          "rake": 141,
+          "eligible": [
+            0,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            0,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "gross": 12408,
+          "rake": 121,
+          "eligible": [
+            0,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            0,
+            4,
+            6,
+            7
+          ]
+        },
+        {
+          "gross": 9012,
+          "rake": 88,
+          "eligible": [
+            0,
+            4,
+            6
+          ],
+          "winners": [
+            0,
+            4,
+            6
+          ]
+        },
+        {
+          "gross": 6004,
+          "rake": 59,
+          "eligible": [
+            0,
+            4
+          ],
+          "winners": [
+            0,
+            4
+          ]
+        }
+      ],
+      "odd_chips_distributed": 13,
+      "engine_utilities": [
+        -114,
+        -200,
+        -400,
+        2,
+        -115,
+        -27,
+        -87,
+        -59
+      ],
+      "independent_utilities": [
+        -114,
+        -200,
+        -400,
+        2,
+        -115,
+        -27,
+        -87,
+        -59
+      ]
+    },
+    {
+      "id": "7way-checkdown_random",
+      "players_at_terminal": 7,
+      "board": [
+        26,
+        50,
+        12,
+        21,
+        48
+      ],
+      "rake_ticks": 290,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 200,
+      "pots": [
+        {
+          "gross": 5800,
+          "rake": 290,
+          "eligible": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            4
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -800,
+        -800,
+        -800,
+        -200,
+        4710,
+        -800,
+        -800,
+        -800
+      ],
+      "independent_utilities": [
+        -800,
+        -800,
+        -800,
+        -200,
+        4710,
+        -800,
+        -800,
+        -800
+      ]
+    },
+    {
+      "id": "7way-checkdown_royal",
+      "players_at_terminal": 7,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 290,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 200,
+      "pots": [
+        {
+          "gross": 5807,
+          "rake": 290,
+          "eligible": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            7,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        }
+      ],
+      "odd_chips_distributed": 1,
+      "engine_utilities": [
+        -200,
+        -13,
+        -13,
+        -13,
+        -13,
+        -13,
+        -13,
+        -12
+      ],
+      "independent_utilities": [
+        -200,
+        -13,
+        -13,
+        -13,
+        -13,
+        -13,
+        -13,
+        -12
+      ]
+    },
+    {
+      "id": "7way-flop_shove_random",
+      "players_at_terminal": 7,
+      "board": [
+        51,
+        12,
+        5,
+        33,
+        2
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 12989,
+      "dead_money_ticks": 200,
+      "pots": [
+        {
+          "gross": 70200,
+          "rake": 523,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            6
+          ]
+        },
+        {
+          "gross": 17406,
+          "rake": 130,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            6
+          ]
+        },
+        {
+          "gross": 15510,
+          "rake": 115,
+          "eligible": [
+            0,
+            2,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            6
+          ]
+        },
+        {
+          "gross": 12016,
+          "rake": 90,
+          "eligible": [
+            0,
+            2,
+            4,
+            6
+          ],
+          "winners": [
+            6
+          ]
+        },
+        {
+          "gross": 9006,
+          "rake": 67,
+          "eligible": [
+            0,
+            4,
+            6
+          ],
+          "winners": [
+            6
+          ]
+        },
+        {
+          "gross": 10004,
+          "rake": 75,
+          "eligible": [
+            4,
+            6
+          ],
+          "winners": [
+            6
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -22009,
+        -12901,
+        -19007,
+        -16003,
+        -27011,
+        -200,
+        106131,
+        -10000
+      ],
+      "independent_utilities": [
+        -22009,
+        -12901,
+        -19007,
+        -16003,
+        -27011,
+        -200,
+        106131,
+        -10000
+      ]
+    },
+    {
+      "id": "7way-flop_shove_royal",
+      "players_at_terminal": 7,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 12989,
+      "dead_money_ticks": 200,
+      "pots": [
+        {
+          "gross": 70200,
+          "rake": 523,
+          "eligible": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            0
+          ]
+        },
+        {
+          "gross": 17406,
+          "rake": 130,
+          "eligible": [
+            0,
+            1,
+            3,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            1,
+            3,
+            5,
+            6,
+            7,
+            0
+          ]
+        },
+        {
+          "gross": 15510,
+          "rake": 115,
+          "eligible": [
+            0,
+            1,
+            3,
+            5,
+            7
+          ],
+          "winners": [
+            1,
+            3,
+            5,
+            7,
+            0
+          ]
+        },
+        {
+          "gross": 12016,
+          "rake": 90,
+          "eligible": [
+            1,
+            3,
+            5,
+            7
+          ],
+          "winners": [
+            1,
+            3,
+            5,
+            7
+          ]
+        },
+        {
+          "gross": 9006,
+          "rake": 67,
+          "eligible": [
+            1,
+            3,
+            5
+          ],
+          "winners": [
+            1,
+            3,
+            5
+          ]
+        },
+        {
+          "gross": 10004,
+          "rake": 75,
+          "eligible": [
+            1,
+            3
+          ],
+          "winners": [
+            1,
+            3
+          ]
+        }
+      ],
+      "odd_chips_distributed": 13,
+      "engine_utilities": [
+        -92,
+        -171,
+        -200,
+        -172,
+        -46,
+        -137,
+        -68,
+        -114
+      ],
+      "independent_utilities": [
+        -92,
+        -171,
+        -200,
+        -172,
+        -46,
+        -137,
+        -68,
+        -114
+      ]
+    },
+    {
+      "id": "8way-checkdown_random",
+      "players_at_terminal": 8,
+      "board": [
+        1,
+        33,
+        38,
+        5,
+        30
+      ],
+      "rake_ticks": 320,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 0,
+      "pots": [
+        {
+          "gross": 6400,
+          "rake": 320,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            7
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -800,
+        -800,
+        -800,
+        -800,
+        -800,
+        -800,
+        -800,
+        5280
+      ],
+      "independent_utilities": [
+        -800,
+        -800,
+        -800,
+        -800,
+        -800,
+        -800,
+        -800,
+        5280
+      ]
+    },
+    {
+      "id": "8way-checkdown_royal",
+      "players_at_terminal": 8,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 320,
+      "total_refunded_ticks": 0,
+      "dead_money_ticks": 0,
+      "pots": [
+        {
+          "gross": 6408,
+          "rake": 320,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -40,
+        -40,
+        -40,
+        -40,
+        -40,
+        -40,
+        -40,
+        -40
+      ],
+      "independent_utilities": [
+        -40,
+        -40,
+        -40,
+        -40,
+        -40,
+        -40,
+        -40,
+        -40
+      ]
+    },
+    {
+      "id": "8way-flop_shove_random",
+      "players_at_terminal": 8,
+      "board": [
+        3,
+        16,
+        42,
+        14,
+        51
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 5987,
+      "dead_money_ticks": 0,
+      "pots": [
+        {
+          "gross": 80000,
+          "rake": 457,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            1
+          ]
+        },
+        {
+          "gross": 20307,
+          "rake": 116,
+          "eligible": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            1
+          ]
+        },
+        {
+          "gross": 18612,
+          "rake": 106,
+          "eligible": [
+            1,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            1
+          ]
+        },
+        {
+          "gross": 15020,
+          "rake": 86,
+          "eligible": [
+            1,
+            3,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            1
+          ]
+        },
+        {
+          "gross": 12008,
+          "rake": 69,
+          "eligible": [
+            1,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            1
+          ]
+        },
+        {
+          "gross": 15006,
+          "rake": 85,
+          "eligible": [
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            5
+          ]
+        },
+        {
+          "gross": 14004,
+          "rake": 81,
+          "eligible": [
+            5,
+            6
+          ],
+          "winners": [
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        -10000,
+        123104,
+        -12901,
+        -19007,
+        -16003,
+        -5169,
+        -34013,
+        -27011
+      ],
+      "independent_utilities": [
+        -10000,
+        123104,
+        -12901,
+        -19007,
+        -16003,
+        -5169,
+        -34013,
+        -27011
+      ]
+    },
+    {
+      "id": "8way-flop_shove_royal",
+      "players_at_terminal": 8,
+      "board": [
+        32,
+        36,
+        40,
+        44,
+        48
+      ],
+      "rake_ticks": 1000,
+      "total_refunded_ticks": 5987,
+      "dead_money_ticks": 0,
+      "pots": [
+        {
+          "gross": 80000,
+          "rake": 457,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "winners": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            0,
+            1
+          ]
+        },
+        {
+          "gross": 20307,
+          "rake": 116,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6,
+            7
+          ],
+          "winners": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            0,
+            1
+          ]
+        },
+        {
+          "gross": 18612,
+          "rake": 106,
+          "eligible": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            2,
+            3,
+            4,
+            6,
+            0,
+            1
+          ]
+        },
+        {
+          "gross": 15020,
+          "rake": 86,
+          "eligible": [
+            0,
+            2,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            2,
+            3,
+            4,
+            6,
+            0
+          ]
+        },
+        {
+          "gross": 12008,
+          "rake": 69,
+          "eligible": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "winners": [
+            2,
+            3,
+            4,
+            6
+          ]
+        },
+        {
+          "gross": 15006,
+          "rake": 85,
+          "eligible": [
+            2,
+            3,
+            4
+          ],
+          "winners": [
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "gross": 14004,
+          "rake": 81,
+          "eligible": [
+            2,
+            3
+          ],
+          "winners": [
+            2,
+            3
+          ]
+        }
+      ],
+      "odd_chips_distributed": 22,
+      "engine_utilities": [
+        -110,
+        -93,
+        -192,
+        -193,
+        -154,
+        -57,
+        -127,
+        -74
+      ],
+      "independent_utilities": [
+        -110,
+        -93,
+        -192,
+        -193,
+        -154,
+        -57,
+        -127,
+        -74
+      ]
+    },
+    {
+      "id": "no-flop-straddle",
+      "players_at_terminal": 1,
+      "board": [],
+      "rake_ticks": 0,
+      "total_refunded_ticks": 200,
+      "dead_money_ticks": 300,
+      "pots": [
+        {
+          "gross": 500,
+          "rake": 0,
+          "eligible": [
+            3
+          ],
+          "winners": [
+            3
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        0,
+        -100,
+        -200,
+        300,
+        0,
+        0,
+        0,
+        0
+      ],
+      "independent_utilities": [
+        0,
+        -100,
+        -200,
+        300,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "no-flop-shove",
+      "players_at_terminal": 1,
+      "board": [],
+      "rake_ticks": 0,
+      "total_refunded_ticks": 19600,
+      "dead_money_ticks": 700,
+      "pots": [
+        {
+          "gross": 1100,
+          "rake": 0,
+          "eligible": [
+            5
+          ],
+          "winners": [
+            5
+          ]
+        }
+      ],
+      "odd_chips_distributed": 0,
+      "engine_utilities": [
+        0,
+        0,
+        -100,
+        -200,
+        -400,
+        700,
+        0,
+        0
+      ],
+      "independent_utilities": [
+        0,
+        0,
+        -100,
+        -200,
+        -400,
+        700,
+        0,
+        0
+      ]
+    }
+  ],
+  "side_fold_references": [
+    {
+      "case_id": "side-fold-0",
+      "hero": 6,
+      "prior_commitment_ticks": 10000,
+      "to_call_ticks": 9200,
+      "root_contributions": [
+        19200,
+        10000,
+        200,
+        400,
+        19200,
+        0,
+        10000,
+        0
+      ],
+      "exact_fold_ticks": -10000,
+      "exact_fold_bb": -50.0,
+      "exact_action_values_bb": {
+        "0": -50.0
+      },
+      "terminal_receipt": {
+        "id": "side-fold-0-terminal",
+        "players_at_terminal": 3,
+        "board": [
+          29,
+          16,
+          34,
+          21,
+          41
+        ],
+        "rake_ticks": 1000,
+        "total_refunded_ticks": 0,
+        "dead_money_ticks": 10600,
+        "pots": [
+          {
+            "gross": 40600,
+            "rake": 688,
+            "eligible": [
+              0,
+              1,
+              4
+            ],
+            "winners": [
+              1
+            ]
+          },
+          {
+            "gross": 18400,
+            "rake": 312,
+            "eligible": [
+              0,
+              4
+            ],
+            "winners": [
+              4
+            ]
+          }
+        ],
+        "odd_chips_distributed": 0,
+        "engine_utilities": [
+          -19200,
+          29912,
+          -200,
+          -400,
+          -1112,
+          0,
+          -10000,
+          0
+        ],
+        "independent_utilities": [
+          -19200,
+          29912,
+          -200,
+          -400,
+          -1112,
+          0,
+          -10000,
+          0
+        ]
+      }
+    },
+    {
+      "case_id": "side-fold-1",
+      "hero": 1,
+      "prior_commitment_ticks": 10000,
+      "to_call_ticks": 9200,
+      "root_contributions": [
+        0,
+        10000,
+        0,
+        19200,
+        10000,
+        200,
+        400,
+        19200
+      ],
+      "exact_fold_ticks": -10000,
+      "exact_fold_bb": -50.0,
+      "exact_action_values_bb": {
+        "0": -50.0
+      },
+      "terminal_receipt": {
+        "id": "side-fold-1-terminal",
+        "players_at_terminal": 3,
+        "board": [
+          32,
+          1,
+          39,
+          4,
+          33
+        ],
+        "rake_ticks": 1000,
+        "total_refunded_ticks": 0,
+        "dead_money_ticks": 10600,
+        "pots": [
+          {
+            "gross": 40600,
+            "rake": 688,
+            "eligible": [
+              3,
+              4,
+              7
+            ],
+            "winners": [
+              4
+            ]
+          },
+          {
+            "gross": 18400,
+            "rake": 312,
+            "eligible": [
+              3,
+              7
+            ],
+            "winners": [
+              3
+            ]
+          }
+        ],
+        "odd_chips_distributed": 0,
+        "engine_utilities": [
+          0,
+          -10000,
+          0,
+          -1112,
+          29912,
+          -200,
+          -400,
+          -19200
+        ],
+        "independent_utilities": [
+          0,
+          -10000,
+          0,
+          -1112,
+          29912,
+          -200,
+          -400,
+          -19200
+        ]
+      }
+    },
+    {
+      "case_id": "side-fold-2",
+      "hero": 3,
+      "prior_commitment_ticks": 10000,
+      "to_call_ticks": 9200,
+      "root_contributions": [
+        400,
+        19200,
+        0,
+        10000,
+        0,
+        19200,
+        10000,
+        200
+      ],
+      "exact_fold_ticks": -10000,
+      "exact_fold_bb": -50.0,
+      "exact_action_values_bb": {
+        "0": -50.0
+      },
+      "terminal_receipt": {
+        "id": "side-fold-2-terminal",
+        "players_at_terminal": 3,
+        "board": [
+          32,
+          25,
+          45,
+          33,
+          6
+        ],
+        "rake_ticks": 1000,
+        "total_refunded_ticks": 0,
+        "dead_money_ticks": 10600,
+        "pots": [
+          {
+            "gross": 40600,
+            "rake": 688,
+            "eligible": [
+              1,
+              5,
+              6
+            ],
+            "winners": [
+              5
+            ]
+          },
+          {
+            "gross": 18400,
+            "rake": 312,
+            "eligible": [
+              1,
+              5
+            ],
+            "winners": [
+              5
+            ]
+          }
+        ],
+        "odd_chips_distributed": 0,
+        "engine_utilities": [
+          -400,
+          -19200,
+          0,
+          -10000,
+          0,
+          38800,
+          -10000,
+          -200
+        ],
+        "independent_utilities": [
+          -400,
+          -19200,
+          0,
+          -10000,
+          0,
+          38800,
+          -10000,
+          -200
+        ]
+      }
+    },
+    {
+      "case_id": "side-fold-3",
+      "hero": 5,
+      "prior_commitment_ticks": 10000,
+      "to_call_ticks": 9200,
+      "root_contributions": [
+        10000,
+        200,
+        400,
+        19200,
+        0,
+        10000,
+        0,
+        19200
+      ],
+      "exact_fold_ticks": -10000,
+      "exact_fold_bb": -50.0,
+      "exact_action_values_bb": {
+        "0": -50.0
+      },
+      "terminal_receipt": {
+        "id": "side-fold-3-terminal",
+        "players_at_terminal": 3,
+        "board": [
+          32,
+          20,
+          48,
+          43,
+          38
+        ],
+        "rake_ticks": 1000,
+        "total_refunded_ticks": 0,
+        "dead_money_ticks": 10600,
+        "pots": [
+          {
+            "gross": 40600,
+            "rake": 688,
+            "eligible": [
+              0,
+              3,
+              7
+            ],
+            "winners": [
+              3
+            ]
+          },
+          {
+            "gross": 18400,
+            "rake": 312,
+            "eligible": [
+              3,
+              7
+            ],
+            "winners": [
+              3
+            ]
+          }
+        ],
+        "odd_chips_distributed": 0,
+        "engine_utilities": [
+          -10000,
+          -200,
+          -400,
+          38800,
+          0,
+          -10000,
+          0,
+          -19200
+        ],
+        "independent_utilities": [
+          -10000,
+          -200,
+          -400,
+          38800,
+          0,
+          -10000,
+          0,
+          -19200
+        ]
+      }
+    }
+  ]
+}

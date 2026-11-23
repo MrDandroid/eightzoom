@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "purpose": "Poker Action Value Oracle V1, diagnostics only",
+  "started_utc": "2026-11-23T13:47:13Z",
+  "deadline_utc": "2026-11-23T15:47:13Z",
+  "maximum_wall_seconds": 7200,
+  "extra_api_budget_usd": 0,
+  "base_commit": "92760edccc5c2c33645532025ab5a2337a9fc674",
+  "training_allowed": false,
+  "teacher_modification_allowed": false,
+  "formal_blind_test_allowed": false,
+  "automatic_extension_allowed": false,
+  "priorities": [
+    "reward and Fold semantics",
+    "independent terminal mathematics",
+    "HU river",
+    "3/4-way river",
+    "small multiway flop/turn",
+    "suit equivalence"
+  ]
+}

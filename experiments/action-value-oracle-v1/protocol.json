@@ -1,0 +1,172 @@
+{
+  "format": "poker-action-value-oracle-v1",
+  "frozen_utc": "2026-11-23T14:04:12.567710+00:00",
+  "case_count": 68,
+  "case_families": {
+    "river": 36,
+    "terminal_choice": 6,
+    "postflop": 12,
+    "fold_only": 8,
+    "off_depth": 6
+  },
+  "independent_deck_seed_clusters": 68,
+  "cases_sha256": "2653782d6e34bd87abd3c157653b3e86ca1471d7651025c2aac9a859f68d0f6a",
+  "models": [
+    {
+      "seed": 11,
+      "stage": 100003,
+      "path": "models/neural-multiway-v1/seed11-100003.json",
+      "sha256": "073a3516549d61697a354655d073a0271c15de3423e2f638bb9e95f62b0bed0e",
+      "bytes": 4905937,
+      "metadata": {
+        "seed": 11,
+        "stage": 100003,
+        "full_hands": 6901,
+        "br_samples": 10946,
+        "q_updates": 3118,
+        "average_updates": 3118,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      }
+    },
+    {
+      "seed": 11,
+      "stage": 1000000,
+      "path": "models/neural-multiway-v1/seed11-1000000.json",
+      "sha256": "e6a33a5b0ef61601572bfa22a533f526651b993c2a945acb4bdc515a44d83ed7",
+      "bytes": 4870037,
+      "metadata": {
+        "seed": 11,
+        "stage": 1000000,
+        "full_hands": 61965,
+        "br_samples": 102449,
+        "q_updates": 31184,
+        "average_updates": 31184,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      }
+    },
+    {
+      "seed": 22,
+      "stage": 100023,
+      "path": "models/neural-multiway-v1/seed22-100023.json",
+      "sha256": "99948ae4f2295ead3bfec456488e5df0ded70e64bc5aaafcc78c3edf2450143f",
+      "bytes": 4908194,
+      "metadata": {
+        "seed": 22,
+        "stage": 100023,
+        "full_hands": 5625,
+        "br_samples": 9249,
+        "q_updates": 3120,
+        "average_updates": 3120,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      }
+    },
+    {
+      "seed": 22,
+      "stage": 1000007,
+      "path": "models/neural-multiway-v1/seed22-1000007.json",
+      "sha256": "40dcc02fe68d791a9a4b707e1f83537e9f705f13854e75ea831af4d262519a37",
+      "bytes": 4874765,
+      "metadata": {
+        "seed": 22,
+        "stage": 1000007,
+        "full_hands": 60634,
+        "br_samples": 98751,
+        "q_updates": 31186,
+        "average_updates": 31186,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      }
+    },
+    {
+      "seed": 33,
+      "stage": 100005,
+      "path": "models/neural-multiway-v1/seed33-100005.json",
+      "sha256": "81deac125e17430ef5c0bec07d400b18302b2219bef114f6420fe1ccc081caa7",
+      "bytes": 4906838,
+      "metadata": {
+        "seed": 33,
+        "stage": 100005,
+        "full_hands": 5512,
+        "br_samples": 9450,
+        "q_updates": 3119,
+        "average_updates": 3119,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      }
+    },
+    {
+      "seed": 33,
+      "stage": 1000000,
+      "path": "models/neural-multiway-v1/seed33-1000000.json",
+      "sha256": "7bfe9f933b4fa087f85f75b87a3de2a0de71dea10a9f74315a945738833aa1cb",
+      "bytes": 4873478,
+      "metadata": {
+        "seed": 33,
+        "stage": 1000000,
+        "full_hands": 61622,
+        "br_samples": 97167,
+        "q_updates": 31187,
+        "average_updates": 31187,
+        "config_sha256": "7ccc8649f9614997b8cf9df9e0a745cbec11a64f2544bfb4ec8fa9fa969c8611",
+        "algorithm": "NFSP with masked DoubleDQN approximate best response",
+        "feature_version": 1,
+        "teacher_fallback": false,
+        "teacher_labels": false
+      }
+    }
+  ],
+  "range_profiles": [
+    "broad",
+    "strong",
+    "polar"
+  ],
+  "response_profiles": [
+    "station",
+    "price_rank",
+    "polar"
+  ],
+  "river_method": "exact joint worlds and public-belief finite-menu Hero best response",
+  "flop_turn_method": "paired full multiway rollout; fixed Hero check/call continuation, NOT BR truth",
+  "paired_rollouts_per_postflop_condition": 128,
+  "pairwise_ev_gap_bb": 0.25,
+  "top1_tie_tolerance_bb": 0.05,
+  "rule_profile": "8 seats; SB100/BB200/UTG400ticks; rake500bps/cap1000ticks; noflopnodrop",
+  "suit_equivalent_maps": [
+    [
+      1,
+      2,
+      3,
+      0
+    ],
+    [
+      3,
+      2,
+      1,
+      0
+    ]
+  ],
+  "default_depth_bb": 100,
+  "off_depth_scope": "50/200BB out-of-training-profile diagnostics only",
+  "formal_acceptance": false,
+  "training": false,
+  "stopping": "global absolute2h; retain partial results, no automatic sample increase",
+  "semantic_limits": "Exact Fold/terminal values share training full-hand net reward semantics. Conditional BR to synthetic ranges/opponents is not the historical nonstationary training environment. Average logits are not values; Teacher/Student expose actions, so their value MAE is NA."
+}

@@ -19,6 +19,8 @@
 
 更新日期：2026-11-23。本文件保留原Project Charter V2方针，并纳入用户随后明确的目标、资料来源、单位和资源边界。项目盘点与准备报告见[PROJECT_PREPARATION_REPORT_V2.md](PROJECT_PREPARATION_REPORT_V2.md)，资料清单见[POKER_KNOWLEDGE_CATALOG_V1.md](POKER_KNOWLEDGE_CATALOG_V1.md)。
 
+后续用户单独授权Poker Action Value Oracle V1，新增独立的13:47:13至15:47:13 UTC两小时窗口，见`experiments/action-value-oracle-v1/resource-budget.json`，没有续用下述旧窗口。该里程碑已完成[动作价值诊断](POKER_ACTION_VALUE_ORACLE_V1.md)，没有训练或修改正式Teacher。确定值与固定模型下的条件EV必须分开；Average概率不作为标量价值。工程完成不意味着策略晋级，仍无扩大训练授权。
+
 - **目标玩家优先级**：普通常客为主要目标，娱乐玩家为次要目标，较强常客为长期进阶目标。当前没有目标玩家完整牌谱或可直接训练的真人数据；不得声称已知真实玩家分布。基础研发继续采用公开理论、独立合成对手和自我对弈；未来建设获准使用、规则匹配的真人数据。合成结果不能作为真人盈利证明。
 - **资料位置**：原书位于本机`D:/Texastest/pdf`。已确认七个PDF文件、1,809个物理页、六个书名，其中GTO书籍有两种排版版本。ICM、PKO、Mystery Bounty和卫星赛内容必须保留锦标赛域标签；其中通用理论也仅作为有出处、有条件、待验证的研究候选。不得把锦标赛奖金效用、赏金或范围表直接搬到Cash。
 - **六类知识**：通用扑克理论；常规Cash策略；MTT/PKO专属知识；多人底池策略；博弈论与求解算法；机器学习与自我对弈。每项记录必须有出处、页码或章节、适用场景、限制和证据状态。商业教材和模型解释均不自动成为已验证真理。

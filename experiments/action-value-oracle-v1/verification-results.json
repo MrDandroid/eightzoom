@@ -1,0 +1,40 @@
+{
+  "python_reference_tests": {
+    "count": 26,
+    "failed": 0,
+    "command": "python -m unittest discover -s verification/action_oracle -p test_*.py"
+  },
+  "new_rust_bridge_tests": {
+    "count": 3,
+    "failed": 0,
+    "command": "cargo test --release --manifest-path candidate/Cargo.toml action_oracle::tests"
+  },
+  "existing_rust_ui_fold_tests": {
+    "count": 5,
+    "failed": 0,
+    "command": "cargo test --release --manifest-path candidate/Cargo.toml voluntary_fold_settlement_tests"
+  },
+  "mathematical_engine_terminal_matches": 97,
+  "full_old_rust_suite_rerun": false,
+  "full_old_training_suite_rerun": false,
+  "all15_frozen_model_state_hashes_match": true,
+  "old_runtime_preserved": true,
+  "isolated_cargo_target": "experiments\\generated\\action-value-oracle-v1\\build",
+  "native_frozen_model_readout": "candidate\\target\\release\\pluribus.exe",
+  "fresh_root_preparation_case_bytes_equal": true,
+  "independent_review": {
+    "confirmed": [
+      "public-belief river BR",
+      "locked target alignment",
+      "raw MAEs and actions"
+    ],
+    "fixed": [
+      "illegal standalone replay input rejected",
+      "non-equivalent control correctness now NA"
+    ],
+    "caveats": [
+      "postflop plugin maxima have selection bias",
+      "nine conditional rows are not independent cases"
+    ]
+  }
+}

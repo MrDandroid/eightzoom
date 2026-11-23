@@ -1,0 +1,661 @@
+{
+  "created_utc": "2026-11-23T14:51:00.232998+00:00",
+  "base_commit": "92760edccc5c2c33645532025ab5a2337a9fc674",
+  "branch": "experiment/poker-action-value-oracle-v1",
+  "artifacts": [
+    {
+      "source_name": "summary.json",
+      "published_path": "experiments\\action-value-oracle-v1\\summary.json",
+      "sha256": "b856554e972a4f9ae7a5e5d313873f4633e1aea3f2d8dc97a2eb72fba646baa5",
+      "bytes": 431456,
+      "compression": "none"
+    },
+    {
+      "source_name": "suit-equivalence.json",
+      "published_path": "experiments\\action-value-oracle-v1\\suit-equivalence.json",
+      "sha256": "7b930991a219469a6d795d58ddaa28c51335ca8742d6c140cf1a5963d3ad7c3b",
+      "bytes": 575177,
+      "compression": "none"
+    },
+    {
+      "source_name": "training-semantics-audit.json",
+      "published_path": "experiments\\action-value-oracle-v1\\training-semantics-audit.json",
+      "sha256": "4f4abb0c7b377fd2bf8afc10e7c21ecb8a0b3d384ff130f59c309b8cc6e51524",
+      "bytes": 25258,
+      "compression": "none"
+    },
+    {
+      "source_name": "mathematics-and-bridge.json",
+      "published_path": "experiments\\action-value-oracle-v1\\mathematics-and-bridge.json",
+      "sha256": "3037349985de840b16a4ebee32c0b8b196e83256045ac8a3aa2eac0bb4c77b35",
+      "bytes": 2119,
+      "compression": "none"
+    },
+    {
+      "source_name": "math-audit-summary.json",
+      "published_path": "experiments\\action-value-oracle-v1\\math-audit-summary.json",
+      "sha256": "11df6729e8bc5897c037be75f78b0d7b2415db726ddee07325764b2861b6e9f0",
+      "bytes": 44528,
+      "compression": "none"
+    },
+    {
+      "source_name": "feature-channel-diagnostics.json",
+      "published_path": "experiments\\action-value-oracle-v1\\feature-channel-diagnostics.json",
+      "sha256": "1d9ec841f303d59b6e13a2fdc6f332091f81226cf768be608e9544b032104d03",
+      "bytes": 6171,
+      "compression": "none"
+    },
+    {
+      "source_name": "calculator-example.json",
+      "published_path": "experiments\\action-value-oracle-v1\\calculator-example.json",
+      "sha256": "2d718a6de459d7a1a3ae5cacf32cd09ea03ad8f2ccac389bca87b5d2959f6724",
+      "bytes": 1800,
+      "compression": "none"
+    },
+    {
+      "source_name": "calculator-example-result.json",
+      "published_path": "experiments\\action-value-oracle-v1\\calculator-example-result.json",
+      "sha256": "25a18ba330232ea50700285b52ec35d3e09644250e8bc15eb8bdbd8bc941467e",
+      "bytes": 600,
+      "compression": "none"
+    },
+    {
+      "source_name": "action-references.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\action-references.jsonl.gz",
+      "sha256": "fe74c968bf2103f8d769d9bd654a1b42af105bbff222dc527c2de14097bce570",
+      "original_sha256": "0e3e979c3cde154ad98648ea07f1906703649179b626d7518949a51a4d34062a",
+      "bytes": 97305,
+      "original_bytes": 1536625,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "bridge-hidden-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\bridge-hidden-requests.jsonl.gz",
+      "sha256": "ac83d60b2bdf4324b3dae1c381f57d4dc6d2d0e1184495b8247fe53f4d7f0a01",
+      "original_sha256": "c97e8ed0491db58ad6e136bce10b9b2bd4e4b24a601e9a44ba3b5239f10ce113",
+      "bytes": 2953,
+      "original_bytes": 13114,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "bridge-hidden-results.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\bridge-hidden-results.jsonl.gz",
+      "sha256": "1fa097d8aa65ecf090edd9abd662da8cbaf580320b4242b674de4db08c49c60f",
+      "original_sha256": "cd6ef73a5bf33c714292a0b08dd98d570672f2508d2c4268037d4dd16e62eb9a",
+      "bytes": 17233,
+      "original_bytes": 126422,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "bridge-legal-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\bridge-legal-requests.jsonl.gz",
+      "sha256": "d338730c1d7f3baac356f0caa4831c618c79e8ab8ab108586fa25493cc413acb",
+      "original_sha256": "f412de181eec06cab6a562c109210c02fadbe9659d09c7b1ad92de441e2d711a",
+      "bytes": 7374,
+      "original_bytes": 39260,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "bridge-legal-results.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\bridge-legal-results.jsonl.gz",
+      "sha256": "b61ff9cbafec9820f4f39ef9056c2cc4b2954a3ae771220ce370d14ed3eb687b",
+      "original_sha256": "db3a81761ce638481fe325d507db6a61b0aeb01d0c870c4d69398ac5eadac226",
+      "bytes": 23821,
+      "original_bytes": 166458,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "bridge-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\bridge-requests.jsonl.gz",
+      "sha256": "12afa4ea5edc84eb4b5351f20301060505a72c25c609cf7e654b9cdccd34bd13",
+      "original_sha256": "0028904a4e35126d80e2fe83effdbebab4fe1628fd574287be35590657fb1c07",
+      "bytes": 5854,
+      "original_bytes": 40582,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "bridge-smoke-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\bridge-smoke-requests.jsonl.gz",
+      "sha256": "bd0e139b5cf0190d2f00320e81288edf5bdb887b73fb29b26f5437317faa80c2",
+      "original_sha256": "9e452b057daa543950bedb59e866ec2e6e8052c9d8acde9fe8025dcae567d703",
+      "bytes": 239,
+      "original_bytes": 1441,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "bridge-smoke-results.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\bridge-smoke-results.jsonl.gz",
+      "sha256": "19ae0fc6074d39928abaaf12e28018d1cd0d83ec31bf42cdcbc4dee4b8319abb",
+      "original_sha256": "84c269f50d04a353760e417eae968db274aa313b5fa5d1d80a6b13ca4c03b5da",
+      "bytes": 1198,
+      "original_bytes": 8955,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "cases.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\cases.jsonl.gz",
+      "sha256": "4bccfb0db20242a22ff2c5c87e6e30a85c15ace092ee65a6c4db1ad31e3e9fe2",
+      "original_sha256": "2653782d6e34bd87abd3c157653b3e86ca1471d7651025c2aac9a859f68d0f6a",
+      "bytes": 6600,
+      "original_bytes": 51912,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "conditional-ranking-rows.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\conditional-ranking-rows.jsonl.gz",
+      "sha256": "d3e9a42ec59ce556029e4d0a74d90d62bdba0652a3967138a3bdd1bb0bb28446",
+      "original_sha256": "90b8b00cd9c446bb813dad779ec81d2f6406ca14394fb5c7ae428f242284ad28",
+      "bytes": 182396,
+      "original_bytes": 3583302,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "feature-channel-inputs.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\feature-channel-inputs.jsonl.gz",
+      "sha256": "d65c2a5ea1084cc2a42c4f8922498f2cedb0c3d133e6c3931a70122980dc6c1d",
+      "original_sha256": "48350a31ce32d2147e11a27a4077ba1943892d18958ab23d7ba3b9f5de333611",
+      "bytes": 20270,
+      "original_bytes": 590958,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "features-11-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\features-11-1000000.stdout.txt.gz",
+      "sha256": "fc426b94b0c2a74526bbe86ca81f451d81e6f301252034163fad6c5fdf6de924",
+      "original_sha256": "4c3a65de1c9c9ef99400b5e5713c19db5cbc20400883550bb36e0e9b74d944c8",
+      "bytes": 48022,
+      "original_bytes": 120614,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "features-11-100003.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\features-11-100003.stdout.txt.gz",
+      "sha256": "19a6c10dc86247154eb317723b4c8395bbd24a007dc0618369e368c30fb84b75",
+      "original_sha256": "1b34d53d4cf07ae3b6e44b96b20d768e55b7aac6e880989fb7e32dfea0506fd9",
+      "bytes": 48018,
+      "original_bytes": 120536,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "features-22-1000007.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\features-22-1000007.stdout.txt.gz",
+      "sha256": "a9b40181405534ff307bf5fa7f5e0366b4d7c8a547b466204b1398c853d3dbb4",
+      "original_sha256": "a27b71f7ab4873d7bb13127fa7a29635eb9879e1a439c30ab5122d92f0822b95",
+      "bytes": 48043,
+      "original_bytes": 120238,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "features-22-100023.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\features-22-100023.stdout.txt.gz",
+      "sha256": "b494e2e9a705bb7a53dac02a593cbbd9d18494b9f5205e6cbaaa2aaa70ee23cf",
+      "original_sha256": "ccdb829df34860c477bb84daf6e9164c231da921575058ca8c164a4c3cc6c395",
+      "bytes": 47998,
+      "original_bytes": 119658,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "features-33-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\features-33-1000000.stdout.txt.gz",
+      "sha256": "82ca949932a9ec24bc262c30600c0a2b3a2fa0611421aa476d574ea3017b814a",
+      "original_sha256": "3b4f26196dac8ff58975e8937f304039627b45dbaac0a70b5c2fcdff096edc63",
+      "bytes": 48185,
+      "original_bytes": 120001,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "features-33-100005.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\features-33-100005.stdout.txt.gz",
+      "sha256": "9779618ad846f64758cd468f5c457d59c5c1c5dd7fab010662a45e83210752d2",
+      "original_sha256": "27a070ab0eef7b183b279bca8ea476c93933bc0d80be1ce6da2c222c8e4bf8aa",
+      "bytes": 48003,
+      "original_bytes": 120393,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-calibration.json",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-calibration.json.gz",
+      "sha256": "0259010cadd04d8950fa46b41237116be7cc39ac89aaf434735326db64a2c73c",
+      "original_sha256": "01763e174ab00eec2a3b14dce43285972570280b440942194e6b704c8ae34670",
+      "bytes": 30880,
+      "original_bytes": 337035,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-cases.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-cases.jsonl.gz",
+      "sha256": "8b2b63228586a4134ee1ba5ea08a9765382b357a69b436954653c9de0fe97739",
+      "original_sha256": "d88ef7e7dbc9806663c6811fc383042f853b2bbb41e6ce07fc2d150e92c27777",
+      "bytes": 1485,
+      "original_bytes": 10992,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-native-11-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-native-11-1000000.stdout.txt.gz",
+      "sha256": "f4028e9ed09be14ce32577eea76698d3550e0aa0c7677c61eb6b3d3f7e66bd0b",
+      "original_sha256": "ec79451a9870f1e2f9f6a32d9f7e078ac718fdc9b91f8a36c0ccccd49b9a00c8",
+      "bytes": 3498,
+      "original_bytes": 7598,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-native-11-100003.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-native-11-100003.stdout.txt.gz",
+      "sha256": "96dbe7f15280758875bcd44c91a7afd504aaa80738be6339760794fd0aff8dfd",
+      "original_sha256": "599a93ee0ebb66e9beb61dc0f467b0c4e3ec64d8b4e15524a4ee83641d0498f9",
+      "bytes": 3518,
+      "original_bytes": 7595,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-native-22-1000007.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-native-22-1000007.stdout.txt.gz",
+      "sha256": "6d26667b50f9b428de983c3a6f63e8f5ea5b1e74fd5ca8c14fd6723d0b2356c6",
+      "original_sha256": "4250a745cb06c6433df85d622f759a2fcb8cae7234452217740cfbcff7c52096",
+      "bytes": 3505,
+      "original_bytes": 7568,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-native-22-100023.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-native-22-100023.stdout.txt.gz",
+      "sha256": "c70b02290a8945e59d2ad3ec05c627252b5485869bf8007afb71b905693c6683",
+      "original_sha256": "79af0411ca06204261b1d8d0700d586f8f715ffb668212e40b4d4aa5fd0d9e3d",
+      "bytes": 3508,
+      "original_bytes": 7644,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-native-33-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-native-33-1000000.stdout.txt.gz",
+      "sha256": "ac1dc3bd54cd6aba7d2c7c12de6c5b566f18a91f76ed4934c87e3dfeaaafa8bf",
+      "original_sha256": "b5f866029ea8ef10b7bf7c4d790a012e32a3ba403e2dc8639570479c4e467f33",
+      "bytes": 3502,
+      "original_bytes": 7503,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-native-33-100005.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-native-33-100005.stdout.txt.gz",
+      "sha256": "25826c3ff29a00c93dc773f3dbb840f94c83ef4b526409c6244f3dcf81d54239",
+      "original_sha256": "6d571345086bfb303d860c8fe00d8cd215246af99b0edf3f39f7c78c60270650",
+      "bytes": 3503,
+      "original_bytes": 7599,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-observations.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-observations.jsonl.gz",
+      "sha256": "903738819e84fa1100f7e12509b702de27ff8d0f4dcb25cfc141b34f1a8a11c2",
+      "original_sha256": "a516fddf2cd8d2d7f0fdd047924ae025a3e15bce398ef1c5095995ffa040ab2c",
+      "bytes": 1863,
+      "original_bytes": 58360,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-requests.jsonl.gz",
+      "sha256": "5bde0641c031f87b4d239f434a99764704a98082789c977c3d23537db8ba5e5a",
+      "original_sha256": "f4f73d3b23ee26f426223f01e71329514205bd6898e260c72e860a3db0e5547a",
+      "bytes": 1203,
+      "original_bytes": 7950,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-snapshots.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-snapshots.jsonl.gz",
+      "sha256": "4506216eefb9dd278723892933c1517355c36079571935bd902c1a71292eb857",
+      "original_sha256": "590ea84e2cbab5cbff5639222acc7fd37ee7fe42a4b7f142701630c285c21fca",
+      "bytes": 3333,
+      "original_bytes": 63648,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-terminal-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-terminal-requests.jsonl.gz",
+      "sha256": "ff17b5ea96ee6efe02d981a389ce9410f5cd4d57b6e63f21d19f913fc419b7d4",
+      "original_sha256": "76fc094781ab63c3e77b7ed3cad1958606b78b370dcbde6dcad68652c604eca2",
+      "bytes": 1367,
+      "original_bytes": 16380,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "locked-terminal-results.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\locked-terminal-results.jsonl.gz",
+      "sha256": "6dbbdce0928824251088f5fe099bca3bfec676b0e603dd8ddab481a866878815",
+      "original_sha256": "bb2ecc21111333766b8ec2d9bb5912c52d28cd5e1b0e5e2167fa15a5f57877ce",
+      "bytes": 1950,
+      "original_bytes": 24697,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "math-audit-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\math-audit-requests.jsonl.gz",
+      "sha256": "dd89fce380e76677408c7647101b2e5262c23d2df171db230cd83f7327a1dbe3",
+      "original_sha256": "ed0916e6b088f2c5710594504f4041adf57bbad66b563de0b195102ce2a8c29c",
+      "bytes": 2781,
+      "original_bytes": 20435,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "math-audit-results.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\math-audit-results.jsonl.gz",
+      "sha256": "d4022e1cfcef8e71fffd4bfb89904bb0284d389fdc37f43924327816988b7bd5",
+      "original_sha256": "6606062968f6a68f0f700aeb4546eb33870635520386e22023084d65ddd69b3c",
+      "bytes": 3262,
+      "original_bytes": 30675,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "model-inference.json",
+      "published_path": "experiments\\action-value-oracle-v1\\model-inference.json.gz",
+      "sha256": "01696d6a6566437cdf48fa1cd0d55cbb8344c7f829bdd55a4737bc3afdd8947d",
+      "original_sha256": "5c37057f39bc2dd760e3674e30c4b00c6920113e2b9e44b43272fa049db76fc4",
+      "bytes": 144385,
+      "original_bytes": 738842,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "native-11-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\native-11-1000000.stdout.txt.gz",
+      "sha256": "60040e145acf7036082747576dcdf6e2c98a6b5b7d190ac06af662312e7f7ff5",
+      "original_sha256": "019f6c5956ef51e4a7b074cd71e4de887ad455e17afa2d37cd75ab6dfc1100d8",
+      "bytes": 22123,
+      "original_bytes": 52410,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "native-11-100003.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\native-11-100003.stdout.txt.gz",
+      "sha256": "a8f7bf5ab4897265b1b86b1317838537d3f4f4eacfb7b7a925381537292151cb",
+      "original_sha256": "b89672a12f7a314dddecb30c6c86731fee336965504ced070aec5d7bb12499ac",
+      "bytes": 22304,
+      "original_bytes": 52578,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "native-22-1000007.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\native-22-1000007.stdout.txt.gz",
+      "sha256": "67b809e312e08cc1aac3bfebbc66c87bc6545dcf0316f7a489341bc8656ab782",
+      "original_sha256": "53baac0e688b565be33ae68be9b88a3136d6cd90e5c5452051f3291e7c3e2171",
+      "bytes": 22274,
+      "original_bytes": 52434,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "native-22-100023.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\native-22-100023.stdout.txt.gz",
+      "sha256": "970183c29e44307e517c45156aa93ffb0a55c88a1b5ec09b384e6d80113decb0",
+      "original_sha256": "c79d7104d95f4767a5576bf2fdd216b661a3e1e8789a1b69e87fc80a447c380e",
+      "bytes": 22285,
+      "original_bytes": 52461,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "native-33-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\native-33-1000000.stdout.txt.gz",
+      "sha256": "d4154a29c6b7da493c44a2a3ad2080f2c68aea691d0a1f6772df398c48a487ea",
+      "original_sha256": "3143a110d197d7fe25129f9402b80d1a848630b90c4884af7aefc78fecd55b5b",
+      "bytes": 22346,
+      "original_bytes": 52475,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "native-33-100005.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\native-33-100005.stdout.txt.gz",
+      "sha256": "f577c262ce2a4c908f7c761ad93d27a40251d2e3b6b6701432e71f86ca5314d9",
+      "original_sha256": "d7d18a6b4b0df4a189d1ead2456aa63297999993866e42a964ba125e481e3d60",
+      "bytes": 22419,
+      "original_bytes": 52875,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "observations.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\observations.jsonl.gz",
+      "sha256": "d0a26348f0b6d4792bbe6f2d706d92ab229a075ef9323da5014ba05392c5372b",
+      "original_sha256": "37b78d2aef21ee917440199cf06f89a43bfe6c379855aa9be7fcba72630c7749",
+      "bytes": 14267,
+      "original_bytes": 314140,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "rust-bridge-tests.log",
+      "published_path": "experiments\\action-value-oracle-v1\\rust-bridge-tests.log.gz",
+      "sha256": "30a43dca31a097efddfc18ff254c76dbeb31dc0c5fa229c6cfeb038218aec44e",
+      "original_sha256": "7f54a8f35ece7c28afa19eb66705b0c7b1ef1507ea52e7f679c0f3a77f8b424c",
+      "bytes": 1301,
+      "original_bytes": 4454,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-cases.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-cases.jsonl.gz",
+      "sha256": "9b3b42653fe9b31c44abc0ba8a1273a9742d6ffb278619315d1edfe4980e8dc0",
+      "original_sha256": "819468bdde5797d5236c342743e106171f287577805c3975da99ae58be72a803",
+      "bytes": 838,
+      "original_bytes": 3872,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-native-11-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-native-11-1000000.stdout.txt.gz",
+      "sha256": "553b5d73d325f0d6132d01f3e7558762f6fa08a70b75c6e3c0dcb953d7c06fe6",
+      "original_sha256": "1c9732f1debee4f9d8d5c3c828202bc20aeac5a88e0e5c122d0686e6fee5b2c5",
+      "bytes": 1230,
+      "original_bytes": 2557,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-native-11-100003.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-native-11-100003.stdout.txt.gz",
+      "sha256": "1bdf74b2d9ad989e3bc1870826e5c3e7ab0f52d0b9e9c4fdba4c79339fab21ee",
+      "original_sha256": "f54d57425027444783e9908c46f7ca2d00c1eb971e5a473aee85d6ab4c21d619",
+      "bytes": 1232,
+      "original_bytes": 2536,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-native-22-1000007.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-native-22-1000007.stdout.txt.gz",
+      "sha256": "26811a2ccc0c05c92b971d9bcf7236f5e26665bda92ec5f11069dd839b291351",
+      "original_sha256": "6332af489acfa31881e0adbfcec1e746d9178bd3ecd320cde62b7845b3ae38cb",
+      "bytes": 1237,
+      "original_bytes": 2557,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-native-22-100023.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-native-22-100023.stdout.txt.gz",
+      "sha256": "7ded2cb8ad6cb7b430d2f258de8855385b3c53739c4cc3732f0376fdc411fa11",
+      "original_sha256": "42165ca4d50356066f4124be069e7325534a67df70b5156cce1c4aeb2f75fa9c",
+      "bytes": 1220,
+      "original_bytes": 2542,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-native-33-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-native-33-1000000.stdout.txt.gz",
+      "sha256": "87f6e2e4725a84a29b87cb617ce7bcc58c9055f8fa2bcc5024becb0023ae46b0",
+      "original_sha256": "a3444228768a5c377228475e19edf62954547f1206a65622bde8187856d56dab",
+      "bytes": 1217,
+      "original_bytes": 2534,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-native-33-100005.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-native-33-100005.stdout.txt.gz",
+      "sha256": "a39920e63350cd4940bf55d769a675cfb0fbe83cccde006e9370f0a7d51c6f8b",
+      "original_sha256": "2fd0660c30bf43e4e5deab40615cae26807a9140a400c706b37bdfaa20963429",
+      "bytes": 1233,
+      "original_bytes": 2564,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-observations.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-observations.jsonl.gz",
+      "sha256": "b4b946614ff11637145042bc54c1c87704f48ad371f4ab45a385e39610017080",
+      "original_sha256": "fb87f5e376e81657647ff97bb9928c5716540609bd16b78df591d81c6b378ff1",
+      "bytes": 807,
+      "original_bytes": 19364,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-references.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-references.jsonl.gz",
+      "sha256": "b0b923f6c47821016368000c40965d217faba231a49c23ab5e4868121b40ce21",
+      "original_sha256": "42a72d857da4aa4e478d0d5dc2138f6bdc468f23e4f0b6a715ce4f7cdcdd3678",
+      "bytes": 562,
+      "original_bytes": 3033,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-requests.jsonl.gz",
+      "sha256": "4ba78c5ab0b9b9651d615537190f66728120f36fad22e2a2e5a4b0060c81e3a6",
+      "original_sha256": "334975c1b318eba831c810bb06159edaf7ef71ac9b4c9e67a56a755c72fe5479",
+      "bytes": 563,
+      "original_bytes": 2464,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-snapshots.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-snapshots.jsonl.gz",
+      "sha256": "dfe96e55d3965f8d85981c15cd0c3adccd213b364e04fea46698b180b71af7a6",
+      "original_sha256": "efc1f1ee431f40141d7c0a503e58159b93fa47bf5e476e7604402fe3090e8107",
+      "bytes": 1606,
+      "original_bytes": 21272,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-terminal-requests.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-terminal-requests.jsonl.gz",
+      "sha256": "65128ef19974e300d93d84ed0d751d00ba81ba19f2dd0c6cf715238f99123b1d",
+      "original_sha256": "acb14f0910a0bb48da0c34a3a60b62f95bb4df2250fac15545b2e9edcf0c581d",
+      "bytes": 588,
+      "original_bytes": 2860,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "side-fold-terminal-results.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\side-fold-terminal-results.jsonl.gz",
+      "sha256": "17d48e70cdd40bc40f9f7b24a301ab7407b2e2bd8713397f6147410aa7365d9b",
+      "original_sha256": "09c2b6394a28e40dde4abef161fe377dc741f0bded8802f44f067c12c2e4b257",
+      "bytes": 780,
+      "original_bytes": 4254,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "snapshots.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\snapshots.jsonl.gz",
+      "sha256": "db539e45bf6f1b0517668aaabd15c37d95f4a90d263c69fcea7df76ce91ed954",
+      "original_sha256": "a074fa4a52b7049118f71c8e8e9a08424a6a1e188204aff2beb6d1d3f9d46aa7",
+      "bytes": 23964,
+      "original_bytes": 359185,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "suit-observations.jsonl",
+      "published_path": "experiments\\action-value-oracle-v1\\suit-observations.jsonl.gz",
+      "sha256": "24a74a60b48f592609ccacc0807a6f6f8ffb58838db2c4fa8d2e88d599276586",
+      "original_sha256": "18912b932160e7c88af45b49bd2824be69e41e06d05a474908abaf27cf8b8e76",
+      "bytes": 22529,
+      "original_bytes": 1208375,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "suits-11-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\suits-11-1000000.stdout.txt.gz",
+      "sha256": "e38ae684f4080a85114b397327b936fa988c6bc19ef2fc849ac0f98e3c190bfb",
+      "original_sha256": "4768805f95f2d5eff3f9a20554e2c585b5aaebc042ce8466ea7ca40e8e250942",
+      "bytes": 95158,
+      "original_bytes": 239450,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "suits-11-100003.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\suits-11-100003.stdout.txt.gz",
+      "sha256": "5b86a11d4e9cf74caeab30ffc71ce4f88349828ed21e92970f6f12a908b5e309",
+      "original_sha256": "b2d700528ab8318e9d5300ad7873ef75eb036a374cea92e703e5e9ecfc5af304",
+      "bytes": 95365,
+      "original_bytes": 239719,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "suits-22-1000007.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\suits-22-1000007.stdout.txt.gz",
+      "sha256": "76bd09e0cebfbb78743f4ec1572bc477a155647f073932ec1c326548ce095a10",
+      "original_sha256": "e3e1ca961339af139d3cb01c956a81c5e082352c72aa0978ab2e6e742098c06b",
+      "bytes": 95245,
+      "original_bytes": 239056,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "suits-22-100023.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\suits-22-100023.stdout.txt.gz",
+      "sha256": "f11fd2949e9bc351cd73088f8a1c9e396b030080576581ee19395fea02626fbb",
+      "original_sha256": "3870aecfd93a81b69c43a713e22a8754f629b07105dd91cc97297a84eef71fbc",
+      "bytes": 95205,
+      "original_bytes": 239357,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "suits-33-1000000.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\suits-33-1000000.stdout.txt.gz",
+      "sha256": "238ec4dd21c0bff62151dd5a4784d71cfb6fc0e1ba3972c86a66b8fe400c8418",
+      "original_sha256": "8d6e27f6547363569eadeec4a1583ff7111839c0e197ef0edf152fc0456d6f7a",
+      "bytes": 95422,
+      "original_bytes": 239019,
+      "compression": "gzip"
+    },
+    {
+      "source_name": "suits-33-100005.stdout.txt",
+      "published_path": "experiments\\action-value-oracle-v1\\suits-33-100005.stdout.txt.gz",
+      "sha256": "be51905f3275972e1f20b66d482d737c2a329c25265da0be2463ec328e0e270a",
+      "original_sha256": "e5a2cf408ebcaeea6ac488ea1144baa8c4d3142ee5a94bd07bee3bcbebd66455",
+      "bytes": 95912,
+      "original_bytes": 240945,
+      "compression": "gzip"
+    }
+  ],
+  "final_source_hashes": {
+    "candidate\\src\\zoom8fit_action_oracle.rs": "f1c60dbf969094dbff5a7515da74ca523f43703f8e2eb950ea03967acc5e50c0",
+    "candidate\\src\\zoom8fit_fast.rs": "5f5c03305e083c661e3874279dd8eb9deb5228110a52e588c3f313f49fe6cd6f",
+    "scripts\\action-value-oracle-v1.ps1": "8a57ee38f6a83c45aac07095a07098fc7239eec5039c801ec249e1a53aecc79c",
+    "verification\\action_oracle\\analysis.py": "f1f732e1bc8c4ab339a702ad62e89020e5aef0bc1c05adce1fc5cb3409019197",
+    "verification\\action_oracle\\audit_math.py": "0635dca32b525b82b8dd5f5e208431b099684609b03f32f4d7223033f258ce79",
+    "verification\\action_oracle\\audit_training.py": "ae285a8d9e3c8e7404ad79b5af3e1251a6cd3424c9b6e70937c84ab2e353d03c",
+    "verification\\action_oracle\\calculator.py": "ce1cd19d3ada9859f0d5eda3b9194e8031f5c0eac843f5e5543c8a63e7afe70b",
+    "verification\\action_oracle\\experiment.py": "e9b54ce6d47a4abbf09a42bf752dd6e09de2f36e73b315604096ffa30c96f6d0",
+    "verification\\action_oracle\\math_ref.py": "506f99012a1d7dceb0994779be6a7ea2e570086e190fcceb99b4e592ae4cfee0",
+    "verification\\action_oracle\\oracle_core.py": "42417c30a8900b0b2d52408188bc0ee938ee71a49d39a2e5c59d3523cbc44960",
+    "verification\\action_oracle\\state_ref.py": "ab515e940352042eac4387ac506e1ba3500e5af6f3a1bff07c72a240a0dbdd6b",
+    "verification\\action_oracle\\test_analysis.py": "e41b50f742769e23ddb7de9362edff439d6374e3bd8b0c499f511316db582ff7",
+    "verification\\action_oracle\\test_calculator.py": "d42dc1940b2517eceac431c0a798c03f34ac4d2d09fe58770a650778b6912671",
+    "verification\\action_oracle\\test_math_ref.py": "d91fedc0718f62b263ccb789fcf75745859ebc0c340b2d7873ff31059c5e3498",
+    "verification\\action_oracle\\test_oracle_core.py": "17506ae37ab1bdc37b53b0323401d18eb9df34382b2f1b5ed20a54d4cf25320e",
+    "verification\\action_oracle\\test_state_ref.py": "afe4d058449bade53395b67405cb70aa235f67981161f675c85f9b0328fd8ab5"
+  },
+  "old_model_manifest_sha256": "5ea5d7333f42ebc35e3c2f0ed8350fe5b0ca5a35fd04270532ca9b2ee05bdb99",
+  "old_export_and_state_hashes_unchanged": true,
+  "frozen_old_runtime_preserved": true,
+  "protocol_sha256": "e4ae316588494664e6a1b40d1efd6ea6d688600cf3fee2eaf66d0a21e45d02ad",
+  "budget_sha256": "742355b712b02b7a20a1efed7a86e96d495f9b33c277d4c0994728bcb03d5562",
+  "source_provenance_note": "Final source includes review-only input validation and corrected derived-report metadata. Valid evaluation inputs, policies, numerical reference algorithms, raw logits and action EV samples were not replaced or tuned; initial driver source grew by adding supplemental diagnostics after the base reference process had loaded it.",
+  "withdrawn_reports_local_only": [
+    "summary-withdrawn-variable-shadow.json",
+    "suit-equivalence-withdrawn-control-truth.json"
+  ],
+  "archive_includes_private_human_data": false,
+  "metadata_hashes": {
+    "resource-ledger.json": "c3c670805a81f965af1ceac291417a22b64bfa390b82c633768a80db7e4efa52",
+    "verification-results.json": "2d127c7c8667c10dc54b5ab7ccd916ca65956331b8b26d2adf963063029bae2f",
+    "protocol.json": "e4ae316588494664e6a1b40d1efd6ea6d688600cf3fee2eaf66d0a21e45d02ad",
+    "resource-budget.json": "742355b712b02b7a20a1efed7a86e96d495f9b33c277d4c0994728bcb03d5562",
+    "locked-calibration-design.json": "6147db49d30410f53c4a603447759a51d78162c006c97212210f25b0c363fa37",
+    "feature-channel-design.json": "2f8d8226ba49df35dc6b5ff9f011870534daff956949e943d0156927bf985d29",
+    "suit-input-index.json": "40454e79e494a240d90493a60b41dddc2ef615530ad3dfc754efc58b95dad7a2",
+    "codex-usage-snapshot.json": "d6c22dfecd692b57fc57646473083bbbcb24fae6eca89ed747d0bdf506f8c5fe"
+  },
+  "report_sha256": "c55043cadc11eabe217a2569db788354b554f4c5ffcd9d1d5b6cb68b17af649d"
+}
