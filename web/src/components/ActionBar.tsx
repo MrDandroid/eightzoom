@@ -3,7 +3,7 @@ import {
   actionLabel,
   formatAmount,
   parseAmount,
-  potRaiseTarget,
+  raisePresets,
 } from "../poker";
 import { Icon } from "./Icons";
 import type { Action, Snapshot, Unit } from "../types";
@@ -25,7 +25,7 @@ export function ActionBar({
 }) {
   const bounds = state.legal;
   const min = bounds.min_raise_to_ticks ?? 0;
-  const max = bounds.max_raise_to_ticks ?? 0;
+  const max = bounds.effective_raise_to_ticks ?? bounds.max_raise_to_ticks ?? 0;
   const turn = state.to_act === state.hero_seat && !state.hand_over;
   const [input, setInput] = useState("");
   const amountRef = useRef<HTMLInputElement>(null);
@@ -51,7 +51,7 @@ export function ActionBar({
         event.repeat
       )
         return;
-      if (document.querySelector('[role="dialog"]')) return;
+      if (document.querySelector('dialog[open],[role="dialog"]')) return;
       if (event.key.toLowerCase() === "f" && allowed && bounds.can_fold)
         act("fold");
       if (event.key.toLowerCase() === "c" && allowed) act("check_call");
@@ -107,32 +107,11 @@ export function ActionBar({
             className={`bet-builder ${!allowed || !max ? "inactive-builder" : ""}`}
           >
             <div className="bet-presets">
-              {[
-                ["最小", 0],
-                ["1/3底池", 1 / 3],
-                ["1/2底池", 0.5],
-                ["底池", 1],
-                ["全下", 2],
-              ].map(([text, fraction]) => (
+              {(bounds.menu?.filter((item) => Number.isSafeInteger(item.amount_ticks)) ?? raisePresets(state.street, hero.bet_ticks, bounds.to_call_ticks, state.pot_ticks, min, max, hero.bet_ticks + hero.stack_ticks)).map(({ label: text, amount_ticks }, i) => (
                 <button
-                  key={text}
+                  key={`${text}-${i}`}
                   disabled={!allowed || !max}
-                  onClick={() =>
-                    choose(
-                      fraction === 0
-                        ? min
-                        : fraction === 2
-                          ? max
-                          : potRaiseTarget(
-                              hero.bet_ticks,
-                              bounds.to_call_ticks,
-                              state.pot_ticks,
-                              Number(fraction),
-                              min,
-                              max,
-                            ),
-                    )
-                  }
+                  onClick={() => choose(amount_ticks)}
                 >
                   {text}
                 </button>
@@ -209,7 +188,7 @@ export function ActionBar({
               disabled={!allowed || !valid}
               onClick={() => act("raise_to", ticks!)}
             >
-              {valid && ticks === max ? "全下" : "加注到"}
+              {valid && ticks === hero.bet_ticks + hero.stack_ticks ? "全下" : "加注到"}
               {valid && <b>{label(ticks!)}</b>}
               <kbd>R</kbd>
             </button>
@@ -231,7 +210,7 @@ export function ActionBar({
         </span>
         <span>
           {advice && turn && state.suggestion
-            ? `Teacher 建议：${state.suggestion.action === "check_call" ? (bounds.can_check ? "过牌" : "跟注") : actionLabel(state.suggestion.action)}${state.suggestion.amount_ticks ? " " + label(state.suggestion.amount_ticks) : ""}`
+            ? `${state.config.policy === "candidate" ? "未晋级 Quality V1" : "Teacher"} 建议：${state.suggestion.action === "check_call" ? (bounds.can_check ? "过牌" : "跟注") : actionLabel(state.suggestion.action)}${state.suggestion.amount_ticks ? " " + label(state.suggestion.amount_ticks) : ""}${state.diagnostics?.model_sensitive ? " · 模型敏感" : state.diagnostics?.low_confidence ? " · 低置信度" : ""}`
             : "1 / 2 / 4 · 无 Ante · 抽水 5%，封顶 5 BB"}
         </span>
       </div>

@@ -65,6 +65,7 @@ export function Settings({
 }) {
   const [pool, setPool] = useState(config.pool);
   const [mode, setMode] = useState(config.stack_mode);
+  const [policy, setPolicy] = useState(config.policy ?? "teacher");
   return (
     <Dialog title="练习设置" close={close}>
       <div className="setting-field">
@@ -74,13 +75,21 @@ export function Settings({
           value={pool}
           onChange={(e) => setPool(e.target.value)}
         >
-          <option value="mixed">混合玩家</option>
-          <option value="tight">紧手玩家</option>
-          <option value="loose">松手玩家</option>
-          <option value="pressure">高压玩家</option>
-          <option value="self-play">基础策略对手</option>
+          <option value="mixed">混合参数玩家</option>
+          <option value="tight">偏紧玩家池</option>
+          <option value="loose">偏松玩家池</option>
+          <option value="pressure">偏激进玩家池</option>
+          {config.policy === undefined && <option value="self-play">基础策略对手</option>}
         </select>
       </div>
+      {config.policy !== undefined && <div className="setting-field">
+        <label htmlFor="advice-policy">建议策略</label>
+        <select id="advice-policy" value={policy} onChange={(e) => setPolicy(e.target.value)}>
+          <option value="teacher">Teacher · 冻结对照</option>
+          <option value="candidate">Quality V1 · 未晋级实验候选</option>
+        </select>
+        <small>Quality V1 未通过独立来源与尾部风险验收，保留用于研究。默认继续使用冻结 Teacher。</small>
+      </div>}
       <div className="setting-field">
         <label htmlFor="stack-mode">筹码配置</label>
         <select
@@ -107,7 +116,7 @@ export function Settings({
       </div>
       <label className="toggle-setting">
         <div>
-          <strong>显示 Teacher 建议</strong>
+          <strong>显示策略建议</strong>
           <span>仅在轮到你行动时显示，可自行决定是否采用。</span>
         </div>
         <input
@@ -123,8 +132,7 @@ export function Settings({
           BB，翻前结束免抽水。
         </p>
         <p>
-          对手采用现有练习策略。新版 Blueprint
-          尚未通过牌力验收，此处使用现有练习 AI。
+          对手用于合成行为压力测试，未校准真人玩家池。实验候选与冻结 Teacher 分别保留，不能凭少量练习输赢判断长期牌力。
         </p>
       </div>
       <div className="dialog-actions">
@@ -134,13 +142,13 @@ export function Settings({
         <button
           className="primary"
           disabled={busy}
-          onClick={() => apply({ pool, stack_mode: mode })}
+          onClick={() => apply({ pool, stack_mode: mode, ...(config.policy !== undefined ? { policy } : {}) })}
         >
           开始新练习
         </button>
       </div>
       <p className="dialog-footnote">
-        开始新练习将重置当前牌局、手数与盈亏；可先导出手牌记录。
+        开始新练习会开始新的会话。持久版的旧记录继续保存在本机，可通过完整导出复盘。
       </p>
     </Dialog>
   );
@@ -165,7 +173,7 @@ export function Help({ close }: { close: () => void }) {
         </p>
         <h3>记录与复盘</h3>
         <p>
-          点击右侧已完成的手牌可查看行动过程，也可导出本次记录。显示单位可在顶部切换筹码
+          点击右侧已完成的手牌可查看行动过程和未匹配筹码返还。持久版支持重放与完整导出，重启后继续恢复。显示单位可在顶部切换筹码
           / BB。每手重新买入，累计盈亏按实际结果记录。
         </p>
         <div className="shortcuts">

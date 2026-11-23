@@ -27,7 +27,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 }
 export const getState = () => request<Snapshot>("/api/state");
 export const newSession = (config: Config) =>
-  request<Snapshot>("/api/session", config);
+  request<Snapshot>("/api/session", { ...config, request_id: crypto.randomUUID() });
 export const sendAction = (
   state: Snapshot,
   action: Action,
@@ -38,9 +38,17 @@ export const sendAction = (
     revision: state.revision,
     action,
     amount_ticks,
+    request_id: crypto.randomUUID(),
   });
 export const step = (state: Snapshot) =>
   request<Snapshot>("/api/step", {
     hand_id: state.hand_id,
     revision: state.revision,
+    request_id: crypto.randomUUID(),
   });
+export const replay = (handId: number, sessionId?: string) =>
+  request<{ frames: Snapshot[]; verified: boolean }>(
+    `/api/replay?hand_id=${handId}${sessionId ? `&session_id=${encodeURIComponent(sessionId)}` : ""}`,
+  );
+export const historyPage = (offset: number) =>
+  request<{ records: import("./types").HandRecord[]; total: number }>(`/api/history?offset=${offset}&limit=50`);

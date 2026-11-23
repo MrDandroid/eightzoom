@@ -1,0 +1,41 @@
+eightzoom Practice Environment & Decision Quality V1
+
+Windows: double-click Play-Zoom8-Quality.cmd. The launcher prints the actual
+localhost URL, reuses its own running service, and keeps the old program separate.
+Default: frozen Teacher suggestions + new parameterized synthetic practice players.
+Quality V1 candidate is optional research mode and DID NOT PASS strategy admission.
+It lost against independent opponent sources and substantially increased tail loss.
+No claim of human-player profitability or GTO strength is supported.
+
+Records: %LOCALAPPDATA%\eightzoom\practice-quality-v1\practice.wal
+Stop: Stop-Zoom8-Quality.cmd. Starting again recovers the active hand and records.
+Keep this data directory when updating the program. Do not open the same store
+with two servers. All web endpoints are loopback only.
+
+History supports full export, persistent pagination and verified step replay.
+Only Hero's cards and public showdown cards are in the browser/export. Detailed
+actor-own-card traces and deterministic recovery seeds stay in the private local
+journal. Old imported hands are marked incomplete and cannot be fully replayed.
+Changing settings archives an active hand as an incomplete prefix, with no fake
+final payoff. Excess uncalled chips are explicitly refunded and shown separately.
+
+Rules: 8 seats, 1/2/4 live UTG straddle, no ante, original BB=2 chips,
+0.005BB integer precision, 5% rake capped at5BB, preflop no rake.
+Mixed opponents50–300BB; Hero starts each practice hand with100BB.
+
+Candidate sampling budget: configs/practice-quality-v1.json.
+Runtime command:
+pluribus-practice-quality-v1.exe zoom8-fit --anchor zoom8-mix-trained.nrm web --assets web/dist --port 8766 --quality-config configs/practice-quality-v1.json
+Use --store PATH for an independent journal, --import-legacy HISTORY.json for a
+one-time import into an empty store. A recovered store restores its saved config.
+
+Repository engineering verification:
+cargo test --release --locked --manifest-path candidate/Cargo.toml
+node --test web/src/poker.test.ts
+python scripts/verify-practice-quality.py --exe ./pluribus-practice-quality-v1.exe --output C:/Temp/eightzoom-new-verification
+The verification output directory must not exist; it always uses its own store.
+
+Frozen synthetic strategy experiment reproduction:
+powershell -NoProfile -ExecutionPolicy Bypass -File experiments/practice-quality-v1/reproduce.ps1 -Output experiments/generated/quality-new-run
+This runs development diagnostics, not a new formal blind test.
+See experiments/practice-quality-v1/verdict.json and compact-final-summary.json.

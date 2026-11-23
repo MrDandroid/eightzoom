@@ -7,6 +7,17 @@ export type Event = {
   action: string;
   amount_ticks: number;
   text: string;
+  hero_in_hand?: boolean;
+  hero_participating?: boolean;
+  event_sequence?: number;
+  player_id?: string;
+};
+export type Pot = {
+  amount_ticks: number;
+  eligible: number[];
+  winners?: number[];
+  rake_ticks?: number;
+  payouts_ticks?: number[];
 };
 export type Seat = {
   seat: number;
@@ -17,17 +28,26 @@ export type Seat = {
   bet_ticks: number;
   status: string;
   cards?: string[] | null;
+  style?: string;
 };
 export type HandRecord = {
   hand_id: number;
   table_id: string | number;
   hero_cards: string[];
   board: string[];
-  hero_net_ticks: number;
+  hero_net_ticks: number | null;
   rake_ticks: number;
   events: Event[];
+  session_id?: string;
+  timestamp_ms?: number;
+  policy_version?: string;
+  opponent_version?: string;
+  replayable?: boolean;
+  incomplete?: boolean;
+  refunds_ticks?: number[];
+  pots?: Pot[];
 };
-export type Config = { pool: string; stack_mode: string };
+export type Config = { pool: string; stack_mode: string; policy?: string };
 export type Snapshot = {
   hand_id: number;
   revision: number;
@@ -37,6 +57,13 @@ export type Snapshot = {
   street: string;
   board: string[];
   pot_ticks: number;
+  accounting?: { matched_ticks: number; gross_ticks: number; verified: boolean | null };
+  pots?: Pot[];
+  refunds_ticks?: number[];
+  policy_version?: string;
+  opponent_version?: string;
+  persistence?: { session_id: string; durable: boolean; recovered?: boolean; history_total?: number };
+  diagnostics?: { status?: string; model_sensitive?: boolean; low_confidence?: boolean; elapsed_us?: number } | null;
   to_act?: number | null;
   hand_over: boolean;
   seats: Seat[];
@@ -46,6 +73,8 @@ export type Snapshot = {
     to_call_ticks: number;
     min_raise_to_ticks?: number | null;
     max_raise_to_ticks?: number | null;
+    effective_raise_to_ticks?: number | null;
+    menu?: { label: string; amount_ticks: number }[];
   };
   suggestion?: {
     action: string;
@@ -57,6 +86,8 @@ export type Snapshot = {
     hero_net_ticks: number;
     net_ticks: number[];
     rake_ticks: number;
+    refunds_ticks?: number[];
+    pots?: Pot[];
   } | null;
   stats: { hands: number; net_ticks: number; wins: number; fast_folds: number };
   config: Config;

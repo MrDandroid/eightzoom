@@ -1,0 +1,373 @@
+   Compiling pluribus v0.1.0 (C:\Users\Administrator\.codex\worktrees\universal-zoom8\Zoom8-Decision-Audit-V1\candidate)
+warning: duplicated attribute
+    --> src\abstraction.rs:1661:5
+     |
+1661 |     #[test]
+     |     ^^^^^^^
+     |
+     = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: unused import: `std::collections::HashMap`
+   --> src\aivat.rs:311:9
+    |
+311 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::HashMap`
+   --> src\benchmark.rs:370:9
+    |
+370 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+   --> src\bot.rs:631:9
+    |
+631 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+   --> src\br.rs:549:9
+    |
+549 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+   --> src\distill.rs:193:9
+    |
+193 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+   --> src\lbr.rs:665:9
+    |
+665 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `HashMap`
+   --> src\search.rs:251:28
+    |
+251 |     use std::collections::{HashMap, HashSet};
+    |                            ^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+   --> src\slumbot.rs:558:9
+    |
+558 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::collections::HashMap`
+   --> src\table.rs:526:9
+    |
+526 |     use std::collections::HashMap;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+   --> src\universal.rs:216:36
+    |
+216 |                     self.allocated.fetch_update(Ordering::Relaxed,Ordering::Relaxed,
+    |                                    ^^^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+    |
+216 -                     self.allocated.fetch_update(Ordering::Relaxed,Ordering::Relaxed,
+216 +                     self.allocated.try_update(Ordering::Relaxed,Ordering::Relaxed,
+    |
+
+warning: variable does not need to be mutable
+   --> src\abstraction.rs:278:9
+    |
+278 |     let mut limp_check = |h: &mut crate::engine::Hand, hist: &mut Vec<u8>| {
+    |         ----^^^^^^^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> src\bot.rs:964:13
+    |
+964 |         let mut act = |h: &mut Hand, hist: &mut Vec<u8>, a: AbsAction| {
+    |             ----^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: method `profile` is never used
+   --> src\blueprint.rs:759:19
+    |
+732 | impl Training {
+    | ------------- method in this implementation
+...
+759 |     pub(crate) fn profile(&self) -> &Profile {
+    |                   ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `pluribus` (bin "pluribus" test) generated 14 warnings (run `cargo fix --bin "pluribus" -p pluribus --tests` to apply 12 suggestions)
+    Finished `release` profile [optimized] target(s) in 1m 02s
+     Running unittests src\main.rs (candidate\target\release\deps\pluribus-41491ff892bc96f5.exe)
+
+running 259 tests
+test abstraction::tests::bucket_table_roundtrip_matches_lazy_buckets ... ok
+test abstraction::tests::bucket_orders_nuts_above_air ... ok
+test abstraction::tests::draw_distribution_wider_than_made_hand ... ok
+test abstraction::tests::fuzz_abstract_playouts_always_have_actions ... ok
+test abstraction::tests::isomorphic_hands_share_bucket_and_computation ... ok
+test abstraction::tests::combined_feature_shape_and_opponent_relativity ... ok
+test abstraction::tests::kmedians_recovers_separated_clusters ... ok
+test abstraction::tests::map_raise_picks_nearest_in_log_space ... ok
+test abstraction::tests::menus_are_wide ... ok
+test abstraction::tests::no_fold_when_check_is_free ... ok
+test abstraction::tests::pluribus_menus_are_coarse_postflop_and_fine_preflop_is_finer ... ok
+test abstraction::tests::pot_bet_math ... ok
+test abstraction::tests::preflop_bucket_used_when_board_empty ... ok
+test abstraction::tests::preflop_buckets_are_canonical_169 ... ok
+test abstraction::tests::preflop_tiers_rank_premiums_top_and_trash_bottom ... ok
+test abstraction::tests::quantile_vector_sorted_and_bounded ... ok
+test abstraction::tests::river_buckets_are_suit_isomorphic ... ok
+test abstraction::tests::river_table_matches_naive_exact_equity ... ok
+test abstraction::tests::river_table_matches_naive_exact_equity ... ok
+test abstraction::tests::kmeans_buckets_separate_monster_from_air ... ok
+test abstraction::tests::strategic_centroids_bucket_hands ... ok
+test abstraction::tests::suit_isomorphism_canonical_keys ... ok
+test abstraction::tests::utg_actions_have_fold_call_bet_allin_no_dupes ... ok
+test abstraction::tests::zoom_unopened_pot_offers_exact_four_and_five_bb ... ok
+test abstraction::tests::strategic_fingerprint_shape_and_separation ... ok
+test aivat::tests::alt_hand_swaps_cards_consistently ... ok
+test aivat::tests::v_est_is_exact_on_the_river ... ok
+test benchmark::tests::coverage_and_top1_with_synthetic_blueprint ... ok
+test benchmark::tests::parses_the_sample_hand ... ok
+test benchmark::tests::replays_the_sample_hand_with_exact_chip_accounting ... ok
+test blueprint::tests::average_policy_drift_reports_shared_distance_and_key_changes ... ok
+test blueprint::tests::checkpoint_resume_and_budget_abort_preserve_exact_completed_state ... ok
+test blueprint::tests::inspection_distinguishes_single_visits_uniform_averages_and_no_average ... ok
+test blueprint::tests::key_reconstructs_only_own_card_history_and_public_prefix ... ok
+test blueprint::tests::legal_profile_menu_preserves_slots_and_raise_caps ... ok
+test blueprint_reference::blueprint_reference_export ... ok
+test aivat::tests::aivat_is_unbiased_and_low_variance ... ok
+test bot::tests::no_net_flop_search_falls_back_to_the_blueprint ... ok
+test bot::tests::policy_falls_back_to_checkcall_when_unseen ... ok
+test bot::tests::policy_follows_blueprint_when_available ... ok
+test bot::tests::range_tracked_depth_limited_flop_search_smoke ... ok
+test ablate::tests::gadget_bounds_margin_under_wrong_beliefs ... ok
+test abstraction::tests::combined_centroids_are_not_strategic_and_bucket_orders_strength ... ok
+test bot::tests::search_calls_the_nuts_on_the_river ... ok
+test bot::tests::exact_turn_resolve_calls_the_nuts_facing_a_shove ... ok
+test bot::tests::stale_menu_blueprint_is_flagged_not_silently_degraded ... ok
+test bot::tests::round_rooted_search_calls_the_nuts_three_way ... ok
+test br::tests::br_calls_river_shove_with_nuts_and_folds_air ... ok
+test br::tests::br_plans_multistreet_value_extraction_with_the_nuts ... ok
+test bot::tests::safe_resolve_calls_the_nuts_on_the_river ... ok
+test br::tests::br_river_values_are_bounded_by_the_pot ... ok
+test br::tests::br_values_made_royal_exactly_facing_turn_shove ... ok
+test br::tests::build_rejects_wrong_streets_and_multiway ... ok
+test cards::tests::parse_examples ... ok
+test cards::tests::roundtrip ... ok
+test cfr::checkpoint_contract_tests::checkpoint_refuses_a_different_game_and_restores_training_mode ... ok
+test cfr::checkpoint_contract_tests::unsupported_strategic_checkpoint_preserves_previous_artifact ... ok
+test cfr::tests::apply_bias_shifts_mass ... ok
+test cfr::tests::blueprint_and_checkpoint_roundtrip ... ok
+test cfr::tests::key_roundtrip_bucket_encoding ... ok
+test br::tests::br_probe_crushes_a_calling_station_and_is_deterministic ... ok
+test cfr::tests::parallel_training_smoke ... ok
+test cfr::tests::pluribus_prune_keeps_the_fixed_point ... ok
+test cfr::tests::push_fold_convergence ... ok
+test cfr::tests::qre_distribution_interpolates_rationality ... ok
+test cfr::tests::regret_matching_math ... ok
+test bot::tests::search_prices_off_tree_bets_from_the_real_state ... ok
+test bot::tests::turn_resolve_carries_cfvs_into_the_river_gadget ... ok
+test cfr::tests::rnr_exploits_the_modeled_opponent ... ok
+test cfr::tests::rnr_exploits_a_blueprint_opponent ... ok
+test cfr::tests::spine_step_matches_history_and_seat ... ok
+test cfr::tests::subgame_solver_keeps_regrets_nonnegative ... ok
+test clone::tests::builds_a_normalized_clone_from_a_log_file ... ok
+test clone::tests::replay_rejects_malformed_or_unobserved_postflop_boards ... ok
+test clone::tests::replays_a_checked_down_hand_across_streets ... ok
+test clone::tests::replays_a_preflop_raise_fold ... ok
+test cfr::tests::snapshot_avg_fills_postflop_only_from_snapshots ... ok
+test distill::tests::expand_dist_aligns_by_action_identity ... ok
+test distill::tests::merge_blends_inserts_and_skips_mismatches ... ok
+test engine::external_board_tests::external_board_rejects_conflicts_without_mutating_state ... ok
+test engine::external_board_tests::external_board_survives_street_reveals_and_relocates_unknown_cards ... ok
+test engine::tests::bb_gets_option_then_flop_order ... ok
+test engine::tests::blinds_posted_and_utg_first ... ok
+test engine::tests::check_down_to_showdown_best_hand_wins ... ok
+test engine::tests::fold_around_bb_wins_blinds ... ok
+test distill::tests::distill_smoke_produces_a_valid_blueprint ... ok
+test engine::tests::heads_up_blind_order ... ok
+test engine::tests::min_raise_rules_and_clamping ... ok
+test engine::tests::multiway_allin_fast_forwards_to_showdown ... ok
+test engine::tests::resample_hidden_keeps_hero_and_board_no_duplicates ... ok
+test engine::tests::resample_hidden_with_places_requested_holes ... ok
+test engine::tests::short_allin_raise_must_be_called ... ok
+test engine::tests::side_pot_short_stack_only_wins_main_pot ... ok
+test engine::tests::uncalled_bet_is_returned ... ok
+test engine::tests::zoom_live_straddle_preserves_option_in_each_button_position ... ok
+test engine::tests::zoom_rake_caps_once_across_allin_main_side_and_uncalled_chips ... ok
+test engine::tests::zoom_rake_switch_excludes_the_unmatched_open ... ok
+test engine::tests::zoom_short_allins_require_a_cumulative_full_raise_to_reopen ... ok
+test engine::tests::zoom_side_pot_rake_matches_the_eligible_winners ... ok
+test engine::tests::zoom_tie_assigns_one_odd_chip_per_pot_left_of_button ... ok
+test engine::tests::fuzz_random_playouts_terminate_zero_sum ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_matched_dead_money_above_all_live_levels_is_awarded ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_refund_and_matched_dead_tail_can_coexist ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_refunds_unique_excess_with_one_survivor ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_refunds_unique_unmatched_excess_at_showdown ... ok
+test engine::voluntary_fold_tests::voluntary_fold_allin_rejected_and_free_check_relinquishes_eligibility ... ok
+test engine::voluntary_fold_tests::voluntary_fold_preserves_pending_actor_and_paid_blind ... ok
+test eval::tests::categories ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_fuzz_preserves_every_tick_across_side_pots ... ok
+test eval::tests::orderings ... ok
+test cfr::tests::vr_baselines_are_learned_and_unbiased ... ok
+test flop::tests::builds_with_leaves_and_runout_terminals ... ok
+test flop::tests::flopped_royal_calls_a_shove ... ok
+test eval::tests::differential_vs_naive ... ok
+test lbr::tests::joint_equity_extremes ... ok
+test lbr::tests::lbr_calls_shove_with_nuts_and_folds_air ... ok
+test lbr::tests::lbr_crushes_a_calling_station ... ok
+test flop::tests::sampled_leaf_queries_still_normalize ... ok
+test lbr::tests::observe_concentrates_range_exactly ... ok
+test lbr::tests::range_equity_is_exact_on_the_river ... ok
+test learning::tests::facts_are_immutable_deduplicated_and_context_specific ... ok
+test learning::tests::knowledge_is_executable_candidate_advice_with_provenance_and_boundaries ... ok
+test learning::tests::oversized_save_preserves_the_readable_store ... ok
+test learning_cli::tests::a_concurrent_store_transaction_cannot_discard_accepted_events ... ok
+test learning_cli::tests::invalid_batch_does_not_overwrite_existing_observations ... ok
+test net::tests::gradients_match_finite_differences ... ok
+test flop::tests::strategies_normalize_and_solve_completes ... ok
+test net::tests::save_load_roundtrip ... ok
+test net::tests::overfits_a_tiny_dataset ... ok
+test river::correctness_probe::river_correctness_fixture_export ... ok
+test river::tests::adaptive_solve_exits_early_only_when_pure ... ok
+test river::tests::nuts_call_and_air_folds_facing_shove ... ok
+test river::tests::qre_lambda_changes_hero_response ... ok
+test river::tests::root_strategies_are_normalized ... ok
+test river::tests::showdown_sweep_matches_naive ... ok
+test river::tests::zoom_fixed_response_makes_a_losing_bluff_bet_only_when_opponent_folds ... ok
+test river::tests::zoom_solver_budget_and_concrete_strategy_depend_only_on_public_cards_and_ranges ... ok
+test river::tests::zoom_solver_showdown_uses_odd_chip_and_exact_capped_refund_in_both_orientations ... ok
+test search::tests::combo_index_is_a_bijection ... ok
+test search::tests::exclude_zeroes_conflicting_combos ... ok
+test search::tests::observe_concentrates_range_on_raising_hands ... ok
+test search::tests::off_model_actions_widen_instead_of_concentrating ... ok
+test search::tests::sample_holes_respects_weights_and_conflicts ... ok
+test slumbot::tests::act_transport_error_counts_desync_and_run_continues ... ok
+test slumbot::tests::incr_encoding_matches_protocol ... ok
+test slumbot::tests::logs_one_json_line_per_completed_hand ... ok
+test slumbot::tests::new_hand_transient_error_is_retried ... ok
+test slumbot::tests::parses_the_documented_action_strings ... ok
+test slumbot::tests::plays_a_scripted_hand_end_to_end ... ok
+test slumbot::tests::small_blind_position_maps_to_the_button ... ok
+test table::tests::apply_abs_degrades_gracefully_when_shadow_cannot_raise ... ok
+test table::tests::concrete_offtree_bets_are_tracked ... ok
+test table::tests::duplicate_eval_cancels_card_luck ... ok
+test table::tests::eval_symmetric_matchup_is_near_zero ... ok
+test table::tests::folding_when_free_records_check ... ok
+test table::tests::round_root_tracks_the_current_betting_round ... ok
+test table::tests::search_eval_smoke ... ok
+test table::tests::shadow_stays_synced_under_abstract_play ... ok
+test turn::tests::builds_a_multi_street_tree ... ok
+test turn::tests::carry_exposes_river_entry_cfvs_by_line ... ok
+test lbr::tests::multiway_lbr_crushes_stations_and_is_deterministic ... ok
+test turn::tests::gadget_turn_resolve_calls_the_nuts_and_respects_alternatives ... ok
+test turn::tests::made_royal_calls_shove_and_values_full_pot ... ok
+test turn::tests::root_strategies_are_normalized ... ok
+test universal::tests::card_keys_are_identical_with_cold_and_warm_suit_isomorphic_caches ... ok
+test universal::tests::decision_domain_rejects_out_of_range_stacks_and_wrong_blind_units ... ok
+test universal::tests::decisions_reject_other_fee_rules ... ok
+test universal::tests::exact_closing_river_matches_hand_derived_counterfactual_updates ... ok
+test universal::tests::folded_seat_uncommitted_chips_do_not_fragment_future_public_states ... ok
+test universal::tests::nearby_unseen_stacks_share_strategy_without_hidden_information ... ok
+test universal::tests::parallel_training_respects_the_exact_node_limit ... ok
+test universal::tests::pending_players_raise_rights_are_part_of_the_information_set ... ok
+test universal::tests::policy_artifact_cannot_be_relabelled_a_resumable_checkpoint ... ok
+test universal::tests::resource_exhaustion_cannot_export_partial_regret_updates ... ok
+test universal::tests::resumed_single_thread_training_matches_uninterrupted ... ok
+test universal::tests::training_samples_each_seat_independently_over_the_full_depth_domain ... ok
+test universal::tests::unequal_stack_shoves_have_separate_action_domains ... ok
+test universal_cli::tests::artifact_identity_handles_windows_case_aliases ... ok
+test universal_cli::tests::artifact_stamp_rejects_replacement_after_loading ... ok
+test turn::tests::root_values_are_zero_sum ... ok
+test universal_eval::tests::frozen_splits_use_disjoint_fractional_lineups ... ok
+test universal_cli::tests::training_play_and_resume_share_one_versioned_model ... ok
+test valuenet::tests::encoding_has_correct_shape_and_normalization ... ok
+test universal_eval::tests::identical_policy_pair_has_zero_gain_and_cannot_promote_a_smoke_run ... ok
+test valuenet::tests::generates_valid_samples ... ok
+test zoom8::tests::accepts_mixed_stacks_including_half_centiblinds ... ok
+test zoom8::tests::refuses_mismatched_rake_or_seat_stacks ... ok
+test zoom8::tests::saved_strategy_is_private_to_one_zoom_ruleset ... ok
+test zoom8bench::tests::duplicated_identical_hero_agrees_and_conserves_table_net ... ok
+test zoom8bench::tests::hidden_deal_cannot_change_script_choice ... ok
+test zoom8bench::tests::moment_clusters_cards_once_and_measures_mean_uncertainty ... ok
+test zoom8bench::tests::reserved_profiles_are_in_range_with_fractional_seats ... ok
+test zoom8fit::fast::adaptive::beliefs::tests::a_flop_bet_updates_the_bettors_range_after_their_preflop_call ... ok
+test zoom8fit::fast::adaptive::beliefs::tests::behavioral_hypotheses_disagree_on_marginal_calls_and_bluffs ... ok
+test zoom8fit::fast::adaptive::beliefs::tests::hidden_opponent_cards_and_runout_do_not_change_the_public_model ... ok
+test zoom8fit::fast::adaptive::beliefs::tests::opponent_ranges_favor_premium_holes_more_after_a_large_open ... ok
+test zoom8fit::fast::adaptive::beliefs::tests::paired_river_ranges_use_each_seats_public_actions_with_no_hidden_cards ... ok
+test zoom8fit::fast::adaptive::beliefs::tests::responders_use_legal_choices_including_reraises_and_all_ins ... ok
+test zoom8fit::fast::adaptive::beliefs::tests::unsupported_opening_profile_uses_the_cold_prior ... ok
+test zoom8fit::fast::adaptive::bench::tests::reach_conditioned_intervals_keep_paired_utilities_and_cluster_sizes ... ok
+test zoom8fit::fast::adaptive::bench::tests::tail_stats_anchor_to_original_big_blinds ... ok
+test zoom8fit::fast::adaptive::tests::agreeing_models_still_need_effective_samples_and_edge ... ok
+test zoom8fit::fast::adaptive::tests::response_reversal_stays_model_sensitive_even_with_many_draws ... ok
+test zoom8fit::fast::audit_behavior::tests::categorical_likelihood_matches_keyed_sampling ... ok
+test zoom8fit::fast::audit_behavior::tests::sampled_behavior_is_legal_and_blind_to_hidden_cards ... ok
+test zoom8fit::fast::audit_math::tests::exact_reference_checks_hand_rules_and_locked_call ... ok
+test zoom8fit::fast::data::tests::fast_features_ignore_other_cards_and_the_real_future_board ... ok
+test zoom8fit::fast::model::tests::masked_or_uncertain_preference_keeps_v1 ... ok
+test zoom8fit::fast::public_range::tests::action_likelihoods_cover_all_streets_and_mask_illegal_actions ... ok
+test zoom8fit::fast::public_range::tests::learned_public_action_uses_hypothetical_holes_and_exact_bayes_update ... ok
+test zoom8fit::fast::public_range::tests::public_model_and_player_evidence_restore_and_ignore_dealt_hidden_holes ... ok
+test zoom8fit::fast::public_range::tests::sampler_conditions_the_product_of_all_posteriors ... ok
+test zoom8fit::fast::quality::tests::a_short_opponent_can_still_be_put_all_in_by_a_legal_minimum_bet ... ok
+test zoom8fit::fast::quality::tests::candidate_private_resampling_invariant ... ok
+test zoom8fit::fast::quality::tests::controlled_premium_entry_diagnostic ... ok
+test zoom8fit::fast::quality::tests::identity_parameters_do_not_depend_on_seat ... ok
+test zoom8fit::fast::quality::tests::menu_caps_to_largest_live_reach_and_preserves_opens ... ok
+test zoom8fit::fast::quality::tests::nonempty_public_history_ignores_every_opponents_hole_and_future_board ... ok
+test zoom8fit::fast::quality::tests::npc_hidden_cards_and_future_runout_invariant ... ok
+test zoom8fit::fast::quality::tests::npc_responds_to_price_without_hidden_equity_sampling ... ok
+test zoom8fit::fast::quality::tests::public_preflop_structures_and_postflop_sizes_are_explicit ... ok
+test zoom8fit::fast::quality_bench::tests::fees_and_fullhand_conservation_independent_random_paths ... ok
+test zoom8fit::fast::sizing::tests::sizing_selector_requires_both_models_and_legal_support ... ok
+test zoom8fit::fast::sizing::tests::widened_sizes_preserve_legality_and_deduplicate_clamped_actions ... ok
+test zoom8fit::neural_cfr::tests::counterfactual_labels_use_current_policy_value ... ok
+test zoom8fit::neural_cfr::tests::proposals_require_minimum_advantage_over_the_actual_action ... ok
+test zoom8fit::neural_cfr::tests::restricted_regret_matching_preserves_legal_mass_and_anchor ... ok
+test zoom8fit::opponents::tests::observation_is_scoped_by_street_and_opportunity ... ok
+test zoom8fit::opponents::tests::opponent_model_uses_separate_evidence_and_preserves_cold_start ... ok
+test zoom8fit::planning::tests::planned_override_requires_both_continuations_to_agree ... ok
+test zoom8fit::planning::tests::rollout_ignores_real_hidden_cards_including_undealt_board ... ok
+test zoom8fit::tests::model_features_ignore_hidden_cards ... ok
+test zoom8fit::tests::paired_gain_is_measured_against_the_played_action ... ok
+test zoom8fit::tests::promotion_requires_agreement_and_legality ... ok
+test zoom8fit::web::accounting::tests::independent_ledger_matches_mixed_sidepots_rake_and_voluntary_folds ... ok
+test zoom8fit::web::accounting::tests::live_ledger_does_not_evaluate_or_disclose_hidden_cards ... ok
+test zoom8fit::web::accounting::tests::royal_board_splits_multiple_sidepots_and_odd_fee_ticks ... ok
+test zoom8fit::web::accounting::tests::unmatched_raise_is_a_refund_and_never_a_raked_sidepot ... ok
+test zoom8fit::web::journal::tests::journal_idempotency_replay_reordering_and_original_time_privacy ... ok
+test zoom8fit::web::journal::tests::journal_interior_corruption_is_never_silently_discarded ... ok
+test zoom8fit::web::journal::tests::journal_restart_rebuilds_active_hand_public_history_pending_and_profile ... ok
+test zoom8fit::web::journal::tests::journal_session_reset_preserves_replayable_unsettled_prefix_and_fast_fold_actor ... ok
+test zoom8fit::web::journal::tests::journal_storage_is_indexed_and_checkpoints_do_not_repeat_closed_history ... ok
+test cfr::tests::multiway_focus_keeps_the_fixed_point ... ok
+test zoom8fit::web::tests::web_api_stale_double_click_and_reset_cannot_apply_old_actions ... ok
+test zoom8fit::web::journal::tests::journal_torn_tail_recovers_and_appends_without_losing_commits ... ok
+test zoom8fit::web::tests::web_http_rejects_cross_origin_host_and_unbounded_inputs ... ok
+test zoom8fit::web::tests::web_fast_fold_never_wins_and_preserves_paid_blinds ... ok
+test zoom8fit::web::tests::web_settlement_is_once_and_charges_blinds ... ok
+test zoom8fit::web::tests::web_stale_invalid_and_privacy_are_transactional ... ok
+test zoom8mix::tests::model_roundtrip_rejects_other_fees_and_preserves_previous_file ... ok
+test zoom8mix::tests::random_play_lineups_cannot_have_been_trained ... ok
+test zoom8policy::tests::one_set_of_weights_serves_an_unseen_stack_vector ... ok
+test zoom8policy::tests::public_features_exclude_hidden_opponents_and_runout ... ok
+test zoom8policy::tests::unseen_is_explicit_and_open_sizes_use_original_big_blind ... ok
+test zoom8policy::tests::values_require_real_counts_for_every_offered_size ... ok
+test zoom8fit::web::tests::web_pool_and_history_are_bounded ... ok
+test portfolio::tests::bandit_converges_to_the_exploitative_arm ... ok
+test valuenet::tests::training_reduces_loss ... ok
+
+test result: ok. 259 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.59s

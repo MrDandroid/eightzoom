@@ -41,6 +41,7 @@ export function PokerTable({
   const active = state.seats.find((s) => s.seat === state.to_act);
   const street = streetLabel(state.street);
   const hero = state.seats.find((s) => s.seat === state.hero_seat);
+  const shownPot = state.hand_over ? (state.accounting?.matched_ticks ?? state.pot_ticks) : state.pot_ticks;
   return (
     <section
       className={`table-stage ${transitioning ? "changing-table" : ""}`}
@@ -59,7 +60,7 @@ export function PokerTable({
         <div className="felt-image" aria-hidden="true" />
         <div className="board-center">
           <div className="pot-label">
-            底池 <strong>{formatAmount(state.pot_ticks, unit)}</strong>
+            底池 <strong>{formatAmount(shownPot, unit)}</strong>
             <span>{unit === "bb" ? "BB" : "筹码"}</span>
           </div>
           <div className="street-track" aria-label={`当前${street}`}>
@@ -85,7 +86,7 @@ export function PokerTable({
               />
             ))}
           </div>
-          <Chips amount={state.pot_ticks} unit={unit} center />
+          <Chips amount={shownPot} unit={unit} center />
           <div className="felt-wordmark" aria-hidden="true">
             eightzoom
           </div>
@@ -191,6 +192,13 @@ export function PokerTable({
           </>
         )}
       </div>
+      {state.hand_over && (state.result?.refunds_ticks ?? state.refunds_ticks)?.some((x) => x > 0) && (
+        <div className="refund-note" role="status">
+          {(state.result?.refunds_ticks ?? state.refunds_ticks)!.map((amount, seat) => amount > 0 &&
+            <span key={seat}>{seat === state.hero_seat ? "你" : `玩家 ${seat + 1}`}返还未匹配筹码 {formatAmount(amount, unit)}{unit === "bb" ? " BB" : " 筹码"}</span>,
+          )}
+        </div>
+      )}
     </section>
   );
 }

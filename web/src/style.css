@@ -1126,6 +1126,8 @@ button:not(:disabled):hover {
 }
 .bet-presets {
   display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
   gap: 7px;
   justify-content: flex-end;
   margin-bottom: 13px;
@@ -2596,3 +2598,19 @@ button:not(:disabled):hover {
 }
 
 @media(max-height:790px) and (min-width:1251px){.board-center{top:28%;gap:10px}.community-cards .playing-card{width:61px;height:86px}.community-cards .card-corner b{font-size:22px}.community-cards .card-suit{font-size:32px;top:28px}.hero-seat>.hole-cards{height:74px}.hero-seat>.hole-cards .playing-card{height:73px;width:52px}}
+:root .saved-status { font-size: 10px; font-weight: 400; color: #8ba99e; }
+.refund-note { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 16px; color: #adc9b9; font-size: 11px; padding: 3px 12px 7px; }
+.settlement-ledger { padding: 12px 14px; margin: 12px 0; border: 1px solid #304038; border-radius: 10px; color: #b6c7be; font-size: 12px; }
+.settlement-ledger p { margin: 7px 0; }
+.observer-label { font-size: 10px; color: #82938b; }
+.replay-panel { border-top: 1px solid #304038; padding-top: 18px; margin-top: 18px; font-size: 12px; }
+.replay-heading, .replay-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.replay-heading strong { font-size: 15px; }
+.replay-panel > input[type="range"] { width: 100%; accent-color: #8eb89d; margin: 12px 0; }
+.replay-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.replay-seats > div { background: #15231b; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 7px; min-height: 115px; }
+.replay-seats span, .replay-seats small { color: #9caf9e; font-size: 10px; }
+.replay-seats .hole-cards { position: static; transform: none; }
+.history-load-more { width: calc(100% - 28px); margin: 12px 14px; padding: 9px; border: 1px solid #33423a; border-radius: 7px; color: #b6c7be; background: #1a271f; font-size: 11px; cursor: pointer; }
+.history-load-error { color: #c3b291; font-size: 11px; padding: 10px 16px; }
+@media (max-width: 600px) { .replay-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .saved-status { display: none; } }

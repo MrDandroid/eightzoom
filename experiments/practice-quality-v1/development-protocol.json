@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "phase": "development_only",
+  "frozen_before_development": true,
+  "sources": [
+    "audit_behavior",
+    "rank_price_tree",
+    "categorical_budget",
+    "new_parameterized_players",
+    "unseen_parameter_combinations"
+  ],
+  "arms": [
+    "A frozen Teacher",
+    "B frozen Teacher with learned public-history posterior; same gate/menu/continuation/draws/guarded-gain",
+    "C practice-quality-v1",
+    "D frozen Student B"
+  ],
+  "depths": [
+    "50BB",
+    "150BB",
+    "300BB",
+    "mixed"
+  ],
+  "cohorts": [
+    "warm public actions",
+    "cold new identities"
+  ],
+  "development_domain": "694103972403bade",
+  "reserved_formal_domain": "c3190ef08be14d67",
+  "formal_domain_opened": false,
+  "development_seconds_cap": 600,
+  "total_evaluation_seconds_cap": 1800,
+  "deals_per_cell": 2,
+  "deck_cluster": "1 independent shuffled deck, all8Hero seats,4paired arms,8 branch histories; independent clusters stratified source/style/depth",
+  "fees": "5 percent capped5BB; preflop no rake; net BB100 after rake",
+  "power": {
+    "practical_gain_bb100": 3,
+    "two_sided_z": 1.96,
+    "power": 0.8,
+    "power_z": 0.841621,
+    "variance_safety_factor": 1.25,
+    "formula": "ceil(1.25*(1.96+0.841621)^2*cluster_delta_bb100_variance/3^2); round up balanced120strata and even warm/cold clusters"
+  },
+  "gates": {
+    "overall_C_A_point_min_bb100": 3,
+    "overall_lower95_gt": 0,
+    "unseen_combination_lower95_gt": 0,
+    "LAG_lower95_gt": -15,
+    "every_depth_lower95_gt": -15,
+    "every_source_lower95_gt": -15,
+    "CVaR10_C_minus_A_and_B_min_bb": -2,
+    "worst_hand_C_minus_A_and_B_min_bb": -25,
+    "illegal_actions": 0,
+    "settlement_conservation_errors": 0,
+    "candidate_max_end_to_end_ms": 3000
+  },
+  "formal_entry": "Only once, with positive development signal and measured80percent power feasible in remaining1800second budget. Otherwise do not open formal; INCONCLUSIVE. Incomplete balanced development cannot establish formal power. No gate lowering. Synthetic scripts do not establish human strength.",
+  "stop": "600s development cap; no formal if cost exceeds remaining1200s or missing variance/independent evidence. Complete paired clusters only; incomplete clusters dropped; incomplete strata invalidate overall confirmatory interval."
+}

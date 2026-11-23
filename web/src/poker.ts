@@ -31,6 +31,19 @@ export function potRaiseTarget(
     Math.min(max, Math.round(heroBet + toCall + fraction * (pot + toCall))),
   );
 }
+export function raisePresets(
+  street: string, heroBet: number, toCall: number, pot: number,
+  min: number, max: number, ownMax: number,
+): { label: string; amount_ticks: number }[] {
+  if (max <= 0 || min > max) return [];
+  const sized = street.toLowerCase() === "preflop"
+    ? [4, 5].map((bb) => ({ label: `${bb} BB`, amount_ticks: Math.max(min, Math.min(max, bb * 200)) }))
+    : [["1/3底池", 1 / 3], ["1/2底池", 0.5], ["3/4底池", 0.75], ["底池", 1]].map(([label, fraction]) => ({
+      label: String(label), amount_ticks: potRaiseTarget(heroBet, toCall, pot, Number(fraction), min, max),
+    }));
+  return [{ label: "最小", amount_ticks: min }, ...sized,
+    { label: max < ownMax ? "有效上限" : "全下", amount_ticks: max }];
+}
 export const streetLabel = (street: string): string =>
   ({ preflop: "翻前", flop: "翻牌", turn: "转牌", river: "河牌" })[
     street.toLowerCase()
@@ -60,10 +73,11 @@ export const actionLabel = (kind: string): string =>
     straddle: "Straddle",
   })[kind.toLowerCase()] ?? kind;
 export function eventDescription(
-  event: { seat: number; action: string; amount_ticks: number },
+  event: { seat: number; action: string; amount_ticks: number; player_id?: string },
   unit: DisplayUnit,
 ): string {
-  const who = event.seat === 0 ? "你" : `玩家 ${event.seat + 1}`;
+  const identity = event.player_id?.match(/^player-(\d+)$/)?.[1];
+  const who = event.seat === 0 ? "你" : identity ? `玩家 ${identity.padStart(3, "0")}` : `座位 ${event.seat + 1}`;
   const amount =
     event.amount_ticks > 0
       ? ` ${formatAmount(event.amount_ticks, unit)}${unit === "bb" ? " BB" : " 筹码"}`

@@ -1,0 +1,227 @@
+{
+  "net_bb100": {
+    "A": 285.908125,
+    "B": 282.10338541666664,
+    "C": 589.4277994791667,
+    "D": 279.00026041666666
+  },
+  "paired_bb100": {
+    "C-A": {
+      "lower95": 194.5747122040333,
+      "mean": 303.51967447916667,
+      "upper95": 412.46463675430005
+    },
+    "C-B": {
+      "lower95": 198.0147885937165,
+      "mean": 307.3244140625,
+      "upper95": 416.6340395312835
+    },
+    "C-D": {
+      "lower95": 201.4001027540641,
+      "mean": 310.4275390625,
+      "upper95": 419.45497537093587
+    }
+  },
+  "terminal_risk": {
+    "A": {
+      "cvar10_bb": -41.60923177083333,
+      "tail_hands": 3840,
+      "terminal_hands": 38400,
+      "worst_hand_bb": -300.0
+    },
+    "B": {
+      "cvar10_bb": -40.92636458333333,
+      "tail_hands": 3840,
+      "terminal_hands": 38400,
+      "worst_hand_bb": -300.0
+    },
+    "C": {
+      "cvar10_bb": -181.50997786458333,
+      "tail_hands": 3840,
+      "terminal_hands": 38400,
+      "worst_hand_bb": -300.0
+    },
+    "D": {
+      "cvar10_bb": -42.04243880208333,
+      "tail_hands": 3840,
+      "terminal_hands": 38400,
+      "worst_hand_bb": -300.0
+    }
+  },
+  "latency_us": {
+    "A": {
+      "max_us": 22599.1,
+      "n": 57899,
+      "p50_us": 2.4,
+      "p90_us": 11.3,
+      "p95_us": 16.7,
+      "p99_us": 3177.3,
+      "total_us": 4502065.499999999
+    },
+    "B": {
+      "max_us": 24590.0,
+      "n": 57861,
+      "p50_us": 2.2,
+      "p90_us": 10.5,
+      "p95_us": 16.6,
+      "p99_us": 3541.5,
+      "total_us": 4865520.100000002
+    },
+    "C": {
+      "max_us": 159846.5,
+      "n": 47868,
+      "p50_us": 20369.0,
+      "p90_us": 61654.6,
+      "p95_us": 74724.7,
+      "p99_us": 99318.6,
+      "total_us": 1296048332.1000059
+    },
+    "D": {
+      "max_us": 13529.2,
+      "n": 57919,
+      "p50_us": 4.2,
+      "p90_us": 16.4,
+      "p95_us": 19.5,
+      "p99_us": 26.4,
+      "total_us": 460843.6999999946
+    }
+  },
+  "all_sources_C_A": {
+    "audit_behavior": {
+      "lower95": -640.9761190987742,
+      "mean": -460.0408203125,
+      "upper95": -279.1055215262257
+    },
+    "categorical_budget": {
+      "lower95": -127.04157911868484,
+      "mean": 65.9658203125,
+      "upper95": 258.9732197436848
+    },
+    "new_parameterized_players": {
+      "lower95": 1009.6422602655958,
+      "mean": 1332.4966796875,
+      "upper95": 1655.3510991094045
+    },
+    "rank_price_tree": {
+      "lower95": -603.9719223599045,
+      "mean": -432.13977864583336,
+      "upper95": -260.3076349317622
+    },
+    "unseen_parameter_combinations": {
+      "lower95": 706.3994010013236,
+      "mean": 1011.3164713541667,
+      "upper95": 1316.2335417070099
+    }
+  },
+  "depths_C_A": {
+    "150BB": {
+      "lower95": 21.136900332449102,
+      "mean": 204.97927083333335,
+      "upper95": 388.8216413342176
+    },
+    "300BB": {
+      "lower95": 249.3634005845193,
+      "mean": 591.7415625,
+      "upper95": 934.1197244154807
+    },
+    "50BB": {
+      "lower95": 15.146836383283244,
+      "mean": 82.18234375,
+      "upper95": 149.21785111671676
+    },
+    "mixed-1": {
+      "lower95": 149.73147351403233,
+      "mean": 335.17552083333334,
+      "upper95": 520.6195681526343
+    }
+  },
+  "LAG_C_A": {
+    "lower95": 43.204035918041996,
+    "mean": 384.22171875,
+    "upper95": 725.239401581958
+  },
+  "counts": {
+    "independent_clusters": 4800,
+    "hero_hands_per_arm": 38400,
+    "full_cash_hands_all4arms": 153600
+  },
+  "candidate_telemetry": {
+    "decisions": 47868,
+    "samples": 73667824,
+    "fallback_rate": 0.176736024066182,
+    "fallback_reasons": {
+      "UNCERTAIN_ACTION_VALUES": 8460
+    },
+    "model_sensitive_rate": 0.2120832288794184,
+    "low_confidence_rate": 0.8419821174897635,
+    "action_change_rate": 0.41336592295479235,
+    "range_attempted": 47868,
+    "range_used": 47868,
+    "empty_ranges": 0,
+    "uniform_ranges": 134400,
+    "cold_ranges": 335076,
+    "low_confidence_ranges": 135070
+  },
+  "independent_three_source_subset": {
+    "sources": [
+      "audit_behavior",
+      "rank_price_tree",
+      "categorical_budget"
+    ],
+    "clusters": 2880,
+    "hero_hands_per_arm": 23040,
+    "net_bb100": {
+      "A": 168.3152560763889,
+      "B": 161.9740234375,
+      "C": -107.08967013888889,
+      "D": 156.8021484375
+    },
+    "paired_bb100": {
+      "C-A": {
+        "mean": -275.4049262152778,
+        "lower95": -380.55863603277436,
+        "upper95": -170.2512163977812
+      },
+      "C-B": {
+        "mean": -269.0636935763889,
+        "lower95": -375.263431790299,
+        "upper95": -162.86395536247878
+      },
+      "C-D": {
+        "mean": -263.8918185763889,
+        "lower95": -369.2827051563202,
+        "upper95": -158.5009319964576
+      }
+    },
+    "terminal_risk": {
+      "A": {
+        "cvar10_bb": -37.79039496527778,
+        "worst_hand_bb": -300.0,
+        "terminal_hands": 23040
+      },
+      "B": {
+        "cvar10_bb": -36.64856987847222,
+        "worst_hand_bb": -300.0,
+        "terminal_hands": 23040
+      },
+      "C": {
+        "cvar10_bb": -157.87591362847223,
+        "worst_hand_bb": -300.0,
+        "terminal_hands": 23040
+      },
+      "D": {
+        "cvar10_bb": -38.452250434027775,
+        "worst_hand_bb": -300.0,
+        "terminal_hands": 23040
+      }
+    },
+    "interval": "Same stratified cluster-normal paired95percent method as full benchmark; each shuffleddeck with8rotations is onecluster."
+  },
+  "throughput": {
+    "measured_clusters_per_second": 63.192575903423545,
+    "measured_hero_hands_per_second": 505.54060722738836,
+    "peak_process_memory_bytes": 156569600,
+    "wall_seconds": 75.9582899,
+    "windows_process_cpu_seconds": 1153.640625
+  }
+}

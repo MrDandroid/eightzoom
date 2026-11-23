@@ -101,6 +101,7 @@ export default function App() {
                 <span>
                   <i className="live-dot" />
                   {poolLabel(state.config.pool)}
+                  {state.persistence?.durable && <small className="saved-status"> · 已持久保存</small>}
                 </span>
                 <span>
                   8 人桌 <i /> UTG 活 Straddle

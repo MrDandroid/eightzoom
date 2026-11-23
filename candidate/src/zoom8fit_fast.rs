@@ -21,6 +21,7 @@ enum Mode {
     Attribution(attribution::Args),
     /// Train, score and independently evaluate public-history ranges.
     PublicRange(range::Args),
+    QualityBench(quality_bench::Args),
     /// Independently evaluate eight-seat self-play average strategies.
     BlueprintEval(blueprint_eval::Args),
     /// Analyze the released policies against independent rule and behavior references.
@@ -572,6 +573,7 @@ pub(super) fn run(
         Mode::RiverTrial(args) => river_trial::run(&teacher, args),
         Mode::Attribution(args) => attribution::run(&teacher, args),
         Mode::PublicRange(args) => range::run(&teacher, args),
+        Mode::QualityBench(args) => quality_bench::entry(&teacher, args),
         Mode::BlueprintEval(args) => blueprint_eval::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
@@ -845,9 +847,14 @@ mod attribution;
 mod public_range;
 #[path = "zoom8fit_range_data.rs"]
 mod range_data;
+#[path = "zoom8fit_quality_bench.rs"]
+mod quality_bench;
 #[path = "zoom8fit_range_bench.rs"]
 mod range_bench;
 #[path = "zoom8fit_range.rs"]
 mod range;
 #[path = "zoom8fit_blueprint_eval.rs"]
 mod blueprint_eval;
+
+#[path = "zoom8fit_quality.rs"]
+pub(super) mod quality;

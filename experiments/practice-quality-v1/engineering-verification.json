@@ -1,0 +1,61 @@
+{
+  "passed": true,
+  "completed_hands": 24,
+  "replayed_hands": 24,
+  "restart_checks": 2,
+  "duplicate_checks": 2,
+  "illegal_actions": 0,
+  "conservation_errors": 0,
+  "requests": 376,
+  "mutation_latency_ms": {
+    "p50": 24.036199785768986,
+    "p95": 34.113400150090456,
+    "p99": 36.899300292134285,
+    "max": 39.21890025958419
+  },
+  "wal_bytes": 19115272,
+  "candidate_diagnostics_present": true,
+  "rust_release_tests": {
+    "passed": 259,
+    "failed": 0,
+    "seconds": 21.59
+  },
+  "frontend_tests": {
+    "passed": 5,
+    "failed": 0
+  },
+  "frontend_build": "TypeScript and Vite production build passed",
+  "browser": {
+    "engine": "ChatGPT in-app browser",
+    "desktop": [
+      1440,
+      900
+    ],
+    "mobile": [
+      390,
+      844
+    ],
+    "console_errors": 0,
+    "horizontal_overflow": false,
+    "flows": [
+      "settings/default Teacher",
+      "persistent pagination",
+      "fast fold and change table",
+      "verified replay first and last frame",
+      "unit change",
+      "mobile history"
+    ]
+  },
+  "review": "independent review: previous three findings fixed; no remaining P1/P2",
+  "program_sha256": "db5c9a3a18905d19c2d18f7b624939b0a23ee1e8dc9ed755f42b283e69be428e",
+  "private_stores": "Real-user legacy history and all private journals remain local; excluded from git and portable zip",
+  "portable_archive": {
+    "sha256": "494423907f69410cbf3ca8df578e3df419e8d4287619ccdbf4b399528f02cecd",
+    "bytes": 6890846,
+    "runtime_files": 14,
+    "checksums_verified": true,
+    "extracted_launcher_start_stop_verified": true
+  },
+  "legacy_import_count": 46,
+  "delivery_port": 8767
+}
