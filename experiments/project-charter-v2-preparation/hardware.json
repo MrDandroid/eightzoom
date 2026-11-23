@@ -1,0 +1,32 @@
+{
+  "gpu_driver_cuda_banner": [
+    "Mon Nov 23 19:35:16 2026       ",
+    "+-----------------------------------------------------------------------------------------+",
+    "| NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |",
+    "+-----------------------------------------+------------------------+----------------------+",
+    "| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |"
+  ],
+  "rust": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "cpu": "Intel(R) Core(TM) Ultra 7 265KF",
+  "ram_free_bytes": 9923440640,
+  "observed_utc": "2026-11-23T11:35:16.5638898+00:00",
+  "logical_cpus": 20,
+  "cargo": "cargo 1.99.0 (5f94df478 2026-08-27)",
+  "gpu": "NVIDIA GeForce RTX 4080, 610.88, 16376 MiB, 14628 MiB",
+  "system_python": "Python 3.14.3",
+  "nvcc_present": false,
+  "disks": [
+    {
+      "free_bytes": 159379701760,
+      "name": "C",
+      "used_bytes": 352796192768
+    },
+    {
+      "free_bytes": 143905509376,
+      "name": "D",
+      "used_bytes": 367795716096
+    }
+  ],
+  "ram_total_bytes": 34052079616,
+  "cores": 20
+}

@@ -1,0 +1,267 @@
+{
+  "purpose": "Project Charter V2 lightweight local inventory, not a new strategy experiment",
+  "simulation_hands": 0,
+  "optimizer_steps": 0,
+  "external_api_calls": 0,
+  "exports": [
+    {
+      "seed": 11,
+      "stage": 0,
+      "path": "models/neural-multiway-v1/seed11-0.json",
+      "sha256_matches": true
+    },
+    {
+      "seed": 11,
+      "stage": 100003,
+      "path": "models/neural-multiway-v1/seed11-100003.json",
+      "sha256_matches": true,
+      "checked_observations": 10,
+      "q_and_average_independently_loaded": true,
+      "legal_masks_and_probabilities_valid": true,
+      "max_average_probability_cpu_difference": 1.1920928955078125e-07
+    },
+    {
+      "seed": 11,
+      "stage": 1000000,
+      "path": "models/neural-multiway-v1/seed11-1000000.json",
+      "sha256_matches": true,
+      "checked_observations": 10,
+      "q_and_average_independently_loaded": true,
+      "legal_masks_and_probabilities_valid": true,
+      "max_average_probability_cpu_difference": 2.384185791015625e-07
+    },
+    {
+      "seed": 22,
+      "stage": 0,
+      "path": "models/neural-multiway-v1/seed22-0.json",
+      "sha256_matches": true
+    },
+    {
+      "seed": 22,
+      "stage": 100023,
+      "path": "models/neural-multiway-v1/seed22-100023.json",
+      "sha256_matches": true,
+      "checked_observations": 10,
+      "q_and_average_independently_loaded": true,
+      "legal_masks_and_probabilities_valid": true,
+      "max_average_probability_cpu_difference": 1.7881393432617188e-07
+    },
+    {
+      "seed": 22,
+      "stage": 1000007,
+      "path": "models/neural-multiway-v1/seed22-1000007.json",
+      "sha256_matches": true,
+      "checked_observations": 10,
+      "q_and_average_independently_loaded": true,
+      "legal_masks_and_probabilities_valid": true,
+      "max_average_probability_cpu_difference": 1.7881393432617188e-07
+    },
+    {
+      "seed": 33,
+      "stage": 0,
+      "path": "models/neural-multiway-v1/seed33-0.json",
+      "sha256_matches": true
+    },
+    {
+      "seed": 33,
+      "stage": 100005,
+      "path": "models/neural-multiway-v1/seed33-100005.json",
+      "sha256_matches": true,
+      "checked_observations": 10,
+      "q_and_average_independently_loaded": true,
+      "legal_masks_and_probabilities_valid": true,
+      "max_average_probability_cpu_difference": 5.960464477539062e-07
+    },
+    {
+      "seed": 33,
+      "stage": 1000000,
+      "path": "models/neural-multiway-v1/seed33-1000000.json",
+      "sha256_matches": true,
+      "checked_observations": 10,
+      "q_and_average_independently_loaded": true,
+      "legal_masks_and_probabilities_valid": true,
+      "max_average_probability_cpu_difference": 2.980232238769531e-07
+    }
+  ],
+  "training_states": [
+    {
+      "seed": 11,
+      "stage": 100003,
+      "sha256_matches": true,
+      "cpu_state_restored": true,
+      "replay_retained": 20000,
+      "replay_capacity": 20000,
+      "reservoir_retained": 10946,
+      "reservoir_stream_seen": 10946,
+      "optimizer_states_present": true,
+      "rng_states_present": true,
+      "full_hands": 6901,
+      "q_updates": 3118,
+      "average_updates": 3118
+    },
+    {
+      "seed": 11,
+      "stage": 1000000,
+      "sha256_matches": true,
+      "cpu_state_restored": true,
+      "replay_retained": 20000,
+      "replay_capacity": 20000,
+      "reservoir_retained": 100000,
+      "reservoir_stream_seen": 102449,
+      "optimizer_states_present": true,
+      "rng_states_present": true,
+      "full_hands": 61965,
+      "q_updates": 31184,
+      "average_updates": 31184
+    },
+    {
+      "seed": 22,
+      "stage": 100023,
+      "sha256_matches": true,
+      "cpu_state_restored": true,
+      "replay_retained": 20000,
+      "replay_capacity": 20000,
+      "reservoir_retained": 9249,
+      "reservoir_stream_seen": 9249,
+      "optimizer_states_present": true,
+      "rng_states_present": true,
+      "full_hands": 5625,
+      "q_updates": 3120,
+      "average_updates": 3120
+    },
+    {
+      "seed": 22,
+      "stage": 1000007,
+      "sha256_matches": true,
+      "cpu_state_restored": true,
+      "replay_retained": 20000,
+      "replay_capacity": 20000,
+      "reservoir_retained": 98751,
+      "reservoir_stream_seen": 98751,
+      "optimizer_states_present": true,
+      "rng_states_present": true,
+      "full_hands": 60634,
+      "q_updates": 31186,
+      "average_updates": 31186
+    },
+    {
+      "seed": 33,
+      "stage": 100005,
+      "sha256_matches": true,
+      "cpu_state_restored": true,
+      "replay_retained": 20000,
+      "replay_capacity": 20000,
+      "reservoir_retained": 9450,
+      "reservoir_stream_seen": 9450,
+      "optimizer_states_present": true,
+      "rng_states_present": true,
+      "full_hands": 5512,
+      "q_updates": 3119,
+      "average_updates": 3119
+    },
+    {
+      "seed": 33,
+      "stage": 1000000,
+      "sha256_matches": true,
+      "cpu_state_restored": true,
+      "replay_retained": 20000,
+      "replay_capacity": 20000,
+      "reservoir_retained": 97167,
+      "reservoir_stream_seen": 97167,
+      "optimizer_states_present": true,
+      "rng_states_present": true,
+      "full_hands": 61622,
+      "q_updates": 31187,
+      "average_updates": 31187
+    }
+  ],
+  "raw_archives": [
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-100k-cards.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-100k-history.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-100k-none.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-all-seeds-1m-cards-postflop.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-all-seeds-1m-history-postflop.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-all-seeds-1m-none.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-first-two-1m-cards-postflop.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-first-two-1m-history-postflop.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/attribution-first-two-1m-none.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/development-all-seeds-100k.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/development-all-seeds-1m.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/development-constant-control-1m.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/development-crossplay-average-1m.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/development-crossplay-greedy-q-1m.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/development-first-two-1m.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/development-seed11-100k.json.gz",
+      "compressed_and_original_hash_match": true
+    },
+    {
+      "path": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/neural-multiway-v1/final-independent-1m.json.gz",
+      "compressed_and_original_hash_match": true
+    }
+  ],
+  "status": "COMPLETE",
+  "prior_final_result_recomputed": "INCONCLUSIVE",
+  "prior_final_counts": {
+    "hero_hands": 221184,
+    "decks": 27648,
+    "completed_clusters": 4608,
+    "planned_clusters": 4608,
+    "illegal_actions": 0,
+    "settlement_conservation_failures": 0,
+    "neural_teacher_fallbacks": 0,
+    "neural_random_fallbacks": 0
+  },
+  "new_training_performed": false,
+  "wall_seconds": 8.495675299782306,
+  "cpu_seconds": 9.671875,
+  "peak_working_set_bytes": 1648254976,
+  "torch_version": "2.9.1+cu128",
+  "python_version": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "audit_script_sha256": "d9cf408f57ce5e48037b159b4ace2d1f6bf0846f36c0aade0ea6020ad5cdfa40"
+}

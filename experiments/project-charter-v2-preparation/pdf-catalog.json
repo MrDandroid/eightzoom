@@ -1,0 +1,525 @@
+{
+  "observed_utc": "2026-11-23T11:55:00.058705+00:00",
+  "source_root": "D:/Texastest/pdf",
+  "file_count": 7,
+  "physical_pdf_pages": 1809,
+  "distinct_book_titles": 6,
+  "categories_required": [
+    "通用扑克理论",
+    "常规Cash策略",
+    "MTT/PKO专属知识",
+    "多人底池策略",
+    "博弈论与求解算法",
+    "机器学习与自我对弈"
+  ],
+  "books": [
+    {
+      "id": "B01",
+      "filename": "Beyond GTO - Simplify Poker.pdf",
+      "title": "Beyond GTO: Poker Exploits Simplified",
+      "local_path": "D:/Texastest/pdf/Beyond GTO - Simplify Poker.pdf",
+      "sha256": "e3283471c63662813c0c225cfce9b840bfb2415c7fbc8fd26fbe7afa8414ea37",
+      "bytes": 2942655,
+      "pdf_pages": 252,
+      "authors": "Dara O’Kearney with Barry Carter",
+      "categories": [
+        "通用扑克理论",
+        "常规Cash策略",
+        "博弈论与求解算法"
+      ],
+      "inspected_body_pdf_pages": [
+        7,
+        14,
+        20,
+        21,
+        28,
+        52
+      ],
+      "summary": "剥削框架、范围视角、节点锁定；含多种赛制实例。",
+      "applicability_limits": "案例常有特定范围、筹码和后续策略；本次仅把概念用于研究假设，不迁移表格或假定目标常客频率。",
+      "pages_with_100plus_extracted_characters": 246,
+      "text_extraction_warnings": [
+        "Advanced encoding /KSCms-UHC-H not implemented yet"
+      ],
+      "domain_status": "LITERATURE_SOURCE_NOT_POLICY_VALIDATED",
+      "edition_group": null,
+      "primary_citation_edition": false,
+      "category_coverage_notes": [
+        "通用扑克理论",
+        "常规Cash策略（部分概念）",
+        "博弈论与求解算法"
+      ]
+    },
+    {
+      "id": "B02",
+      "filename": "Engame Poker Strategy The ICM Book- Simplify Poker.pdf",
+      "title": "Endgame Poker Strategy: The ICM Book",
+      "local_path": "D:/Texastest/pdf/Engame Poker Strategy The ICM Book- Simplify Poker.pdf",
+      "sha256": "12bc5690fc7b9e20696b5841a65edb9f7bceb69973491e2fb62eac67ff81bb11",
+      "bytes": 2249556,
+      "pdf_pages": 348,
+      "authors": "Dara O’Kearney with Barry Carter",
+      "categories": [
+        "MTT/PKO专属知识"
+      ],
+      "inspected_body_pdf_pages": [
+        3,
+        13,
+        21
+      ],
+      "summary": "锦标赛奖金效用、风险溢价与阶段性决策。",
+      "applicability_limits": "ICM奖金结构和生存效用不进入Cash奖励函数；Cash对比段落可用于核对两域差异。",
+      "pages_with_100plus_extracted_characters": 331,
+      "text_extraction_warnings": [
+        "Advanced encoding /KSCms-UHC-H not implemented yet"
+      ],
+      "domain_status": "LITERATURE_SOURCE_NOT_POLICY_VALIDATED",
+      "edition_group": null,
+      "primary_citation_edition": false,
+      "category_coverage_notes": [
+        "MTT/PKO专属知识"
+      ]
+    },
+    {
+      "id": "B03",
+      "filename": "GTO Poker Simplified - Colour - Simplify Poker.pdf",
+      "title": "GTO Poker Simplified 彩色排版版",
+      "local_path": "D:/Texastest/pdf/GTO Poker Simplified - Colour - Simplify Poker.pdf",
+      "sha256": "4425b362581941f826c33b90631793c470a74ec6ffd792b70b053e9bfaeb9b1f",
+      "bytes": 18074702,
+      "pdf_pages": 254,
+      "authors": "PDF metadata: Barry Carter; same-title regular edition credits Dara O’Kearney with Barry Carter",
+      "categories": [
+        "通用扑克理论",
+        "常规Cash策略",
+        "多人底池策略",
+        "博弈论与求解算法"
+      ],
+      "inspected_body_pdf_pages": [
+        1,
+        2,
+        228,
+        229
+      ],
+      "summary": "通用GTO、范围/阻断牌/各街概念，含少量多人底池讨论。",
+      "applicability_limits": "与常规版同书且页码不同；多人均衡的绝对表述需纠正；不视为独立理论来源。",
+      "pages_with_100plus_extracted_characters": 236,
+      "text_extraction_warnings": [],
+      "domain_status": "LITERATURE_SOURCE_NOT_POLICY_VALIDATED",
+      "edition_group": "gto_poker_simplified",
+      "primary_citation_edition": false,
+      "category_coverage_notes": [
+        "通用扑克理论",
+        "常规Cash策略（部分概念）",
+        "多人底池策略（有限）",
+        "博弈论与求解算法"
+      ]
+    },
+    {
+      "id": "B04",
+      "filename": "GTO Poker Simplified - Simplify Poker.pdf",
+      "title": "GTO Poker Simplified 常规排版版",
+      "local_path": "D:/Texastest/pdf/GTO Poker Simplified - Simplify Poker.pdf",
+      "sha256": "f15449d2ead0296e7d4c29220ae9240a4fc704fbab941b947efa11f7085fe08b",
+      "bytes": 13263314,
+      "pdf_pages": 324,
+      "authors": "Dara O’Kearney with Barry Carter",
+      "categories": [
+        "通用扑克理论",
+        "常规Cash策略",
+        "多人底池策略",
+        "博弈论与求解算法"
+      ],
+      "inspected_body_pdf_pages": [
+        1,
+        5,
+        8,
+        264,
+        293
+      ],
+      "summary": "12章覆盖GTO、剥削、价值下注、范围优势、阻断牌、牌面覆盖和各街。",
+      "applicability_limits": "含特定筹码/对手范围/赛制示例，不能据其范围百分比直接生成八人Straddle Cash策略；并非完整多人体系。",
+      "pages_with_100plus_extracted_characters": 311,
+      "text_extraction_warnings": [],
+      "domain_status": "LITERATURE_SOURCE_NOT_POLICY_VALIDATED",
+      "edition_group": "gto_poker_simplified",
+      "primary_citation_edition": true,
+      "category_coverage_notes": [
+        "通用扑克理论",
+        "常规Cash策略（部分概念）",
+        "多人底池策略（有限）",
+        "博弈论与求解算法"
+      ]
+    },
+    {
+      "id": "B05",
+      "filename": "Mystery Bounty Poker Strategy - Simplify Poker.pdf",
+      "title": "Mystery Bounty Poker Strategy",
+      "local_path": "D:/Texastest/pdf/Mystery Bounty Poker Strategy - Simplify Poker.pdf",
+      "sha256": "1d9b192c941f0230e271fc3cfdf454a34b7fb8bb978bd88a88e7ec3446f2d616",
+      "bytes": 1195223,
+      "pdf_pages": 242,
+      "authors": "Dara O’Kearney with Barry Carter",
+      "categories": [
+        "MTT/PKO专属知识",
+        "多人底池策略"
+      ],
+      "inspected_body_pdf_pages": [
+        2,
+        4,
+        7,
+        25,
+        201
+      ],
+      "summary": "神秘赏金机制、赏金阶段、覆盖关系、多人争夺及翻后调整。",
+      "applicability_limits": "赏金折算虚拟筹码和额外底池收益只属于该奖励结构，禁止加到本项目Cash底池。",
+      "pages_with_100plus_extracted_characters": 239,
+      "text_extraction_warnings": [
+        "Advanced encoding /KSCms-UHC-H not implemented yet"
+      ],
+      "domain_status": "LITERATURE_SOURCE_NOT_POLICY_VALIDATED",
+      "edition_group": null,
+      "primary_citation_edition": false,
+      "category_coverage_notes": [
+        "MTT/PKO专属知识",
+        "多人底池策略（赛制限定）"
+      ]
+    },
+    {
+      "id": "B06",
+      "filename": "PKO Poker Strategy - Simplify Poker.pdf",
+      "title": "PKO Poker Strategy",
+      "local_path": "D:/Texastest/pdf/PKO Poker Strategy - Simplify Poker.pdf",
+      "sha256": "879ed3b89ac48d7558d39dafdb44503e7a406a55c8c7729bb6e4dec025d30922",
+      "bytes": 1804528,
+      "pdf_pages": 174,
+      "authors": "Dara O’Kearney with Barry Carter",
+      "categories": [
+        "MTT/PKO专属知识"
+      ],
+      "inspected_body_pdf_pages": [
+        1,
+        3,
+        7,
+        16
+      ],
+      "summary": "渐进赏金与ICM拉扯、范围和覆盖关系。",
+      "applicability_limits": "淘汰赏金、非线性奖金和相关范围是PKO专属，不充当Cash动作标签。",
+      "pages_with_100plus_extracted_characters": 170,
+      "text_extraction_warnings": [],
+      "domain_status": "LITERATURE_SOURCE_NOT_POLICY_VALIDATED",
+      "edition_group": null,
+      "primary_citation_edition": false,
+      "category_coverage_notes": [
+        "MTT/PKO专属知识"
+      ]
+    },
+    {
+      "id": "B07",
+      "filename": "Poker Satellite Strategy - Simplify Poker.pdf",
+      "title": "Poker Satellite Strategy",
+      "local_path": "D:/Texastest/pdf/Poker Satellite Strategy - Simplify Poker.pdf",
+      "sha256": "4069a7ea9617e12c136f7200c995d443e16f3f0307084e1f524a3cfecb13f0fd",
+      "bytes": 2216463,
+      "pdf_pages": 215,
+      "authors": "Dara O’Kearney with Barry Carter",
+      "categories": [
+        "MTT/PKO专属知识"
+      ],
+      "inspected_body_pdf_pages": [
+        1,
+        3,
+        5,
+        30
+      ],
+      "summary": "同额门票、卫星赛阶段与泡沫期决策。",
+      "applicability_limits": "门票/生存目标和锦标赛紧打结论不迁移为Cash规则。",
+      "pages_with_100plus_extracted_characters": 204,
+      "text_extraction_warnings": [],
+      "domain_status": "LITERATURE_SOURCE_NOT_POLICY_VALIDATED",
+      "edition_group": null,
+      "primary_citation_edition": false,
+      "category_coverage_notes": [
+        "MTT/PKO专属知识"
+      ]
+    }
+  ],
+  "knowledge_candidates": [
+    {
+      "id": "K01",
+      "categories": [
+        "通用扑克理论"
+      ],
+      "summary": "用完整范围和重复场景评估决策，而非只看单手结果。",
+      "sources": [
+        {
+          "source_id": "B01",
+          "physical_pdf_pages": [
+            14
+          ]
+        }
+      ],
+      "applicable_scenarios": "研究问题、复盘切片和评估设计。",
+      "limits": "不能由一次输赢给动作贴正确/错误标签。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K02",
+      "categories": [
+        "通用扑克理论"
+      ],
+      "summary": "图格面积和行动频率不等于组合在范围中的实际权重。",
+      "sources": [
+        {
+          "source_id": "B04",
+          "physical_pdf_pages": [
+            8
+          ]
+        }
+      ],
+      "applicable_scenarios": "范围表示、组合权重和训练/评估数据解释。",
+      "limits": "原图是简化展示；需保留组合可达概率、阻断和上下文，不能直接抄图作为全量标签。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K03",
+      "categories": [
+        "通用扑克理论"
+      ],
+      "summary": "混合动作应按长期频率审查，而非用少量混合频率替每次动作辩护。",
+      "sources": [
+        {
+          "source_id": "B04",
+          "physical_pdf_pages": [
+            293
+          ]
+        },
+        {
+          "source_id": "B03",
+          "physical_pdf_pages": [
+            228
+          ]
+        }
+      ],
+      "applicable_scenarios": "评估策略分布和跨手频率。",
+      "limits": "书中示例频率不是本项目的目标频率，也不证明本网络已校准。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K04",
+      "categories": [
+        "多人底池策略"
+      ],
+      "summary": "身后玩家和多个继续范围会改变抓诈唬、价值下注与下注尺寸的权衡。",
+      "sources": [
+        {
+          "source_id": "B03",
+          "physical_pdf_pages": [
+            229
+          ]
+        },
+        {
+          "source_id": "B01",
+          "physical_pdf_pages": [
+            52
+          ]
+        }
+      ],
+      "applicable_scenarios": "多人条件回应的实验候选。",
+      "limits": "零散启发与特定案例，不是完整八人Cash解；不固化成一律少诈唬/多弃牌规则。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K05",
+      "categories": [
+        "博弈论与求解算法",
+        "通用扑克理论"
+      ],
+      "summary": "节点锁定只在给定对手偏差及后续回应假设下给出条件结果。",
+      "sources": [
+        {
+          "source_id": "B01",
+          "physical_pdf_pages": [
+            20,
+            21
+          ]
+        }
+      ],
+      "applicable_scenarios": "构造模型敏感性和对手假设对照。",
+      "limits": "锁定一个节点不表示其余街的真人行为已知；不能把该模型的EV当作唯一真值。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K06",
+      "categories": [
+        "常规Cash策略",
+        "MTT/PKO专属知识"
+      ],
+      "summary": "Cash净筹码目标与锦标赛奖金效用必须分开。",
+      "sources": [
+        {
+          "source_id": "B02",
+          "physical_pdf_pages": [
+            13,
+            21
+          ]
+        },
+        {
+          "source_id": "B07",
+          "physical_pdf_pages": [
+            30
+          ]
+        }
+      ],
+      "applicable_scenarios": "定义奖励、结算和数据域。",
+      "limits": "对本项目仍要扣指定抽水；不使用ICM风险溢价替代Cash收益。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K07",
+      "categories": [
+        "MTT/PKO专属知识"
+      ],
+      "summary": "PKO淘汰奖励和ICM会改变继续范围及风险权衡。",
+      "sources": [
+        {
+          "source_id": "B06",
+          "physical_pdf_pages": [
+            7,
+            16
+          ]
+        }
+      ],
+      "applicable_scenarios": "PKO文献隔离与跨赛制差异研究。",
+      "limits": "本项目无赏金；相关宽跟注/覆盖关系策略不得直接迁移。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K08",
+      "categories": [
+        "MTT/PKO专属知识"
+      ],
+      "summary": "Mystery Bounty中的额外奖赏仅在相应覆盖及奖励条件下进入估值。",
+      "sources": [
+        {
+          "source_id": "B05",
+          "physical_pdf_pages": [
+            201
+          ]
+        }
+      ],
+      "applicable_scenarios": "识别不同收益函数。",
+      "limits": "禁止将赏金折算筹码加入Cash底池或训练奖励。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K09",
+      "categories": [
+        "MTT/PKO专属知识"
+      ],
+      "summary": "同额门票的卫星赛目标与Cash累计净筹码不同。",
+      "sources": [
+        {
+          "source_id": "B07",
+          "physical_pdf_pages": [
+            5,
+            30
+          ]
+        }
+      ],
+      "applicable_scenarios": "卫星赛知识域标记。",
+      "limits": "泡沫期生存结论不成为Cash自动弃牌规则。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K10",
+      "categories": [
+        "通用扑克理论",
+        "常规Cash策略"
+      ],
+      "summary": "商业实例的范围百分比必须连同筹码、位置、行动顺序和对手范围保存。",
+      "sources": [
+        {
+          "source_id": "B04",
+          "physical_pdf_pages": [
+            264
+          ]
+        },
+        {
+          "source_id": "B01",
+          "physical_pdf_pages": [
+            52
+          ]
+        }
+      ],
+      "applicable_scenarios": "文献案例检索与实验生成。",
+      "limits": "这些示例并非八人1/2/4、50–300BB、指定抽水的已验策略，不能照搬数字。",
+      "status": "LITERATURE_HYPOTHESIS_NOT_POLICY_VALIDATED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    },
+    {
+      "id": "K11",
+      "categories": [
+        "博弈论与求解算法"
+      ],
+      "summary": "有限多人博弈的均衡存在性、均衡选择和单方安全保证是不同问题。",
+      "sources": [
+        {
+          "source_id": "B04",
+          "physical_pdf_pages": [
+            293
+          ]
+        },
+        {
+          "source_id": "B03",
+          "physical_pdf_pages": [
+            228
+          ]
+        },
+        {
+          "source_id": "R01",
+          "url": "https://doi.org/10.1073/pnas.36.1.48",
+          "publication_pages": "48–49"
+        },
+        {
+          "source_id": "R02",
+          "url": "https://noambrown.com/papers/19-Science-Superhuman.pdf",
+          "physical_pdf_pages": [
+            1,
+            2
+          ]
+        }
+      ],
+      "applicable_scenarios": "固定离散筹码、有限单手规则的数学建模。",
+      "limits": "原书关于多人无稳定Nash的绝对表述不作为一般定理。存在性不证明当前算法收敛、可计算或对任意对手稳健盈利。",
+      "status": "BOOK_GENERAL_CLAIM_REJECTED_PRIMARY_MATH_REFERENCE_VERIFIED",
+      "direct_strategy_import_allowed": false,
+      "strategy_validation_evidence": "NONE; literature/theorem status is separate from eightzoom policy validation"
+    }
+  ],
+  "machine_learning_book_coverage": "No dedicated ML/selfplay textbook identified among these7 PDFs; existing repository paper references and implementations are separate sources, not a finished knowledge base.",
+  "inspection_scope": "All pages text-extracted locally; titles, contents and selected full body pages inspected, seven source pages rendered and visually checked. Not an exhaustive strategic audit of1809 pages.",
+  "copyright_and_storage": "Original PDFs, full extracted text, per-page local workfiles and rendered pages remain outside tracked content. No paid model API, cloud embedding or book upload performed.",
+  "page_numbering": "All numeric PDF page references are physical one-based PDF pages. Different editions have different page numbering; no fixed offset assumed.",
+  "local_workfiles": "experiments/generated/project-charter-v2/pdf-pages",
+  "production_knowledge_base_status": "NOT_IMPLEMENTED; local inspection JSONL is not semantic RAG, validated memory or model training."
+}

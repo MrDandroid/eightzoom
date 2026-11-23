@@ -2,6 +2,8 @@
 
 八人桌 1/2/4 活 Straddle 现金局 AI 研究项目。每席独立 50–300 个原始 BB；默认抽水 5%、每手封顶 5BB、翻前结束不抽水。保留上游 MIT 许可证和版权声明。
 
+当前项目方针见[Project Charter V2](docs/PROJECT_CHARTER_V2.md)，准备状态见[项目盘点与实施准备报告](docs/PROJECT_PREPARATION_REPORT_V2.md)，本地七份PDF的来源与Cash/MTT边界见[资料清单](docs/POKER_KNOWLEDGE_CATALOG_V1.md)。目标以普通常客为主；目前没有目标真人牌谱。云API供应商/预算及无训练诊断机时尚待确认，当前仅完成轻量盘点，没有开始新训练、批量归因或Research Agent实施。
+
 ## Neural Multiway Learning V1（2026-11-23，独立实验分支）
 
 本轮采用 NFSP：Double DQN 近似最佳回应、仅 BR 行为进入的均匀 reservoir，以及独立平均策略网络。固定八席100BB，使用原规则引擎；训练和纯网络推理不使用 Teacher 标签或回退。三个种子共完成3,000,007条决策样本、184,221手自我对弈；九个策略检查点与六个完整训练状态分别保留。
