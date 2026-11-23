@@ -1,0 +1,275 @@
+{
+  "format": "eightzoom-learning-architecture-decision-v1",
+  "created_utc": "2026-11-23T15:54:27.911080+00:00",
+  "base_commit": "66fad036fbde6a9759d49e3517682d911d55aa88",
+  "nfsp_commit": "47c53d1616451954d952c7dbcda91725bcb13330",
+  "branch": "research/learning-architecture-decision-v1",
+  "decision": "C_MULTIPLAYER_EXTERNAL_SAMPLING_BLUEPRINT_WITH_COMPACT_ABSTRACTION",
+  "decision_scope": "research_priority_not_proven_superiority_or_human_strength",
+  "executed": {
+    "training_steps": 0,
+    "new_simulated_hands": 0,
+    "builds": 0,
+    "external_weight_downloads": 0,
+    "project_paid_model_api_calls": 0,
+    "purchases_usd": 0
+  },
+  "next_experiment": {
+    "status": "PROPOSED_NOT_IMPLEMENTED_OR_STARTED",
+    "name": "Eight-Max Compact Abstraction Blueprint Pilot V1",
+    "development_cap_hours_proposed": 16,
+    "aggregate_compute_process_wall_hours_proposed": 8,
+    "rss_cap": "min(8GiB, free_RAM_at_start_minus_2GiB)",
+    "new_disk_cap_gib": 10,
+    "no_automatic_budget_extension": true,
+    "pilot_observed_gain_floor_bb100": 25,
+    "pilot_power_planning_true_gain_bb100": 50,
+    "teacher_promotion_gain_floor_bb100_unchanged": 3
+  },
+  "local_evidence": [
+    {
+      "path": "candidate/src/engine.rs",
+      "sha256": "7371baa0144e2011be66b432a33c96cbaf652eb672e28b2c00a6cd04c418a9a0",
+      "bytes": 52399
+    },
+    {
+      "path": "candidate/src/blueprint.rs",
+      "sha256": "6890d8eb5c9bd4efe8a5bcf69a8f17107edda1149aaad8ff8bc640244c603ffa",
+      "bytes": 39472
+    },
+    {
+      "path": "candidate/src/blueprint_mccfr.rs",
+      "sha256": "e1ad3f1765adc9aee76b4cfc2aece5808ca7ec96feb5504f6135718314c1c83f",
+      "bytes": 14644
+    },
+    {
+      "path": "candidate/src/neural_multiway.rs",
+      "sha256": "31a172e693e819f51f2c35b270e9eff1a780f657ee3fb1d764b1b68c767d68f6",
+      "bytes": 31924
+    },
+    {
+      "path": "neural_multiway/training.py",
+      "sha256": "9ea93b86441a1ca2aeed28076e6d2befcba2f2bb6f230f252df0774ef061ad6e",
+      "bytes": 8534
+    },
+    {
+      "path": "neural_multiway/model.py",
+      "sha256": "f8839b4373e25039404397ab256d014fd4674e64ce8f6cc71e85e34c126d6dfc",
+      "bytes": 4805
+    },
+    {
+      "path": "experiments/neural-multiway-v1/final-result.json",
+      "sha256": "33d1d31b25c5d87fa77b4d43eb52fd582ba91b8ed19a52548cb107e93a1769c6",
+      "bytes": 376951
+    },
+    {
+      "path": "experiments/neural-multiway-v1/final-freeze.json",
+      "sha256": "71959bdaeba274dd5c054c1181eaf3e97bafa28b513ae3bd9f0b59974ad290a0",
+      "bytes": 9556
+    },
+    {
+      "path": "experiments/action-value-oracle-v1/summary.json",
+      "sha256": "b856554e972a4f9ae7a5e5d313873f4633e1aea3f2d8dc97a2eb72fba646baa5",
+      "bytes": 431456
+    },
+    {
+      "path": "experiments/action-value-oracle-v1/artifact-manifest.json",
+      "sha256": "950e61f049f20eef6dc6e77056d88756061dec56a2217ad5c029360520fb4371",
+      "bytes": 32827
+    },
+    {
+      "path": "experiments/reports/blueprint-v1/seed0-10000-inspect.json",
+      "sha256": "f84c2da0e832d1011ed96dbdd5aee0da36ba905b4d2b4ef4214f86c24fe7293e",
+      "bytes": 5187
+    },
+    {
+      "path": "experiments/reports/blueprint-v1/on-menu-diagnostic.json",
+      "sha256": "b49fde8dec1e84c1c41d35f264c5edb5075074e265ad60f2131c17ecdab21310",
+      "bytes": 106832
+    },
+    {
+      "path": "experiments/reports/river-cfr-attribution/promotion-freeze.json",
+      "sha256": "4e2f73ae166725c4b3198252f49681a555034e43959a5a7180585eb0cdd0bfbc",
+      "bytes": 2395
+    }
+  ],
+  "external_sources": [
+    {
+      "name": "poker_sharingan",
+      "revision": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+      "repository": "https://github.com/markokraemer/poker-sharingan",
+      "cache_directory": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main",
+      "review": "static_source_and_primary_paper_only_no_build_training_or_scores_reproduction",
+      "files": [
+        {
+          "path": "engine/nlhe/src/lib.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/lib.rs",
+          "sha256": "05161744b564ff5e4cf01e8f2f919ebc72411cfacd76c85384979b64a02021ea",
+          "bytes": 15739
+        },
+        {
+          "path": "engine/nlhe/src/abstraction.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/abstraction.rs",
+          "sha256": "3bee18e07b6d6ffe2b5a3dcd8a872e9c03b814dedad413561461e127acc550a8",
+          "bytes": 39314
+        },
+        {
+          "path": "sharingan-1/blueprint/src/trainer.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/trainer.rs",
+          "sha256": "6bac78483f7a64a8f689045ad5cda31d4553c26cb43a5ac4a8f1d1f4186267ae",
+          "bytes": 13024
+        },
+        {
+          "path": "sharingan-1/blueprint/src/compact.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/compact.rs",
+          "sha256": "78aa903fa78a83d67fba28ca3fb7222f2c70fb7664056f0d15e72dfde9401499",
+          "bytes": 39168
+        },
+        {
+          "path": "sharingan-1/blueprint/src/snapshot.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/snapshot.rs",
+          "sha256": "4edd39c3496fe30a5f621992f4ce5eee68be8f891ecb60e292a0259036d68f57",
+          "bytes": 10437
+        },
+        {
+          "path": "sharingan-1/abstraction/src/tables.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/abstraction/src/tables.rs",
+          "sha256": "d21397c7003b4199db31a8a3f96486cc6c07e6762adc978be9a15804f0afe378",
+          "bytes": 10671
+        },
+        {
+          "path": "sharingan-1/search/src/solver.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/search/src/solver.rs",
+          "sha256": "ebf17fe0f3d3b8ae335e0b312ebd5cb8b2b0deb6c47b4e52fb7204be65fa0c7e",
+          "bytes": 34084
+        },
+        {
+          "path": "sharingan-1/serve/src/config.rs",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/serve/src/config.rs",
+          "sha256": "e8cd027f76ee68a04cf0fd8ed70ed9c42e969da8992101e03cd2cd0d920d6230",
+          "bytes": 14104
+        },
+        {
+          "path": "model-cards/sharingan-2/README.md",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/model-cards/sharingan-2/README.md",
+          "sha256": "796ab30ee0e6a2fe0a957a0029f4c7630d0833c3f212755bc75b8939cf5b28d3",
+          "bytes": 9137
+        },
+        {
+          "path": "docs/TRAINING.md",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/docs/TRAINING.md",
+          "sha256": "9ff214250b7ea314240d318d5e6709052b4efba855e9dbb8fee1227da54febb9",
+          "bytes": 7923
+        },
+        {
+          "path": "docs/RESULTS.md",
+          "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/docs/RESULTS.md",
+          "sha256": "ec660c0b1c9d23e883d65e8d6f2cf5f7b606ba8cc956b5330bb3f1ad145ca4ad",
+          "bytes": 282623
+        }
+      ]
+    },
+    {
+      "name": "rebel",
+      "revision": "7960a42750f3407ea9eb2c3333d4c2a7961f6df4",
+      "repository": "https://github.com/facebookresearch/rebel",
+      "cache_directory": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\rebel-neural-audit",
+      "review": "static_source_and_primary_paper_only_no_build_training_or_scores_reproduction",
+      "files": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/facebookresearch/rebel/blob/7960a42750f3407ea9eb2c3333d4c2a7961f6df4/README.md",
+          "sha256": "d5161bad8edc4cc370a27450e0077289fbbc8bb40c9e1c4777b6d01c96bab65a",
+          "bytes": 3847
+        },
+        {
+          "path": "csrc/liars_dice/recursive_solving.cc",
+          "url": "https://github.com/facebookresearch/rebel/blob/7960a42750f3407ea9eb2c3333d4c2a7961f6df4/csrc/liars_dice/recursive_solving.cc",
+          "sha256": "265f3b4e875efe702aebf3d06749defd6e6be374064667f39ac5c846ffe2b7be",
+          "bytes": 14025
+        },
+        {
+          "path": "csrc/liars_dice/subgame_solving.cc",
+          "url": "https://github.com/facebookresearch/rebel/blob/7960a42750f3407ea9eb2c3333d4c2a7961f6df4/csrc/liars_dice/subgame_solving.cc",
+          "sha256": "6a3b3d27e11f7448badaf9be96c6f6c02431d479e9ee13b0b98454594f87fca5",
+          "bytes": 41733
+        },
+        {
+          "path": "cfvpy/models.py",
+          "url": "https://github.com/facebookresearch/rebel/blob/7960a42750f3407ea9eb2c3333d4c2a7961f6df4/cfvpy/models.py",
+          "sha256": "cec0704ab087455ad888a45d7d07e85c750de5da4551d4c045f32b20b61fce7e",
+          "bytes": 2730
+        }
+      ]
+    },
+    {
+      "name": "open_spiel",
+      "revision": "4956843d7375e29a4c986425c66f897d7ac15340",
+      "repository": "https://github.com/google-deepmind/open_spiel",
+      "scope": "maintained_framework_implementation_not_original_paper_experiment_artifacts",
+      "files": [
+        {
+          "path": "open_spiel/python/pytorch/deep_cfr.py",
+          "url": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/python/pytorch/deep_cfr.py",
+          "sha256": "bfcfb955b4f8f6d3119a4e568b0563bd1da7f808c3a9ca3b276acbfffc0c967b",
+          "bytes": 21847
+        },
+        {
+          "path": "open_spiel/python/pytorch/nfsp.py",
+          "url": "https://github.com/google-deepmind/open_spiel/blob/4956843d7375e29a4c986425c66f897d7ac15340/open_spiel/python/pytorch/nfsp.py",
+          "sha256": "f5282dd2a6bab82c751913235f658e9962ac5f1a0c4494964d03e35772a5cb5b",
+          "bytes": 14500
+        }
+      ]
+    }
+  ],
+  "papers": [
+    {
+      "id": "Pluribus_2019",
+      "doi": "10.1126/science.aay2400",
+      "url": "https://noambrown.com/papers/19-Science-Superhuman.pdf",
+      "supplement": "https://noambrown.com/papers/19-Science-Superhuman_Supp.pdf"
+    },
+    {
+      "id": "NFSP",
+      "version": "1603.01121v2",
+      "url": "https://arxiv.org/abs/1603.01121v2"
+    },
+    {
+      "id": "Deep_CFR",
+      "version": "PMLR97_2019",
+      "url": "https://proceedings.mlr.press/v97/brown19b.html"
+    },
+    {
+      "id": "ReBeL",
+      "version": "2007.13544v2",
+      "url": "https://arxiv.org/abs/2007.13544v2"
+    },
+    {
+      "id": "SD_CFR_bounded_secondary_note",
+      "version": "1901.07621",
+      "source_revision": "2e664ebbe5bf3c8f8ab56057205cbe4c2c7baeb5",
+      "url": "https://arxiv.org/abs/1901.07621"
+    }
+  ],
+  "availability_limitations": [
+    "D:/Texastest/noregrets has no valid HEAD or source files in inspected checkout",
+    "No original Pluribus full implementation obtained",
+    "ReBeL public repository is Liars Dice only",
+    "External published score artifacts were not reproduced",
+    "Sharingan training source and config parity with released weights not independently established"
+  ],
+  "sharingan_model_metadata": {
+    "huggingface_repository": "markokraemer/sharingan-2",
+    "revision": "c97c4736260db5b34d5e6ebd0a1544fccb401cf1",
+    "weights_downloaded_or_verified": false,
+    "training_source_parity_independently_established": false
+  },
+  "audit_observation_window": {
+    "first_recorded_tool_utc": "2026-11-23T15:39:16+00:00",
+    "last_verification_utc": "2026-11-23T15:56:12.565077+00:00",
+    "elapsed_scope": "calendar observation window, not measured active CPU or researcher labor",
+    "new_training_or_simulation_time_seconds": 0,
+    "audit_process_cpu_and_peak_memory": "not separately instrumented"
+  }
+}
