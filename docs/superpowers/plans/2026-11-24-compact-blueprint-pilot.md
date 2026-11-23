@@ -27,12 +27,16 @@
 
 ## Tasks
 
-- [ ] Resource controller: failing cap/failure/timeout tests, implement metered subprocess runner; initialize immutable resource limits.
-- [ ] Rust representation/train/probe/coverage interfaces: test A unchanged and B current-only fields; add regret-only kernel without altering old step; test checkpoint resume, hidden-card invariance, suit equivalence and mixtures.
-- [ ] Independent recall/aliasing: audit legal semantics and unique real states; exact conditional river values with finite visible-only ranges; test Jensen gap and collision handling.
-- [ ] Independent statistics: paired-cluster CI/tails/combined-gate power tests; implement frozen methods and clear insufficient-power handling.
-- [ ] Baseline then Windows Release build in isolated target dir, preserve old executable; run relevant existing and new tests under budget.
-- [ ] Freeze common probes, three seeds, representation specification, collision/risk gates. Pilot throughput to choose shared work budget before final data.
-- [ ] Train paired arms and export10/50/100% snapshot stages, unless a documented hard stop applies; measure resources/support/aliasing.
-- [ ] Use development variance and throughput to freeze independent final sample size and hashes; one new held-out evaluation only if its gates and budget permit.
-- [ ] Independent review, raw artifacts and complete result summary, reproduce commands, commit/push experiment branch. No further development after final conclusion.
+- [x] Resource controller: failing cap/failure/timeout tests, implement metered subprocess runner; initialize immutable resource limits.
+- [x] Rust representation/train/probe/coverage interfaces: test A unchanged and B current-only fields; add regret-only kernel without altering old step; test checkpoint resume, hidden-card invariance, suit equivalence and mixtures.
+- [x] Independent recall/aliasing: audit legal semantics and unique real states; exact conditional river values with finite visible-only ranges; test Jensen gap and collision handling.
+- [x] Independent statistics: paired-cluster CI/tails/combined-gate power tests; implement frozen methods and clear insufficient-power handling.
+- [x] Baseline then Windows Release build in isolated target dir, preserve old executable; run relevant existing and new tests under budget.
+- [x] Freeze common probes, three seeds, representation specification, collision/risk gates. Pilot throughput to choose shared work budget before final data.
+- [x] Train paired arms and export10/50/100% snapshot stages, unless a documented hard stop applies; measure resources/support/aliasing.
+- [x] Use development variance and throughput to freeze independent final sample size and hashes; one new held-out evaluation only if its gates and budget permit.
+- [x] Independent review, raw artifacts and complete result summary, reproduce commands, commit/push experiment branch. No further development after final conclusion.
+
+## Executed conclusion
+
+Completed three paired seeds at250,000 traversals per arm. FAIL on common-street coverage and reliable inferiority to fold/free-check. Formal sample-cost planning completed, final plan NOT_ELIGIBLE and blind evaluation not started. Natural aliasing support remains UNKNOWN (three groups). No additional training or algorithm is authorized. Full measured report: `docs/COMPACT_ABSTRACTION_BLUEPRINT_PILOT_V1.md`.

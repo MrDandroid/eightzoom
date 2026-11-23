@@ -2,10 +2,21 @@ import json
 import pathlib
 import tempfile
 import unittest
-from verification.compact_pilot.experiment import mixture_coverage, evaluation_records, write_frozen, judge
+from verification.compact_pilot.experiment import mixture_coverage, evaluation_records, write_frozen, judge, verify_probe_states
 
 
 class ExperimentTests(unittest.TestCase):
+    def test_exact_public_context_reconciliation_detects_wrong_pot(self):
+        from verification.action_oracle.state_ref import State
+        state=State(list(range(52)),0,[20000]*8)
+        probe={'visible':{'actor':state.actor,'own_cards':state.holes[state.actor],'board':state.board},
+               'context':{'street':state.street,'pot':sum(state.total),'to_call':state.to_call(),
+                          'stacks':state.stacks,'live':len(state.live),'position':state.actor},
+               'evaluation_only':{'deck':list(range(52)),'button':0,'stacks':[20000]*8,'actions':[]},'menu':state.menu()}
+        self.assertEqual(verify_probe_states({'probes':[probe]})['exact_context_matches'],1)
+        probe['context']['pot']+=1
+        with self.assertRaises(ValueError):verify_probe_states({'probes':[probe]})
+
     def test_precondition_failure_stops_without_blind_or_claiming_profit(self):
         result=judge(coverage={'B_all_three_seeds_three_streets_pass':False},
                      alias_status='UNKNOWN',statistics=None,formal_complete=False)

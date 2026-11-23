@@ -104,6 +104,34 @@ def probe_description(document):
         'scope':'frozen nonlearned on-menu generator; not a real-player distribution'}
 
 
+def verify_probe_states(document):
+    """Supplemental exact public-context audit, no model values or tuning."""
+    import math
+    from verification.compact_pilot.aliasing import _replay
+    counts=collections.Counter()
+    if 'profile' in document and document['profile']['bb']!=200:
+        raise ValueError('Probe original BB must equal200ticks')
+    for index,row in enumerate(document['probes']):
+        state,_=_replay(row);context=row['context']
+        expected={'pot':sum(state.total),'to_call':state.to_call(),'stacks':state.stacks,
+                  'live':len(state.live),'position':(state.actor+8-state.button)%8}
+        for field,value in expected.items():
+            if context[field]!=value:raise ValueError(f'Probe{index} public {field} mismatch')
+        if 'spr' in context and not math.isclose(context['spr'],state.stacks[state.actor]/max(1,sum(state.total)),rel_tol=1e-12,abs_tol=1e-12):
+            raise ValueError(f'Probe{index} SPR mismatch')
+        if 'key_a' in row and 'key_b' in row:
+            a,b=row['key_a'],row['key_b']
+            if any(a[field]!=b[field] for field in ('history','geometry','actions','street','position')):
+                raise ValueError('A/B changed a non-treatment key component')
+            live=sum(1<<((seat+8-state.button)%8) for seat in state.live)
+            allin=sum(1<<((seat+8-state.button)%8) for seat in state.live if state.stacks[seat]==0)
+            if a['geometry']&65535 != live|(allin<<8):raise ValueError('Public live/allin key masks disagree')
+            if a['actions']!=sum(1<<action['id'] for action in state.menu()):raise ValueError('Abstract legal mask disagrees')
+        counts[state.street]+=1
+    return {'exact_context_matches':sum(counts.values()),'mismatches':0,'by_street':dict(counts),
+            'scope':'Independent replay matches visible cards/board,actor,street,concrete menu,pot,call,stacks,live masks,position and A/B unchanged key fields; not exhaustive proof of every state'}
+
+
 def combine_evaluations(paths, *, endpoint, mixture=True):
     records=[];inputs=[]
     for path in paths:
@@ -157,10 +185,12 @@ def main():
     alias.add_argument('--max-seconds',type=float,default=600);alias.add_argument('--structural-only',action='store_true')
     alias.add_argument('--max-ev-groups',type=int,default=10)
     desc=sub.add_parser('describe-probes');desc.add_argument('--input',required=True);desc.add_argument('--output',required=True)
+    verify=sub.add_parser('verify-probes');verify.add_argument('--input',required=True);verify.add_argument('--output',required=True)
     summary=sub.add_parser('summarize');summary.add_argument('--inputs',nargs='+',required=True);summary.add_argument('--output',required=True)
     summary.add_argument('--endpoint',type=int,required=True);summary.add_argument('--single-snapshot',action='store_true')
     args=parser.parse_args()
     if args.operation=='coverage':value=coverage_summary(read(args.input))
+    elif args.operation=='verify-probes':value=verify_probe_states(read(args.input))
     elif args.operation=='describe-probes':value=probe_description(read(args.input))
     elif args.operation=='summarize':value=combine_evaluations(args.inputs,endpoint=args.endpoint,mixture=not args.single_snapshot)
     else:

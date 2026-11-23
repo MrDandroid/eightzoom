@@ -1,0 +1,635 @@
+{
+  "criterion": {
+    "minimum_natural_groups": 10,
+    "mean_loss_bb": 5.0,
+    "fraction_groups_above_threshold": 0.25,
+    "minimum_response_models": 2
+  },
+  "keys": {
+    "A": [
+      {
+        "key": {
+          "actions": 7694,
+          "geometry": 5439743,
+          "history": [
+            933060710818814423,
+            7601302343496915508
+          ],
+          "position": 1,
+          "private": 197379,
+          "public_board": 3351296,
+          "street": 2
+        },
+        "probes": 1,
+        "distinct_real_states": 1,
+        "concrete_menu_variants": 1,
+        "concrete_amount_variation": false,
+        "pressure": [
+          [
+            3200,
+            0,
+            8
+          ]
+        ],
+        "next_actors": [
+          1
+        ],
+        "next_action_structure_variants": 1,
+        "next_action_structures": [
+          [
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 1,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 2,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1
+              ],
+              "next_street": 2,
+              "root_id": 3,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 9,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 10,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 11,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 12,
+              "terminal": false
+            }
+          ]
+        ]
+      },
+      {
+        "key": {
+          "actions": 7694,
+          "geometry": 5439743,
+          "history": [
+            933060710818814423,
+            7601302343496915508
+          ],
+          "position": 1,
+          "private": 197378,
+          "public_board": 3351296,
+          "street": 2
+        },
+        "probes": 1,
+        "distinct_real_states": 1,
+        "concrete_menu_variants": 1,
+        "concrete_amount_variation": false,
+        "pressure": [
+          [
+            3200,
+            0,
+            8
+          ]
+        ],
+        "next_actors": [
+          1
+        ],
+        "next_action_structure_variants": 1,
+        "next_action_structures": [
+          [
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 1,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 2,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1
+              ],
+              "next_street": 2,
+              "root_id": 3,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 9,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 10,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 11,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 12,
+              "terminal": false
+            }
+          ]
+        ]
+      }
+    ],
+    "B": [
+      {
+        "key": {
+          "actions": 7694,
+          "geometry": 5439743,
+          "history": [
+            933060710818814423,
+            7601302343496915508
+          ],
+          "position": 1,
+          "private": 3,
+          "public_board": 51,
+          "street": 2
+        },
+        "probes": 2,
+        "distinct_real_states": 2,
+        "concrete_menu_variants": 1,
+        "concrete_amount_variation": false,
+        "pressure": [
+          [
+            3200,
+            0,
+            8
+          ]
+        ],
+        "next_actors": [
+          1
+        ],
+        "next_action_structure_variants": 1,
+        "next_action_structures": [
+          [
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 1,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 2,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1
+              ],
+              "next_street": 2,
+              "root_id": 3,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 9,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 10,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                2,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 11,
+              "terminal": false
+            },
+            {
+              "next_actor": 2,
+              "next_live": 8,
+              "next_menu_ids": [
+                0,
+                1,
+                3,
+                9,
+                10,
+                11,
+                12
+              ],
+              "next_street": 2,
+              "root_id": 12,
+              "terminal": false
+            }
+          ]
+        ],
+        "distinct_a_keys": 2
+      }
+    ]
+  },
+  "recall_witnesses": [
+    {
+      "ids": [
+        "constructed-recall-0",
+        "constructed-recall-1"
+      ],
+      "key_b": {
+        "actions": 7694,
+        "geometry": 5439743,
+        "history": [
+          933060710818814423,
+          7601302343496915508
+        ],
+        "position": 1,
+        "private": 3,
+        "public_board": 51,
+        "street": 2
+      },
+      "key_a_pair": [
+        {
+          "actions": 7694,
+          "geometry": 5439743,
+          "history": [
+            933060710818814423,
+            7601302343496915508
+          ],
+          "position": 1,
+          "private": 197379,
+          "public_board": 3351296,
+          "street": 2
+        },
+        {
+          "actions": 7694,
+          "geometry": 5439743,
+          "history": [
+            933060710818814423,
+            7601302343496915508
+          ],
+          "position": 1,
+          "private": 197378,
+          "public_board": 3351296,
+          "street": 2
+        }
+      ],
+      "isolated_own_private_recall_witness": true,
+      "prior_own_observations": [
+        [
+          {
+            "actor": 1,
+            "street": 0,
+            "board": [],
+            "own_cards": [
+              0,
+              4
+            ],
+            "action": {
+              "kind": "call"
+            }
+          },
+          {
+            "actor": 1,
+            "street": 1,
+            "board": [
+              12,
+              17,
+              13
+            ],
+            "own_cards": [
+              0,
+              4
+            ],
+            "action": {
+              "kind": "call"
+            }
+          }
+        ],
+        [
+          {
+            "actor": 1,
+            "street": 0,
+            "board": [],
+            "own_cards": [
+              0,
+              5
+            ],
+            "action": {
+              "kind": "call"
+            }
+          },
+          {
+            "actor": 1,
+            "street": 1,
+            "board": [
+              12,
+              17,
+              13
+            ],
+            "own_cards": [
+              0,
+              5
+            ],
+            "action": {
+              "kind": "call"
+            }
+          }
+        ]
+      ],
+      "interpretation": "B merges distinct A accumulated bucket paths; public action hash can remain identical. A itself is a coarse abstraction, not proven full-game perfect recall"
+    }
+  ],
+  "ev_references": [],
+  "coverage": {
+    "constructed_or_insufficient_natural_B": 1
+  },
+  "responses": [
+    "station",
+    "price_rank",
+    "polar"
+  ],
+  "scope": "conditional fixed finite ranges; state-aware upper baseline, not eight-player Nash or population loss",
+  "probe_coverage": {
+    "total": 2,
+    "nonriver_ev_unknown": 2,
+    "above_live_cap_ev_unknown": 2,
+    "distinct_real_states": 2
+  },
+  "range_definition": "uniform product of seat-hashed visible-only candidate pairs, conditioned on joint card compatibility",
+  "caps": {
+    "max_live": 4,
+    "max_worlds": 64,
+    "max_nodes_per_response": 20000,
+    "max_ev_groups_per_key_type": 10,
+    "max_states_per_group": 4
+  },
+  "weighting_scope": "equal source-cluster influence among successfully audited states only; capped group selection may be biased",
+  "serious_aliasing_gate": {
+    "A": {
+      "completed_natural_groups": 0,
+      "models": {
+        "station": {
+          "cluster_equal_mean_conditional_loss_bb": null,
+          "group_equal_mean_conditional_loss_bb": null,
+          "fraction_groups_above_threshold": null,
+          "exceeds": false
+        },
+        "price_rank": {
+          "cluster_equal_mean_conditional_loss_bb": null,
+          "group_equal_mean_conditional_loss_bb": null,
+          "fraction_groups_above_threshold": null,
+          "exceeds": false
+        },
+        "polar": {
+          "cluster_equal_mean_conditional_loss_bb": null,
+          "group_equal_mean_conditional_loss_bb": null,
+          "fraction_groups_above_threshold": null,
+          "exceeds": false
+        }
+      },
+      "status": "UNKNOWN",
+      "population_loss": "unknown"
+    },
+    "B": {
+      "completed_natural_groups": 0,
+      "models": {
+        "station": {
+          "cluster_equal_mean_conditional_loss_bb": null,
+          "group_equal_mean_conditional_loss_bb": null,
+          "fraction_groups_above_threshold": null,
+          "exceeds": false
+        },
+        "price_rank": {
+          "cluster_equal_mean_conditional_loss_bb": null,
+          "group_equal_mean_conditional_loss_bb": null,
+          "fraction_groups_above_threshold": null,
+          "exceeds": false
+        },
+        "polar": {
+          "cluster_equal_mean_conditional_loss_bb": null,
+          "group_equal_mean_conditional_loss_bb": null,
+          "fraction_groups_above_threshold": null,
+          "exceeds": false
+        }
+      },
+      "status": "UNKNOWN",
+      "population_loss": "unknown"
+    }
+  },
+  "analysis_created_utc": "2026-11-23T17:35:47.268545+00:00"
+}

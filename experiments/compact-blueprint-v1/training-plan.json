@@ -1,0 +1,386 @@
+{
+  "format": "compact-blueprint-training-freeze-v1",
+  "protocol": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\compact-blueprint-v1\\protocol.json",
+    "bytes": 7439,
+    "sha256": "d73751c99edf43cebdf2edca8ee127c98b3168abf4c4e98be08e914f38cbdaa4"
+  },
+  "binary": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\build\\release\\pluribus.exe",
+    "bytes": 13975040,
+    "sha256": "2148d6979b83f9c354dd7930a965ce8c1fa6b374a87b3af2ab16a42182478650"
+  },
+  "pilot": [
+    {
+      "arm": "a",
+      "job": {
+        "name": "pilot-a",
+        "command": [
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\build\\release\\pluribus.exe",
+          "zoom8-compact",
+          "train",
+          "--arm",
+          "a",
+          "--seed",
+          "99117",
+          "--traversals",
+          "5000",
+          "--max-seconds",
+          "540",
+          "--max-nodes",
+          "2000000",
+          "--checkpoint",
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\pilot\\a\\state.bin",
+          "--policy",
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\pilot\\a\\policy.bin",
+          "--report",
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\pilot\\a\\report.json"
+        ],
+        "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+        "start_utc": "2026-11-23T17:36:51.052892+00:00",
+        "reserved_seconds": 602,
+        "status": "finished",
+        "stop_reason": null,
+        "pid": 55888,
+        "exit_code": 0,
+        "wall_seconds": 0.23400000017136335,
+        "cpu_seconds_sampled_lower_bound": 0.1875,
+        "peak_tree_rss_bytes_sampled": 23830528,
+        "end_utc": "2026-11-23T17:36:51.297531+00:00"
+      },
+      "report": {
+        "completed": 5000,
+        "elapsed_seconds": 0.1942659,
+        "inspection": {
+          "algorithm": "linear",
+          "arm": "a",
+          "average_pass": false,
+          "completed": 5000,
+          "counters": {
+            "average_visits": 0,
+            "external_decisions": 414276,
+            "regret_visits": 66062,
+            "terminal_visits": 126769,
+            "traversers": [
+              625,
+              625,
+              625,
+              625,
+              625,
+              625,
+              625,
+              625
+            ]
+          },
+          "entropy_sum_by_street": [
+            754.3661292883505,
+            2130.372728450499,
+            3447.2165947592707,
+            5681.232967532341
+          ],
+          "format": "compact-current-street-v1",
+          "profile": {
+            "bb": 200,
+            "cap_bb": 5,
+            "max_raises": [
+              3,
+              2,
+              2,
+              2
+            ],
+            "postflop_fractions": [
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "preflop_open_bb": [
+              4,
+              5
+            ],
+            "preflop_raise_multipliers": [
+              [
+                2,
+                1
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "rake_bps": 500,
+            "rake_preflop": false,
+            "sb": 100,
+            "stacks": [
+              20000,
+              20000,
+              20000,
+              20000,
+              20000,
+              20000,
+              20000,
+              20000
+            ]
+          },
+          "pruning": false,
+          "regret_abs_sum_by_street": [
+            3151169286.354921,
+            4500472780.119432,
+            6624389742.022833,
+            8802379232.791426
+          ],
+          "repeated_rows_by_street": [
+            609,
+            0,
+            0,
+            0
+          ],
+          "rows": 64019,
+          "rows_by_street": [
+            9289,
+            12982,
+            18021,
+            23727
+          ],
+          "seed": 99117,
+          "visits_by_street": [
+            11332,
+            12982,
+            18021,
+            23727
+          ]
+        },
+        "requested": 5000,
+        "stop": null,
+        "total_completed": 5000
+      },
+      "checkpoint_bytes": 7839433,
+      "policy_bytes": 4867409
+    },
+    {
+      "arm": "b",
+      "job": {
+        "name": "pilot-b",
+        "command": [
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\build\\release\\pluribus.exe",
+          "zoom8-compact",
+          "train",
+          "--arm",
+          "b",
+          "--seed",
+          "99117",
+          "--traversals",
+          "5000",
+          "--max-seconds",
+          "540",
+          "--max-nodes",
+          "2000000",
+          "--checkpoint",
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\pilot\\b\\state.bin",
+          "--policy",
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\pilot\\b\\policy.bin",
+          "--report",
+          "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\pilot\\b\\report.json"
+        ],
+        "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+        "start_utc": "2026-11-23T17:36:51.354253+00:00",
+        "reserved_seconds": 602,
+        "status": "finished",
+        "stop_reason": null,
+        "pid": 36244,
+        "exit_code": 0,
+        "wall_seconds": 0.3119999999180436,
+        "cpu_seconds_sampled_lower_bound": 0.234375,
+        "peak_tree_rss_bytes_sampled": 24608768,
+        "end_utc": "2026-11-23T17:36:51.663603+00:00"
+      },
+      "report": {
+        "completed": 5000,
+        "elapsed_seconds": 0.2283518,
+        "inspection": {
+          "algorithm": "linear",
+          "arm": "b",
+          "average_pass": false,
+          "completed": 5000,
+          "counters": {
+            "average_visits": 0,
+            "external_decisions": 414276,
+            "regret_visits": 66062,
+            "terminal_visits": 126769,
+            "traversers": [
+              625,
+              625,
+              625,
+              625,
+              625,
+              625,
+              625,
+              625
+            ]
+          },
+          "entropy_sum_by_street": [
+            754.3557710729618,
+            2130.3457744376806,
+            3447.2165947592707,
+            5681.232967532341
+          ],
+          "format": "compact-current-street-v1",
+          "profile": {
+            "bb": 200,
+            "cap_bb": 5,
+            "max_raises": [
+              3,
+              2,
+              2,
+              2
+            ],
+            "postflop_fractions": [
+              [
+                1,
+                3
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "preflop_open_bb": [
+              4,
+              5
+            ],
+            "preflop_raise_multipliers": [
+              [
+                2,
+                1
+              ],
+              [
+                5,
+                2
+              ],
+              [
+                3,
+                1
+              ]
+            ],
+            "rake_bps": 500,
+            "rake_preflop": false,
+            "sb": 100,
+            "stacks": [
+              20000,
+              20000,
+              20000,
+              20000,
+              20000,
+              20000,
+              20000,
+              20000
+            ]
+          },
+          "pruning": false,
+          "regret_abs_sum_by_street": [
+            3151461762.1926227,
+            4501046331.514936,
+            6624389742.022833,
+            8802379232.791426
+          ],
+          "repeated_rows_by_street": [
+            609,
+            2,
+            0,
+            0
+          ],
+          "rows": 64017,
+          "rows_by_street": [
+            9289,
+            12980,
+            18021,
+            23727
+          ],
+          "seed": 99117,
+          "visits_by_street": [
+            11332,
+            12982,
+            18021,
+            23727
+          ]
+        },
+        "requested": 5000,
+        "stop": null,
+        "total_completed": 5000
+      },
+      "checkpoint_bytes": 7839163,
+      "policy_bytes": 4867243
+    }
+  ],
+  "candidates": [
+    {
+      "traversals": 10000,
+      "training_seconds_upper_planning_estimate": 11.231999997049568,
+      "artifact_bytes_planning_estimate": 2391455014.4,
+      "peak_rss_planning_estimate": 210458780.0,
+      "fits": true
+    },
+    {
+      "traversals": 50000,
+      "training_seconds_upper_planning_estimate": 56.15999998524785,
+      "artifact_bytes_planning_estimate": 3367340480.0,
+      "peak_rss_planning_estimate": 515422987.99999994,
+      "fits": true
+    },
+    {
+      "traversals": 100000,
+      "training_seconds_upper_planning_estimate": 112.3199999704957,
+      "artifact_bytes_planning_estimate": 4587197312.0,
+      "peak_rss_planning_estimate": 896628247.9999999,
+      "fits": true
+    },
+    {
+      "traversals": 250000,
+      "training_seconds_upper_planning_estimate": 280.79999992623925,
+      "artifact_bytes_planning_estimate": 8246767808.000001,
+      "peak_rss_planning_estimate": 2040244028.0,
+      "fits": true
+    },
+    {
+      "traversals": 500000,
+      "training_seconds_upper_planning_estimate": 561.5999998524785,
+      "artifact_bytes_planning_estimate": 14346051968.000002,
+      "peak_rss_planning_estimate": 3946270328.0,
+      "fits": false
+    }
+  ],
+  "status": "FROZEN",
+  "traversals": 250000,
+  "estimated_seconds_per_traversal": 6.239999998360872e-05,
+  "seeds": [
+    11011,
+    22022,
+    33033
+  ],
+  "estimates_are_not_measurements_of_large_run": true,
+  "max_nodes": 6401900
+}

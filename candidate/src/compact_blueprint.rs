@@ -166,9 +166,78 @@ pub(crate) fn recall_audit()->Result<Value,String>{
     }}Err("no same-public-state private-recall witness found".into())
 }
 
+/// Mechanism verification only: eight independent whole-hand snapshot draws.
+/// This does not train, tune, or replace any primary benchmark condition.
+pub(crate) fn historical_selfplay(policies:&[Policy],hands:u64,seed:u64)->Result<Value,String>{
+    if policies.len()!=3 || hands==0{return Err("selfplay requires three snapshots and positive hands".into());}
+    let first=&policies[0];
+    if policies.iter().any(|p|p.arm!=first.arm || p.seed!=first.seed || p.profile!=first.profile || p.completed==0){return Err("selfplay snapshots must share arm, training seed, and profile, with positive timestamps".into());}
+    validate_snapshot_identities(policies.iter().map(|p|(p.arm,p.seed,p.completed)))?;
+    let profile=&first.profile;
+    let timestamps:Vec<_>=policies.iter().map(|p|p.completed).collect();
+    let mass=timestamps.iter().map(|&t|t as f64).sum::<f64>();
+    let weights:Vec<_>=timestamps.iter().map(|&t|t as f64/mass).collect();
+    let mut selections=vec![vec![0u64;policies.len()];SEATS];let mut total_misses=[0u64;SEATS];
+    let mut total_net=[0i64;SEATS];let mut total_rake=0i64;let mut records=Vec::new();
+    for index in 0..hands {
+        // All eight choices occur before the deal and outside the action loop.
+        let mut selected=[0usize;SEATS];
+        for seat in 0..SEATS {
+            let ticket=core::mix(seed ^ core::mix(index ^ 0x1e819accf371a001) ^ core::mix(seat as u64 ^ 0x58dfd514ae7e8003));
+            selected[seat]=select_timestamp(&timestamps,ticket)?;selections[seat][selected[seat]]+=1;
+        }
+        let chosen=selected.map(|i|timestamps[i]);
+        let deck_seed=core::mix(seed ^ core::mix(index ^ 0x6af3221cf4bc7009));
+        let mut deck=fresh_deck();deck.shuffle(&mut SmallRng::seed_from_u64(deck_seed));
+        let button=(index%SEATS as u64) as usize;let mut hand=profile.deal(deck,button);
+        let mut history=History::default();let mut actions=Vec::new();let mut misses=[0u64;SEATS];
+        while !hand.is_terminal(){
+            if actions.len()>400{return Err("selfplay action count exceeded".into());}
+            let seat=hand.to_act();let policy=&policies[selected[seat]];
+            let action_seed=core::mix(seed ^ core::mix(index ^ 0x3d2db1958cfec00b) ^ core::mix(actions.len() as u64 ^ 0x718d20c2b31a600d));
+            let (action,found)=policy.choose_or_uniform(&hand,&history,action_seed);
+            let menu=profile.concrete_menu(&hand);
+            let id=menu.iter().find_map(|&(id,available)|(available==action).then_some(id)).ok_or("selfplay policy produced action outside legal menu")?;
+            let legal=match action {
+                PlayerAction::Fold=>!hand.can_check(),
+                PlayerAction::CheckCall=>true,
+                PlayerAction::RaiseTo(to)=>hand.raise_bounds().is_some_and(|(lo,hi)|(lo..=hi).contains(&to)),
+            };
+            if !legal{return Err("selfplay policy produced illegal concrete action".into());}
+            misses[seat]+=u64::from(!found);
+            let mut row=action_json(action);row["actor"]=json!(seat);row["street"]=json!(hand.street() as u8);row["id"]=json!(id);row["snapshot_timestamp"]=json!(policy.completed);row["found"]=json!(found);actions.push(row);
+            history.record_id(&hand,id);hand.apply(action);
+        }
+        let net=hand.utilities();let rake=i64::try_from(hand.rake_chips()).map_err(|_|"selfplay rake exceeds signed payoff domain")?;
+        if net.iter().sum::<i64>()!=-rake{return Err("selfplay settlement failed rake conservation".into());}
+        for seat in 0..SEATS{total_misses[seat]+=misses[seat];total_net[seat]+=net[seat];}total_rake+=rake;
+        records.push(json!({"hand_index":index,"deck_seed":deck_seed,"deck":deck.as_slice(),"button":button,"selected_timestamps":chosen,"actions":actions,"lookup_misses_by_seat":misses,"net_ticks":net,"rake_ticks":rake}));
+    }
+    Ok(json!({"format":"compact-eight-seat-historical-selfplay-mechanism-v1","diagnostic_only":true,"scope":"Standalone mechanism verification: every seat selects a timestamp-weighted frozen snapshot before each hand and holds it for the entire hand. Missing rows use uniform legal-menu probabilities. These returns are not primary performance evidence or new training.","arm":first.arm,"training_seed":first.seed,"seed":seed,"timestamps":timestamps,"timestamp_weights":weights,"selection_counts_by_seat":selections,"lookup_misses_by_seat":total_misses,"net_ticks_by_seat":total_net,"rake_ticks":total_rake,"profile":profile,"illegal_actions":0,"settlement_conservation_failures":0,"hands":records}))
+}
+
 #[cfg(test)]
 mod compact_tests {
     use super::*;
+
+    #[test]
+    fn eight_seat_historical_selfplay_holds_snapshot_for_the_entire_hand(){
+        let mut policies=Vec::new();
+        for timestamp in [1,5,10] {let mut policy=Training::new(Arm::B,33).unwrap().freeze();policy.completed=timestamp;policies.push(policy);}
+        let report=historical_selfplay(&policies,64,707).unwrap();
+        let hands=report["hands"].as_array().unwrap();assert_eq!(hands.len(),64);
+        let mut actual_counts=[[0u64;3];8];
+        for hand in hands {
+            let chosen=hand["selected_timestamps"].as_array().unwrap();assert_eq!(chosen.len(),8);
+            for seat in 0..8 {let index=[1,5,10].iter().position(|&t|Some(t)==chosen[seat].as_u64()).unwrap();actual_counts[seat][index]+=1;}
+            for action in hand["actions"].as_array().unwrap(){let seat=action["actor"].as_u64().unwrap() as usize;assert_eq!(action["snapshot_timestamp"],chosen[seat]);assert_eq!(action["found"],false);}
+            let net:i64=hand["net_ticks"].as_array().unwrap().iter().map(|x|x.as_i64().unwrap()).sum();assert_eq!(net,-hand["rake_ticks"].as_i64().unwrap());
+        }
+        assert_eq!(report["selection_counts_by_seat"],serde_json::to_value(actual_counts).unwrap());
+        assert_eq!(report["illegal_actions"],0);assert_eq!(report["settlement_conservation_failures"],0);
+        assert_eq!(report,historical_selfplay(&policies,64,707).unwrap());
+        policies[1].seed=34;assert!(historical_selfplay(&policies,1,707).is_err());
+    }
 
     #[test]
     fn probe_public_behavior_profiles_follow_frozen_thresholds_and_minimum_raise(){
@@ -248,7 +317,8 @@ mod compact_tests {
         let actor=d.hand.to_act();
         let expected:Vec<_>=[Arm::A,Arm::B].into_iter().map(|arm|experiment_key(arm,&d.hand,d.history,&p.actions(&d))).collect();
         let mut hidden=deck;
-        let other=(actor+1)%8;hidden.swap(2*other,2*((actor+2)%8));hidden.swap(45,49);
+        let other=(actor+1)%8;hidden.swap(2*other,2*((actor+2)%8));hidden.swap(19,45);hidden.swap(20,49);
+        assert_ne!(hidden[19],deck[19]);assert_ne!(hidden[20],deck[20]);
         let suits=deck.map(|c|4*rank(c)+(suit(c)+1)%4);
         for changed in [hidden,suits]{
             let mut replay=Deal{hand:p.deal(changed,0),history:History::default()};

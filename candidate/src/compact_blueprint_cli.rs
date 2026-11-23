@@ -7,6 +7,12 @@ use std::{fs, path::{Path,PathBuf},time::{Duration,Instant}};
 pub struct Args { #[command(subcommand)] operation:Operation }
 #[derive(Subcommand)]
 enum Operation {
+    Selfplay {
+        #[arg(long,required=true,num_args=1..,value_delimiter=',')] models:Vec<PathBuf>,
+        #[arg(long,default_value_t=64,value_parser=clap::value_parser!(u64).range(1..=10000))] hands:u64,
+        #[arg(long)] seed:u64,
+        #[arg(long)] output:PathBuf,
+    },
     Recall { #[arg(long)] output:PathBuf },
     Probes { #[arg(long)] hands:u64, #[arg(long)] seed:u64, #[arg(long)] output:PathBuf },
     Train {
@@ -24,6 +30,17 @@ fn write(path:&Path,value:&Value)->Result<(),String>{
     serde_json::to_writer_pretty(file,value).map_err(|e|e.to_string())
 }
 pub fn run(args:Args)->Result<(),String>{match args.operation {
+    Operation::Selfplay{models,hands,seed,output}=>{
+        let mut policies=Vec::new();let mut metadata=Vec::new();
+        for path in models {
+            let policy=Policy::load(&path,&Profile::default())?;
+            let bytes=fs::read(&path).map_err(|e|e.to_string())?;
+            let hash=ring::digest::digest(&ring::digest::SHA256,&bytes);
+            let sha256=hash.as_ref().iter().map(|b|format!("{b:02x}")).collect::<String>();
+            metadata.push(json!({"path":path,"sha256":sha256,"arm":policy.arm,"seed":policy.seed(),"timestamp":policy.completed()}));policies.push(policy);
+        }
+        let mut report=compact::historical_selfplay(&policies,hands,seed)?;report["models"]=json!(metadata);write(&output,&report)
+    },
     Operation::Recall{output}=>write(&output,&compact::recall_audit()?),
     Operation::Probes{hands,seed,output}=>write(&output,&json!({"format":compact::FORMAT,"profile":Profile::default(),"behavior_recipe":"public-three-profile-v1","hands":hands,"seed":seed,"probes":compact::generate_probes(hands,seed)?})),
     Operation::Train{arm,seed,traversals,max_seconds,max_nodes,resume,checkpoint,policy,report}=>{

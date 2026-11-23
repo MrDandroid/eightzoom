@@ -1,0 +1,133 @@
+{
+  "format": "compact-blueprint-final-plan-v1",
+  "status": "NOT_ELIGIBLE",
+  "reason": "No final blind run after frozen coverage/safety failure; retain the untouched final namespace",
+  "failed_gates": [
+    "coverage",
+    "reliably_worse_than_fold"
+  ],
+  "deals_per_cell_if_eligible": 1104,
+  "models": [
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\11011\\a\\policy-25000.bin",
+      "bytes": 23272155,
+      "sha256": "df14cdd1e644b3b403771883cd57085216b33fe5386578b813f0e2861d3d7f90"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\11011\\a\\policy-125000.bin",
+      "bytes": 161417891,
+      "sha256": "1f13b3c0a00ac7155638b1ff94f821c5467adafd487cba4f2099044fd7bf8754"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\11011\\a\\policy-250000.bin",
+      "bytes": 388587435,
+      "sha256": "78b1ff4db6c15aacec7255b086bc955609c96e04ffa87715f34f91e805aaafc3"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\11011\\b\\policy-25000.bin",
+      "bytes": 22134997,
+      "sha256": "af1ddb98bd748409dd9463f5840f5a1aedea853de7b75295967e92f042c09014"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\11011\\b\\policy-125000.bin",
+      "bytes": 159814369,
+      "sha256": "883a4b06cce15163b873470ed6614e2f032251117f626354f1d319842402a27b"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\11011\\b\\policy-250000.bin",
+      "bytes": 425088801,
+      "sha256": "ea54249f8ef9e6309f16a316e3aed5c090e93640484fa4d0b48a602612f56086"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\22022\\a\\policy-25000.bin",
+      "bytes": 23794141,
+      "sha256": "c6cc5933de58af84dc2259e1a6304dddf169e69f7a618bbbf0b4ab6c4cb54c1f"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\22022\\a\\policy-125000.bin",
+      "bytes": 151296505,
+      "sha256": "0dd685fbf1ba854fe83d3758837db0e383f22ecae6288d71cb3c748b060f77d1"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\22022\\a\\policy-250000.bin",
+      "bytes": 386314707,
+      "sha256": "c4755130921b51ac98e75b40edeaded0e5ad48b52923b04d4d8903d444f4e8c7"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\22022\\b\\policy-25000.bin",
+      "bytes": 20539607,
+      "sha256": "d1c8ad356bc2b9aa238597a736b02d2f1af87f0985a58a41622e7ebe858ebba8"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\22022\\b\\policy-125000.bin",
+      "bytes": 155340675,
+      "sha256": "97b4dafe7cc4347690ed085987a071254372eda0e213e60c8ba1ecb1881eff28"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\22022\\b\\policy-250000.bin",
+      "bytes": 398595979,
+      "sha256": "79b93defdd3f6d0909f5ecbd49d599ee9fdf09b94f82f4632b234949b693b1f3"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\33033\\a\\policy-25000.bin",
+      "bytes": 21342853,
+      "sha256": "299042172da6c4010551541872a47f7ee0507362a88da1f351ea26aaff94bf94"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\33033\\a\\policy-125000.bin",
+      "bytes": 144344255,
+      "sha256": "3e9fbf33b0393e170fdb00f2bbced5019298ba71f1669fb38dddb022f1cf4fcd"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\33033\\a\\policy-250000.bin",
+      "bytes": 399760671,
+      "sha256": "7a6cf67c2bbf11dbfe36c01c4b9cf8349ddc4069e490d10050375d39d1dfc759"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\33033\\b\\policy-25000.bin",
+      "bytes": 21719823,
+      "sha256": "30df681eb877e58b8789989e5b2d292bc139f5453eded3543f27b7dd44f8c96d"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\33033\\b\\policy-125000.bin",
+      "bytes": 148704499,
+      "sha256": "2510969486041f34a1298d9b944c1143d0df74ac3a2b945e55eaa9effc2e9787"
+    },
+    {
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\compact-blueprint-v1\\main\\33033\\b\\policy-250000.bin",
+      "bytes": 376866651,
+      "sha256": "acc19a6ac9a8c026a322951d260ec91a5db8d61bcace5bf378fd8b5e3d857990"
+    }
+  ],
+  "power": {
+    "calibration_label": "development",
+    "calibration_clusters": 72,
+    "sample_variance_bb100": 543605.9223762716,
+    "standard_deviation_bb100": 737.2963599369466,
+    "available_clusters": 11988,
+    "feasible_clusters_per_seed": 11988,
+    "true_delta_bb100": 50,
+    "point_floor_bb100": 25,
+    "target_power": 0.8,
+    "critical_z": 2.3939797998185104,
+    "family_size": 3,
+    "power_per_seed": 0.9998974056911342,
+    "power_at_least_two_of_three_conservative": 0.9998461085367012,
+    "power_full_return_gate_sufficient_bound": 0.9996922170734024,
+    "power_at_least_two_of_three_if_independent": 0.9999999684253831,
+    "required_clusters_per_seed": 3299,
+    "required_clusters_for_two_of_three_only": 2671,
+    "required_clusters_for_per_seed_target": 2277,
+    "required_seconds": 2710.4034165857593,
+    "status": "adequate_planned_power",
+    "model": "Normal worst-seed pilot variance; all-three sufficient bound includes pooled primary; arbitrary cross-seed dependence",
+    "final_data_used_for_sample_size": false,
+    "early_stopping_allowed": false,
+    "worst_development_seed": "22022",
+    "measured_complete_three_seed_seconds_per_cluster": 0.39061111110883456,
+    "planning_cost_includes_twofold_margin": true,
+    "formal_data_used": false
+  },
+  "final_domain": "d65919e8331c8501",
+  "formal_runs": 0
+}
