@@ -11,7 +11,8 @@
 //! `PLSA1\0\0\0`, u64 snapshot count k, k × u64 `used_j` (arena size when snapshot j was
 //! taken), u64 n, then n × u16 sums of `round(255 · p)`. Slot `i` was covered by the
 //! snapshots with `used_j > i` (the arena is append-only, so offsets are stable). Updates
-//! stream in chunks so no extra RAM proportional to the store is needed.
+//! stream in chunks by default. The resident accumulator keeps the same sums in memory
+//! between durable checkpoints.
 //!
 //! `export_in_place` then overwrites the trained store's regrets with the final action
 //! probabilities × `EXPORT_SCALE` (φ preflop, snapshot average postflop), so regret matching
@@ -19,7 +20,7 @@
 
 use crate::store::{Slot, Store};
 use std::fs::File;
-use std::io::{self, BufWriter, Read, Write};
+use std::io::{self, BufReader, BufWriter, Read, Write};
 #[cfg(unix)]
 use std::os::unix::fs::FileExt;
 #[cfg(windows)]
@@ -33,6 +34,7 @@ pub const EXPORT_SCALE: f32 = 1_000_000.0;
 /// Slots per pass; each pass is one parallel scan of the whole index.
 const CHUNK: u64 = 1 << 26;
 const SLACK: u64 = 64;
+const IO_SLOTS: usize = 1 << 19;
 
 struct Header {
     used: Vec<u64>,
@@ -40,35 +42,85 @@ struct Header {
     data_start: u64,
 }
 
+fn invalid_data(message: &'static str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, message)
+}
+
 fn read_header(f: &File) -> io::Result<Header> {
-    let mut r = f;
+    let bytes = f.metadata()?.len();
+    let mut r = BufReader::new(f);
     let mut b = [0u8; 8];
     r.read_exact(&mut b)?;
     if &b != MAGIC {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "not a snapshot-sum file"));
+        return Err(invalid_data("not a snapshot-sum file"));
     }
     let mut u = || -> io::Result<u64> {
         r.read_exact(&mut b)?;
         Ok(u64::from_le_bytes(b))
     };
     let k = u()?;
-    let used = (0..k).map(|_| u()).collect::<io::Result<Vec<_>>>()?;
+    if k > bytes.checked_sub(24).ok_or_else(|| invalid_data("truncated snapshot header"))? / 8 {
+        return Err(invalid_data("invalid snapshot count"));
+    }
+    let data_start = 24 + 8 * k;
+    let data_bytes = bytes - data_start;
+    let mut used = Vec::new();
+    for _ in 0..k {
+        let next = u()?;
+        if next > data_bytes / 2 || used.last().is_some_and(|&prior| next < prior) {
+            return Err(invalid_data("invalid snapshot coverage"));
+        }
+        used.push(next);
+    }
     let n = u()?;
-    Ok(Header { data_start: 8 * (3 + k), used, n })
+    if n != used.last().copied().unwrap_or(0) || n != data_bytes / 2 || data_bytes % 2 != 0 {
+        return Err(invalid_data("snapshot payload does not match coverage or file size"));
+    }
+    Ok(Header { data_start, used, n })
+}
+
+pub fn snapshot_count(path: &Path) -> io::Result<usize> {
+    Ok(read_header(&File::open(path)?)?.used.len())
 }
 
 /// Sums for slots `[lo, hi)` (zeros past the end of the file's coverage).
 fn read_sums(f: &File, h: &Header, lo: u64, hi: u64) -> io::Result<Vec<u16>> {
     let mut out = vec![0u16; (hi - lo) as usize];
     let have = h.n.saturating_sub(lo).min(hi - lo) as usize;
-    if have > 0 {
-        let mut bytes = vec![0u8; have * 2];
-        f.read_exact_at(&mut bytes, h.data_start + lo * 2)?;
-        for (o, c) in out.iter_mut().zip(bytes.chunks_exact(2)) {
+    read_payload(f, h.data_start + lo.min(h.n) * 2, &mut out[..have])?;
+    Ok(out)
+}
+
+fn read_payload(f: &File, mut offset: u64, sums: &mut [u16]) -> io::Result<()> {
+    let mut bytes = vec![0u8; sums.len().min(IO_SLOTS) * 2];
+    for chunk in sums.chunks_mut(IO_SLOTS) {
+        let buffer = &mut bytes[..chunk.len() * 2];
+        f.read_exact_at(buffer, offset)?;
+        for (o, c) in chunk.iter_mut().zip(buffer.chunks_exact(2)) {
             *o = u16::from_le_bytes([c[0], c[1]]);
         }
+        offset += buffer.len() as u64;
     }
-    Ok(out)
+    Ok(())
+}
+
+fn write_header(w: &mut impl Write, used: &[u64], next: Option<u64>) -> io::Result<()> {
+    w.write_all(MAGIC)?;
+    w.write_all(&(used.len() as u64 + u64::from(next.is_some())).to_le_bytes())?;
+    for u in used.iter().copied().chain(next) {
+        w.write_all(&u.to_le_bytes())?;
+    }
+    w.write_all(&next.or_else(|| used.last().copied()).unwrap_or(0).to_le_bytes())
+}
+
+fn write_payload(w: &mut impl Write, sums: &[u16]) -> io::Result<()> {
+    let mut bytes = Vec::with_capacity(sums.len().min(IO_SLOTS) * 2);
+    for chunk in sums.chunks(IO_SLOTS) {
+        bytes.clear();
+        bytes.extend(chunk.iter().flat_map(|sum| sum.to_le_bytes()));
+        w.write_all(&bytes)?;
+    }
+    Ok(())
 }
 
 /// Raw pointer wrapper so disjoint per-infoset writes can happen from the parallel scan.
@@ -76,6 +128,92 @@ fn read_sums(f: &File, h: &Header, lo: u64, hi: u64) -> io::Result<Vec<u16>> {
 struct Out(*mut u16);
 unsafe impl Send for Out {}
 unsafe impl Sync for Out {}
+
+fn fold_sums(store: &Store, lo: u64, sums: &mut [u16]) {
+    let hi = lo + sums.len() as u64;
+    let out = Out(sums.as_mut_ptr());
+    store.par_scan(0, store.table_len(), |_, s: Slot| {
+        if s.with_avg || s.offset >= hi || s.offset + s.n_actions as u64 <= lo {
+            return;
+        }
+        let out = out;
+        let n = s.n_actions as usize;
+        let mut p = [0f32; 32];
+        store.strategy(s, &mut p[..n]);
+        for (a, &pa) in p.iter().enumerate().take(n) {
+            let i = s.offset + a as u64;
+            if i >= lo && i < hi {
+                // SAFETY: every slot belongs to exactly one infoset → disjoint writes.
+                unsafe {
+                    let cell = out.0.add((i - lo) as usize);
+                    *cell = cell.read().saturating_add((pa * 255.0).round() as u16);
+                }
+            }
+        }
+    });
+}
+
+/// PLSA1 accumulator for use between quiescent training batches. The arena-sized
+/// allocation is reserved once. Only the prefix covered by previous folds is initialized.
+pub struct ResidentSnapshots {
+    sums: Vec<u16>,
+    used: Vec<u64>,
+}
+
+impl ResidentSnapshots {
+    pub fn load(store: &Store, path: Option<&Path>) -> io::Result<Self> {
+        let previous = path.map(|path| {
+            let file = File::open(path)?;
+            let header = read_header(&file)?;
+            if header.n > store.used_slots() || header.n > store.capacity() as u64 {
+                return Err(invalid_data("snapshot covers slots outside the checkpoint arena"));
+            }
+            Ok((file, header))
+        }).transpose()?;
+        let mut sums = Vec::new();
+        sums.try_reserve_exact(store.capacity()).map_err(io::Error::other)?;
+        let used = match previous {
+            Some((file, header)) => {
+                sums.resize(header.n as usize, 0);
+                read_payload(&file, header.data_start, &mut sums)?;
+                header.used
+            }
+            None => Vec::new(),
+        };
+        Ok(Self { sums, used })
+    }
+
+    pub fn count(&self) -> usize {
+        self.used.len()
+    }
+
+    pub fn fold(&mut self, store: &Store) -> io::Result<()> {
+        let used = store.used_slots();
+        if used < self.sums.len() as u64 || used > self.sums.capacity() as u64 {
+            return Err(invalid_data("snapshot fold is outside the reserved arena"));
+        }
+        self.sums.resize(used as usize, 0);
+        fold_sums(store, 0, &mut self.sums);
+        self.used.push(used);
+        Ok(())
+    }
+
+    pub fn save(&self, path: &Path) -> io::Result<()> {
+        write_snapshot(path, |w| {
+            write_header(w, &self.used, None)?;
+            write_payload(w, &self.sums)
+        })
+    }
+}
+
+fn write_snapshot(path: &Path, write: impl FnOnce(&mut BufWriter<File>) -> io::Result<()>) -> io::Result<()> {
+    let tmp = path.with_extension("tmp");
+    let mut w = BufWriter::with_capacity(1 << 20, File::create(&tmp)?);
+    write(&mut w)?;
+    w.flush()?;
+    drop(w);
+    std::fs::rename(tmp, path)
+}
 
 /// Fold the store's current postflop strategy into the running-sum file at `path`.
 pub fn accumulate(store: &Store, path: &Path) -> io::Result<()> {
@@ -86,54 +224,29 @@ pub fn accumulate(store: &Store, path: &Path) -> io::Result<()> {
 /// (`old` is left untouched), so the fold can be committed together with a checkpoint.
 pub fn accumulate_into(store: &Store, old: &Path, new: &Path) -> io::Result<()> {
     let used = store.used_slots();
-    let path = new;
     let old = if old.exists() { Some(File::open(old)?) } else { None };
     let hdr = match &old {
         Some(f) => read_header(f)?,
         None => Header { used: vec![], n: 0, data_start: 0 },
     };
-    let tmp = path.with_extension("tmp");
-    let mut w = BufWriter::with_capacity(1 << 24, File::create(&tmp)?);
-    w.write_all(MAGIC)?;
-    w.write_all(&(hdr.used.len() as u64 + 1).to_le_bytes())?;
-    for u in hdr.used.iter().chain(std::iter::once(&used)) {
-        w.write_all(&u.to_le_bytes())?;
+    if hdr.n > used {
+        return Err(invalid_data("snapshot covers slots outside the current arena"));
     }
-    w.write_all(&used.to_le_bytes())?;
-    let mut lo = 0u64;
-    while lo < used {
-        let hi = (lo + CHUNK).min(used);
-        let mut sums = match &old {
-            Some(f) => read_sums(f, &hdr, lo, hi)?,
-            None => vec![0u16; (hi - lo) as usize],
-        };
-        let out = Out(sums.as_mut_ptr());
-        store.par_scan(0, store.table_len(), |_, s: Slot| {
-            if s.with_avg || s.offset >= hi || s.offset + s.n_actions as u64 <= lo {
-                return;
-            }
-            let out = out;
-            let n = s.n_actions as usize;
-            let mut p = [0f32; 32];
-            store.strategy(s, &mut p[..n]);
-            for (a, &pa) in p.iter().enumerate().take(n) {
-                let i = s.offset + a as u64;
-                if i >= lo && i < hi {
-                    // SAFETY: every slot belongs to exactly one infoset → disjoint writes.
-                    unsafe {
-                        let cell = out.0.add((i - lo) as usize);
-                        *cell = cell.read().saturating_add((pa * 255.0).round() as u16);
-                    }
-                }
-            }
-        });
-        let bytes: Vec<u8> = sums.iter().flat_map(|s| s.to_le_bytes()).collect();
-        w.write_all(&bytes)?;
-        lo = hi;
-    }
-    w.flush()?;
-    drop(w);
-    std::fs::rename(tmp, path)
+    write_snapshot(new, |w| {
+        write_header(w, &hdr.used, Some(used))?;
+        let mut lo = 0u64;
+        while lo < used {
+            let hi = (lo + CHUNK).min(used);
+            let mut sums = match &old {
+                Some(f) => read_sums(f, &hdr, lo, hi)?,
+                None => vec![0u16; (hi - lo) as usize],
+            };
+            fold_sums(store, lo, &mut sums);
+            write_payload(w, &sums)?;
+            lo = hi;
+        }
+        Ok(())
+    })
 }
 
 /// Make a sums file consistent with a checkpoint whose arena holds `used` slots: slots past
@@ -281,6 +394,78 @@ pub fn export_average_in_place(store: &Store, sums_path: Option<&Path>) -> io::R
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resident_sums_match_streamed_bytes_through_growth_and_reload() {
+        let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let dir = std::env::temp_dir().join(format!("zoom8-resident-snapshot-{}-{nonce}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let streamed = dir.join("streamed.sum");
+        let resident_path = dir.join("resident.sum");
+        let resumed_path = dir.join("resumed.sum");
+        let st = Store::new(1000);
+        let pre = st.infoset(1, 0, 2, 1, true);
+        st.add_regret(pre, 0, 70.);
+        st.bump_avg(pre, 1);
+        let early = st.infoset(2, 0, 2, 1, false);
+        st.add_regret(early, 0, 10.);
+        st.add_regret(early, 1, 30.);
+        let mut resident = ResidentSnapshots::load(&st, None).unwrap();
+        assert!(resident.sums.capacity() >= st.capacity());
+        assert!(resident.sums.is_empty());
+        let initial_ptr = resident.sums.as_ptr();
+        accumulate(&st, &streamed).unwrap();
+        resident.fold(&st).unwrap();
+        resident.save(&resident_path).unwrap();
+        let first = std::fs::read(&streamed).unwrap();
+        assert_eq!(std::fs::read(&resident_path).unwrap(), first);
+        assert_eq!(resident.sums, [0, 0, 0, 0, 64, 191]);
+        let mut resumed = ResidentSnapshots::load(&st, Some(&resident_path)).unwrap();
+        let resumed_ptr = resumed.sums.as_ptr();
+        for key in 3..6 {
+            let late = st.infoset(key, 0, 3, 1, false);
+            st.add_regret(late, 2, 40.);
+            st.add_regret(early, 0, 11.);
+            accumulate(&st, &streamed).unwrap();
+            resident.fold(&st).unwrap();
+            resumed.fold(&st).unwrap();
+            resident.save(&resident_path).unwrap();
+            resumed.save(&resumed_path).unwrap();
+            assert_eq!(resident.sums.as_ptr(), initial_ptr);
+            assert_eq!(resumed.sums.as_ptr(), resumed_ptr);
+            let expected = std::fs::read(&streamed).unwrap();
+            assert_eq!(std::fs::read(&resident_path).unwrap(), expected);
+            assert_eq!(std::fs::read(&resumed_path).unwrap(), expected);
+        }
+        assert_eq!(resident.count(), 4);
+        let too_small = Store::new(1000);
+        assert!(ResidentSnapshots::load(&too_small, Some(&resident_path)).is_err());
+        assert!(resident.fold(&too_small).is_err());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn malformed_headers_are_rejected_before_an_in_place_trim() {
+        let path = std::env::temp_dir().join(format!("zoom8-bad-snapshot-{}.sum", std::process::id()));
+        let make = |words: &[u64], sums: &[u8]| {
+            let mut bytes = MAGIC.to_vec();
+            bytes.extend(words.iter().flat_map(|n| n.to_le_bytes()));
+            bytes.extend_from_slice(sums);
+            bytes
+        };
+        for invalid in [
+            make(&[u64::MAX, 0], &[]),
+            make(&[1, 1, 1], &[0]),
+            make(&[2, 2, 1, 2], &[0; 4]),
+            make(&[1, 2, 1], &[0; 2]),
+            make(&[1, 1, 1], &[0; 3]),
+        ] {
+            std::fs::write(&path, &invalid).unwrap();
+            assert!(trim(&path, 1).is_err(), "accepted malformed PLSA1 header");
+            assert_eq!(std::fs::read(&path).unwrap(), invalid);
+        }
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn average_only_never_substitutes_positive_current_regret_for_missing_average() {

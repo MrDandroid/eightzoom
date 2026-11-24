@@ -56,6 +56,8 @@ struct Config {
     checkpoint_every: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     extra_average_interval: Option<u64>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    resident_snapshots: bool,
 }
 
 impl Config {
@@ -228,18 +230,114 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.deadline = Some(Instant::now() + Duration::from_secs(seconds));
     trainer.extra_average_interval = config.extra_average_interval;
-    let mut previous = committed.map(|(_, path)| path);
-    let started = Instant::now();
-    trainer.run(start, target, |trainer, iteration, _| {
-        let last = previous.as_ref().and_then(|p|p.file_name()).and_then(|s|s.to_str())
-            .and_then(|s|s.strip_prefix("checkpoint-")).and_then(|s|s.parse::<u64>().ok()).unwrap_or(0);
-        let fold = iteration >= config.schedule.avg_after &&
-            (iteration == config.schedule.avg_after || last / config.snapshot_every != iteration / config.snapshot_every);
-        let save = fold || iteration == target || iteration / config.checkpoint_every != last / config.checkpoint_every;
-        if !save {
-            println!("{}",json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false}));
-            return;
+    TrainingCheckpoints::new(&config, run, &trainer.store, committed, (memory_gb, threads))
+        .run(&trainer, target);
+}
+
+struct TrainingCheckpoints<'a> {
+    config: &'a Config,
+    run: &'a Path,
+    last_committed: u64,
+    previous: Option<PathBuf>,
+    last_fold: Option<u64>,
+    resident: Option<snapshot::ResidentSnapshots>,
+    snapshot_count: usize,
+    committed_snapshot_count: usize,
+    runtime: (f64, usize),
+    started: Instant,
+}
+
+impl<'a> TrainingCheckpoints<'a> {
+    fn new(
+        config: &'a Config, run: &'a Path, store: &Store, committed: Option<(u64, PathBuf)>,
+        runtime: (f64, usize),
+    ) -> Self {
+        let (last_committed, previous) = committed.map_or((0, None), |(i, p)| (i, Some(p)));
+        let sums = previous.as_ref().map(|p| p.join("snapshots.sum")).filter(|p| p.exists());
+        let resident = config.resident_snapshots.then(|| {
+            snapshot::ResidentSnapshots::load(store, sums.as_deref()).unwrap()
+        });
+        let snapshot_count = match (&resident, &sums) {
+            (Some(sums), _) => sums.count(),
+            (None, Some(path)) => snapshot::snapshot_count(path).unwrap(),
+            (None, None) => 0,
+        };
+        let last_fold = (snapshot_count > 0).then(|| {
+            let marker: serde_json::Value = serde_json::from_reader(
+                File::open(previous.as_ref().unwrap().join("complete.json")).unwrap(),
+            ).unwrap();
+            let anchor = marker["last_snapshot_iteration"].as_u64().unwrap_or_else(|| {
+                if marker["new_snapshot"] == true {
+                    last_committed
+                } else {
+                    (last_committed - last_committed % config.snapshot_every).max(config.schedule.avg_after)
+                }
+            });
+            assert!((config.schedule.avg_after..=last_committed).contains(&anchor), "invalid last snapshot iteration");
+            anchor
+        });
+        Self {
+            config, run, last_committed, previous, last_fold, resident, snapshot_count,
+            committed_snapshot_count: snapshot_count, runtime, started: Instant::now(),
         }
+    }
+
+    fn run(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64) {
+        let start = self.last_committed;
+        let mut last_observed = start;
+        trainer.run(start, target, |trainer, iteration, _| {
+            last_observed = iteration;
+            self.observe(trainer, iteration, target);
+        });
+        // A deadline can expire between callbacks and the next batch. Only publish
+        // an observed batch if the trainer did not then run a discarded partial batch.
+        if self.resident.is_some() && last_observed > self.last_committed
+            && trainer.iterations.load(Relaxed) == last_observed - start
+        {
+            self.save(trainer, last_observed, false);
+        }
+        let last = latest(self.run).expect("no iterations completed");
+        println!("{}", json!({"finished_at":last.0,"target":target,"store_full":trainer.store.is_full(),
+            "resource_halt":trainer.resource_halt.load(Relaxed),"elapsed":self.started.elapsed().as_secs_f64()}));
+    }
+
+    fn observe(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, target: u64) {
+        let config = self.config;
+        let resident_mode = self.resident.is_some();
+        let fold = iteration >= config.schedule.avg_after && if resident_mode {
+            // Trainer::run lands exactly on these boundaries even when a resume
+            // shifts ordinary callbacks. A full save may be many folds behind.
+            (iteration == config.schedule.avg_after || iteration % config.snapshot_every == 0)
+                && self.last_fold.is_none_or(|last| iteration > last)
+        } else {
+            iteration == config.schedule.avg_after
+                || self.last_committed / config.snapshot_every != iteration / config.snapshot_every
+        };
+        if fold {
+            if let Some(sums) = &mut self.resident {
+                sums.fold(&trainer.store).unwrap();
+            }
+            self.last_fold = Some(iteration);
+            self.snapshot_count += 1;
+        }
+        let stopping = resident_mode && (trainer.store.is_full()
+            || trainer.resource_halt.load(Relaxed)
+            || trainer.deadline.is_some_and(|deadline| Instant::now() >= deadline));
+        if (fold && !resident_mode) || iteration == target || stopping
+            || iteration / config.checkpoint_every != self.last_committed / config.checkpoint_every
+        {
+            self.save(trainer, iteration, fold && !resident_mode);
+        } else {
+            println!("{}", json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false,
+                "resident_snapshots":resident_mode,"snapshot_count":self.snapshot_count,
+                "last_snapshot_iteration":self.last_fold,"new_snapshot":fold,
+                "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count}));
+        }
+    }
+
+    fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool) {
+        let config = self.config;
+        let run = self.run;
         let checkpoint = run.join(format!("checkpoint-{iteration}"));
         if checkpoint.exists() {
             assert!(!checkpoint.join("complete.json").exists(), "committed checkpoint must never be overwritten");
@@ -247,16 +345,24 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
             fs::rename(&checkpoint, run.join(format!("abandoned-{iteration}-{nonce}"))).unwrap();
         }
         fs::create_dir(&checkpoint).unwrap();
-        let old_sums = previous.as_ref().map(|p| p.join("snapshots.sum"));
-        if fold {
-            let absent = run.join("never-created-empty-snapshot");
-            snapshot::accumulate_into(&trainer.store, old_sums.as_deref().unwrap_or(&absent), &checkpoint.join("snapshots.sum")).unwrap();
-        } else if let Some(old) = old_sums.filter(|p|p.exists()) {
-            fs::copy(old, checkpoint.join("snapshots.sum")).unwrap();
+        let snapshots = checkpoint.join("snapshots.sum");
+        if let Some(sums) = &self.resident {
+            if sums.count() > 0 {
+                sums.save(&snapshots).unwrap();
+            }
+        } else {
+            let old_sums = self.previous.as_ref().map(|p| p.join("snapshots.sum"));
+            if stream_fold {
+                let absent = run.join("never-created-empty-snapshot");
+                snapshot::accumulate_into(&trainer.store, old_sums.as_deref().unwrap_or(&absent), &snapshots).unwrap();
+            } else if let Some(old) = old_sums.filter(|p| p.exists()) {
+                fs::copy(old, &snapshots).unwrap();
+            }
         }
         io::save(&trainer.store, &checkpoint.join("blueprint.bin")).unwrap();
         sync_data(&checkpoint.join("blueprint.bin"));
-        if checkpoint.join("snapshots.sum").exists() { sync_data(&checkpoint.join("snapshots.sum")); }
+        if snapshots.exists() { sync_data(&snapshots); }
+        let (memory_gb, threads) = self.runtime;
         let progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
             "stage_iterations":trainer.iterations.load(Relaxed),"stage_nodes":trainer.nodes.load(Relaxed),
             "visits_by_street":trainer.visits_by_street.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
@@ -269,23 +375,32 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
             "extra_average_rng_domain":trainer.extra_average_interval.map(|_|format!("0x{:016X}",zoom8_mccfr::trainer::EXTRA_AVERAGE_DOMAIN)),
             "infosets":trainer.store.infosets(),
             "slots":trainer.store.used_slots(),"full":trainer.store.is_full(),"collisions":trainer.store.collisions(),
-            "seconds_including_checkpoint":started.elapsed().as_secs_f64(),"new_snapshot":fold,"seed":config.seed,
+            "seconds_including_checkpoint":self.started.elapsed().as_secs_f64(),
+            "new_snapshot":self.last_fold == Some(iteration),"seed":config.seed,
+            "resident_snapshots":config.resident_snapshots,"snapshot_count":self.snapshot_count,
+            "last_snapshot_iteration":self.last_fold,
+            "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count,
             "rules":"zoom8-200bb-1-2-4-rake-v1","teacher_used":false,
             "runtime_store_budget_gb":memory_gb,"runtime_threads":threads,
             "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
-            "snapshot_sha256":checkpoint.join("snapshots.sum").exists().then(||hash(&checkpoint.join("snapshots.sum")))});
+            "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         write_new(&checkpoint.join("complete.json"), &progress);
         println!("{progress}");
         std::io::stdout().flush().unwrap();
-        previous = Some(checkpoint);
-    });
-    let last = latest(run).expect("no iterations completed");
-    println!("{}",json!({"finished_at":last.0,"target":target,"store_full":trainer.store.is_full(),"resource_halt":trainer.resource_halt.load(Relaxed),"elapsed":started.elapsed().as_secs_f64()}));
+        self.previous = Some(checkpoint);
+        self.last_committed = iteration;
+        self.committed_snapshot_count = self.snapshot_count;
+    }
 }
 
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("capabilities") => {
+            assert_eq!(args.len(), 1, "capabilities");
+            println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
+                "resident_snapshots":true,"algorithm_unchanged":true}));
+        }
         Some("init") => {
             assert_eq!(args.len(), 3, "init CONFIG SEED");
             let config = Config {
@@ -295,7 +410,7 @@ fn main() {
                     prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000},
                 snapshot_every:10000,batch_size:1000,buckets:PathBuf::from("E:/eightzoom-real-v1-20261124/buckets-200"),
                 bucket_hashes:bucket_hashes(Path::new("E:/eightzoom-real-v1-20261124/buckets-200")),checkpoint_every:10000,
-                extra_average_interval:None,
+                extra_average_interval:None,resident_snapshots:false,
             };
             write_new(Path::new(&args[1]), &config);
         }
@@ -311,7 +426,7 @@ fn main() {
             assert_eq!(args.len(), 3, "export-average RUN_OR_CHECKPOINT NEW_POLICY");
             export_with_mode(Path::new(&args[1]), Path::new(&args[2]), snapshot::ExportMode::AverageOrUniform);
         }
-        _ => panic!("expected init, train, export or export-average"),
+        _ => panic!("expected capabilities, init, train, export or export-average"),
     }
 }
 
@@ -327,6 +442,24 @@ mod profile_tests {
             "snapshot_every":50000,"checkpoint_every":50000,"batch_size":1000,
             "buckets":"unused-test-path","bucket_hashes":{}
         })).unwrap()
+    }
+    #[test]
+    fn resident_snapshots_are_an_opt_in_for_both_profiles() {
+        let v2 = serde_json::to_value(legacy_config()).unwrap();
+        let mut v3 = v2.clone();
+        v3["format"] = json!("zoom8-selfplay-config-v3");
+        v3["extra_average_interval"] = json!(10);
+        for mut profile in [v2, v3] {
+            let defaults: Config = serde_json::from_value(profile.clone()).unwrap();
+            assert!(defaults.validate_training_profile().is_ok());
+            assert!(serde_json::to_value(&defaults).unwrap().get("resident_snapshots").is_none());
+            profile["resident_snapshots"] = json!(false);
+            assert_eq!(defaults, serde_json::from_value::<Config>(profile.clone()).unwrap());
+            profile["resident_snapshots"] = json!(true);
+            let enabled: Config = serde_json::from_value(profile).unwrap();
+            assert!(enabled.validate_training_profile().is_ok());
+            assert_eq!(serde_json::to_value(enabled).unwrap()["resident_snapshots"], true);
+        }
     }
     #[test]
     fn averaging_density_profile_is_explicit_and_legacy_v2_defaults_to_none() {
@@ -353,6 +486,9 @@ mod profile_tests {
         assert!(config.validate_training_profile().is_err());
     }
 }
+
+#[cfg(test)]
+mod checkpoint_tests;
 
 #[cfg(test)]
 mod export_tests {
