@@ -58,6 +58,11 @@ class ContinuationPreparation(unittest.TestCase):
                 'iteration':1000000,'checkpoint_sha256':'1'*64,'snapshot_sha256':'2'*64,
                 'policy_sha256':maturation.sha(policy)}))
             maturation.verify_export(policy,checkpoint)
+            if __import__('os').name=='nt':
+                data=json.loads(sidecar.read_bytes())
+                data['source']='\\\\?\\'+str(checkpoint.resolve())
+                sidecar.write_text(json.dumps(data))
+                maturation.verify_export(policy,checkpoint)
             policy.write_bytes(b'changed')
             with self.assertRaises(AssertionError):maturation.verify_export(policy,checkpoint)
 

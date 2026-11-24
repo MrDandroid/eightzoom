@@ -86,7 +86,9 @@ def verify_export(policy,checkpoint):
     sidecar=Path(str(policy)+'.export.json');assert sidecar.exists(),'Incomplete policy publication'
     metadata=json.loads(sidecar.read_bytes());committed=json.loads((checkpoint/'complete.json').read_bytes())
     assert metadata['mode']=='average_or_uniform'
-    assert Path(metadata['source']).resolve()==checkpoint.resolve()
+    # Rust canonicalize emits Windows extended-length paths (\\?\E:\...).
+    # Filesystem identity handles this alias without weakening source binding.
+    assert os.path.samefile(metadata['source'],checkpoint)
     assert metadata['iteration']==committed['iteration']
     assert metadata['checkpoint_sha256']==committed['checkpoint_sha256']
     assert metadata['snapshot_sha256']==committed['snapshot_sha256']
