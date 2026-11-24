@@ -43,6 +43,8 @@ def datasets(models=(COMMON,LATE),bound=True):
             ticks = r["returns_ticks_by_arm"][index].copy()
             if arm not in ("uniform","fold_free_check"):
                 offset = (200 if "100000" in arm else 0) + (400 if "seed-22" in arm else 800 if "seed-33" in arm else 0)
+                if "/average-" in arm:
+                    offset += 1000 + (400 if "100000" in arm else 0)
                 ticks = [v+offset for v in ticks]
             delta = r["diagnostic_delta_by_arm"][index]
             row = {"type":"cluster","arm":arm,"cluster":r["cluster"],"field":r["field"],
@@ -97,6 +99,29 @@ class CrossTeacherTests(unittest.TestCase):
         result = self.run_score(bridge,native,allow=True)
         self.assertEqual(result["status"],"unbound_development_only")
         self.assertEqual(len(result["unbound_native_models"]),2)
+
+    def test_policy_and_average_modes_never_share_mixtures_or_early_late(self):
+        first = (COMMON,LATE,COMMON.replace("policy-","average-"),LATE.replace("policy-","average-"))
+        second = (SECOND,SECOND_LATE,SECOND.replace("policy-","average-"),SECOND_LATE.replace("policy-","average-"))
+        bridge,native = datasets(first)
+        _,other = datasets(second)
+        result = self.run_score(bridge,native,other)
+        self.assertEqual(set(result["seed_mixtures"]),{
+            f"equal_seed_mixture:{mode}-{iteration}" for mode in ("policy","average") for iteration in (50000,100000)})
+        for name,mixture in result["seed_mixtures"].items():
+            mode = name.split(":")[1].split("-")[0]
+            self.assertEqual(len(mixture["members"]),2)
+            self.assertTrue(all(f"/{mode}-" in arm for arm in mixture["members"]))
+            self.assertEqual(result["policies"][name]["overall"]["independent_deal_clusters"],2)
+        contrasts = result["early_late"]
+        self.assertEqual(len(contrasts),6)  # two seeds x two modes plus two mixture contrasts
+        for contrast in contrasts:
+            mode = "average" if "average-" in contrast["left"] else "policy"
+            self.assertIn(f"{mode}-",contrast["right"])
+            self.assertEqual(contrast["overall"]["ci95"],[300,300] if mode == "average" else [100,100])
+        self.assertIn("do not prove",result["mode_label_scope"])
+        self.assertEqual(result["available_training_seeds_by_checkpoint"]["50000"],[11,22])
+        self.assertEqual(result["available_training_seeds_by_checkpoint"]["average-50000"],[11,22])
 
     def test_hash_or_integrity_mismatch_never_bypassed(self):
         bridge,native = datasets()

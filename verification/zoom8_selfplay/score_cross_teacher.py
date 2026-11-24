@@ -179,8 +179,9 @@ def power(interval, effects=(10,25,50,100)):
 
 
 def model_coordinate(arm):
-    match = re.search(r"(?:^|/)seed-(\d+)/policy-(\d+)\.bin$",identity(arm))
-    return tuple(map(int,match.groups())) if match else None
+    """Filename grouping labels only; export semantics require the source sidecar audit."""
+    match = re.search(r"(?:^|/)seed-(\d+)/(policy|average)-(\d+)\.bin$",identity(arm))
+    return (match.group(2),int(match.group(3)),int(match.group(1))) if match else None
 
 
 def score_cross(bridge_path,native_paths,allow_unbound=False):
@@ -200,20 +201,22 @@ def score_cross(bridge_path,native_paths,allow_unbound=False):
             for arm in sorted(native-BASELINES):
                 coordinate = model_coordinate(arm)
                 if coordinate:
-                    seed,iteration = coordinate
-                    require(seed not in iterations[iteration], "duplicate seed/checkpoint identities")
-                    iterations[iteration][seed] = arm
-                    seeds[seed][iteration] = arm
-            mixtures = {f"equal_seed_mixture:policy-{iteration}":sorted(group.values()) for iteration,group in sorted(iterations.items()) if len(group)>1}
-            early_late = [(f"seed-{seed}:policy-{max(group)} minus policy-{min(group)}",group[max(group)],group[min(group)])
-                          for seed,group in sorted(seeds.items()) if len(group)>1]
+                    mode,iteration,seed = coordinate
+                    require(seed not in iterations[(mode,iteration)], "duplicate mode/seed/checkpoint identities")
+                    iterations[(mode,iteration)][seed] = arm
+                    seeds[(mode,seed)][iteration] = arm
+            mixtures = {f"equal_seed_mixture:{mode}-{iteration}":sorted(group.values())
+                        for (mode,iteration),group in sorted(iterations.items()) if len(group)>1}
+            early_late = [(f"seed-{seed}:{mode}-{max(group)} minus {mode}-{min(group)}",group[max(group)],group[min(group)])
+                          for (mode,seed),group in sorted(seeds.items()) if len(group)>1]
             # A matched-seed mixture early/late contrast only uses identical seed membership.
-            mixture_iterations = sorted(i for i,g in iterations.items() if len(g)>1)
-            if len(mixture_iterations)>1:
-                early,late = mixture_iterations[0],mixture_iterations[-1]
-                if set(iterations[early]) == set(iterations[late]):
-                    early_late.append((f"equal_seed_mixture:policy-{late} minus policy-{early}",
-                                       f"equal_seed_mixture:policy-{late}",f"equal_seed_mixture:policy-{early}"))
+            for mode in sorted({mode for mode,_ in iterations}):
+                mixture_iterations = sorted(i for (m,i),g in iterations.items() if m == mode and len(g)>1)
+                if len(mixture_iterations)>1:
+                    early,late = mixture_iterations[0],mixture_iterations[-1]
+                    if set(iterations[(mode,early)]) == set(iterations[(mode,late)]):
+                        early_late.append((f"equal_seed_mixture:{mode}-{late} minus {mode}-{early}",
+                                           f"equal_seed_mixture:{mode}-{late}",f"equal_seed_mixture:{mode}-{early}"))
             moments = collections.defaultdict(Moments)
             differences = collections.defaultdict(Moments)
             known = native | {"teacher"}
@@ -271,7 +274,9 @@ def score_cross(bridge_path,native_paths,allow_unbound=False):
                     "interpretation":"Expected return when Hero randomly chooses one training-seed policy per hand with equal probability; not majority-vote actions or an ensemble rollout. Seeds share every deck, so they are not independent sampling units.",
                     "tails":"Marginal distribution mixes member-policy hand outcomes; mixture tails do not average payoffs across policies before computing quantiles."} for name,members in mixtures.items()},
                 "unbound_native_models":unbound,"recorded_model_hashes":hashes,"native_sources":sources,"bridge_sources":bridge_sources,
-                "available_training_seeds_by_checkpoint":{str(i):sorted(group) for i,group in iterations.items()},
+                "available_training_seeds_by_checkpoint":{str(i) if mode == "policy" else f"{mode}-{i}":sorted(group)
+                    for (mode,i),group in iterations.items()},
+                "mode_label_scope":"policy/average are filename grouping labels only. They do not prove average-or-current/average-or-uniform semantics or mathematical averaging; source sidecars require a separate audit.",
                 "integrity":{"illegal_count":0,"conservation_failures":0,"bridge_state_parity_failures":0,
                     "scope":"all recorded execution counters and matching summaries verified zero; full hand trajectories unavailable"},
                 "timing":{"bridge_elapsed_seconds":bridge_sources[0]["complete"]["elapsed_seconds"],
@@ -281,6 +286,7 @@ def score_cross(bridge_path,native_paths,allow_unbound=False):
                     "game":bridge["configuration"]["game"],"sizing":bridge["configuration"]["sizing"],"original_bb_ticks":200},
                 "scoring_seconds":time.monotonic()-started,
                 "limitations":["Complete deck clusters remain the CI unit across sources, positions, arms and seed mixtures; nominal Student-t intervals are not corrected for repeated inspection or multiple comparisons.",
+                    "Filename modes are kept separate in seed mixtures and early/late contrasts; mode labels do not establish export mathematics or validate source sidecars.",
                     "Historical unbound development records have no cryptographic native model binding. Common exact outcomes/diagnostics do not prove missing model hashes.",
                     "Native files omit Hero street-opportunity masks. Conditional street-return reports cannot be reconstructed without new trajectory data; no causal street contribution is estimated.",
                     "Shared-arm equivalence empirically validates this finite paired dataset, not universal equality of engine/policy behavior. Synthetic field results do not establish human-opponent strength.",

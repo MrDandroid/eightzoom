@@ -17,12 +17,15 @@ The frozen configuration contains the maximum resource budget. ZOOM8_STORE_GB an
 CLI at the repository root:
 
 ```powershell
+python -m verification.zoom8_selfplay.dependencies
 cargo build --release --locked --offline --manifest-path learning/zoom8_mccfr/Cargo.toml --bins
 ./learning/zoom8_mccfr/target/release/zoom8_mccfr.exe init NEW_CONFIG.json 11
 ./learning/zoom8_mccfr/target/release/zoom8_mccfr.exe train NEW_CONFIG.json NEW_RUN 50000 300
 ./learning/zoom8_mccfr/target/release/zoom8_mccfr.exe export NEW_RUN NEW_POLICY.bin
 ./learning/zoom8_mccfr/target/release/zoom8_mccfr.exe export-average NEW_RUN/checkpoint-50000 NEW_AVERAGE_POLICY.bin
 ```
+
+The generated upstream dependency tree is not checked into Git. On a fresh checkout, supply a pristine Poker Sharingan source tree at the pinned commit with `python -m verification.zoom8_selfplay.dependencies --source ABSOLUTE_SOURCE_DIRECTORY`. The helper verifies all422 original Git blob identities, applies the existing Windows-only shim in a new scratch copy, and verifies423 resulting file hashes. It never downloads anything or overwrites an existing dependency tree. Cargo's offline build also requires its locked dependencies in the local registry cache. Real bucket files remain separate under the exact paths/hashes in each training configuration; source verification does not restore or fabricate bucket/model data.
 
 Both export commands accept either a run directory or an exact committed checkpoint. `export` retains upstream average-or-current semantics. `export-average` uses an available accumulated average and exports zero weights otherwise; evaluation then uses explicit uniform legal actions. This ablation is required to distinguish current-regret fallback from genuine accumulated learning. New exports publish `.export.json` sidecars with mode, raw/snapshot/policy hashes and available/empty counts. The stored hash does not reveal separate postflop streets, so whole-file counters report postflop in aggregate; actual query logs provide street-specific counts. No original training checkpoint is changed by either export.
 
