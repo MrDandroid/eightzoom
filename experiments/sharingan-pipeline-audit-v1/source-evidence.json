@@ -1,0 +1,309 @@
+{
+  "upstream_commit": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "five_original_algorithm_files_unchanged": true,
+  "previous_training_harness_unchanged": true,
+  "files": [
+    {
+      "upstream_relative": "sharingan-1/blueprint/src/trainer.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\blueprint\\src\\trainer.rs",
+      "sha256": "6bac78483f7a64a8f689045ad5cda31d4553c26cb43a5ac4a8f1d1f4186267ae",
+      "evidence_lines": [
+        {
+          "line": 51,
+          "text": "pub fn paper(ipm: u64) -> Schedule {"
+        },
+        {
+          "line": 106,
+          "text": "fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize) -> Option<Slot> {"
+        },
+        {
+          "line": 114,
+          "text": "fn traverse(&self, st: State, hist: HistKey, ctx: &Ctx, p: usize, prune: bool, rng: &mut Rng) -> f32 {"
+        },
+        {
+          "line": 177,
+          "text": "fn update_strategy(&self, st: State, hist: HistKey, ctx: &Ctx, p: usize, rng: &mut Rng) {"
+        },
+        {
+          "line": 210,
+          "text": "pub fn iteration(&self, t: u64, rng: &mut Rng) {"
+        },
+        {
+          "line": 229,
+          "text": "pub fn run(&self, from: u64, to: u64, mut on_progress: impl FnMut(&Self, u64, f64)) {"
+        },
+        {
+          "line": 252,
+          "text": "on_progress(self, t, start.elapsed().as_secs_f64());"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "sharingan-1/blueprint/src/store.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\blueprint\\src\\store.rs",
+      "sha256": "5e85a137ebf11707e346de37e4aee8d8535994cc6a66c446dad50dcda9364042",
+      "evidence_lines": [
+        {
+          "line": 43,
+          "text": "pub fn infoset_key(history: u64, bucket: u32) -> u64 {"
+        },
+        {
+          "line": 150,
+          "text": "pub fn lookup(&self, history: u64, bucket: u32) -> Option<Slot> {"
+        },
+        {
+          "line": 227,
+          "text": "pub fn strategy(&self, s: Slot, out: &mut [f32]) {"
+        },
+        {
+          "line": 243,
+          "text": "pub fn average(&self, s: Slot, out: &mut [f32]) {"
+        },
+        {
+          "line": 258,
+          "text": "pub fn add_regret(&self, s: Slot, a: usize, delta: f32) {"
+        },
+        {
+          "line": 265,
+          "text": "pub fn bump_avg(&self, s: Slot, a: usize) {"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "sharingan-1/blueprint/src/snapshot.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\blueprint\\src\\snapshot.rs",
+      "sha256": "c731732449e1409e5ea4d8f7389c2b1a6b6f5cb2fedb5ff1438f268d2b3e4da5",
+      "evidence_lines": [
+        {
+          "line": 85,
+          "text": "pub fn accumulate_into(store: &Store, old: &Path, new: &Path) -> io::Result<()> {"
+        },
+        {
+          "line": 157,
+          "text": "pub fn export_in_place(store: &Store, sums_path: Option<&Path>) -> io::Result<()> {"
+        },
+        {
+          "line": 182,
+          "text": "let covered = !s.with_avg && hdr.used.iter().any(|&u| u > s.offset) && (0..n).any(|a| sums[base + a] > 0);"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "sharingan-1/blueprint/src/io.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\blueprint\\src\\io.rs",
+      "sha256": "eb031f3d550835b4471f111c71edbf73de95abe37e47407d25b3bd03afb7c6a3",
+      "evidence_lines": [
+        {
+          "line": 20,
+          "text": "pub fn save(store: &Store, path: &Path) -> io::Result<()> {"
+        },
+        {
+          "line": 70,
+          "text": "pub fn load(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "sharingan-1/pluribus/src/lib.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\pluribus\\src\\lib.rs",
+      "sha256": "95a2ed8c601d04e9b9a2b65b9ee382c42bf47d1c9974fb7f7a119d72298a6c08",
+      "evidence_lines": [
+        {
+          "line": 37,
+          "text": "pub fn scaled_schedule(total: u64) -> Schedule {"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "sharingan-1/pluribus/src/main.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\pluribus\\src\\main.rs",
+      "sha256": "2f253db7b7d12aa89fc8ff29e5e65862db8999454db43b8a66a56c38e2960781",
+      "evidence_lines": [
+        {
+          "line": 44,
+          "text": "fn train(kv: &HashMap<String, String>) {"
+        },
+        {
+          "line": 142,
+          "text": "let snap_every = 200 * (iters / 11_520).max(1);"
+        },
+        {
+          "line": 146,
+          "text": "if t >= sched.avg_after && t / snap_every != (t.saturating_sub(4096)) / snap_every {"
+        },
+        {
+          "line": 168,
+          "text": "fn export(kv: &HashMap<String, String>) {"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "arena/bench/src/bp.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\arena\\bench\\src\\bp.rs",
+      "sha256": "7231b4e9813c0e025fc102ea6f404a2abd9cd0019fb38440a44c813267e8ff66",
+      "evidence_lines": [
+        {
+          "line": 120,
+          "text": "pub trait Source: Send + Sync {"
+        },
+        {
+          "line": 285,
+          "text": "fn observe(&mut self, pre: &State, seat: usize, a: Action) {"
+        },
+        {
+          "line": 290,
+          "text": "fn dist(&mut self, v: &View, hole: [Card; 2]) -> Dist {"
+        },
+        {
+          "line": 325,
+          "text": "let found = if let Some(src) = &sh.source {"
+        },
+        {
+          "line": 424,
+          "text": "fn observe(&mut self, pre: &State, seat: usize, a: Action) {"
+        },
+        {
+          "line": 430,
+          "text": "fn dist(&mut self, v: &View, hole: [Card; 2]) -> Dist {"
+        },
+        {
+          "line": 530,
+          "text": "pub fn fallback_action(st: &State, board: &[Card], hole: [Card; 2]) -> Action {"
+        },
+        {
+          "line": 536,
+          "text": "let e = mc_equity(hole, board, opps, 400);"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "engine/nlhe/src/abstraction.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\engine\\nlhe\\src\\abstraction.rs",
+      "sha256": "3bee18e07b6d6ffe2b5a3dcd8a872e9c03b814dedad413561461e127acc550a8",
+      "evidence_lines": [
+        {
+          "line": 193,
+          "text": "pub struct HistKey(pub u64);"
+        },
+        {
+          "line": 200,
+          "text": "pub fn pushed(self, i: usize) -> Self {"
+        },
+        {
+          "line": 487,
+          "text": "pub struct Shadow {"
+        },
+        {
+          "line": 544,
+          "text": "pub fn sync_reason(&self, real: &State) -> u8 {"
+        },
+        {
+          "line": 563,
+          "text": "pub fn actions(&self, real: &State, sizing: &BetSizing, out: &mut ActionList) {"
+        },
+        {
+          "line": 630,
+          "text": "pub fn observe("
+        },
+        {
+          "line": 642,
+          "text": "pub fn observe_with("
+        },
+        {
+          "line": 747,
+          "text": "pub fn real_action(&self, real: &State, list: &ActionList, i: usize) -> Action {"
+        }
+      ]
+    },
+    {
+      "upstream_relative": "engine/nlhe/src/lib.rs",
+      "local_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-runtime-v1\\upstream\\engine\\nlhe\\src\\lib.rs",
+      "sha256": "05161744b564ff5e4cf01e8f2f919ebc72411cfacd76c85384979b64a02021ea",
+      "evidence_lines": [
+        {
+          "line": 68,
+          "text": "pub struct GameConfig {"
+        },
+        {
+          "line": 80,
+          "text": "pub fn new(players: usize) -> Self {"
+        }
+      ]
+    }
+  ],
+  "previous_harness": [
+    {
+      "path": "verification/sharingan_training/__init__.py",
+      "sha256": "e3b2830881dbd344ee0b78c0d7c5b62f0c054ec92890f66dfcb79012c0947e30"
+    },
+    {
+      "path": "verification/sharingan_training/export_audit.py",
+      "sha256": "071337705146c133d387eafc1d4709429a878df3898dd413a52d27d1d3885a28"
+    },
+    {
+      "path": "verification/sharingan_training/job.py",
+      "sha256": "28c80d5642b0e8c22882ffd52af330503b7a77152991442034edffce224353e6"
+    },
+    {
+      "path": "verification/sharingan_training/native/.gitattributes",
+      "sha256": "a9050cc9408e6174f44526497d0ecd11e7b8ca180e1c46950441cf47872151e3"
+    },
+    {
+      "path": "verification/sharingan_training/native/Cargo.lock",
+      "sha256": "cb590fbdf8f9be906e5180eed1a6c78703381c3f1bf5088883a2229441fd3188"
+    },
+    {
+      "path": "verification/sharingan_training/native/Cargo.toml",
+      "sha256": "98dd421d7b5aab5e1ea77d556aac48501810f5493364004f723efeed369211de"
+    },
+    {
+      "path": "verification/sharingan_training/native/src/bin/independent_eval.rs",
+      "sha256": "ffced5d1b8cf5c8fad65220c6023d63b3f02614a1c00ea53068f453e35da5d6c"
+    },
+    {
+      "path": "verification/sharingan_training/native/src/bin/state_audit.rs",
+      "sha256": "21d05b1ea2114863b808e72efdb2a64a4640ff160ae90ad3c40344ba33fed488"
+    },
+    {
+      "path": "verification/sharingan_training/native/src/h2h.rs",
+      "sha256": "b4e64bf8e446eabb2c0766ade3f345c815730b8d1c677b3093daaf1f06d771de"
+    },
+    {
+      "path": "verification/sharingan_training/native/src/lib.rs",
+      "sha256": "95a2ed8c601d04e9b9a2b65b9ee382c42bf47d1c9974fb7f7a119d72298a6c08"
+    },
+    {
+      "path": "verification/sharingan_training/native/src/live_eval.rs",
+      "sha256": "326a7561727c840a812cb9bdb33b49414e256e17d0ed0adb6b1c9fc4a159c32b"
+    },
+    {
+      "path": "verification/sharingan_training/native/src/main.rs",
+      "sha256": "62ab54d54be84d9f10725961b1fbfd5c41c8ff8da6e79832306d348680126397"
+    },
+    {
+      "path": "verification/sharingan_training/publish.py",
+      "sha256": "20bbfed1d495c7160d45fa9622f79702d21f90266095c4f551d5e86f12480490"
+    },
+    {
+      "path": "verification/sharingan_training/report.py",
+      "sha256": "23ba054540f715d5710079a99a9bda01dff1e89c45226b7c7bda2a4fc2a52966"
+    },
+    {
+      "path": "verification/sharingan_training/restore_models.py",
+      "sha256": "88ac8e53a27616142c413843fb68b0443a5b409651314e900bef191252b780ce"
+    },
+    {
+      "path": "verification/sharingan_training/test_export.py",
+      "sha256": "20b34636907198812f799694c4c0f02cc3b967c7ebcc23cb89ffd18eeba22c33"
+    },
+    {
+      "path": "verification/sharingan_training/train.py",
+      "sha256": "9d888bf15a234fd627be7a80aea93fc0321ca6c45db27dfaa9953e8419ed6513"
+    },
+    {
+      "path": "verification/sharingan_training/verify_artifacts.py",
+      "sha256": "a2f88389722720cecf8ec189b93ed77713004d68079851acdd9aa20a65c9f3b8"
+    }
+  ],
+  "inherited_os_compatibility": "Existing Windows mapping/random-read shim retained; no new changes in this audit."
+}

@@ -1,0 +1,112 @@
+{
+  "authentic-root-witness.stderr.log": "",
+  "authentic-root-witness.stdout.log": "{\"authentic_root_state_witnesses\":6960,\"checkpoints\":21,\"new_training\":0,\"new_traversals\":0,\"postflop_original_training_states_recoverable\":false}\n",
+  "common-probe21-probability-check.stderr.log": "",
+  "common-probe21-probability-check.stdout.log": "{\"checkpoints\":21,\"common_existing_state_probes\":658,\"hits\":3246,\"missing_exported_record\":0,\"native_queries\":13818,\"new_games\":0,\"new_training\":0,\"state_key_errors\":0}\n",
+  "common-probe21.stderr.log": "",
+  "common-probe21.stdout.log": "{\"checkpoints\":21,\"common_existing_state_probes\":658,\"hits\":3246,\"missing_exported_record\":0,\"native_queries\":13818,\"new_games\":0,\"new_training\":0,\"state_key_errors\":0}\n",
+  "final-binary-smoke.stderr.log": "completed source 0\ncompleted source 1\ncompleted source 2\n",
+  "final-binary-smoke.stdout.log": "{\"models\":[{\"average_empty\":101,\"average_hits\":0,\"decisions\":1683,\"desync_fallback\":8,\"full_state_key_proofs\":1675,\"hits_with_zero_action\":16,\"missing\":1574,\"policy\":\"s11-it16\",\"record_hits\":101,\"shape_errors\":0},{\"average_empty\":457,\"average_hits\":0,\"decisions\":2107,\"desync_fallback\":9,\"full_state_key_proofs\":2098,\"hits_with_zero_action\":230,\"missing\":1641,\"policy\":\"s11-it400\",\"record_hits\":457,\"shape_errors\":0},{\"average_empty\":685,\"average_hits\":1,\"decisions\":2375,\"desync_fallback\":18,\"full_state_key_proofs\":2357,\"hits_with_zero_action\":420,\"missing\":1671,\"policy\":\"s11-it4496\",\"record_hits\":686,\"shape_errors\":0},{\"average_empty\":844,\"average_hits\":11,\"decisions\":2402,\"desync_fallback\":20,\"full_state_key_proofs\":2382,\"hits_with_zero_action\":603,\"missing\":1527,\"policy\":\"s11-it20000\",\"record_hits\":855,\"shape_errors\":0},{\"average_empty\":110,\"average_hits\":0,\"decisions\":1683,\"desync_fallback\":6,\"full_state_key_proofs\":1677,\"hits_with_zero_action\":18,\"missing\":1567,\"policy\":\"s22-it16\",\"record_hits\":110,\"shape_errors\":0},{\"average_empty\":462,\"average_hits\":0,\"decisions\":2153,\"desync_fallback\":9,\"full_state_key_proofs\":2144,\"hits_with_zero_action\":229,\"missing\":1682,\"policy\":\"s22-it400\",\"record_hits\":462,\"shape_errors\":0},{\"average_empty\":704,\"average_hits\":2,\"decisions\":2282,\"desync_fallback\":11,\"full_state_key_proofs\":2271,\"hits_with_zero_action\":472,\"missing\":1565,\"policy\":\"s22-it4496\",\"record_hits\":706,\"shape_errors\":0},{\"average_empty\":848,\"average_hits\":13,\"decisions\":2368,\"desync_fallback\":10,\"full_state_key_proofs\":2358,\"hits_with_zero_action\":595,\"missing\":1497,\"policy\":\"s22-it20000\",\"record_hits\":861,\"shape_errors\":0},{\"average_empty\":114,\"average_hits\":0,\"decisions\":1711,\"desync_fallback\":7,\"full_state_key_proofs\":1704,\"hits_with_zero_action\":27,\"missing\":1590,\"policy\":\"s33-it16\",\"record_hits\":114,\"shape_errors\":0},{\"average_empty\":445,\"average_hits\":0,\"decisions\":2081,\"desync_fallback\":8,\"full_state_key_proofs\":2073,\"hits_with_zero_action\":226,\"missing\":1628,\"policy\":\"s33-it400\",\"record_hits\":445,\"shape_errors\":0},{\"average_empty\":686,\"average_hits\":4,\"decisions\":2361,\"desync_fallback\":9,\"full_state_key_proofs\":2352,\"hits_with_zero_action\":458,\"missing\":1662,\"policy\":\"s33-it4496\",\"record_hits\":690,\"shape_errors\":0},{\"average_empty\":862,\"average_hits\":3,\"decisions\":2397,\"desync_fallback\":21,\"full_state_key_proofs\":2376,\"hits_with_zero_action\":603,\"missing\":1511,\"policy\":\"s33-it20000\",\"record_hits\":865,\"shape_errors\":0}],\"new_training\":0}\n",
+  "frozen-full-replay.stderr.log": "completed source 0\ncompleted source 1\ncompleted source 2\n",
+  "frozen-full-replay.stdout.log": "{\"models\":[{\"average_empty\":30796,\"average_hits\":0,\"decisions\":446335,\"desync_fallback\":1498,\"full_state_key_proofs\":444837,\"hits_with_zero_action\":7491,\"missing\":414041,\"policy\":\"s11-it16\",\"record_hits\":30796,\"shape_errors\":0},{\"average_empty\":114791,\"average_hits\":0,\"decisions\":540935,\"desync_fallback\":2254,\"full_state_key_proofs\":538681,\"hits_with_zero_action\":58842,\"missing\":423890,\"policy\":\"s11-it400\",\"record_hits\":114791,\"shape_errors\":0},{\"average_empty\":175767,\"average_hits\":151,\"decisions\":593656,\"desync_fallback\":3269,\"full_state_key_proofs\":590387,\"hits_with_zero_action\":112208,\"missing\":414469,\"policy\":\"s11-it4496\",\"record_hits\":175918,\"shape_errors\":0},{\"average_empty\":220088,\"average_hits\":1903,\"decisions\":611509,\"desync_fallback\":4580,\"full_state_key_proofs\":606929,\"hits_with_zero_action\":154309,\"missing\":384938,\"policy\":\"s11-it20000\",\"record_hits\":221991,\"shape_errors\":0},{\"average_empty\":28976,\"average_hits\":0,\"decisions\":443103,\"desync_fallback\":1494,\"full_state_key_proofs\":441609,\"hits_with_zero_action\":5124,\"missing\":412633,\"policy\":\"s22-it16\",\"record_hits\":28976,\"shape_errors\":0},{\"average_empty\":119065,\"average_hits\":0,\"decisions\":538964,\"desync_fallback\":2222,\"full_state_key_proofs\":536742,\"hits_with_zero_action\":60024,\"missing\":417677,\"policy\":\"s22-it400\",\"record_hits\":119065,\"shape_errors\":0},{\"average_empty\":180270,\"average_hits\":373,\"decisions\":593615,\"desync_fallback\":3166,\"full_state_key_proofs\":590449,\"hits_with_zero_action\":117437,\"missing\":409806,\"policy\":\"s22-it4496\",\"record_hits\":180643,\"shape_errors\":0},{\"average_empty\":220471,\"average_hits\":2403,\"decisions\":605334,\"desync_fallback\":4363,\"full_state_key_proofs\":600971,\"hits_with_zero_action\":156524,\"missing\":378097,\"policy\":\"s22-it20000\",\"record_hits\":222874,\"shape_errors\":0},{\"average_empty\":30875,\"average_hits\":0,\"decisions\":447277,\"desync_fallback\":1551,\"full_state_key_proofs\":445726,\"hits_with_zero_action\":6219,\"missing\":414851,\"policy\":\"s33-it16\",\"record_hits\":30875,\"shape_errors\":0},{\"average_empty\":116579,\"average_hits\":0,\"decisions\":538177,\"desync_fallback\":2203,\"full_state_key_proofs\":535974,\"hits_with_zero_action\":58147,\"missing\":419395,\"policy\":\"s33-it400\",\"record_hits\":116579,\"shape_errors\":0},{\"average_empty\":179263,\"average_hits\":289,\"decisions\":597727,\"desync_fallback\":3233,\"full_state_key_proofs\":594494,\"hits_with_zero_action\":115115,\"missing\":414942,\"policy\":\"s33-it4496\",\"record_hits\":179552,\"shape_errors\":0},{\"average_empty\":221291,\"average_hits\":1917,\"decisions\":609983,\"desync_fallback\":4634,\"full_state_key_proofs\":605349,\"hits_with_zero_action\":157519,\"missing\":382141,\"policy\":\"s33-it20000\",\"record_hits\":223208,\"shape_errors\":0}],\"new_training\":0}\n",
+  "replay-smoke.stderr.log": "completed source 0\ncompleted source 1\ncompleted source 2\n",
+  "replay-smoke.stdout.log": "{\"models\":[{\"average_empty\":101,\"average_hits\":0,\"decisions\":1683,\"desync_fallback\":8,\"full_state_key_proofs\":1675,\"hits_with_zero_action\":16,\"missing\":1574,\"policy\":\"s11-it16\",\"record_hits\":101,\"shape_errors\":0},{\"average_empty\":457,\"average_hits\":0,\"decisions\":2107,\"desync_fallback\":9,\"full_state_key_proofs\":2098,\"hits_with_zero_action\":230,\"missing\":1641,\"policy\":\"s11-it400\",\"record_hits\":457,\"shape_errors\":0},{\"average_empty\":685,\"average_hits\":1,\"decisions\":2375,\"desync_fallback\":18,\"full_state_key_proofs\":2357,\"hits_with_zero_action\":420,\"missing\":1671,\"policy\":\"s11-it4496\",\"record_hits\":686,\"shape_errors\":0},{\"average_empty\":844,\"average_hits\":11,\"decisions\":2402,\"desync_fallback\":20,\"full_state_key_proofs\":2382,\"hits_with_zero_action\":603,\"missing\":1527,\"policy\":\"s11-it20000\",\"record_hits\":855,\"shape_errors\":0},{\"average_empty\":110,\"average_hits\":0,\"decisions\":1683,\"desync_fallback\":6,\"full_state_key_proofs\":1677,\"hits_with_zero_action\":18,\"missing\":1567,\"policy\":\"s22-it16\",\"record_hits\":110,\"shape_errors\":0},{\"average_empty\":462,\"average_hits\":0,\"decisions\":2153,\"desync_fallback\":9,\"full_state_key_proofs\":2144,\"hits_with_zero_action\":229,\"missing\":1682,\"policy\":\"s22-it400\",\"record_hits\":462,\"shape_errors\":0},{\"average_empty\":704,\"average_hits\":2,\"decisions\":2282,\"desync_fallback\":11,\"full_state_key_proofs\":2271,\"hits_with_zero_action\":472,\"missing\":1565,\"policy\":\"s22-it4496\",\"record_hits\":706,\"shape_errors\":0},{\"average_empty\":848,\"average_hits\":13,\"decisions\":2368,\"desync_fallback\":10,\"full_state_key_proofs\":2358,\"hits_with_zero_action\":595,\"missing\":1497,\"policy\":\"s22-it20000\",\"record_hits\":861,\"shape_errors\":0},{\"average_empty\":114,\"average_hits\":0,\"decisions\":1711,\"desync_fallback\":7,\"full_state_key_proofs\":1704,\"hits_with_zero_action\":27,\"missing\":1590,\"policy\":\"s33-it16\",\"record_hits\":114,\"shape_errors\":0},{\"average_empty\":445,\"average_hits\":0,\"decisions\":2081,\"desync_fallback\":8,\"full_state_key_proofs\":2073,\"hits_with_zero_action\":226,\"missing\":1628,\"policy\":\"s33-it400\",\"record_hits\":445,\"shape_errors\":0},{\"average_empty\":686,\"average_hits\":4,\"decisions\":2361,\"desync_fallback\":9,\"full_state_key_proofs\":2352,\"hits_with_zero_action\":458,\"missing\":1662,\"policy\":\"s33-it4496\",\"record_hits\":690,\"shape_errors\":0},{\"average_empty\":862,\"average_hits\":3,\"decisions\":2397,\"desync_fallback\":21,\"full_state_key_proofs\":2376,\"hits_with_zero_action\":603,\"missing\":1511,\"policy\":\"s33-it20000\",\"record_hits\":865,\"shape_errors\":0}],\"new_training\":0}\n",
+  "authentic-root-witness.result.json": {
+    "command": [
+      "experiments/generated/sharingan-training-v1/target/release/root_witness.exe",
+      "experiments/generated/sharingan-training-v1",
+      "E:/eightzoom-real-v1-20261124/buckets-200",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\authentic-training-root-witnesses.jsonl"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 4.5437400341033936,
+    "sampled_peak_rss": 916656128,
+    "sampled_cpu": 46.0,
+    "new_training": 0
+  },
+  "common-probe21-probability-check.result.json": {
+    "command": [
+      "experiments/generated/sharingan-training-v1/target/release/probe_matrix.exe",
+      "experiments/generated/sharingan-training-v1",
+      "E:/eightzoom-real-v1-20261124/buckets-200",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\state-traces.jsonl.gz",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\common-probe21-probability-checked.jsonl"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 4.52732253074646,
+    "sampled_peak_rss": 846381056,
+    "sampled_cpu": 43.484375,
+    "new_training": 0
+  },
+  "common-probe21.result.json": {
+    "command": [
+      "experiments/generated/sharingan-training-v1/target/release/probe_matrix.exe",
+      "experiments/generated/sharingan-training-v1",
+      "E:/eightzoom-real-v1-20261124/buckets-200",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\state-traces.jsonl.gz",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\common-probe21.jsonl"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 4.7866222858428955,
+    "sampled_peak_rss": 997883904,
+    "sampled_cpu": 47.6875,
+    "new_training": 0
+  },
+  "final-binary-smoke.result.json": {
+    "command": [
+      "experiments/generated/sharingan-training-v1/target/release/sharingan-pipeline-audit.exe",
+      "experiments/generated/sharingan-training-v1",
+      "E:/eightzoom-real-v1-20261124/buckets-200",
+      "64",
+      "1977031933711",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\final-smoke-hands.jsonl",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\final-smoke-decisions.jsonl.gz",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\final-smoke-traces.jsonl.gz"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 2.522883653640747,
+    "sampled_peak_rss": 1490157568,
+    "sampled_cpu": 24.96875,
+    "new_training": 0
+  },
+  "frozen-full-replay.result.json": {
+    "command": [
+      "experiments/generated/sharingan-training-v1/target/release/sharingan-pipeline-audit.exe",
+      "experiments/generated/sharingan-training-v1",
+      "E:/eightzoom-real-v1-20261124/buckets-200",
+      "16384",
+      "1977031933711",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\replayed-hands.jsonl",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\decisions.jsonl.gz",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\state-traces.jsonl.gz"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 32.92243576049805,
+    "sampled_peak_rss": 1769500672,
+    "sampled_cpu": 350.6875,
+    "new_training": 0
+  },
+  "replay-smoke.result.json": {
+    "command": [
+      "experiments/generated/sharingan-training-v1/target/release/sharingan-pipeline-audit.exe",
+      "experiments/generated/sharingan-training-v1",
+      "E:/eightzoom-real-v1-20261124/buckets-200",
+      "64",
+      "1977031933711",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\smoke-hands.jsonl",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\smoke-decisions.jsonl.gz",
+      "experiments\\generated\\sharingan-pipeline-audit-v1\\smoke-traces.jsonl.gz"
+    ],
+    "exit_code": 0,
+    "reason": null,
+    "seconds": 2.5429441928863525,
+    "sampled_peak_rss": 1445453824,
+    "sampled_cpu": 26.546875,
+    "new_training": 0
+  }
+}
