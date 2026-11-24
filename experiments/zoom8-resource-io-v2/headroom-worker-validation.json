@@ -1,0 +1,77 @@
+{
+  "format": "zoom8-headroom-worker-validation-v1",
+  "archive_relation": "New addendum outside original immutable manifest. Original resource stop, model files and archive unchanged.",
+  "source_commit": "620d312",
+  "python_tests_passed": 98,
+  "worker_tests_passed": 19,
+  "independent_review": "Two initial Important findings reproduced and fixed; scoped round1 both ADDRESSED, no new blocking issue.",
+  "production_status": "VERIFIED_WAIT_NOT_COMPLETED_TRAINING",
+  "watch": "E:\\eightzoom-selfplay-200bb-v1-20261125\\resource-io-v2\\headroom-watch-20261125-0557",
+  "exec_session_handle": 78102,
+  "models_latest_committed_iterations": {
+    "11": 750000,
+    "22": 750000,
+    "33": 750000
+  },
+  "no_promotion": true,
+  "teacher_used": false,
+  "api_dollars": 0,
+  "global_ram_floor_unchanged": true,
+  "budgets_unchanged": true,
+  "zip_sha256": "caccaeb0b51517e015bcfc6fa3b8d1ec74980a2c6570afaaec4c6db536a0ab34",
+  "zip_bytes": 19030,
+  "zip_package": {
+    "archive": "headroom-worker-validation.zip",
+    "members": [
+      {
+        "source": ".superpowers\\sdd\\universal-zoom8\\headroom-fix1-review-report.md",
+        "member": "review/headroom-fix1-review-report.md",
+        "source_sha256": "868fdb4e38625b491372493b8c43037b7707bc1295597adfe26d3e11f8c18b02",
+        "source_bytes": 1593
+      },
+      {
+        "source": ".superpowers\\sdd\\universal-zoom8\\headroom-resume-brief.md",
+        "member": "review/headroom-resume-brief.md",
+        "source_sha256": "ca36c6440f7c9f9baedfba41e6e33f51884555802828033894674007024364a4",
+        "source_bytes": 4460
+      },
+      {
+        "source": ".superpowers\\sdd\\universal-zoom8\\headroom-resume-report.md",
+        "member": "review/headroom-resume-report.md",
+        "source_sha256": "e9b1bc58ee470f115b46437d8ad7cda64cbd2afc177f87b00ff1b0eddb0b47e7",
+        "source_bytes": 5068
+      },
+      {
+        "source": ".superpowers\\sdd\\universal-zoom8\\headroom-review-report.md",
+        "member": "review/headroom-review-report.md",
+        "source_sha256": "3c9e6677ade15dfe3e73d60a3801527521b23b85f9209e0876b49fe4beae162c",
+        "source_bytes": 2475
+      },
+      {
+        "source": "experiments\\generated\\zoom8-headroom-initial-live-proof.json",
+        "member": "runtime/initial-live-proof.json",
+        "source_sha256": "ba9e55fe130628807e42c5d51de67986b4155ad7e6887dade6879d938d0ec2fe",
+        "source_bytes": 1229
+      },
+      {
+        "source": "verification\\zoom8_selfplay\\headroom_resume.py",
+        "member": "source/headroom_resume.py",
+        "source_sha256": "d4c6d90e0e8ce1d51efb6be629427e20d7706a52fdf85601369b18257ab5a5a6",
+        "source_bytes": 21342
+      },
+      {
+        "source": "verification\\zoom8_selfplay\\test_headroom_resume.py",
+        "member": "source/test_headroom_resume.py",
+        "source_sha256": "21f3d94a6610f32170db74621ff03cf6b435d97d2c4945cc9a54956163818ac4",
+        "source_bytes": 15866
+      },
+      {
+        "source": "experiments\\generated\\zoom8-headroom-root-tests-final.log",
+        "member": "tests/root-final-98.log",
+        "source_sha256": "ccfab8160cdf34fb69088f594d69ddc0e09398779b5a2daaa93dd8bd8c7cc508",
+        "source_bytes": 451
+      }
+    ],
+    "roundtrip_verified": true
+  }
+}
