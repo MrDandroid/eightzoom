@@ -1,0 +1,109 @@
+{
+  "format": "zoom8-headroom-window-result-v1",
+  "observed_utc": "2026-11-24T22:56:58.858865+00:00",
+  "archive_relation": "New terminal addendum outside original immutable manifest; earlier point-in-time live proof remains unchanged.",
+  "conclusion": "INCONCLUSIVE_RESOURCE",
+  "algorithm_failure": false,
+  "product_promoted": false,
+  "terminal": {
+    "coordinator": {
+      "pid": 58404,
+      "created_epoch": 1795557336.2473657
+    },
+    "wait_deadline_monotonic": 3570992.5,
+    "status": "wait_timeout",
+    "updated_epoch": 1795560936.4396398,
+    "exit_code": 1,
+    "committed_iterations": {
+      "11": 750000,
+      "22": 750000,
+      "33": 750000
+    },
+    "continuation_completed": false
+  },
+  "original_exec_session": 78102,
+  "verified_process_exited": true,
+  "samples": 720,
+  "observed_sample_span_seconds": 3595.0779999997467,
+  "terminal_elapsed_seconds": 3600.1387219429016,
+  "available_ram_min_bytes": 7447666688,
+  "available_ram_max_bytes": 7884574720,
+  "required_start_available_ram_bytes": 10500000000,
+  "required_continuous_seconds": 30,
+  "samples_at_or_above_start_threshold": 0,
+  "watcher_peak_rss_bytes": 21725184,
+  "watcher_cpu_seconds": 3.765625,
+  "free_E_min_bytes": 568557690880,
+  "new_training": 0,
+  "new_models": 0,
+  "new_model_evaluations": 0,
+  "teacher_used": false,
+  "api_dollars": 0,
+  "server_dollars": 0,
+  "ready_proof_created": false,
+  "active_handoff_created": false,
+  "attempt2_claim_created": false,
+  "latest_committed_models": [
+    {
+      "seed": 11,
+      "iteration": 750000,
+      "complete_marker_sha256": "cafbfc66320d5957e17b1a92d5b681b031f889358f4d6fdb625fea8c1a97b79b",
+      "checkpoint_sha256": "f78d81cdf555ea98a3dee166efbb951ec54f508e3a6bfdce94ec9ac7d5171f23",
+      "snapshot_sha256": "034aba9ad6350d6daeac2d8d989418c327a9b328334f79ceef9bf53f94862d4d"
+    },
+    {
+      "seed": 22,
+      "iteration": 750000,
+      "complete_marker_sha256": "62ef9706da3f99011839ab09d341ff616efd01abca892cfb604f410a28a0fe29",
+      "checkpoint_sha256": "ffa074897030db188945ae830f756cc1cec094bfe5d9c248490098a69dc17419",
+      "snapshot_sha256": "ee0af78eba13b83ca9526e034541c96d67f2de285893c76ef537225c8a7c6951"
+    },
+    {
+      "seed": 33,
+      "iteration": 750000,
+      "complete_marker_sha256": "a43b3f6c6baf28ecfa03fe82681fa738fce717e26e139324bca4ae7a2f2afcd2",
+      "checkpoint_sha256": "7b0869158252a5c96e01bf4bc0ffe5d18ef297dccab99c1c61faa7e0c899f158",
+      "snapshot_sha256": "d08280d6ceac07076af69e8bad32f685158ff3bc8032a4af60d26202c54b6cff"
+    }
+  ],
+  "hash_scope": "Complete-marker bytes freshly hashed and equal to frozen750k parents. Raw GB checkpoint/snapshot hashes are original save-time values, not a new GB rehash.",
+  "frozen_source_controller_and_small_binaries_freshly_verified": true,
+  "shared_training_process_seconds": 746.6032526493073,
+  "shared_training_cap_seconds": 1800,
+  "original_phase_job_wall_seconds": 354.31048822402954,
+  "original_phase_job_cap_seconds": 1800,
+  "active_training_processes": [],
+  "zip_package": {
+    "archive": "headroom-window-evidence.zip",
+    "members": [
+      {
+        "source": "experiments\\generated\\zoom8-headroom-live.stderr.log",
+        "member": "controller/stderr.log",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_bytes": 0
+      },
+      {
+        "source": "experiments\\generated\\zoom8-headroom-live.stdout.log",
+        "member": "controller/stdout.log",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_bytes": 0
+      },
+      {
+        "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\resource-io-v2\\headroom-watch-20261125-0557\\status.json",
+        "member": "watch/status.json",
+        "source_sha256": "8d62b0b8e502eacafcf2cb058d22840f83b04bbf162b5fcfe619ec4de539445a",
+        "source_bytes": 331
+      },
+      {
+        "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\resource-io-v2\\headroom-watch-20261125-0557\\waiting.resources.jsonl",
+        "member": "watch/waiting.resources.jsonl",
+        "source_sha256": "f0417cbe184b386186d2a91fe76df18c4ac5e12f9e1e54f603bb87c7c02c4ec8",
+        "source_bytes": 123702
+      }
+    ],
+    "roundtrip_verified": true
+  },
+  "zip_sha256": "bff69e9abd678b366d02e4ee71163c951e69291265b85cef8ec3f551063c7466",
+  "next_action": "External available RAM must recover before another legitimate same-profile run. No automatic new wait window, changed algorithm, relaxed protection, paid server or API. Preserve all checkpoints and frozen evaluations.",
+  "limitations": "A wait timeout supplies no new strategy-quality evidence. Existing750k learning gains and failed robustness/tail gates remain unchanged."
+}
