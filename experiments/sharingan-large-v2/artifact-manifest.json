@@ -1,0 +1,452 @@
+{
+  "format": "large-pilot-lossless-artifacts-v2",
+  "raw_entries": [
+    {
+      "source_relative": "cleanup.json",
+      "source_bytes": 372,
+      "source_sha256": "b3775f9aa6c6706765c3120334d6725163a3dd11f24c4a51695531095ed08e49",
+      "published": "experiments\\sharingan-large-v2\\raw\\cleanup.json.gz",
+      "gzip_sha256": "ab2b035639b762725868dc1d880f6e476a72ee9579f7f8c413544cee5ab4b75d"
+    },
+    {
+      "source_relative": "create-sparse.metrics.jsonl",
+      "source_bytes": 72849,
+      "source_sha256": "2305f325a243102c3d4bab60baeef375522915ea450f93bd0e2da6fba9623544",
+      "published": "experiments\\sharingan-large-v2\\raw\\create-sparse.metrics.jsonl.gz",
+      "gzip_sha256": "38deb12cbe8bc31d6da02339d9c43a32683791ab190e267ece062320bdccd35e"
+    },
+    {
+      "source_relative": "create-sparse.stderr.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\create-sparse.stderr.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "create-sparse.stdout.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\create-sparse.stdout.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "dense-plan.json",
+      "source_bytes": 15905,
+      "source_sha256": "ff9569e067129e6aa16cf486edb3f76c5b8139b1563dffc82c86ee49edb274e9",
+      "published": "experiments\\sharingan-large-v2\\raw\\dense-plan.json.gz",
+      "gzip_sha256": "2c7ba0613ad911a742df622a77083f1a8bfe0def0451b94c04d2e8521f2342b8"
+    },
+    {
+      "source_relative": "FAILED",
+      "source_bytes": 2930,
+      "source_sha256": "6180ea7f46c5b863270919610a2cbe88bb2481999b2a461fe4ff0d91bdb29754",
+      "published": "experiments\\sharingan-large-v2\\raw\\FAILED.gz",
+      "gzip_sha256": "f4ac891bdf1d4f7f1970f317beaf8336a74e325fec906cecae0bb8a942d6da98"
+    },
+    {
+      "source_relative": "frozen.json",
+      "source_bytes": 971,
+      "source_sha256": "7bd0deca1b24e5acce257e8af484fb5d28fb2babff9dcb6673d3ed7983e9f03b",
+      "published": "experiments\\sharingan-large-v2\\raw\\frozen.json.gz",
+      "gzip_sha256": "f64b2e8c0cf1e02c7ffa9f04de497a09cf1b9df81fbd2f45ee086eb5a7a8f586"
+    },
+    {
+      "source_relative": "ledger.jsonl",
+      "source_bytes": 12962,
+      "source_sha256": "be03675f0e2d3f7a3d977b83a57501dbdc52d6fc940ae50326b32bb3c4378780",
+      "published": "experiments\\sharingan-large-v2\\raw\\ledger.jsonl.gz",
+      "gzip_sha256": "dd5415c15465d190b839eaba962abffe4af94018b9d205bf22054dfae74ced27"
+    },
+    {
+      "source_relative": "native-build.metrics.jsonl",
+      "source_bytes": 15444,
+      "source_sha256": "5ae6371b305bc81b97009b14a126f5c7dda32b841a94b3db2f066ac6abd28f36",
+      "published": "experiments\\sharingan-large-v2\\raw\\native-build.metrics.jsonl.gz",
+      "gzip_sha256": "32a279c9e1f4d77b6cd165053bb021e82bb004394ee5e9dc2bf0450236eb041a"
+    },
+    {
+      "source_relative": "native-build.stderr.log",
+      "source_bytes": 1631,
+      "source_sha256": "908bd5b270609a8a0552b0df645a2a5b21b9d41c8cf8366aab81d7c217380bfd",
+      "published": "experiments\\sharingan-large-v2\\raw\\native-build.stderr.log.gz",
+      "gzip_sha256": "4e43fd94b4d7feb67b6b01f341c19598f57f0b00d15931598c703f85991dcaea"
+    },
+    {
+      "source_relative": "native-build.stdout.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\native-build.stdout.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "native-unit-tests.metrics.jsonl",
+      "source_bytes": 2214,
+      "source_sha256": "678e22555ef47eae60ae70c47acb382473facdbb345a428b2c8e12b659f82050",
+      "published": "experiments\\sharingan-large-v2\\raw\\native-unit-tests.metrics.jsonl.gz",
+      "gzip_sha256": "ae07cba7ec4b8a3184e5e91806317168716dbfbb664dee9812b632c42ddf7e33"
+    },
+    {
+      "source_relative": "native-unit-tests.stderr.log",
+      "source_bytes": 369,
+      "source_sha256": "0314ac080f20f007665a64dd57f208a922c88a962e471acadd4a4d29f0b793b9",
+      "published": "experiments\\sharingan-large-v2\\raw\\native-unit-tests.stderr.log.gz",
+      "gzip_sha256": "2a15948721641a185274d7592835f865b274e147d48c53804d30efcb3ce02e87"
+    },
+    {
+      "source_relative": "native-unit-tests.stdout.log",
+      "source_bytes": 289,
+      "source_sha256": "512b1df8355c66660f881a4712a96f20de398eb7c4fa7c599f75dc4cb50792ce",
+      "published": "experiments\\sharingan-large-v2\\raw\\native-unit-tests.stdout.log.gz",
+      "gzip_sha256": "3694d902904b52d233648899290725cba450cbbc1a356ce1edd27974e74d0106"
+    },
+    {
+      "source_relative": "outcome.json",
+      "source_bytes": 211,
+      "source_sha256": "035aa9b3990f92ae657e29e19f425ec481dcffd6e4ffbf9d0d88bb3ac9e0dcb5",
+      "published": "experiments\\sharingan-large-v2\\raw\\outcome.json.gz",
+      "gzip_sha256": "6b4c294d449b664b778f1ebb4a761bb06b6a113bd795dc6547d295a201dfcfdf"
+    },
+    {
+      "source_relative": "pilot-plan.json",
+      "source_bytes": 15930,
+      "source_sha256": "672e4f786f68ca7ea985c7a421736f06e44a4aa0cb52ad0a93701317177a45ed",
+      "published": "experiments\\sharingan-large-v2\\raw\\pilot-plan.json.gz",
+      "gzip_sha256": "4c7e3d9f3405ee95894ce52e2d0fc6eb32c892c26aa611c8ca406e25706a3586"
+    },
+    {
+      "source_relative": "repair1/cleanup.json",
+      "source_bytes": 541,
+      "source_sha256": "4e9bcdbcde00d945c3181807ecd6ffb4d968c01763934df69063e8f720b40534",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__cleanup.json.gz",
+      "gzip_sha256": "9a223c951d9893f9e68afb71c76478343a10b84701fe311e0eb11232f7f20077"
+    },
+    {
+      "source_relative": "repair1/create-sparse.metrics.jsonl",
+      "source_bytes": 2211,
+      "source_sha256": "536ca6ef9379b210825a4a5e11c94e2fdec05c2b91099e72de03edc97cfa7322",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__create-sparse.metrics.jsonl.gz",
+      "gzip_sha256": "74df83f336c37d1d86885784b815864894614933de63c04661e14b49c91e68fd"
+    },
+    {
+      "source_relative": "repair1/create-sparse.stderr.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__create-sparse.stderr.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/create-sparse.stdout.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__create-sparse.stdout.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/dense-generate.metrics.jsonl",
+      "source_bytes": 138288,
+      "source_sha256": "52ae5f3bafbc451f1be8848c44a2fbdca6efc9b853fc74a93624bee78c648d8d",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-generate.metrics.jsonl.gz",
+      "gzip_sha256": "48986d2824f5d24d6b8f88e814fb85ae5b0ab915b1d8456f7b017bf4008444c3"
+    },
+    {
+      "source_relative": "repair1/dense-generate.stderr.log",
+      "source_bytes": 408057,
+      "source_sha256": "aba6aa644c9f59e3d17a513041ad7643b5e9c9a041be9f2e0f2c4baf4fdf5af3",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-generate.stderr.log.gz",
+      "gzip_sha256": "4ccf125a299ce6ff78a3c6036e5f84995779a72a3f106f544d3fe2e77fe2065c"
+    },
+    {
+      "source_relative": "repair1/dense-generate.stdout.log",
+      "source_bytes": 882,
+      "source_sha256": "5ab98fa8f4bcc8cf174007cbc8f9bb5563b713d6f17cc8d54e309a65bf7a9656",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-generate.stdout.log.gz",
+      "gzip_sha256": "3b5cf9592d7e2898e6762187e3076c0630b95dca420a076bc683ff693f099573"
+    },
+    {
+      "source_relative": "repair1/dense-independent.json",
+      "source_bytes": 986807,
+      "source_sha256": "53978589f4cf14ee72bf6d4d8a95ac39e02635498cc1b74f3c1b896569c6535f",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-independent.json.gz",
+      "gzip_sha256": "8a95f4ba349b3781110cb81e594f55d4826fee6854707705d058fc2dd60b6e89"
+    },
+    {
+      "source_relative": "repair1/dense-pilot.metrics.jsonl",
+      "source_bytes": 92762,
+      "source_sha256": "072878983e2d04eb2fcc9ca03238959b9140637ec67640acad9a83eec1c2078c",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-pilot.metrics.jsonl.gz",
+      "gzip_sha256": "027a939badecefbbcb87ec0f3541f8069cdf14428c3e94725f67347e5b52ce8c"
+    },
+    {
+      "source_relative": "repair1/dense-pilot.stderr.log",
+      "source_bytes": 58203,
+      "source_sha256": "bc3a6210e6c0922b65f6f3e6ea843f89f0c4fd9dda18bfa593585c16610ecf4b",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-pilot.stderr.log.gz",
+      "gzip_sha256": "0c3021fd3b2cf356a4c17a2a8961ecc618a2bdb745da31db924a2db4c4e6cd12"
+    },
+    {
+      "source_relative": "repair1/dense-pilot.stdout.log",
+      "source_bytes": 977019,
+      "source_sha256": "0ae25388498bcfd93a76806ac9084bf7cb05b803b8799f0296c692e9bd8deddb",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-pilot.stdout.log.gz",
+      "gzip_sha256": "6f7b49cc5fc8caa0e75c6aa96780122fc326928fe5aa17f68a4976af550eec70"
+    },
+    {
+      "source_relative": "repair1/dense-plan.json",
+      "source_bytes": 15914,
+      "source_sha256": "6c8641fe4c4003bf30eb66149f5fff197b3abeff2633eca885c9b8d7c7339498",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__dense-plan.json.gz",
+      "gzip_sha256": "3626ce6ab3ed0621b9a9bc70fa786330d7c1377e4515eb675d98339e1e8e9c69"
+    },
+    {
+      "source_relative": "repair1/final-resource-layout-tests.metrics.jsonl",
+      "source_bytes": 2208,
+      "source_sha256": "c3c08da551334aaf717dddc432c7fa56ab7c86147f1a9f02147e047a2bba984b",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__final-resource-layout-tests.metrics.jsonl.gz",
+      "gzip_sha256": "8726dc79e08bdc64fe13ddd9dbead26149f38d9661bcd68c7ca74ec5289defd6"
+    },
+    {
+      "source_relative": "repair1/final-resource-layout-tests.stderr.log",
+      "source_bytes": 134,
+      "source_sha256": "9c729f94dd35f99575946c942824169518f3eaee7ec3b3e779dd865caa3256e3",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__final-resource-layout-tests.stderr.log.gz",
+      "gzip_sha256": "114dc4fdc0290dd7db98aa185c787ea022cd6c6d557fe6a520c5026135b237a9"
+    },
+    {
+      "source_relative": "repair1/final-resource-layout-tests.stdout.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__final-resource-layout-tests.stdout.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/forecast.json",
+      "source_bytes": 215,
+      "source_sha256": "c76693a745ed7ec9cbe0adbe28fe4776a317ed9dcdaeb774cebd322e933b3737",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__forecast.json.gz",
+      "gzip_sha256": "1b52c1109afee87d8b81512e52b4eeff6f03c2b57cc37d4c7e1ffedefd906103"
+    },
+    {
+      "source_relative": "repair1/frozen.json",
+      "source_bytes": 1136,
+      "source_sha256": "9770aa1e255db9ca516a1b7ce5701e01153479d231331c3fc58cec9f716e9188",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__frozen.json.gz",
+      "gzip_sha256": "8f230bd46a029064f5de46f9d4e2296fc9217bbe09ce02f4a8da3fbc0e8c375c"
+    },
+    {
+      "source_relative": "repair1/harness-resolution.json",
+      "source_bytes": 666,
+      "source_sha256": "0919d6d91249cb74ade23543e462c6da16b18bae0a34ac63c7021c6d94afc216",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__harness-resolution.json.gz",
+      "gzip_sha256": "b33a467eaedddf9fc67a3545b71583327ac0700f508d3dc2ea5dd88782e07751"
+    },
+    {
+      "source_relative": "repair1/independent-result-analysis.metrics.jsonl",
+      "source_bytes": 2228,
+      "source_sha256": "4d82ee1fd77afd2c66ed235557c3575c149a5ab1b2e2484b49aad2fa7b7630ea",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__independent-result-analysis.metrics.jsonl.gz",
+      "gzip_sha256": "a5658bf0123744211dfbe9a900ef5b2649bd625cf58cbf6c99d562a05c3e0a26"
+    },
+    {
+      "source_relative": "repair1/independent-result-analysis.stderr.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__independent-result-analysis.stderr.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/independent-result-analysis.stdout.log",
+      "source_bytes": 383,
+      "source_sha256": "ad43f2ec6547eaf92d187a7f128007529e8bcc53660c80ff6806c1ab841a113e",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__independent-result-analysis.stdout.log.gz",
+      "gzip_sha256": "8a35f177e3ee00f8841dda7ec16f30ea6e4c7757b32825ae691c5f4ae4eefbd5"
+    },
+    {
+      "source_relative": "repair1/ledger.jsonl",
+      "source_bytes": 28780,
+      "source_sha256": "153617ada4dd3227760ec7d64e51aa35c6aa2c3c1736e38585bc99e072c95248",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__ledger.jsonl.gz",
+      "gzip_sha256": "6a260c97b7916b29b5e9fb0d779b4f4589db83996a97d0bcff9769d96405fcff"
+    },
+    {
+      "source_relative": "repair1/outcome.json",
+      "source_bytes": 214,
+      "source_sha256": "9a7349feba9cb99b1e520b838f1e81b485e509254476d0e101b6ed5d8780c089",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__outcome.json.gz",
+      "gzip_sha256": "276b2df0939024ccb8f69587dc7dacf6a68fe7665f76a2a615cc1fe7f80bbe4e"
+    },
+    {
+      "source_relative": "repair1/phase-observer.jsonl",
+      "source_bytes": 52900,
+      "source_sha256": "b8e92577acb003db857816438e756f73d14b54687cffa2b07fbfbd8f25da6ffb",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__phase-observer.jsonl.gz",
+      "gzip_sha256": "a34b55ce34ee1b39c8526db56aab348a4c497ddffa2b9b4d82305760e0e52be0"
+    },
+    {
+      "source_relative": "repair1/pilot-plan.json",
+      "source_bytes": 15939,
+      "source_sha256": "7726366c195be64f3ad4b05e9f4a6150712f1a6d45c1e85cf83deb582cfadb62",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__pilot-plan.json.gz",
+      "gzip_sha256": "020d7f3aed35caccd3a5d3d0b4fa0e92462e950c126a803051f8dc0b4fdab40f"
+    },
+    {
+      "source_relative": "repair1/pilot-trace.pass0.bitmap",
+      "source_bytes": 1139990,
+      "source_sha256": "33a08e8305d4c6132be91f392bdd2d0f6ab7c77fa46ac68ff50ad7e915fba6e4",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__pilot-trace.pass0.bitmap.gz",
+      "gzip_sha256": "dca25e434f6fc3f7c9c5aeb2407df8b0a71b4777a2ad88417e6319946f9f3e27"
+    },
+    {
+      "source_relative": "repair1/pilot-trace.pass1.bitmap",
+      "source_bytes": 1139990,
+      "source_sha256": "33a08e8305d4c6132be91f392bdd2d0f6ab7c77fa46ac68ff50ad7e915fba6e4",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__pilot-trace.pass1.bitmap.gz",
+      "gzip_sha256": "dca25e434f6fc3f7c9c5aeb2407df8b0a71b4777a2ad88417e6319946f9f3e27"
+    },
+    {
+      "source_relative": "repair1/session.json",
+      "source_bytes": 733,
+      "source_sha256": "28876b1bfa63e964d395adff9df71e39055562559762f2ad3406baca545fa301",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__session.json.gz",
+      "gzip_sha256": "934e226601df9013e78c1b7fdbf7f200c3ba7c421d156197cb67d09d485d826b"
+    },
+    {
+      "source_relative": "repair1/sparse-generation.json",
+      "source_bytes": 906,
+      "source_sha256": "9c04f559dffcd2f3efb49ba3e5e61b0d89d207e59f20b8a2f73a95a6974c8eb4",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__sparse-generation.json.gz",
+      "gzip_sha256": "343fbadba0c93252a3dc8202ad7b8111211b0979320328ef883d294936f89a6d"
+    },
+    {
+      "source_relative": "repair1/sparse-independent.json",
+      "source_bytes": 946254,
+      "source_sha256": "19238ec1d4a005fb11487b0ecc123d30b9fc9dc71281c0353ff507923727a416",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__sparse-independent.json.gz",
+      "gzip_sha256": "19891e356108067796fdaafc7eb1b055b9a9aa01cf3470853393d4d83168e7c1"
+    },
+    {
+      "source_relative": "repair1/sparse-native.metrics.jsonl",
+      "source_bytes": 2211,
+      "source_sha256": "3152d76fa4d158d033ca5a3191fb5e9ef351cf0960f876951ea205bff639c8be",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__sparse-native.metrics.jsonl.gz",
+      "gzip_sha256": "048ceb83e92c041da5859ec36c64b07031943e12092c25bbb45d27fd4ca320bf"
+    },
+    {
+      "source_relative": "repair1/sparse-native.stderr.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__sparse-native.stderr.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/sparse-native.stdout.log",
+      "source_bytes": 247881,
+      "source_sha256": "fb246e475dce7dad80f76c3a97ce256f0c667d8996dbc4febdda1c74c6d1a3bb",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__sparse-native.stdout.log.gz",
+      "gzip_sha256": "e44c5036cd6d34044b32facce04512624a337854c0c7d49757f67e15a2f5cbfa"
+    },
+    {
+      "source_relative": "repair1/sparse-plan.json",
+      "source_bytes": 10398,
+      "source_sha256": "66690a91966f187da434e405436f4dd482ee8598b500a778b7742ca2d75ba80f",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__sparse-plan.json.gz",
+      "gzip_sha256": "f13acf06bc3226b0afabc025ce8080ef7f9fffe989bb2a506c71a4e39309fafb"
+    },
+    {
+      "source_relative": "repair1/verify-dense.metrics.jsonl",
+      "source_bytes": 3456,
+      "source_sha256": "3046498a80c762ef5f15c934da29083e869406301bc2bbac6d120846078bdb72",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__verify-dense.metrics.jsonl.gz",
+      "gzip_sha256": "5683ba09417430132dcd0446a54f437ff4a139007175f86a0a6879083ea4812b"
+    },
+    {
+      "source_relative": "repair1/verify-dense.stderr.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__verify-dense.stderr.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/verify-dense.stdout.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__verify-dense.stdout.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/verify-sparse.metrics.jsonl",
+      "source_bytes": 2225,
+      "source_sha256": "44a55fa62bb560f1a93e82dc7aba970f98e171281d8211046f643f0909edcc2f",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__verify-sparse.metrics.jsonl.gz",
+      "gzip_sha256": "bfc5931597b08848dc124550b5a51e5639bdd3c1d51b836a759c92acd3e7d417"
+    },
+    {
+      "source_relative": "repair1/verify-sparse.stderr.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__verify-sparse.stderr.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "repair1/verify-sparse.stdout.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\repair1__verify-sparse.stdout.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "resource-layout-tests.metrics.jsonl",
+      "source_bytes": 1022,
+      "source_sha256": "c32f4241ecbb3ac1401c188cd95b20031bc100542707a1ad453deecd44ea135b",
+      "published": "experiments\\sharingan-large-v2\\raw\\resource-layout-tests.metrics.jsonl.gz",
+      "gzip_sha256": "7478d83ac78b28d8b6b1c04c138349da7cfaefc1dab7020cea530a4e06bb4136"
+    },
+    {
+      "source_relative": "resource-layout-tests.stderr.log",
+      "source_bytes": 119,
+      "source_sha256": "9593c513bef47fd819903f6d8f6a7f680c871ad879ef8fa44c4d46fc41717a4e",
+      "published": "experiments\\sharingan-large-v2\\raw\\resource-layout-tests.stderr.log.gz",
+      "gzip_sha256": "a9bddf603a475afa0e76b015a908ae1b7da93477bcdb9f83016660b536941483"
+    },
+    {
+      "source_relative": "resource-layout-tests.stdout.log",
+      "source_bytes": 0,
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "published": "experiments\\sharingan-large-v2\\raw\\resource-layout-tests.stdout.log.gz",
+      "gzip_sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+    },
+    {
+      "source_relative": "result.json",
+      "source_bytes": 22726,
+      "source_sha256": "2b9c8e4895a32aa4b2cc177f6d51ad549976dbf95ed9ad953f93b43aac52f2bb",
+      "published": "experiments\\sharingan-large-v2\\raw\\result.json.gz",
+      "gzip_sha256": "e578d73acb64debdb9644fd0febc6e5bc68dd66cce7be9fc933ce409b833c37b"
+    },
+    {
+      "source_relative": "session.json",
+      "source_bytes": 570,
+      "source_sha256": "46dcdbb6410e2efc916d682b8f276f51129bd64da0ee92579857e020bfbc715f",
+      "published": "experiments\\sharingan-large-v2\\raw\\session.json.gz",
+      "gzip_sha256": "019a419730eb15d957badd9e8ef0cd5c9560956614a68591c6170a88d23ebc69"
+    },
+    {
+      "source_relative": "sparse-plan.json",
+      "source_bytes": 10398,
+      "source_sha256": "66690a91966f187da434e405436f4dd482ee8598b500a778b7742ca2d75ba80f",
+      "published": "experiments\\sharingan-large-v2\\raw\\sparse-plan.json.gz",
+      "gzip_sha256": "f13acf06bc3226b0afabc025ce8080ef7f9fffe989bb2a506c71a4e39309fafb"
+    },
+    {
+      "source_relative": "STOP",
+      "source_bytes": 91,
+      "source_sha256": "bf17d4f53e43249a133da9b3551262633d20cdd52e90b30fba9451de982b23be",
+      "published": "experiments\\sharingan-large-v2\\raw\\STOP.gz",
+      "gzip_sha256": "65063a7a6a36fff749da3bfe93ffd7308d8762d68138791aa67310566855d525"
+    }
+  ],
+  "temporary_sparse_and_dense_deleted": true,
+  "compiled_program_local": {
+    "path": "experiments\\generated\\sharingan-large-v2\\target\\release\\sharingan-runtime-pilot.exe",
+    "sha256": "963067a233d8416ea6bde8cde9f291ad29465ae2407740ccab300a295866bf05"
+  },
+  "all_original_attempt_records_included": true
+}

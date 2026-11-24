@@ -1,0 +1,513 @@
+{
+  "format": "sharingan-large-file-memory-pilot-v2",
+  "verdict": "INCONCLUSIVE",
+  "reason": "Required >RAM access coverage was not completed; frozen conservative throughput forecast exceeded remaining budget",
+  "addressing_169906172488_bytes": "PASS",
+  "sparse_independent_rows": 1024,
+  "sparse_native_markers": 9,
+  "dense_complete_write_bytes": 42949672960,
+  "dense_actual_allocation_bytes": 42949672960,
+  "dense_independent_sample_rows": 1039,
+  "dense_sparse_or_compressed": false,
+  "planned_unique_probability_page_bytes": 37355192320,
+  "actual_proven_probability_page_bytes": 268435456,
+  "required_greater_than_ram_access_test": "NOT_COMPLETED",
+  "full_repeat_latency_gate": "NOT_EVALUATED",
+  "sampled_trace_and_histograms_independently_verified": true,
+  "pilot_coverage": [
+    {
+      "distinct_groups": 65536,
+      "distinct_probability_bytes": 268435456,
+      "exceeds_host_ram": false,
+      "exceeds_32_gib": false,
+      "bitmap_bytes": 1139990,
+      "verification": "all bitmap bits independently counted"
+    },
+    {
+      "distinct_groups": 65536,
+      "distinct_probability_bytes": 268435456,
+      "exceeds_host_ram": false,
+      "exceeds_32_gib": false,
+      "bitmap_bytes": 1139990,
+      "verification": "all bitmap bits independently counted"
+    }
+  ],
+  "pilot_stages": [
+    {
+      "bitmap_bytes": 1139990,
+      "bitmap_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-large-v2\\repair1\\pilot-trace.pass0.bitmap",
+      "checksum": 3689331405425026827,
+      "compact_entry_calls": 65536,
+      "compact_find_calls": 65536,
+      "compact_operations": 65536,
+      "elapsed_ns": 73337673000,
+      "full_traversal": false,
+      "initial_map_open_ns": 454100,
+      "max_remap_ns": 62433000,
+      "memory_after_drop": {
+        "global_api_ok": true,
+        "label": "after_stage_drop",
+        "major_faults": null,
+        "minor_faults": null,
+        "page_fault_count_total": 382901,
+        "performance_api_ok": true,
+        "physical_available_bytes": 9067724800,
+        "physical_total_bytes": 34052079616,
+        "platform": "windows",
+        "private_commit_bytes": 6672384,
+        "process_api_ok": true,
+        "process_pagefile_usage_bytes": 6672384,
+        "process_virtual_address_used_bytes": 4352245760,
+        "rss_bytes": 10240000,
+        "system_cache_bytes": 9746800640,
+        "system_commit_total_bytes": 41781456896,
+        "system_page_size": 4096
+      },
+      "permutation_domain": 16777216,
+      "permutation_inputs_examined": 120798,
+      "positioned_read_64_calls": 1024,
+      "remap_count": 7,
+      "stage": "pressure_traversal_0",
+      "unique_groups": 65536,
+      "unique_payload_page_address_bytes": 268435456,
+      "verified_unique_payload_address_span_exceeds_host_ram": false,
+      "compact": {
+        "actual_entry_bytes_consumed": 4194304,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 57193.70594386552,
+        "max_ns_exact": 8662000,
+        "operations": 65536,
+        "operations_per_wall_second": 893.6516553728987,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 1051000,
+        "p95_ns_upper_bound": 1791000,
+        "p99_ns_upper_bound": 2142000
+      },
+      "positioned": {
+        "actual_entry_bytes_consumed": 65536,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 893.6516553728987,
+        "max_ns_exact": 1437200,
+        "operations": 1024,
+        "operations_per_wall_second": 13.963307115201543,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 51000,
+        "p95_ns_upper_bound": 145000,
+        "p99_ns_upper_bound": 401000
+      },
+      "query_end_to_end": {
+        "actual_entry_bytes_consumed": 4194304,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 57193.70594386552,
+        "max_ns_exact": 65425300,
+        "operations": 65536,
+        "operations_per_wall_second": 893.6516553728987,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 1053000,
+        "p95_ns_upper_bound": 1808000,
+        "p99_ns_upper_bound": 2219000
+      }
+    },
+    {
+      "bitmap_bytes": 1139990,
+      "bitmap_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-large-v2\\repair1\\pilot-trace.pass1.bitmap",
+      "checksum": 3689331405425026827,
+      "compact_entry_calls": 65536,
+      "compact_find_calls": 65536,
+      "compact_operations": 65536,
+      "elapsed_ns": 1141198100,
+      "full_traversal": false,
+      "initial_map_open_ns": 216500,
+      "max_remap_ns": 62803200,
+      "memory_after_drop": {
+        "global_api_ok": true,
+        "label": "after_stage_drop",
+        "major_faults": null,
+        "minor_faults": null,
+        "page_fault_count_total": 764514,
+        "performance_api_ok": true,
+        "physical_available_bytes": 9067511808,
+        "physical_total_bytes": 34052079616,
+        "platform": "windows",
+        "private_commit_bytes": 10514432,
+        "process_api_ok": true,
+        "process_pagefile_usage_bytes": 10514432,
+        "process_virtual_address_used_bytes": 4356120576,
+        "rss_bytes": 14045184,
+        "system_cache_bytes": 9726398464,
+        "system_commit_total_bytes": 41788243968,
+        "system_page_size": 4096
+      },
+      "permutation_domain": 16777216,
+      "permutation_inputs_examined": 120798,
+      "positioned_read_64_calls": 1024,
+      "remap_count": 7,
+      "stage": "pressure_traversal_1",
+      "unique_groups": 65536,
+      "unique_payload_page_address_bytes": 268435456,
+      "verified_unique_payload_address_span_exceeds_host_ram": false,
+      "compact": {
+        "actual_entry_bytes_consumed": 4194304,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 3683029.524445939,
+        "max_ns_exact": 339500,
+        "operations": 65536,
+        "operations_per_wall_second": 57547.336319467795,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 8000,
+        "p95_ns_upper_bound": 10000,
+        "p99_ns_upper_bound": 15000
+      },
+      "positioned": {
+        "actual_entry_bytes_consumed": 65536,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 57547.336319467795,
+        "max_ns_exact": 496000,
+        "operations": 1024,
+        "operations_per_wall_second": 899.1771299916843,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 18000,
+        "p95_ns_upper_bound": 42000,
+        "p99_ns_upper_bound": 88000
+      },
+      "query_end_to_end": {
+        "actual_entry_bytes_consumed": 4194304,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 3683029.524445939,
+        "max_ns_exact": 63502200,
+        "operations": 65536,
+        "operations_per_wall_second": 57547.336319467795,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 8000,
+        "p95_ns_upper_bound": 11000,
+        "p99_ns_upper_bound": 39000
+      }
+    },
+    {
+      "checksum": 225180230417453878,
+      "compact_entry_calls": 4096,
+      "compact_find_calls": 4096,
+      "compact_operations": 4096,
+      "elapsed_ns": 110930500,
+      "initial_map_open_ns": 200700,
+      "max_remap_ns": 0,
+      "memory_after_drop": {
+        "global_api_ok": true,
+        "label": "after_stage_drop",
+        "major_faults": null,
+        "minor_faults": null,
+        "page_fault_count_total": 771109,
+        "performance_api_ok": true,
+        "physical_available_bytes": 9052966912,
+        "physical_total_bytes": 34052079616,
+        "platform": "windows",
+        "private_commit_bytes": 13213696,
+        "process_api_ok": true,
+        "process_pagefile_usage_bytes": 13213696,
+        "process_virtual_address_used_bytes": 4358963200,
+        "rss_bytes": 16769024,
+        "system_cache_bytes": 9758605312,
+        "system_commit_total_bytes": 41791213568,
+        "system_page_size": 4096
+      },
+      "positioned_read_64_calls": 64,
+      "remap_count": 0,
+      "stage": "bounded_hot_subset_warmup",
+      "compact": {
+        "actual_entry_bytes_consumed": 262144,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 2418958.6474560443,
+        "max_ns_exact": 6841400,
+        "operations": 4096,
+        "operations_per_wall_second": 37796.22886650069,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 1000,
+        "p95_ns_upper_bound": 273000,
+        "p99_ns_upper_bound": 438000
+      },
+      "positioned": {
+        "actual_entry_bytes_consumed": 4096,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 37796.22886650069,
+        "max_ns_exact": 167200,
+        "operations": 64,
+        "operations_per_wall_second": 590.5660760390733,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 36000,
+        "p95_ns_upper_bound": 128000,
+        "p99_ns_upper_bound": 168000
+      },
+      "query_end_to_end": {
+        "actual_entry_bytes_consumed": 262144,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 2418958.6474560443,
+        "max_ns_exact": 6842300,
+        "operations": 4096,
+        "operations_per_wall_second": 37796.22886650069,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 2000,
+        "p95_ns_upper_bound": 276000,
+        "p99_ns_upper_bound": 461000
+      }
+    },
+    {
+      "checksum": 3602883686679262048,
+      "compact_entry_calls": 65536,
+      "compact_find_calls": 65536,
+      "compact_operations": 65536,
+      "elapsed_ns": 190774200,
+      "initial_map_open_ns": 226000,
+      "max_remap_ns": 2369000,
+      "memory_after_drop": {
+        "global_api_ok": true,
+        "label": "after_stage_drop",
+        "major_faults": null,
+        "minor_faults": null,
+        "page_fault_count_total": 810687,
+        "performance_api_ok": true,
+        "physical_available_bytes": 9058770944,
+        "physical_total_bytes": 34052079616,
+        "platform": "windows",
+        "private_commit_bytes": 17051648,
+        "process_api_ok": true,
+        "process_pagefile_usage_bytes": 17051648,
+        "process_virtual_address_used_bytes": 4362858496,
+        "rss_bytes": 20606976,
+        "system_cache_bytes": 9746579456,
+        "system_commit_total_bytes": 41797812224,
+        "system_page_size": 4096
+      },
+      "positioned_read_64_calls": 1024,
+      "remap_count": 7,
+      "stage": "bounded_hot_subset_measured",
+      "unique_groups": 4096,
+      "unique_payload_page_address_bytes": 16777216,
+      "compact": {
+        "actual_entry_bytes_consumed": 4194304,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 22269769.624940336,
+        "max_ns_exact": 83800,
+        "operations": 65536,
+        "operations_per_wall_second": 347965.15038969275,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 1000,
+        "p95_ns_upper_bound": 2000,
+        "p99_ns_upper_bound": 3000
+      },
+      "positioned": {
+        "actual_entry_bytes_consumed": 65536,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 347965.15038969275,
+        "max_ns_exact": 122200,
+        "operations": 1024,
+        "operations_per_wall_second": 5436.955474838949,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 15000,
+        "p95_ns_upper_bound": 22000,
+        "p99_ns_upper_bound": 41000
+      },
+      "query_end_to_end": {
+        "actual_entry_bytes_consumed": 4194304,
+        "bin_schema": {
+          "counts_length": 39902,
+          "index_0": "exactly zero ns",
+          "index_39901": "strictly greater than 3000000000; percentile upper bound is max_ns_exact",
+          "indices_10001_through_39900": "inclusive upper bound 10000000+(index-10000)*100000; exclusive lower bound 10000000+(index-10001)*100000",
+          "indices_1_through_10000": "inclusive upper bound index*1000; exclusive lower bound (index-1)*1000",
+          "percentile_rank": "ceil(operations*percent/100), one-based; take first cumulative bin count >= rank; null when operations=0",
+          "units": "nanoseconds"
+        },
+        "entry_bytes_per_wall_second": 22269769.624940336,
+        "max_ns_exact": 2777500,
+        "operations": 65536,
+        "operations_per_wall_second": 347965.15038969275,
+        "overflow_above_3s_count": 0,
+        "p50_ns_upper_bound": 1000,
+        "p95_ns_upper_bound": 3000,
+        "p99_ns_upper_bound": 18000
+      }
+    }
+  ],
+  "pilot_disk_window_global_per_device": {
+    "PhysicalDrive0": {
+      "read_bytes": 280919040,
+      "write_bytes": 44814336,
+      "read_count": 7843,
+      "write_count": 1741
+    },
+    "PhysicalDrive1": {
+      "read_bytes": 12785721344,
+      "write_bytes": 1757184,
+      "read_count": 201263,
+      "write_count": 283
+    }
+  },
+  "pilot_child_cpu_seconds": 9.734375,
+  "pilot_job_wall_seconds": 75.9562828540802,
+  "resources": {
+    "jobs": 12,
+    "measured_guarded_wall_seconds": 274.12402081489563,
+    "child_cpu_seconds": 78.484375,
+    "sampled_peak_child_tree_rss_bytes": 345870336,
+    "minimum_available_ram_bytes": 8045023232,
+    "maximum_new_allocation_bytes": 43014262768,
+    "maximum_ram_poll_gap_seconds": 0.06300000008195639,
+    "minimum_sampled_e_free_bytes": 1238853550080,
+    "observed_pdh_ranges": {
+      "page_reads": {
+        "min": 43.02534261129213,
+        "max": 6052.186378457181,
+        "samples": 256
+      },
+      "pages_input": {
+        "min": 150.2768677125671,
+        "max": 55388.973967039245,
+        "samples": 256
+      },
+      "pages_output": {
+        "min": 0.0,
+        "max": 0.0,
+        "samples": 256
+      },
+      "page_writes": {
+        "min": 0.0,
+        "max": 0.0,
+        "samples": 256
+      },
+      "pagefile_usage": {
+        "min": 6.249197286452162,
+        "max": 6.2492045181057465,
+        "samples": 256
+      },
+      "cpu_percent": {
+        "min": 5.62292232469267,
+        "max": 32.99537356329761,
+        "samples": 256
+      }
+    },
+    "scope": "includes assistant-prevented pre-data sparse-creator attempt; no hard resource stop observed",
+    "cutoff_utc": "2026-11-24T05:55:53.199582+00:00"
+  },
+  "forecast": {
+    "measured_pilot_min_queries_per_second": 893.6198452874282,
+    "forecast_full_pair_seconds_including_margin": 25813.981275411985,
+    "remaining_seconds": 5466.0866713523865,
+    "prediction_not_measurement": true
+  },
+  "initial_harness_interruption": {
+    "scope": "Pre-data harness repair under existing task authority; not a resource/user/offset-error stop override",
+    "reason": "Python CRT truncate dense-extended file; native SetFilePointerEx/SetEndOfFile repair verified with4GiB tiny-allocation test",
+    "original_FAILED_STOP_outcome_preserved": true,
+    "original_deadline_unchanged": true,
+    "resource_limits_unchanged": true,
+    "original_stop_record_sha256": "6180ea7f46c5b863270919610a2cbe88bb2481999b2a461fe4ff0d91bdb29754",
+    "no_queries_executed_in_aborted_attempt": true,
+    "cleanup_complete_before_repair": true,
+    "prior_final_allocation_bytes": 25110441360,
+    "prior_stop_assistant_initiated": true
+  },
+  "cleanup_complete": true,
+  "actual_windows_major_fault_event_count": null,
+  "hard_fault_evidence": "System Page Reads/sec hard-fault read IO operations and PagesInput/sec; not per-process event counts",
+  "pagefile_io_scope": "PagesOutput/PageWrites and occupancy are system proxies; per-pagefile IO not attributed",
+  "cold_cache_proven": false,
+  "second_pass_fully_hot_proven": false,
+  "wsl_needed_evidence": false,
+  "full_weight_download_gate_passed": false,
+  "full_weight_download_started": false,
+  "no_training_search_or_system_install": true,
+  "delivery_prepared_utc": "2026-11-24T05:59:26.764359+00:00",
+  "elapsed_calendar_seconds_to_publication": 2353.764359,
+  "executable": {
+    "path": "experiments\\generated\\sharingan-large-v2\\target\\release\\sharingan-runtime-pilot.exe",
+    "sha256": "963067a233d8416ea6bde8cde9f291ad29465ae2407740ccab300a295866bf05"
+  }
+}

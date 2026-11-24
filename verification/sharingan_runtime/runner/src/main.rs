@@ -1,5 +1,6 @@
 //! Isolated compatibility probe. No training, search, HTTP service, or real weights required.
 mod metrics;
+mod large;
 
 use abstraction::tables::BucketTables;
 use blueprint::compact::{Compact, Mmap};
@@ -218,7 +219,9 @@ fn run() -> io::Result<Value> {
             contexts(Path::new(&args[2]),Some(&compact))
         }
         Some("bench") if args.len() == 2 => bench(Path::new(&args[1])),
-        _ => Err(io::Error::new(io::ErrorKind::InvalidInput,"usage: contexts BUCKETDIR | query POLICY BUCKETDIR | bench POLICY")),
+        Some("large-generate") if args.len() == 2 => large::generate(Path::new(&args[1])),
+        Some("large-probe") if args.len() == 2 => large::probe(Path::new(&args[1])),
+        _ => Err(io::Error::new(io::ErrorKind::InvalidInput,"usage: contexts BUCKETDIR | query POLICY BUCKETDIR | bench POLICY | large-generate PLANJSON | large-probe PLANJSON")),
     }
 }
 
