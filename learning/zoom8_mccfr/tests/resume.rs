@@ -1,0 +1,118 @@
+use blueprint::{io, store::Store};
+use sha_cards::preflop_class;
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::Arc;
+use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
+use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer};
+
+struct VisibleCards;
+impl Bucketer for VisibleCards {
+    fn bucket(&self, street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
+        assert_eq!(board.len(), street.board_len());
+        if street == Street::Preflop {
+            preflop_class(hole[0], hole[1]) as u32
+        } else {
+            sha_cards::category(sha_cards::evaluate(
+                sha_cards::mask_of(board) | sha_cards::mask_of(&hole),
+            )) as u32
+        }
+    }
+    fn n_buckets(&self, street: Street) -> u32 {
+        if street == Street::Preflop { 169 } else { 9 }
+    }
+}
+
+fn trainer(capacity: usize) -> Trainer<'static, VisibleCards> {
+    let mut sizing = BetSizing::default();
+    sizing.max_raises = [0; 4];
+    let schedule = Schedule {
+        discount_interval: 8,
+        lcfr_until: 24,
+        prune_after: u64::MAX,
+        prune_prob: 0.95,
+        prune_threshold: -300_000_000,
+        strategy_interval: 4,
+        avg_after: 8,
+    };
+    let mut result = Trainer::new(GameConfig::default(), sizing, schedule, &VisibleCards, capacity, 7351);
+    result.batch_size = 5;
+    result.snapshot_after = 8;
+    result.snapshot_every = 8;
+    result
+}
+
+fn values(store: &Store) -> Vec<(u64, u64, u8, bool, Vec<i32>)> {
+    let mut result: Vec<_> = store.entries().into_iter().map(|(key, slot)| {
+        let raw = store.raw(slot.offset, slot.len() as usize)
+            .iter().map(|x| x.load(Relaxed)).collect();
+        (key, slot.offset, slot.n_actions, slot.with_avg, raw)
+    }).collect();
+    result.sort_unstable_by_key(|row| row.0);
+    result
+}
+
+#[test]
+fn serial_resume_preserves_all_regrets_phi_offsets_and_next_iteration_stream() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let uninterrupted = trainer(1 << 20);
+        uninterrupted.run(0, 24, |_, _, _| {});
+        assert!(!uninterrupted.resource_halt.load(Relaxed));
+        assert!(uninterrupted.visits_by_street.iter().all(|n| n.load(Relaxed) > 0));
+        assert!(uninterrupted.store.entries().iter().any(|(_, slot)| {
+            slot.with_avg && uninterrupted.store.avg(*slot).iter().any(|n| n.load(Relaxed) > 0)
+        }), "resume comparison must include accumulated phi");
+
+        let first = trainer(1 << 20);
+        first.run(0, 11, |_, _, _| {});
+        let path = std::env::temp_dir().join(format!("zoom8-review-resume-{}-{}.bin",
+            std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        assert!(!path.exists());
+        io::save(&first.store, &path).unwrap();
+        let mut resumed = trainer(1 << 20);
+        resumed.store = Arc::new(io::load(&path, 1 << 20, 1 << 19).unwrap());
+        std::fs::remove_file(path).unwrap();
+        assert_eq!(values(&first.store), values(&resumed.store));
+        resumed.run(11, 24, |_, _, _| {});
+
+        assert!(!resumed.resource_halt.load(Relaxed));
+        assert_eq!(uninterrupted.store.used_slots(), resumed.store.used_slots());
+        assert_eq!(values(&uninterrupted.store), values(&resumed.store));
+    });
+}
+
+#[test]
+fn shifted_resume_batches_land_on_fixed_snapshot_boundaries() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let mut scaled = trainer(1 << 20);
+        scaled.sched.lcfr_until = 0;
+        scaled.sched.avg_after = u64::MAX;
+        scaled.batch_size = 10;
+        scaled.snapshot_after = 100;
+        scaled.snapshot_every = 50;
+        let mut ends = Vec::new();
+        scaled.run(105, 152, |_, t, _| ends.push(t));
+        assert_eq!(ends, [115, 125, 135, 145, 150, 152]);
+
+        let mut real_boundary = trainer(1 << 20);
+        real_boundary.sched.lcfr_until = 0;
+        real_boundary.sched.avg_after = u64::MAX;
+        real_boundary.batch_size = 1000;
+        real_boundary.snapshot_after = 10_000;
+        real_boundary.snapshot_every = 5000;
+        let mut ends = Vec::new();
+        real_boundary.run(14_998, 15_002, |_, t, _| ends.push(t));
+        assert_eq!(ends, [15_000, 15_002]);
+    });
+}
+
+#[test]
+fn resource_halt_prevents_a_partial_batch_from_reaching_checkpoint_callback() {
+    rayon::ThreadPoolBuilder::new().num_threads(4).build().unwrap().install(|| {
+        let limited = trainer(512);
+        let mut callbacks = Vec::new();
+        limited.run(0, 4, |_, t, _| callbacks.push(t));
+        assert!(limited.resource_halt.load(Relaxed));
+        assert!(callbacks.is_empty(), "partial batch must not be committed");
+        assert!(limited.store.used_slots() <= limited.store.capacity() as u64);
+    });
+}

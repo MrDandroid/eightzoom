@@ -27,6 +27,8 @@ enum Mode {
     ActionOracle(action_oracle::Args),
     /// Independently evaluate eight-seat self-play average strategies.
     BlueprintEval(blueprint_eval::Args),
+    /// Paired native Teacher comparison with frozen eight-seat Sharingan exports.
+    MccfrEval(mccfr_eval::Args),
     CompactEval(compact_eval::Args),
     /// Analyze the released policies against independent rule and behavior references.
     Audit {
@@ -581,6 +583,7 @@ pub(super) fn run(
         Mode::NeuralEval(args) => neural_eval::run(&teacher, args),
         Mode::ActionOracle(args) => action_oracle::run(&teacher, args),
         Mode::BlueprintEval(args) => blueprint_eval::run(&teacher, args),
+        Mode::MccfrEval(args) => mccfr_eval::run(&teacher, args),
         Mode::CompactEval(args) => compact_eval::run(&teacher, args),
         Mode::Audit { operation } => run_audit(&teacher, operation),
         Mode::Profile { hands, seed, load } => {
@@ -862,6 +865,8 @@ mod range_bench;
 mod range;
 #[path = "zoom8fit_blueprint_eval.rs"]
 mod blueprint_eval;
+#[path = "zoom8fit_mccfr_eval.rs"]
+mod mccfr_eval;
 
 #[path = "zoom8fit_quality.rs"]
 pub(super) mod quality;

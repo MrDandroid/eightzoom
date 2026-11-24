@@ -1,0 +1,404 @@
+//! Target-rule training, immutable checkpoint bundles, and independent exports.
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use abstraction::tables::BucketTables;
+use blueprint::store::Store;
+use zoom8_mccfr::{checkpoint_io as io, snapshot};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
+use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer};
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+struct ScheduleConfig {
+    discount_interval: u64,
+    lcfr_until: u64,
+    prune_after: u64,
+    prune_prob: f32,
+    prune_threshold: i32,
+    strategy_interval: u64,
+    avg_after: u64,
+}
+
+impl ScheduleConfig {
+    fn native(&self) -> Schedule {
+        Schedule {
+            discount_interval: self.discount_interval,
+            lcfr_until: self.lcfr_until,
+            prune_after: self.prune_after,
+            prune_prob: self.prune_prob,
+            prune_threshold: self.prune_threshold,
+            strategy_interval: self.strategy_interval,
+            avg_after: self.avg_after,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+struct Config {
+    format: String,
+    game: GameConfig,
+    sizing: BetSizing,
+    seed: u64,
+    planned_iterations: u64,
+    threads: usize,
+    memory_gb: f64,
+    schedule: ScheduleConfig,
+    snapshot_every: u64,
+    batch_size: u64,
+    buckets: PathBuf,
+    bucket_hashes: std::collections::BTreeMap<String, String>,
+    checkpoint_every: u64,
+}
+
+fn hash(path: &Path) -> String {
+    let mut context = ring::digest::Context::new(&ring::digest::SHA256);
+    let mut file = File::open(path).unwrap();
+    let mut buffer = vec![0; 1 << 20];
+    loop {
+        let count = file.read(&mut buffer).unwrap();
+        if count == 0 { break; }
+        context.update(&buffer[..count]);
+    }
+    context.finish().as_ref().iter().map(|b|format!("{b:02x}")).collect()
+}
+
+fn bucket_hashes(directory: &Path) -> std::collections::BTreeMap<String, String> {
+    ["meta.txt", "flop.u16", "turn.u16", "river.u16"].into_iter()
+        .map(|name|(name.to_owned(),hash(&directory.join(name)))).collect()
+}
+
+fn sync_data(path: &Path) {
+    OpenOptions::new().read(true).write(true).open(path).unwrap().sync_all().unwrap();
+}
+
+struct Tables(BucketTables);
+impl Bucketer for Tables {
+    fn bucket(&self, _street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
+        self.0.bucket(hole, board)
+    }
+    fn n_buckets(&self, street: Street) -> u32 {
+        if street == Street::Preflop { 169 } else { self.0.buckets[street.idx() - 1] as u32 }
+    }
+}
+
+fn write_new(path: &Path, value: &impl Serialize) {
+    let mut file = OpenOptions::new().create_new(true).write(true).open(path).unwrap();
+    serde_json::to_writer_pretty(&mut file, value).unwrap();
+    file.write_all(b"\n").unwrap();
+    file.sync_all().unwrap();
+}
+
+fn latest(run: &Path) -> Option<(u64, PathBuf)> {
+    fs::read_dir(run).ok()?.filter_map(Result::ok).filter_map(|entry| {
+        let path = entry.path();
+        let name = entry.file_name().to_str()?.to_owned();
+        let iteration = name.strip_prefix("checkpoint-")?.parse::<u64>().ok()?;
+        path.join("complete.json").exists().then_some((iteration, path))
+    }).max_by_key(|(iteration, _)| *iteration)
+}
+
+fn verify_checkpoint(path: &Path) {
+    let marker: serde_json::Value = serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
+    assert_eq!(marker["checkpoint_sha256"].as_str().unwrap(), hash(&path.join("blueprint.bin")), "checkpoint checksum mismatch");
+    match marker["snapshot_sha256"].as_str() {
+        Some(expected) => assert_eq!(expected, hash(&path.join("snapshots.sum")), "snapshot checksum mismatch"),
+        None => assert!(!path.join("snapshots.sum").exists(), "unexpected snapshot in committed bundle"),
+    }
+}
+
+fn export(run: &Path, output: &Path) {
+    export_with_mode(run, output, snapshot::ExportMode::UpstreamAverageOrCurrent);
+}
+
+fn appended_path(path: &Path, suffix: &str) -> PathBuf {
+    let mut value = path.as_os_str().to_os_string();
+    value.push(suffix);
+    PathBuf::from(value)
+}
+
+fn select_export_checkpoint(source: &Path) -> (u64, PathBuf) {
+    let marker = source.join("complete.json");
+    if marker.exists() {
+        let marker: serde_json::Value = serde_json::from_reader(File::open(marker).expect("cannot read checkpoint marker")).expect("invalid checkpoint marker");
+        let iteration = marker["iteration"].as_u64().expect("committed checkpoint needs an iteration");
+        return (iteration, source.to_path_buf());
+    }
+    let checkpoint_name = source.file_name().and_then(|n|n.to_str()).and_then(|n|n.strip_prefix("checkpoint-")).is_some_and(|n|n.parse::<u64>().is_ok());
+    assert!(!checkpoint_name && !source.join("blueprint.bin").exists() && !source.join("snapshots.sum").exists(), "explicit checkpoint is incomplete: complete.json is required");
+    latest(source).expect("no committed checkpoint")
+}
+
+fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
+    let sidecar = appended_path(output, ".export.json");
+    let staging = appended_path(output, ".export-staging");
+    assert!(fs::symlink_metadata(output).is_err(), "export output must be new");
+    assert!(fs::symlink_metadata(&sidecar).is_err(), "export sidecar must be new");
+    assert!(fs::symlink_metadata(&staging).is_err(), "export staging directory must be new");
+    let (iteration, checkpoint) = select_export_checkpoint(run);
+    verify_checkpoint(&checkpoint);
+    let checkpoint = fs::canonicalize(checkpoint).unwrap();
+    let marker: serde_json::Value = serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap();
+    assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
+    let store = io::load(&checkpoint.join("blueprint.bin"), 0, 0).unwrap();
+    let report = snapshot::export_with_mode(&store, Some(&checkpoint.join("snapshots.sum")), mode).unwrap();
+    fs::create_dir(&staging).unwrap();
+    let staged_policy = staging.join("policy.bin");
+    let staged_sidecar = staging.join("export.json");
+    io::save(&store, &staged_policy).unwrap();
+    sync_data(&staged_policy);
+    let policy_sha256 = hash(&staged_policy);
+    let provenance = json!({
+        "format":"zoom8-export-provenance-v1","mode":mode,"source":checkpoint,"iteration":iteration,
+        "checkpoint_sha256":marker["checkpoint_sha256"],"snapshot_sha256":marker["snapshot_sha256"],
+        "policy_sha256":policy_sha256,"infosets":store.infosets(),
+        "counts_by_street":{"preflop":report.preflop,"flop":null,"turn":null,"river":null},
+        "postflop_unknown_street":report.postflop_unknown_street,
+        "street_identification":"with_avg identifies preflop; hashed PLBP4 keys do not preserve separate flop/turn/river identity",
+        "empty_average_policy":match mode {
+            snapshot::ExportMode::UpstreamAverageOrCurrent => "original upstream current-regret matching (uniform only if no positive current regrets)",
+            snapshot::ExportMode::AverageOrUniform => "all-zero exported weights; evaluator uniformly samples legal abstract actions",
+        },
+        "counts_unit":"allocated infosets, not evaluation visits"
+    });
+    write_new(&staged_sidecar, &provenance);
+    // Hard-link publication fails if either destination already exists; never replaces a file.
+    fs::hard_link(&staged_policy, output).unwrap();
+    fs::hard_link(&staged_sidecar, &sidecar).unwrap();
+    fs::remove_file(staged_policy).unwrap();
+    fs::remove_file(staged_sidecar).unwrap();
+    fs::remove_dir(staging).unwrap();
+    println!("{}", json!({"export":output,"source":checkpoint,"infosets":store.infosets(),"mode":mode,"sidecar":sidecar,"policy_sha256":policy_sha256}));
+}
+
+fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
+    let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
+    config.game.validate().unwrap();
+    assert_eq!(config.format, "zoom8-selfplay-config-v2");
+    assert_eq!(config.bucket_hashes, bucket_hashes(&config.buckets), "bucket artifacts changed");
+    assert!(target <= config.planned_iterations && seconds > 0);
+    assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
+    assert!(config.snapshot_every > 0 && config.checkpoint_every > 0 && config.memory_gb > 0.);
+    fs::create_dir_all(run).unwrap();
+    let saved_config = run.join("config.json");
+    if saved_config.exists() {
+        let original: Config = serde_json::from_reader(File::open(&saved_config).unwrap()).unwrap();
+        assert_eq!(config, original, "resume profile/schedule must stay identical");
+    } else {
+        write_new(&saved_config, &config);
+    }
+    let threads = std::env::var("ZOOM8_THREADS").ok().map(|x|x.parse::<usize>().unwrap()).unwrap_or(config.threads);
+    let memory_gb = std::env::var("ZOOM8_STORE_GB").ok().map(|x|x.parse::<f64>().unwrap()).unwrap_or(config.memory_gb);
+    assert!(threads > 0 && threads <= config.threads && memory_gb > 0. && memory_gb <= config.memory_gb);
+    rayon::ThreadPoolBuilder::new().num_threads(threads).build_global().unwrap();
+    let tables = Tables(BucketTables::load(&config.buckets).unwrap());
+    let max_infosets = (memory_gb * 1e9 * 0.64 / 16. * 0.7) as usize;
+    let capacity = (memory_gb * 1e9 * 0.36 / 4.) as usize;
+    let committed = latest(run);
+    if let Some((_, path)) = &committed {
+        verify_checkpoint(path);
+    }
+    let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
+    assert!(target > start, "target must advance past existing checkpoint");
+    let mut trainer = Trainer::new(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, 0, config.seed);
+    trainer.store = Arc::new(match &committed {
+        Some((_, path)) => io::load(&path.join("blueprint.bin"), capacity, max_infosets).unwrap(),
+        None => Store::with_index(capacity, max_infosets),
+    });
+    trainer.batch_size = config.batch_size;
+    trainer.snapshot_every = config.snapshot_every;
+    trainer.snapshot_after = config.schedule.avg_after;
+    trainer.deadline = Some(Instant::now() + Duration::from_secs(seconds));
+    let mut previous = committed.map(|(_, path)| path);
+    let started = Instant::now();
+    trainer.run(start, target, |trainer, iteration, _| {
+        let last = previous.as_ref().and_then(|p|p.file_name()).and_then(|s|s.to_str())
+            .and_then(|s|s.strip_prefix("checkpoint-")).and_then(|s|s.parse::<u64>().ok()).unwrap_or(0);
+        let fold = iteration >= config.schedule.avg_after &&
+            (iteration == config.schedule.avg_after || last / config.snapshot_every != iteration / config.snapshot_every);
+        let save = fold || iteration == target || iteration / config.checkpoint_every != last / config.checkpoint_every;
+        if !save {
+            println!("{}",json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false}));
+            return;
+        }
+        let checkpoint = run.join(format!("checkpoint-{iteration}"));
+        if checkpoint.exists() {
+            assert!(!checkpoint.join("complete.json").exists(), "committed checkpoint must never be overwritten");
+            let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+            fs::rename(&checkpoint, run.join(format!("abandoned-{iteration}-{nonce}"))).unwrap();
+        }
+        fs::create_dir(&checkpoint).unwrap();
+        let old_sums = previous.as_ref().map(|p| p.join("snapshots.sum"));
+        if fold {
+            let absent = run.join("never-created-empty-snapshot");
+            snapshot::accumulate_into(&trainer.store, old_sums.as_deref().unwrap_or(&absent), &checkpoint.join("snapshots.sum")).unwrap();
+        } else if let Some(old) = old_sums.filter(|p|p.exists()) {
+            fs::copy(old, checkpoint.join("snapshots.sum")).unwrap();
+        }
+        io::save(&trainer.store, &checkpoint.join("blueprint.bin")).unwrap();
+        sync_data(&checkpoint.join("blueprint.bin"));
+        if checkpoint.join("snapshots.sum").exists() { sync_data(&checkpoint.join("snapshots.sum")); }
+        let progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
+            "stage_iterations":trainer.iterations.load(Relaxed),"stage_nodes":trainer.nodes.load(Relaxed),
+            "visits_by_street":trainer.visits_by_street.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
+            "regret_update_calls_by_street":trainer.regret_updates.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
+            "average_trigger_calls":trainer.average_triggers.load(Relaxed),"infosets":trainer.store.infosets(),
+            "slots":trainer.store.used_slots(),"full":trainer.store.is_full(),"collisions":trainer.store.collisions(),
+            "seconds_including_checkpoint":started.elapsed().as_secs_f64(),"new_snapshot":fold,"seed":config.seed,
+            "rules":"zoom8-200bb-1-2-4-rake-v1","teacher_used":false,
+            "runtime_store_budget_gb":memory_gb,"runtime_threads":threads,
+            "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
+            "snapshot_sha256":checkpoint.join("snapshots.sum").exists().then(||hash(&checkpoint.join("snapshots.sum")))});
+        write_new(&checkpoint.join("complete.json"), &progress);
+        println!("{progress}");
+        std::io::stdout().flush().unwrap();
+        previous = Some(checkpoint);
+    });
+    let last = latest(run).expect("no iterations completed");
+    println!("{}",json!({"finished_at":last.0,"target":target,"store_full":trainer.store.is_full(),"resource_halt":trainer.resource_halt.load(Relaxed),"elapsed":started.elapsed().as_secs_f64()}));
+}
+
+fn main() {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("init") => {
+            assert_eq!(args.len(), 3, "init CONFIG SEED");
+            let config = Config {
+                format: "zoom8-selfplay-config-v2".into(), game: GameConfig::default(), sizing: BetSizing::default(),
+                seed: args[2].parse().unwrap(), planned_iterations: 1_000_000, threads: 16, memory_gb: 8.,
+                schedule: ScheduleConfig {discount_interval:1000,lcfr_until:10000,prune_after:5000,
+                    prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000},
+                snapshot_every:10000,batch_size:1000,buckets:PathBuf::from("E:/eightzoom-real-v1-20261124/buckets-200"),
+                bucket_hashes:bucket_hashes(Path::new("E:/eightzoom-real-v1-20261124/buckets-200")),checkpoint_every:10000,
+            };
+            write_new(Path::new(&args[1]), &config);
+        }
+        Some("train") => {
+            assert_eq!(args.len(), 5, "train CONFIG RUN TARGET SECONDS");
+            train(Path::new(&args[1]), Path::new(&args[2]), args[3].parse().unwrap(), args[4].parse().unwrap());
+        }
+        Some("export") => {
+            assert_eq!(args.len(), 3, "export RUN_OR_CHECKPOINT NEW_POLICY");
+            export(Path::new(&args[1]), Path::new(&args[2]));
+        }
+        Some("export-average") => {
+            assert_eq!(args.len(), 3, "export-average RUN_OR_CHECKPOINT NEW_POLICY");
+            export_with_mode(Path::new(&args[1]), Path::new(&args[2]), snapshot::ExportMode::AverageOrUniform);
+        }
+        _ => panic!("expected init, train, export or export-average"),
+    }
+}
+
+#[cfg(test)]
+mod export_tests {
+    use super::*;
+
+    fn tiny_run() -> PathBuf {
+        let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let run = std::env::temp_dir().join(format!("zoom8-export-cli-{}-{nonce}",std::process::id()));
+        tiny_checkpoint(&run,42,23.);
+        run
+    }
+
+    fn tiny_checkpoint(run: &Path, iteration: u64, regret: f32) -> PathBuf {
+        let checkpoint = run.join(format!("checkpoint-{iteration}"));
+        fs::create_dir_all(&checkpoint).unwrap();
+        let store = Store::new(32);
+        let slot = store.infoset(531,0,2,1,true);
+        store.add_regret(slot,1,regret);
+        io::save(&store,&checkpoint.join("blueprint.bin")).unwrap();
+        write_new(&checkpoint.join("complete.json"),&json!({"iteration":iteration,"checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),"snapshot_sha256":null}));
+        checkpoint
+    }
+
+    #[test]
+    fn new_hybrid_exports_have_source_sidecar_without_overwriting_existing_exports() {
+        let run = tiny_run();
+        let output = run.join("hybrid.bin");
+        export(&run,&output);
+        let sidecar = run.join("hybrid.bin.export.json");
+        assert!(sidecar.exists(), "new exports must carry explicit provenance");
+        let metadata: serde_json::Value = serde_json::from_reader(File::open(&sidecar).unwrap()).unwrap();
+        assert_eq!(metadata["mode"],"upstream_average_or_current");
+        assert_eq!(metadata["iteration"],42);
+        assert_eq!(metadata["policy_sha256"],hash(&output));
+        let before = fs::read(&sidecar).unwrap();
+        assert!(std::panic::catch_unwind(|| export(&run,&output)).is_err());
+        assert_eq!(fs::read(&sidecar).unwrap(),before);
+        fs::remove_dir_all(run).unwrap();
+    }
+
+    #[test]
+    fn average_export_is_uniform_for_empty_phi_and_sidecars_identify_both_modes() {
+        let run = tiny_run();
+        let hybrid = run.join("hybrid.bin");
+        let average = run.join("average.bin");
+        let raw = run.join("checkpoint-42/blueprint.bin");
+        let raw_hash = hash(&raw);
+        export(&run,&hybrid);
+        export_with_mode(&run,&average,snapshot::ExportMode::AverageOrUniform);
+        let old_meta: serde_json::Value = serde_json::from_reader(File::open(appended_path(&hybrid,".export.json")).unwrap()).unwrap();
+        let new_meta: serde_json::Value = serde_json::from_reader(File::open(appended_path(&average,".export.json")).unwrap()).unwrap();
+        assert_eq!(old_meta["mode"],"upstream_average_or_current");
+        assert_eq!(new_meta["mode"],"average_or_uniform");
+        assert_eq!(new_meta["iteration"],42);
+        assert_eq!(new_meta["checkpoint_sha256"],raw_hash);
+        assert!(new_meta["snapshot_sha256"].is_null());
+        assert_eq!(new_meta["policy_sha256"],hash(&average));
+        assert_eq!(old_meta["counts_by_street"]["preflop"]["current_positive_fallback"],1);
+        assert_eq!(new_meta["counts_by_street"]["preflop"]["average_empty"],1);
+        assert_eq!(new_meta["counts_by_street"]["preflop"]["current_positive_fallback"],0);
+        assert_eq!(new_meta["counts_by_street"]["preflop"]["uniform_empty"],1);
+        assert!(new_meta["counts_by_street"]["flop"].is_null());
+        let check = |path: &Path, expected: [i32;2]| {
+            let store = io::load(path,0,0).unwrap();
+            let slot = store.lookup(531,0).unwrap();
+            assert_eq!(store.regrets(slot).iter().map(|v|v.load(Relaxed)).collect::<Vec<_>>(),expected);
+        };
+        check(&hybrid,[0,1_000_000]);
+        check(&average,[0,0]);
+        assert_eq!(hash(&raw),raw_hash,"export must leave raw training checkpoint untouched");
+        let collision = run.join("sidecar-exists.bin");
+        let collision_sidecar = appended_path(&collision,".export.json");
+        write_new(&collision_sidecar,&json!({"already":"existing"}));
+        let before = fs::read(&collision_sidecar).unwrap();
+        assert!(std::panic::catch_unwind(|| export_with_mode(&run,&collision,snapshot::ExportMode::AverageOrUniform)).is_err());
+        assert_eq!(fs::read(collision_sidecar).unwrap(),before);
+        assert!(!collision.exists());
+        fs::remove_dir_all(run).unwrap();
+    }
+
+    #[test]
+    fn explicit_early_checkpoint_and_run_latest_select_the_actual_committed_source() {
+        let run = tiny_run();
+        let early = tiny_checkpoint(&run,50_000,37.);
+        let late = tiny_checkpoint(&run,1_000_000,71.);
+        let early_output = run.join("early-average.bin");
+        export_with_mode(&early,&early_output,snapshot::ExportMode::AverageOrUniform);
+        let late_output = run.join("latest-hybrid.bin");
+        export(&run,&late_output);
+        for (output,source,iteration) in [(&early_output,&early,50_000),(&late_output,&late,1_000_000)] {
+            let meta: serde_json::Value = serde_json::from_reader(File::open(appended_path(output,".export.json")).unwrap()).unwrap();
+            assert_eq!(meta["iteration"],iteration);
+            assert_eq!(meta["source"],serde_json::to_value(fs::canonicalize(source).unwrap()).unwrap());
+            assert_eq!(meta["checkpoint_sha256"],hash(&source.join("blueprint.bin")));
+        }
+        // An uncommitted checkpoint may contain committed children; never silently descend into it.
+        let incomplete = run.join("checkpoint-2000000");
+        tiny_checkpoint(&incomplete,3_000_000,91.);
+        let rejected = run.join("incomplete.bin");
+        assert!(std::panic::catch_unwind(|| export(&incomplete,&rejected)).is_err());
+        assert!(!rejected.exists());
+        // A complete marker selects the supplied bundle, whose hash must still verify.
+        fs::write(early.join("blueprint.bin"),b"corrupted tiny test bundle").unwrap();
+        let corrupt_output = run.join("corrupt.bin");
+        assert!(std::panic::catch_unwind(|| export(&early,&corrupt_output)).is_err());
+        assert!(!corrupt_output.exists());
+        fs::remove_dir_all(run).unwrap();
+    }
+}

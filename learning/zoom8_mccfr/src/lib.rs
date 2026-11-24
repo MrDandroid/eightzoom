@@ -1,0 +1,22 @@
+#[path = "../../../candidate/src/cards.rs"]
+pub mod cards;
+#[path = "../../../candidate/src/engine.rs"]
+pub mod engine;
+#[path = "../../../candidate/src/eval.rs"]
+pub mod eval;
+pub mod game;
+pub use blueprint::store;
+pub mod trainer;
+pub mod synthetic;
+pub use abstraction as sha_abstraction;
+pub use blueprint as sha_blueprint;
+pub use sha_cards;
+
+pub mod checkpoint_io;
+
+pub use checkpoint_io as io;
+
+pub mod snapshot;
+
+#[cfg(windows)]
+pub use blueprint::windows_compat;

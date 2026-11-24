@@ -1,0 +1,492 @@
+pub use sha_nlhe::abstraction::{HistKey, MAX_ACTIONS};
+pub use sha_nlhe::{Step, Street};
+pub const MAX_PLAYERS: usize = 8;
+pub type Action = crate::engine::PlayerAction;
+
+use crate::engine::{Hand, HandConfig, ZoomRules};
+use serde::{Deserialize, Serialize};
+
+/// All chip amounts are ticks of 0.01 chip; the original big blind is 200 ticks.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GameConfig {
+    pub players: usize,
+    pub stacks: [u32; MAX_PLAYERS],
+    pub sb: u32,
+    pub bb: u32,
+    pub rake_bps: u32,
+    pub cap_bb: u32,
+    pub rake_preflop: bool,
+}
+
+impl Default for GameConfig {
+    fn default() -> Self {
+        Self {
+            players: 8,
+            stacks: [40_000; 8],
+            sb: 100,
+            bb: 200,
+            rake_bps: 500,
+            cap_bb: 5,
+            rake_preflop: false,
+        }
+    }
+}
+
+impl GameConfig {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.players != 8 {
+            return Err("exactly eight seats required".into());
+        }
+        if self.sb != 100 || self.bb != 200 {
+            return Err("1/2/4 game requires sb=100, bb=200 ticks (0.01 chip)".into());
+        }
+        if self.stacks.contains(&0)
+            || self.stacks.iter().map(|&s| u64::from(s)).sum::<u64>() > u64::from(u32::MAX)
+        {
+            return Err("positive stacks with total fitting u32 required".into());
+        }
+        if self.rake_bps > 10_000 {
+            return Err("rake must not exceed 10000 bps".into());
+        }
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Deal {
+    pub deck: [u8; 52],
+    pub holes: [[u8; 2]; MAX_PLAYERS],
+    pub board: [u8; 5],
+}
+
+impl Deal {
+    pub fn random(rng: &mut sha_cards::Rng) -> Self {
+        let deck = rng.deck();
+        let holes = std::array::from_fn(|p| [deck[2 * p], deck[2 * p + 1]]);
+        Self {
+            deck,
+            holes,
+            board: deck[16..21].try_into().unwrap(),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct State {
+    hand: Hand,
+}
+
+impl State {
+    pub fn new(cfg: &GameConfig) -> Self {
+        Self::with_deck(cfg, crate::cards::fresh_deck())
+    }
+    pub fn from_deal(cfg: &GameConfig, deal: &Deal) -> Self {
+        Self::with_deck(cfg, deal.deck)
+    }
+    fn with_deck(cfg: &GameConfig, deck: [u8; 52]) -> Self {
+        cfg.validate().expect("invalid Zoom8 game config");
+        let hc = HandConfig {
+            num_players: cfg.players,
+            stack: cfg.stacks[0],
+            sb: cfg.sb,
+            bb: cfg.bb,
+        };
+        let rules = ZoomRules {
+            rake_bps: cfg.rake_bps,
+            cap_bb: cfg.cap_bb,
+            rake_preflop: cfg.rake_preflop,
+        };
+        Self {
+            hand: Hand::new_zoom8(&hc, 7, deck, &cfg.stacks, &rules),
+        }
+    }
+    pub fn hand(&self) -> &Hand {
+        &self.hand
+    }
+    pub fn is_terminal(&self) -> bool {
+        self.hand.is_terminal()
+    }
+    pub fn is_folded(&self, p: usize) -> bool {
+        self.hand.folded(p)
+    }
+    pub fn contributed(&self, p: usize) -> i64 {
+        i64::from(self.hand.hand_commit(p))
+    }
+    pub fn to_act(&self) -> Option<usize> {
+        (!self.is_terminal()).then(|| self.hand.to_act())
+    }
+    pub fn street(&self) -> Street {
+        match self.hand.street() {
+            crate::engine::Street::Preflop => Street::Preflop,
+            crate::engine::Street::Flop => Street::Flop,
+            crate::engine::Street::Turn => Street::Turn,
+            crate::engine::Street::River => Street::River,
+        }
+    }
+    pub fn apply(&mut self, action: Action) -> Step {
+        assert!(!self.is_terminal(), "apply on terminal state");
+        let old = self.street();
+        self.hand.apply(action);
+        if self.is_terminal() {
+            Step::Terminal
+        } else if self.street() != old {
+            Step::NewStreet(self.street())
+        } else {
+            Step::Continue
+        }
+    }
+    /// Betting may use dummy cards; ranks always come from this traversal's actual deal.
+    pub fn payoffs(&self, deal: &Deal) -> [i64; MAX_PLAYERS] {
+        assert!(self.is_terminal(), "payoffs requires terminal state");
+        let board = sha_cards::mask_of(&deal.board);
+        let ranks = std::array::from_fn(|p| {
+            if self.is_folded(p) {
+                0
+            } else {
+                sha_cards::evaluate(board | sha_cards::mask_of(&deal.holes[p]))
+            }
+        });
+        self.hand.utilities_with_ranks(ranks)
+    }
+}
+
+/// Finite action abstraction; caps describe the abstract game, not production rules.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BetSizing {
+    pub preflop_open_bb: [u32; 2],
+    pub max_raises: [u8; 4],
+    pub fractions: [[u32; 2]; 2],
+}
+impl Default for BetSizing {
+    fn default() -> Self {
+        Self {
+            preflop_open_bb: [4, 6],
+            max_raises: [3, 2, 2, 2],
+            fractions: [[1, 2], [1, 1]],
+        }
+    }
+}
+#[derive(Clone, Debug)]
+pub struct ActionList {
+    actions: [Action; MAX_ACTIONS],
+    len: usize,
+}
+impl Default for ActionList {
+    fn default() -> Self {
+        Self {
+            actions: [Action::Fold; MAX_ACTIONS],
+            len: 0,
+        }
+    }
+}
+impl ActionList {
+    pub fn new() -> Self {
+        Self::default()
+    }
+    pub fn clear(&mut self) {
+        self.len = 0;
+    }
+    pub fn len(&self) -> usize {
+        self.len
+    }
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+    pub fn get(&self, i: usize) -> Action {
+        self.as_slice()[i]
+    }
+    pub fn push(&mut self, action: Action) {
+        assert!(self.len() < MAX_ACTIONS);
+        self.actions[self.len] = action;
+        self.len += 1;
+    }
+    pub fn as_slice(&self) -> &[Action] {
+        &self.actions[..self.len]
+    }
+}
+
+pub fn abstract_actions(state: &State, sizing: &BetSizing, out: &mut ActionList) {
+    out.clear();
+    if state.is_terminal() {
+        return;
+    }
+    let h = state.hand();
+    if !h.can_check() {
+        out.push(Action::Fold);
+    }
+    out.push(Action::CheckCall);
+    if h.n_raises() >= sizing.max_raises[state.street().idx()] {
+        return;
+    }
+    let Some((min, max)) = h.raise_bounds() else {
+        return;
+    };
+    let mut raises = [0u64; 3];
+    if state.street() == Street::Preflop && h.n_raises() == 0 {
+        for (i, bb) in sizing.preflop_open_bb.into_iter().enumerate() {
+            raises[i] = u64::from(bb) * u64::from(h.big_blind());
+        }
+    } else {
+        let called_pot = u64::from(h.pot()) + u64::from(h.to_call().min(h.stack(h.to_act())));
+        for (i, [num, den]) in sizing.fractions.into_iter().enumerate() {
+            assert!(den > 0, "pot fraction denominator must be positive");
+            raises[i] = u64::from(h.current_bet()) + called_pot * u64::from(num) / u64::from(den);
+        }
+    }
+    raises[2] = u64::from(max);
+    let mut raises = raises.map(|x| x.clamp(u64::from(min), u64::from(max)) as u32);
+    raises.sort_unstable();
+    let mut previous = None;
+    for amount in raises {
+        if previous != Some(amount) {
+            out.push(Action::RaiseTo(amount));
+        }
+        previous = Some(amount);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn production_straddle_actor_is_seat_three() {
+        let s = State::new(&GameConfig::default());
+        assert_eq!(s.to_act(), Some(3));
+        assert_eq!(s.contributed(0), 100);
+        assert_eq!(s.contributed(1), 200);
+        assert_eq!(s.contributed(2), 400);
+    }
+
+    #[test]
+    fn deal_uses_eight_private_blocks_then_five_board_cards() {
+        let deal = Deal::random(&mut sha_cards::Rng::new(14));
+        let used: Vec<_> = deal
+            .holes
+            .iter()
+            .flatten()
+            .chain(deal.board.iter())
+            .copied()
+            .collect();
+        assert_eq!(used.len(), 21);
+        assert_eq!(
+            used.iter().collect::<std::collections::HashSet<_>>().len(),
+            21
+        );
+        assert_eq!(deal.board, deal.deck[16..21]);
+        let s = State::from_deal(&GameConfig::default(), &deal);
+        for p in 0..8 {
+            assert_eq!(s.hand().hole(p), deal.holes[p]);
+        }
+    }
+
+    fn finish_calling(s: &mut State) {
+        let mut steps = 0;
+        while !s.is_terminal() {
+            s.apply(Action::CheckCall);
+            steps += 1;
+            assert!(steps < 100);
+        }
+    }
+
+    fn check_settlement(s: &State, deal: &Deal) {
+        assert!(s.is_terminal());
+        assert_eq!(s.payoffs(deal), s.hand().utilities());
+        assert_eq!(
+            s.payoffs(deal).iter().sum::<i64>(),
+            -(s.hand().rake_chips() as i64)
+        );
+    }
+
+    #[test]
+    fn calls_checks_reveal_streets_and_charge_one_hand_fee() {
+        let deal = Deal::random(&mut sha_cards::Rng::new(200));
+        let mut s = State::from_deal(&GameConfig::default(), &deal);
+        for _ in 0..7 {
+            assert_eq!(s.apply(Action::CheckCall), Step::Continue);
+        }
+        assert_eq!(s.to_act(), Some(2)); // straddler retains its option
+        assert_eq!(s.apply(Action::CheckCall), Step::NewStreet(Street::Flop));
+        assert_eq!(s.to_act(), Some(0));
+        assert_eq!(s.hand().board(), &deal.board[..3]);
+        finish_calling(&mut s);
+        assert_eq!(s.to_act(), None);
+        assert_eq!(s.hand().board(), deal.board);
+        assert_eq!(s.hand().rake_chips(), 160); // 5% of eight 400-tick calls
+        check_settlement(&s, &deal);
+    }
+
+    #[test]
+    fn preflop_foldout_refunds_uncalled_raise_without_rake() {
+        let deal = Deal::random(&mut sha_cards::Rng::new(29));
+        let mut s = State::from_deal(&GameConfig::default(), &deal);
+        s.apply(Action::RaiseTo(40_000));
+        while !s.is_terminal() {
+            s.apply(Action::Fold);
+        }
+        let expected = [-100, -200, -400, 700, 0, 0, 0, 0];
+        assert_eq!(s.payoffs(&deal), expected);
+        assert_eq!(s.hand().rake_chips(), 0);
+        check_settlement(&s, &deal);
+    }
+
+    #[test]
+    fn showdown_refunds_uncalled_excess_before_raking_matched_pot() {
+        let mut cfg = GameConfig::default();
+        cfg.stacks[4] = 1000;
+        let deal = Deal::random(&mut sha_cards::Rng::new(45));
+        let mut s = State::from_deal(&cfg, &deal);
+        s.apply(Action::RaiseTo(40_000));
+        s.apply(Action::CheckCall);
+        while !s.is_terminal() {
+            s.apply(Action::Fold);
+        }
+        assert_eq!(s.hand().rake_chips(), 135); // (1000+1000+700) * 5%
+        assert!(s.payoffs(&deal)[3] >= -1000);
+        check_settlement(&s, &deal);
+    }
+
+    #[test]
+    fn unequal_allins_settle_sidepots_with_single_capped_rake() {
+        let mut cfg = GameConfig::default();
+        cfg.stacks = [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000];
+        let deal = Deal::random(&mut sha_cards::Rng::new(24));
+        let mut s = State::from_deal(&cfg, &deal);
+        while !s.is_terminal() {
+            let action = s
+                .hand()
+                .raise_bounds()
+                .map_or(Action::CheckCall, |(_, max)| Action::RaiseTo(max));
+            s.apply(action);
+        }
+        assert_eq!(s.hand().rake_chips(), 1000);
+        for p in 0..8 {
+            assert!(s.payoffs(&deal)[p] >= -(cfg.stacks[p] as i64));
+        }
+        check_settlement(&s, &deal);
+    }
+
+    #[test]
+    fn tied_board_splits_identically_with_odd_tick_commitments() {
+        let mut deal = Deal::random(&mut sha_cards::Rng::new(33));
+        let board = [32, 36, 40, 44, 48]; // royal flush on board
+        let other: Vec<_> = (0..52u8).filter(|c| !board.contains(c)).collect();
+        deal.deck[..16].copy_from_slice(&other[..16]);
+        deal.deck[16..21].copy_from_slice(&board);
+        deal.deck[21..].copy_from_slice(&other[16..]);
+        deal.holes = std::array::from_fn(|p| [deal.deck[2 * p], deal.deck[2 * p + 1]]);
+        deal.board = board;
+        let mut cfg = GameConfig::default();
+        cfg.stacks = [1001, 2003, 3007, 4009, 5003, 6007, 7001, 8009];
+        let mut s = State::from_deal(&cfg, &deal);
+        while !s.is_terminal() {
+            let a = s
+                .hand()
+                .raise_bounds()
+                .map_or(Action::CheckCall, |(_, max)| Action::RaiseTo(max));
+            s.apply(a);
+        }
+        check_settlement(&s, &deal);
+    }
+
+    #[test]
+    fn random_legal_menus_and_external_ranks_match_production_settlement() {
+        let sizing = BetSizing::default();
+        let mut rng = sha_cards::Rng::new(0x8324);
+        for trial in 0..500 {
+            let mut cfg = GameConfig::default();
+            if trial % 2 == 0 {
+                cfg.stacks = std::array::from_fn(|_| 1 + rng.below(60_000));
+            }
+            let deal = Deal::random(&mut rng);
+            let mut real = State::from_deal(&cfg, &deal);
+            let mut dummy = State::new(&cfg);
+            let mut steps = 0;
+            while !real.is_terminal() {
+                let mut list = ActionList::new();
+                abstract_actions(&real, &sizing, &mut list);
+                assert!(!list.is_empty());
+                assert_eq!(
+                    list.as_slice()
+                        .iter()
+                        .filter(|&&a| a == Action::Fold)
+                        .count(),
+                    usize::from(!real.hand().can_check())
+                );
+                assert_eq!(
+                    list.as_slice()
+                        .iter()
+                        .filter(|&&a| a == Action::CheckCall)
+                        .count(),
+                    1
+                );
+                let raises: Vec<_> = list
+                    .as_slice()
+                    .iter()
+                    .filter_map(|a| {
+                        if let Action::RaiseTo(t) = a {
+                            Some(*t)
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                assert!(raises.windows(2).all(|w| w[0] < w[1]));
+                for &t in &raises {
+                    let (min, max) = real.hand().raise_bounds().unwrap();
+                    assert!((min..=max).contains(&t));
+                }
+                if let Some(last) = raises.last() {
+                    assert_eq!(*last, real.hand().raise_bounds().unwrap().1);
+                }
+                let a = list.get(rng.below(list.len() as u32) as usize);
+                assert_eq!(real.apply(a), dummy.apply(a));
+                steps += 1;
+                assert!(steps < 200);
+            }
+            check_settlement(&real, &deal);
+            assert_eq!(dummy.payoffs(&deal), real.payoffs(&deal));
+        }
+    }
+
+    #[test]
+    fn default_menu_normalizes_sizes_and_respects_configured_raise_caps() {
+        let mut s = State::new(&GameConfig::default());
+        let mut list = ActionList::new();
+        let sizing = BetSizing::default();
+        abstract_actions(&s, &sizing, &mut list);
+        assert_eq!(
+            list.as_slice(),
+            &[
+                Action::Fold,
+                Action::CheckCall,
+                Action::RaiseTo(800),
+                Action::RaiseTo(1200),
+                Action::RaiseTo(40_000)
+            ]
+        );
+        for _ in 0..3 {
+            let (min, _) = s.hand().raise_bounds().unwrap();
+            s.apply(Action::RaiseTo(min));
+        }
+        abstract_actions(&s, &sizing, &mut list);
+        assert_eq!(list.as_slice(), &[Action::Fold, Action::CheckCall]);
+    }
+
+    #[test]
+    fn validates_units_but_allows_variable_effective_depth_and_serializes() {
+        let mut cfg = GameConfig::default();
+        cfg.stacks = [100, 500, 1000, 2000, 40_000, 80_000, 100_000, 200_000];
+        assert!(cfg.validate().is_ok());
+        let restored: GameConfig =
+            serde_json::from_str(&serde_json::to_string(&cfg).unwrap()).unwrap();
+        assert_eq!(restored.stacks, cfg.stacks);
+        cfg.bb = 100;
+        assert!(cfg.validate().is_err());
+        cfg.bb = 200;
+        cfg.players = 6;
+        assert!(cfg.validate().is_err());
+        cfg.players = 8;
+        cfg.stacks[7] = 0;
+        assert!(cfg.validate().is_err());
+    }
+}

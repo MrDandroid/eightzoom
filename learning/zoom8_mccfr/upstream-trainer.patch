@@ -1,0 +1,163 @@
+--- pinned6a11d9/trainer.rs
++++ zoom8/trainer.rs
+@@ -1,3 +1,5 @@
++//! Adaptation of fixed Sharingan trainer6a11d9 for existing eight-seat production engine.
++//! Structural adapter edits and resource stop are recorded in upstream-trainer.patch.
+ //! Parallel external-sampling MCCFR with linear discounting and negative-regret pruning —
+ //! supplementary Algorithm 1 (MCCFR-P) on the abstract six-player NLHE game.
+ //!
+@@ -11,11 +13,9 @@
+ //! `Schedule::paper(iters_per_minute)` mapping the paper's minutes onto our measured speed.
+ 
+ use crate::store::{Slot, Store};
+-use cards::{Card, Rng};
+-use nlhe::abstraction::{abstract_actions, ActionList, BetSizing, HistKey, MAX_ACTIONS};
+-#[cfg(test)]
+-use nlhe::abstraction::History;
+-use nlhe::{Deal, GameConfig, State, Step, Street, MAX_PLAYERS};
++use sha_cards::{Card, Rng};
++use crate::game::{abstract_actions, ActionList, BetSizing, HistKey, MAX_ACTIONS};
++use crate::game::{Deal, GameConfig, State, Step, Street, MAX_PLAYERS};
+ use rayon::prelude::*;
+ use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+ use std::time::Instant;
+@@ -70,6 +70,14 @@
+     pub iterations: AtomicU64,
+     pub nodes: AtomicU64,
+     pub seed: u64,
++    pub deadline: Option<std::time::Instant>,
++    pub batch_size: u64,
++    pub visits_by_street: [AtomicU64; 4],
++    pub regret_updates: [AtomicU64; 4],
++    pub average_triggers: AtomicU64,
++    pub resource_halt: std::sync::atomic::AtomicBool,
++    pub snapshot_every: u64,
++    pub snapshot_after: u64,
+ }
+ 
+ thread_local! {
+@@ -87,7 +95,7 @@
+ 
+ impl<'a, B: Bucketer> Trainer<'a, B> {
+     pub fn new(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, capacity: usize, seed: u64) -> Self {
+-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed }
++        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), snapshot_every: 5000, snapshot_after: 10000 }
+     }
+ 
+     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
+@@ -104,6 +112,14 @@
+     /// The acting player's infoset, or `None` if the store is full and it was never visited.
+     #[inline]
+     fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize) -> Option<Slot> {
++        // Reserve substantial headroom before the inherited Store allocator can race at capacity.
++        // The entire in-flight batch is discarded when this flag is set.
++        if self.resource_halt.load(Relaxed)
++            || self.store.used_slots() > self.store.capacity() as u64 * 4 / 5
++            || self.store.infosets() > self.store.index_capacity() * 13 / 20 {
++            self.resource_halt.store(true, Relaxed);
++            return None;
++        }
+         let actor = st.to_act().unwrap();
+         let street = st.street().idx();
+         let nb = self.bucketer.n_buckets(st.street()) as usize;
+@@ -120,6 +136,7 @@
+             return -st.contributed(p) as f32;
+         }
+         NODES.with(|c| c.set(c.get() + 1));
++        self.visits_by_street[st.street().idx()].fetch_add(1, Relaxed);
+         let mut list = ActionList::new();
+         abstract_actions(&st, &self.sizing, &mut list);
+         let n = list.len();
+@@ -127,7 +144,7 @@
+         let Some(slot) = self.slot(&st, &hist, ctx, n) else {
+             // Store full and infoset never allocated: play uniformly, learn nothing here.
+             let a = rng.below(n as u32) as usize;
+-            let mut s2 = st;
++            let mut s2 = st.clone();
+             s2.apply(list.get(a));
+             let h2 = hist.pushed(a);
+             return self.traverse(s2, h2, ctx, p, prune, rng);
+@@ -141,7 +158,7 @@
+             let mut explored = [false; MAX_ACTIONS];
+             let mut v = 0f32;
+             for a in 0..n {
+-                let mut s2 = st;
++                let mut s2 = st.clone();
+                 let step = s2.apply(list.get(a));
+                 if prune && !river && step != Step::Terminal && !s2.is_folded(p) && regrets[a].load(Relaxed) <= self.sched.prune_threshold {
+                     continue;
+@@ -154,12 +171,13 @@
+             for a in 0..n {
+                 if explored[a] {
+                     self.store.add_regret(slot, a, va[a] - v);
++                    self.regret_updates[st.street().idx()].fetch_add(1, Relaxed);
+                 }
+             }
+             v
+         } else {
+             let a = rng.sample_weighted(&sigma[..n]);
+-            let mut s2 = st;
++            let mut s2 = st.clone();
+             s2.apply(list.get(a));
+             let h2 = hist.pushed(a);
+             self.traverse(s2, h2, ctx, p, prune, rng)
+@@ -191,7 +209,7 @@
+         if actor == p {
+             let a = rng.sample_weighted(&sigma[..n]);
+             self.store.bump_avg(slot, a);
+-            let mut s2 = st;
++            let mut s2 = st.clone();
+             s2.apply(list.get(a));
+             self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
+         } else {
+@@ -199,7 +217,7 @@
+                 if sigma[a] == 0.0 {
+                     continue;
+                 }
+-                let mut s2 = st;
++                let mut s2 = st.clone();
+                 s2.apply(list.get(a));
+                 self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
+             }
+@@ -211,12 +229,13 @@
+         let root = State::new(&self.game);
+         for p in 0..self.game.players {
+             if t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after {
++                self.average_triggers.fetch_add(1, Relaxed);
+                 let ctx = self.sample_ctx(rng);
+-                self.update_strategy(root, HistKey::new(), &ctx, p, rng);
++                self.update_strategy(root.clone(), HistKey::new(), &ctx, p, rng);
+             }
+             let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
+             let ctx = self.sample_ctx(rng);
+-            self.traverse(root, HistKey::new(), &ctx, p, prune, rng);
++            self.traverse(root.clone(), HistKey::new(), &ctx, p, prune, rng);
+         }
+         let n = NODES.with(|c| c.replace(0));
+         // Flush rarely-contended totals once per iteration.
+@@ -229,10 +248,16 @@
+     pub fn run(&self, from: u64, to: u64, mut on_progress: impl FnMut(&Self, u64, f64)) {
+         let start = Instant::now();
+         let mut t = from;
+-        let batch = 4096u64;
++        let batch = self.batch_size.max(1);
+         while t < to {
++            if self.resource_halt.load(Relaxed) || self.store.is_full() || self.deadline.is_some_and(|d| Instant::now() >= d) { break; }
+             // Never let a batch straddle a discount boundary.
+             let mut end = (t + batch).min(to);
++            if t < self.snapshot_after {
++                end = end.min(self.snapshot_after);
++            } else {
++                end = end.min((t / self.snapshot_every + 1) * self.snapshot_every);
++            }
+             let di = self.sched.discount_interval;
+             if t < self.sched.lcfr_until {
+                 end = end.min((t / di + 1) * di);
+@@ -244,6 +269,7 @@
+                 let mut rng = Rng::new(seed ^ it.wrapping_mul(0xD1B5_4A32_D192_ED03));
+                 self.iteration(it, &mut rng)
+             });
++            if self.resource_halt.load(Relaxed) { break; }
+             t = end;
+             if t < self.sched.lcfr_until && t % di == 0 {
+                 let k = (t / di) as f64;
