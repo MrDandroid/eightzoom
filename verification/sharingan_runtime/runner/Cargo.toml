@@ -1,0 +1,16 @@
+[package]
+name = "sharingan-runtime-pilot"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[dependencies]
+blueprint = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/sharingan-1/blueprint" }
+abstraction = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/sharingan-1/abstraction" }
+cards = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/engine/cards" }
+nlhe = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/engine/nlhe" }
+iso = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/engine/iso" }
+runtime-bench = { path = "../../../experiments/generated/sharingan-runtime-v1/runtime-bench" }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = 3

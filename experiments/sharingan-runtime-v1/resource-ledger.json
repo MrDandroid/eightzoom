@@ -1,0 +1,309 @@
+{
+  "format": "compact-blueprint-resource-budget-v1",
+  "started_utc": "2026-11-24T04:25:36.734876+00:00",
+  "development_deadline_utc": "2026-11-24T08:25:36.734876+00:00",
+  "maximum_aggregate_subprocess_wall_seconds": 1800,
+  "setup_charge_seconds": 0,
+  "setup_charge_is_conservative_not_measured": true,
+  "charged_seconds": 23.99900000030175,
+  "rss_limit_bytes": 3221225472,
+  "jobs": [
+    {
+      "name": "native-shim-unit-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "blueprint",
+        "runtime_tests",
+        "--target-dir",
+        "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/sharingan-runtime-v1/target"
+      ],
+      "cwd": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/sharingan-runtime-v1/upstream",
+      "start_utc": "2026-11-24T04:25:59.709593+00:00",
+      "reserved_seconds": 182.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 11520,
+      "exit_code": 0,
+      "wall_seconds": 7.561999999918044,
+      "cpu_seconds_sampled_lower_bound": 13.90625,
+      "peak_tree_rss_bytes_sampled": 632651776,
+      "end_utc": "2026-11-24T04:26:07.267097+00:00"
+    },
+    {
+      "name": "offline-native-runner-build",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--offline",
+        "--manifest-path",
+        "verification/sharingan_runtime/runner/Cargo.toml",
+        "--target-dir",
+        "experiments/generated/sharingan-runtime-v1/target"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:27:04.500146+00:00",
+      "reserved_seconds": 182.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 55472,
+      "exit_code": 0,
+      "wall_seconds": 4.594000000040978,
+      "cpu_seconds_sampled_lower_bound": 23.671875,
+      "peak_tree_rss_bytes_sampled": 980054016,
+      "end_utc": "2026-11-24T04:27:09.098219+00:00"
+    },
+    {
+      "name": "generate-synthetic-files",
+      "command": [
+        "C:/Users/Administrator/.codex/outputs/eightzoom-neural-runtime/Scripts/python.exe",
+        "-m",
+        "verification.sharingan_runtime.generate"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:27:09.353068+00:00",
+      "reserved_seconds": 122.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 23240,
+      "exit_code": 0,
+      "wall_seconds": 7.609000000171363,
+      "cpu_seconds_sampled_lower_bound": 4.546875,
+      "peak_tree_rss_bytes_sampled": 23273472,
+      "end_utc": "2026-11-24T04:27:16.963161+00:00"
+    },
+    {
+      "name": "upstream-small-contexts",
+      "command": [
+        "experiments/generated/sharingan-runtime-v1/target/release/sharingan-runtime-pilot.exe",
+        "contexts",
+        "E:/eightzoom-runtime-compat-v1/buckets-synthetic"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:27:26.575426+00:00",
+      "reserved_seconds": 62.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 57036,
+      "exit_code": 0,
+      "wall_seconds": 0.25,
+      "cpu_seconds_sampled_lower_bound": 0.1875,
+      "peak_tree_rss_bytes_sampled": 394977280,
+      "end_utc": "2026-11-24T04:27:26.815120+00:00"
+    },
+    {
+      "name": "independent-small-fixture",
+      "command": [
+        "C:/Users/Administrator/.codex/outputs/eightzoom-neural-runtime/Scripts/python.exe",
+        "-m",
+        "verification.sharingan_runtime.analyze",
+        "fixture"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:28:57.770910+00:00",
+      "reserved_seconds": 32.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 26692,
+      "exit_code": 0,
+      "wall_seconds": 0.06300000008195639,
+      "cpu_seconds_sampled_lower_bound": 0.015625,
+      "peak_tree_rss_bytes_sampled": 12173312,
+      "end_utc": "2026-11-24T04:28:57.833388+00:00"
+    },
+    {
+      "name": "native-small-query",
+      "command": [
+        "experiments/generated/sharingan-runtime-v1/target/release/sharingan-runtime-pilot.exe",
+        "query",
+        "E:/eightzoom-runtime-compat-v1/legal-contexts.plcp",
+        "E:/eightzoom-runtime-compat-v1/buckets-synthetic"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:28:57.890199+00:00",
+      "reserved_seconds": 32.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 57936,
+      "exit_code": 0,
+      "wall_seconds": 0.1869999999180436,
+      "cpu_seconds_sampled_lower_bound": 0.140625,
+      "peak_tree_rss_bytes_sampled": 461459456,
+      "end_utc": "2026-11-24T04:28:58.079773+00:00"
+    },
+    {
+      "name": "independent-query-check",
+      "command": [
+        "C:/Users/Administrator/.codex/outputs/eightzoom-neural-runtime/Scripts/python.exe",
+        "-m",
+        "verification.sharingan_runtime.analyze",
+        "verify"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:28:58.137110+00:00",
+      "reserved_seconds": 32.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 40628,
+      "exit_code": 0,
+      "wall_seconds": 0.06199999991804361,
+      "cpu_seconds_sampled_lower_bound": 0.015625,
+      "peak_tree_rss_bytes_sampled": 4440064,
+      "end_utc": "2026-11-24T04:28:58.201690+00:00"
+    },
+    {
+      "name": "native-1g-bench-r1",
+      "command": [
+        "experiments/generated/sharingan-runtime-v1/target/release/sharingan-runtime-pilot.exe",
+        "bench",
+        "E:/eightzoom-runtime-compat-v1/stress-1g.plcp"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:29:22.541618+00:00",
+      "reserved_seconds": 92.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 2648,
+      "exit_code": 0,
+      "wall_seconds": 0.8910000002942979,
+      "cpu_seconds_sampled_lower_bound": 0.8125,
+      "peak_tree_rss_bytes_sampled": 429686784,
+      "end_utc": "2026-11-24T04:29:23.432892+00:00"
+    },
+    {
+      "name": "native-1g-bench-r2",
+      "command": [
+        "experiments/generated/sharingan-runtime-v1/target/release/sharingan-runtime-pilot.exe",
+        "bench",
+        "E:/eightzoom-runtime-compat-v1/stress-1g.plcp"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:29:23.490391+00:00",
+      "reserved_seconds": 92.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 57556,
+      "exit_code": 0,
+      "wall_seconds": 0.875,
+      "cpu_seconds_sampled_lower_bound": 0.8125,
+      "peak_tree_rss_bytes_sampled": 429174784,
+      "end_utc": "2026-11-24T04:29:24.374767+00:00"
+    },
+    {
+      "name": "native-1g-bench-r3",
+      "command": [
+        "experiments/generated/sharingan-runtime-v1/target/release/sharingan-runtime-pilot.exe",
+        "bench",
+        "E:/eightzoom-runtime-compat-v1/stress-1g.plcp"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:29:24.430249+00:00",
+      "reserved_seconds": 92.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 7472,
+      "exit_code": 0,
+      "wall_seconds": 0.875,
+      "cpu_seconds_sampled_lower_bound": 0.8125,
+      "peak_tree_rss_bytes_sampled": 429654016,
+      "end_utc": "2026-11-24T04:29:25.312682+00:00"
+    },
+    {
+      "name": "upstream-native-serve-build-offline",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "sharingan-serve",
+        "--config",
+        "profile.release.panic=\"unwind\"",
+        "--target-dir",
+        "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/sharingan-runtime-v1/target"
+      ],
+      "cwd": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/sharingan-runtime-v1/upstream",
+      "start_utc": "2026-11-24T04:30:20.139909+00:00",
+      "reserved_seconds": 182.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 57392,
+      "exit_code": 101,
+      "wall_seconds": 0.125,
+      "cpu_seconds_sampled_lower_bound": 0.0625,
+      "peak_tree_rss_bytes_sampled": 53223424,
+      "end_utc": "2026-11-24T04:30:20.261672+00:00"
+    },
+    {
+      "name": "native-upstream-quantization-test",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--offline",
+        "--locked",
+        "-p",
+        "blueprint",
+        "quantize_sums_to_255_and_is_close",
+        "--target-dir",
+        "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/sharingan-runtime-v1/target"
+      ],
+      "cwd": "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/sharingan-runtime-v1/upstream",
+      "start_utc": "2026-11-24T04:32:26.377243+00:00",
+      "reserved_seconds": 62.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 55736,
+      "exit_code": 0,
+      "wall_seconds": 0.125,
+      "cpu_seconds_sampled_lower_bound": 0.0625,
+      "peak_tree_rss_bytes_sampled": 54005760,
+      "end_utc": "2026-11-24T04:32:26.498252+00:00"
+    },
+    {
+      "name": "final-python-fixture-tests",
+      "command": [
+        "C:/Users/Administrator/.codex/outputs/eightzoom-neural-runtime/Scripts/python.exe",
+        "-m",
+        "unittest",
+        "verification.sharingan_runtime.test_fixture"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:33:53.592147+00:00",
+      "reserved_seconds": 32.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 57008,
+      "exit_code": 0,
+      "wall_seconds": 0.125,
+      "cpu_seconds_sampled_lower_bound": 0.015625,
+      "peak_tree_rss_bytes_sampled": 4440064,
+      "end_utc": "2026-11-24T04:33:53.715624+00:00"
+    },
+    {
+      "name": "publish-runtime-results",
+      "command": [
+        "C:/Users/Administrator/.codex/outputs/eightzoom-neural-runtime/Scripts/python.exe",
+        "-m",
+        "verification.sharingan_runtime.publish"
+      ],
+      "cwd": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1",
+      "start_utc": "2026-11-24T04:33:53.773612+00:00",
+      "reserved_seconds": 62.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 38292,
+      "exit_code": 0,
+      "wall_seconds": 0.6559999999590218,
+      "cpu_seconds_sampled_lower_bound": 0.609375,
+      "peak_tree_rss_bytes_sampled": 23097344,
+      "end_utc": "2026-11-24T04:33:54.436833+00:00"
+    }
+  ]
+}
