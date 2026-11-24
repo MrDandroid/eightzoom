@@ -1,0 +1,899 @@
+{
+  "format": "zoom8-dense-maturation-independent-addendum-v1",
+  "archive_relation": "Subsequent addendum outside the existing immutable manifest; prior archive manifest/payloads unchanged.",
+  "selfplay_learning": "SUPPORTED_DEVELOPMENT_AT_RESOURCE_BOUND_750K",
+  "replacement": "NOT_ESTABLISHED",
+  "teacher_used": false,
+  "reserved_final_deck_seed": 9080199,
+  "reserved_final_deck_used": false,
+  "completion": {
+    "actual_common_iterations": 750000,
+    "original_target_iterations": 1000000,
+    "original_1M_target_completed": false,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "reason": "host available-RAM guard stopped 1M startup; target amended to common750k before evaluation outcomes",
+    "ram_stop": "available_ram_below4GiB",
+    "ram_stop_wall_seconds": 8.113880395889282,
+    "target_frozen_utc": "2026-11-24T19:48:50.154151+00:00",
+    "evaluation_start_utc": "2026-11-24T19:58:06.632314+00:00",
+    "target_frozen_before_evaluation": true,
+    "training_process_wall_seconds_including_failed_attempt": 632.364590883255
+  },
+  "verification": {
+    "passed": true,
+    "raw_native_sha256": "7a81e42a18a6544afd2573c77734329efc5920e2bcf084faa5345bc9bf31714d",
+    "raw_cluster_rows": 196608,
+    "baseline_cluster_rows": 49152,
+    "hands_per_arm": 196608,
+    "hero_seats": 8,
+    "independent_deal_clusters": 8192,
+    "bound_model_exports": 6,
+    "intervals_recomputed": 336,
+    "marginal_tail_reports_recomputed": 10,
+    "illegal": 0,
+    "conservation_failures": 0,
+    "shape_mismatches": 0,
+    "scope": "Strict native row/summary/source-action/model-integrity validation, then separate raw-array recomputation of means, paired covariance normal intervals and sorted real marginal tails. No models or snapshots loaded."
+  },
+  "maturation_750k_minus_200k": {
+    "pooled": {
+      "net_bb100": 97.5196016099718,
+      "ci95": [
+        72.43681234778113,
+        122.60239087216247
+      ],
+      "se_bb100": 12.797341460301364,
+      "independent_deal_clusters": 8192
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": 220.5279693603516,
+        "ci95": [
+          183.14620483594837,
+          257.9097338847548
+        ],
+        "se_bb100": 19.072328838981242,
+        "independent_deal_clusters": 8192
+      },
+      "categorical_spend_budget": {
+        "net_bb100": -12.837163289388014,
+        "ci95": [
+          -30.981617884850778,
+          5.307291306074751
+        ],
+        "se_bb100": 9.257374793603452,
+        "independent_deal_clusters": 8192
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 84.86799875895184,
+        "ci95": [
+          24.103131449321033,
+          145.63286606858264
+        ],
+        "se_bb100": 31.00248332124021,
+        "independent_deal_clusters": 8192
+      }
+    },
+    "by_position": [
+      {
+        "net_bb100": 169.1424357096354,
+        "ci95": [
+          104.4100284768726,
+          233.87484294239823
+        ],
+        "se_bb100": 33.02673838406266,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": 110.31171332465277,
+        "ci95": [
+          43.80510469910192,
+          176.81832195020363
+        ],
+        "se_bb100": 33.93194317630146,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": 66.789794921875,
+        "ci95": [
+          3.2782826965187795,
+          130.30130714723123
+        ],
+        "se_bb100": 32.40383276803889,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -54.532945421006914,
+        "ci95": [
+          -139.27258248037242,
+          30.206691638358578
+        ],
+        "se_bb100": 43.2345087037579,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": 47.91901312934027,
+        "ci95": [
+          -30.607696245257486,
+          126.44572250393803
+        ],
+        "se_bb100": 40.064647640100894,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": 73.74304877387155,
+        "ci95": [
+          3.2591085360792107,
+          144.22698901166387
+        ],
+        "se_bb100": 35.96119399887364,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": 173.48180474175345,
+        "ci95": [
+          109.49622232258186,
+          237.46738716092506
+        ],
+        "se_bb100": 32.645705315903875,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": 193.3019476996528,
+        "ci95": [
+          127.13659974694569,
+          259.4672956523599
+        ],
+        "se_bb100": 33.75783058811587,
+        "independent_deal_clusters": 8192
+      }
+    ],
+    "per_seed": [
+      {
+        "name": "seed-11:average-dense-750000 minus average-dense-200000",
+        "overall": {
+          "net_bb100": 90.44271850585938,
+          "ci95": [
+            51.80678894321655,
+            129.0786480685022
+          ],
+          "se_bb100": 19.712208960532053,
+          "independent_deal_clusters": 8192
+        },
+        "by_source": {
+          "rank_price_tree": {
+            "net_bb100": 229.73542785644528,
+            "ci95": [
+              174.29745652341623,
+              285.1733991894743
+            ],
+            "se_bb100": 28.284679251545434,
+            "independent_deal_clusters": 8192
+          },
+          "categorical_spend_budget": {
+            "net_bb100": -16.93177032470703,
+            "ci95": [
+              -47.87384439832077,
+              14.010303748906711
+            ],
+            "se_bb100": 15.786772486537624,
+            "independent_deal_clusters": 8192
+          },
+          "synthetic_stochastic_lag": {
+            "net_bb100": 58.52449798583985,
+            "ci95": [
+              -36.886951720217475,
+              153.93594769189718
+            ],
+            "se_bb100": 48.67931107451904,
+            "independent_deal_clusters": 8192
+          }
+        }
+      },
+      {
+        "name": "seed-22:average-dense-750000 minus average-dense-200000",
+        "overall": {
+          "net_bb100": 118.23695627848308,
+          "ci95": [
+            79.6688639978659,
+            156.80504855910027
+          ],
+          "se_bb100": 19.677598102355706,
+          "independent_deal_clusters": 8192
+        },
+        "by_source": {
+          "rank_price_tree": {
+            "net_bb100": 247.73521423339844,
+            "ci95": [
+              192.23356137634536,
+              303.23686709045154
+            ],
+            "se_bb100": 28.317169825027083,
+            "independent_deal_clusters": 8192
+          },
+          "categorical_spend_budget": {
+            "net_bb100": -27.050704956054684,
+            "ci95": [
+              -56.87328122735863,
+              2.7718713152492604
+            ],
+            "se_bb100": 15.21560013842038,
+            "independent_deal_clusters": 8192
+          },
+          "synthetic_stochastic_lag": {
+            "net_bb100": 134.02635955810544,
+            "ci95": [
+              38.685754216616104,
+              229.3669648995948
+            ],
+            "se_bb100": 48.64316599055579,
+            "independent_deal_clusters": 8192
+          }
+        }
+      },
+      {
+        "name": "seed-33:average-dense-750000 minus average-dense-200000",
+        "overall": {
+          "net_bb100": 83.87913004557291,
+          "ci95": [
+            44.875746135762334,
+            122.88251395538347
+          ],
+          "se_bb100": 19.8996856682707,
+          "independent_deal_clusters": 8192
+        },
+        "by_source": {
+          "rank_price_tree": {
+            "net_bb100": 184.11326599121094,
+            "ci95": [
+              128.28543225071536,
+              239.94109973170652
+            ],
+            "se_bb100": 28.483588643109996,
+            "independent_deal_clusters": 8192
+          },
+          "categorical_spend_budget": {
+            "net_bb100": 5.470985412597659,
+            "ci95": [
+              -24.60195565883714,
+              35.54392648403246
+            ],
+            "se_bb100": 15.343337281344287,
+            "independent_deal_clusters": 8192
+          },
+          "synthetic_stochastic_lag": {
+            "net_bb100": 62.05313873291015,
+            "ci95": [
+              -34.23584106233178,
+              158.34211852815207
+            ],
+            "se_bb100": 49.127030507776496,
+            "independent_deal_clusters": 8192
+          }
+        }
+      }
+    ]
+  },
+  "actual_runtime_results": {
+    "late": {
+      "overall": {
+        "net_bb100": 156.41423458523218,
+        "ci95": [
+          113.18362598443628,
+          199.64484318602808
+        ],
+        "se_bb100": 22.056432959589742,
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -848.4939346313477,
+          "ci95": [
+            -908.8186811014882,
+            -788.1691881612071
+          ],
+          "se_bb100": 30.77793187252067,
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 804.7391459147136,
+          "ci95": [
+            767.9568762084314,
+            841.5214156209959
+          ],
+          "se_bb100": 18.7664641358583,
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 512.9974924723307,
+          "ci95": [
+            406.2900230886791,
+            619.7049618559822
+          ],
+          "se_bb100": 54.4425864202304,
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_position": [
+        {
+          "net_bb100": 114.33206515842014,
+          "ci95": [
+            -40.18744888915322,
+            268.8515792059935
+          ],
+          "se_bb100": 78.836486758966,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 40.14687771267366,
+          "ci95": [
+            -116.66648039602826,
+            196.9602358213756
+          ],
+          "se_bb100": 80.00681536158261,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": -92.07231987847223,
+          "ci95": [
+            -251.06451911492576,
+            66.9198793579813
+          ],
+          "se_bb100": 81.11846899819058,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 355.56136067708326,
+          "ci95": [
+            238.74654753751747,
+            472.37617381664904
+          ],
+          "se_bb100": 59.59939445896213,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 433.1064724392361,
+          "ci95": [
+            291.2885328794902,
+            574.9244119989819
+          ],
+          "se_bb100": 72.35609161211524,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 223.66486273871527,
+          "ci95": [
+            79.17909667555037,
+            368.1506288018802
+          ],
+          "se_bb100": 73.7172275832474,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 154.18680148654508,
+          "ci95": [
+            8.228314663935578,
+            300.1452883091546
+          ],
+          "se_bb100": 74.46861572582118,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 22.387756347656172,
+          "ci95": [
+            -126.18199936123969,
+            170.95751205655202
+          ],
+          "se_bb100": 75.80089576984483,
+          "independent_deal_clusters": 8192
+        }
+      ],
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      }
+    },
+    "early": {
+      "overall": {
+        "net_bb100": 58.894632975260386,
+        "ci95": [
+          12.198235464632724,
+          105.59103048588804
+        ],
+        "se_bb100": 23.824692607463092,
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1069.0219039916992,
+          "ci95": [
+            -1137.2342263400178,
+            -1000.8095816433807
+          ],
+          "se_bb100": 34.80220527975433,
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 817.5763092041017,
+          "ci95": [
+            778.3959559159184,
+            856.7566624922849
+          ],
+          "se_bb100": 19.989976167440457,
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 428.12949371337885,
+          "ci95": [
+            316.06329404052894,
+            540.1956933862288
+          ],
+          "se_bb100": 57.17663248614791,
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_position": [
+        {
+          "net_bb100": -54.81037055121531,
+          "ci95": [
+            -211.76235413271257,
+            102.14161303028197
+          ],
+          "se_bb100": 80.07754264362106,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": -70.1648356119791,
+          "ci95": [
+            -229.62540103701886,
+            89.29572981306066
+          ],
+          "se_bb100": 81.357431339306,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": -158.8621148003472,
+          "ci95": [
+            -321.47005891924573,
+            3.7458293185513583
+          ],
+          "se_bb100": 82.96323679535641,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 410.0943060980903,
+          "ci95": [
+            254.4441735589352,
+            565.7444386372455
+          ],
+          "se_bb100": 79.41333292814038,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 385.1874593098958,
+          "ci95": [
+            219.15514675220464,
+            551.219771867587
+          ],
+          "se_bb100": 84.71036354984244,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": 149.92181396484366,
+          "ci95": [
+            -9.494489076567902,
+            309.33811700625523
+          ],
+          "se_bb100": 81.33484849051611,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": -19.29500325520841,
+          "ci95": [
+            -174.0319457612595,
+            135.4419392508427
+          ],
+          "se_bb100": 78.94741964594444,
+          "independent_deal_clusters": 8192
+        },
+        {
+          "net_bb100": -170.9141913519966,
+          "ci95": [
+            -324.3884763578992,
+            -17.439906346094034
+          ],
+          "se_bb100": 78.30320663566458,
+          "independent_deal_clusters": 8192
+        }
+      ],
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      }
+    },
+    "baselines": {
+      "uniform": {
+        "overall": {
+          "net_bb100": -316.9076385498047,
+          "ci95": [
+            -379.6512878813612,
+            -254.1639892182482
+          ],
+          "se_bb100": 32.012065985488015,
+          "independent_deal_clusters": 8192
+        },
+        "by_source": {
+          "rank_price_tree": {
+            "net_bb100": -1484.536361694336,
+            "ci95": [
+              -1574.5623850769477,
+              -1394.5103383117241
+            ],
+            "se_bb100": 45.931644582965255,
+            "independent_deal_clusters": 8192
+          },
+          "categorical_spend_budget": {
+            "net_bb100": 980.7687911987305,
+            "ci95": [
+              930.9116044095422,
+              1030.6259779879188
+            ],
+            "se_bb100": 25.437340198565455,
+            "independent_deal_clusters": 8192
+          },
+          "synthetic_stochastic_lag": {
+            "net_bb100": -446.95534515380865,
+            "ci95": [
+              -593.722164907104,
+              -300.1885254005133
+            ],
+            "se_bb100": 74.88103048637517,
+            "independent_deal_clusters": 8192
+          }
+        },
+        "by_position": [
+          {
+            "net_bb100": -196.35951741536465,
+            "ci95": [
+              -385.172847759603,
+              -7.546187071126326
+            ],
+            "se_bb100": 96.33333180828487,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -122.06054687499997,
+            "ci95": [
+              -308.5671654581895,
+              64.44607170818955
+            ],
+            "se_bb100": 95.15643805264772,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -122.31353759765626,
+            "ci95": [
+              -306.6537860636002,
+              62.02671086828768
+            ],
+            "se_bb100": 94.05114717650201,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -491.6071370442709,
+            "ci95": [
+              -690.9566999344197,
+              -292.25757415412215
+            ],
+            "se_bb100": 101.70896065823918,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -550.9045613606771,
+            "ci95": [
+              -741.7862663674905,
+              -360.02285635386374
+            ],
+            "se_bb100": 97.38862500347619,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -377.3345336914063,
+            "ci95": [
+              -567.7318048415655,
+              -186.93726254124712
+            ],
+            "se_bb100": 97.1414648725302,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -365.9952189127605,
+            "ci95": [
+              -553.9880454533168,
+              -178.0023923722042
+            ],
+            "se_bb100": 95.91470741865116,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -308.6860555013021,
+            "ci95": [
+              -495.467233287661,
+              -121.9048777149433
+            ],
+            "se_bb100": 95.2965192787545,
+            "independent_deal_clusters": 8192
+          }
+        ],
+        "tails": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        }
+      },
+      "fold_free_check": {
+        "overall": {
+          "net_bb100": -36.62868754069011,
+          "ci95": [
+            -36.865855766212455,
+            -36.39151931516776
+          ],
+          "se_bb100": 0.12100419669507621,
+          "independent_deal_clusters": 8192
+        },
+        "by_source": {
+          "rank_price_tree": {
+            "net_bb100": -23.683502197265625,
+            "ci95": [
+              -24.33073432022668,
+              -23.03627007430457
+            ],
+            "se_bb100": 0.3302204708984974,
+            "independent_deal_clusters": 8192
+          },
+          "categorical_spend_budget": {
+            "net_bb100": -43.309326171875,
+            "ci95": [
+              -43.50725944919869,
+              -43.11139289455131
+            ],
+            "se_bb100": 0.10098636598147427,
+            "independent_deal_clusters": 8192
+          },
+          "synthetic_stochastic_lag": {
+            "net_bb100": -42.89323425292969,
+            "ci95": [
+              -43.046466795539025,
+              -42.74000171032035
+            ],
+            "se_bb100": 0.07817986867823433,
+            "independent_deal_clusters": 8192
+          }
+        },
+        "by_position": [
+          {
+            "net_bb100": -50.0,
+            "ci95": [
+              -50.0,
+              -50.0
+            ],
+            "se_bb100": 0.0,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -100.0,
+            "ci95": [
+              -100.0,
+              -100.0
+            ],
+            "se_bb100": 0.0,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": -143.02950032552081,
+            "ci95": [
+              -144.9268461296996,
+              -141.13215452134202
+            ],
+            "se_bb100": 0.9680335735606097,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_bb100": 0.0,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_bb100": 0.0,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_bb100": 0.0,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_bb100": 0.0,
+            "independent_deal_clusters": 8192
+          },
+          {
+            "net_bb100": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "se_bb100": 0.0,
+            "independent_deal_clusters": 8192
+          }
+        ],
+        "tails": {
+          "cvar10_bb": -2.0,
+          "worst10_mean_bb": -2.0,
+          "worst_hand_bb": -2.0
+        }
+      }
+    }
+  },
+  "checkpoint_metadata": [
+    {
+      "seed": 11,
+      "common_target": 750000,
+      "player_traversals": 6000000,
+      "retained_500k_metadata_matches_amendment": true,
+      "snapshot_count_500k": 11,
+      "snapshot_count_750k": 16,
+      "snapshot_500k_sha256": "2d5721f01012c85821c4e3555ae1b3237f202fed8b9c5516b11ccf343e3ddded",
+      "snapshot_750k_sha256": "034aba9ad6350d6daeac2d8d989418c327a9b328334f79ceef9bf53f94862d4d",
+      "checkpoint_750k_sha256": "f78d81cdf555ea98a3dee166efbb951ec54f508e3a6bfdce94ec9ac7d5171f23",
+      "export_750k_sha256": "6b2404767977d8bd79cf70436438b059df3e26bce6eed8d655191c762f2a3bf3",
+      "runtime_store_budget_gb": 4.0
+    },
+    {
+      "seed": 22,
+      "common_target": 750000,
+      "player_traversals": 6000000,
+      "retained_500k_metadata_matches_amendment": true,
+      "snapshot_count_500k": 11,
+      "snapshot_count_750k": 16,
+      "snapshot_500k_sha256": "c96352bb791bc1d10d3396f8b8bbebc1a34fef529c4ff7a7931fa0855bf93b6d",
+      "snapshot_750k_sha256": "ee0af78eba13b83ca9526e034541c96d67f2de285893c76ef537225c8a7c6951",
+      "checkpoint_750k_sha256": "ffa074897030db188945ae830f756cc1cec094bfe5d9c248490098a69dc17419",
+      "export_750k_sha256": "59972e11f87e054bfbbb2c8d06270f28bd955236bf06624545df7b14de01d758",
+      "runtime_store_budget_gb": 4.0
+    },
+    {
+      "seed": 33,
+      "common_target": 750000,
+      "player_traversals": 6000000,
+      "retained_500k_metadata_matches_amendment": true,
+      "snapshot_count_500k": 11,
+      "snapshot_count_750k": 16,
+      "snapshot_500k_sha256": "2160017f9ea1a813c8186865739c4d7c1bbeda58a0951ba4b1998194defb4040",
+      "snapshot_750k_sha256": "d08280d6ceac07076af69e8bad32f685158ff3bc8032a4af60d26202c54b6cff",
+      "checkpoint_750k_sha256": "7b0869158252a5c96e01bf4bc0ffe5d18ef297dccab99c1c61faa7e0c899f158",
+      "export_750k_sha256": "7252670c261c25d7a7fbacc961eeee4c46408a55cfc503556714efd302257605",
+      "runtime_store_budget_gb": 4.0
+    }
+  ],
+  "inputs": [
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\resource-target-results.json",
+      "bytes": 174897,
+      "sha256": "818b9ad8418ea4fbe3e4c56e5b7b7f2f9360b4d1f7ba0feb688c98908e46fa6b"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\completed-partial.json",
+      "bytes": 467,
+      "sha256": "cfd3ebfe0150f056f63e29bcad1bb900f357e9e6b5d2a8ebcc16f02eaac1e7a0"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\resource-target-freeze.json",
+      "bytes": 5412,
+      "sha256": "af2bdb25ef38c75557c59d3a21f9f76521b354113f04115117b25d30d25ac4bd"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\freeze.json",
+      "bytes": 7437,
+      "sha256": "a478483b0e1b9595f41715be41e17bec08f7b1fb2496015b8a37da004a6a87d8"
+    },
+    {
+      "path": "experiments\\generated\\zoom8-dense-maturation-v1\\train-11-1000000.result.json",
+      "bytes": 1080,
+      "sha256": "5f7410ada0675e5f6bc4ac8ae54f2ae55e21ef58069f43ce9128ccf589c59d1a"
+    },
+    {
+      "path": "experiments\\generated\\zoom8-dense-maturation-v1\\evaluate-resource-target-native.result.json",
+      "bytes": 1717,
+      "sha256": "a246a5a1942b121e6936ddfe78fd59553825ed5e9237ca10aff774f0d67abbc3"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\checkpoint-500000\\complete.json",
+      "bytes": 1207,
+      "sha256": "c0b3759f6f60d658b1a957a6028fc6b164a62243b9be03598d2be33421089e7b"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\checkpoint-750000\\complete.json",
+      "bytes": 1209,
+      "sha256": "cafbfc66320d5957e17b1a92d5b681b031f889358f4d6fdb625fea8c1a97b79b"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin.export.json",
+      "bytes": 1370,
+      "sha256": "02b34e689b3af0e464a20b0a4d6044a0cd640ebc171f1280da768a74a6adb12b"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-22\\checkpoint-500000\\complete.json",
+      "bytes": 1207,
+      "sha256": "6076f5d09872494bbdbe85e9b5a1c3fafe29bee4dd747bb44ae50afe4f5411d0"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-22\\checkpoint-750000\\complete.json",
+      "bytes": 1209,
+      "sha256": "62ef9706da3f99011839ab09d341ff616efd01abca892cfb604f410a28a0fe29"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-22\\average-dense-750000.bin.export.json",
+      "bytes": 1370,
+      "sha256": "8ca55e557692e0e641610fe27919b6a8bc8db2e9b48f3f67624adba7c0f03bdf"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-33\\checkpoint-500000\\complete.json",
+      "bytes": 1207,
+      "sha256": "3bfb7df4e44d7417b17e8703f96d2a5701b49095f50121ee462bf0a8a65ac4ff"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-33\\checkpoint-750000\\complete.json",
+      "bytes": 1209,
+      "sha256": "a43b3f6c6baf28ecfa03fe82681fa738fce717e26e139324bca4ae7a2f2afcd2"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-33\\average-dense-750000.bin.export.json",
+      "bytes": 1370,
+      "sha256": "8eefa01f2026373e2bd82b1039ae6f0d4288d766692dfd47db00f0acc0cb9164"
+    }
+  ],
+  "model_sha256": {
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\average-dense-200000.bin": "7fd83d14d197945320c996ad86689b2b61dd7edc7fd8ca18c09050549e5564dd",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\average-dense-200000.bin": "4e1e89c789f7d41e48c415f9ea4eef888e358e7c81e0d6e22736222c654880dd",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\average-dense-200000.bin": "550c047e7545986eb7b8fbfb706a8fb92329948f69c744a1cda5bbb416c1031e",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin": "6b2404767977d8bd79cf70436438b059df3e26bce6eed8d655191c762f2a3bf3",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-22\\average-dense-750000.bin": "59972e11f87e054bfbbb2c8d06270f28bd955236bf06624545df7b14de01d758",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-33\\average-dense-750000.bin": "7252670c261c25d7a7fbacc961eeee4c46408a55cfc503556714efd302257605"
+  },
+  "negative_findings": [
+    "The planned1M experiment did not complete;750k is the recorded resource-bound target, not a renamed1M success.",
+    "All three750k seeds improve development returns, but rank-price-tree remains severely losing.",
+    "Both200k and750k mixture CVaR10 are -200BB and worst hand is -200BB; learning gains do not establish acceptable tail risk or replacement readiness."
+  ],
+  "limitations": [
+    "Development-only fixed synthetic fields; no human-strength, off-menu robustness or product-promotion claim.",
+    "Nominal normal95 intervals use independent full-deck clusters across all fields/positions/seeds; no sequential or multiplicity correction.",
+    "Seed-mixture expectation means random per-hand policy selection; actual tails concatenate member hand marginals rather than averaging wallets.",
+    "Checkpoint/snapshot hashes are preserved metadata values, not fresh reads of GB files. Original500k snapshot files are present and their metadata matches the frozen parent records.",
+    "Frozen bucket SHA records are compared, not rehashed. Positive learning signal is at a reduced target; original1M criterion remains uncompleted."
+  ]
+}
