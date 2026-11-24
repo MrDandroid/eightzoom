@@ -43,10 +43,14 @@ def inventory():
         model_root=str(ROOT),model_root_logical_file_bytes=sum(p.stat().st_size for p in files),
         measured_jobs=len(jobs),measured_job_wall_seconds_sum=sum(j['wall_seconds']for j in jobs),
         sampled_job_cpu_seconds_sum=sum(j['sampled_cpu_seconds']for j in jobs),
-        sampled_peak_single_process_rss=max((j['sampled_peak_rss']for j in jobs),default=0),
+        sampled_peak_single_process_rss=max((j.get('largest_process_rss',j['sampled_peak_rss'])for j in jobs),default=0),
+        sampled_peak_owned_tree_working_set_sum=max((j['sampled_peak_rss']for j in jobs if j.get('metric_scope')=='owned_process_tree'),default=None),
+        measurement_scope_counts={scope:sum(j.get('metric_scope','legacy_launched_process')==scope for j in jobs)
+            for scope in ('owned_process_tree','legacy_launched_process')},
         resource_stops=[dict(name=j['name'],reason=j['stop_reason'])for j in jobs if j['stop_reason']],
         limitations=['Wall time sums include overlapping jobs and do not equal elapsed project time.',
             'Active jobs are not included until their result is committed. RAM peaks are sampled every 0.5s.',
+            'Legacy jobs measured only the launched process: Python launcher/compiler child costs were not fully counted. New owned_process_tree jobs include descendants; summed working sets can double-count shared pages.',
             'Logical file sizes do not independently measure physical disk allocation.',
             'Player traversals, visited decision nodes, and complete evaluation hands are distinct units.',
             'Training counts do not establish learning quality or human playing strength.'])

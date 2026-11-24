@@ -54,6 +54,20 @@ struct Config {
     buckets: PathBuf,
     bucket_hashes: std::collections::BTreeMap<String, String>,
     checkpoint_every: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    extra_average_interval: Option<u64>,
+}
+
+impl Config {
+    fn validate_training_profile(&self) -> Result<(), String> {
+        self.game.validate()?;
+        match (self.format.as_str(), self.extra_average_interval) {
+            ("zoom8-selfplay-config-v2", None) => Ok(()),
+            ("zoom8-selfplay-config-v3", Some(10))
+                if self.game == GameConfig::default() && self.schedule.strategy_interval == 1000 => Ok(()),
+            _ => Err("expected v2 with no extra averaging, or v3 target 200BB profile with extra_average_interval=10 and unchanged base strategy_interval=1000".into()),
+        }
+    }
 }
 
 fn hash(path: &Path) -> String {
@@ -178,8 +192,7 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
 
 fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
-    config.game.validate().unwrap();
-    assert_eq!(config.format, "zoom8-selfplay-config-v2");
+    config.validate_training_profile().unwrap();
     assert_eq!(config.bucket_hashes, bucket_hashes(&config.buckets), "bucket artifacts changed");
     assert!(target <= config.planned_iterations && seconds > 0);
     assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
@@ -214,6 +227,7 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     trainer.snapshot_every = config.snapshot_every;
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.deadline = Some(Instant::now() + Duration::from_secs(seconds));
+    trainer.extra_average_interval = config.extra_average_interval;
     let mut previous = committed.map(|(_, path)| path);
     let started = Instant::now();
     trainer.run(start, target, |trainer, iteration, _| {
@@ -247,7 +261,13 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
             "stage_iterations":trainer.iterations.load(Relaxed),"stage_nodes":trainer.nodes.load(Relaxed),
             "visits_by_street":trainer.visits_by_street.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
             "regret_update_calls_by_street":trainer.regret_updates.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
-            "average_trigger_calls":trainer.average_triggers.load(Relaxed),"infosets":trainer.store.infosets(),
+            "average_trigger_calls":trainer.average_triggers.load(Relaxed),
+            "base_average_trigger_calls":trainer.base_average_triggers.load(Relaxed),
+            "extra_average_trigger_calls":trainer.extra_average_triggers.load(Relaxed),
+            "average_trigger_calls_scope":"current process/stage; total = base + extra; one call per sampled player context",
+            "extra_average_interval":trainer.extra_average_interval,
+            "extra_average_rng_domain":trainer.extra_average_interval.map(|_|format!("0x{:016X}",zoom8_mccfr::trainer::EXTRA_AVERAGE_DOMAIN)),
+            "infosets":trainer.store.infosets(),
             "slots":trainer.store.used_slots(),"full":trainer.store.is_full(),"collisions":trainer.store.collisions(),
             "seconds_including_checkpoint":started.elapsed().as_secs_f64(),"new_snapshot":fold,"seed":config.seed,
             "rules":"zoom8-200bb-1-2-4-rake-v1","teacher_used":false,
@@ -275,6 +295,7 @@ fn main() {
                     prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000},
                 snapshot_every:10000,batch_size:1000,buckets:PathBuf::from("E:/eightzoom-real-v1-20261124/buckets-200"),
                 bucket_hashes:bucket_hashes(Path::new("E:/eightzoom-real-v1-20261124/buckets-200")),checkpoint_every:10000,
+                extra_average_interval:None,
             };
             write_new(Path::new(&args[1]), &config);
         }
@@ -291,6 +312,45 @@ fn main() {
             export_with_mode(Path::new(&args[1]), Path::new(&args[2]), snapshot::ExportMode::AverageOrUniform);
         }
         _ => panic!("expected init, train, export or export-average"),
+    }
+}
+
+#[cfg(test)]
+mod profile_tests {
+    use super::*;
+    fn legacy_config() -> Config {
+        serde_json::from_value(json!({
+            "format":"zoom8-selfplay-config-v2","game":GameConfig::default(),"sizing":BetSizing::default(),
+            "seed":11,"planned_iterations":200000,"threads":1,"memory_gb":1.5,
+            "schedule":{"discount_interval":1000,"lcfr_until":10000,"prune_after":5000,
+                "prune_prob":0.95,"prune_threshold":-300000000,"strategy_interval":1000,"avg_after":10000},
+            "snapshot_every":50000,"checkpoint_every":50000,"batch_size":1000,
+            "buckets":"unused-test-path","bucket_hashes":{}
+        })).unwrap()
+    }
+    #[test]
+    fn averaging_density_profile_is_explicit_and_legacy_v2_defaults_to_none() {
+        let mut config = legacy_config();
+        assert_eq!(config.extra_average_interval,None);
+        assert!(config.validate_training_profile().is_ok());
+        assert!(serde_json::to_value(&config).unwrap().get("extra_average_interval").is_none());
+        config.extra_average_interval = Some(10);
+        assert!(config.validate_training_profile().is_err(),"v2 must never silently enable extra averaging");
+        config.format = "zoom8-selfplay-config-v3".into();
+        assert!(config.validate_training_profile().is_ok());
+        for interval in [None,Some(0),Some(20)] {
+            config.extra_average_interval = interval;
+            assert!(config.validate_training_profile().is_err());
+        }
+        config.extra_average_interval = Some(10);
+        config.schedule.strategy_interval = 10;
+        assert!(config.validate_training_profile().is_err(),"base strategy interval must remain 1000");
+        config.schedule.strategy_interval = 1000;
+        config.game.stacks[0] = 20_000;
+        assert!(config.validate_training_profile().is_err(),"v3 experiment requires target 200BB profile");
+        config.game = GameConfig::default();
+        config.format = "unversioned".into();
+        assert!(config.validate_training_profile().is_err());
     }
 }
 

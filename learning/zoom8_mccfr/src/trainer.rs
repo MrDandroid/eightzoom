@@ -75,6 +75,10 @@ pub struct Trainer<'a, B: Bucketer> {
     pub visits_by_street: [AtomicU64; 4],
     pub regret_updates: [AtomicU64; 4],
     pub average_triggers: AtomicU64,
+    /// Optional independent preflop averaging stream; None preserves the original stream.
+    pub extra_average_interval: Option<u64>,
+    pub base_average_triggers: AtomicU64,
+    pub extra_average_triggers: AtomicU64,
     pub resource_halt: std::sync::atomic::AtomicBool,
     pub snapshot_every: u64,
     pub snapshot_after: u64,
@@ -93,9 +97,22 @@ struct Ctx {
     buckets: [[u32; 4]; MAX_PLAYERS],
 }
 
+/// Independent extra-averaging domain, recorded in checkpoint diagnostics.
+pub const EXTRA_AVERAGE_DOMAIN: u64 = 0x8347_E92A_6C15_BD03;
+
+fn extra_average_seed(seed: u64, iteration: u64, player: usize) -> u64 {
+    let mix = |mut x: u64| {
+        x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        x ^ (x >> 31)
+    };
+    mix(seed ^ EXTRA_AVERAGE_DOMAIN ^ mix(iteration ^ 0x271F_385A_0CB9_6ED4)
+        ^ mix((player as u64) ^ 0xD50E_6A93_7B42_1FC8))
+}
+
 impl<'a, B: Bucketer> Trainer<'a, B> {
     pub fn new(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, capacity: usize, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), snapshot_every: 5000, snapshot_after: 10000 }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), snapshot_every: 5000, snapshot_after: 10000 }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -228,10 +245,26 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     pub fn iteration(&self, t: u64, rng: &mut Rng) {
         let root = State::new(&self.game);
         for p in 0..self.game.players {
-            if t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after {
+            let base_average = t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after;
+            if base_average {
                 self.average_triggers.fetch_add(1, Relaxed);
+                self.base_average_triggers.fetch_add(1, Relaxed);
                 let ctx = self.sample_ctx(rng);
                 self.update_strategy(root.clone(), HistKey::new(), &ctx, p, rng);
+            }
+            if !base_average && t >= self.sched.avg_after {
+                if let Some(interval) = self.extra_average_interval {
+                    assert!(interval > 0, "extra averaging interval must be positive");
+                    if t % interval == 0 {
+                        self.average_triggers.fetch_add(1, Relaxed);
+                        self.extra_average_triggers.fetch_add(1, Relaxed);
+                        // No primary RNG reads: extra UPDATE-STRATEGY only reads existing
+                        // infosets/current regrets and increments phi, never allocating.
+                        let mut extra_rng = Rng::new(extra_average_seed(self.seed, t, p));
+                        let ctx = self.sample_ctx(&mut extra_rng);
+                        self.update_strategy(root.clone(), HistKey::new(), &ctx, p, &mut extra_rng);
+                    }
+                }
             }
             let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
             let ctx = self.sample_ctx(rng);

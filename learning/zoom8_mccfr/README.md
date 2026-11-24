@@ -12,7 +12,11 @@ checkpoint_io.rs and snapshot.rs retain the original PLBP4/PLSA1 formats and mat
 
 Training publishes immutable checkpoint directories. complete.json is written only after syncing the data and recording SHA256. Resume verifies the rule/config identity, bucket file hashes and checkpoint/snapshot hashes. Each batch follows fixed discount/snapshot boundaries. A resource-headroom halt discards the incomplete in-memory batch and resumes later from the last committed directory.
 
+The inherited PLSA1 snapshot accumulator uses saturating u16 sums of probabilities quantized to255. The present100-snapshot campaign cannot saturate a slot (upper bound25500). Beyond257 snapshots, a deterministic action can saturate65535 and distort later averages; a larger campaign must first address accumulator width or a separately validated averaging schedule. Increasing iteration count alone is not a safe extension.
+
 The frozen configuration contains the maximum resource budget. ZOOM8_STORE_GB and ZOOM8_THREADS may reduce operational resources without changing game/menu/schedule/seed. Actual values are written into each checkpoint. Parallel Hogwild runs are stochastic and do not promise bitwise identity across thread counts. Tests verify exact serial save/load continuation.
+
+The separately frozen averaging-density candidate uses configuration v3 and adds preflop phi samples every10iterations in an independent RNG domain, retaining every original1000-iteration averaging event and primary RNG consumption. Default v2 has no extra samples. Extra averaging only reads existing regrets and increments phi. Serial tests and the independent raw-checkpoint verifier require identical current-regret bytes and postflop snapshots; the actual A/B is separately versioned under averaging-density-v1. Denser sampling does not repair the inherited support-conditioned approximation or establish multiplayer equilibrium guarantees. It must improve independent outcomes before being considered useful.
 
 CLI at the repository root:
 

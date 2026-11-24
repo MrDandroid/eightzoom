@@ -166,7 +166,7 @@ def ingest_native(db, paths, bridge, bridge_hashes, allow_unbound):
     return native_arms,bridge_arms,hashes,sources,checked
 
 
-def power(interval, effects=(10,25,50,100)):
+def power(interval, effects=(3,10,25,50,100)):
     n = interval["independent_deal_clusters"]
     se = interval["se_bb100"]
     if se is None:
@@ -175,12 +175,13 @@ def power(interval, effects=(10,25,50,100)):
     variance = se*se*n
     return {"approx_mde80_bb100_at_current_n":factor*se,
             "required_total_deck_clusters_80pct_power":{str(effect):max(2,math.ceil(factor*factor*variance/effect**2)) for effect in effects},
-            "method":"two-sided alpha .05, normal approximation, paired deck variance estimated on these development data; no multiplicity/sequential correction, no coverage or future-variance guarantee"}
+            "method":"two-sided alpha .05 significance-detection power only, normal approximation, paired deck variance estimated on these development data; no multiplicity/sequential correction, no coverage or future-variance guarantee",
+            "threshold_caution":"Does not give joint promotion probability for a minimum point-estimate gate. If true gain equals a required point-estimate threshold, passing that point gate alone is approximately50%, not80%."}
 
 
 def model_coordinate(arm):
     """Filename grouping labels only; export semantics require the source sidecar audit."""
-    match = re.search(r"(?:^|/)seed-(\d+)/(policy|average)-(\d+)\.bin$",identity(arm))
+    match = re.search(r"(?:^|/)seed-(\d+)/(policy|average(?:-base|-dense)?)-(\d+)\.bin$",identity(arm))
     return (match.group(2),int(match.group(3)),int(match.group(1))) if match else None
 
 
@@ -217,6 +218,22 @@ def score_cross(bridge_path,native_paths,allow_unbound=False):
                     if set(iterations[(mode,early)]) == set(iterations[(mode,late)]):
                         early_late.append((f"equal_seed_mixture:{mode}-{late} minus {mode}-{early}",
                                            f"equal_seed_mixture:{mode}-{late}",f"equal_seed_mixture:{mode}-{early}"))
+            density_comparisons = []
+            density_unmatched = []
+            density_iterations = sorted({i for mode,i in iterations if mode in ("average-base","average-dense")})
+            for iteration in density_iterations:
+                base = iterations.get(("average-base",iteration),{})
+                dense = iterations.get(("average-dense",iteration),{})
+                for seed in sorted(set(base) & set(dense)):
+                    density_comparisons.append((f"seed-{seed}:average-dense-{iteration} minus average-base-{iteration}",
+                                                dense[seed],base[seed]))
+                if set(base) == set(dense) and len(base)>1:
+                    density_comparisons.append((f"equal_seed_mixture:average-dense-{iteration} minus average-base-{iteration}",
+                                                f"equal_seed_mixture:average-dense-{iteration}",
+                                                f"equal_seed_mixture:average-base-{iteration}"))
+                elif set(base) != set(dense):
+                    density_unmatched.append({"iteration":iteration,"base_seeds":sorted(base),"dense_seeds":sorted(dense),
+                        "mixture_comparison":"omitted: exactly identical seed membership required"})
             moments = collections.defaultdict(Moments)
             differences = collections.defaultdict(Moments)
             known = native | {"teacher"}
@@ -242,7 +259,7 @@ def score_cross(bridge_path,native_paths,allow_unbound=False):
                 for arm in sorted(native | set(mixtures)):
                     for scope,value in scope_values[arm].items():
                         differences[(arm,"teacher",scope)].add(value-scope_values["teacher"][scope])
-                for name,left,right in early_late:
+                for name,left,right in early_late+density_comparisons:
                     for scope,value in scope_values[left].items():
                         differences[(left,right,scope)].add(value-scope_values[right][scope])
             def report(store,key):
@@ -262,6 +279,13 @@ def score_cross(bridge_path,native_paths,allow_unbound=False):
                 else:
                     tail_label = teacher if arm == "teacher" else labels[arm]
                 policy_results[arm] = dict(report(moments,(arm,)),tails=tail_report(db,tail_label))
+            def contrast_with_tails(name,left,right):
+                left_tail = policy_results[left]["tails"]
+                right_tail = policy_results[right]["tails"]
+                return dict(name=name,left=left,right=right,**report(differences,(left,right)),tails={
+                    "left":left_tail,"right":right_tail,
+                    "lower10_cvar_difference_bb":left_tail["lower10_cvar_bb"]-right_tail["lower10_cvar_bb"],
+                    "scope":"Separate arm marginal tails and their descriptive CVaR difference; not the tail of a paired-return-difference wallet. No tail CI or causal attribution."})
             unbound = sorted({a for source in sources for a in source["unbound_models"]})
             return {"format":"zoom8-cross-teacher-score-v1","status":"unbound_development_only" if unbound else "hash_bound_paired_evaluation",
                 "independent_deal_clusters":bridge["clusters_per_field"],"hands_per_arm":bridge["clusters_per_field"]*24,
@@ -270,13 +294,15 @@ def score_cross(bridge_path,native_paths,allow_unbound=False):
                     "deck_identity":"protocol seed plus exact bridge cluster seed checked against native evaluator deterministic mix; full deck cards unavailable"},
                 "policies":policy_results,"native_minus_teacher":{a:report(differences,(a,"teacher")) for a in sorted(native | set(mixtures))},
                 "early_late":[dict(name=name,left=left,right=right,**report(differences,(left,right))) for name,left,right in early_late],
+                "averaging_density_comparisons":[contrast_with_tails(name,left,right) for name,left,right in density_comparisons],
+                "averaging_density_unmatched_seed_groups":density_unmatched,
                 "seed_mixtures":{name:{"members":members,"weights":[1/len(members)]*len(members),
                     "interpretation":"Expected return when Hero randomly chooses one training-seed policy per hand with equal probability; not majority-vote actions or an ensemble rollout. Seeds share every deck, so they are not independent sampling units.",
                     "tails":"Marginal distribution mixes member-policy hand outcomes; mixture tails do not average payoffs across policies before computing quantiles."} for name,members in mixtures.items()},
                 "unbound_native_models":unbound,"recorded_model_hashes":hashes,"native_sources":sources,"bridge_sources":bridge_sources,
                 "available_training_seeds_by_checkpoint":{str(i) if mode == "policy" else f"{mode}-{i}":sorted(group)
                     for (mode,i),group in iterations.items()},
-                "mode_label_scope":"policy/average are filename grouping labels only. They do not prove average-or-current/average-or-uniform semantics or mathematical averaging; source sidecars require a separate audit.",
+                "mode_label_scope":"policy/average/average-base/average-dense are filename grouping labels only. They do not prove average-or-current/average-or-uniform semantics, mathematical averaging, or regret/snapshot identity in the density A/B; source sidecars and training-state identity require separate audits.",
                 "integrity":{"illegal_count":0,"conservation_failures":0,"bridge_state_parity_failures":0,
                     "scope":"all recorded execution counters and matching summaries verified zero; full hand trajectories unavailable"},
                 "timing":{"bridge_elapsed_seconds":bridge_sources[0]["complete"]["elapsed_seconds"],

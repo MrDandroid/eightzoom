@@ -21,7 +21,7 @@
  use rayon::prelude::*;
  use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
  use std::time::Instant;
-@@ -70,6 +70,14 @@
+@@ -70,6 +70,18 @@
      pub iterations: AtomicU64,
      pub nodes: AtomicU64,
      pub seed: u64,
@@ -30,22 +30,41 @@
 +    pub visits_by_street: [AtomicU64; 4],
 +    pub regret_updates: [AtomicU64; 4],
 +    pub average_triggers: AtomicU64,
++    /// Optional independent preflop averaging stream; None preserves the original stream.
++    pub extra_average_interval: Option<u64>,
++    pub base_average_triggers: AtomicU64,
++    pub extra_average_triggers: AtomicU64,
 +    pub resource_halt: std::sync::atomic::AtomicBool,
 +    pub snapshot_every: u64,
 +    pub snapshot_after: u64,
  }
  
  thread_local! {
-@@ -87,7 +95,7 @@
+@@ -85,9 +97,22 @@
+     buckets: [[u32; 4]; MAX_PLAYERS],
+ }
  
++/// Independent extra-averaging domain, recorded in checkpoint diagnostics.
++pub const EXTRA_AVERAGE_DOMAIN: u64 = 0x8347_E92A_6C15_BD03;
++
++fn extra_average_seed(seed: u64, iteration: u64, player: usize) -> u64 {
++    let mix = |mut x: u64| {
++        x = (x ^ (x >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
++        x = (x ^ (x >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
++        x ^ (x >> 31)
++    };
++    mix(seed ^ EXTRA_AVERAGE_DOMAIN ^ mix(iteration ^ 0x271F_385A_0CB9_6ED4)
++        ^ mix((player as u64) ^ 0xD50E_6A93_7B42_1FC8))
++}
++
  impl<'a, B: Bucketer> Trainer<'a, B> {
      pub fn new(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, capacity: usize, seed: u64) -> Self {
 -        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed }
-+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), snapshot_every: 5000, snapshot_after: 10000 }
++        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), snapshot_every: 5000, snapshot_after: 10000 }
      }
  
      fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
-@@ -104,6 +112,14 @@
+@@ -104,6 +129,14 @@
      /// The acting player's infoset, or `None` if the store is full and it was never visited.
      #[inline]
      fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize) -> Option<Slot> {
@@ -60,7 +79,7 @@
          let actor = st.to_act().unwrap();
          let street = st.street().idx();
          let nb = self.bucketer.n_buckets(st.street()) as usize;
-@@ -120,6 +136,7 @@
+@@ -120,6 +153,7 @@
              return -st.contributed(p) as f32;
          }
          NODES.with(|c| c.set(c.get() + 1));
@@ -68,7 +87,7 @@
          let mut list = ActionList::new();
          abstract_actions(&st, &self.sizing, &mut list);
          let n = list.len();
-@@ -127,7 +144,7 @@
+@@ -127,7 +161,7 @@
          let Some(slot) = self.slot(&st, &hist, ctx, n) else {
              // Store full and infoset never allocated: play uniformly, learn nothing here.
              let a = rng.below(n as u32) as usize;
@@ -77,7 +96,7 @@
              s2.apply(list.get(a));
              let h2 = hist.pushed(a);
              return self.traverse(s2, h2, ctx, p, prune, rng);
-@@ -141,7 +158,7 @@
+@@ -141,7 +175,7 @@
              let mut explored = [false; MAX_ACTIONS];
              let mut v = 0f32;
              for a in 0..n {
@@ -86,7 +105,7 @@
                  let step = s2.apply(list.get(a));
                  if prune && !river && step != Step::Terminal && !s2.is_folded(p) && regrets[a].load(Relaxed) <= self.sched.prune_threshold {
                      continue;
-@@ -154,12 +171,13 @@
+@@ -154,12 +188,13 @@
              for a in 0..n {
                  if explored[a] {
                      self.store.add_regret(slot, a, va[a] - v);
@@ -101,7 +120,7 @@
              s2.apply(list.get(a));
              let h2 = hist.pushed(a);
              self.traverse(s2, h2, ctx, p, prune, rng)
-@@ -191,7 +209,7 @@
+@@ -191,7 +226,7 @@
          if actor == p {
              let a = rng.sample_weighted(&sigma[..n]);
              self.store.bump_avg(slot, a);
@@ -110,7 +129,7 @@
              s2.apply(list.get(a));
              self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
          } else {
-@@ -199,7 +217,7 @@
+@@ -199,7 +234,7 @@
                  if sigma[a] == 0.0 {
                      continue;
                  }
@@ -119,14 +138,32 @@
                  s2.apply(list.get(a));
                  self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
              }
-@@ -211,12 +229,13 @@
+@@ -210,13 +245,30 @@
+     pub fn iteration(&self, t: u64, rng: &mut Rng) {
          let root = State::new(&self.game);
          for p in 0..self.game.players {
-             if t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after {
+-            if t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after {
++            let base_average = t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after;
++            if base_average {
 +                self.average_triggers.fetch_add(1, Relaxed);
++                self.base_average_triggers.fetch_add(1, Relaxed);
                  let ctx = self.sample_ctx(rng);
 -                self.update_strategy(root, HistKey::new(), &ctx, p, rng);
 +                self.update_strategy(root.clone(), HistKey::new(), &ctx, p, rng);
++            }
++            if !base_average && t >= self.sched.avg_after {
++                if let Some(interval) = self.extra_average_interval {
++                    assert!(interval > 0, "extra averaging interval must be positive");
++                    if t % interval == 0 {
++                        self.average_triggers.fetch_add(1, Relaxed);
++                        self.extra_average_triggers.fetch_add(1, Relaxed);
++                        // No primary RNG reads: extra UPDATE-STRATEGY only reads existing
++                        // infosets/current regrets and increments phi, never allocating.
++                        let mut extra_rng = Rng::new(extra_average_seed(self.seed, t, p));
++                        let ctx = self.sample_ctx(&mut extra_rng);
++                        self.update_strategy(root.clone(), HistKey::new(), &ctx, p, &mut extra_rng);
++                    }
++                }
              }
              let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
              let ctx = self.sample_ctx(rng);
@@ -135,7 +172,7 @@
          }
          let n = NODES.with(|c| c.replace(0));
          // Flush rarely-contended totals once per iteration.
-@@ -229,10 +248,16 @@
+@@ -229,10 +281,16 @@
      pub fn run(&self, from: u64, to: u64, mut on_progress: impl FnMut(&Self, u64, f64)) {
          let start = Instant::now();
          let mut t = from;
@@ -153,7 +190,7 @@
              let di = self.sched.discount_interval;
              if t < self.sched.lcfr_until {
                  end = end.min((t / di + 1) * di);
-@@ -244,6 +269,7 @@
+@@ -244,6 +302,7 @@
                  let mut rng = Rng::new(seed ^ it.wrapping_mul(0xD1B5_4A32_D192_ED03));
                  self.iteration(it, &mut rng)
              });
@@ -161,3 +198,63 @@
              t = end;
              if t < self.sched.lcfr_until && t % di == 0 {
                  let k = (t / di) as f64;
+@@ -253,59 +312,3 @@
+         }
+     }
+ }
+-
+-#[cfg(test)]
+-mod tests {
+-    use super::*;
+-
+-    /// Coarse bucketer for tests: preflop lossless, postflop by made-hand category.
+-    struct Coarse;
+-    impl Bucketer for Coarse {
+-        fn bucket(&self, street: Street, hole: [Card; 2], board: &[Card]) -> u32 {
+-            if street == Street::Preflop {
+-                return cards::preflop_class(hole[0], hole[1]) as u32;
+-            }
+-            let m = cards::mask_of(board) | cards::bit(hole[0]) | cards::bit(hole[1]);
+-            cards::category(cards::evaluate(m)) as u32
+-        }
+-        fn n_buckets(&self, street: Street) -> u32 {
+-            if street == Street::Preflop { 169 } else { 9 }
+-        }
+-    }
+-
+-    #[test]
+-    fn heads_up_tiny_trains_and_learns_to_fold_trash() {
+-        let game = GameConfig::new(2);
+-        let sched = Schedule {
+-            discount_interval: 1000,
+-            lcfr_until: 20_000,
+-            prune_after: 10_000,
+-            prune_prob: 0.95,
+-            prune_threshold: -3_000_000,
+-            strategy_interval: 10,
+-            avg_after: 0,
+-        };
+-        let tr = Trainer::new(game, BetSizing::tiny(), sched, &Coarse, 1 << 24, 1);
+-        tr.run(0, 60_000, |_, _, _| {});
+-        assert!(tr.store.sequences() > 100);
+-        // Facing an all-in shove preflop as the BB, 72o should mostly fold and AA always call.
+-        let mut st = State::new(&game);
+-        let mut list = ActionList::new();
+-        abstract_actions(&st, &tr.sizing, &mut list);
+-        let shove = list.len() - 1;
+-        let mut h = History::new();
+-        st.apply(list.get(shove));
+-        h.push(shove);
+-        let probs = |class: usize| {
+-            let s = tr.store.lookup(h.key(), class as u32).expect("infoset visited");
+-            let mut p = [0f32; 2];
+-            tr.store.strategy(s, &mut p);
+-            p
+-        };
+-        let aa = probs(12);
+-        let trash = probs(cards::preflop_class(cards::parse_card("7c").unwrap(), cards::parse_card("2d").unwrap()));
+-        assert!(aa[1] > 0.95, "AA call prob {aa:?}");
+-        assert!(trash[0] > 0.8, "72o fold prob {trash:?}");
+-    }
+-}
+-

@@ -45,6 +45,8 @@ def datasets(models=(COMMON,LATE),bound=True):
                 offset = (200 if "100000" in arm else 0) + (400 if "seed-22" in arm else 800 if "seed-33" in arm else 0)
                 if "/average-" in arm:
                     offset += 1000 + (400 if "100000" in arm else 0)
+                if "/average-dense-" in arm:
+                    offset += 600
                 ticks = [v+offset for v in ticks]
             delta = r["diagnostic_delta_by_arm"][index]
             row = {"type":"cluster","arm":arm,"cluster":r["cluster"],"field":r["field"],
@@ -132,6 +134,45 @@ class CrossTeacherTests(unittest.TestCase):
         next(r for r in native if r["type"] == "model_integrity")["unchanged_after_evaluation"] = False
         with self.assertRaisesRegex(ValueError,"model changed"):
             self.run_score(bridge,native,allow=True)
+
+    def test_density_modes_predefined_contrasts_and_original_average_are_isolated(self):
+        models = [COMMON]
+        for seed in (11,22,33):
+            for mode in ("average-base","average-dense","average"):
+                for iteration in (50000,200000):
+                    folder = "base" if mode == "average-base" else "dense" if mode == "average-dense" else "original"
+                    models.append(f"E:/root/averaging-density-v1/{folder}/seed-{seed}/{mode}-{iteration}.bin")
+        bridge,native = datasets(tuple(models))
+        result = self.run_score(bridge,native)
+        contrasts = result["averaging_density_comparisons"]
+        self.assertEqual(len(contrasts),8)  # three per-seed + one equal-seed mixture at each checkpoint
+        self.assertEqual(result["averaging_density_unmatched_seed_groups"],[])
+        for contrast in contrasts:
+            self.assertIn("average-dense-",contrast["left"])
+            self.assertIn("average-base-",contrast["right"])
+            self.assertEqual(contrast["overall"]["ci95"],[300,300])
+            self.assertEqual(contrast["overall"]["independent_deal_clusters"],2)
+            self.assertEqual(len(contrast["by_source"]),3)
+            self.assertEqual(len(contrast["by_position"]),8)
+            self.assertEqual(contrast["tails"]["lower10_cvar_difference_bb"],3)
+            self.assertIn("approx_mde80_bb100_at_current_n",contrast["power_estimate"])
+        for name,mixture in result["seed_mixtures"].items():
+            mode = name.split(":")[1].rsplit("-",1)[0]
+            self.assertEqual(len(mixture["members"]),3)
+            self.assertTrue(all(f"/{mode}-" in arm for arm in mixture["members"]))
+        self.assertEqual(len(result["early_late"]),12)  # 3 separate modes x (3 seeds + mixture)
+
+    def test_density_mixture_requires_exactly_identical_seed_members(self):
+        models = [COMMON]
+        for mode,seeds in (("average-base",(11,22)),("average-dense",(11,33))):
+            models.extend(f"E:/root/seed-{seed}/{mode}-50000.bin" for seed in seeds)
+        bridge,native = datasets(tuple(models))
+        result = self.run_score(bridge,native)
+        contrasts = result["averaging_density_comparisons"]
+        self.assertEqual(len(contrasts),1)
+        self.assertEqual(contrasts[0]["name"],"seed-11:average-dense-50000 minus average-base-50000")
+        self.assertEqual(result["averaging_density_unmatched_seed_groups"][0]["base_seeds"],[11,22])
+        self.assertEqual(result["averaging_density_unmatched_seed_groups"][0]["dense_seeds"],[11,33])
 
     def test_shared_baseline_diagnostic_and_rake_conflicts_rejected(self):
         for key in ("rake_ticks","matched_by_street"):
