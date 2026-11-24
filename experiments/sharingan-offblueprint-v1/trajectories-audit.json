@@ -1,0 +1,7036 @@
+{
+  "mode": "trajectories",
+  "counts": {
+    "EXTERNAL_SEAT_NO_POLICY": 160,
+    "FOUND": 50,
+    "MISSING_KEY": 49,
+    "DATA_UNAVAILABLE": 781
+  },
+  "by_street": {
+    "0": {
+      "decisions": 200,
+      "FOUND": 32,
+      "DATA_UNAVAILABLE": 168,
+      "missing_rate_lower_bound": 0.0,
+      "missing_rate_upper_bound": 0.84
+    },
+    "1": {
+      "decisions": 220,
+      "FOUND": 18,
+      "MISSING_KEY": 9,
+      "DATA_UNAVAILABLE": 193,
+      "missing_rate_lower_bound": 0.04090909090909091,
+      "missing_rate_upper_bound": 0.9181818181818182
+    },
+    "2": {
+      "decisions": 230,
+      "MISSING_KEY": 28,
+      "DATA_UNAVAILABLE": 202,
+      "missing_rate_lower_bound": 0.12173913043478261,
+      "missing_rate_upper_bound": 1.0
+    },
+    "3": {
+      "decisions": 230,
+      "MISSING_KEY": 12,
+      "DATA_UNAVAILABLE": 218,
+      "missing_rate_lower_bound": 0.05217391304347826,
+      "missing_rate_upper_bound": 1.0
+    }
+  },
+  "complete_scripted_trajectories": 40,
+  "verified_real_queries": 99,
+  "same_player_recoveries": [],
+  "hand_only_hit_after_missing": [
+    {
+      "trajectory": 2,
+      "missing_seat": 3,
+      "hit_seat": 4,
+      "missing_ply": 9,
+      "hit_ply": 10
+    }
+  ],
+  "zero_probability_actions_on_found_records": 29,
+  "heuristic_fallback_actions": {
+    "[{\"kind\": \"check\"}]": 42,
+    "[{\"kind\": \"fold\"}]": 1,
+    "[{\"kind\": \"raise\", \"to\": 450}]": 6
+  },
+  "known_after_offmenu": [
+    {
+      "id": "2:22",
+      "street": 3,
+      "seat": 4,
+      "status": "MISSING_KEY",
+      "key": 11804684246492624533,
+      "actions": [
+        {
+          "kind": "fold"
+        }
+      ]
+    },
+    {
+      "id": "8:1",
+      "street": 0,
+      "seat": 3,
+      "status": "FOUND",
+      "key": 16265243380089973061,
+      "actions": [
+        {
+          "kind": "fold"
+        },
+        {
+          "kind": "call"
+        },
+        {
+          "kind": "raise",
+          "to": 477
+        },
+        {
+          "kind": "raise",
+          "to": 616
+        },
+        {
+          "kind": "raise",
+          "to": 753
+        },
+        {
+          "kind": "raise",
+          "to": 1029
+        },
+        {
+          "kind": "raise",
+          "to": 10000
+        }
+      ]
+    }
+  ],
+  "illegal_actions": 0,
+  "settlement_errors": 0,
+  "uniform_fallback_observed": 0,
+  "teacher_fallback": 0,
+  "synthetic_policy_records": 0,
+  "performance": {
+    "trajectories": {
+      "FOUND": {
+        "request_to_response_ms": {
+          "n": 50,
+          "p50": 5.628400016576052,
+          "p95": 6.8974001333117485,
+          "p99": 13.611100148409605,
+          "max": 13.611100148409605
+        },
+        "native_find_us": {
+          "n": 50,
+          "p50": 500.9,
+          "p95": 637.9,
+          "p99": 756.4,
+          "max": 756.4
+        },
+        "native_entry_read_us": {
+          "n": 50,
+          "p50": 729.8,
+          "p95": 952.9,
+          "p99": 1185.8,
+          "max": 1185.8
+        },
+        "native_probs_us": {
+          "n": 50,
+          "p50": 0.4,
+          "p95": 0.7,
+          "p99": 1.4,
+          "max": 1.4
+        },
+        "wrapper_ms": {
+          "n": 50,
+          "p50": 3.6443,
+          "p95": 4.1498,
+          "p99": 4.746,
+          "max": 4.746
+        }
+      },
+      "MISSING_KEY": {
+        "request_to_response_ms": {
+          "n": 49,
+          "p50": 3.526899963617325,
+          "p95": 4.315599799156189,
+          "p99": 4.938199650496244,
+          "max": 4.938199650496244
+        },
+        "native_find_us": {
+          "n": 49,
+          "p50": 479.1,
+          "p95": 612.8,
+          "p99": 869.8,
+          "max": 869.8
+        },
+        "native_entry_read_us": {
+          "n": 0
+        },
+        "native_probs_us": {
+          "n": 49,
+          "p50": 0.1,
+          "p95": 0.3,
+          "p99": 0.6,
+          "max": 0.6
+        },
+        "wrapper_ms": {
+          "n": 49,
+          "p50": 2.4675,
+          "p95": 3.1642,
+          "p99": 3.8717,
+          "max": 3.8717
+        }
+      }
+    },
+    "trajectories-repeat": {
+      "FOUND": {
+        "request_to_response_ms": {
+          "n": 50,
+          "p50": 5.5945999920368195,
+          "p95": 6.6408999264240265,
+          "p99": 10.045799892395735,
+          "max": 10.045799892395735
+        },
+        "native_find_us": {
+          "n": 50,
+          "p50": 483.3,
+          "p95": 620.9,
+          "p99": 704.9,
+          "max": 704.9
+        },
+        "native_entry_read_us": {
+          "n": 50,
+          "p50": 728.8,
+          "p95": 919.3,
+          "p99": 992.5,
+          "max": 992.5
+        },
+        "native_probs_us": {
+          "n": 50,
+          "p50": 0.4,
+          "p95": 1.3,
+          "p99": 19.5,
+          "max": 19.5
+        },
+        "wrapper_ms": {
+          "n": 50,
+          "p50": 3.423,
+          "p95": 4.1085,
+          "p99": 5.4907,
+          "max": 5.4907
+        }
+      },
+      "MISSING_KEY": {
+        "request_to_response_ms": {
+          "n": 49,
+          "p50": 3.8363998755812645,
+          "p95": 4.604199901223183,
+          "p99": 5.317999981343746,
+          "max": 5.317999981343746
+        },
+        "native_find_us": {
+          "n": 49,
+          "p50": 487.3,
+          "p95": 608.2,
+          "p99": 672.0,
+          "max": 672.0
+        },
+        "native_entry_read_us": {
+          "n": 0
+        },
+        "native_probs_us": {
+          "n": 49,
+          "p50": 0.1,
+          "p95": 0.3,
+          "p99": 0.5,
+          "max": 0.5
+        },
+        "wrapper_ms": {
+          "n": 49,
+          "p50": 2.5461,
+          "p95": 3.284,
+          "p99": 3.9597,
+          "max": 3.9597
+        }
+      }
+    }
+  },
+  "physical_cold_cache_measured": false,
+  "trajectories": [
+    {
+      "trajectory": 0,
+      "pattern": "limp_then_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 2,
+        "street": 0,
+        "seat": 4
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 1
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 1
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 1
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 5
+        },
+        "1": {
+          "FOUND": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "MISSING_KEY": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "MISSING_KEY": 2,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        }
+      }
+    },
+    {
+      "trajectory": 1,
+      "pattern": "limp_then_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 1,
+        "street": 0,
+        "seat": 3
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 1
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 5
+        },
+        "1": {
+          "FOUND": 3,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "MISSING_KEY": 2
+        },
+        "2": {
+          "MISSING_KEY": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "MISSING_KEY": 2,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        }
+      }
+    },
+    {
+      "trajectory": 2,
+      "pattern": "limp_then_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 1,
+        "street": 0,
+        "seat": 3
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "MISSING_KEY"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 5
+        },
+        "1": {
+          "FOUND": 3,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "MISSING_KEY": 2
+        },
+        "2": {
+          "MISSING_KEY": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "MISSING_KEY": 3,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 4
+        }
+      }
+    },
+    {
+      "trajectory": 3,
+      "pattern": "limp_then_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 1,
+        "street": 0,
+        "seat": 3
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 5
+        },
+        "1": {
+          "FOUND": 2,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "MISSING_KEY": 3
+        },
+        "2": {
+          "MISSING_KEY": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "MISSING_KEY": 2,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        }
+      }
+    },
+    {
+      "trajectory": 4,
+      "pattern": "limp_then_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 1,
+        "street": 0,
+        "seat": 3
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 1
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 5
+        },
+        "1": {
+          "FOUND": 3,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "MISSING_KEY": 2
+        },
+        "2": {
+          "MISSING_KEY": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "MISSING_KEY": 2,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        }
+      }
+    },
+    {
+      "trajectory": 5,
+      "pattern": "nonmenu_preflop_open",
+      "first_nonmenu_external_action": {
+        "ply": 0,
+        "street": 0
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 6,
+      "pattern": "nonmenu_preflop_open",
+      "first_nonmenu_external_action": {
+        "ply": 0,
+        "street": 0
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 7,
+      "pattern": "nonmenu_preflop_open",
+      "first_nonmenu_external_action": {
+        "ply": 0,
+        "street": 0
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 8,
+      "pattern": "nonmenu_preflop_open",
+      "first_nonmenu_external_action": {
+        "ply": 0,
+        "street": 0
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 1,
+        "street": 0,
+        "seat": 3
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 1,
+          "DATA_UNAVAILABLE": 4
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 9,
+      "pattern": "nonmenu_preflop_open",
+      "first_nonmenu_external_action": {
+        "ply": 0,
+        "street": 0
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 10,
+      "pattern": "menu_open_cold_calls",
+      "first_nonmenu_external_action": null,
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 11,
+      "pattern": "menu_open_cold_calls",
+      "first_nonmenu_external_action": null,
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 12,
+      "pattern": "menu_open_cold_calls",
+      "first_nonmenu_external_action": null,
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 13,
+      "pattern": "menu_open_cold_calls",
+      "first_nonmenu_external_action": null,
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 14,
+      "pattern": "menu_open_cold_calls",
+      "first_nonmenu_external_action": null,
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 15,
+      "pattern": "flop_checks_turn_deviation",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 16,
+      "pattern": "flop_checks_turn_deviation",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 2,
+        "street": 0,
+        "seat": 4
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 4,
+          "FOUND": 1
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 17,
+      "pattern": "flop_checks_turn_deviation",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 4,
+        "street": 0,
+        "seat": 0
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 4,
+          "FOUND": 1
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 18,
+      "pattern": "flop_checks_turn_deviation",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 19,
+      "pattern": "flop_checks_turn_deviation",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 1
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 4,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 1
+        },
+        "2": {
+          "MISSING_KEY": 1,
+          "DATA_UNAVAILABLE": 6,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 20,
+      "pattern": "flop_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 21,
+      "pattern": "flop_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 22,
+      "pattern": "flop_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 23,
+      "pattern": "flop_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 24,
+      "pattern": "flop_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 25,
+      "pattern": "turn_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 26,
+      "pattern": "turn_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 27,
+      "pattern": "turn_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 28,
+      "pattern": "turn_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 1,
+        "street": 0,
+        "seat": 3
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 1,
+          "DATA_UNAVAILABLE": 4
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 29,
+      "pattern": "turn_nonmenu_bet",
+      "first_nonmenu_external_action": {
+        "ply": 14,
+        "street": 2
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 2,
+        "street": 0,
+        "seat": 4
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 4,
+          "FOUND": 1
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 30,
+      "pattern": "multiway_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 1,
+        "street": 0,
+        "seat": 3
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 1
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "FOUND": 1,
+          "DATA_UNAVAILABLE": 4
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 4,
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "MISSING_KEY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 31,
+      "pattern": "multiway_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 32,
+      "pattern": "multiway_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 33,
+      "pattern": "multiway_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": {
+        "ply": 2,
+        "street": 0,
+        "seat": 4
+      },
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "MISSING_KEY"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 2
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "FOUND"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 4,
+          "FOUND": 1
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "MISSING_KEY": 1,
+          "DATA_UNAVAILABLE": 4,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "MISSING_KEY": 1,
+          "DATA_UNAVAILABLE": 6,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 34,
+      "pattern": "multiway_nonmenu_river",
+      "first_nonmenu_external_action": {
+        "ply": 20,
+        "street": 3
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 24,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 16,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 5,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 35,
+      "pattern": "flop_turn_river_nonmenu",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 28,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "FOUND"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 29,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 26,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 27,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 6,
+          "FOUND": 1,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 36,
+      "pattern": "flop_turn_river_nonmenu",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 28,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 29,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 26,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 27,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 37,
+      "pattern": "flop_turn_river_nonmenu",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 28,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 29,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 26,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 27,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 38,
+      "pattern": "flop_turn_river_nonmenu",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 28,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 29,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 26,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 27,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    },
+    {
+      "trajectory": 39,
+      "pattern": "flop_turn_river_nonmenu",
+      "first_nonmenu_external_action": {
+        "ply": 8,
+        "street": 1
+      },
+      "first_confirmed_zero_probability_script_action": null,
+      "per_seat": {
+        "0": {
+          "statuses": [
+            {
+              "ply": 4,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 6,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 12,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 14,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 20,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 22,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 28,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "1": {
+          "statuses": [
+            {
+              "ply": 5,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 7,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 13,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 15,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 21,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 23,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 29,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "2": {
+          "statuses": [],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "3": {
+          "statuses": [
+            {
+              "ply": 1,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 9,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 17,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 25,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "4": {
+          "statuses": [
+            {
+              "ply": 2,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 10,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 18,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 26,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        },
+        "5": {
+          "statuses": [
+            {
+              "ply": 3,
+              "street": 0,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 11,
+              "street": 1,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 19,
+              "street": 2,
+              "status": "DATA_UNAVAILABLE"
+            },
+            {
+              "ply": 27,
+              "street": 3,
+              "status": "DATA_UNAVAILABLE"
+            }
+          ],
+          "longest_consecutive_confirmed_missing": 0
+        }
+      },
+      "per_street": {
+        "0": {
+          "EXTERNAL_SEAT_NO_POLICY": 1,
+          "DATA_UNAVAILABLE": 5
+        },
+        "1": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "2": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        },
+        "3": {
+          "DATA_UNAVAILABLE": 7,
+          "EXTERNAL_SEAT_NO_POLICY": 1
+        }
+      }
+    }
+  ]
+}

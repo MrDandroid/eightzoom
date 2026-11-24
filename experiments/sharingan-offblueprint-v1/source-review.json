@@ -1,0 +1,45 @@
+{
+  "commit": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "source_blobs_reverified": 422,
+  "all_match": true,
+  "runtime_facade_identical": true,
+  "files": [
+    {
+      "path": "sharingan-1/blueprint/src/compact.rs",
+      "sha256": "78aa903fa78a83d67fba28ca3fb7222f2c70fb7664056f0d15e72dfde9401499",
+      "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/compact.rs"
+    },
+    {
+      "path": "arena/bench/src/compact.rs",
+      "sha256": "041d828a2bf8f33a0d39449df286f222e3db0e8b5d05450facfdda8e401583d3",
+      "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/compact.rs"
+    },
+    {
+      "path": "arena/bench/src/bp.rs",
+      "sha256": "7231b4e9813c0e025fc102ea6f404a2abd9cd0019fb38440a44c813267e8ff66",
+      "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/bp.rs"
+    },
+    {
+      "path": "arena/bench/src/policy.rs",
+      "sha256": "b6f997e5e156a0c9116a2d410f5948b34614095f2dc05d98d1785868e237cf4c",
+      "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/policy.rs"
+    },
+    {
+      "path": "engine/nlhe/src/abstraction.rs",
+      "sha256": "3bee18e07b6d6ffe2b5a3dcd8a872e9c03b814dedad413561461e127acc550a8",
+      "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/abstraction.rs"
+    },
+    {
+      "path": "sharingan-1/blueprint/src/store.rs",
+      "sha256": "5e85a137ebf11707e346de37e4aee8d8535994cc6a66c446dad50dcda9364042",
+      "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/store.rs"
+    }
+  ],
+  "chain": [
+    "CompactPolicy -> BlueprintPolicy::from_source -> new_player -> BpPlayer::observe/Shadow::observe",
+    "BpPlayer::dist -> sync_reason -> Source::probs -> Compact::probs -> lookup -> find/entry",
+    "false or desync -> default keep_sync -> fallback_action -> mc_equity(400) -> pure legal action",
+    "found -> Shadow::real_action -> Dist::push/prob; zero-total Dist uniform is a separate mechanism"
+  ],
+  "no_extra_weights_downloaded": true
+}
