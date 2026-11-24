@@ -1,0 +1,123 @@
+{
+  "format": "zoom8-resource-io-v2-status-v1",
+  "integrity": "PASSED_RECORDED_EVIDENCE_CROSSCHECK",
+  "production_1M": "INCONCLUSIVE_RESOURCE",
+  "algorithm_failure": false,
+  "latest_recoverable_iterations": 750000,
+  "all_three_seeds": [
+    11,
+    22,
+    33
+  ],
+  "teacher_used": false,
+  "reserved_final_deck_seed": 9080199,
+  "reserved_final_deck_used": false,
+  "new_api_fees": 0,
+  "storage": {
+    "frozen_candidate_files": 36,
+    "processed_unchanged_old_files": 18,
+    "logical_bytes_processed": 29275518168,
+    "per_file_allocated_data_bytes_saved": 12290680024,
+    "source_marker_and_report_hashes_verified": true,
+    "old_models_deleted": 0,
+    "scope": "Per-file NTFS allocation difference; not attribution of all device activity. Existing before/after GB-file SHA reports crosschecked to frozen checkpoint metadata; GB weights not reread by archive pass."
+  },
+  "equivalence": {
+    "recorded_rust_tests_passed": 80,
+    "recorded_python_tests_passed": 63,
+    "small_serial_equivalence_regressions": "PASSED_IN_CAPTURED_TEST_LOGS",
+    "large_production_equivalence_claim": false,
+    "ntfs_real_fixture_export_before_after_equal": true
+  },
+  "production_stop": {
+    "last_uncommitted_progress": 949000,
+    "latest_committed_progress": 750000,
+    "stop_reason": "available_ram_below4GiB",
+    "wall_seconds": 114.23866176605225,
+    "peak_owned_process_rss_bytes": 4389445632,
+    "available_ram_last_two_bytes": [
+      4465045504,
+      4145262592
+    ],
+    "global_RAM_floor_bytes": 4294967296,
+    "committed_parents": [
+      {
+        "seed": 11,
+        "latest_committed_iteration": 750000,
+        "complete_metadata_sha256": "cafbfc66320d5957e17b1a92d5b681b031f889358f4d6fdb625fea8c1a97b79b",
+        "checkpoint_sha256": "f78d81cdf555ea98a3dee166efbb951ec54f508e3a6bfdce94ec9ac7d5171f23",
+        "snapshot_sha256": "034aba9ad6350d6daeac2d8d989418c327a9b328334f79ceef9bf53f94862d4d"
+      },
+      {
+        "seed": 22,
+        "latest_committed_iteration": 750000,
+        "complete_metadata_sha256": "62ef9706da3f99011839ab09d341ff616efd01abca892cfb604f410a28a0fe29",
+        "checkpoint_sha256": "ffa074897030db188945ae830f756cc1cec094bfe5d9c248490098a69dc17419",
+        "snapshot_sha256": "ee0af78eba13b83ca9526e034541c96d67f2de285893c76ef537225c8a7c6951"
+      },
+      {
+        "seed": 33,
+        "latest_committed_iteration": 750000,
+        "complete_metadata_sha256": "a43b3f6c6baf28ecfa03fe82681fa738fce717e26e139324bca4ae7a2f2afcd2",
+        "checkpoint_sha256": "7b0869158252a5c96e01bf4bc0ffe5d18ef297dccab99c1c61faa7e0c899f158",
+        "snapshot_sha256": "d08280d6ceac07076af69e8bad32f685158ff3bc8032a4af60d26202c54b6cff"
+      }
+    ]
+  },
+  "write_probe": {
+    "design": "Real714911452-byte snapshot copy ABBA normal/fsync16MiB/fsync16MiB/normal; no cold-cache claim.",
+    "sample_count": 458,
+    "cases": [
+      {
+        "case": 0,
+        "mode": "normal",
+        "modified_increase_bytes": 14393344.0,
+        "min_available_write_hold_sync": 8861052928.0,
+        "min_available_all_phases": 8861052928.0,
+        "seconds": 6.015999999828637,
+        "output_sha256": "2fc0e67b389d0026cb642d2d6a5fec7b2380b066861df539ed7b334c174278e2"
+      },
+      {
+        "case": 1,
+        "mode": "sync16MiB",
+        "modified_increase_bytes": 26542080.0,
+        "min_available_write_hold_sync": 8812691456.0,
+        "min_available_all_phases": 8812691456.0,
+        "seconds": 6.030999999959022,
+        "output_sha256": "2fc0e67b389d0026cb642d2d6a5fec7b2380b066861df539ed7b334c174278e2"
+      },
+      {
+        "case": 2,
+        "mode": "sync16MiB",
+        "modified_increase_bytes": 14553088.0,
+        "min_available_write_hold_sync": 8860979200.0,
+        "min_available_all_phases": 8834842624.0,
+        "seconds": 6.0780000002123415,
+        "output_sha256": "2fc0e67b389d0026cb642d2d6a5fec7b2380b066861df539ed7b334c174278e2"
+      },
+      {
+        "case": 3,
+        "mode": "normal",
+        "modified_increase_bytes": 24326144.0,
+        "min_available_write_hold_sync": 8812118016.0,
+        "min_available_all_phases": 8812118016.0,
+        "seconds": 6.063000000081956,
+        "output_sha256": "2fc0e67b389d0026cb642d2d6a5fec7b2380b066861df539ed7b334c174278e2"
+      }
+    ],
+    "diagnosis": "NEGATIVE: hypothesized cache cause not reproduced; fsync16MiB did not consistently reduce modified-page increase.",
+    "next_step": "No further speculative buffer/fsync/geometry change. Require more available host RAM before another legitimate production try; keep4GiB floor unchanged."
+  },
+  "source_binding": {
+    "commit": "6cf2aa661abebcec0354d98ad7d3af011c0dd2c0",
+    "current_sources_match_continuation_freeze": true,
+    "current_small_binary_hashes_match_freeze": true,
+    "binaries_not_archived": true
+  },
+  "limitations": [
+    "Available RAM is host-global; stop is not algorithm FAIL or proof of an I/O cache cause.",
+    "Reported probe minima use write/hold/final_sync phases; all-phase minima are separately preserved.",
+    "Captured tests and small equivalence do not prove a completed production1M result.",
+    "No completed1M model exists in this continuation; no new playing-strength or promotion claim."
+  ]
+}
