@@ -1,0 +1,46 @@
+{
+  "version": "zoom8-development-campaign-v1",
+  "created_utc": "2026-11-24T16:58:40.608107+00:00",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "stages": [
+    10000,
+    50000,
+    200000,
+    1000000
+  ],
+  "planned_iterations_per_seed": 1000000,
+  "player_traversals_per_iteration": 8,
+  "source_files": [
+    {
+      "path": "learning\\zoom8_mccfr\\src\\bin\\evaluate.rs",
+      "sha256": "6b503fa58acb462a1ecc5ffe31195db21ebf61e7f38abf45504b5498d28d25a0"
+    },
+    {
+      "path": "learning\\zoom8_mccfr\\src\\game.rs",
+      "sha256": "ff5231940c741c3edb156faeb63cdcc530dd5f643930548ab60a833d9c9f7398"
+    },
+    {
+      "path": "learning\\zoom8_mccfr\\src\\lib.rs",
+      "sha256": "ee6087394c0da62b688afaf80cdc7c4c9602c91b9cc7aa1c85c3b458bcdd68e8"
+    },
+    {
+      "path": "learning\\zoom8_mccfr\\src\\main.rs",
+      "sha256": "bf7c153b1f40ebd07b6e16857018a6f4518bab90cbadba1bd70cddc91cd88943"
+    },
+    {
+      "path": "learning\\zoom8_mccfr\\src\\trainer.rs",
+      "sha256": "6c84ad95d66ebca0f37fdd18d7c4d65e5aefe8f8de0d8e6ffee28ffd1cb4a492"
+    }
+  ],
+  "executable_sha256": "7ccdde1a14de9d19b4b190f0d27992cbd98fcd7ebd2fbfcec5df4b1e1fee4e54",
+  "profile": "8seats,200BB,1/2/4,500bps rake cap5BB,preflop no rake",
+  "development_deck_seed": 6060707,
+  "unused_final_deck_seed": 9080199,
+  "acceptance": "Developmental learning signal first. Before any final blind run, estimate cluster variance/power and freeze its sample count. Old problem sets are regression only.",
+  "stop": "Resource guard, Store headroom halt, invalid update/action/settlement; preserves last committed state. No extra API/server fees.",
+  "no_teacher_labels": true
+}

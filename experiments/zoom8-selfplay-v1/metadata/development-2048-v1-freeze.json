@@ -1,0 +1,44 @@
+{
+  "phase": "development_only",
+  "clusters": 2048,
+  "deck_seed": 6060707,
+  "reserved_final_deck_seed": 9080199,
+  "reserved_final_deck_used": false,
+  "config_sha256": "ae394a7a484ce3adb8c21bcf8ec1750dd761a4432d3b46bcbcd81454b602f3b6",
+  "native_executable_sha256": "5ab4f904ddf4636bbe24c851954af49235cff70febca7da16b2c525decc8ed27",
+  "models": [
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-10000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-200000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-1000000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-1000000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-10000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-200000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-1000000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-1000000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-10000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-200000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-1000000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-1000000.bin"
+  ],
+  "interpretations": [
+    "Original exports use average-or-current; average exports use average-or-uniform.",
+    "Seed averages are expected per-hand Hero policy selection, not three independent copies of a deal.",
+    "No human or off-menu robustness conclusion; no policy promotion from this development set."
+  ],
+  "unchanged_product_gates": {
+    "min_teacher_gain_bb100": 3,
+    "paired_ci95_lower_above": 0,
+    "source_style_ci95_floor_bb100": -15,
+    "cvar10_max_degradation_bb": 2,
+    "worst_hand_max_degradation_bb": 25,
+    "max_decision_ms": 3000,
+    "illegal_actions": 0,
+    "accounting_errors": 0
+  }
+}

@@ -4,8 +4,54 @@ from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 import numpy as np
-from .score import RECORD, digest, mix_keys, provenance, read_state
+from .score import RECORD, digest, mix_keys, provenance, read_state, native_statistics, main
+
+
+class NativeIndependentScoring(unittest.TestCase):
+    def test_shared_deck_covariance_and_real_marginal_tails(self):
+        first=np.broadcast_to(np.array([-2.,2.])[None,:,None],(3,2,8)).copy()
+        result=native_statistics({'seed-11/average-50000.bin':first,'seed-22/average-50000.bin':-first})
+        mixture=result['policies']['equal_seed_mixture:average-50000']
+        self.assertEqual(mixture['overall']['independent_deal_clusters'],2)
+        self.assertEqual(mixture['overall']['se_bb100'],0)
+        self.assertEqual(mixture['tails']['cvar10_bb'],-2)
+        self.assertEqual(mixture['tails']['worst_hand_bb'],-2)
+        self.assertEqual(result['policies']['seed-11/average-50000.bin']['overall']['se_bb100'],200)
+        self.assertIn('normal 95%',result['interval_method'])
+
+    def test_modes_and_density_comparisons_stay_separate(self):
+        arrays={}
+        for seed in (11,22,33):
+            for mode,offset in (('average',99),('average-base',0),('average-dense',1)):
+                for iteration in (50000,200000):
+                    arrays[f'seed-{seed}/{mode}-{iteration}.bin']=np.full((3,2,8),offset+(2 if iteration==200000 else 0),dtype=float)
+        result=native_statistics(arrays)
+        self.assertEqual(len(result['averaging_density_comparisons']),8)
+        for comparison in result['averaging_density_comparisons']:
+            self.assertEqual(comparison['overall']['ci95'],[100,100])
+            self.assertEqual(comparison['overall']['independent_deal_clusters'],2)
+        for name,mixture in result['seed_mixtures'].items():
+            mode=name.split(':')[1].rsplit('-',1)[0]
+            self.assertEqual(len(mixture['members']),3)
+            self.assertTrue(all(f'/{mode}-'in arm for arm in mixture['members']))
+        self.assertEqual(len(result['early_late']),12)
+
+    def test_summary_only_still_requires_hash_integrity_and_never_opens_models(self):
+        arm='seed-11/average-50000.bin'
+        records=[dict(type='protocol',models=[arm],model_sha256={arm:'a'*64},clusters_per_field=2)]
+        for field in ('rank_price_tree','categorical_spend_budget','synthetic_stochastic_lag'):
+            for cluster in range(2):records.append(dict(type='cluster',field=field,cluster=cluster,arm=arm,returns_original_bb=[cluster]*8))
+        records.append(dict(type='model_integrity',arm=arm,sha256='a'*64,unchanged_after_evaluation=True))
+        with tempfile.TemporaryDirectory()as tmp,patch('verification.zoom8_selfplay.score.provenance',side_effect=RuntimeError('must not load'))as audit:
+            source=Path(tmp)/'native.jsonl';output=Path(tmp)/'summary.json'
+            source.write_text(''.join(json.dumps(r)+'\n'for r in records))
+            result=main(source,output,summary_only=True)
+            audit.assert_not_called()
+            self.assertFalse(result['raw_provenance_audit']['repeated'])
+            source.write_text(''.join(json.dumps(r)+'\n'for r in records[:-1]))
+            with self.assertRaises(AssertionError):main(source,Path(tmp)/'invalid.json',summary_only=True)
 
 
 class RawPolicyScoring(unittest.TestCase):
@@ -44,6 +90,24 @@ class RawPolicyScoring(unittest.TestCase):
             policy,queries,_=self.fixture(Path(tmp),'average_or_uniform')
             result=provenance(str(policy),queries,digest(policy))
             self.assertTrue(all('AVERAGE_EMPTY_CURRENT'not in r['counts']for r in result['groups']))
+
+    def test_fold_runtime_labels_empty_average_and_keeps_missing_separate(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            policy,queries,_=self.fixture(Path(tmp),'average_or_uniform')
+            queries.append(dict(field='rank_price_tree',history=999,bucket=999,street=1,n_actions=2,count=2))
+            result=provenance(str(policy),queries,digest(policy),'fold_free_check')
+            counts={r['street']:r['counts']for r in result['groups']}
+            self.assertEqual(counts[0]['AVERAGE_EMPTY_FOLD_FREE_CHECK'],3)
+            self.assertEqual(counts[1]['KEY_MISSING'],2)
+            fallback={r['street']:r['counts']for r in result['runtime_fallback_groups']}
+            self.assertEqual(fallback[1],dict(KEY_MISSING=2,EMPTY_EXPORT_WEIGHT=3))
+
+    def test_upstream_positive_uniform_export_is_not_intercepted_by_fold(self):
+        with tempfile.TemporaryDirectory()as tmp:
+            policy,queries,_=self.fixture(Path(tmp),'upstream_average_or_current')
+            result=provenance(str(policy),queries,digest(policy),'fold_free_check')
+            self.assertFalse(result['runtime_fallback_groups'])
+            self.assertTrue(all('AVERAGE_EMPTY_FOLD_FREE_CHECK'not in r['counts']for r in result['groups']))
 
     def test_corrupted_checkpoint_is_rejected(self):
         with tempfile.TemporaryDirectory()as tmp:

@@ -1,0 +1,125 @@
+{
+  "selfplay_learning": "SUPPORTED_DEVELOPMENT",
+  "replacement": "FAIL_DEVELOPMENT_GATES",
+  "reserved_final_deck_seed": 9080199,
+  "reserved_final_deck_used": false,
+  "human_strength_claim": false,
+  "phase": "original_three_seed_1M_development_only",
+  "joint_deal_clusters": 2048,
+  "development_deck_seed": 6060707,
+  "average_1M_minus_50k": {
+    "net_bb100": 277.10005018446185,
+    "ci95": [
+      209.46652334036187,
+      344.73357702856185
+    ],
+    "se_bb100": 34.487131881080764,
+    "independent_deal_clusters": 2048
+  },
+  "average_1M_minus_teacher": {
+    "net_bb100": -585.555175781249,
+    "ci95": [
+      -696.8312050443726,
+      -474.27914651812546
+    ],
+    "se_bb100": 56.74095785728074,
+    "independent_deal_clusters": 2048
+  },
+  "cvar10_bb": {
+    "average_1M": -200.0,
+    "teacher": -60.190427652994785
+  },
+  "postflop_operational_hit_rates": [
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-1000000.bin",
+      "postflop": [
+        {
+          "street": "flop",
+          "queries": 15163,
+          "key_shape_hits": 5672,
+          "key_shape_hit_rate": 0.3740684561102684,
+          "average_blueprint_queries": 5672,
+          "average_blueprint_rate": 0.3740684561102684
+        },
+        {
+          "street": "turn",
+          "queries": 4884,
+          "key_shape_hits": 993,
+          "key_shape_hit_rate": 0.20331695331695332,
+          "average_blueprint_queries": 993,
+          "average_blueprint_rate": 0.20331695331695332
+        },
+        {
+          "street": "river",
+          "queries": 1960,
+          "key_shape_hits": 229,
+          "key_shape_hit_rate": 0.11683673469387755,
+          "average_blueprint_queries": 229,
+          "average_blueprint_rate": 0.11683673469387755
+        }
+      ]
+    },
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-1000000.bin",
+      "postflop": [
+        {
+          "street": "flop",
+          "queries": 14944,
+          "key_shape_hits": 5584,
+          "key_shape_hit_rate": 0.37366167023554603,
+          "average_blueprint_queries": 5584,
+          "average_blueprint_rate": 0.37366167023554603
+        },
+        {
+          "street": "turn",
+          "queries": 4798,
+          "key_shape_hits": 913,
+          "key_shape_hit_rate": 0.19028761984160067,
+          "average_blueprint_queries": 913,
+          "average_blueprint_rate": 0.19028761984160067
+        },
+        {
+          "street": "river",
+          "queries": 1910,
+          "key_shape_hits": 205,
+          "key_shape_hit_rate": 0.10732984293193717,
+          "average_blueprint_queries": 205,
+          "average_blueprint_rate": 0.10732984293193717
+        }
+      ]
+    },
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-1000000.bin",
+      "postflop": [
+        {
+          "street": "flop",
+          "queries": 14991,
+          "key_shape_hits": 5598,
+          "key_shape_hit_rate": 0.3734240544326596,
+          "average_blueprint_queries": 5598,
+          "average_blueprint_rate": 0.3734240544326596
+        },
+        {
+          "street": "turn",
+          "queries": 4891,
+          "key_shape_hits": 980,
+          "key_shape_hit_rate": 0.2003680228992026,
+          "average_blueprint_queries": 980,
+          "average_blueprint_rate": 0.2003680228992026
+        },
+        {
+          "street": "river",
+          "queries": 1978,
+          "key_shape_hits": 211,
+          "key_shape_hit_rate": 0.10667340748230536,
+          "average_blueprint_queries": 211,
+          "average_blueprint_rate": 0.10667340748230536
+        }
+      ]
+    }
+  ],
+  "coverage_scope": "Operational visits depend on each evaluated policy's trajectory. These are not coverage on a common state probe and not a causal explanation of returns.",
+  "legacy_resource_metrics": "Older Python-launcher CPU/RSS samples may cover only the launcher, undercount descendants and miss short-lived processes. Treat these legacy samples as limited observations; native training counters and checkpoint metadata remain the valid training-progress evidence. Even improved process-tree RSS may double-count shared pages and sampled CPU is not exact accounting.",
+  "ci_scope": "Paired complete-deck clusters shared across fields, positions and training seeds; seed mixtures mean random equal-weight policy selection per Hero hand. Nominal development intervals have no sequential/multiplicity correction.",
+  "reproduction": "Decompress listed gzip parts and rerun archived scoring scripts against the original JSONL. Models and bucket tables remain on local E:; their frozen hashes are recorded, not redistributed. Runtime/build environments and source-at-build correspondence are not fully reconstructable."
+}

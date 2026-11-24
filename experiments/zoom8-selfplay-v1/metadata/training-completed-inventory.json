@@ -1,0 +1,174 @@
+{
+  "created_utc": "2026-11-24T18:01:17.679067+00:00",
+  "phase": "ongoing_development",
+  "seeds": {
+    "11": {
+      "iterations": 1000000,
+      "player_traversals": 8000000,
+      "committed_checkpoints": 100,
+      "infosets": 123149498,
+      "slots": 357455314,
+      "retained_nodes": 320671229,
+      "retained_average_trigger_calls": 7920,
+      "retained_visits_by_street": [
+        191571342,
+        63459916,
+        36879676,
+        28760295
+      ],
+      "retained_regret_updates_by_street": [
+        68345870,
+        41508768,
+        31698971,
+        26620201
+      ],
+      "stage_segments": [
+        {
+          "start": 0,
+          "end": 10000
+        },
+        {
+          "start": 10000,
+          "end": 50000
+        },
+        {
+          "start": 50000,
+          "end": 200000
+        },
+        {
+          "start": 200000,
+          "end": 280000
+        },
+        {
+          "start": 280000,
+          "end": 690000
+        },
+        {
+          "start": 690000,
+          "end": 1000000
+        }
+      ],
+      "complete_played_training_hands": null,
+      "raw_checkpoint": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\checkpoint-1000000",
+      "checkpoint_sha256": "2ec6495eb7458dc3fa0f3d34be657160f5c29dfcb0e080a097df3a399ae87dbd",
+      "snapshot_sha256": "2fc0e67b389d0026cb642d2d6a5fec7b2380b066861df539ed7b334c174278e2"
+    },
+    "22": {
+      "iterations": 1000000,
+      "player_traversals": 8000000,
+      "committed_checkpoints": 100,
+      "infosets": 122692118,
+      "slots": 355555712,
+      "retained_nodes": 320159838,
+      "retained_average_trigger_calls": 7920,
+      "retained_visits_by_street": [
+        191473783,
+        63827215,
+        36619785,
+        28239055
+      ],
+      "retained_regret_updates_by_street": [
+        68168300,
+        41605675,
+        31396263,
+        26073861
+      ],
+      "stage_segments": [
+        {
+          "start": 0,
+          "end": 10000
+        },
+        {
+          "start": 10000,
+          "end": 50000
+        },
+        {
+          "start": 50000,
+          "end": 200000
+        },
+        {
+          "start": 200000,
+          "end": 730000
+        },
+        {
+          "start": 730000,
+          "end": 1000000
+        }
+      ],
+      "complete_played_training_hands": null,
+      "raw_checkpoint": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\checkpoint-1000000",
+      "checkpoint_sha256": "ee0befd416ca135e1ae1ada5bb1a2befdd2bd062c508ddcf0a481674f11609dd",
+      "snapshot_sha256": "3dd0a77ffa117b9e83212008fc50eff34bf829a231f9e5ca46971a2bcb6f6de7"
+    },
+    "33": {
+      "iterations": 1000000,
+      "player_traversals": 8000000,
+      "committed_checkpoints": 100,
+      "infosets": 123762603,
+      "slots": 359174848,
+      "retained_nodes": 321530094,
+      "retained_average_trigger_calls": 7920,
+      "retained_visits_by_street": [
+        192250148,
+        63945504,
+        36852115,
+        28482327
+      ],
+      "retained_regret_updates_by_street": [
+        68393981,
+        41729028,
+        31600987,
+        26312044
+      ],
+      "stage_segments": [
+        {
+          "start": 0,
+          "end": 10000
+        },
+        {
+          "start": 10000,
+          "end": 50000
+        },
+        {
+          "start": 50000,
+          "end": 200000
+        },
+        {
+          "start": 200000,
+          "end": 730000
+        },
+        {
+          "start": 730000,
+          "end": 1000000
+        }
+      ],
+      "complete_played_training_hands": null,
+      "raw_checkpoint": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\checkpoint-1000000",
+      "checkpoint_sha256": "45abc80d11182433c64808209cb3cc454227941bbe5805eee44048eb3d853027",
+      "snapshot_sha256": "202642a70a1a015ad7c8d17226b9bb78b536bc9c61faab5620d54481fb2f718e"
+    }
+  },
+  "model_root": "E:\\eightzoom-selfplay-200bb-v1-20261125",
+  "model_root_logical_file_bytes": 667192246711,
+  "measured_jobs": 35,
+  "measured_job_wall_seconds_sum": 3164.8539237976074,
+  "sampled_job_cpu_seconds_sum": 4776.234375,
+  "sampled_peak_single_process_rss": 6390259712,
+  "resource_stops": [
+    {
+      "name": "train-11-1000000-attempt1.result.json",
+      "reason": "available_ram_below4GiB"
+    },
+    {
+      "name": "train-11-1000000-attempt2.result.json",
+      "reason": "available_ram_below4GiB"
+    }
+  ],
+  "limitations": [
+    "Wall time sums include overlapping jobs and do not equal elapsed project time.",
+    "Active jobs are not included until their result is committed. RAM peaks are sampled every 0.5s.",
+    "Logical file sizes do not independently measure physical disk allocation.",
+    "Player traversals, visited decision nodes, and complete evaluation hands are distinct units.",
+    "Training counts do not establish learning quality or human playing strength."
+  ]
+}

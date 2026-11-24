@@ -1,0 +1,582 @@
+{
+  "training_runtime_sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+  "original_campaign_freeze_executable_sha256": "7ccdde1a14de9d19b4b190f0d27992cbd98fcd7ebd2fbfcec5df4b1e1fee4e54",
+  "scope": "Campaign freeze, actual training runtime, later export/evaluation runtimes are separate evidence; no binary/source equivalence is inferred.",
+  "runtime_hashes_by_completed_job": [
+    {
+      "log": "dev-prefix-512.result.json",
+      "sha256": "073fdfc59f135b2072c95607c702fd6e5a9f9e71407fcf4c546dc1921876f98b",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\evaluate.exe",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:/eightzoom-real-v1-20261124/buckets-200",
+        "512",
+        "6060707",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\dev-prefix-512.jsonl",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-10000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-50000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-200000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-average-11-1000000.result.json",
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export-average",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\checkpoint-1000000",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-1000000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-average-11-50000.result.json",
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export-average",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\checkpoint-50000",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-50000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-average-22-1000000.result.json",
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export-average",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\checkpoint-1000000",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-1000000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-average-22-50000.result.json",
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export-average",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\checkpoint-50000",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-50000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-average-33-1000000.result.json",
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export-average",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\checkpoint-1000000",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-1000000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-average-33-50000.result.json",
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export-average",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\checkpoint-50000",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-50000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-build.result.json",
+      "sha256": "6f4bef66261261fcb43131be8720bab817d403a09edec7455c371974b90bdb7e",
+      "command": [
+        "C:\\Users\\Administrator\\.cargo\\bin\\cargo.EXE",
+        "build",
+        "--release",
+        "--locked",
+        "--offline",
+        "--manifest-path",
+        "learning/zoom8_mccfr/Cargo.toml",
+        "--bins"
+      ]
+    },
+    {
+      "log": "development-2048-v1-cross-review.result.json",
+      "sha256": "9f29b8965d6bf169315bbc20946f33b23c9dacb4587c3cccaf1f536b844b2dc2",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\outputs\\eightzoom-neural-runtime\\Scripts\\python.exe",
+        "-m",
+        "verification.zoom8_selfplay.score_cross_teacher",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-cross-reviewed.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-teacher.jsonl",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-native.jsonl"
+      ]
+    },
+    {
+      "log": "development-2048-v1-native-score.result.json",
+      "sha256": "9f29b8965d6bf169315bbc20946f33b23c9dacb4587c3cccaf1f536b844b2dc2",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\outputs\\eightzoom-neural-runtime\\Scripts\\python.exe",
+        "-m",
+        "verification.zoom8_selfplay.score",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-native.jsonl",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-native-results.json"
+      ]
+    },
+    {
+      "log": "development-2048-v1-native.result.json",
+      "sha256": "5ab4f904ddf4636bbe24c851954af49235cff70febca7da16b2c525decc8ed27",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\evaluate.exe",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:\\eightzoom-real-v1-20261124\\buckets-200",
+        "2048",
+        "6060707",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-native.jsonl",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-10000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-50000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-200000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-1000000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-50000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-1000000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-10000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-50000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-200000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-1000000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-50000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-1000000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-10000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-50000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-200000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-1000000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-50000.bin",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-1000000.bin"
+      ]
+    },
+    {
+      "log": "development-2048-v1-teacher-score.result.json",
+      "sha256": "9f29b8965d6bf169315bbc20946f33b23c9dacb4587c3cccaf1f536b844b2dc2",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\outputs\\eightzoom-neural-runtime\\Scripts\\python.exe",
+        "-m",
+        "verification.zoom8_selfplay.score_teacher",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-teacher-results.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-teacher.jsonl"
+      ]
+    },
+    {
+      "log": "development-2048-v1-teacher.result.json",
+      "sha256": "6a2f0a039c060c301377cccba2c7624a2ea5d165dd32736e6a1cdd2e40a204c0",
+      "command": [
+        "experiments/generated/zoom8-teacher-bridge-target/release/pluribus.exe",
+        "zoom8-fit",
+        "--anchor",
+        "zoom8-mix-trained.nrm",
+        "fast",
+        "mccfr-eval",
+        "--models",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-50000.bin",
+        "--config",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "--buckets",
+        "E:\\eightzoom-real-v1-20261124\\buckets-200",
+        "--output",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-teacher.jsonl",
+        "--clusters",
+        "2048",
+        "--seed",
+        "6060707",
+        "--max-seconds",
+        "600"
+      ]
+    },
+    {
+      "log": "development-2048-v1-tests.result.json",
+      "sha256": "6f4bef66261261fcb43131be8720bab817d403a09edec7455c371974b90bdb7e",
+      "command": [
+        "C:\\Users\\Administrator\\.cargo\\bin\\cargo.EXE",
+        "test",
+        "--locked",
+        "--offline",
+        "--manifest-path",
+        "learning/zoom8_mccfr/Cargo.toml",
+        "--lib",
+        "--bins",
+        "--test",
+        "resume",
+        "--quiet"
+      ]
+    },
+    {
+      "log": "export-11-10000.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-10000.bin"
+      ]
+    },
+    {
+      "log": "export-11-1000000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-1000000.bin"
+      ]
+    },
+    {
+      "log": "export-11-200000.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-200000.bin"
+      ]
+    },
+    {
+      "log": "export-11-50000.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-50000.bin"
+      ]
+    },
+    {
+      "log": "export-22-10000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-10000.bin"
+      ]
+    },
+    {
+      "log": "export-22-1000000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-1000000.bin"
+      ]
+    },
+    {
+      "log": "export-22-200000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-200000.bin"
+      ]
+    },
+    {
+      "log": "export-22-50000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\policy-50000.bin"
+      ]
+    },
+    {
+      "log": "export-33-10000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-10000.bin"
+      ]
+    },
+    {
+      "log": "export-33-1000000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-1000000.bin"
+      ]
+    },
+    {
+      "log": "export-33-200000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-200000.bin"
+      ]
+    },
+    {
+      "log": "export-33-50000.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "export",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\policy-50000.bin"
+      ]
+    },
+    {
+      "log": "pilot-512.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\pilot-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\pilot",
+        "512",
+        "120"
+      ]
+    },
+    {
+      "log": "pilot-v2-20000.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\pilot-v2-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\pilot-v2",
+        "20000",
+        "300"
+      ]
+    },
+    {
+      "log": "teacher-dev-512-seed11-50k.result.json",
+      "sha256": "6a2f0a039c060c301377cccba2c7624a2ea5d165dd32736e6a1cdd2e40a204c0",
+      "command": [
+        "experiments/generated/zoom8-teacher-bridge-target/release/pluribus.exe",
+        "zoom8-fit",
+        "--anchor",
+        "zoom8-mix-trained.nrm",
+        "fast",
+        "mccfr-eval",
+        "--models",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\policy-50000.bin",
+        "--config",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "--buckets",
+        "E:/eightzoom-real-v1-20261124/buckets-200",
+        "--output",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\teacher-dev-512-seed11-50k.jsonl",
+        "--clusters",
+        "512",
+        "--seed",
+        "6060707",
+        "--max-seconds",
+        "180"
+      ]
+    },
+    {
+      "log": "train-11-10000-attempt1.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "10000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-11-1000000-attempt1.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "1000000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-11-1000000-attempt2.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "1000000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-11-1000000-attempt3.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "1000000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-11-200000-attempt1.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "200000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-11-50000-attempt1.result.json",
+      "sha256": null,
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11",
+        "50000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-22-10000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "10000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-22-1000000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "1000000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-22-1000000-attempt2.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "1000000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-22-200000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "200000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-22-50000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22",
+        "50000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-33-10000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "10000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-33-1000000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "1000000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-33-1000000-attempt2.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "1000000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-33-200000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "200000",
+        "500"
+      ]
+    },
+    {
+      "log": "train-33-50000-attempt1.result.json",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71",
+      "command": [
+        "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-config.json",
+        "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33",
+        "50000",
+        "500"
+      ]
+    }
+  ],
+  "frozen_small_binaries_copied": [
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\binaries\\evaluate-5ab4f904ddf4636bbe24c851954af49235cff70febca7da16b2c525decc8ed27.exe",
+      "sha256": "5ab4f904ddf4636bbe24c851954af49235cff70febca7da16b2c525decc8ed27"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\binaries\\train-393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71.exe",
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\binaries\\zoom8_mccfr-2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82.exe",
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82"
+    }
+  ],
+  "publish_time_source_commit": "581ef47b99dd0e125bc9f252fc108396e756ea67",
+  "publish_time_worktree_status": "?? experiments/zoom8-selfplay-v1/\n?? verification/zoom8_selfplay/publish.py\n?? verification/zoom8_selfplay/test_publish.py\n",
+  "source_scope": "Scoring/notices snapshot is publish-time only. Commit/status do not identify source used to build historical executables. Active density training source, models and results were not traversed or copied."
+}

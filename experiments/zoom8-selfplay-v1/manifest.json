@@ -1,0 +1,1567 @@
+{
+  "format": "zoom8-original-selfplay-archive-v1",
+  "selfplay_learning": "SUPPORTED_DEVELOPMENT",
+  "replacement": "FAIL_DEVELOPMENT_GATES",
+  "reserved_final_deck_used": false,
+  "created_utc": "2026-11-24T18:40:52.627694+00:00",
+  "python": "3.14.3",
+  "original_root": "E:\\eightzoom-selfplay-200bb-v1-20261125",
+  "files": [
+    {
+      "path": "checkpoint-inventory.json",
+      "bytes": 361585,
+      "sha256": "8ee9c812030e944c039f937d19684464e6f2bc87fe5d8076587ce892200dcda4"
+    },
+    {
+      "path": "data/development-2048-v1-native.jsonl.gz.part-0000",
+      "bytes": 13354306,
+      "sha256": "d57e965404bd616160200e57f604cc6c15d06682361cde46feecb38dc4119ef6"
+    },
+    {
+      "path": "data/development-2048-v1-teacher.jsonl.gz.part-0000",
+      "bytes": 1704312,
+      "sha256": "6673e3fcc6cb74633b7248014dbfac0381e62220b00faecb3e28ba943cc8e070"
+    },
+    {
+      "path": "export-ledger.json",
+      "bytes": 8704,
+      "sha256": "0a6a7a470d1ec75cfb08107cb4387052b7fda6d932e43ad2ca1c9d227e3d41b3"
+    },
+    {
+      "path": "frozen-runtimes/evaluate-5ab4f904ddf4636bbe24c851954af49235cff70febca7da16b2c525decc8ed27.exe",
+      "bytes": 546304,
+      "sha256": "5ab4f904ddf4636bbe24c851954af49235cff70febca7da16b2c525decc8ed27"
+    },
+    {
+      "path": "frozen-runtimes/train-393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71.exe",
+      "bytes": 735232,
+      "sha256": "393b2b0edfeb0465bc1e30c0b4ef6a456da41b745ea3f9901f3d1d2eb06a9c71"
+    },
+    {
+      "path": "frozen-runtimes/zoom8_mccfr-2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82.exe",
+      "bytes": 769536,
+      "sha256": "2111fe61ed17ebccaf35a2cba4e3f9c72305a62d0e6b11370e320cf17ea06c82"
+    },
+    {
+      "path": "logs.zip",
+      "bytes": 333438,
+      "sha256": "1d8601b12db33f8d951912b7f796281783e48d21533903d9b261769ecfd9e1fa"
+    },
+    {
+      "path": "metadata/campaign-completed.json",
+      "bytes": 240,
+      "sha256": "2064ac48514cce0b43b7d9aa4c030c65e0504c9d5b5fbffa9ee01d896811042a"
+    },
+    {
+      "path": "metadata/campaign-freeze.json",
+      "bytes": 1658,
+      "sha256": "d15bbff90ce45376bdd44dee3ab10882f4d163a044dfa8215eccecf9f6bb4925"
+    },
+    {
+      "path": "metadata/development-2048-v1-completed.json",
+      "bytes": 1686,
+      "sha256": "f3cd4b50fabc2da51dc00f5cdb23138ff22bb54349d4e723f284aefd953eb0eb"
+    },
+    {
+      "path": "metadata/development-2048-v1-cross-reviewed.json",
+      "bytes": 331734,
+      "sha256": "af195bc2f034a90fc7dbf613f80dde34762a9a9c318cc6ee5754fbbbea09cf04"
+    },
+    {
+      "path": "metadata/development-2048-v1-freeze.json",
+      "bytes": 2351,
+      "sha256": "a7fa2aaa316d7edca1b2ed69e4e53bf1ed7bf8bd8d20c8091c40142afd8236d3"
+    },
+    {
+      "path": "metadata/development-2048-v1-native-results.json",
+      "bytes": 573517,
+      "sha256": "38c7503631fb4440718d3f9c2e658be6f1bdf90abe15bf53956ea33f73daa7c5"
+    },
+    {
+      "path": "metadata/development-2048-v1-teacher-results.json",
+      "bytes": 226350,
+      "sha256": "6f8d0a11f4b7d5c75f513034ddde3d54e60bc8cc646302f9085b6af64a4fe753"
+    },
+    {
+      "path": "metadata/development-learning-curves.csv",
+      "bytes": 3177,
+      "sha256": "ed5b556c4cc2ced57a1c05b4701870c3503a015f7d3436a3f1eb69e20022689a"
+    },
+    {
+      "path": "metadata/development-learning-curves.png",
+      "bytes": 147783,
+      "sha256": "708abbe293a031e13926828caafac1998c1328ff6e8077c0ca814c35a2443afa"
+    },
+    {
+      "path": "metadata/root-average-diagnostic.json",
+      "bytes": 125518,
+      "sha256": "0ec75d883f938257d2882b0804e3d3973d27807dcc5cb84092965ebcf48c4015"
+    },
+    {
+      "path": "metadata/seed-11-config.json",
+      "bytes": 1325,
+      "sha256": "ae394a7a484ce3adb8c21bcf8ec1750dd761a4432d3b46bcbcd81454b602f3b6"
+    },
+    {
+      "path": "metadata/seed-11-end.json",
+      "bytes": 288,
+      "sha256": "334fee7806bd0d552ec61a101c51938607e17161744c6174c93844af4069543b"
+    },
+    {
+      "path": "metadata/seed-11-progress.json",
+      "bytes": 336,
+      "sha256": "655b5f96a450d3b3f10a2ded7fb6f71400e9ecb25aa03143a64260ca4f29edb9"
+    },
+    {
+      "path": "metadata/seed-22-config.json",
+      "bytes": 1325,
+      "sha256": "4b967aa800c4cea21b812e91a439bc1b757f98defb237f1aa70c0db3019402ab"
+    },
+    {
+      "path": "metadata/seed-22-end.json",
+      "bytes": 288,
+      "sha256": "a71e1ceb68f7c7cfd256824abe5add6f0088a200582ec865a4169aeff216a40a"
+    },
+    {
+      "path": "metadata/seed-22-progress.json",
+      "bytes": 336,
+      "sha256": "0cad22defbeceddba3abda4eb409a5e55c901bd7ab5a55d525e647fed1275bbc"
+    },
+    {
+      "path": "metadata/seed-33-config.json",
+      "bytes": 1325,
+      "sha256": "ae99d9f7fcf13a6795da694b5c1915177201075d0a26a343f81bf23bf77ef3e0"
+    },
+    {
+      "path": "metadata/seed-33-end.json",
+      "bytes": 288,
+      "sha256": "04cf849eba9e512e3789240513fe440c3df8e5f854cf5151c2b32a871df17ee1"
+    },
+    {
+      "path": "metadata/seed-33-progress.json",
+      "bytes": 336,
+      "sha256": "5091b75fa574eb2f2c0657a30d73840d6c50fe403bc9795a21d7ae14fe31aa49"
+    },
+    {
+      "path": "metadata/training-completed-inventory.json",
+      "bytes": 4829,
+      "sha256": "9c370665988a617b6f0e47d4c6e511851c1247288d340369fe4efba1dbd87595"
+    },
+    {
+      "path": "model-metadata.zip",
+      "bytes": 7249,
+      "sha256": "d8ff1143bfdd3c8afd91be3f3d7ca5bebe75b2ef9aee08753ad51582c00b81f0"
+    },
+    {
+      "path": "publish-time-scorers-notices.zip",
+      "bytes": 73245,
+      "sha256": "9d39bf19e0147dc53916441263f818d72ed5584b1b600bf5b5f0b5ec68e1c345"
+    },
+    {
+      "path": "REPORT.json",
+      "bytes": 4755,
+      "sha256": "8bb9ebcfc9841bf909ae7894c576c60367d24db796eab6ff242dfb7c57856d11"
+    },
+    {
+      "path": "runtime-lineage.json",
+      "bytes": 27174,
+      "sha256": "e834ff7f0c07c937b67ca25ea9e70eb205d07025d2dd77d028aa9c3ebb476ffa"
+    }
+  ],
+  "gzip_streams": [
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-native.jsonl",
+      "source_sha256": "614b543ac22da2950ecfe9565b02ce2ec6e2d493dbb4ac3b42bbad9d0145fd85",
+      "source_bytes": 245063725,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "data/development-2048-v1-native.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 13354306,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-teacher.jsonl",
+      "source_sha256": "8fd4701da7852f5ef925e8cc0e3901de65a905b7f9be491f91749e94e1233d5f",
+      "source_bytes": 24429504,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "data/development-2048-v1-teacher.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 1704312,
+      "roundtrip_verified": true
+    }
+  ],
+  "zip_packages": [
+    {
+      "archive": "model-metadata.zip",
+      "members": [
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-1000000.bin.export.json",
+          "member": "seed-11/average-1000000.bin.export.json",
+          "source_sha256": "25505c2a0b169e6741e60c02eef25d6003c01dbbc3cbc353f182c5ac4955a2fe",
+          "source_bytes": 1353
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\average-50000.bin.export.json",
+          "member": "seed-11/average-50000.bin.export.json",
+          "source_sha256": "13ab61ac5f4e86e4851e8621f39538ea529ec86f3bb300f2c3b299cb8e0f041c",
+          "source_bytes": 1336
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11\\config.json",
+          "member": "seed-11/config.json",
+          "source_sha256": "ae394a7a484ce3adb8c21bcf8ec1750dd761a4432d3b46bcbcd81454b602f3b6",
+          "source_bytes": 1325
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-1000000.bin.export.json",
+          "member": "seed-22/average-1000000.bin.export.json",
+          "source_sha256": "98446cce4447066dafb9f30704378de1c4f5dfe36171d7e47e5c68880018fe38",
+          "source_bytes": 1353
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\average-50000.bin.export.json",
+          "member": "seed-22/average-50000.bin.export.json",
+          "source_sha256": "92eb39d114da8cbb9f83cf8a6ecabdc63f9c6c6175408467a99c84227477bdda",
+          "source_bytes": 1336
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22\\config.json",
+          "member": "seed-22/config.json",
+          "source_sha256": "4b967aa800c4cea21b812e91a439bc1b757f98defb237f1aa70c0db3019402ab",
+          "source_bytes": 1325
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-1000000.bin.export.json",
+          "member": "seed-33/average-1000000.bin.export.json",
+          "source_sha256": "e089253f325127c9b7767acdf85976cc56f55098f17af04138057bd5117b609d",
+          "source_bytes": 1353
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\average-50000.bin.export.json",
+          "member": "seed-33/average-50000.bin.export.json",
+          "source_sha256": "ac2109533c4578e67b94bd534f96401a7078cb3abcf29cd31d499057f7e9dc7f",
+          "source_bytes": 1336
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33\\config.json",
+          "member": "seed-33/config.json",
+          "source_sha256": "ae99d9f7fcf13a6795da694b5c1915177201075d0a26a343f81bf23bf77ef3e0",
+          "source_bytes": 1325
+        }
+      ],
+      "roundtrip_verified": true
+    },
+    {
+      "archive": "logs.zip",
+      "members": [
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\dev-prefix-512.resources.jsonl",
+          "member": "dev-prefix-512.resources.jsonl",
+          "source_sha256": "80197f95279d857a8a07becf66c6fcfe59d42eb2c60893631360107f1728ab70",
+          "source_bytes": 1172
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\dev-prefix-512.result.json",
+          "member": "dev-prefix-512.result.json",
+          "source_sha256": "a8b7b845b1f6b59e4a93412478e14ce71b42cbb194d63b3a0102525ee328f258",
+          "source_bytes": 956
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\dev-prefix-512.stderr.log",
+          "member": "dev-prefix-512.stderr.log",
+          "source_sha256": "0635707637a2a815555b2914fa87fef9e02743a46a6841cc4e0e745d60fdb778",
+          "source_bytes": 262
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\dev-prefix-512.stdout.log",
+          "member": "dev-prefix-512.stdout.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-1000000.resources.jsonl",
+          "member": "development-2048-v1-average-11-1000000.resources.jsonl",
+          "source_sha256": "fe01c6c796dc18b65a92365b9b8fea4e7d28f1e4d2a196574d66360fb2824666",
+          "source_bytes": 9661
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-1000000.result.json",
+          "member": "development-2048-v1-average-11-1000000.result.json",
+          "source_sha256": "bf2a9d7976a49d02cb56bd7ac2737ff7376b09b1cd3075eff382ecd4642aa061",
+          "source_bytes": 699
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-1000000.stderr.log",
+          "member": "development-2048-v1-average-11-1000000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-1000000.stdout.log",
+          "member": "development-2048-v1-average-11-1000000.stdout.log",
+          "source_sha256": "aae217f5ee27619838c254be9ea78196c542bb15d7dec881af6a6c71754dfab0",
+          "source_bytes": 399
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-50000.resources.jsonl",
+          "member": "development-2048-v1-average-11-50000.resources.jsonl",
+          "source_sha256": "8b767d68a20165e3229eeea084be89b5c3e4b232f08760b7abe5a8a9a1c8613d",
+          "source_bytes": 512
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-50000.result.json",
+          "member": "development-2048-v1-average-11-50000.result.json",
+          "source_sha256": "ee0b0f774f886d8b5c6cad86860640e1f91632530985bcc5d16697021981b56a",
+          "source_bytes": 691
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-50000.stderr.log",
+          "member": "development-2048-v1-average-11-50000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-11-50000.stdout.log",
+          "member": "development-2048-v1-average-11-50000.stdout.log",
+          "source_sha256": "00a4f214ce8eecf750d9a9e7519040933f62e922064020ee496b915d0252df1a",
+          "source_bytes": 391
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-1000000.resources.jsonl",
+          "member": "development-2048-v1-average-22-1000000.resources.jsonl",
+          "source_sha256": "12fff1ec3f85aac455866166bb55353a2f88502f37a404f358ffa81abc2edb20",
+          "source_bytes": 10686
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-1000000.result.json",
+          "member": "development-2048-v1-average-22-1000000.result.json",
+          "source_sha256": "aab7baf9f30d607baa249c8b922999966f66b2a99ddcc2e5f4125d1db16304a8",
+          "source_bytes": 697
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-1000000.stderr.log",
+          "member": "development-2048-v1-average-22-1000000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-1000000.stdout.log",
+          "member": "development-2048-v1-average-22-1000000.stdout.log",
+          "source_sha256": "93629346349a2adfe0a8974919db3dde008793790929dba14cf9ffdfa1f06e70",
+          "source_bytes": 399
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-50000.resources.jsonl",
+          "member": "development-2048-v1-average-22-50000.resources.jsonl",
+          "source_sha256": "8d27f5af29973e41a37b50baae6836375d68da19bff8293673e587818face074",
+          "source_bytes": 513
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-50000.result.json",
+          "member": "development-2048-v1-average-22-50000.result.json",
+          "source_sha256": "63d2393be9a557f60c6d80cd3c3f00f588ccaacf1f3306110de4c6a8da1592fe",
+          "source_bytes": 692
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-50000.stderr.log",
+          "member": "development-2048-v1-average-22-50000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-22-50000.stdout.log",
+          "member": "development-2048-v1-average-22-50000.stdout.log",
+          "source_sha256": "0b3cee7bc9ec83480a0ce5eefa29c955a3bb17ddd1a5f5237fc8cc277ee63a32",
+          "source_bytes": 391
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-1000000.resources.jsonl",
+          "member": "development-2048-v1-average-33-1000000.resources.jsonl",
+          "source_sha256": "5493f0c349a01c99cb8daa008ba2ca5162c5bfdf8d03855a6ef25b82a088f1ff",
+          "source_bytes": 7930
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-1000000.result.json",
+          "member": "development-2048-v1-average-33-1000000.result.json",
+          "source_sha256": "aae51c0f2987358402a1750858b35bfc7aed80c7cf338c35e19b15ddbb9cf295",
+          "source_bytes": 697
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-1000000.stderr.log",
+          "member": "development-2048-v1-average-33-1000000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-1000000.stdout.log",
+          "member": "development-2048-v1-average-33-1000000.stdout.log",
+          "source_sha256": "b522bbaf9fec90b8fe6831f24a078118e6e0e1d1c589495cc5f31f9e8588baad",
+          "source_bytes": 399
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-50000.resources.jsonl",
+          "member": "development-2048-v1-average-33-50000.resources.jsonl",
+          "source_sha256": "d3cf438cd023157bc58f2d7b1cc9211d7188330ceac3141751adcfc11d2f7d51",
+          "source_bytes": 509
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-50000.result.json",
+          "member": "development-2048-v1-average-33-50000.result.json",
+          "source_sha256": "9aeec4cab021bfc0e170b157fed40a7e027eed207e8807e00afcac55820c7c69",
+          "source_bytes": 692
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-50000.stderr.log",
+          "member": "development-2048-v1-average-33-50000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-average-33-50000.stdout.log",
+          "member": "development-2048-v1-average-33-50000.stdout.log",
+          "source_sha256": "d3911397fd1ae3327c03a2a63c31a4b97778a4e133f65a3a16bb60613fb60a28",
+          "source_bytes": 391
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-build.resources.jsonl",
+          "member": "development-2048-v1-build.resources.jsonl",
+          "source_sha256": "d0d6ee09378dca37c0239e98a18026e11068260b38f5d74a32f19f9e757e1f41",
+          "source_bytes": 1495
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-build.result.json",
+          "member": "development-2048-v1-build.result.json",
+          "source_sha256": "c77fb1e5990355947a5be8483beacb86e9bce550a7e7301cd85295e70175a1b2",
+          "source_bytes": 704
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-build.stderr.log",
+          "member": "development-2048-v1-build.stderr.log",
+          "source_sha256": "83853b8ca18e8303ffa8c0de780214243746c21741ef95b2f7b7bdf931eb0034",
+          "source_bytes": 673
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-build.stdout.log",
+          "member": "development-2048-v1-build.stdout.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-cross-review.resources.jsonl",
+          "member": "development-2048-v1-cross-review.resources.jsonl",
+          "source_sha256": "849ff8dad2ba95d21adb3a13466653edfb3c7dd4201c6ea8bf5f9b1da6db980a",
+          "source_bytes": 3206
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-cross-review.result.json",
+          "member": "development-2048-v1-cross-review.result.json",
+          "source_sha256": "b58ffe1aec9b1b9231a9ff51627a9673dfcffbe395388050d527598c8b62902a",
+          "source_bytes": 758
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-cross-review.stderr.log",
+          "member": "development-2048-v1-cross-review.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-cross-review.stdout.log",
+          "member": "development-2048-v1-cross-review.stdout.log",
+          "source_sha256": "b5a595908df2af43181f39e61f007ae398fa7117d40a823d12b1755e120e015a",
+          "source_bytes": 6077
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native-score.resources.jsonl",
+          "member": "development-2048-v1-native-score.resources.jsonl",
+          "source_sha256": "9eb151cc8a115076b45cf19e08186f2d99f45077f31fbe6b3fbe6caf8df5eecb",
+          "source_bytes": 42723
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native-score.result.json",
+          "member": "development-2048-v1-native-score.result.json",
+          "source_sha256": "3c81d46b3c5aa3e4c7ec9bc4e5bdd9fb069738a1cf96bb28bf730e2a63eecad4",
+          "source_bytes": 655
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native-score.stderr.log",
+          "member": "development-2048-v1-native-score.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native-score.stdout.log",
+          "member": "development-2048-v1-native-score.stdout.log",
+          "source_sha256": "a2e3186332eeec892404f2c1b6977ec34a66882e2b0a31601dd638685027e324",
+          "source_bytes": 4461
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native.resources.jsonl",
+          "member": "development-2048-v1-native.resources.jsonl",
+          "source_sha256": "df816ab1f30be84624304b3808ba738268fed25885ee746a5156c8fad7e30cdf",
+          "source_bytes": 51453
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native.result.json",
+          "member": "development-2048-v1-native.result.json",
+          "source_sha256": "d793612ee83cc074f92c2d9d09f7d0e33eed0bbbffc6e70cb1c855ff7c6aef07",
+          "source_bytes": 2119
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native.stderr.log",
+          "member": "development-2048-v1-native.stderr.log",
+          "source_sha256": "54bb44bb8e3ff1d68e147018b3fd4c75ff58f56da1a36c7d1c43fef796a0ee1c",
+          "source_bytes": 1587
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-native.stdout.log",
+          "member": "development-2048-v1-native.stdout.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher-score.resources.jsonl",
+          "member": "development-2048-v1-teacher-score.resources.jsonl",
+          "source_sha256": "bf49d47cff1de7d3e26a693f8d1fa89c05906e8a1ee9b7ac7d47196c50b8d304",
+          "source_bytes": 742
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher-score.result.json",
+          "member": "development-2048-v1-teacher-score.result.json",
+          "source_sha256": "8daf5a366c9d55d3703acb798fe4a6c044bfb81fe4931eda397cf3211e1810d8",
+          "source_bytes": 665
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher-score.stderr.log",
+          "member": "development-2048-v1-teacher-score.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher-score.stdout.log",
+          "member": "development-2048-v1-teacher-score.stdout.log",
+          "source_sha256": "5e7dc1e6af18bc1fd480761ce0ac158578e1744c514f867afde6546529a47be3",
+          "source_bytes": 1042
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher.resources.jsonl",
+          "member": "development-2048-v1-teacher.resources.jsonl",
+          "source_sha256": "825b4517f22d46b44bff28881c94ddbe3f453e6c6f773b72a65d64968c8248f5",
+          "source_bytes": 31148
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher.result.json",
+          "member": "development-2048-v1-teacher.result.json",
+          "source_sha256": "c13c5e3e09a09c0516d01ea01b3ec86f3c88421c681b3ffdd297a996ef27f177",
+          "source_bytes": 949
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher.stderr.log",
+          "member": "development-2048-v1-teacher.stderr.log",
+          "source_sha256": "d21cb35ab426d5b21fba94ec91c755bab451e126c4e01685409040d516b3dea1",
+          "source_bytes": 93
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-teacher.stdout.log",
+          "member": "development-2048-v1-teacher.stdout.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-tests.resources.jsonl",
+          "member": "development-2048-v1-tests.resources.jsonl",
+          "source_sha256": "9ba3d95bd15e780d6145cbb8eacbdbec6e5d27c441621f86799cc40fff2904e9",
+          "source_bytes": 124
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-tests.result.json",
+          "member": "development-2048-v1-tests.result.json",
+          "source_sha256": "d8be62a0d7d8b41f207141b2737354cf7c8529c20ec15755b57330c0af184283",
+          "source_bytes": 741
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-tests.stderr.log",
+          "member": "development-2048-v1-tests.stderr.log",
+          "source_sha256": "f8bb96077a59d8ff29ac33bd100049b6811d0ac75b43c006650d3977814bba7b",
+          "source_bytes": 427
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\development-2048-v1-tests.stdout.log",
+          "member": "development-2048-v1-tests.stdout.log",
+          "source_sha256": "72968ef63ee0e8652ad7cccf0acf23e74a432899d4c19b30e5d28c15eb77f08d",
+          "source_bytes": 512
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-10000.resources.jsonl",
+          "member": "export-11-10000.resources.jsonl",
+          "source_sha256": "c65b9e531ac492bcb692ecaa4ff8ac348b20dada6c0af5b93d2a8a8dbfd9e8dc",
+          "source_bytes": 124
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-10000.result.json",
+          "member": "export-11-10000.result.json",
+          "source_sha256": "6190f6f1b13a63e113da78f78e5ee15b01e6bcead79d2ad35b0f1c88fecec54f",
+          "source_bytes": 536
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-10000.stderr.log",
+          "member": "export-11-10000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-10000.stdout.log",
+          "member": "export-11-10000.stdout.log",
+          "source_sha256": "89498a6a24f295b6bdce3dfe0e405f51c232f85a7eef0e036cb96a42577219d6",
+          "source_bytes": 179
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-1000000.resources.jsonl",
+          "member": "export-11-1000000.resources.jsonl",
+          "source_sha256": "3f7db740bd6fd726cf76b8fe47f170a775e48b854f0e38c58ad54b083d8d70c0",
+          "source_bytes": 5414
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-1000000.result.json",
+          "member": "export-11-1000000.result.json",
+          "source_sha256": "a2823a3127f2f01c198cf3e43e06a04d0b7c43209633c5624838cccaffd3d71a",
+          "source_bytes": 668
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-1000000.stderr.log",
+          "member": "export-11-1000000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-1000000.stdout.log",
+          "member": "export-11-1000000.stdout.log",
+          "source_sha256": "e8d8a9cfde4af6e4a4c6b57f41016c2bb08ebfa424d7471f89328e00bc8c6f8e",
+          "source_bytes": 185
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-200000.resources.jsonl",
+          "member": "export-11-200000.resources.jsonl",
+          "source_sha256": "a5fba6fd62dc501e4c8f84b567229d1fdeca329a2ddc1b4a53353e9c3bf6c506",
+          "source_bytes": 907
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-200000.result.json",
+          "member": "export-11-200000.result.json",
+          "source_sha256": "5d83f42813b903596d1ffa5fddbea105c1afc355b041a9be434a6e57a11cf69e",
+          "source_bytes": 545
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-200000.stderr.log",
+          "member": "export-11-200000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-200000.stdout.log",
+          "member": "export-11-200000.stdout.log",
+          "source_sha256": "c3283cd6dd1a627101db9d6297b01d9a3aff295affb18d1af0785238476f9ad9",
+          "source_bytes": 182
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-50000.resources.jsonl",
+          "member": "export-11-50000.resources.jsonl",
+          "source_sha256": "3c41d461d3fffeb0c698e58128dfcd136e490673fbd78abcac33a9c2ae271ab4",
+          "source_bytes": 252
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-50000.result.json",
+          "member": "export-11-50000.result.json",
+          "source_sha256": "3600ac2b99ee44a0c98a00f9c8cbab3e7aa610f0d657e12d41e6142368f88dc9",
+          "source_bytes": 537
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-50000.stderr.log",
+          "member": "export-11-50000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-11-50000.stdout.log",
+          "member": "export-11-50000.stdout.log",
+          "source_sha256": "8fe91ff202d2c49e7084b082dec6bfd32bf0159f71bf3ae81082ed966ac3222e",
+          "source_bytes": 179
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-10000.resources.jsonl",
+          "member": "export-22-10000.resources.jsonl",
+          "source_sha256": "2f663412955433ccb14fbc45c23830e9d5091d341631bff0948bc287865f8f1d",
+          "source_bytes": 125
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-10000.result.json",
+          "member": "export-22-10000.result.json",
+          "source_sha256": "51843d04e8e99d471c5aaef9e1c4297624bc8777dd7664ba76c9fb2591235fc4",
+          "source_bytes": 658
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-10000.stderr.log",
+          "member": "export-22-10000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-10000.stdout.log",
+          "member": "export-22-10000.stdout.log",
+          "source_sha256": "2c2a30b7ffe684879a22b28ff3be9534c1bf22e035e60ed16eb2f1874877ba29",
+          "source_bytes": 179
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-1000000.resources.jsonl",
+          "member": "export-22-1000000.resources.jsonl",
+          "source_sha256": "4bfec677fd6fc7c0ab2937d22879239bbfb137cd90b7d85cbb8dfd0f878922d4",
+          "source_bytes": 5370
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-1000000.result.json",
+          "member": "export-22-1000000.result.json",
+          "source_sha256": "328b17ab18086e0a3e70cf720c779001aaeab9ca57838083b19f16e495a5432c",
+          "source_bytes": 670
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-1000000.stderr.log",
+          "member": "export-22-1000000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-1000000.stdout.log",
+          "member": "export-22-1000000.stdout.log",
+          "source_sha256": "e42cb76a7b453dbae5c9f0930a5ca065e9eed896e0341ad4bf528836c3f9859f",
+          "source_bytes": 185
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-200000.resources.jsonl",
+          "member": "export-22-200000.resources.jsonl",
+          "source_sha256": "49026c482e9581e8219d8cf563339aed8bb4d335c414b4cffa266844f8148b8b",
+          "source_bytes": 1170
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-200000.result.json",
+          "member": "export-22-200000.result.json",
+          "source_sha256": "2fc38c8026a5f86dc3b2f7cf50972e52811008685a4284a47b2128041d5c32fd",
+          "source_bytes": 666
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-200000.stderr.log",
+          "member": "export-22-200000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-200000.stdout.log",
+          "member": "export-22-200000.stdout.log",
+          "source_sha256": "9d19dd2f41bfc66f1fb83f62c0a3f485ce092c3b6c85bd08e256c37e239db612",
+          "source_bytes": 182
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-50000.resources.jsonl",
+          "member": "export-22-50000.resources.jsonl",
+          "source_sha256": "4871fee2c6cef31d46e2ed4ff73cc4e3cd4debdbf543fa6c52468cb555ae8fdc",
+          "source_bytes": 389
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-50000.result.json",
+          "member": "export-22-50000.result.json",
+          "source_sha256": "1c4ab815b57d4065d801f8c16738d583fb700da296ff813feb86428c2f75586a",
+          "source_bytes": 663
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-50000.stderr.log",
+          "member": "export-22-50000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-22-50000.stdout.log",
+          "member": "export-22-50000.stdout.log",
+          "source_sha256": "9c670e2b39c4aeeea8e03d8631742f8bbadbdc57019c70e1b0822b94d690209a",
+          "source_bytes": 179
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-10000.resources.jsonl",
+          "member": "export-33-10000.resources.jsonl",
+          "source_sha256": "4f8ef2862c25055cc3d7b22aeb71652eeab77e90cdf03a60636e7511d1aa7e18",
+          "source_bytes": 124
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-10000.result.json",
+          "member": "export-33-10000.result.json",
+          "source_sha256": "f10bf3ed150fdc554bae4f018079d90f22668106df2c498722736b7072785dff",
+          "source_bytes": 658
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-10000.stderr.log",
+          "member": "export-33-10000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-10000.stdout.log",
+          "member": "export-33-10000.stdout.log",
+          "source_sha256": "f4e79cb95201ae9814aa767984f48c599c15c165ce37c228e7dcde2e92e2e523",
+          "source_bytes": 179
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-1000000.resources.jsonl",
+          "member": "export-33-1000000.resources.jsonl",
+          "source_sha256": "a61ba132b53b2dfb44c93ba5472f4a9ee823df557f311919b7cb79d2c09e87f9",
+          "source_bytes": 5491
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-1000000.result.json",
+          "member": "export-33-1000000.result.json",
+          "source_sha256": "019216360f9f196eaad9c3de9b322bf6cdb61b99a58ff636d2e16d4395763968",
+          "source_bytes": 669
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-1000000.stderr.log",
+          "member": "export-33-1000000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-1000000.stdout.log",
+          "member": "export-33-1000000.stdout.log",
+          "source_sha256": "e8e463abbd92ce2c4ef0aa7a054fbb2e67db0034b342b3b7412ad5ee52efb38b",
+          "source_bytes": 185
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-200000.resources.jsonl",
+          "member": "export-33-200000.resources.jsonl",
+          "source_sha256": "576a2182ab0d96f57405397aa3ea3a9d0e32dc21fa35cbccce8f346360056ad2",
+          "source_bytes": 1167
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-200000.result.json",
+          "member": "export-33-200000.result.json",
+          "source_sha256": "927f378e2b8d8f840139b00b193ea84699c1501b6b03d6e8cbffd08d98c2c042",
+          "source_bytes": 664
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-200000.stderr.log",
+          "member": "export-33-200000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-200000.stdout.log",
+          "member": "export-33-200000.stdout.log",
+          "source_sha256": "f466950ac39666f6a88526d7d827fb5543b932b8745fbfbff73e1d86adb5af8e",
+          "source_bytes": 182
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-50000.resources.jsonl",
+          "member": "export-33-50000.resources.jsonl",
+          "source_sha256": "dc8fe20c4c35db36d70a1be2f411982b577505d0232d6a46d7874c4f8fb7246a",
+          "source_bytes": 380
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-50000.result.json",
+          "member": "export-33-50000.result.json",
+          "source_sha256": "6587831a9a291ba42898324eb60026af25e19d02c3d8c9dabe37b159f2765378",
+          "source_bytes": 664
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-50000.stderr.log",
+          "member": "export-33-50000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\export-33-50000.stdout.log",
+          "member": "export-33-50000.stdout.log",
+          "source_sha256": "4c8231c1eced908ef469c3341cd80049bd865e0b4847bf9698b7784a36fa1a12",
+          "source_bytes": 179
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-512.resources.jsonl",
+          "member": "pilot-512.resources.jsonl",
+          "source_sha256": "158c027f91900d4171ee147e5495641bce2e2e9babea7f29ee484ef4dbc1bedc",
+          "source_bytes": 388
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-512.result.json",
+          "member": "pilot-512.result.json",
+          "source_sha256": "12cd12e4e54a4ca7b2b4ec7b48131b8e996652ea6c2b698442b2c5c15cada5db",
+          "source_bytes": 554
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-512.stderr.log",
+          "member": "pilot-512.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-512.stdout.log",
+          "member": "pilot-512.stdout.log",
+          "source_sha256": "61a8d256d1f2b99b5d3bde29e9921c9480fe0a2655d31d11d6bf2959f1bd766e",
+          "source_bytes": 474
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-v2-20000.resources.jsonl",
+          "member": "pilot-v2-20000.resources.jsonl",
+          "source_sha256": "65660d7e5bbb9a917607056b59131ad03ebca6de2d1ee3c624bd51fc238adff7",
+          "source_bytes": 649
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-v2-20000.result.json",
+          "member": "pilot-v2-20000.result.json",
+          "source_sha256": "b78b051b7fab32949404167cdc31aeddeb0a9e2130f2680328c216798fe86301",
+          "source_bytes": 559
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-v2-20000.stderr.log",
+          "member": "pilot-v2-20000.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\pilot-v2-20000.stdout.log",
+          "member": "pilot-v2-20000.stdout.log",
+          "source_sha256": "d38cc0f597bbb11e462327f3f311feb71d5e7fe425cda634ae4fa8a8cf4f27c8",
+          "source_bytes": 2333
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\teacher-dev-512-seed11-50k.resources.jsonl",
+          "member": "teacher-dev-512-seed11-50k.resources.jsonl",
+          "source_sha256": "6bf3700e2298c96bb10d26b90e647fc826a7f4f20e7c69199bababbdcef7b0d9",
+          "source_bytes": 8623
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\teacher-dev-512-seed11-50k.result.json",
+          "member": "teacher-dev-512-seed11-50k.result.json",
+          "source_sha256": "90e4b0ed6ae3ef0e6d20c97fb12c4e4aab02c54a340a617dd3fef4b5a97770c4",
+          "source_bytes": 943
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\teacher-dev-512-seed11-50k.stderr.log",
+          "member": "teacher-dev-512-seed11-50k.stderr.log",
+          "source_sha256": "d21cb35ab426d5b21fba94ec91c755bab451e126c4e01685409040d516b3dea1",
+          "source_bytes": 93
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\teacher-dev-512-seed11-50k.stdout.log",
+          "member": "teacher-dev-512-seed11-50k.stdout.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-10000-attempt1.resources.jsonl",
+          "member": "train-11-10000-attempt1.resources.jsonl",
+          "source_sha256": "4d3224d4380573bd3660ed2131733878af0be242ed1ca4376aa3ffa3650387c8",
+          "source_bytes": 385
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-10000-attempt1.result.json",
+          "member": "train-11-10000-attempt1.result.json",
+          "source_sha256": "1dc1507af32b6ad0dd15745dc099f7798d296128a0c3bbd52ca88988216b617d",
+          "source_bytes": 556
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-10000-attempt1.stderr.log",
+          "member": "train-11-10000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-10000-attempt1.stdout.log",
+          "member": "train-11-10000-attempt1.stdout.log",
+          "source_sha256": "cb4752bbb4115ffd11ff56ee342b9d458b6bfc197d091c01eaa1aaf1fc4515cf",
+          "source_bytes": 1205
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt1.resources.jsonl",
+          "member": "train-11-1000000-attempt1.resources.jsonl",
+          "source_sha256": "b51d606dbf7e7273dde295b3e51f5a5c9896e32d9649737d4165a5b89ccd6cf8",
+          "source_bytes": 10120
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt1.result.json",
+          "member": "train-11-1000000-attempt1.result.json",
+          "source_sha256": "3653ad62d856baa534b516917e8ea9374e6217324d69b51bba529ad6666967fb",
+          "source_bytes": 584
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt1.stderr.log",
+          "member": "train-11-1000000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt1.stdout.log",
+          "member": "train-11-1000000-attempt1.stdout.log",
+          "source_sha256": "017946780d2121d394a3a6add492e4e40c7920bb563131db87a3ed6f5df5ffc6",
+          "source_bytes": 9794
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt2.resources.jsonl",
+          "member": "train-11-1000000-attempt2.resources.jsonl",
+          "source_sha256": "c91f82187a469345f5c68fb7c39d72c61038dc7d33c3d2077dc7efeea6eed20d",
+          "source_bytes": 92289
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt2.result.json",
+          "member": "train-11-1000000-attempt2.result.json",
+          "source_sha256": "74e260cf6bdf8a9d61b2d3075876ac81df1e055dccdb035efa330d28bb6344a3",
+          "source_bytes": 672
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt2.stderr.log",
+          "member": "train-11-1000000-attempt2.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt2.stdout.log",
+          "member": "train-11-1000000-attempt2.stdout.log",
+          "source_sha256": "65f24c7b4473f1808a8f44f414da68961b1e316151c09e3f2db0531f3076d2cf",
+          "source_bytes": 50367
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt3.resources.jsonl",
+          "member": "train-11-1000000-attempt3.resources.jsonl",
+          "source_sha256": "a398da4b6e806bcc694362aa5c1896908dec12d1881d2cf90835d64cfec4fb28",
+          "source_bytes": 135655
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt3.result.json",
+          "member": "train-11-1000000-attempt3.result.json",
+          "source_sha256": "be3cb9edb28dfb59e0b78d66cf0cf48bd21e53c2b50dcb874251a63359e0cbd0",
+          "source_bytes": 742
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt3.stderr.log",
+          "member": "train-11-1000000-attempt3.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-1000000-attempt3.stdout.log",
+          "member": "train-11-1000000-attempt3.stdout.log",
+          "source_sha256": "c66ba55c9da33bc90b2ef7a6245b3bb953b57cc70a3ee0e12bcb3ba00ad3bee9",
+          "source_bytes": 37960
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-200000-attempt1.resources.jsonl",
+          "member": "train-11-200000-attempt1.resources.jsonl",
+          "source_sha256": "462cba2cedcdf885c1cf2f7feacffc9729a1cfbc33dda1ed54e0e3eec4eda8cd",
+          "source_bytes": 9488
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-200000-attempt1.result.json",
+          "member": "train-11-200000-attempt1.result.json",
+          "source_sha256": "4c0791ce2197e95f69527129f7b0f3b1850183f4b55e46f7b44b1d4b3b91d1d4",
+          "source_bytes": 561
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-200000-attempt1.stderr.log",
+          "member": "train-11-200000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-200000-attempt1.stdout.log",
+          "member": "train-11-200000-attempt1.stdout.log",
+          "source_sha256": "5952a80b07de9ad727becb439f218cf02ca45f0a7719b33d77c6623f59dc6642",
+          "source_bytes": 17347
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-50000-attempt1.resources.jsonl",
+          "member": "train-11-50000-attempt1.resources.jsonl",
+          "source_sha256": "e5e7d11f61ea55f14f00ce43a3166f332f4e21d7315b28e8144e19623c00f891",
+          "source_bytes": 1307
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-50000-attempt1.result.json",
+          "member": "train-11-50000-attempt1.result.json",
+          "source_sha256": "feea02769174d36a6f261b685fde78474b71298a1e47c2898aeb8fb63e758454",
+          "source_bytes": 560
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-50000-attempt1.stderr.log",
+          "member": "train-11-50000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-11-50000-attempt1.stdout.log",
+          "member": "train-11-50000-attempt1.stdout.log",
+          "source_sha256": "a6f83c62bbaa3c85606be566460c026606c8fefe0d7c397ccde3cee1c8754e05",
+          "source_bytes": 4610
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-10000-attempt1.resources.jsonl",
+          "member": "train-22-10000-attempt1.resources.jsonl",
+          "source_sha256": "99ede8bdd891d948cb9c6ae58784783437e136fdb277b71b4adaf831368282bd",
+          "source_bytes": 389
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-10000-attempt1.result.json",
+          "member": "train-22-10000-attempt1.result.json",
+          "source_sha256": "74b08d2771af2f99d2b84cf0358aad0574b1e04befd0e261d8cd4914f49dac4e",
+          "source_bytes": 740
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-10000-attempt1.stderr.log",
+          "member": "train-22-10000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-10000-attempt1.stdout.log",
+          "member": "train-22-10000-attempt1.stdout.log",
+          "source_sha256": "ac685159b08ff12f354e4b8d3662bfbc577b350c1b349a6c569bf390dabda7c6",
+          "source_bytes": 1255
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt1.resources.jsonl",
+          "member": "train-22-1000000-attempt1.resources.jsonl",
+          "source_sha256": "e1b103233b3a823e2e1d38906afd25fd652f7c2a57113c6a2a2e0bcdc202646d",
+          "source_bytes": 133063
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt1.result.json",
+          "member": "train-22-1000000-attempt1.result.json",
+          "source_sha256": "9043873dfadf9dd0e42f2fc480bfe9e614ba07f73b2c9511a508b2990af49cb4",
+          "source_bytes": 744
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt1.stderr.log",
+          "member": "train-22-1000000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt1.stdout.log",
+          "member": "train-22-1000000-attempt1.stdout.log",
+          "source_sha256": "97f59b0b0e152c36281446d5386918ffb0f7d9d5e871d8aca0eba47d574ef515",
+          "source_bytes": 64542
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt2.resources.jsonl",
+          "member": "train-22-1000000-attempt2.resources.jsonl",
+          "source_sha256": "1088aa9eef3aee5b1543eb2e6686dbeebb7b7cd11b05dffb7679ee77585dfd24",
+          "source_bytes": 126623
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt2.result.json",
+          "member": "train-22-1000000-attempt2.result.json",
+          "source_sha256": "daf4c272f245340d0b9570361eddaa9495cc9e5b3ba5b42ec42d21f00f39c9c3",
+          "source_bytes": 742
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt2.stderr.log",
+          "member": "train-22-1000000-attempt2.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-1000000-attempt2.stdout.log",
+          "member": "train-22-1000000-attempt2.stdout.log",
+          "source_sha256": "7884aa4b09429d4cac6c0fe8ece963fb5c04f22f078ba7783cf0799ad6d6c5d3",
+          "source_bytes": 33069
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-200000-attempt1.resources.jsonl",
+          "member": "train-22-200000-attempt1.resources.jsonl",
+          "source_sha256": "2bbc50fa688d4c6b0f778ffa31dcc10aafee6233fe9879a0ce082f728df62bea",
+          "source_bytes": 11712
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-200000-attempt1.result.json",
+          "member": "train-22-200000-attempt1.result.json",
+          "source_sha256": "7991e34f3049472267d6711d835a82c2e761247718eb44013b260d0dee0e05f2",
+          "source_bytes": 740
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-200000-attempt1.stderr.log",
+          "member": "train-22-200000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-200000-attempt1.stdout.log",
+          "member": "train-22-200000-attempt1.stdout.log",
+          "source_sha256": "43b7a52085c6d21a364cd157a58c858b021c6a400eede5b6ec61660eac94b16d",
+          "source_bytes": 18100
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-50000-attempt1.resources.jsonl",
+          "member": "train-22-50000-attempt1.resources.jsonl",
+          "source_sha256": "41f5a22ed674c8aa9a5e24de3d3666607d3cc990f0b1dafc80f3d70df725c39c",
+          "source_bytes": 1175
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-50000-attempt1.result.json",
+          "member": "train-22-50000-attempt1.result.json",
+          "source_sha256": "8afa01bb4011c12c3c029716bbd910b3b3650e49de8794694050d478d262899a",
+          "source_bytes": 740
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-50000-attempt1.stderr.log",
+          "member": "train-22-50000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-22-50000-attempt1.stdout.log",
+          "member": "train-22-50000-attempt1.stdout.log",
+          "source_sha256": "e62dd8a116895d0a74b9fa8419f06a52cca044da7b8af871482b55b152b8454a",
+          "source_bytes": 4811
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-10000-attempt1.resources.jsonl",
+          "member": "train-33-10000-attempt1.resources.jsonl",
+          "source_sha256": "d8201dcc3a36a686914a1242bc2dffe2e818d27c372609f1e1d67730833f93d2",
+          "source_bytes": 380
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-10000-attempt1.result.json",
+          "member": "train-33-10000-attempt1.result.json",
+          "source_sha256": "7b70ddbae546923e9be78d4176ec97b80b68fa42050a23d63d8b2968d66ca528",
+          "source_bytes": 737
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-10000-attempt1.stderr.log",
+          "member": "train-33-10000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-10000-attempt1.stdout.log",
+          "member": "train-33-10000-attempt1.stdout.log",
+          "source_sha256": "09348f5401ceda37f6740216745da27e246c2dded41d4a1a296f9f58561cff1b",
+          "source_bytes": 1253
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt1.resources.jsonl",
+          "member": "train-33-1000000-attempt1.resources.jsonl",
+          "source_sha256": "f5105d959c5ae1d930c18868220018e4eb8532db06bb71b6220aee11c1289e17",
+          "source_bytes": 135626
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt1.result.json",
+          "member": "train-33-1000000-attempt1.result.json",
+          "source_sha256": "43310a5c4d07bb088a00e794d71d3336ccffc253977986fe41635be686dfa4b9",
+          "source_bytes": 743
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt1.stderr.log",
+          "member": "train-33-1000000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt1.stdout.log",
+          "member": "train-33-1000000-attempt1.stdout.log",
+          "source_sha256": "0daba8928300ac1f688ec33c56920e1ab59b2415eab1a666cb9451a0a1dbcdd6",
+          "source_bytes": 64542
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt2.resources.jsonl",
+          "member": "train-33-1000000-attempt2.resources.jsonl",
+          "source_sha256": "217ae21dc6ef3c35375fd648eb67831dca79db5762528a223b6433c2ba2efe6e",
+          "source_bytes": 129133
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt2.result.json",
+          "member": "train-33-1000000-attempt2.result.json",
+          "source_sha256": "3791bc5f91fb998ee00ab0ff2fc05476ce9f53cc66e86d2ac6cc3cf883aea229",
+          "source_bytes": 741
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt2.stderr.log",
+          "member": "train-33-1000000-attempt2.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-1000000-attempt2.stdout.log",
+          "member": "train-33-1000000-attempt2.stdout.log",
+          "source_sha256": "88dd2a933a7b196031d96d8fc5b196a77ddb9a6d776b8958dad2d8536479f5e8",
+          "source_bytes": 33081
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-200000-attempt1.resources.jsonl",
+          "member": "train-33-200000-attempt1.resources.jsonl",
+          "source_sha256": "219431adf91957a29c994636c225244c629fc4d0b036210129d6a16ba49c61a7",
+          "source_bytes": 9542
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-200000-attempt1.result.json",
+          "member": "train-33-200000-attempt1.result.json",
+          "source_sha256": "a633f144c91289cbf31accd12c0fdb56ad3e17eeb7de953982a4bff47268292a",
+          "source_bytes": 740
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-200000-attempt1.stderr.log",
+          "member": "train-33-200000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-200000-attempt1.stdout.log",
+          "member": "train-33-200000-attempt1.stdout.log",
+          "source_sha256": "a06b1291f70e183ce4a453efd64922915378fc8a838431a1c67b5e13d55a263f",
+          "source_bytes": 18111
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-50000-attempt1.resources.jsonl",
+          "member": "train-33-50000-attempt1.resources.jsonl",
+          "source_sha256": "8f645043738a2842646460cf1fdfc97d948f9ce5c55db22eeb125a805d4e411d",
+          "source_bytes": 1169
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-50000-attempt1.result.json",
+          "member": "train-33-50000-attempt1.result.json",
+          "source_sha256": "0be6fc3c1a165c6e5474bfcb5c3b4884190b6a15831458935d36079009009800",
+          "source_bytes": 739
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-50000-attempt1.stderr.log",
+          "member": "train-33-50000-attempt1.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-selfplay-v1\\train-33-50000-attempt1.stdout.log",
+          "member": "train-33-50000-attempt1.stdout.log",
+          "source_sha256": "bb53e7583ce8651ae4150ec0c44da8525f77c41686ad8d9dc9b931278f191b64",
+          "source_bytes": 4811
+        }
+      ],
+      "roundtrip_verified": true
+    },
+    {
+      "archive": "publish-time-scorers-notices.zip",
+      "members": [
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\LICENSE",
+          "member": "LICENSE",
+          "source_sha256": "d14f8cfebaacaba7c93bd90c42b8a239f29e9f3562398bce5596a0eee01a2985",
+          "source_bytes": 1072
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\candidate\\LICENSE",
+          "member": "candidate/LICENSE",
+          "source_sha256": "d14f8cfebaacaba7c93bd90c42b8a239f29e9f3562398bce5596a0eee01a2985",
+          "source_bytes": 1072
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\learning\\zoom8_mccfr\\UPSTREAM-LICENSE",
+          "member": "learning/zoom8_mccfr/UPSTREAM-LICENSE",
+          "source_sha256": "be839f7b870ebb4261fe468427556e9e01f2e1604155c94b3be979dabe4abd52",
+          "source_bytes": 11344
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\learning\\zoom8_mccfr\\UPSTREAM-NOTICE",
+          "member": "learning/zoom8_mccfr/UPSTREAM-NOTICE",
+          "source_sha256": "9edbb44b20bfc4714695d9dbcaf85456f3a93c70ff97289f6d833998b1ba64e2",
+          "source_bytes": 2004
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\learning\\zoom8_mccfr\\upstream-trainer.patch",
+          "member": "learning/zoom8_mccfr/upstream-trainer.patch",
+          "source_sha256": "d9fa30ca5fe38ed298301b17b53239f1ae93db0bc89a4c50ccdb4a42fd6cc6b1",
+          "source_bytes": 12007
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\__init__.py",
+          "member": "verification/zoom8_selfplay/__init__.py",
+          "source_sha256": "ea1b84dcc51bf694bab05b83198b950ff718085fd6548bfd960bc73bc21ccb7b",
+          "source_bytes": 70
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\dependencies.json",
+          "member": "verification/zoom8_selfplay/dependencies.json",
+          "source_sha256": "6eb8358553e7aaaabe2f18266fd188dd3057f05da0a42386e1629bd1080688b3",
+          "source_bytes": 61333
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\dependencies.py",
+          "member": "verification/zoom8_selfplay/dependencies.py",
+          "source_sha256": "adf9ce96465e94a3b22dca1d06972344ac84e1b3d637d0c809d423f900e38a95",
+          "source_bytes": 1526
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\inventory.py",
+          "member": "verification/zoom8_selfplay/inventory.py",
+          "source_sha256": "a1f99a52dee1991b8ab6b9b6304b57a5643d6710c9151249fcb785fad2f6f6f5",
+          "source_bytes": 4142
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\jobs.py",
+          "member": "verification/zoom8_selfplay/jobs.py",
+          "source_sha256": "34969d7275c1925da2fb89261d60f8e7cb924d91faa765e84dc68670b89d00aa",
+          "source_bytes": 7366
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\plot.py",
+          "member": "verification/zoom8_selfplay/plot.py",
+          "source_sha256": "170556736dac54f0487e76bf711a022739d61bc4a0221abd2d5bc24eb2623184",
+          "source_bytes": 3173
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\publish.py",
+          "member": "verification/zoom8_selfplay/publish.py",
+          "source_sha256": "a085e747d2dc0ce4a4db0aae68943c0f342b12134bf72e7bda7b4200467d1ac3",
+          "source_bytes": 19620
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\root_probe.py",
+          "member": "verification/zoom8_selfplay/root_probe.py",
+          "source_sha256": "e64f23f3ed84ff9c90abd8d9b818ac8367f3671ffd01441faef43aab19c0fec5",
+          "source_bytes": 8112
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\score.py",
+          "member": "verification/zoom8_selfplay/score.py",
+          "source_sha256": "5c6e6c6cdb50d12101a95c5c12d27c683992916a38071641125427c1eba569b3",
+          "source_bytes": 9470
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\score_cross_teacher.py",
+          "member": "verification/zoom8_selfplay/score_cross_teacher.py",
+          "source_sha256": "cc882b32973a0aa2d1fb2059c2a15141171791162edf9f5f3279db3a6d5017ca",
+          "source_bytes": 24367
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\score_teacher.py",
+          "member": "verification/zoom8_selfplay/score_teacher.py",
+          "source_sha256": "67d84b867988379c6eda15fbfe48ae7da8e004d9aa5f030fe5fc7eb2bcc407a5",
+          "source_bytes": 21338
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\test_publish.py",
+          "member": "verification/zoom8_selfplay/test_publish.py",
+          "source_sha256": "a73a640d3af01761e9fd30cac1adfed975cc37ec3fc06db0ebde88e1aa959b80",
+          "source_bytes": 2001
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\test_score_cross_teacher.py",
+          "member": "verification/zoom8_selfplay/test_score_cross_teacher.py",
+          "source_sha256": "89fb108b584506c598af60af46a540905910cfffd6ed0c07883094c61194a6bc",
+          "source_bytes": 11234
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\test_score_teacher.py",
+          "member": "verification/zoom8_selfplay/test_score_teacher.py",
+          "source_sha256": "d2b401790597cc020f7bb74228e0341f2c8e0d18bcdefd2e6a2ddcac4c79955c",
+          "source_bytes": 6628
+        }
+      ],
+      "roundtrip_verified": true
+    }
+  ],
+  "metadata_sources": [
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-native-results.json",
+      "sha256": "38c7503631fb4440718d3f9c2e658be6f1bdf90abe15bf53956ea33f73daa7c5",
+      "archive": "metadata/development-2048-v1-native-results.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-teacher-results.json",
+      "sha256": "6f8d0a11f4b7d5c75f513034ddde3d54e60bc8cc646302f9085b6af64a4fe753",
+      "archive": "metadata/development-2048-v1-teacher-results.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-cross-reviewed.json",
+      "sha256": "af195bc2f034a90fc7dbf613f80dde34762a9a9c318cc6ee5754fbbbea09cf04",
+      "archive": "metadata/development-2048-v1-cross-reviewed.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-freeze.json",
+      "sha256": "a7fa2aaa316d7edca1b2ed69e4e53bf1ed7bf8bd8d20c8091c40142afd8236d3",
+      "archive": "metadata/development-2048-v1-freeze.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-2048-v1-completed.json",
+      "sha256": "f3cd4b50fabc2da51dc00f5cdb23138ff22bb54349d4e723f284aefd953eb0eb",
+      "archive": "metadata/development-2048-v1-completed.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\training-completed-inventory.json",
+      "sha256": "9c370665988a617b6f0e47d4c6e511851c1247288d340369fe4efba1dbd87595",
+      "archive": "metadata/training-completed-inventory.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\campaign-freeze.json",
+      "sha256": "d15bbff90ce45376bdd44dee3ab10882f4d163a044dfa8215eccecf9f6bb4925",
+      "archive": "metadata/campaign-freeze.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\campaign-completed.json",
+      "sha256": "2064ac48514cce0b43b7d9aa4c030c65e0504c9d5b5fbffa9ee01d896811042a",
+      "archive": "metadata/campaign-completed.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\root-average-diagnostic.json",
+      "sha256": "0ec75d883f938257d2882b0804e3d3973d27807dcc5cb84092965ebcf48c4015",
+      "archive": "metadata/root-average-diagnostic.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-learning-curves.png",
+      "sha256": "708abbe293a031e13926828caafac1998c1328ff6e8077c0ca814c35a2443afa",
+      "archive": "metadata/development-learning-curves.png"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\development-learning-curves.csv",
+      "sha256": "ed5b556c4cc2ced57a1c05b4701870c3503a015f7d3436a3f1eb69e20022689a",
+      "archive": "metadata/development-learning-curves.csv"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-config.json",
+      "sha256": "ae394a7a484ce3adb8c21bcf8ec1750dd761a4432d3b46bcbcd81454b602f3b6",
+      "archive": "metadata/seed-11-config.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-progress.json",
+      "sha256": "655b5f96a450d3b3f10a2ded7fb6f71400e9ecb25aa03143a64260ca4f29edb9",
+      "archive": "metadata/seed-11-progress.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-11-end.json",
+      "sha256": "334fee7806bd0d552ec61a101c51938607e17161744c6174c93844af4069543b",
+      "archive": "metadata/seed-11-end.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-config.json",
+      "sha256": "4b967aa800c4cea21b812e91a439bc1b757f98defb237f1aa70c0db3019402ab",
+      "archive": "metadata/seed-22-config.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-progress.json",
+      "sha256": "0cad22defbeceddba3abda4eb409a5e55c901bd7ab5a55d525e647fed1275bbc",
+      "archive": "metadata/seed-22-progress.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-22-end.json",
+      "sha256": "a71e1ceb68f7c7cfd256824abe5add6f0088a200582ec865a4169aeff216a40a",
+      "archive": "metadata/seed-22-end.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-config.json",
+      "sha256": "ae99d9f7fcf13a6795da694b5c1915177201075d0a26a343f81bf23bf77ef3e0",
+      "archive": "metadata/seed-33-config.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-progress.json",
+      "sha256": "5091b75fa574eb2f2c0657a30d73840d6c50fe403bc9795a21d7ae14fe31aa49",
+      "archive": "metadata/seed-33-progress.json"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\seed-33-end.json",
+      "sha256": "04cf849eba9e512e3789240513fe440c3df8e5f854cf5151c2b32a871df17ee1",
+      "archive": "metadata/seed-33-end.json"
+    }
+  ],
+  "no_original_data_deleted": true,
+  "large_models_copied": false
+}

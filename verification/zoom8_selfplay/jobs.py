@@ -107,7 +107,7 @@ class ProcessTree:
 def save(path, value):
     Path(path).write_bytes((json.dumps(value, indent=2)+'\n').encode())
 
-def job(name, command, seconds=600, environment=None):
+def job(name, command, seconds=600, environment=None, resource_guard=None):
     LOGS.mkdir(parents=True, exist_ok=True)
     started = time.time()
     peak = 0
@@ -139,6 +139,10 @@ def job(name, command, seconds=600, environment=None):
                 reason = 'E_free_below500GiB'
             elif time.time()-started > seconds:
                 reason = 'bounded_job_time'
+            if reason is None and resource_guard is not None:
+                try: reason = resource_guard()
+                except Exception as error:
+                    reason = 'resource_guard_error:'+type(error).__name__
             if reason:
                 monitor.stop()
                 break

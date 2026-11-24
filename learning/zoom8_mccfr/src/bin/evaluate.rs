@@ -23,16 +23,28 @@ fn file_hash(path: &Path) -> std::io::Result<String> {
     let mut buffer = [0u8; 1 << 16];
     loop {
         let n = file.read(&mut buffer)?;
-        if n == 0 { break; }
+        if n == 0 {
+            break;
+        }
         digest.update(&buffer[..n]);
     }
-    Ok(digest.finish().as_ref().iter().map(|byte| format!("{byte:02x}")).collect())
+    Ok(digest
+        .finish()
+        .as_ref()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect())
 }
 
 fn verify_model_hash(path: &Path, expected: &str) -> std::io::Result<()> {
     if file_hash(path)? != expected {
-        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData,
-            format!("frozen export changed during evaluation: {}", path.display())));
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            format!(
+                "frozen export changed during evaluation: {}",
+                path.display()
+            ),
+        ));
     }
     Ok(())
 }
@@ -54,7 +66,8 @@ struct Diagnostics {
     latency_count: u64,
     latency_max: u64,
     current_field: usize,
-    queries: BTreeMap<(usize, u64, u32, usize, usize), u64>,
+    queries: BTreeMap<(usize, u64, u32, usize, usize, Source), u64>,
+    source_actions: BTreeMap<(usize, usize, Source), [u64; 4]>,
 }
 impl Diagnostics {
     fn latency(&mut self, ns: u64) {
@@ -71,6 +84,13 @@ impl Diagnostics {
             }
         }
     }
+    fn validate_shapes(&self) -> Result<(), Box<dyn std::error::Error>> {
+        if self.shape_mismatch.iter().any(|&n| n > 0) {
+            Err("shape mismatch encountered; evaluation cannot pass".into())
+        } else {
+            Ok(())
+        }
+    }
     fn percentiles(&mut self) -> Value {
         self.latency_ns.sort_unstable();
         let q = |p: f64| {
@@ -84,10 +104,132 @@ impl Diagnostics {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum UnknownPolicy {
+    #[default]
+    Uniform,
+    FoldFreeCheck,
+}
+impl UnknownPolicy {
+    fn parse(value: &str) -> Result<Self, String> {
+        match value {
+            "uniform" => Ok(Self::Uniform),
+            "fold_free_check" => Ok(Self::FoldFreeCheck),
+            _ => Err("ZOOM8_UNKNOWN_POLICY must be uniform or fold_free_check".into()),
+        }
+    }
+    fn name(self) -> &'static str {
+        match self {
+            Self::Uniform => "uniform",
+            Self::FoldFreeCheck => "fold_free_check",
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Source {
+    Matched,
+    Missing,
+    Empty,
+    NonPositive,
+    Shape,
+    Uniform,
+    Fold,
+    Opponent,
+}
+impl Source {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Matched => "MATCHED_EXPORT_WEIGHT",
+            Self::Missing => "KEY_MISSING",
+            Self::Empty => "EMPTY_EXPORT_WEIGHT",
+            Self::NonPositive => "NONPOSITIVE_NONZERO_EXPORT_WEIGHT",
+            Self::Shape => "SHAPE_MISMATCH",
+            Self::Uniform => "BASELINE_UNIFORM",
+            Self::Fold => "BASELINE_FOLD_FREE_CHECK",
+            Self::Opponent => "SYNTHETIC_OPPONENT",
+        }
+    }
+}
+struct Choice {
+    index: usize,
+    source: Source,
+    bucket: Option<u32>,
+    weights: Option<Vec<f32>>,
+}
+fn model_choice(
+    store: &Store,
+    history: u64,
+    bucket: u32,
+    menu: &[Action],
+    u: f64,
+    unknown: UnknownPolicy,
+) -> Choice {
+    let (index, source, weights) = match store.lookup(history, bucket) {
+        Some(slot) if slot.n_actions as usize == menu.len() => {
+            let empty = store.regrets(slot).iter().all(|x| x.load(Relaxed) == 0);
+            let nonpositive = !empty && store.regrets(slot).iter().all(|x| x.load(Relaxed) <= 0);
+            let mut weights = vec![0.; menu.len()];
+            store.strategy(slot, &mut weights);
+            (
+                sample(&weights, u),
+                if empty {
+                    Source::Empty
+                } else if nonpositive {
+                    Source::NonPositive
+                } else {
+                    Source::Matched
+                },
+                Some(weights),
+            )
+        }
+        slot => (
+            (u * menu.len() as f64) as usize,
+            if slot.is_none() {
+                Source::Missing
+            } else {
+                Source::Shape
+            },
+            None,
+        ),
+    };
+    let mut result = Choice {
+        index,
+        source,
+        bucket: Some(bucket),
+        weights,
+    };
+    if unknown == UnknownPolicy::FoldFreeCheck && matches!(source, Source::Missing | Source::Empty)
+    {
+        result.index = fold_or_check(menu);
+        result.weights = Some(
+            (0..menu.len())
+                .map(|i| if i == result.index { 1. } else { 0. })
+                .collect(),
+        );
+    }
+    result
+}
 enum Arm<'a> {
     Model(&'a Store),
     Uniform,
     FoldFreeCheck,
+}
+fn baseline_choice(arm: &Arm<'_>, menu: &[Action], u: f64) -> Option<Choice> {
+    match arm {
+        Arm::Uniform => Some(Choice {
+            index: (u * menu.len() as f64) as usize,
+            source: Source::Uniform,
+            bucket: None,
+            weights: None,
+        }),
+        Arm::FoldFreeCheck => Some(Choice {
+            index: fold_or_check(menu),
+            source: Source::Fold,
+            bucket: None,
+            weights: None,
+        }),
+        Arm::Model(_) => None,
+    }
 }
 fn hero_action(
     arm: &Arm<'_>,
@@ -97,43 +239,147 @@ fn hero_action(
     menu: &[Action],
     u: f64,
     d: &mut Diagnostics,
-) -> usize {
+    unknown: UnknownPolicy,
+) -> Choice {
     let start = Instant::now();
-    let s = state.street().idx();
-    d.decisions[s] += 1;
-    let action = match arm {
-        Arm::Uniform => (u * menu.len() as f64) as usize,
-        Arm::FoldFreeCheck => fold_or_check(menu),
+    let street = state.street().idx();
+    d.decisions[street] += 1;
+    let choice = match arm {
+        Arm::Uniform | Arm::FoldFreeCheck => baseline_choice(arm, menu, u).unwrap(),
         Arm::Model(store) => {
             let actor = state.to_act().unwrap();
-            let h = state.hand();
-            let bucket = tables.bucket(h.hole(actor), h.board());
+            let bucket = tables.bucket(state.hand().hole(actor), state.hand().board());
+            let result = model_choice(store, hist.key(), bucket, menu, u, unknown);
             *d.queries
-                .entry((d.current_field, hist.key(), bucket, s, menu.len()))
+                .entry((
+                    d.current_field,
+                    hist.key(),
+                    bucket,
+                    street,
+                    menu.len(),
+                    result.source,
+                ))
                 .or_default() += 1;
-            match store.lookup(hist.key(), bucket) {
-                Some(slot) if slot.n_actions as usize == menu.len() => {
-                    d.matched[s] += 1;
-                    if store.regrets(slot).iter().all(|x| x.load(Relaxed) <= 0) {
-                        d.empty_weights[s] += 1;
-                    }
-                    let mut weights = vec![0.0; menu.len()];
-                    store.strategy(slot, &mut weights);
-                    sample(&weights, u)
+            match result.source {
+                Source::Matched => d.matched[street] += 1,
+                Source::Empty | Source::NonPositive => {
+                    d.matched[street] += 1;
+                    d.empty_weights[street] += 1;
                 }
-                slot => {
-                    if slot.is_none() {
-                        d.missing[s] += 1;
-                    } else {
-                        d.shape_mismatch[s] += 1;
-                    }
-                    (u * menu.len() as f64) as usize
-                }
+                Source::Missing => d.missing[street] += 1,
+                Source::Shape => d.shape_mismatch[street] += 1,
+                _ => unreachable!(),
             }
+            result
         }
     };
     d.latency(start.elapsed().as_nanos().min(u64::MAX as u128) as u64);
-    action
+    choice
+}
+
+const FIELD_NAMES: [&str; 3] = [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag",
+];
+struct Options {
+    unknown: UnknownPolicy,
+    trace_clusters: u64,
+    trace_path: Option<String>,
+    trace: Option<BufWriter<File>>,
+}
+impl Options {
+    fn from_env() -> Result<Self, Box<dyn std::error::Error>> {
+        let env = |name| match std::env::var(name) {
+            Ok(value) => Ok(Some(value)),
+            Err(std::env::VarError::NotPresent) => Ok(None),
+            Err(error) => Err(error),
+        };
+        let unknown =
+            UnknownPolicy::parse(env("ZOOM8_UNKNOWN_POLICY")?.as_deref().unwrap_or("uniform"))?;
+        let trace_clusters = env("ZOOM8_TRACE_CLUSTERS")?
+            .map(|v| v.parse::<u64>())
+            .transpose()?
+            .unwrap_or(0);
+        let path = env("ZOOM8_TRACE_OUTPUT")?;
+        if (trace_clusters > 0) != path.is_some() {
+            return Err("trace requires positive ZOOM8_TRACE_CLUSTERS and a new ZOOM8_TRACE_OUTPUT together".into());
+        }
+        let trace = path
+            .as_ref()
+            .map(|p| {
+                OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(p)
+                    .map(BufWriter::new)
+            })
+            .transpose()?;
+        Ok(Self {
+            unknown,
+            trace_clusters,
+            trace_path: path,
+            trace,
+        })
+    }
+    fn sync_trace(&mut self) -> std::io::Result<()> {
+        if let Some(out) = &mut self.trace {
+            out.flush()?;
+            out.get_ref().sync_all()?;
+        }
+        Ok(())
+    }
+}
+fn action_category(state: &State, action: Action) -> usize {
+    let h = state.hand();
+    match action {
+        Action::Fold => 0,
+        Action::CheckCall if h.to_call() >= h.stack(h.to_act()) && h.stack(h.to_act()) > 0 => 3,
+        Action::CheckCall => 1,
+        Action::RaiseTo(to) if to == h.street_commit(h.to_act()) + h.stack(h.to_act()) => 3,
+        Action::RaiseTo(_) => 2,
+    }
+}
+fn source_actions(d: &Diagnostics) -> Vec<Value> {
+    d.source_actions.iter().map(|(&(field,street,source),counts)|json!({"field":FIELD_NAMES[field],"field_id":field,"street":street,"source":source.name(),"actions":counts,"decisions":counts.iter().sum::<u64>()})).collect()
+}
+fn selection_probabilities(choice: &Choice, menu_len: usize) -> Option<Vec<f64>> {
+    if let Some(weights) = &choice.weights {
+        let total: f64 = weights.iter().map(|&v| f64::from(v.max(0.))).sum();
+        return Some(
+            weights
+                .iter()
+                .map(|&v| f64::from(v.max(0.)) / total)
+                .collect(),
+        );
+    }
+    match choice.source {
+        Source::Fold => Some(
+            (0..menu_len)
+                .map(|i| if i == choice.index { 1. } else { 0. })
+                .collect(),
+        ),
+        Source::Opponent => None, // Shared mechanism exposes keyed decisions, not a probability vector.
+        _ => Some(vec![1. / menu_len as f64; menu_len]),
+    }
+}
+/// Only explicitly whitelisted observable values enter a decision row. Never serialize Hand/Deal.
+fn visible_decision(
+    state: &State,
+    hero: usize,
+    hist: &HistKey,
+    menu: &[Action],
+    choice: &Choice,
+    u: f64,
+) -> Value {
+    let h = state.hand();
+    json!({"type":"decision","hero":hero,"actor":h.to_act(),"street":state.street().idx(),"hero_hole":h.hole(hero),"board":h.board(),
+        "stacks":(0..8).map(|p|h.stack(p)).collect::<Vec<_>>(),"street_commitments":(0..8).map(|p|h.street_commit(p)).collect::<Vec<_>>(),
+        "hand_commitments":(0..8).map(|p|h.hand_commit(p)).collect::<Vec<_>>(),"folded":(0..8).map(|p|h.folded(p)).collect::<Vec<_>>(),
+        "pot":h.pot(),"current_bet":h.current_bet(),"price_ticks":h.to_call(),"legal_raise_bounds":h.raise_bounds(),
+        "menu":menu,"history":hist.key(),"bucket":choice.bucket,"query_source":choice.source.name(),
+        "sampling_u":u,"selection_probabilities":selection_probabilities(choice,menu.len()),"selection_weights_f32":choice.weights,
+        "action_index":choice.index,"action":menu[choice.index]})
 }
 
 fn write_row(out: &mut BufWriter<File>, value: Value) -> Result<(), Box<dyn std::error::Error>> {
@@ -150,6 +396,7 @@ fn run_arm(
     tables: &BucketTables,
     clusters: u64,
     seed: u64,
+    options: &mut Options,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let mut d = Diagnostics::default();
     let started = Instant::now();
@@ -194,12 +441,42 @@ fn run_arm(
                     if menu.is_empty() {
                         return Err("empty action menu".into());
                     }
-                    let index = if actor == hero {
-                        hero_action(&arm, &state, &hist, tables, menu, u, &mut d)
+                    let choice = if actor == hero {
+                        hero_action(
+                            &arm,
+                            &state,
+                            &hist,
+                            tables,
+                            menu,
+                            u,
+                            &mut d,
+                            options.unknown,
+                        )
                     } else {
-                        opponent_index(field, &state, menu, u)
+                        Choice {
+                            index: opponent_index(field, &state, menu, u),
+                            source: Source::Opponent,
+                            bucket: None,
+                            weights: None,
+                        }
                     };
+                    let index = choice.index;
                     let action = menu[index];
+                    if actor == hero {
+                        d.source_actions
+                            .entry((field, street, choice.source))
+                            .or_default()[action_category(&state, action)] += 1;
+                    }
+                    if cluster < options.trace_clusters {
+                        if let Some(trace) = &mut options.trace {
+                            let mut event = visible_decision(&state, hero, &hist, menu, &choice, u);
+                            event["arm"] = json!(label);
+                            event["field"] = json!(FIELD_NAMES[field]);
+                            event["cluster"] = json!(cluster);
+                            event["step"] = json!(steps);
+                            write_row(trace, event)?;
+                        }
+                    }
                     let legal = match action {
                         Action::Fold => state.hand().to_call() > 0,
                         Action::CheckCall => true,
@@ -223,6 +500,14 @@ fn run_arm(
                 }
                 returns_ticks[hero] = payoffs[hero];
                 rakes[hero] = rake;
+                if cluster < options.trace_clusters {
+                    if let Some(trace) = &mut options.trace {
+                        write_row(
+                            trace,
+                            json!({"type":"end_hand","arm":label,"field":FIELD_NAMES[field],"cluster":cluster,"hero":hero,"net_ticks":payoffs[hero],"rake_ticks":rake,"decisions":steps}),
+                        )?;
+                    }
+                }
                 total_rake += rake;
                 completed += 1;
             }
@@ -245,11 +530,11 @@ fn run_arm(
         out.flush()?;
     }
     let latency = d.percentiles();
-    for (&(field, history, bucket, street, n_actions), &count) in &d.queries {
+    for (&(field, history, bucket, street, n_actions, source), &count) in &d.queries {
         write_row(
             out,
             json!({"type":"source_query","arm":label,"field":field,"history":history,"bucket":bucket,
-            "street":street,"n_actions":n_actions,"count":count}),
+            "street":street,"n_actions":n_actions,"count":count,"query_source":source.name()}),
         )?;
     }
     write_row(
@@ -257,9 +542,15 @@ fn run_arm(
         json!({"type":"summary","arm":label,"complete_hands":completed,"total_rake_ticks":total_rake,
         "illegal_count":0,"conservation_failures":0,"seconds":started.elapsed().as_secs_f64(),"latency":latency,
         "hero_decisions_by_street":d.decisions,"matched_by_street":d.matched,"missing_by_street":d.missing,
-        "shape_mismatch_by_street":d.shape_mismatch,"empty_export_weights_by_street":d.empty_weights}),
+        "shape_mismatch_by_street":d.shape_mismatch,"empty_export_weights_by_street":d.empty_weights,
+        "unknown_policy":options.unknown.name(),"unknown_policy_applies":matches!(arm,Arm::Model(_)),
+        "source_actions":source_actions(&d),"action_count_categories":["fold","checkcall","raise","allin"],
+        "allin_category":"disjoint; includes all-in calls and all-in raises",
+        "shape_mismatch_is_fatal":true,"accepted":d.shape_mismatch.iter().sum::<u64>()==0}),
     )?;
     out.flush()?;
+    options.sync_trace()?;
+    d.validate_shapes()?;
     Ok(())
 }
 
@@ -271,6 +562,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .into(),
         );
     }
+    let mut options = Options::from_env()?;
     let config: Config = serde_json::from_reader(File::open(&args[1])?)?;
     if config.game.players != 8 || config.game.bb != 200 {
         return Err("evaluation requires eight players and original BB=200 ticks".into());
@@ -281,7 +573,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let seed: u64 = args[4].parse()?;
     let tables = BucketTables::load(Path::new(&args[2]))?;
-    let model_sha256: BTreeMap<String, String> = args[6..].iter()
+    let model_sha256: BTreeMap<String, String> = args[6..]
+        .iter()
         .map(|path| Ok((path.clone(), file_hash(Path::new(path))?)))
         .collect::<std::io::Result<_>>()?;
     let mut out = BufWriter::new(
@@ -297,10 +590,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "bucket_directory":args[2],"original_bb_ticks":200,"menu_scope":"all actors restricted to training abstract menu; no off-menu claim",
         "opponent_scope":"three frozen synthetic mechanisms; uncalibrated; own hole, visible board and public betting only",
         "probability_source":"frozen PLBP4 probability export read from regret slots; average/current provenance unavailable in cleared export",
-        "missing_policy":"uniform legal menu; never Teacher","pairing":"same full deck and keyed action variates across arms; hero seats 0..7",
+        "missing_policy":if options.unknown==UnknownPolicy::Uniform {"uniform legal menu; never Teacher"}else{"fold if priced, otherwise check; only missing/empty export weights; never Teacher"},
+        "unknown_policy":options.unknown.name(),"unknown_policy_sources":["KEY_MISSING","EMPTY_EXPORT_WEIGHT"],
+        "scope":"coverage attribution ablation; conservative fallback is not learned policy or promotion",
+        "trace_clusters":options.trace_clusters,"trace_output":options.trace_path,"trace_sampling":"all fields/arms/seats with cluster < preselected limit; no outcome filtering",
+        "trace_visibility":"decision rows contain Hero hole and current public board only; previous step rows encode public action history; synthetic opponent probability vectors are unavailable (null)",
+        "shape_mismatch_is_fatal":true,"pairing":"same full deck and keyed action variates across arms; hero seats 0..7",
         "ci_unit":"full deal cluster, eight hero rotations; do not treat rotations as independent"}),
     )?;
     out.flush()?;
+    if let Some(trace) = &mut options.trace {
+        write_row(
+            trace,
+            json!({"type":"trace_protocol","version":"zoom8-coverage-visible-trace-v1","evaluation_output":args[5],"deck_seed":seed,
+            "clusters_per_field":clusters,"trace_cluster_limit":options.trace_clusters,"unknown_policy":options.unknown.name(),"models":&args[6..],"model_sha256":model_sha256,
+            "scope":"preselected prefix of every field/arm/Hero rotation, never selected by outcome; prior step rows encode public action history",
+            "visibility":"Hero hole and currently visible board; no opponent private cards or future board in decision rows",
+            "synthetic_probabilities":"null; shared mechanism exposes keyed decisions, not an explicit probability vector"}),
+        )?;
+    }
     for path in &args[6..] {
         eprintln!("loading frozen export {path}");
         let model = model_io::load(Path::new(path), 0, 0)?;
@@ -312,10 +620,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &tables,
             clusters,
             seed,
+            &mut options,
         )?;
         verify_model_hash(Path::new(path), &model_sha256[path])?;
-        write_row(&mut out, json!({"type":"model_integrity","arm":path,
-            "sha256":model_sha256[path],"unchanged_after_evaluation":true}))?;
+        write_row(
+            &mut out,
+            json!({"type":"model_integrity","arm":path,
+            "sha256":model_sha256[path],"unchanged_after_evaluation":true}),
+        )?;
         out.flush()?;
     }
     run_arm(
@@ -326,6 +638,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &tables,
         clusters,
         seed,
+        &mut options,
     )?;
     run_arm(
         &mut out,
@@ -335,8 +648,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &tables,
         clusters,
         seed,
+        &mut options,
     )?;
     out.get_ref().sync_all()?;
+    options.sync_trace()?;
     Ok(())
 }
 
@@ -344,13 +659,166 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 mod tests {
     use super::*;
     #[test]
+    fn unknown_fold_affects_missing_and_empty_but_never_real_weights_or_shape_errors() {
+        let store = Store::new(64);
+        let menu = [Action::Fold, Action::CheckCall, Action::RaiseTo(800)];
+        let known = store.infoset(11, 1, 3, 1, true);
+        store.add_regret(known, 2, 10.);
+        store.infoset(12, 1, 3, 1, true); // allocated but pure average has zero exported weights
+        store.infoset(13, 1, 2, 1, true); // shape mismatch is an error, never an unknown policy
+        let negative = store.infoset(15, 1, 3, 1, true);
+        store.add_regret(negative, 0, -10.); // not a pure-average zero row, so never change it
+        for history in [11, 12, 13, 14, 15] {
+            let a = model_choice(&store, history, 1, &menu, 0.9, UnknownPolicy::Uniform);
+            let b = model_choice(&store, history, 1, &menu, 0.9, UnknownPolicy::FoldFreeCheck);
+            if matches!(a.source, Source::Missing | Source::Empty) {
+                assert_eq!(b.index, 0);
+            } else {
+                assert_eq!(a.index, b.index);
+            }
+        }
+        let mut diagnostics = Diagnostics::default();
+        assert!(diagnostics.validate_shapes().is_ok());
+        diagnostics.shape_mismatch[2] = 1;
+        assert!(diagnostics.validate_shapes().is_err());
+    }
+    #[test]
+    fn default_uniform_matches_legacy_sampling_action_for_action() {
+        let store = Store::new(64);
+        let menu = [Action::Fold, Action::CheckCall, Action::RaiseTo(800)];
+        let known = store.infoset(31, 1, 3, 1, true);
+        store.add_regret(known, 0, 7.);
+        store.add_regret(known, 2, 13.);
+        store.infoset(32, 1, 3, 1, true);
+        store.infoset(33, 1, 2, 1, true);
+        let legacy = |history, u| match store.lookup(history, 1) {
+            Some(slot) if slot.n_actions as usize == menu.len() => {
+                let mut weights = vec![0.; menu.len()];
+                store.strategy(slot, &mut weights);
+                sample(&weights, u)
+            }
+            _ => (u * menu.len() as f64) as usize,
+        };
+        assert_eq!(UnknownPolicy::default(), UnknownPolicy::Uniform);
+        for history in [31, 32, 33, 34] {
+            for i in 0..2000 {
+                let u = i as f64 / 2000.;
+                assert_eq!(
+                    model_choice(&store, history, 1, &menu, u, UnknownPolicy::default()).index,
+                    legacy(history, u)
+                );
+                if history == 31 {
+                    assert_eq!(
+                        model_choice(&store, history, 1, &menu, u, UnknownPolicy::FoldFreeCheck)
+                            .index,
+                        legacy(history, u),
+                        "known positive probabilities must never change"
+                    );
+                }
+            }
+        }
+        for menu in [
+            &[Action::Fold, Action::CheckCall][..],
+            &[Action::CheckCall, Action::RaiseTo(800)][..],
+        ] {
+            let fallback = model_choice(&store, 999, 1, menu, 0.99, UnknownPolicy::FoldFreeCheck);
+            assert!(matches!(
+                menu[fallback.index],
+                Action::Fold | Action::CheckCall
+            ));
+            let probabilities = selection_probabilities(&fallback, menu.len()).unwrap();
+            assert_eq!(probabilities[fallback.index], 1.);
+            assert_eq!(baseline_choice(&Arm::Uniform, menu, 0.99).unwrap().index, 1);
+            assert_eq!(
+                baseline_choice(&Arm::FoldFreeCheck, menu, 0.99)
+                    .unwrap()
+                    .index,
+                0
+            );
+        }
+        let mut state = State::new(&GameConfig::default());
+        for phase in 0..2 {
+            let mut list = ActionList::new();
+            abstract_actions(&state, &BetSizing::default(), &mut list);
+            let choice = model_choice(
+                &store,
+                999,
+                1,
+                list.as_slice(),
+                0.99,
+                UnknownPolicy::FoldFreeCheck,
+            );
+            match list.get(choice.index) {
+                Action::Fold => assert!(state.hand().to_call() > 0),
+                Action::CheckCall => assert!(state.hand().can_check()),
+                _ => panic!("unknown fold/free-check fallback must never raise"),
+            }
+            if phase == 0 {
+                for _ in 0..8 {
+                    state.apply(Action::CheckCall);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn trace_contains_only_hero_cards_and_current_public_board_without_changing_actions_or_rng() {
+        let mut rng = Rng::new(5717);
+        let original = Deal::random(&mut rng);
+        let mut changed = original;
+        changed.deck.swap(0, 4); // opponents' hidden private cards
+        changed.deck.swap(19, 40); // unrevealed turn
+        changed.deck.swap(20, 41); // unrevealed river
+        let mut a = State::from_deal(&GameConfig::default(), &original);
+        let mut b = State::from_deal(&GameConfig::default(), &changed);
+        for _ in 0..8 {
+            a.apply(Action::CheckCall);
+            b.apply(Action::CheckCall);
+        }
+        assert_eq!(a.street(), zoom8_mccfr::game::Street::Flop);
+        assert_eq!(a.hand().board(), b.hand().board());
+        let mut list = ActionList::new();
+        abstract_actions(&a, &BetSizing::default(), &mut list);
+        let menu = list.as_slice();
+        let mut hist = HistKey::new();
+        let before = rng.clone().next_u64();
+        let u = action_uniform(6060757, 0, 2, 3, a.to_act().unwrap(), a.street().idx(), 0);
+        let store = Store::new(32);
+        let without_trace = model_choice(&store, hist.key(), 1, menu, u, UnknownPolicy::Uniform);
+        let with_trace = model_choice(&store, hist.key(), 1, menu, u, UnknownPolicy::Uniform);
+        let va = visible_decision(&a, 3, &hist, menu, &with_trace, u);
+        let vb = visible_decision(&b, 3, &hist, menu, &with_trace, u);
+        assert_eq!(
+            va, vb,
+            "hidden opponent cards or future board leaked into trace"
+        );
+        assert_eq!(va["board"].as_array().unwrap().len(), 3);
+        assert_eq!(va["hero_hole"], json!(a.hand().hole(3)));
+        for forbidden in ["deck", "holes", "opponent_holes", "future_board"] {
+            assert!(va.get(forbidden).is_none());
+        }
+        assert_eq!(rng.next_u64(), before, "trace must consume no random draws");
+        assert_eq!(without_trace.index, with_trace.index);
+        hist = hist.pushed(with_trace.index);
+        assert_eq!(hist.key(), HistKey::new().pushed(without_trace.index).key());
+    }
+    #[test]
     fn hashes_model_bytes_and_rejects_changes_after_evaluation() {
-        let path = std::env::temp_dir().join(format!("zoom8-eval-integrity-{}-{}.bin",
-            std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let path = std::env::temp_dir().join(format!(
+            "zoom8-eval-integrity-{}-{}.bin",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
         std::fs::write(&path, b"abc").unwrap();
         let result = std::panic::catch_unwind(|| {
             let digest = file_hash(&path).unwrap();
-            assert_eq!(digest, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+            assert_eq!(
+                digest,
+                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+            );
             verify_model_hash(&path, &digest).unwrap();
             std::fs::write(&path, b"changed").unwrap();
             let error = verify_model_hash(&path, &digest).unwrap_err();
@@ -358,7 +826,9 @@ mod tests {
             assert!(error.to_string().contains("changed during evaluation"));
         });
         std::fs::remove_file(path).unwrap();
-        if let Err(error) = result { std::panic::resume_unwind(error); }
+        if let Err(error) = result {
+            std::panic::resume_unwind(error);
+        }
     }
     #[test]
     fn weighted_sampling_respects_zeros_and_boundaries() {
