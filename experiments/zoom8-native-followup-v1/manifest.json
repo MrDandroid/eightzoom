@@ -1,0 +1,595 @@
+{
+  "format": "zoom8-native-followup-archive-v1",
+  "selfplay_learning": "SUPPORTED_DEVELOPMENT",
+  "replacement": "NOT_ESTABLISHED",
+  "historical_negative_findings_preserved": true,
+  "teacher_required": false,
+  "reserved_final_deck_used": false,
+  "created_utc": "2026-11-24T19:44:51.658476+00:00",
+  "files": [
+    {
+      "path": "current-controllers-scorers-notices.zip",
+      "bytes": 88350,
+      "sha256": "3be262c6738945693dbef4bdb8e84d847b63f79586814e92058b5c4e2901224e"
+    },
+    {
+      "path": "density/data/development-native.jsonl.gz.part-0000",
+      "bytes": 16777216,
+      "sha256": "faa200f9e1a2d997e201c03fbb6efb2b46ee97c116d77bd75c6c3eebc97443fb"
+    },
+    {
+      "path": "density/data/development-native.jsonl.gz.part-0001",
+      "bytes": 2906093,
+      "sha256": "b4b5e0c4dc8758717d0d55801acc6e22f1b7f3d2f8201ebce7e8f2db11a123ab"
+    },
+    {
+      "path": "proofs-results-configs.zip",
+      "bytes": 369946,
+      "sha256": "96a2779d4198da3b1f350142aea854e1e2d47a32e1b7d00a784e66592efae360"
+    },
+    {
+      "path": "unknown/data/fold_free_check-trace.jsonl.gz.part-0000",
+      "bytes": 616403,
+      "sha256": "df227572344bc3680c9b1b38abe449046ebc48a5f872da74969ee0a94e66e1eb"
+    },
+    {
+      "path": "unknown/data/fold_free_check.jsonl.gz.part-0000",
+      "bytes": 8737493,
+      "sha256": "912d22ea1614d14d2f88b873abde508ae88c3c6e1b27de772490ddac7270e379"
+    },
+    {
+      "path": "unknown/data/prefix-control.jsonl.gz.part-0000",
+      "bytes": 127129,
+      "sha256": "c97139b200b946bda544e09a634a2f711376ed10d891fdfe17ac5eacf41c317e"
+    },
+    {
+      "path": "unknown/data/prefix-trace.jsonl.gz.part-0000",
+      "bytes": 666183,
+      "sha256": "26cb169fa60ddc2e48cf252321c20f6ab12abc3e481294e615d68fd5747f115a"
+    },
+    {
+      "path": "unknown/data/uniform-trace.jsonl.gz.part-0000",
+      "bytes": 610825,
+      "sha256": "931691f28e8f6ef2c4fad4b3589c9166c1a7c2ec20826761501eff4ebd330082"
+    },
+    {
+      "path": "unknown/data/uniform.jsonl.gz.part-0000",
+      "bytes": 9168894,
+      "sha256": "acc18787e255c8c6adcd1d6b9f6030a021560cd20505cd339ce3164316e6e93f"
+    },
+    {
+      "path": "VERIFY.txt",
+      "bytes": 663,
+      "sha256": "484dc53a3c121cb32baa24b04cc812373723245893de50f9410992c2fe549cec"
+    }
+  ],
+  "gzip_streams": [
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\development-native.jsonl",
+      "source_sha256": "cec34371c04a97f37f9435c4fffb302b5603bc78f2f05badc08c7a171ddd6e74",
+      "source_bytes": 388816320,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "density/data/development-native.jsonl.gz.part-0000",
+        "density/data/development-native.jsonl.gz.part-0001"
+      ],
+      "compressed_bytes": 19683309,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\uniform.jsonl",
+      "source_sha256": "18a99c312ac1a6a301c7049a6b0fb505e042804bcbc4fd639afdf998f78f2874",
+      "source_bytes": 193307927,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "unknown/data/uniform.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 9168894,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\fold_free_check.jsonl",
+      "source_sha256": "4a5179cde5179a0140b2b9a4b7a5a6b18bea7aacf7718ccd679e02a0d3579913",
+      "source_bytes": 203448220,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "unknown/data/fold_free_check.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 8737493,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\prefix-control.jsonl",
+      "source_sha256": "2e0187a14bd372c46e704c922eabfb22037ce908dbac41866c6cca2e153ef075",
+      "source_bytes": 2283905,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "unknown/data/prefix-control.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 127129,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\fold_free_check-trace.jsonl",
+      "source_sha256": "73c4f6bd7e4b54d6bf6cf64838e5e8880fcdb2802f7733ba72c245d39b102573",
+      "source_bytes": 10760826,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "unknown/data/fold_free_check-trace.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 616403,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\prefix-trace.jsonl",
+      "source_sha256": "e90df8bf189024dbcd6a2b469e3508a57d182bd53da9dda7ce4a2da017b78f65",
+      "source_bytes": 11267523,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "unknown/data/prefix-trace.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 666183,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\uniform-trace.jsonl",
+      "source_sha256": "e7bdacbbddd14004459b0fba42639d515b00b0fafdfd8e3234d2fa95fac7afa4",
+      "source_bytes": 10450923,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "unknown/data/uniform-trace.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 610825,
+      "roundtrip_verified": true
+    }
+  ],
+  "zip_packages": [
+    {
+      "archive": "proofs-results-configs.zip",
+      "members": [
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-11-config.json",
+          "member": "density/base/seed-11-config.json",
+          "source_sha256": "8f3565715554dcf454c84e1dcb05f0b7c91ef22b45f2330a06e5222fdf00a6f2",
+          "source_bytes": 1323
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-11\\average-base-200000.bin.export.json",
+          "member": "density/base/seed-11/average-base-200000.bin.export.json",
+          "source_sha256": "a5295ea90932412c276c16b2ead44d881f2f990bf7f0bf9e92e211047c862aa7",
+          "source_bytes": 1370
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-11\\average-base-50000.bin.export.json",
+          "member": "density/base/seed-11/average-base-50000.bin.export.json",
+          "source_sha256": "c0220099d30a5608d8b3b5f7933bef39d5f56886203c3670800b43c99e00d1b9",
+          "source_bytes": 1364
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-11\\config.json",
+          "member": "density/base/seed-11/config.json",
+          "source_sha256": "8f3565715554dcf454c84e1dcb05f0b7c91ef22b45f2330a06e5222fdf00a6f2",
+          "source_bytes": 1323
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-22-config.json",
+          "member": "density/base/seed-22-config.json",
+          "source_sha256": "c462c4b0c7aded0ef7e377aa0bd9ecd10046ea14963ad37d58078acd720c4267",
+          "source_bytes": 1323
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-22\\average-base-200000.bin.export.json",
+          "member": "density/base/seed-22/average-base-200000.bin.export.json",
+          "source_sha256": "47e66387e0e1e0adba0162ffde436c2e26d477bdaa609dc4d177dba09e6b2003",
+          "source_bytes": 1370
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-22\\average-base-50000.bin.export.json",
+          "member": "density/base/seed-22/average-base-50000.bin.export.json",
+          "source_sha256": "ab154e1e52614b38f0ba8ed80f29b1fd4cc2bc384a7ea2350067b692c374b877",
+          "source_bytes": 1364
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-22\\config.json",
+          "member": "density/base/seed-22/config.json",
+          "source_sha256": "c462c4b0c7aded0ef7e377aa0bd9ecd10046ea14963ad37d58078acd720c4267",
+          "source_bytes": 1323
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-33-config.json",
+          "member": "density/base/seed-33-config.json",
+          "source_sha256": "c7c6c80474ecc50d4402d0d69faeb0f35fe4ee4325b4e16b442860340b34112f",
+          "source_bytes": 1323
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-33\\average-base-200000.bin.export.json",
+          "member": "density/base/seed-33/average-base-200000.bin.export.json",
+          "source_sha256": "0d684d5ac82500185051678ba291db393988739223c4254ab71505df3586f77a",
+          "source_bytes": 1370
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-33\\average-base-50000.bin.export.json",
+          "member": "density/base/seed-33/average-base-50000.bin.export.json",
+          "source_sha256": "5a5480de6a0ba0cb7061a09fd0e57f6447bb8a7c00f1ad9fcec993b2012ea04e",
+          "source_bytes": 1364
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\base\\seed-33\\config.json",
+          "member": "density/base/seed-33/config.json",
+          "source_sha256": "c7c6c80474ecc50d4402d0d69faeb0f35fe4ee4325b4e16b442860340b34112f",
+          "source_bytes": 1323
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\completed.json",
+          "member": "density/completed.json",
+          "source_sha256": "413dd6454f6bd5650315502ed76980861fc3caea5aeeb24232d6a6ecdec40f1a",
+          "source_bytes": 257
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\cross-results.json",
+          "member": "density/cross-results.json",
+          "source_sha256": "bf3c91d3f44b13f1a7b47e95d17b4c50dca227144e2164e18e476a954e1f9051",
+          "source_bytes": 306178
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11-config.json",
+          "member": "density/dense/seed-11-config.json",
+          "source_sha256": "6497b3f9e6a9ebd8a5c61e9a14cf3e874a2d33f9ec67a943acf98f38b74f6812",
+          "source_bytes": 1355
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\average-dense-200000.bin.export.json",
+          "member": "density/dense/seed-11/average-dense-200000.bin.export.json",
+          "source_sha256": "904a0b9f9e34b36f6e2918eaf3467dffafe1d5c86afda7f638b7381e16dc7bfd",
+          "source_bytes": 1375
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\average-dense-50000.bin.export.json",
+          "member": "density/dense/seed-11/average-dense-50000.bin.export.json",
+          "source_sha256": "292647ae6ea0bb0da07aa6e9a9e7bdc8df368356bcfc70bd0cf40a50f69ab0b5",
+          "source_bytes": 1367
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\config.json",
+          "member": "density/dense/seed-11/config.json",
+          "source_sha256": "6497b3f9e6a9ebd8a5c61e9a14cf3e874a2d33f9ec67a943acf98f38b74f6812",
+          "source_bytes": 1355
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22-config.json",
+          "member": "density/dense/seed-22-config.json",
+          "source_sha256": "6729ccb77c9235086f415d6c26d6b820f144a9fd6dfdbf140f9f83acd713d88b",
+          "source_bytes": 1355
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\average-dense-200000.bin.export.json",
+          "member": "density/dense/seed-22/average-dense-200000.bin.export.json",
+          "source_sha256": "0421c9e57e36ca7bd9109677db669564f7be7371dcf22f4629c3c01e00a0087b",
+          "source_bytes": 1375
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\average-dense-50000.bin.export.json",
+          "member": "density/dense/seed-22/average-dense-50000.bin.export.json",
+          "source_sha256": "1b596c0a156ed32f66d0b93613a10b423c96ee9ef4070823d81beeb75be32b53",
+          "source_bytes": 1367
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\config.json",
+          "member": "density/dense/seed-22/config.json",
+          "source_sha256": "6729ccb77c9235086f415d6c26d6b820f144a9fd6dfdbf140f9f83acd713d88b",
+          "source_bytes": 1355
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33-config.json",
+          "member": "density/dense/seed-33-config.json",
+          "source_sha256": "a91d28514bd51ca7b17da49a47280098b899c2b5f7e2fb89350b9c8496cbf76d",
+          "source_bytes": 1355
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\average-dense-200000.bin.export.json",
+          "member": "density/dense/seed-33/average-dense-200000.bin.export.json",
+          "source_sha256": "541f4d29ea0dda3fb74094a6fecb6ffefd0e08291ba1cf0c82a4c24103b8dcb9",
+          "source_bytes": 1375
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\average-dense-50000.bin.export.json",
+          "member": "density/dense/seed-33/average-dense-50000.bin.export.json",
+          "source_sha256": "58e5868fc884a3a5a8de8c99ba87606efd157864f264b2405e419568f18e7147",
+          "source_bytes": 1367
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\config.json",
+          "member": "density/dense/seed-33/config.json",
+          "source_sha256": "a91d28514bd51ca7b17da49a47280098b899c2b5f7e2fb89350b9c8496cbf76d",
+          "source_bytes": 1355
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\freeze.json",
+          "member": "density/freeze.json",
+          "source_sha256": "1da90eb4fb483ec904b096895a044d56a621c8cb7b4ebeb26869fcaed37eb981",
+          "source_bytes": 3342
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-11-200000.json",
+          "member": "density/identity-11-200000.json",
+          "source_sha256": "810f097d6edf2fc935d4ba37ffd920d063fdecc1cc79f7896eaaada33c50ec21",
+          "source_bytes": 13299
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-11-50000.json",
+          "member": "density/identity-11-50000.json",
+          "source_sha256": "f57234bbdaf4b6f6b8ef209f56cd93558bd3a4fb1c5e88b3ebb84015418ecd3f",
+          "source_bytes": 13193
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-22-200000.json",
+          "member": "density/identity-22-200000.json",
+          "source_sha256": "cc1e1f914c3df36eb2f6ab73c7eed2bc3903b2d8bb3b5208fdb10139b630a598",
+          "source_bytes": 13300
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-22-50000.json",
+          "member": "density/identity-22-50000.json",
+          "source_sha256": "0555176bc44273430ef6eaf00cf2aac965dd7d16a5344e6c51b84d861a0208fd",
+          "source_bytes": 13190
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-33-200000.json",
+          "member": "density/identity-33-200000.json",
+          "source_sha256": "e00e8da355be4b589e79f61128ccdd25f133f991838f8c82461d94684ddaac98",
+          "source_bytes": 13300
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-33-50000.json",
+          "member": "density/identity-33-50000.json",
+          "source_sha256": "4c215e700a5bf526aa1fe5fa7de78370c087acc90217e19545e09585fa347c7a",
+          "source_bytes": 13188
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\native-independent-summary.json",
+          "member": "density/native-independent-summary.json",
+          "source_sha256": "c984d93f04835c5c4109e3130aad03945550006f0d781faf9c55d094722095fb",
+          "source_bytes": 387883
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\native-learning-curves.csv",
+          "member": "density/native-learning-curves.csv",
+          "source_sha256": "1bab07b47400b281c329663849ea14f60a3ec6836eb23e2ad9bee09c890e1ec0",
+          "source_bytes": 2692
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\native-learning-curves.png",
+          "member": "density/native-learning-curves.png",
+          "source_sha256": "aedd54aef6ed7f5953fbf16e8376a69dc4b9b4eca03847081a22e4793a141de8",
+          "source_bytes": 129435
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\native-results.json",
+          "member": "density/native-results.json",
+          "source_sha256": "e119944885f4a12eadab77a263032eebba8717a247090c4140af3a10181718b9",
+          "source_bytes": 351000
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\outside-disk-baseline.json",
+          "member": "density/outside-disk-baseline.json",
+          "source_sha256": "873b55e62f6b19d24f06a09c4260dbabe258f49b14295ee6862964e3e0635338",
+          "source_bytes": 284
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\zoom8-selfplay-v1\\native-followup-summary.json",
+          "member": "independent/native-followup-summary.json",
+          "source_sha256": "873d5c6a5ccd2c7819a0de9fa4b08cdf3c222d40edf24c37716024fb5d8eeb5e",
+          "source_bytes": 11571
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\comparison.json",
+          "member": "unknown/comparison.json",
+          "source_sha256": "4ee25b5d4db58f766eea7bb439ba9a4561e36843e2038ad977e2dbd0f82951a9",
+          "source_bytes": 209359
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\completed.json",
+          "member": "unknown/completed.json",
+          "source_sha256": "fde9da18f881661d7b2137f4d90cabb36ffa94085bd273ba155f7a62e579524b",
+          "source_bytes": 214
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\evaluation-profile.json",
+          "member": "unknown/evaluation-profile.json",
+          "source_sha256": "7bd5094b09add95b88deec7bb13df0e4ec0dee2ab4b88e7d691b8c0ad2cf508a",
+          "source_bytes": 488
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\fold_free_check-summary.json",
+          "member": "unknown/fold_free_check-summary.json",
+          "source_sha256": "1b1a9b4c840237fa21ccb002ec09ade558af5c56a44f598cb75dae2aa799c985",
+          "source_bytes": 77835
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\freeze.json",
+          "member": "unknown/freeze.json",
+          "source_sha256": "42187bb0edc3aa1fc0075d3f20d1858d270ee33fec605050d700bcb1ebf73e1b",
+          "source_bytes": 2791
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\outside-disk-baseline.json",
+          "member": "unknown/outside-disk-baseline.json",
+          "source_sha256": "d2af261272197c65b0e53dd4ead87b33a3634864c1d05b044f350957ba80c6ae",
+          "source_bytes": 282
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\prefix-overlap.json",
+          "member": "unknown/prefix-overlap.json",
+          "source_sha256": "a6ed4d561e97d7880f4762afea489c33394566282752d0e8d32f4c9b98f1509a",
+          "source_bytes": 914
+        },
+        {
+          "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\uniform-summary.json",
+          "member": "unknown/uniform-summary.json",
+          "source_sha256": "0c46f4df6223ad57691104d4bb554f1f96aca379c736e72420da77eed75da0e4",
+          "source_bytes": 77456
+        }
+      ],
+      "roundtrip_verified": true
+    },
+    {
+      "archive": "current-controllers-scorers-notices.zip",
+      "members": [
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\LICENSE",
+          "member": "LICENSE",
+          "source_sha256": "d14f8cfebaacaba7c93bd90c42b8a239f29e9f3562398bce5596a0eee01a2985",
+          "source_bytes": 1072
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\candidate\\LICENSE",
+          "member": "candidate/LICENSE",
+          "source_sha256": "d14f8cfebaacaba7c93bd90c42b8a239f29e9f3562398bce5596a0eee01a2985",
+          "source_bytes": 1072
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\learning\\zoom8_mccfr\\UPSTREAM-LICENSE",
+          "member": "learning/zoom8_mccfr/UPSTREAM-LICENSE",
+          "source_sha256": "be839f7b870ebb4261fe468427556e9e01f2e1604155c94b3be979dabe4abd52",
+          "source_bytes": 11344
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\learning\\zoom8_mccfr\\UPSTREAM-NOTICE",
+          "member": "learning/zoom8_mccfr/UPSTREAM-NOTICE",
+          "source_sha256": "9edbb44b20bfc4714695d9dbcaf85456f3a93c70ff97289f6d833998b1ba64e2",
+          "source_bytes": 2004
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\__init__.py",
+          "member": "verification/zoom8_selfplay/__init__.py",
+          "source_sha256": "ea1b84dcc51bf694bab05b83198b950ff718085fd6548bfd960bc73bc21ccb7b",
+          "source_bytes": 70
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\campaign.py",
+          "member": "verification/zoom8_selfplay/campaign.py",
+          "source_sha256": "088b332d7d77081801ccef8b23a3f966f67d2ae2202bfb7e59d3712ea2bd2619",
+          "source_bytes": 4582
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\compare_unknown.py",
+          "member": "verification/zoom8_selfplay/compare_unknown.py",
+          "source_sha256": "97673b76bc37a8cb2aaa9803193c631fecd1ae198fc3d0e46123a7c2ca87313f",
+          "source_bytes": 12087
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\density.py",
+          "member": "verification/zoom8_selfplay/density.py",
+          "source_sha256": "62aacc34230fc94fdfd075042f0181c2e8e604b3b5e3fc511f3ce6f450bf9607",
+          "source_bytes": 9349
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\dependencies.json",
+          "member": "verification/zoom8_selfplay/dependencies.json",
+          "source_sha256": "6eb8358553e7aaaabe2f18266fd188dd3057f05da0a42386e1629bd1080688b3",
+          "source_bytes": 61333
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\dependencies.py",
+          "member": "verification/zoom8_selfplay/dependencies.py",
+          "source_sha256": "adf9ce96465e94a3b22dca1d06972344ac84e1b3d637d0c809d423f900e38a95",
+          "source_bytes": 1526
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\jobs.py",
+          "member": "verification/zoom8_selfplay/jobs.py",
+          "source_sha256": "75daf0b3fabfc3e4ccd2a7b27322f8f3059addc838e5bd84b242fb021ba32696",
+          "source_bytes": 7613
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\plot.py",
+          "member": "verification/zoom8_selfplay/plot.py",
+          "source_sha256": "7993968d404e40fd2ad99967d98944ee14781796c278711a2261e81a6f172773",
+          "source_bytes": 3685
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\publish.py",
+          "member": "verification/zoom8_selfplay/publish.py",
+          "source_sha256": "a085e747d2dc0ce4a4db0aae68943c0f342b12134bf72e7bda7b4200467d1ac3",
+          "source_bytes": 19620
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\root_probe.py",
+          "member": "verification/zoom8_selfplay/root_probe.py",
+          "source_sha256": "e64f23f3ed84ff9c90abd8d9b818ac8367f3671ffd01441faef43aab19c0fec5",
+          "source_bytes": 8112
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\score.py",
+          "member": "verification/zoom8_selfplay/score.py",
+          "source_sha256": "a3c59361ce5959e7bc549537d7dfdd70ea648e7ef5593946d3119037be712388",
+          "source_bytes": 15480
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\score_cross_teacher.py",
+          "member": "verification/zoom8_selfplay/score_cross_teacher.py",
+          "source_sha256": "cc882b32973a0aa2d1fb2059c2a15141171791162edf9f5f3279db3a6d5017ca",
+          "source_bytes": 24367
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\score_teacher.py",
+          "member": "verification/zoom8_selfplay/score_teacher.py",
+          "source_sha256": "67d84b867988379c6eda15fbfe48ae7da8e004d9aa5f030fe5fc7eb2bcc407a5",
+          "source_bytes": 21338
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\test_compare_unknown.py",
+          "member": "verification/zoom8_selfplay/test_compare_unknown.py",
+          "source_sha256": "289e4050127bc3ae5dc1d5ff3e32f10492902afbe1475981ef9bdd0b90a033ff",
+          "source_bytes": 5926
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\test_publish.py",
+          "member": "verification/zoom8_selfplay/test_publish.py",
+          "source_sha256": "a73a640d3af01761e9fd30cac1adfed975cc37ec3fc06db0ebde88e1aa959b80",
+          "source_bytes": 2001
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\test_score.py",
+          "member": "verification/zoom8_selfplay/test_score.py",
+          "source_sha256": "2c1bad3b689808508257e7909bf71216c313f9c9dd2ee963e50b9b5258fdc82f",
+          "source_bytes": 7749
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\test_verify_density.py",
+          "member": "verification/zoom8_selfplay/test_verify_density.py",
+          "source_sha256": "1fdb2097682927eaf01df78a4b9329580362c4e088797963892adf65436b04f6",
+          "source_bytes": 4474
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\unknown.py",
+          "member": "verification/zoom8_selfplay/unknown.py",
+          "source_sha256": "fcee5bd2286081cd4f57831116bed88e0f83a17ee36d70a09a0cb29cfcc5e290",
+          "source_bytes": 7906
+        },
+        {
+          "source": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\verification\\zoom8_selfplay\\verify_density.py",
+          "member": "verification/zoom8_selfplay/verify_density.py",
+          "source_sha256": "e2a64f04a5c29f8e99a58092bedba77d41d1bb6c7a8bc1bd10eef1eea29b87b7",
+          "source_bytes": 10332
+        }
+      ],
+      "roundtrip_verified": true
+    }
+  ],
+  "source_version": {
+    "scope": "Exact publish-time bytes, not an assertion of source-to-historical-binary equivalence",
+    "commit": "05655d0e5d683dc49e8d3368790e72cc22a737a5",
+    "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "verification_command": "python -c \"from pathlib import Path; import json,zipfile; from verification.zoom8_selfplay.publish import sha,unpack_digest,digest_stream; p=Path('experiments/zoom8-native-followup-v1'); m=json.loads((p/'manifest.json').read_text()); assert all(sha(p/r['path'])==r['sha256'] and (p/r['path']).stat().st_size==r['bytes'] for r in m['files']); assert all(unpack_digest([p/f for f in s['parts']])==(s['source_sha256'],s['source_bytes']) for s in m['gzip_streams']); assert all(digest_stream(z.open(r['member']))==(r['source_sha256'],r['source_bytes']) for q in m['zip_packages'] for z in [zipfile.ZipFile(p/q['archive'])] for r in q['members']); print('VERIFIED')\"",
+  "archive_cap_bytes": 100000000,
+  "models_copied": false,
+  "binaries_copied": false,
+  "limitations": [
+    "Native-only followup archive: density gain and unknown-fallback negative pooled effects are preserved in proof/results metadata.",
+    "Historical density metadata may retain reference comparisons; those are not the judge or a promotion gate. No Teacher raw trajectories or strategy binaries are included.",
+    "All member source hashes and gzip/ZIP roundtrips verified. Large input results were streamed; weights, models and buckets were not opened.",
+    "Recorded config/export/identity attestations do not replace a new raw-checkpoint audit; current source snapshots may differ from historical executable build sources."
+  ]
+}
