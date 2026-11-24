@@ -116,3 +116,47 @@ fn resource_halt_prevents_a_partial_batch_from_reaching_checkpoint_callback() {
         assert!(limited.store.used_slots() <= limited.store.capacity() as u64);
     });
 }
+
+struct RefuseOneAllocation {
+    store: std::sync::OnceLock<Arc<Store>>,
+    attempted: std::sync::atomic::AtomicBool,
+}
+
+impl Bucketer for RefuseOneAllocation {
+    fn bucket(&self, street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
+        if !self.attempted.swap(true, Relaxed) {
+            // Refuse a real allocation after the batch starts, before it uses headroom.
+            let store = self.store.get().unwrap();
+            assert!(store.try_infoset(0, 0, store.capacity(), 1, true).is_none());
+        }
+        VisibleCards.bucket(street, hole, board)
+    }
+    fn n_buckets(&self, street: Street) -> u32 {
+        VisibleCards.n_buckets(street)
+    }
+}
+
+#[test]
+fn store_refusal_prevents_checkpoint_callback_even_before_headroom_is_consumed() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let bucketer = RefuseOneAllocation { store: Default::default(), attempted: Default::default() };
+        let fixture = trainer(1 << 16);
+        let limited = Trainer::new(fixture.game, fixture.sizing, fixture.sched, &bucketer, 1 << 16, fixture.seed);
+        assert!(bucketer.store.set(Arc::clone(&limited.store)).is_ok());
+        let mut callbacks = Vec::new();
+        limited.run(0, 1, |_, t, _| callbacks.push(t));
+        assert!(limited.store.is_full());
+        assert!(!limited.resource_halt.load(Relaxed));
+        assert!(callbacks.is_empty());
+    });
+}
+
+#[test]
+#[should_panic(expected = "one Rayon worker")]
+fn serial_index_guard_rejects_a_multiworker_rayon_pool() {
+    rayon::ThreadPoolBuilder::new().num_threads(2).build().unwrap().install(|| {
+        let mut limited = trainer(1 << 20);
+        limited.index_guard_pct = 80;
+        limited.run(0, 1, |_, _, _| {});
+    });
+}

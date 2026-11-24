@@ -10,6 +10,19 @@ from .score import RECORD, digest, mix_keys, provenance, read_state, native_stat
 
 
 class NativeIndependentScoring(unittest.TestCase):
+    def test_three_checkpoint_curve_keeps_last_step_separate_from_endpoint_gain(self):
+        arrays={}
+        for seed in (11,22,33):
+            for stage,value in ((200000,0.),(750000,2.),(1000000,3.)):
+                arrays[f'seed-{seed}/average-dense-{stage}.bin']=np.full((3,2,8),value)
+        result=native_statistics(arrays)
+        last=[r for r in result['adjacent_learning_steps']if r['name']=='equal_seed_mixture:average-dense-1000000 minus average-dense-750000']
+        self.assertEqual(len(last),1)
+        self.assertEqual(last[0]['overall']['ci95'],[100,100])
+        self.assertEqual(last[0]['overall']['independent_deal_clusters'],2)
+        endpoint=next(r for r in result['early_late']if r['name'].startswith('equal_seed_mixture'))
+        self.assertEqual(endpoint['overall']['net_bb100'],300)
+
     def test_shared_deck_covariance_and_real_marginal_tails(self):
         first=np.broadcast_to(np.array([-2.,2.])[None,:,None],(3,2,8)).copy()
         result=native_statistics({'seed-11/average-50000.bin':first,'seed-22/average-50000.bin':-first})

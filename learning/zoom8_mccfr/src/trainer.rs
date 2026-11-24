@@ -80,6 +80,7 @@ pub struct Trainer<'a, B: Bucketer> {
     pub base_average_triggers: AtomicU64,
     pub extra_average_triggers: AtomicU64,
     pub resource_halt: std::sync::atomic::AtomicBool,
+    pub index_guard_pct: usize,
     pub snapshot_every: u64,
     pub snapshot_after: u64,
 }
@@ -99,6 +100,8 @@ struct Ctx {
 
 /// Independent extra-averaging domain, recorded in checkpoint diagnostics.
 pub const EXTRA_AVERAGE_DOMAIN: u64 = 0x8347_E92A_6C15_BD03;
+pub const DEFAULT_INDEX_GUARD_PCT: usize = 65;
+pub const SERIAL_INDEX_GUARD_MAX_PCT: usize = 80;
 
 fn extra_average_seed(seed: u64, iteration: u64, player: usize) -> u64 {
     let mix = |mut x: u64| {
@@ -112,7 +115,11 @@ fn extra_average_seed(seed: u64, iteration: u64, player: usize) -> u64 {
 
 impl<'a, B: Bucketer> Trainer<'a, B> {
     pub fn new(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, capacity: usize, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), snapshot_every: 5000, snapshot_after: 10000 }
+        Self::with_store(game, sizing, sched, bucketer, Store::new(capacity), seed)
+    }
+
+    pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000 }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -133,7 +140,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         // The entire in-flight batch is discarded when this flag is set.
         if self.resource_halt.load(Relaxed)
             || self.store.used_slots() > self.store.capacity() as u64 * 4 / 5
-            || self.store.infosets() > self.store.index_capacity() * 13 / 20 {
+            || self.store.infosets() > self.store.index_capacity() * self.index_guard_pct / 100 {
             self.resource_halt.store(true, Relaxed);
             return None;
         }
@@ -279,6 +286,9 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     /// Run iterations `[from, to)` in parallel, applying the LCFR discount at interval
     /// boundaries and calling `on_progress` between batches.
     pub fn run(&self, from: u64, to: u64, mut on_progress: impl FnMut(&Self, u64, f64)) {
+        assert!((1..=SERIAL_INDEX_GUARD_MAX_PCT).contains(&self.index_guard_pct), "index guard must be in 1..=80");
+        assert!(self.index_guard_pct <= DEFAULT_INDEX_GUARD_PCT || rayon::current_num_threads() == 1,
+            "index guard above 65 requires one Rayon worker");
         let start = Instant::now();
         let mut t = from;
         let batch = self.batch_size.max(1);
@@ -302,7 +312,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 let mut rng = Rng::new(seed ^ it.wrapping_mul(0xD1B5_4A32_D192_ED03));
                 self.iteration(it, &mut rng)
             });
-            if self.resource_halt.load(Relaxed) { break; }
+            if self.resource_halt.load(Relaxed) || self.store.is_full() { break; }
             t = end;
             if t < self.sched.lcfr_until && t % di == 0 {
                 let k = (t / di) as f64;

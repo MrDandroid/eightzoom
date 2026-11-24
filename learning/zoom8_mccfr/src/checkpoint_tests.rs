@@ -47,30 +47,45 @@ fn config(resident_snapshots: bool, checkpoint_every: u64) -> Config {
         checkpoint_every,
         extra_average_interval: Some(10),
         resident_snapshots,
+        streamed_sparse_snapshots: false,
     }
 }
 
-const CAPACITY: usize = 1 << 19;
-
-fn stage(run: &Path, config: &Config, target: u64) {
-    fs::create_dir_all(run).unwrap();
-    let committed = latest(run);
-    let mut trainer = Trainer::new(
-        config.game.clone(), config.sizing.clone(), config.schedule.native(),
-        &VisibleCards, CAPACITY, config.seed,
-    );
-    if let Some((_, checkpoint)) = &committed {
+fn fixture_trainer<'a, B: Bucketer>(
+    config: &Config, runtime: RuntimeStore, committed: Option<&Path>, bucketer: &'a B,
+) -> Trainer<'a, B> {
+    if let Some(checkpoint) = committed {
         verify_checkpoint(checkpoint);
-        trainer.store = Arc::new(io::load(&checkpoint.join("blueprint.bin"), CAPACITY, CAPACITY / 2).unwrap());
     }
+    let source = committed.map(|path| path.join("blueprint.bin"));
+    let mut trainer = Trainer::with_store(
+        config.game.clone(), config.sizing.clone(), config.schedule.native(),
+        bucketer, runtime.load(source.as_deref()).unwrap(), config.seed,
+    );
     trainer.batch_size = config.batch_size;
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.snapshot_every = config.snapshot_every;
     trainer.extra_average_interval = config.extra_average_interval;
-    let mut checkpoints = TrainingCheckpoints::new(config, run, &trainer.store, committed, (1.0, 1));
+    trainer.index_guard_pct = runtime.index_guard_pct;
+    trainer
+}
+
+fn default_runtime(config: &Config) -> RuntimeStore {
+    RuntimeStore::resolve(config, 1, 0.004, None, None, DEFAULT_INDEX_GUARD_PCT).unwrap()
+}
+
+fn stage_with_runtime(run: &Path, config: &Config, runtime: RuntimeStore, target: u64) {
+    fs::create_dir_all(run).unwrap();
+    let committed = latest(run);
+    let trainer = fixture_trainer(config, runtime, committed.as_ref().map(|(_, p)| p.as_path()), &VisibleCards);
+    let mut checkpoints = TrainingCheckpoints::new(config, run, &trainer.store, committed, runtime);
     checkpoints.run(&trainer, target);
     assert!(!trainer.resource_halt.load(Relaxed));
     assert!(trainer.visits_by_street.iter().all(|x| x.load(Relaxed) > 0));
+}
+
+fn stage(run: &Path, config: &Config, target: u64) {
+    stage_with_runtime(run, config, default_runtime(config), target);
 }
 
 fn checkpoint_rows(store: &Store) -> Vec<(u64, u64, u8, bool, Vec<i32>)> {
@@ -87,11 +102,21 @@ fn metadata(checkpoint: &Path) -> serde_json::Value {
     serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap()
 }
 
+fn temp_root(label: &str) -> PathBuf {
+    let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    std::env::temp_dir().join(format!("zoom8-{label}-{}-{nonce}", std::process::id()))
+}
+
+fn checkpoint_state(path: &Path) -> (Vec<(u64, u64, u8, bool, Vec<i32>)>, Vec<u8>) {
+    verify_checkpoint(path);
+    let raw = io::load(&path.join("blueprint.bin"), 0, 0).unwrap();
+    (checkpoint_rows(&raw), fs::read(path.join("snapshots.sum")).unwrap())
+}
+
 #[test]
 fn sparse_resident_checkpoints_match_streamed_and_replay_only_committed_state() {
     rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
-        let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let base = std::env::temp_dir().join(format!("zoom8-sparse-training-{}-{nonce}", std::process::id()));
+        let base = temp_root("sparse-training");
         let streamed = base.join("streamed");
         let resident = base.join("resident");
         let resumed = base.join("resumed");
@@ -141,6 +166,207 @@ fn sparse_resident_checkpoints_match_streamed_and_replay_only_committed_state() 
             assert_eq!(marker["snapshots_since_last_checkpoint"], 2);
             assert_eq!(marker["new_snapshot"], false);
         }
+        fs::remove_dir_all(base).unwrap();
+    });
+}
+
+#[test]
+fn streamed_sparse_resumes_only_committed_sums_and_matches_both_older_modes() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let base = temp_root("streamed-sparse");
+        let frequent = base.join("frequent");
+        let resident = base.join("resident");
+        let sparse = base.join("sparse");
+        let resumed = base.join("resumed");
+        let mut profile = config(false, 18);
+        profile.streamed_sparse_snapshots = true;
+        stage(&frequent, &config(false, 8), 33);
+        stage(&resident, &config(true, 18), 33);
+        stage(&sparse, &profile, 33);
+
+        // Restore a legacy-schema bundle whose commit is between snapshot boundaries.
+        let legacy = base.join("legacy");
+        stage(&legacy, &config(true, 18), 21);
+        let source = legacy.join("checkpoint-21");
+        let anchor = resumed.join("checkpoint-21");
+        fs::create_dir_all(&anchor).unwrap();
+        for file in ["blueprint.bin", "snapshots.sum"] {
+            fs::hard_link(source.join(file), anchor.join(file)).unwrap();
+        }
+        let mut legacy_marker = metadata(&source);
+        for field in [
+            "streamed_sparse_snapshots", "snapshot_storage_mode", "snapshot_working_path_scope", "snapshot_working_path",
+            "runtime_index_gb", "runtime_arena_gb", "runtime_allocated_index_gb", "runtime_allocated_arena_gb",
+            "runtime_index_guard_pct",
+        ] {
+            legacy_marker.as_object_mut().unwrap().remove(field).unwrap();
+        }
+        write_new(&anchor.join("complete.json"), &legacy_marker);
+        let anchor_before = checkpoint_state(&anchor);
+        let anchor_marker = metadata(&anchor);
+        assert_eq!(anchor_marker["last_snapshot_iteration"], 16);
+        assert_eq!(anchor_marker["snapshot_count"], 2);
+        let runtime = default_runtime(&profile);
+        let trainer = fixture_trainer(&profile, runtime, Some(&anchor), &VisibleCards);
+        let mut interrupted = TrainingCheckpoints::new(&profile, &resumed, &trainer.store, latest(&resumed), runtime);
+        trainer.run(21, 24, |trainer, iteration, _| interrupted.observe(trainer, iteration, 33));
+        let stale_path = interrupted.working_sums.take().unwrap();
+        let stale_bytes = fs::read(&stale_path).unwrap();
+        assert_eq!(snapshot::snapshot_count(&stale_path).unwrap(), 3);
+        assert_eq!(latest(&resumed).unwrap().0, 21);
+        drop(interrupted);
+        drop(trainer);
+
+        stage(&resumed, &profile, 33);
+        assert_eq!(fs::read(&stale_path).unwrap(), stale_bytes);
+        assert_eq!(checkpoint_state(&anchor), anchor_before);
+        assert_eq!(metadata(&anchor), anchor_marker);
+        let expected = checkpoint_state(&frequent.join("checkpoint-33"));
+        assert_eq!(checkpoint_state(&resident.join("checkpoint-33")), expected);
+        for run in [&sparse, &resumed] {
+            for iteration in [9, 16, 24, 32] {
+                assert!(!run.join(format!("checkpoint-{iteration}")).exists());
+            }
+            let final_checkpoint = run.join("checkpoint-33");
+            assert_eq!(checkpoint_state(&final_checkpoint), expected);
+            let marker = metadata(&final_checkpoint);
+            assert_eq!(marker["snapshot_storage_mode"], "streamed_sparse");
+            assert_eq!(marker["last_snapshot_iteration"], 32);
+            assert_eq!(marker["snapshot_count"], 4);
+            assert_eq!(marker["new_snapshot"], false);
+            assert_eq!(marker["snapshot_working_path_scope"], "run_relative_process_nonce");
+            let owned = run.join(marker["snapshot_working_path"].as_str().unwrap());
+            assert_ne!(owned, stale_path);
+            assert!(!owned.exists());
+        }
+        fs::remove_dir_all(base).unwrap();
+    });
+}
+
+#[test]
+fn serial_custom_index_geometry_preserves_pruned_dense_training() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let base = temp_root("store-geometry");
+        let roomy = base.join("roomy");
+        let tight = base.join("tight");
+        let tight_default = base.join("tight-default-guard");
+        let no_pruning = base.join("no-pruning");
+        let mut profile = config(false, 18);
+        profile.streamed_sparse_snapshots = true;
+        profile.sizing.max_raises = [1, 0, 0, 0];
+        profile.schedule.prune_after = 12;
+        profile.schedule.prune_threshold = 0;
+        let standard = default_runtime(&profile);
+        let custom = RuntimeStore::resolve(&profile, 1, 0.004, Some(0.00008), Some(0.001), 80).unwrap();
+        stage_with_runtime(&roomy, &profile, standard, 33);
+        stage_with_runtime(&tight, &profile, custom, 33);
+        let roomy_checkpoint = roomy.join("checkpoint-33");
+        let tight_checkpoint = tight.join("checkpoint-33");
+        let expected = checkpoint_state(&roomy_checkpoint);
+        assert_eq!(checkpoint_state(&tight_checkpoint), expected);
+        let roomy_marker = metadata(&roomy_checkpoint);
+        let tight_marker = metadata(&tight_checkpoint);
+        assert_eq!(roomy_marker["runtime_index_guard_pct"], 65);
+        assert_eq!(roomy_marker["runtime_index_gb"], 0.00256);
+        assert_eq!(roomy_marker["runtime_arena_gb"], 0.00144);
+        assert_eq!(tight_marker["runtime_index_guard_pct"], 80);
+        assert_eq!(tight_marker["runtime_index_gb"], 0.00008);
+        assert_eq!(tight_marker["runtime_arena_gb"], 0.001);
+        assert_eq!(tight_marker["runtime_allocated_index_gb"], 0.00008);
+        assert_eq!(tight_marker["runtime_allocated_arena_gb"], 0.001);
+        assert_eq!(tight_marker["extra_average_trigger_calls"], 24);
+        assert!(expected.0.iter().any(|(_, _, actions, with_avg, values)| {
+            *with_avg && values[*actions as usize..].iter().any(|&v| v > 0)
+        }));
+        let final_occupancy = expected.0.len() as f64 / 5_000.;
+        assert!((0.65..0.80).contains(&final_occupancy));
+        let default_guard = RuntimeStore { index_guard_pct: DEFAULT_INDEX_GUARD_PCT, ..custom };
+        fs::create_dir_all(&tight_default).unwrap();
+        let trainer = fixture_trainer(&profile, default_guard, None, &VisibleCards);
+        let mut limited = TrainingCheckpoints::new(&profile, &tight_default, &trainer.store, None, default_guard);
+        limited.run(&trainer, 33);
+        assert!(trainer.resource_halt.load(Relaxed));
+        let (iteration, anchor) = latest(&tight_default).unwrap();
+        assert_eq!(iteration, 21);
+        assert_eq!(checkpoint_state(&anchor), checkpoint_state(&roomy.join("checkpoint-21")));
+
+        let undersized = RuntimeStore::resolve(&profile, 1, 0.004, Some(0.000001), Some(0.000001), 80).unwrap();
+        let raw = roomy_checkpoint.join("blueprint.bin");
+        assert_eq!(undersized.load(Some(&raw)).err().unwrap().kind(), std::io::ErrorKind::InvalidInput);
+        assert!(io::load(&raw, undersized.arena_slots, undersized.max_infosets).is_ok());
+
+        // Keep the pruning draws in the primary RNG, but set a threshold that never prunes.
+        profile.schedule.prune_threshold = i32::MIN;
+        stage_with_runtime(&no_pruning, &profile, standard, 33);
+        assert_ne!(checkpoint_state(&no_pruning.join("checkpoint-33")).0, expected.0);
+        fs::remove_dir_all(base).unwrap();
+    });
+}
+
+struct FinishAfterDeadline {
+    deadline: std::sync::OnceLock<Instant>,
+    waited: std::sync::atomic::AtomicBool,
+}
+
+impl Bucketer for FinishAfterDeadline {
+    fn bucket(&self, street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
+        if !self.waited.swap(true, Relaxed) {
+            std::thread::sleep(self.deadline.get().unwrap().saturating_duration_since(Instant::now()) + Duration::from_millis(1));
+        }
+        VisibleCards.bucket(street, hole, board)
+    }
+    fn n_buckets(&self, street: Street) -> u32 {
+        VisibleCards.n_buckets(street)
+    }
+}
+
+#[test]
+fn streamed_sparse_deadline_commits_a_complete_nonfold_and_resource_halt_preserves_it() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let base = temp_root("streamed-stop");
+        let stopped = base.join("stopped");
+        let expected = base.join("expected");
+        let mut profile = config(false, 18);
+        profile.streamed_sparse_snapshots = true;
+        profile.batch_size = 2;
+        stage(&stopped, &profile, 21);
+        stage(&expected, &profile, 23);
+        let runtime = default_runtime(&profile);
+        let start = stopped.join("checkpoint-21");
+        let bucketer = FinishAfterDeadline {
+            deadline: Default::default(),
+            waited: Default::default(),
+        };
+        let mut trainer = fixture_trainer(&profile, runtime, Some(&start), &bucketer);
+        let mut checkpoints = TrainingCheckpoints::new(&profile, &stopped, &trainer.store, latest(&stopped), runtime);
+        let deadline = Instant::now() + Duration::from_millis(500);
+        bucketer.deadline.set(deadline).unwrap();
+        trainer.deadline = Some(deadline);
+        checkpoints.run(&trainer, 33);
+        assert!(bucketer.waited.load(Relaxed));
+        assert_eq!(latest(&stopped).unwrap().0, 23);
+        let deadline_anchor = stopped.join("checkpoint-23");
+        let before = checkpoint_state(&deadline_anchor);
+        let before_marker = metadata(&deadline_anchor);
+        assert_eq!(before_marker["last_snapshot_iteration"], 16);
+        assert_eq!(before_marker["new_snapshot"], false);
+        assert_eq!(before, checkpoint_state(&expected.join("checkpoint-23")));
+        assert!(checkpoints.working_sums.as_ref().unwrap().exists());
+        drop(trainer);
+        drop(checkpoints);
+
+        // Fits the saved arena exactly, but any next training batch trips arena headroom.
+        let arena_gb = before_marker["slots"].as_u64().unwrap() as f64 * 4. / 1e9 + 4e-9;
+        let constrained = RuntimeStore::resolve(&profile, 1, 0.004, Some(0.002), Some(arena_gb), 80).unwrap();
+        let trainer = fixture_trainer(&profile, constrained, Some(&deadline_anchor), &VisibleCards);
+        let mut checkpoints = TrainingCheckpoints::new(&profile, &stopped, &trainer.store, latest(&stopped), constrained);
+        checkpoints.run(&trainer, 33);
+        assert!(trainer.resource_halt.load(Relaxed));
+        assert!(trainer.iterations.load(Relaxed) > 0);
+        assert_eq!(latest(&stopped).unwrap().0, 23);
+        assert_eq!(metadata(&deadline_anchor), before_marker);
+        assert_eq!(checkpoint_state(&deadline_anchor), before);
+        assert!(!stopped.join("checkpoint-24").exists());
         fs::remove_dir_all(base).unwrap();
     });
 }

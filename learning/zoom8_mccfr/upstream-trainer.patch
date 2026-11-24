@@ -21,7 +21,7 @@
  use rayon::prelude::*;
  use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
  use std::time::Instant;
-@@ -70,6 +70,18 @@
+@@ -70,6 +70,19 @@
      pub iterations: AtomicU64,
      pub nodes: AtomicU64,
      pub seed: u64,
@@ -35,17 +35,20 @@
 +    pub base_average_triggers: AtomicU64,
 +    pub extra_average_triggers: AtomicU64,
 +    pub resource_halt: std::sync::atomic::AtomicBool,
++    pub index_guard_pct: usize,
 +    pub snapshot_every: u64,
 +    pub snapshot_after: u64,
  }
  
  thread_local! {
-@@ -85,9 +97,22 @@
+@@ -85,9 +98,28 @@
      buckets: [[u32; 4]; MAX_PLAYERS],
  }
  
 +/// Independent extra-averaging domain, recorded in checkpoint diagnostics.
 +pub const EXTRA_AVERAGE_DOMAIN: u64 = 0x8347_E92A_6C15_BD03;
++pub const DEFAULT_INDEX_GUARD_PCT: usize = 65;
++pub const SERIAL_INDEX_GUARD_MAX_PCT: usize = 80;
 +
 +fn extra_average_seed(seed: u64, iteration: u64, player: usize) -> u64 {
 +    let mix = |mut x: u64| {
@@ -60,11 +63,15 @@
  impl<'a, B: Bucketer> Trainer<'a, B> {
      pub fn new(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, capacity: usize, seed: u64) -> Self {
 -        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed }
-+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(Store::new(capacity)), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), snapshot_every: 5000, snapshot_after: 10000 }
++        Self::with_store(game, sizing, sched, bucketer, Store::new(capacity), seed)
++    }
++
++    pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
++        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000 }
      }
  
      fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
-@@ -104,6 +129,14 @@
+@@ -104,6 +136,14 @@
      /// The acting player's infoset, or `None` if the store is full and it was never visited.
      #[inline]
      fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize) -> Option<Slot> {
@@ -72,14 +79,14 @@
 +        // The entire in-flight batch is discarded when this flag is set.
 +        if self.resource_halt.load(Relaxed)
 +            || self.store.used_slots() > self.store.capacity() as u64 * 4 / 5
-+            || self.store.infosets() > self.store.index_capacity() * 13 / 20 {
++            || self.store.infosets() > self.store.index_capacity() * self.index_guard_pct / 100 {
 +            self.resource_halt.store(true, Relaxed);
 +            return None;
 +        }
          let actor = st.to_act().unwrap();
          let street = st.street().idx();
          let nb = self.bucketer.n_buckets(st.street()) as usize;
-@@ -120,6 +153,7 @@
+@@ -120,6 +160,7 @@
              return -st.contributed(p) as f32;
          }
          NODES.with(|c| c.set(c.get() + 1));
@@ -87,7 +94,7 @@
          let mut list = ActionList::new();
          abstract_actions(&st, &self.sizing, &mut list);
          let n = list.len();
-@@ -127,7 +161,7 @@
+@@ -127,7 +168,7 @@
          let Some(slot) = self.slot(&st, &hist, ctx, n) else {
              // Store full and infoset never allocated: play uniformly, learn nothing here.
              let a = rng.below(n as u32) as usize;
@@ -96,7 +103,7 @@
              s2.apply(list.get(a));
              let h2 = hist.pushed(a);
              return self.traverse(s2, h2, ctx, p, prune, rng);
-@@ -141,7 +175,7 @@
+@@ -141,7 +182,7 @@
              let mut explored = [false; MAX_ACTIONS];
              let mut v = 0f32;
              for a in 0..n {
@@ -105,7 +112,7 @@
                  let step = s2.apply(list.get(a));
                  if prune && !river && step != Step::Terminal && !s2.is_folded(p) && regrets[a].load(Relaxed) <= self.sched.prune_threshold {
                      continue;
-@@ -154,12 +188,13 @@
+@@ -154,12 +195,13 @@
              for a in 0..n {
                  if explored[a] {
                      self.store.add_regret(slot, a, va[a] - v);
@@ -120,7 +127,7 @@
              s2.apply(list.get(a));
              let h2 = hist.pushed(a);
              self.traverse(s2, h2, ctx, p, prune, rng)
-@@ -191,7 +226,7 @@
+@@ -191,7 +233,7 @@
          if actor == p {
              let a = rng.sample_weighted(&sigma[..n]);
              self.store.bump_avg(slot, a);
@@ -129,7 +136,7 @@
              s2.apply(list.get(a));
              self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
          } else {
-@@ -199,7 +234,7 @@
+@@ -199,7 +241,7 @@
                  if sigma[a] == 0.0 {
                      continue;
                  }
@@ -138,7 +145,7 @@
                  s2.apply(list.get(a));
                  self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
              }
-@@ -210,13 +245,30 @@
+@@ -210,13 +252,30 @@
      pub fn iteration(&self, t: u64, rng: &mut Rng) {
          let root = State::new(&self.game);
          for p in 0..self.game.players {
@@ -172,8 +179,13 @@
          }
          let n = NODES.with(|c| c.replace(0));
          // Flush rarely-contended totals once per iteration.
-@@ -229,10 +281,16 @@
+@@ -227,12 +286,21 @@
+     /// Run iterations `[from, to)` in parallel, applying the LCFR discount at interval
+     /// boundaries and calling `on_progress` between batches.
      pub fn run(&self, from: u64, to: u64, mut on_progress: impl FnMut(&Self, u64, f64)) {
++        assert!((1..=SERIAL_INDEX_GUARD_MAX_PCT).contains(&self.index_guard_pct), "index guard must be in 1..=80");
++        assert!(self.index_guard_pct <= DEFAULT_INDEX_GUARD_PCT || rayon::current_num_threads() == 1,
++            "index guard above 65 requires one Rayon worker");
          let start = Instant::now();
          let mut t = from;
 -        let batch = 4096u64;
@@ -190,15 +202,15 @@
              let di = self.sched.discount_interval;
              if t < self.sched.lcfr_until {
                  end = end.min((t / di + 1) * di);
-@@ -244,6 +302,7 @@
+@@ -244,6 +312,7 @@
                  let mut rng = Rng::new(seed ^ it.wrapping_mul(0xD1B5_4A32_D192_ED03));
                  self.iteration(it, &mut rng)
              });
-+            if self.resource_halt.load(Relaxed) { break; }
++            if self.resource_halt.load(Relaxed) || self.store.is_full() { break; }
              t = end;
              if t < self.sched.lcfr_until && t % di == 0 {
                  let k = (t / di) as f64;
-@@ -253,59 +312,3 @@
+@@ -253,59 +322,3 @@
          }
      }
  }

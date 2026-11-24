@@ -11,8 +11,8 @@
 //! `PLSA1\0\0\0`, u64 snapshot count k, k × u64 `used_j` (arena size when snapshot j was
 //! taken), u64 n, then n × u16 sums of `round(255 · p)`. Slot `i` was covered by the
 //! snapshots with `used_j > i` (the arena is append-only, so offsets are stable). Updates
-//! stream in chunks by default. The resident accumulator keeps the same sums in memory
-//! between durable checkpoints.
+//! stream in chunks by default. Between durable checkpoints, sparse modes keep the
+//! same sums in memory or in a private working file.
 //!
 //! `export_in_place` then overwrites the trained store's regrets with the final action
 //! probabilities × `EXPORT_SCALE` (φ preflop, snapshot average postflop), so regret matching
@@ -232,7 +232,8 @@ pub fn accumulate_into(store: &Store, old: &Path, new: &Path) -> io::Result<()> 
     if hdr.n > used {
         return Err(invalid_data("snapshot covers slots outside the current arena"));
     }
-    write_snapshot(new, |w| {
+    // Own the old handle in the closure so it is closed before an in-place rename.
+    write_snapshot(new, move |w| {
         write_header(w, &hdr.used, Some(used))?;
         let mut lo = 0u64;
         while lo < used {

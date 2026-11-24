@@ -3,7 +3,6 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering::Relaxed;
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use abstraction::tables::BucketTables;
@@ -12,7 +11,7 @@ use zoom8_mccfr::{checkpoint_io as io, snapshot};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
-use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer};
+use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT, SERIAL_INDEX_GUARD_MAX_PCT};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -58,16 +57,100 @@ struct Config {
     extra_average_interval: Option<u64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     resident_snapshots: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    streamed_sparse_snapshots: bool,
 }
 
 impl Config {
     fn validate_training_profile(&self) -> Result<(), String> {
         self.game.validate()?;
+        if self.resident_snapshots && self.streamed_sparse_snapshots {
+            return Err("resident_snapshots and streamed_sparse_snapshots are mutually exclusive".into());
+        }
         match (self.format.as_str(), self.extra_average_interval) {
             ("zoom8-selfplay-config-v2", None) => Ok(()),
             ("zoom8-selfplay-config-v3", Some(10))
                 if self.game == GameConfig::default() && self.schedule.strategy_interval == 1000 => Ok(()),
             _ => Err("expected v2 with no extra averaging, or v3 target 200BB profile with extra_average_interval=10 and unchanged base strategy_interval=1000".into()),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct RuntimeStore {
+    threads: usize,
+    budget_gb: f64,
+    index_gb: f64,
+    arena_gb: f64,
+    max_infosets: usize,
+    arena_slots: usize,
+    index_guard_pct: usize,
+    custom_geometry: bool,
+}
+
+impl RuntimeStore {
+    fn from_environment(config: &Config) -> Result<Self, String> {
+        fn option<T: std::str::FromStr>(name: &str) -> Result<Option<T>, String> {
+            match std::env::var(name) {
+                Ok(value) => value.parse().map(Some).map_err(|_| format!("invalid value for {name}")),
+                Err(std::env::VarError::NotPresent) => Ok(None),
+                Err(error) => Err(format!("invalid value for {name}: {error}")),
+            }
+        }
+        Self::resolve(
+            config,
+            option("ZOOM8_THREADS")?.unwrap_or(config.threads),
+            option("ZOOM8_STORE_GB")?.unwrap_or(config.memory_gb),
+            option("ZOOM8_INDEX_GB")?,
+            option("ZOOM8_ARENA_GB")?,
+            option("ZOOM8_INDEX_GUARD_PCT")?.unwrap_or(DEFAULT_INDEX_GUARD_PCT),
+        )
+    }
+
+    fn resolve(
+        config: &Config, threads: usize, budget_gb: f64,
+        index_gb: Option<f64>, arena_gb: Option<f64>, index_guard_pct: usize,
+    ) -> Result<Self, String> {
+        if threads == 0 || threads > config.threads {
+            return Err("ZOOM8_THREADS must be positive and at most the configured threads".into());
+        }
+        if !budget_gb.is_finite() || budget_gb <= 0. || budget_gb > config.memory_gb
+            || budget_gb > isize::MAX as f64 / 1e9
+        {
+            return Err("ZOOM8_STORE_GB must be finite, positive, addressable, and at most configured memory_gb".into());
+        }
+        if !(1..=SERIAL_INDEX_GUARD_MAX_PCT).contains(&index_guard_pct) {
+            return Err(format!("ZOOM8_INDEX_GUARD_PCT must be in 1..={SERIAL_INDEX_GUARD_MAX_PCT}"));
+        }
+        if index_guard_pct > DEFAULT_INDEX_GUARD_PCT && threads != 1 {
+            return Err("ZOOM8_INDEX_GUARD_PCT above 65 requires one runtime thread".into());
+        }
+        let (index_gb, arena_gb, index_bytes, arena_bytes, custom_geometry) = match (index_gb, arena_gb) {
+            (Some(index), Some(arena)) => {
+                if !index.is_finite() || !arena.is_finite() || index <= 0. || arena <= 0. {
+                    return Err("ZOOM8_INDEX_GB and ZOOM8_ARENA_GB must be finite and positive".into());
+                }
+                if index + arena > budget_gb + 1e-9 {
+                    return Err("ZOOM8_INDEX_GB plus ZOOM8_ARENA_GB must not exceed ZOOM8_STORE_GB".into());
+                }
+                (index, arena, index * 1e9, arena * 1e9, true)
+            }
+            (None, None) => (budget_gb * 0.64, budget_gb * 0.36, budget_gb * 1e9 * 0.64, budget_gb * 1e9 * 0.36, false),
+            _ => return Err("ZOOM8_INDEX_GB and ZOOM8_ARENA_GB must be set together".into()),
+        };
+        let max_infosets = (index_bytes / 16. * 0.7) as usize;
+        let arena_slots = (arena_bytes / 4.) as usize;
+        if arena_slots == 0 || (custom_geometry && index_bytes < 16. * 16.) {
+            return Err("Store geometry must provide at least one arena slot and a 16-entry index".into());
+        }
+        Ok(Self { threads, budget_gb, index_gb, arena_gb, max_infosets, arena_slots, index_guard_pct, custom_geometry })
+    }
+
+    fn load(&self, committed: Option<&Path>) -> std::io::Result<Store> {
+        match committed {
+            Some(path) if self.custom_geometry => io::load_with_fixed_geometry(path, self.arena_slots, self.max_infosets),
+            Some(path) => io::load(path, self.arena_slots, self.max_infosets),
+            None => Ok(Store::with_index(self.arena_slots, self.max_infosets)),
         }
     }
 }
@@ -195,6 +278,7 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
 fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
+    let runtime = RuntimeStore::from_environment(&config).unwrap();
     assert_eq!(config.bucket_hashes, bucket_hashes(&config.buckets), "bucket artifacts changed");
     assert!(target <= config.planned_iterations && seconds > 0);
     assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
@@ -207,30 +291,24 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     } else {
         write_new(&saved_config, &config);
     }
-    let threads = std::env::var("ZOOM8_THREADS").ok().map(|x|x.parse::<usize>().unwrap()).unwrap_or(config.threads);
-    let memory_gb = std::env::var("ZOOM8_STORE_GB").ok().map(|x|x.parse::<f64>().unwrap()).unwrap_or(config.memory_gb);
-    assert!(threads > 0 && threads <= config.threads && memory_gb > 0. && memory_gb <= config.memory_gb);
-    rayon::ThreadPoolBuilder::new().num_threads(threads).build_global().unwrap();
+    rayon::ThreadPoolBuilder::new().num_threads(runtime.threads).build_global().unwrap();
     let tables = Tables(BucketTables::load(&config.buckets).unwrap());
-    let max_infosets = (memory_gb * 1e9 * 0.64 / 16. * 0.7) as usize;
-    let capacity = (memory_gb * 1e9 * 0.36 / 4.) as usize;
     let committed = latest(run);
     if let Some((_, path)) = &committed {
         verify_checkpoint(path);
     }
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
     assert!(target > start, "target must advance past existing checkpoint");
-    let mut trainer = Trainer::new(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, 0, config.seed);
-    trainer.store = Arc::new(match &committed {
-        Some((_, path)) => io::load(&path.join("blueprint.bin"), capacity, max_infosets).unwrap(),
-        None => Store::with_index(capacity, max_infosets),
-    });
+    let blueprint_path = committed.as_ref().map(|(_, path)| path.join("blueprint.bin"));
+    let store = runtime.load(blueprint_path.as_deref()).unwrap();
+    let mut trainer = Trainer::with_store(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, store, config.seed);
+    trainer.index_guard_pct = runtime.index_guard_pct;
     trainer.batch_size = config.batch_size;
     trainer.snapshot_every = config.snapshot_every;
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.deadline = Some(Instant::now() + Duration::from_secs(seconds));
     trainer.extra_average_interval = config.extra_average_interval;
-    TrainingCheckpoints::new(&config, run, &trainer.store, committed, (memory_gb, threads))
+    TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime)
         .run(&trainer, target);
 }
 
@@ -241,16 +319,17 @@ struct TrainingCheckpoints<'a> {
     previous: Option<PathBuf>,
     last_fold: Option<u64>,
     resident: Option<snapshot::ResidentSnapshots>,
+    working_sums: Option<PathBuf>,
     snapshot_count: usize,
     committed_snapshot_count: usize,
-    runtime: (f64, usize),
+    runtime: RuntimeStore,
     started: Instant,
 }
 
 impl<'a> TrainingCheckpoints<'a> {
     fn new(
         config: &'a Config, run: &'a Path, store: &Store, committed: Option<(u64, PathBuf)>,
-        runtime: (f64, usize),
+        runtime: RuntimeStore,
     ) -> Self {
         let (last_committed, previous) = committed.map_or((0, None), |(i, p)| (i, Some(p)));
         let sums = previous.as_ref().map(|p| p.join("snapshots.sum")).filter(|p| p.exists());
@@ -276,10 +355,34 @@ impl<'a> TrainingCheckpoints<'a> {
             assert!((config.schedule.avg_after..=last_committed).contains(&anchor), "invalid last snapshot iteration");
             anchor
         });
+        let working_sums = config.streamed_sparse_snapshots.then(|| {
+            let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+            let directory = run.join(format!("snapshot-work-{}-{nonce}", std::process::id()));
+            fs::create_dir(&directory).unwrap();
+            let working = directory.join("snapshots.sum");
+            if let Some(source) = sums {
+                fs::copy(source, &working).unwrap();
+            }
+            working
+        });
         Self {
-            config, run, last_committed, previous, last_fold, resident, snapshot_count,
+            config, run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: Instant::now(),
         }
+    }
+
+    fn sparse(&self) -> bool {
+        self.resident.is_some() || self.working_sums.is_some()
+    }
+
+    fn snapshot_storage_mode(&self) -> &'static str {
+        if self.resident.is_some() { "resident_sparse" }
+        else if self.working_sums.is_some() { "streamed_sparse" }
+        else { "streamed_frequent" }
+    }
+
+    fn working_path(&self) -> Option<&Path> {
+        self.working_sums.as_deref().map(|path| path.strip_prefix(self.run).unwrap())
     }
 
     fn run(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64) {
@@ -291,20 +394,26 @@ impl<'a> TrainingCheckpoints<'a> {
         });
         // A deadline can expire between callbacks and the next batch. Only publish
         // an observed batch if the trainer did not then run a discarded partial batch.
-        if self.resident.is_some() && last_observed > self.last_committed
+        if self.sparse() && last_observed > self.last_committed
             && trainer.iterations.load(Relaxed) == last_observed - start
         {
             self.save(trainer, last_observed, false);
         }
         let last = latest(self.run).expect("no iterations completed");
+        if last.0 == target {
+            if let Some(path) = &self.working_sums {
+                if path.exists() { fs::remove_file(path).unwrap(); }
+                fs::remove_dir(path.parent().unwrap()).unwrap();
+            }
+        }
         println!("{}", json!({"finished_at":last.0,"target":target,"store_full":trainer.store.is_full(),
             "resource_halt":trainer.resource_halt.load(Relaxed),"elapsed":self.started.elapsed().as_secs_f64()}));
     }
 
     fn observe(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, target: u64) {
         let config = self.config;
-        let resident_mode = self.resident.is_some();
-        let fold = iteration >= config.schedule.avg_after && if resident_mode {
+        let sparse = self.sparse();
+        let fold = iteration >= config.schedule.avg_after && if sparse {
             // Trainer::run lands exactly on these boundaries even when a resume
             // shifts ordinary callbacks. A full save may be many folds behind.
             (iteration == config.schedule.avg_after || iteration % config.snapshot_every == 0)
@@ -317,19 +426,23 @@ impl<'a> TrainingCheckpoints<'a> {
             if let Some(sums) = &mut self.resident {
                 sums.fold(&trainer.store).unwrap();
             }
+            if let Some(path) = &self.working_sums {
+                snapshot::accumulate(&trainer.store, path).unwrap();
+            }
             self.last_fold = Some(iteration);
             self.snapshot_count += 1;
         }
-        let stopping = resident_mode && (trainer.store.is_full()
+        let stopping = sparse && (trainer.store.is_full()
             || trainer.resource_halt.load(Relaxed)
             || trainer.deadline.is_some_and(|deadline| Instant::now() >= deadline));
-        if (fold && !resident_mode) || iteration == target || stopping
+        if (fold && !sparse) || iteration == target || stopping
             || iteration / config.checkpoint_every != self.last_committed / config.checkpoint_every
         {
-            self.save(trainer, iteration, fold && !resident_mode);
+            self.save(trainer, iteration, fold && !sparse);
         } else {
             println!("{}", json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false,
-                "resident_snapshots":resident_mode,"snapshot_count":self.snapshot_count,
+                "resident_snapshots":config.resident_snapshots,"streamed_sparse_snapshots":config.streamed_sparse_snapshots,
+                "snapshot_storage_mode":self.snapshot_storage_mode(),"snapshot_count":self.snapshot_count,
                 "last_snapshot_iteration":self.last_fold,"new_snapshot":fold,
                 "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count}));
         }
@@ -350,6 +463,10 @@ impl<'a> TrainingCheckpoints<'a> {
             if sums.count() > 0 {
                 sums.save(&snapshots).unwrap();
             }
+        } else if let Some(working) = &self.working_sums {
+            if self.snapshot_count > 0 {
+                fs::copy(working, &snapshots).unwrap();
+            }
         } else {
             let old_sums = self.previous.as_ref().map(|p| p.join("snapshots.sum"));
             if stream_fold {
@@ -362,7 +479,7 @@ impl<'a> TrainingCheckpoints<'a> {
         io::save(&trainer.store, &checkpoint.join("blueprint.bin")).unwrap();
         sync_data(&checkpoint.join("blueprint.bin"));
         if snapshots.exists() { sync_data(&snapshots); }
-        let (memory_gb, threads) = self.runtime;
+        let runtime = self.runtime;
         let progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
             "stage_iterations":trainer.iterations.load(Relaxed),"stage_nodes":trainer.nodes.load(Relaxed),
             "visits_by_street":trainer.visits_by_street.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
@@ -377,11 +494,18 @@ impl<'a> TrainingCheckpoints<'a> {
             "slots":trainer.store.used_slots(),"full":trainer.store.is_full(),"collisions":trainer.store.collisions(),
             "seconds_including_checkpoint":self.started.elapsed().as_secs_f64(),
             "new_snapshot":self.last_fold == Some(iteration),"seed":config.seed,
-            "resident_snapshots":config.resident_snapshots,"snapshot_count":self.snapshot_count,
+            "resident_snapshots":config.resident_snapshots,"streamed_sparse_snapshots":config.streamed_sparse_snapshots,
+            "snapshot_storage_mode":self.snapshot_storage_mode(),"snapshot_count":self.snapshot_count,
+            "snapshot_working_path_scope":self.working_path().map(|_| "run_relative_process_nonce"),
+            "snapshot_working_path":self.working_path(),
             "last_snapshot_iteration":self.last_fold,
             "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count,
             "rules":"zoom8-200bb-1-2-4-rake-v1","teacher_used":false,
-            "runtime_store_budget_gb":memory_gb,"runtime_threads":threads,
+            "runtime_store_budget_gb":runtime.budget_gb,"runtime_threads":runtime.threads,
+            "runtime_index_gb":runtime.index_gb,"runtime_arena_gb":runtime.arena_gb,
+            "runtime_allocated_index_gb":trainer.store.index_capacity() as f64 * 16. / 1e9,
+            "runtime_allocated_arena_gb":trainer.store.capacity() as f64 * 4. / 1e9,
+            "runtime_index_guard_pct":runtime.index_guard_pct,
             "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         write_new(&checkpoint.join("complete.json"), &progress);
@@ -399,7 +523,8 @@ fn main() {
         Some("capabilities") => {
             assert_eq!(args.len(), 1, "capabilities");
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
-                "resident_snapshots":true,"algorithm_unchanged":true}));
+                "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
+                "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true}));
         }
         Some("init") => {
             assert_eq!(args.len(), 3, "init CONFIG SEED");
@@ -410,7 +535,7 @@ fn main() {
                     prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000},
                 snapshot_every:10000,batch_size:1000,buckets:PathBuf::from("E:/eightzoom-real-v1-20261124/buckets-200"),
                 bucket_hashes:bucket_hashes(Path::new("E:/eightzoom-real-v1-20261124/buckets-200")),checkpoint_every:10000,
-                extra_average_interval:None,resident_snapshots:false,
+                extra_average_interval:None,resident_snapshots:false,streamed_sparse_snapshots:false,
             };
             write_new(Path::new(&args[1]), &config);
         }
@@ -459,6 +584,25 @@ mod profile_tests {
             let enabled: Config = serde_json::from_value(profile).unwrap();
             assert!(enabled.validate_training_profile().is_ok());
             assert_eq!(serde_json::to_value(enabled).unwrap()["resident_snapshots"], true);
+        }
+    }
+    #[test]
+    fn streamed_sparse_snapshots_are_opt_in_and_exclude_resident_mode() {
+        let v2 = serde_json::to_value(legacy_config()).unwrap();
+        let mut v3 = v2.clone();
+        v3["format"] = json!("zoom8-selfplay-config-v3");
+        v3["extra_average_interval"] = json!(10);
+        for mut profile in [v2, v3] {
+            let default: Config = serde_json::from_value(profile.clone()).unwrap();
+            assert!(serde_json::to_value(&default).unwrap().get("streamed_sparse_snapshots").is_none());
+            profile["streamed_sparse_snapshots"] = json!(false);
+            assert_eq!(default, serde_json::from_value::<Config>(profile.clone()).unwrap());
+            profile["streamed_sparse_snapshots"] = json!(true);
+            let enabled: Config = serde_json::from_value(profile.clone()).unwrap();
+            assert!(enabled.validate_training_profile().is_ok());
+            assert_eq!(serde_json::to_value(enabled).unwrap()["streamed_sparse_snapshots"], true);
+            profile["resident_snapshots"] = json!(true);
+            assert!(serde_json::from_value::<Config>(profile).unwrap().validate_training_profile().is_err());
         }
     }
     #[test]

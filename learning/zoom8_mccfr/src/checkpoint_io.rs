@@ -69,6 +69,15 @@ pub fn save(store: &Store, path: &Path) -> io::Result<()> {
 /// Load a checkpoint into a store with room for `capacity` slots and `max_infosets` index
 /// entries (each grown to at least the saved size).
 pub fn load(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
+    load_geometry(path, capacity, max_infosets, false)
+}
+
+/// Load without growing a caller's explicit arena or index allocation.
+pub fn load_with_fixed_geometry(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
+    load_geometry(path, capacity, max_infosets, true)
+}
+
+fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool) -> io::Result<Store> {
     let mut r = BufReader::with_capacity(1 << 24, File::open(path)?);
     let mut b8 = [0u8; 8];
     r.read_exact(&mut b8)?;
@@ -85,7 +94,16 @@ pub fn load(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Sto
     // so a full checkpoint can hold up to ~1.21 × max_infosets infosets. Only grow the table if the
     // checkpoint would load above 80% (n × 7/8); the old `n × 5/4` sized a 16B-infoset paper
     // checkpoint at 457 GB of index (vs 320 GB in training) and the resume was OOM-killed.
-    let st = Store::with_index(capacity.max(used), max_infosets.max(n * 7 / 8 + 1));
+    let st = if fixed {
+        let table = (max_infosets * 10 / 7).max(16);
+        // A complete serial batch can allocate its final entry at the guard threshold.
+        if used > capacity || n > (table * 4 / 5 + 1).min(table * 17 / 20) {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "checkpoint exceeds explicit Store geometry"));
+        }
+        Store::with_index(capacity, max_infosets)
+    } else {
+        Store::with_index(capacity.max(used), max_infosets.max(n * 7 / 8 + 1))
+    };
     let mut left = n;
     let mut buf = vec![0u8; SCAN * REC];
     while left > 0 {

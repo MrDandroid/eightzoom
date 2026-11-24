@@ -82,11 +82,20 @@ def native_statistics(arrays):
               for a,v in values.items()}
     early=[(f'seed-{seed}:{mode}-{max(g)} minus {mode}-{min(g)}',g[max(g)],g[min(g)])
            for (mode,seed),g in sorted(by_seed.items()) if len(g)>1]
+    adjacent=[]
+    for (mode,seed),g in sorted(by_seed.items()):
+        points=sorted(g)
+        for first,last in zip(points,points[1:]):
+            adjacent.append((f'seed-{seed}:{mode}-{last} minus {mode}-{first}',g[last],g[first]))
     for mode in sorted({mode for mode,_ in grouped}):
         points=sorted(i for (m,i),g in grouped.items()if m==mode and len(g)>1)
         if len(points)>1 and set(grouped[(mode,points[0])])==set(grouped[(mode,points[-1])]):
             early.append((f'equal_seed_mixture:{mode}-{points[-1]} minus {mode}-{points[0]}',
                           f'equal_seed_mixture:{mode}-{points[-1]}',f'equal_seed_mixture:{mode}-{points[0]}'))
+        for first,last in zip(points,points[1:]):
+            if set(grouped[(mode,first)])==set(grouped[(mode,last)]):
+                adjacent.append((f'equal_seed_mixture:{mode}-{last} minus {mode}-{first}',
+                    f'equal_seed_mixture:{mode}-{last}',f'equal_seed_mixture:{mode}-{first}'))
     density=[];unmatched=[]
     for iteration in sorted({i for mode,i in grouped if mode in ('average-base','average-dense')}):
         base=grouped.get(('average-base',iteration),{});dense=grouped.get(('average-dense',iteration),{})
@@ -101,7 +110,7 @@ def native_statistics(arrays):
         return dict(name=name,left=left,right=right,**report(values[left]-values[right]),
             tails=dict(left=policies[left]['tails'],right=policies[right]['tails'],
                 scope='Separate marginal tails, not the tail of a return-difference wallet.'))
-    return dict(policies=policies,early_late=[contrast(x)for x in early],
+    return dict(policies=policies,early_late=[contrast(x)for x in early],adjacent_learning_steps=[contrast(x)for x in adjacent],
         averaging_density_comparisons=[contrast(x)for x in density],averaging_density_unmatched_seed_groups=unmatched,
         seed_mixtures={name:dict(members=members,weights=[1/len(members)]*len(members),
             interpretation='Expected return from randomly choosing one seed policy per Hero hand; seeds share the same decks and are not independent observations.',
