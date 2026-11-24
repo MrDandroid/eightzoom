@@ -1,0 +1,129 @@
+{
+  "format": "zoom8-common-probes-freeze-v1",
+  "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\resource-target-native.jsonl",
+  "source_sha256": "7a81e42a18a6544afd2573c77734329efc5920e2bcf084faa5345bc9bf31714d",
+  "anchor": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin",
+  "anchor_sha256": "6b2404767977d8bd79cf70436438b059df3e26bce6eed8d655191c762f2a3bf3",
+  "model_sha256": {
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\average-dense-200000.bin": "7fd83d14d197945320c996ad86689b2b61dd7edc7fd8ca18c09050549e5564dd",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\average-dense-200000.bin": "4e1e89c789f7d41e48c415f9ea4eef888e358e7c81e0d6e22736222c654880dd",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\average-dense-200000.bin": "550c047e7545986eb7b8fbfb706a8fb92329948f69c744a1cda5bbb416c1031e",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin": "6b2404767977d8bd79cf70436438b059df3e26bce6eed8d655191c762f2a3bf3",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-22\\average-dense-750000.bin": "59972e11f87e054bfbbb2c8d06270f28bd955236bf06624545df7b14de01d758",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-33\\average-dense-750000.bin": "7252670c261c25d7a7fbacc961eeee4c46408a55cfc503556714efd302257605"
+  },
+  "clusters_per_arm": 24576,
+  "probe_histogram_sha256": "c3940e69846e3ab4a0a0926109bf4f94523feafa9d74713e96809ffa44e810cc",
+  "histogram_encoding": "Compact ASCII JSON lines [field_id,street,history,bucket,n_actions,count], sorted by the first five coordinates, with a final LF.",
+  "field_ids": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "streets": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+  ],
+  "query_visits": 295364,
+  "unique_abstract_queries": 157265,
+  "groups": [
+    {
+      "field": "rank_price_tree",
+      "street": 0,
+      "query_visits": 67638,
+      "unique_abstract_queries": 17518
+    },
+    {
+      "field": "rank_price_tree",
+      "street": 1,
+      "query_visits": 22768,
+      "unique_abstract_queries": 18385
+    },
+    {
+      "field": "rank_price_tree",
+      "street": 2,
+      "query_visits": 7748,
+      "unique_abstract_queries": 7239
+    },
+    {
+      "field": "rank_price_tree",
+      "street": 3,
+      "query_visits": 3668,
+      "unique_abstract_queries": 3646
+    },
+    {
+      "field": "categorical_spend_budget",
+      "street": 0,
+      "query_visits": 70944,
+      "unique_abstract_queries": 21383
+    },
+    {
+      "field": "categorical_spend_budget",
+      "street": 1,
+      "query_visits": 18258,
+      "unique_abstract_queries": 15523
+    },
+    {
+      "field": "categorical_spend_budget",
+      "street": 2,
+      "query_visits": 5607,
+      "unique_abstract_queries": 5466
+    },
+    {
+      "field": "categorical_spend_budget",
+      "street": 3,
+      "query_visits": 1893,
+      "unique_abstract_queries": 1891
+    },
+    {
+      "field": "synthetic_stochastic_lag",
+      "street": 0,
+      "query_visits": 77895,
+      "unique_abstract_queries": 47298
+    },
+    {
+      "field": "synthetic_stochastic_lag",
+      "street": 1,
+      "query_visits": 13205,
+      "unique_abstract_queries": 13178
+    },
+    {
+      "field": "synthetic_stochastic_lag",
+      "street": 2,
+      "query_visits": 4308,
+      "unique_abstract_queries": 4306
+    },
+    {
+      "field": "synthetic_stochastic_lag",
+      "street": 3,
+      "query_visits": 1432,
+      "unique_abstract_queries": 1432
+    },
+    {
+      "field": "pooled",
+      "street": 0,
+      "query_visits": 216477,
+      "unique_abstract_queries": 86199
+    },
+    {
+      "field": "pooled",
+      "street": 1,
+      "query_visits": 54231,
+      "unique_abstract_queries": 47086
+    },
+    {
+      "field": "pooled",
+      "street": 2,
+      "query_visits": 17663,
+      "unique_abstract_queries": 17011
+    },
+    {
+      "field": "pooled",
+      "street": 3,
+      "query_visits": 6993,
+      "unique_abstract_queries": 6969
+    }
+  ]
+}

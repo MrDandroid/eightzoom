@@ -1,0 +1,100 @@
+{
+  "format": "zoom8-common-probes-archive-v1",
+  "created_utc": "2026-11-24T21:40:47.559516+00:00",
+  "parent_commit": "d1ac71440b29c92f16d86efdf6dd231d363572e3",
+  "files": [
+    {
+      "path": "coverage.json",
+      "bytes": 59161,
+      "sha256": "afb06e6677d5a15067bfbf1bd209467c7478e37c0083c7708d3d200e752a4080"
+    },
+    {
+      "path": "coverage.json.freeze.json",
+      "bytes": 4230,
+      "sha256": "8d9cf9959791af0b58472f39f0fb5d6e3069e6a3b84d111e5b222912faf5b840"
+    },
+    {
+      "path": "runtime.json",
+      "bytes": 1127,
+      "sha256": "14b7b0cefc714df897134317fab3ce62819c75de27cb2e4c12cad29853f91034"
+    },
+    {
+      "path": "source-and-execution-evidence.zip",
+      "bytes": 19759,
+      "sha256": "cd7c461034bbddc4b55269fe7b71dfb9d18ced49ea8a64aa6c6852afedd4748a"
+    },
+    {
+      "path": "STATUS.json",
+      "bytes": 9102,
+      "sha256": "e201ff5d52ec1975dbff34db7573c9888365adbe7230fd6ef0759d032d500011"
+    },
+    {
+      "path": "VERIFY.txt",
+      "bytes": 527,
+      "sha256": "9ab5f14a60a41792b5c4688eac753601a3077f1025e399bcfa3c2253284f1061"
+    }
+  ],
+  "zip_packages": [
+    {
+      "archive": "source-and-execution-evidence.zip",
+      "members": [
+        {
+          "source": "experiments\\generated\\zoom8-common-probes-v1\\audit.resources.jsonl",
+          "member": "runtime/audit.resources.jsonl",
+          "source_sha256": "44f4a96debe272ffcff3e76be1be1590bd160b8cd3fe136d839b47a6d9425d06",
+          "source_bytes": 57219
+        },
+        {
+          "source": "experiments\\generated\\zoom8-common-probes-v1\\audit.result.json",
+          "member": "runtime/audit.result.json",
+          "source_sha256": "66f9afc47369a3109403645df4dde68339d39b9d6e06a8f99843293c8ced69b5",
+          "source_bytes": 1062
+        },
+        {
+          "source": "experiments\\generated\\zoom8-common-probes-v1\\audit.stderr.log",
+          "member": "runtime/audit.stderr.log",
+          "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source_bytes": 0
+        },
+        {
+          "source": "experiments\\generated\\zoom8-common-probes-v1\\audit.stdout.log",
+          "member": "runtime/audit.stdout.log",
+          "source_sha256": "f0c56bb11b7b99895c89a7c5e3b5e114095a9104a02eed96e53183ae84169770",
+          "source_bytes": 1328
+        },
+        {
+          "source": "verification\\zoom8_selfplay\\common_probes.py",
+          "member": "source/common_probes.py",
+          "source_sha256": "309336541e8c0d7149303d76898c1baad791beca25b429fb6ea87655d2005b94",
+          "source_bytes": 20416
+        },
+        {
+          "source": "learning\\zoom8_mccfr\\tests\\known_multiway.rs",
+          "member": "source/known_multiway.rs",
+          "source_sha256": "6e253badef1129c69597c811fedf07b339a13d95409bc0dd998002b1cf9fb61e",
+          "source_bytes": 7825
+        },
+        {
+          "source": "verification\\zoom8_selfplay\\test_common_probes.py",
+          "member": "source/test_common_probes.py",
+          "source_sha256": "cc63bacf4325b83408baf685515787979075b8458b1b1f79b326c2a45e9b4753",
+          "source_bytes": 13255
+        },
+        {
+          "source": "experiments\\generated\\zoom8-coverage-tests.log",
+          "member": "tests/zoom8-coverage-tests.log",
+          "source_sha256": "8cfc357f8acf416941d13ab9bd6dfedd6cd13ddfd2e2704adcfb064ba81857f4",
+          "source_bytes": 432
+        },
+        {
+          "source": "experiments\\generated\\zoom8-known-multiway-refresh.log",
+          "member": "tests/zoom8-known-multiway-refresh.log",
+          "source_sha256": "53115e8ae6edd06f6b2ddcc20695b6b17f7787ee6fad3cb07e6ce59b2d874194",
+          "source_bytes": 2117
+        }
+      ],
+      "roundtrip_verified": true
+    }
+  ],
+  "hash_scope": "Fresh hashes and streamed roundtrip verification of this small archive. GB models were verified by original audit; not rehashed/copied at archive time. Original native source already archived in zoom8-maturation-and-historical-v1."
+}

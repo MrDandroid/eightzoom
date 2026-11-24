@@ -1,0 +1,251 @@
+{
+  "format": "zoom8-common-probes-status-v1",
+  "overall": "READ_ONLY_COVERAGE_AUDIT_COMPLETED_NOT_STRENGTH_VALIDATION",
+  "teacher_used": false,
+  "new_training": 0,
+  "models_changed": 0,
+  "original_1M_target_completed": false,
+  "measured_runtime": {
+    "command": [
+      "C:\\Users\\Administrator\\.codex\\outputs\\eightzoom-neural-runtime\\Scripts\\python.exe",
+      "-m",
+      "verification.zoom8_selfplay.common_probes",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\resource-target-native.jsonl",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\common-probes-v1\\coverage.json"
+    ],
+    "executable_sha256": "9f29b8965d6bf169315bbc20946f33b23c9dacb4587c3cccaf1f536b844b2dc2",
+    "environment_overrides": {
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "exit_code": 0,
+    "stop_reason": null,
+    "wall_seconds": 72.99118304252625,
+    "sampled_peak_rss": 1978335232,
+    "sampled_peak_root_rss": 4395008,
+    "largest_process_rss": 1973964800,
+    "sampled_cpu_seconds": 35.515625,
+    "metric_scope": "owned_process_tree",
+    "cpu_accumulation": "sum_of_observed_maxima_by_pid_and_create_time",
+    "rss_shared_pages_may_be_counted_multiple_times": true,
+    "finished_utc": "2026-11-24T21:25:52.210210+00:00",
+    "new_training": 0,
+    "teacher_used": false,
+    "new_models": 0
+  },
+  "anchor_distribution": "Same seed11/750k synthetic-field weighted abstract-query histogram for all six targets; not an unbiased target-player distribution.",
+  "common_query_visits": 295364,
+  "unique_abstract_queries": 157265,
+  "probe_histogram_sha256": "c3940e69846e3ab4a0a0926109bf4f94523feafa9d74713e96809ffa44e810cc",
+  "coverage": [
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\average-dense-200000.bin",
+      "policy_sha256": "7fd83d14d197945320c996ad86689b2b61dd7edc7fd8ca18c09050549e5564dd",
+      "streets": [
+        {
+          "street": 0,
+          "query_visits": 216477,
+          "average_positive_fraction": 0.8225908526078983,
+          "average_nonuniform_fraction": 0.8159481145803018
+        },
+        {
+          "street": 1,
+          "query_visits": 54231,
+          "average_positive_fraction": 0.15516955246998948,
+          "average_nonuniform_fraction": 0.05968910770592466
+        },
+        {
+          "street": 2,
+          "query_visits": 17663,
+          "average_positive_fraction": 0.05129366472286701,
+          "average_nonuniform_fraction": 0.019192662628092622
+        },
+        {
+          "street": 3,
+          "query_visits": 6993,
+          "average_positive_fraction": 0.012441012441012441,
+          "average_nonuniform_fraction": 0.004004004004004004
+        }
+      ]
+    },
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\average-dense-200000.bin",
+      "policy_sha256": "4e1e89c789f7d41e48c415f9ea4eef888e358e7c81e0d6e22736222c654880dd",
+      "streets": [
+        {
+          "street": 0,
+          "query_visits": 216477,
+          "average_positive_fraction": 0.8199162035689703,
+          "average_nonuniform_fraction": 0.813134882689616
+        },
+        {
+          "street": 1,
+          "query_visits": 54231,
+          "average_positive_fraction": 0.1553170695727536,
+          "average_nonuniform_fraction": 0.058379893418893256
+        },
+        {
+          "street": 2,
+          "query_visits": 17663,
+          "average_positive_fraction": 0.046990884900639754,
+          "average_nonuniform_fraction": 0.019475740247975996
+        },
+        {
+          "street": 3,
+          "query_visits": 6993,
+          "average_positive_fraction": 0.01144001144001144,
+          "average_nonuniform_fraction": 0.00429000429000429
+        }
+      ]
+    },
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\average-dense-200000.bin",
+      "policy_sha256": "550c047e7545986eb7b8fbfb706a8fb92329948f69c744a1cda5bbb416c1031e",
+      "streets": [
+        {
+          "street": 0,
+          "query_visits": 216477,
+          "average_positive_fraction": 0.821740877783783,
+          "average_nonuniform_fraction": 0.8153429694609589
+        },
+        {
+          "street": 1,
+          "query_visits": 54231,
+          "average_positive_fraction": 0.15686599915177665,
+          "average_nonuniform_fraction": 0.06007634010068042
+        },
+        {
+          "street": 2,
+          "query_visits": 17663,
+          "average_positive_fraction": 0.05293551491819057,
+          "average_nonuniform_fraction": 0.021287437015229577
+        },
+        {
+          "street": 3,
+          "query_visits": 6993,
+          "average_positive_fraction": 0.012727012727012727,
+          "average_nonuniform_fraction": 0.004719004719004719
+        }
+      ]
+    },
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin",
+      "policy_sha256": "6b2404767977d8bd79cf70436438b059df3e26bce6eed8d655191c762f2a3bf3",
+      "streets": [
+        {
+          "street": 0,
+          "query_visits": 216477,
+          "average_positive_fraction": 0.8939610212632288,
+          "average_nonuniform_fraction": 0.8877802260748255
+        },
+        {
+          "street": 1,
+          "query_visits": 54231,
+          "average_positive_fraction": 0.34791908686913386,
+          "average_nonuniform_fraction": 0.20598919437222252
+        },
+        {
+          "street": 2,
+          "query_visits": 17663,
+          "average_positive_fraction": 0.17035611164581327,
+          "average_nonuniform_fraction": 0.09766177885976335
+        },
+        {
+          "street": 3,
+          "query_visits": 6993,
+          "average_positive_fraction": 0.09051909051909052,
+          "average_nonuniform_fraction": 0.04318604318604319
+        }
+      ]
+    },
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-22\\average-dense-750000.bin",
+      "policy_sha256": "59972e11f87e054bfbbb2c8d06270f28bd955236bf06624545df7b14de01d758",
+      "streets": [
+        {
+          "street": 0,
+          "query_visits": 216477,
+          "average_positive_fraction": 0.8832254696803817,
+          "average_nonuniform_fraction": 0.8776913944668486
+        },
+        {
+          "street": 1,
+          "query_visits": 54231,
+          "average_positive_fraction": 0.34351201342405635,
+          "average_nonuniform_fraction": 0.2027438181114123
+        },
+        {
+          "street": 2,
+          "query_visits": 17663,
+          "average_positive_fraction": 0.16622317839551606,
+          "average_nonuniform_fraction": 0.09607654418841646
+        },
+        {
+          "street": 3,
+          "query_visits": 6993,
+          "average_positive_fraction": 0.08808808808808809,
+          "average_nonuniform_fraction": 0.04075504075504076
+        }
+      ]
+    },
+    {
+      "arm": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-33\\average-dense-750000.bin",
+      "policy_sha256": "7252670c261c25d7a7fbacc961eeee4c46408a55cfc503556714efd302257605",
+      "streets": [
+        {
+          "street": 0,
+          "query_visits": 216477,
+          "average_positive_fraction": 0.8829205874065144,
+          "average_nonuniform_fraction": 0.8773172207671023
+        },
+        {
+          "street": 1,
+          "query_visits": 54231,
+          "average_positive_fraction": 0.3444893142298685,
+          "average_nonuniform_fraction": 0.20161900020283602
+        },
+        {
+          "street": 2,
+          "query_visits": 17663,
+          "average_positive_fraction": 0.16792164411481628,
+          "average_nonuniform_fraction": 0.09681254600011323
+        },
+        {
+          "street": 3,
+          "query_visits": 6993,
+          "average_positive_fraction": 0.08894608894608895,
+          "average_nonuniform_fraction": 0.040898040898040895
+        }
+      ]
+    }
+  ],
+  "toy_validation": {
+    "actual_trainer_used": true,
+    "tests_passed": 4,
+    "rake_bps": [
+      5000,
+      10000
+    ],
+    "stacks_ticks": [
+      100,
+      200,
+      400,
+      60,
+      60,
+      60,
+      60,
+      60
+    ],
+    "exact_terminal_profiles": 256,
+    "chance_reference_call_ticks": -30,
+    "chance_samples": 8192,
+    "limitation": "Test-only card-blind short-stack no-raise games. Not target 200BB/5% rake strength or a general multiplayer convergence proof."
+  },
+  "tests": {
+    "python_tests_passed": 79,
+    "rust_known_multiway_tests_passed": 4,
+    "full_rust_suite_rerun_in_this_archive": false
+  },
+  "interpretation": "Increasing positive/nonuniform average support demonstrates reuse on a fixed probe distribution, not action correctness or causal attribution of returns. Severe previously recorded synthetic-source losses and tails still prohibit promotion.",
+  "resource": "All three latest continuation commits remain750k. Host-global available RAM stopped previous attempt; a resource stop is not algorithm failure. No automatic budget increase."
+}
