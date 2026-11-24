@@ -1,0 +1,26 @@
+{
+  "jobs": 65,
+  "all_completed_jobs_successful": true,
+  "maximum_sampled_working_set_bytes": 4705173504,
+  "sampled_cpu_seconds_lower_bound": 481.46875,
+  "process_wall_seconds_sum": 66.66322636604309,
+  "scopes": "CPU and RSS sampled every0.25s, may miss subsecond peaks. Not total development CPU or physical disk IO.",
+  "supervisor_race": "One seed33 process exited during psutil sampling; uncommitted working state was discarded and iteration8592 bundle restored.",
+  "retained_training_iterations": 60000,
+  "retained_CFR_traversals": 360000,
+  "discarded_attempt_iterations": 4096,
+  "original_CLI_pilot_iterations": 16,
+  "exact_resume_diagnostic_iterations": 20004,
+  "paid_api_usd": 0,
+  "server_cost": 0,
+  "gpu_training": false,
+  "full_public_weights_downloaded": false,
+  "allocated_artifacts_snapshot": {
+    "allocated_bytes": 5222427200,
+    "logical_bytes": 5220231144,
+    "file_count": 2056,
+    "compressed_file_size_bytes": 5220231144,
+    "allocation_semantics": "FileStandardInfo.AllocationSize, all files in data/root trees; hardlinks deduplicated"
+  },
+  "disk_scope": "Generated training tree, published packages and restore test only; excludes shared Cargo cache and previously fetched buckets."
+}

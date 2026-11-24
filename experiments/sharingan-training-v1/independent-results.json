@@ -1,0 +1,1885 @@
+{
+  "conclusion": "FAIL",
+  "fields": [
+    "upstream_TAG_LAG_family",
+    "independent_rank_price_tree",
+    "independent_categorical_budget"
+  ],
+  "deck_clusters": 16384,
+  "full_hands": 3833856,
+  "units": "BB/100 with BB=100 engine chips; all fields/rotations averaged within each common deck cluster",
+  "per_seed": {
+    "11": {
+      "late_minus_early": {
+        "estimate_bb100": -89.56238132052951,
+        "ci95_bb100": [
+          -101.59459036411998,
+          -77.53017227693904
+        ],
+        "standard_error_bb100": 6.13888216509718,
+        "independent_clusters": 16384
+      },
+      "late_minus_fold": {
+        "estimate_bb100": -51.66297403971354,
+        "ci95_bb100": [
+          -63.56607998476787,
+          -39.75986809465921
+        ],
+        "standard_error_bb100": 6.073013237272616,
+        "independent_clusters": 16384
+      },
+      "early_tail": {
+        "hands": 294912,
+        "cvar10_bb": -11.259610324435764,
+        "worst10_mean_bb": -11.259332022243319,
+        "worst_hand_bb": -100.0
+      },
+      "late_tail": {
+        "hands": 294912,
+        "cvar10_bb": -56.346755303276915,
+        "worst10_mean_bb": -56.34551166418012,
+        "worst_hand_bb": -100.0
+      },
+      "learning_curve": {
+        "16": {
+          "estimate_bb100": 21.646169026692707,
+          "ci95_bb100": [
+            15.845024651885183,
+            27.44731340150023
+          ],
+          "standard_error_bb100": 2.9597675381671045,
+          "independent_clusters": 16384
+        },
+        "400": {
+          "estimate_bb100": -4.527330186631944,
+          "ci95_bb100": [
+            -13.046070792965427,
+            3.9914104197015403
+          ],
+          "standard_error_bb100": 4.346296227721165,
+          "independent_clusters": 16384
+        },
+        "4496": {
+          "estimate_bb100": -38.37503729926215,
+          "ci95_bb100": [
+            -48.92849656549785,
+            -27.82157803302644
+          ],
+          "standard_error_bb100": 5.384417992977401,
+          "independent_clusters": 16384
+        },
+        "20000": {
+          "estimate_bb100": -67.9162122938368,
+          "ci95_bb100": [
+            -79.82350202788942,
+            -56.00892255978417
+          ],
+          "standard_error_bb100": 6.075147823496238,
+          "independent_clusters": 16384
+        }
+      },
+      "primary_improvement": false,
+      "not_reliably_worse_than_fold": false,
+      "cvar_gate": false
+    },
+    "22": {
+      "late_minus_early": {
+        "estimate_bb100": -97.89229329427083,
+        "ci95_bb100": [
+          -110.00297854443355,
+          -85.78160804410811
+        ],
+        "standard_error_bb100": 6.178921046001385,
+        "independent_clusters": 16384
+      },
+      "late_minus_fold": {
+        "estimate_bb100": -57.85614352756077,
+        "ci95_bb100": [
+          -69.82953124023607,
+          -45.88275581488547
+        ],
+        "standard_error_bb100": 6.108871281977194,
+        "independent_clusters": 16384
+      },
+      "early_tail": {
+        "hands": 294912,
+        "cvar10_bb": -10.702126397026909,
+        "worst10_mean_bb": -10.70186321714363,
+        "worst_hand_bb": -100.0
+      },
+      "late_tail": {
+        "hands": 294912,
+        "cvar10_bb": -56.547662353515626,
+        "worst10_mean_bb": -56.54641326461414,
+        "worst_hand_bb": -100.0
+      },
+      "learning_curve": {
+        "16": {
+          "estimate_bb100": 23.782911512586807,
+          "ci95_bb100": [
+            18.102329577393803,
+            29.46349344777981
+          ],
+          "standard_error_bb100": 2.8982560893841858,
+          "independent_clusters": 16384
+        },
+        "400": {
+          "estimate_bb100": -5.980017768012151,
+          "ci95_bb100": [
+            -14.531813163953359,
+            2.571777627929058
+          ],
+          "standard_error_bb100": 4.363160916296535,
+          "independent_clusters": 16384
+        },
+        "4496": {
+          "estimate_bb100": -42.52057562934027,
+          "ci95_bb100": [
+            -53.03036591084205,
+            -32.01078534783849
+          ],
+          "standard_error_bb100": 5.362137898725396,
+          "independent_clusters": 16384
+        },
+        "20000": {
+          "estimate_bb100": -74.10938178168402,
+          "ci95_bb100": [
+            -86.08732918129942,
+            -62.13143438206862
+          ],
+          "standard_error_bb100": 6.111197652865,
+          "independent_clusters": 16384
+        }
+      },
+      "primary_improvement": false,
+      "not_reliably_worse_than_fold": false,
+      "cvar_gate": false
+    },
+    "33": {
+      "late_minus_early": {
+        "estimate_bb100": -95.80294799804688,
+        "ci95_bb100": [
+          -107.62157437117627,
+          -83.98432162491748
+        ],
+        "standard_error_bb100": 6.0299114148619335,
+        "independent_clusters": 16384
+      },
+      "late_minus_fold": {
+        "estimate_bb100": -57.20499335394964,
+        "ci95_bb100": [
+          -69.00409398952112,
+          -45.40589271837816
+        ],
+        "standard_error_bb100": 6.019949303862999,
+        "independent_clusters": 16384
+      },
+      "early_tail": {
+        "hands": 294912,
+        "cvar10_bb": -11.332397121853298,
+        "worst10_mean_bb": -11.332116845246167,
+        "worst_hand_bb": -100.0
+      },
+      "late_tail": {
+        "hands": 294912,
+        "cvar10_bb": -56.11714613172743,
+        "worst10_mean_bb": -56.115908721009085,
+        "worst_hand_bb": -100.0
+      },
+      "learning_curve": {
+        "16": {
+          "estimate_bb100": 22.34471638997396,
+          "ci95_bb100": [
+            16.595196801441453,
+            28.094235978506468
+          ],
+          "standard_error_bb100": 2.933428361496178,
+          "independent_clusters": 16384
+        },
+        "400": {
+          "estimate_bb100": -9.621978759765623,
+          "ci95_bb100": [
+            -18.036225766792306,
+            -1.2077317527389422
+          ],
+          "standard_error_bb100": 4.292983166850347,
+          "independent_clusters": 16384
+        },
+        "4496": {
+          "estimate_bb100": -46.78157212999131,
+          "ci95_bb100": [
+            -57.315073224548556,
+            -36.248071035434066
+          ],
+          "standard_error_bb100": 5.374235252325123,
+          "independent_clusters": 16384
+        },
+        "20000": {
+          "estimate_bb100": -73.45823160807292,
+          "ci95_bb100": [
+            -85.2613385216726,
+            -61.65512469447324
+          ],
+          "standard_error_bb100": 6.021993323265145,
+          "independent_clusters": 16384
+        }
+      },
+      "primary_improvement": false,
+      "not_reliably_worse_than_fold": false,
+      "cvar_gate": false
+    }
+  },
+  "descriptive_sources": {
+    "11": {
+      "upstream_TAG_LAG_family": {
+        "late_minus_early": {
+          "estimate_bb100": -300.7327473958333,
+          "ci95_bb100": [
+            -332.9772117812724,
+            -268.48828301039424
+          ],
+          "standard_error_bb100": 16.451257339509723,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": -256.93425496419275,
+          "ci95_bb100": [
+            -289.1911772352809,
+            -224.67733269310457
+          ],
+          "standard_error_bb100": 16.457613403616413,
+          "independent_clusters": 16384
+        }
+      },
+      "independent_rank_price_tree": {
+        "late_minus_early": {
+          "estimate_bb100": 8.184814453125,
+          "ci95_bb100": [
+            2.283639909868839,
+            14.085988996381161
+          ],
+          "standard_error_bb100": 3.0108033383960007,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": 23.315673828125,
+          "ci95_bb100": [
+            17.13823999618031,
+            29.49310766006969
+          ],
+          "standard_error_bb100": 3.1517519550738204,
+          "independent_clusters": 16384
+        }
+      },
+      "independent_categorical_budget": {
+        "late_minus_early": {
+          "estimate_bb100": 23.860788981119793,
+          "ci95_bb100": [
+            12.827635041865483,
+            34.8939429203741
+          ],
+          "standard_error_bb100": 5.629160173088934,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": 78.62965901692709,
+          "ci95_bb100": [
+            66.56092568185241,
+            90.69839235200178
+          ],
+          "standard_error_bb100": 6.1575170076911645,
+          "independent_clusters": 16384
+        }
+      }
+    },
+    "22": {
+      "upstream_TAG_LAG_family": {
+        "late_minus_early": {
+          "estimate_bb100": -325.8270568847656,
+          "ci95_bb100": [
+            -358.2957038127726,
+            -293.35840995675863
+          ],
+          "standard_error_bb100": 16.565636187758663,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": -275.6411844889323,
+          "ci95_bb100": [
+            -307.9794098611947,
+            -243.3029591166699
+          ],
+          "standard_error_bb100": 16.499094577684897,
+          "independent_clusters": 16384
+        }
+      },
+      "independent_rank_price_tree": {
+        "late_minus_early": {
+          "estimate_bb100": 8.059244791666668,
+          "ci95_bb100": [
+            2.0240179306983164,
+            14.094471652635018
+          ],
+          "standard_error_bb100": 3.079197378045077,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": 22.62983194986979,
+          "ci95_bb100": [
+            16.28715507547414,
+            28.97250882426544
+          ],
+          "standard_error_bb100": 3.2360596297936985,
+          "independent_clusters": 16384
+        }
+      },
+      "independent_categorical_budget": {
+        "late_minus_early": {
+          "estimate_bb100": 24.090932210286457,
+          "ci95_bb100": [
+            13.346246074822142,
+            34.835618345750774
+          ],
+          "standard_error_bb100": 5.481982722175671,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": 79.4429219563802,
+          "ci95_bb100": [
+            67.4506848557481,
+            91.43515905701231
+          ],
+          "standard_error_bb100": 6.118488316649033,
+          "independent_clusters": 16384
+        }
+      }
+    },
+    "33": {
+      "upstream_TAG_LAG_family": {
+        "late_minus_early": {
+          "estimate_bb100": -326.3548889160156,
+          "ci95_bb100": [
+            -358.2449410890951,
+            -294.46483674293614
+          ],
+          "standard_error_bb100": 16.2704347821834,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": -275.09104410807294,
+          "ci95_bb100": [
+            -307.1398642646203,
+            -243.04222395152556
+          ],
+          "standard_error_bb100": 16.351438855381314,
+          "independent_clusters": 16384
+        }
+      },
+      "independent_rank_price_tree": {
+        "late_minus_early": {
+          "estimate_bb100": 12.12903849283854,
+          "ci95_bb100": [
+            6.116455879382699,
+            18.14162110629438
+          ],
+          "standard_error_bb100": 3.0676441905386937,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": 25.524668375651043,
+          "ci95_bb100": [
+            19.216807847621425,
+            31.83252890368066
+          ],
+          "standard_error_bb100": 3.218296187770214,
+          "independent_clusters": 16384
+        }
+      },
+      "independent_categorical_budget": {
+        "late_minus_early": {
+          "estimate_bb100": 26.81700642903646,
+          "ci95_bb100": [
+            16.355707423820263,
+            37.27830543425266
+          ],
+          "standard_error_bb100": 5.337397451640916,
+          "independent_clusters": 16384
+        },
+        "late_minus_fold": {
+          "estimate_bb100": 77.95139567057292,
+          "ci95_bb100": [
+            66.23014241135479,
+            89.67264892979105
+          ],
+          "standard_error_bb100": 5.980231254703126,
+          "independent_clusters": 16384
+        }
+      }
+    }
+  },
+  "policies": {
+    "s11-it16": {
+      "overall": {
+        "estimate_bb100": 21.646169026692707,
+        "ci95_bb100": [
+          15.845024651885183,
+          27.44731340150023
+        ],
+        "standard_error_bb100": 2.9597675381671045,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -11.259610324435764,
+        "worst10_mean_bb": -11.259332022243319,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": 36.096903483072914,
+          "ci95_bb100": [
+            19.836922043431052,
+            52.35688492271478
+          ],
+          "standard_error_bb100": 8.29590889777646,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 89.9141845703125,
+          "ci95_bb100": [
+            67.5779557926949,
+            112.2504133479301
+          ],
+          "standard_error_bb100": 11.396035090621229,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -22.39265950520834,
+          "ci95_bb100": [
+            -42.0382594575011,
+            -2.7470595529155766
+          ],
+          "standard_error_bb100": 10.023265281782022,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -12.529622395833334,
+          "ci95_bb100": [
+            -22.60874083054267,
+            -2.4505039611239994
+          ],
+          "standard_error_bb100": 5.14240736464762,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 19.6929931640625,
+          "ci95_bb100": [
+            11.685638431600392,
+            27.700347896524608
+          ],
+          "standard_error_bb100": 4.085385067582708,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 19.09521484375,
+          "ci95_bb100": [
+            10.909122032340303,
+            27.281307655159697
+          ],
+          "standard_error_bb100": 4.176577965004948,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 241227,
+          "descriptive_bb100": -15.984968515133048
+        },
+        "1": {
+          "hands": 11256,
+          "descriptive_bb100": 452.7892679459844
+        },
+        "2": {
+          "hands": 9068,
+          "descriptive_bb100": 499.9402293780326
+        },
+        "3": {
+          "hands": 33361,
+          "descriptive_bb100": 18.274841881238586
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s11-it400": {
+      "overall": {
+        "estimate_bb100": -4.527330186631944,
+        "ci95_bb100": [
+          -13.046070792965427,
+          3.9914104197015403
+        ],
+        "standard_error_bb100": 4.346296227721165,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -29.3627877468533,
+        "worst10_mean_bb": -29.362089719245898,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": 32.555867513020836,
+          "ci95_bb100": [
+            15.442120696147235,
+            49.669614329894436
+          ],
+          "standard_error_bb100": 8.731503477996736,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 88.40722656250001,
+          "ci95_bb100": [
+            65.93695828327897,
+            110.87749484172106
+          ],
+          "standard_error_bb100": 11.464422591439307,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -24.190144856770853,
+          "ci95_bb100": [
+            -54.49659812065698,
+            6.11630840711527
+          ],
+          "standard_error_bb100": 15.462476155043941,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -86.22635904947917,
+          "ci95_bb100": [
+            -116.28085612258769,
+            -56.17186197637065
+          ],
+          "standard_error_bb100": 15.333927078116593,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -29.93033854166666,
+          "ci95_bb100": [
+            -51.511886639084445,
+            -8.348790444248877
+          ],
+          "standard_error_bb100": 11.010993927253972,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -7.780232747395835,
+          "ci95_bb100": [
+            -20.416357125805995,
+            4.855891631014324
+          ],
+          "standard_error_bb100": 6.447002233882734,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 213254,
+          "descriptive_bb100": -48.76250386862614
+        },
+        "1": {
+          "hands": 17755,
+          "descriptive_bb100": 484.26617854125595
+        },
+        "2": {
+          "hands": 13531,
+          "descriptive_bb100": 490.0479639346686
+        },
+        "3": {
+          "hands": 50372,
+          "descriptive_bb100": -122.39637099976177
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s11-it4496": {
+      "overall": {
+        "estimate_bb100": -38.37503729926215,
+        "ci95_bb100": [
+          -48.92849656549785,
+          -27.82157803302644
+        ],
+        "standard_error_bb100": 5.384417992977401,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -45.09208679199218,
+        "worst10_mean_bb": -45.091094195035936,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": -20.09334309895833,
+          "ci95_bb100": [
+            -42.624160772272276,
+            2.4374745743556154
+          ],
+          "standard_error_bb100": 11.49531513944589,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 74.08272298177084,
+          "ci95_bb100": [
+            50.3574666660867,
+            97.80797929745498
+          ],
+          "standard_error_bb100": 12.10472261004293,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 9.6418253580729,
+          "ci95_bb100": [
+            -22.709413533885957,
+            41.99306425003176
+          ],
+          "standard_error_bb100": 16.505734128550436,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -77.49147542317708,
+          "ci95_bb100": [
+            -110.70915252639251,
+            -44.27379831996164
+          ],
+          "standard_error_bb100": 16.94779444041604,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -103.70949300130209,
+          "ci95_bb100": [
+            -137.30712524552445,
+            -70.11186075707975
+          ],
+          "standard_error_bb100": 17.14164910419507,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -112.68046061197916,
+          "ci95_bb100": [
+            -141.23646362652272,
+            -84.12445759743561
+          ],
+          "standard_error_bb100": 14.569389293134465,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 197026,
+          "descriptive_bb100": -89.80155410960988
+        },
+        "1": {
+          "hands": 22014,
+          "descriptive_bb100": 472.8021713455075
+        },
+        "2": {
+          "hands": 16039,
+          "descriptive_bb100": 479.87281002556267
+        },
+        "3": {
+          "hands": 59833,
+          "descriptive_bb100": -196.02836227499873
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s11-it20000": {
+      "overall": {
+        "estimate_bb100": -67.9162122938368,
+        "ci95_bb100": [
+          -79.82350202788942,
+          -56.00892255978417
+        ],
+        "standard_error_bb100": 6.075147823496238,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -56.346755303276915,
+        "worst10_mean_bb": -56.34551166418012,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": -173.7024129231771,
+          "ci95_bb100": [
+            -205.94226162493112,
+            -141.46256422142307
+          ],
+          "standard_error_bb100": 16.448902398854095,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 12.16212972005209,
+          "ci95_bb100": [
+            -15.491751223252013,
+            39.816010663356195
+          ],
+          "standard_error_bb100": 14.109122930257195,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 33.25642903645832,
+          "ci95_bb100": [
+            2.207078616164832,
+            64.30577945675181
+          ],
+          "standard_error_bb100": 15.84150531647627,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -59.14894612630208,
+          "ci95_bb100": [
+            -94.07228554807548,
+            -24.225606704528666
+          ],
+          "standard_error_bb100": 17.818030317231333,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -71.3497314453125,
+          "ci95_bb100": [
+            -106.88640696925228,
+            -35.81305592137273
+          ],
+          "standard_error_bb100": 18.13095689996927,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -148.71474202473956,
+          "ci95_bb100": [
+            -184.17908623608918,
+            -113.25039781338995
+          ],
+          "standard_error_bb100": 18.094053169055925,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 191757,
+          "descriptive_bb100": -111.93569987014816
+        },
+        "1": {
+          "hands": 24346,
+          "descriptive_bb100": 420.38022673129063
+        },
+        "2": {
+          "hands": 16977,
+          "descriptive_bb100": 387.79796194851855
+        },
+        "3": {
+          "hands": 61832,
+          "descriptive_bb100": -248.78824880320872
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s22-it16": {
+      "overall": {
+        "estimate_bb100": 23.782911512586807,
+        "ci95_bb100": [
+          18.102329577393803,
+          29.46349344777981
+        ],
+        "standard_error_bb100": 2.8982560893841858,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -10.702126397026909,
+        "worst10_mean_bb": -10.70186321714363,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": 36.20377604166667,
+          "ci95_bb100": [
+            19.981229149851508,
+            52.426322933481835
+          ],
+          "standard_error_bb100": 8.276809638681206,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 89.96708170572919,
+          "ci95_bb100": [
+            67.63117127919425,
+            112.30299213226412
+          ],
+          "standard_error_bb100": 11.395872666599457,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -14.02567545572917,
+          "ci95_bb100": [
+            -32.78788362753369,
+            4.7365327160753505
+          ],
+          "standard_error_bb100": 9.572555189696184,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -6.460367838541668,
+          "ci95_bb100": [
+            -16.10140784623286,
+            3.180672169149526
+          ],
+          "standard_error_bb100": 4.918897963107752,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 17.227132161458332,
+          "ci95_bb100": [
+            9.484091787013472,
+            24.970172535903192
+          ],
+          "standard_error_bb100": 3.950530803288194,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 19.7855224609375,
+          "ci95_bb100": [
+            11.715058371710635,
+            27.855986550164367
+          ],
+          "standard_error_bb100": 4.1175837189932984,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 242177,
+          "descriptive_bb100": -14.01780928824785
+        },
+        "1": {
+          "hands": 11186,
+          "descriptive_bb100": 463.1213123547291
+        },
+        "2": {
+          "hands": 8923,
+          "descriptive_bb100": 491.5081250700437
+        },
+        "3": {
+          "hands": 32626,
+          "descriptive_bb100": 25.82158401275057
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s22-it400": {
+      "overall": {
+        "estimate_bb100": -5.980017768012151,
+        "ci95_bb100": [
+          -14.531813163953359,
+          2.571777627929058
+        ],
+        "standard_error_bb100": 4.363160916296535,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -29.501268039279516,
+        "worst10_mean_bb": -29.500566255255666,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": 25.90629069010417,
+          "ci95_bb100": [
+            8.980958950156403,
+            42.83162243005194
+          ],
+          "standard_error_bb100": 8.635373336708046,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 88.09879557291667,
+          "ci95_bb100": [
+            65.51866580543185,
+            110.67892534040149
+          ],
+          "standard_error_bb100": 11.520474371165724,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -22.782470703125018,
+          "ci95_bb100": [
+            -51.99755779267489,
+            6.432616386424854
+          ],
+          "standard_error_bb100": 14.905656678341773,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -84.72662353515625,
+          "ci95_bb100": [
+            -114.28157055381332,
+            -55.171676516499176
+          ],
+          "standard_error_bb100": 15.07905460135565,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -46.299275716145836,
+          "ci95_bb100": [
+            -69.56931980233739,
+            -23.02923162995429
+          ],
+          "standard_error_bb100": 11.872471472546708,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 3.923177083333333,
+          "ci95_bb100": [
+            -9.086773739502519,
+            16.933127906169187
+          ],
+          "standard_error_bb100": 6.6377300116509454,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 213785,
+          "descriptive_bb100": -53.11080758706177
+        },
+        "1": {
+          "hands": 17699,
+          "descriptive_bb100": 478.8849652522741
+        },
+        "2": {
+          "hands": 13339,
+          "descriptive_bb100": 491.79121373416297
+        },
+        "3": {
+          "hands": 50089,
+          "descriptive_bb100": -108.70795983149992
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s22-it4496": {
+      "overall": {
+        "estimate_bb100": -42.52057562934027,
+        "ci95_bb100": [
+          -53.03036591084205,
+          -32.01078534783849
+        ],
+        "standard_error_bb100": 5.362137898725396,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -44.86765848795573,
+        "worst10_mean_bb": -44.86667197884172,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": -32.412821451822914,
+          "ci95_bb100": [
+            -54.59682654216442,
+            -10.228816361481403
+          ],
+          "standard_error_bb100": 11.318369944051792,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 67.33736165364583,
+          "ci95_bb100": [
+            43.536761452122406,
+            91.13796185516925
+          ],
+          "standard_error_bb100": 12.143163368124194,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 6.686848958333319,
+          "ci95_bb100": [
+            -23.5645404197743,
+            36.93823833644094
+          ],
+          "standard_error_bb100": 15.434382335769193,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -62.060506184895836,
+          "ci95_bb100": [
+            -94.66968160230117,
+            -29.451330767490504
+          ],
+          "standard_error_bb100": 16.637334396635374,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -109.25628662109376,
+          "ci95_bb100": [
+            -143.0267601883853,
+            -75.48581305380222
+          ],
+          "standard_error_bb100": 17.229833452699765,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -125.41805013020833,
+          "ci95_bb100": [
+            -154.45435352859275,
+            -96.3817467318239
+          ],
+          "standard_error_bb100": 14.81444050937981,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 196741,
+          "descriptive_bb100": -92.72141038217755
+        },
+        "1": {
+          "hands": 22321,
+          "descriptive_bb100": 475.27216522557234
+        },
+        "2": {
+          "hands": 16150,
+          "descriptive_bb100": 442.86074303405576
+        },
+        "3": {
+          "hands": 59700,
+          "descriptive_bb100": -201.98452261306534
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s22-it20000": {
+      "overall": {
+        "estimate_bb100": -74.10938178168402,
+        "ci95_bb100": [
+          -86.08732918129942,
+          -62.13143438206862
+        ],
+        "standard_error_bb100": 6.111197652865,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -56.547662353515626,
+        "worst10_mean_bb": -56.54641326461414,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": -172.0979207356771,
+          "ci95_bb100": [
+            -204.7709384786547,
+            -139.4249029926995
+          ],
+          "standard_error_bb100": 16.66990701172327,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 6.028361002604169,
+          "ci95_bb100": [
+            -22.1057354004752,
+            34.16245740568354
+          ],
+          "standard_error_bb100": 14.354130817897637,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 25.119689941406243,
+          "ci95_bb100": [
+            -6.418871933540608,
+            56.65825181635309
+          ],
+          "standard_error_bb100": 16.091102997421864,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -44.46354166666667,
+          "ci95_bb100": [
+            -78.8613168832203,
+            -10.065766450113053
+          ],
+          "standard_error_bb100": 17.549885314568172,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -102.33966064453126,
+          "ci95_bb100": [
+            -137.513864322877,
+            -67.16545696618553
+          ],
+          "standard_error_bb100": 17.94602228487027,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -156.9032185872396,
+          "ci95_bb100": [
+            -192.3369613937135,
+            -121.46947578076569
+          ],
+          "standard_error_bb100": 18.07844020738465,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 193856,
+          "descriptive_bb100": -121.99729180422582
+        },
+        "1": {
+          "hands": 24039,
+          "descriptive_bb100": 411.2140272057906
+        },
+        "2": {
+          "hands": 16858,
+          "descriptive_bb100": 355.2822398861075
+        },
+        "3": {
+          "hands": 60159,
+          "descriptive_bb100": -234.05244435579044
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s33-it16": {
+      "overall": {
+        "estimate_bb100": 22.34471638997396,
+        "ci95_bb100": [
+          16.595196801441453,
+          28.094235978506468
+        ],
+        "standard_error_bb100": 2.933428361496178,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -11.332397121853298,
+        "worst10_mean_bb": -11.332116845246167,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": 35.93927001953126,
+          "ci95_bb100": [
+            19.715118396758804,
+            52.16342164230371
+          ],
+          "standard_error_bb100": 8.277628378965538,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 89.96708170572919,
+          "ci95_bb100": [
+            67.63117127919425,
+            112.30299213226412
+          ],
+          "standard_error_bb100": 11.395872666599457,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -17.18882242838542,
+          "ci95_bb100": [
+            -36.63049749567846,
+            2.252852638907619
+          ],
+          "standard_error_bb100": 9.919221973108694,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -5.574991861979167,
+          "ci95_bb100": [
+            -16.327322455479976,
+            5.177338731521641
+          ],
+          "standard_error_bb100": 5.485882955867759,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 12.518513997395834,
+          "ci95_bb100": [
+            4.33618079717049,
+            20.70084719762118
+          ],
+          "standard_error_bb100": 4.174659796033339,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 18.407246907552082,
+          "ci95_bb100": [
+            10.387656520294787,
+            26.426837294809378
+          ],
+          "standard_error_bb100": 4.091627748600661,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 241055,
+          "descriptive_bb100": -12.5064860716434
+        },
+        "1": {
+          "hands": 11279,
+          "descriptive_bb100": 451.0146289564678
+        },
+        "2": {
+          "hands": 9079,
+          "descriptive_bb100": 496.82553144619465
+        },
+        "3": {
+          "hands": 33499,
+          "descriptive_bb100": 0.20308068897578685
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s33-it400": {
+      "overall": {
+        "estimate_bb100": -9.621978759765623,
+        "ci95_bb100": [
+          -18.036225766792306,
+          -1.2077317527389422
+        ],
+        "standard_error_bb100": 4.292983166850347,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -29.133888956705732,
+        "worst10_mean_bb": -29.13319713820697,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": 29.93259684244792,
+          "ci95_bb100": [
+            13.04854391737462,
+            46.81664976752123
+          ],
+          "standard_error_bb100": 8.614312716874133,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 89.45672607421875,
+          "ci95_bb100": [
+            66.99050643378584,
+            111.92294571465166
+          ],
+          "standard_error_bb100": 11.462356959404547,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -43.210611979166686,
+          "ci95_bb100": [
+            -72.93633683849349,
+            -13.484887119839879
+          ],
+          "standard_error_bb100": 15.166186152717758,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -80.47501627604167,
+          "ci95_bb100": [
+            -109.70310191655301,
+            -51.24693063553033
+          ],
+          "standard_error_bb100": 14.912288592097623,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -54.486104329427086,
+          "ci95_bb100": [
+            -75.69580759216467,
+            -33.27640106668951
+          ],
+          "standard_error_bb100": 10.821277174866111,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 1.050537109374998,
+          "ci95_bb100": [
+            -11.786232284060539,
+            13.887306502810535
+          ],
+          "standard_error_bb100": 6.549372139507927,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 214058,
+          "descriptive_bb100": -52.38077063225853
+        },
+        "1": {
+          "hands": 17541,
+          "descriptive_bb100": 475.5149079299926
+        },
+        "2": {
+          "hands": 13394,
+          "descriptive_bb100": 463.6812005375541
+        },
+        "3": {
+          "hands": 49919,
+          "descriptive_bb100": -123.73378873775516
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s33-it4496": {
+      "overall": {
+        "estimate_bb100": -46.78157212999131,
+        "ci95_bb100": [
+          -57.315073224548556,
+          -36.248071035434066
+        ],
+        "standard_error_bb100": 5.374235252325123,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -45.16930677625867,
+        "worst10_mean_bb": -45.168312084633115,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": -15.595743815104163,
+          "ci95_bb100": [
+            -38.13135555738278,
+            6.939867927174456
+          ],
+          "standard_error_bb100": 11.497761092999296,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 69.4326171875,
+          "ci95_bb100": [
+            45.85334489278787,
+            93.01188948221213
+          ],
+          "standard_error_bb100": 12.030240966689865,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -21.2691853841146,
+          "ci95_bb100": [
+            -51.807086836413596,
+            9.268716068184396
+          ],
+          "standard_error_bb100": 15.580561965458672,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -87.13771565755208,
+          "ci95_bb100": [
+            -119.25212135658883,
+            -55.02330995851533
+          ],
+          "standard_error_bb100": 16.384900866855485,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -103.02382405598958,
+          "ci95_bb100": [
+            -137.1251056796408,
+            -68.92254243233836
+          ],
+          "standard_error_bb100": 17.398613073291443,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -123.09558105468751,
+          "ci95_bb100": [
+            -151.5701168057657,
+            -94.62104530360932
+          ],
+          "standard_error_bb100": 14.527824362795,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 195691,
+          "descriptive_bb100": -95.74105605265441
+        },
+        "1": {
+          "hands": 22271,
+          "descriptive_bb100": 436.668717165821
+        },
+        "2": {
+          "hands": 16269,
+          "descriptive_bb100": 423.31532362161175
+        },
+        "3": {
+          "hands": 60681,
+          "descriptive_bb100": -192.36251874557112
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "s33-it20000": {
+      "overall": {
+        "estimate_bb100": -73.45823160807292,
+        "ci95_bb100": [
+          -85.2613385216726,
+          -61.65512469447324
+        ],
+        "standard_error_bb100": 6.021993323265145,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -56.11714613172743,
+        "worst10_mean_bb": -56.115908721009085,
+        "worst_hand_bb": -100.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": -159.0584716796875,
+          "ci95_bb100": [
+            -191.48675818403694,
+            -126.63018517533804
+          ],
+          "standard_error_bb100": 16.54504413487217,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 7.551554361979168,
+          "ci95_bb100": [
+            -20.492687313900845,
+            35.59579603785918
+          ],
+          "standard_error_bb100": 14.308286569326537,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 16.85644531249999,
+          "ci95_bb100": [
+            -13.785370174084505,
+            47.498260799084484
+          ],
+          "standard_error_bb100": 15.633579329890049,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -52.10390218098959,
+          "ci95_bb100": [
+            -86.17495881428204,
+            -18.03284554769715
+          ],
+          "standard_error_bb100": 17.383192159843084,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -100.49617513020834,
+          "ci95_bb100": [
+            -134.8999944314153,
+            -66.09235582900138
+          ],
+          "standard_error_bb100": 17.552969031228045,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -153.49884033203125,
+          "ci95_bb100": [
+            -188.98615646259495,
+            -118.01152420146755
+          ],
+          "standard_error_bb100": 18.10577353600189,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 192390,
+          "descriptive_bb100": -114.3321274494516
+        },
+        "1": {
+          "hands": 24039,
+          "descriptive_bb100": 399.3312533799243
+        },
+        "2": {
+          "hands": 16948,
+          "descriptive_bb100": 378.6269766344111
+        },
+        "3": {
+          "hands": 61535,
+          "descriptive_bb100": -254.8768993255871
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    },
+    "fold-check": {
+      "overall": {
+        "estimate_bb100": -16.25323825412326,
+        "ci95_bb100": [
+          -16.40693144616107,
+          -16.09954506208545
+        ],
+        "standard_error_bb100": 0.07841489389684225,
+        "independent_clusters": 16384
+      },
+      "tail": {
+        "hands": 294912,
+        "cvar10_bb": -1.0,
+        "worst10_mean_bb": -1.0,
+        "worst_hand_bb": -1.0
+      },
+      "by_position": [
+        {
+          "estimate_bb100": -50.0,
+          "ci95_bb100": [
+            -50.0,
+            -50.0
+          ],
+          "standard_error_bb100": 0.0,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": -47.51942952473958,
+          "ci95_bb100": [
+            -48.44158867696645,
+            -46.59727037251271
+          ],
+          "standard_error_bb100": 0.47048936338105346,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 0.0,
+          "ci95_bb100": [
+            0.0,
+            0.0
+          ],
+          "standard_error_bb100": 0.0,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 0.0,
+          "ci95_bb100": [
+            0.0,
+            0.0
+          ],
+          "standard_error_bb100": 0.0,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 0.0,
+          "ci95_bb100": [
+            0.0,
+            0.0
+          ],
+          "standard_error_bb100": 0.0,
+          "independent_clusters": 16384
+        },
+        {
+          "estimate_bb100": 0.0,
+          "ci95_bb100": [
+            0.0,
+            0.0
+          ],
+          "standard_error_bb100": 0.0,
+          "independent_clusters": 16384
+        }
+      ],
+      "by_hero_last_street": {
+        "0": {
+          "hands": 279789,
+          "descriptive_bb100": -14.394239945101486
+        },
+        "1": {
+          "hands": 2804,
+          "descriptive_bb100": -100.0
+        },
+        "2": {
+          "hands": 3621,
+          "descriptive_bb100": -100.0
+        },
+        "3": {
+          "hands": 8698,
+          "descriptive_bb100": -14.190043688204184
+        }
+      },
+      "street_warning": "Policy-dependent last-action cohorts; descriptive whole-hand outcomes, not causal street P&L or paired cohort effects."
+    }
+  },
+  "public_sharingan2": {
+    "status": "NOT_RUN_FULL_RETURN_COMPARISON",
+    "reason": "Only guarded real fragments available; no unchecked sparse reads or substituted policy."
+  },
+  "teacher": {
+    "status": "NOT_RUN_FULL_RETURN_COMPARISON",
+    "reason": "Rule-matched six-seat adapter not validated; stopped expanding evaluation after prespecified negative candidate/fold gate."
+  },
+  "note": "Native default heuristic fallback is retained and separately counted. These returns do not isolate pure learned postflop strength.",
+  "coverage": [
+    {
+      "desync": [
+        203,
+        374,
+        313,
+        608
+      ],
+      "hit": [
+        30796,
+        0,
+        0,
+        0
+      ],
+      "missing": [
+        262932,
+        60999,
+        49855,
+        40255
+      ],
+      "policy": "s11-it16"
+    },
+    {
+      "desync": [
+        412,
+        531,
+        458,
+        853
+      ],
+      "hit": [
+        114778,
+        11,
+        2,
+        0
+      ],
+      "missing": [
+        200123,
+        91388,
+        73342,
+        59037
+      ],
+      "policy": "s11-it400"
+    },
+    {
+      "desync": [
+        941,
+        803,
+        569,
+        956
+      ],
+      "hit": [
+        175767,
+        131,
+        18,
+        2
+      ],
+      "missing": [
+        151550,
+        108309,
+        85690,
+        68920
+      ],
+      "policy": "s11-it4496"
+    },
+    {
+      "desync": [
+        1597,
+        1188,
+        710,
+        1085
+      ],
+      "hit": [
+        220794,
+        948,
+        233,
+        16
+      ],
+      "missing": [
+        112197,
+        113477,
+        88464,
+        70800
+      ],
+      "policy": "s11-it20000"
+    },
+    {
+      "desync": [
+        193,
+        392,
+        313,
+        596
+      ],
+      "hit": [
+        28976,
+        0,
+        0,
+        0
+      ],
+      "missing": [
+        264222,
+        60016,
+        48904,
+        39491
+      ],
+      "policy": "s22-it16"
+    },
+    {
+      "desync": [
+        443,
+        527,
+        433,
+        819
+      ],
+      "hit": [
+        119057,
+        8,
+        0,
+        0
+      ],
+      "missing": [
+        195578,
+        90756,
+        72718,
+        58625
+      ],
+      "policy": "s22-it400"
+    },
+    {
+      "desync": [
+        903,
+        754,
+        566,
+        943
+      ],
+      "hit": [
+        180270,
+        291,
+        78,
+        4
+      ],
+      "missing": [
+        147086,
+        108469,
+        85610,
+        68641
+      ],
+      "policy": "s22-it4496"
+    },
+    {
+      "desync": [
+        1551,
+        1089,
+        701,
+        1022
+      ],
+      "hit": [
+        221202,
+        1260,
+        306,
+        106
+      ],
+      "missing": [
+        111329,
+        111128,
+        86649,
+        68991
+      ],
+      "policy": "s22-it20000"
+    },
+    {
+      "desync": [
+        219,
+        382,
+        329,
+        621
+      ],
+      "hit": [
+        30874,
+        1,
+        0,
+        0
+      ],
+      "missing": [
+        263248,
+        61148,
+        50058,
+        40397
+      ],
+      "policy": "s33-it16"
+    },
+    {
+      "desync": [
+        419,
+        529,
+        437,
+        818
+      ],
+      "hit": [
+        116568,
+        10,
+        1,
+        0
+      ],
+      "missing": [
+        197875,
+        90372,
+        72669,
+        58479
+      ],
+      "policy": "s33-it400"
+    },
+    {
+      "desync": [
+        918,
+        800,
+        576,
+        939
+      ],
+      "hit": [
+        179263,
+        271,
+        18,
+        0
+      ],
+      "missing": [
+        148722,
+        109570,
+        86869,
+        69781
+      ],
+      "policy": "s33-it4496"
+    },
+    {
+      "desync": [
+        1635,
+        1212,
+        743,
+        1044
+      ],
+      "hit": [
+        221999,
+        1067,
+        128,
+        14
+      ],
+      "missing": [
+        110859,
+        112599,
+        88258,
+        70425
+      ],
+      "policy": "s33-it20000"
+    }
+  ],
+  "illegal_actions": 0,
+  "settlement_errors": 0,
+  "seeds_passing_improvement": 0,
+  "seeds_reliably_worse_than_fold": 3
+}

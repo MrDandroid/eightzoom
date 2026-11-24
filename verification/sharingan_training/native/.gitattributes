@@ -1,0 +1,4 @@
+# Preserve the unchanged upstream source bytes as audited.
+src/lib.rs -text -diff
+src/h2h.rs -text -diff
+src/live_eval.rs -text -diff

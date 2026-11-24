@@ -1,0 +1,77 @@
+--- a/sharingan-1/blueprint/src/compact.rs
++++ b/sharingan-1/blueprint/src/compact.rs
+@@ -50,8 +50,12 @@
+ use rayon::prelude::*;
+ use std::fs::{File, OpenOptions};
+ use std::io::{self, Write};
++#[cfg(unix)]
+ use std::os::fd::AsRawFd;
++#[cfg(unix)]
+ use std::os::unix::fs::FileExt;
++#[cfg(windows)]
++use crate::windows_compat::FileExt;
+ use std::path::Path;
+ use std::time::Instant;
+ 
+@@ -72,17 +76,20 @@
+ // mmap (std only; no extra crates)
+ // ---------------------------------------------------------------------------------------
+ 
+-extern "C" {
+-    fn mmap(addr: *mut std::ffi::c_void, len: usize, prot: i32, flags: i32, fd: i32, off: i64) -> *mut std::ffi::c_void;
+-    fn munmap(addr: *mut std::ffi::c_void, len: usize) -> i32;
+-    fn madvise(addr: *mut std::ffi::c_void, len: usize, advice: i32) -> i32;
+-}
+-
+ #[derive(Clone, Copy, Debug)]
+ pub enum Advice {
+     Random = 1,
+     Sequential = 2,
+     WillNeed = 3,
++}
++
++#[cfg(unix)]
++mod unix_mapping {
++use super::*;
++extern "C" {
++    fn mmap(addr: *mut std::ffi::c_void, len: usize, prot: i32, flags: i32, fd: i32, off: i64) -> *mut std::ffi::c_void;
++    fn munmap(addr: *mut std::ffi::c_void, len: usize) -> i32;
++    fn madvise(addr: *mut std::ffi::c_void, len: usize, advice: i32) -> i32;
+ }
+ 
+ /// Read-only private mapping of a whole file.
+@@ -145,6 +152,12 @@
+         }
+     }
+ }
++
++}
++#[cfg(unix)]
++pub use unix_mapping::Mmap;
++#[cfg(windows)]
++pub use crate::windows_compat::Mmap;
+ 
+ // ---------------------------------------------------------------------------------------
+ // Quantisation
+--- a/sharingan-1/blueprint/src/snapshot.rs
++++ b/sharingan-1/blueprint/src/snapshot.rs
+@@ -19,7 +19,10 @@
+ use crate::store::{Slot, Store};
+ use std::fs::File;
+ use std::io::{self, BufWriter, Read, Write};
++#[cfg(unix)]
+ use std::os::unix::fs::FileExt;
++#[cfg(windows)]
++use crate::windows_compat::FileExt;
+ use std::path::Path;
+ use std::sync::atomic::Ordering::Relaxed;
+ 
+--- a/sharingan-1/blueprint/src/lib.rs
++++ b/sharingan-1/blueprint/src/lib.rs
+@@ -6,3 +6,6 @@
+ pub mod io;
+ pub mod snapshot;
+ pub mod compact;
++
++#[cfg(windows)]
++pub mod windows_compat;

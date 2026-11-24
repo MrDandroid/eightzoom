@@ -1,0 +1,19 @@
+[package]
+name = "sharingan-train-native"
+version = "0.1.0"
+edition = "2021"
+[workspace]
+[lib]
+name = "pluribus"
+path = "src/lib.rs"
+[dependencies]
+cards = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/engine/cards" }
+nlhe = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/engine/nlhe" }
+blueprint = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/sharingan-1/blueprint" }
+abstraction = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/sharingan-1/abstraction" }
+bench = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/arena/bench" }
+exploit = { path = "../../../experiments/generated/sharingan-runtime-v1/upstream/arena/exploit" }
+rayon = "1.12"
+serde_json = "1.0"
+[profile.release]
+opt-level = 3

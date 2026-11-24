@@ -1,0 +1,29 @@
+{
+  "clusters": 16384,
+  "power_estimates": [
+    {
+      "seed": 11,
+      "paired_cluster_sd_bb": 7.208789104177499,
+      "required_clusters_25bb100_80power": 6527
+    },
+    {
+      "seed": 22,
+      "paired_cluster_sd_bb": 7.203681411946228,
+      "required_clusters_25bb100_80power": 6518
+    },
+    {
+      "seed": 33,
+      "paired_cluster_sd_bb": 9.06508560929505,
+      "required_clusters_25bb100_80power": 10321
+    }
+  ],
+  "required_max": 10321,
+  "cap": 16384,
+  "estimated_final_seconds": 322.9833984375,
+  "final_seed": 1977031933711,
+  "source": "development paired variance only; not selected on final results",
+  "conditional_power_reference_effect_bb100": 25,
+  "power_limited": false,
+  "initial_internal_cap": 4096,
+  "amendment_before_final": "Development throughput shows16384 fits comfortably inside original2h; internal4096cap would be underpowered. Changed before any final evaluation; no thresholds, data or training modified."
+}

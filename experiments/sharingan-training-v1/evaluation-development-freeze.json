@@ -1,0 +1,24 @@
+{
+  "development_clusters": 64,
+  "development_seed": 1652233445566,
+  "final_seed": 1977031933711,
+  "maximum_final_clusters": 4096,
+  "reference_effect_for_power_bb100": 25,
+  "z95": 1.96,
+  "z80": 0.841621,
+  "primary": "late20000 minus early16 per seed, deal-cluster mean over6seats and3field sources; same frozen cards and CRN",
+  "additional_curve_iterations": [
+    400,
+    4496
+  ],
+  "fields": [
+    "upstream TAG/LAG shared-generation family",
+    "independent rank-price tree",
+    "independent categorical spend budget"
+  ],
+  "risk_margin_cvar_bb": 2,
+  "main_threshold": "at least2 seeds paired95CI lower>0; late-v-fold upper>=0; no CVaR deterioration>2BB vs early",
+  "quality_not_claimed_by": "loss/entropy/nonuniform output alone",
+  "teacher_status": "six-player rule-matched adapter under audit, no substitution",
+  "public_model_status": "only authentic cached fragments; no unchecked sparse reads"
+}

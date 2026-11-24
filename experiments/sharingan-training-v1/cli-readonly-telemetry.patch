@@ -1,0 +1,10 @@
+--- upstream/main.rs
++++ instrumented/main.rs
+@@ -108,6 +108,7 @@
+     let mut last_ckpt = Instant::now();
+     let base_nodes = tr.nodes.load(Relaxed);
+     tr.run(start_it, iters, |tr, t, secs| {
++        println!("{}", serde_json::json!({"event":"training_progress","t":t,"stage_iterations":tr.iterations.load(Relaxed),"stage_nodes":tr.nodes.load(Relaxed),"infosets":tr.store.infosets(),"slots":tr.store.used_slots(),"full":tr.store.is_full(),"collisions":tr.store.collisions(),"stage_seconds":secs}));
+         if last_log.elapsed().as_secs_f64() > 30.0 || t == iters {
+             last_log = Instant::now();
+             let done = t - start_it;

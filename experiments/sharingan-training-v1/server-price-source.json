@@ -1,0 +1,97 @@
+{
+  "checked_utc": "2026-11-24",
+  "model": "AX102",
+  "product_key": "ROBOT_1721+ROBOT_1266",
+  "page": "https://www.hetzner.com/dedicated-rootserver/ax102/",
+  "official_price_json": "https://www.hetzner.com/_resources/app/data/app/live_data_prices.json",
+  "components": {
+    "ROBOT_1721": {
+      "productId": "ROBOT_1721",
+      "locations": [
+        {
+          "countryCode": "de",
+          "active": true,
+          "datacenter": "FSN1",
+          "prices": {
+            "monthly": {
+              "USD": "302.10",
+              "EUR": "257.30"
+            },
+            "setup": {
+              "USD": "149.00",
+              "EUR": "129.00"
+            },
+            "hourly": {
+              "EUR": "0.412300",
+              "USD": "0.484100"
+            }
+          }
+        },
+        {
+          "countryCode": "fi",
+          "active": true,
+          "datacenter": "HEL1",
+          "prices": {
+            "monthly": {
+              "USD": "302.10",
+              "EUR": "257.30"
+            },
+            "setup": {
+              "EUR": "129.00",
+              "USD": "149.00"
+            },
+            "hourly": {
+              "EUR": "0.412300",
+              "USD": "0.484100"
+            }
+          }
+        },
+        {
+          "countryCode": "de",
+          "active": true,
+          "datacenter": "NBG1",
+          "prices": {
+            "setup": {
+              "USD": "149.00",
+              "EUR": "129.00"
+            },
+            "hourly": {
+              "EUR": "0.412300",
+              "USD": "0.484100"
+            },
+            "monthly": {
+              "USD": "302.10",
+              "EUR": "257.30"
+            }
+          }
+        }
+      ]
+    },
+    "ROBOT_1266": {
+      "productId": "ROBOT_1266",
+      "locations": [
+        {
+          "active": true,
+          "datacenter": "ALL",
+          "prices": {
+            "hourly": {
+              "EUR": "0.002700",
+              "USD": "0.003000"
+            },
+            "monthly": {
+              "USD": "1.90",
+              "EUR": "1.70"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "note": "Official AX102 page composite product key. EUR257.30+1.70 monthly and0.4123+0.0027 hourly; setup129. Tax/Windows/options depend on final order; not purchased.",
+  "composite_EUR": {
+    "monthly": 259,
+    "hourly": 0.415,
+    "setup": 129,
+    "example_8h_with_setup": 132.32
+  }
+}

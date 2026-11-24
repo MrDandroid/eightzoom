@@ -1,0 +1,31 @@
+{
+  "conclusion": "FAIL",
+  "engineering": "actual upstream training, checkpoint/export and normal resume verified",
+  "independent_quality": "negative aggregate paired gain and worse than fold/check in all3seeds",
+  "source_heterogeneity": "positive on2independent synthetic sources, stronglynegative onnativeTAG/LAG",
+  "retained_seeds": [
+    11,
+    22,
+    33
+  ],
+  "iterations_per_seed": 20000,
+  "checkpoints": 21,
+  "policy_exports": 21,
+  "compact_policies": 3,
+  "independent_clusters": 16384,
+  "full_evaluation_hands": 3833856,
+  "teacher_and_public_full_comparisons_completed": false,
+  "budget_start_utc": "2026-11-24T13:17:18Z",
+  "budget_deadline_utc": "2026-11-24T15:17:18Z",
+  "model_api_usd": 0,
+  "server_cost": 0,
+  "additional_training_after_negative_gate": false,
+  "source_review": "approved, no blocking defects; scope and sourceheterogeneity independently verified",
+  "mathematical_export_sampled_infosets": 158474,
+  "verified_model_archive_members": 57,
+  "verified_metadata_members": 295,
+  "completed_utc": "2026-11-24T14:25:27.535299+00:00",
+  "finalized_utc": "2026-11-24T14:36:20.196037+00:00",
+  "model_bundles_verified": 12,
+  "maximum_model_part_bytes": 16000000
+}

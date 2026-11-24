@@ -1,0 +1,45 @@
+{
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "stages": [
+    16,
+    400,
+    4496,
+    8592,
+    12688,
+    16784,
+    20000
+  ],
+  "players": 6,
+  "stack": 10000,
+  "bb": 100,
+  "sb": 50,
+  "ante": 0,
+  "straddle": 0,
+  "rake": 0,
+  "sizing": "medium",
+  "buckets": [
+    169,
+    200,
+    200,
+    200
+  ],
+  "store_gb": 6,
+  "threads": 16,
+  "full_schedule": {
+    "discount_interval": 10,
+    "lcfr_until": 400,
+    "prune_after": 200,
+    "prune_prob": 0.95,
+    "prune_threshold": -300000000,
+    "strategy_interval": 10000,
+    "avg_after": 800
+  },
+  "snapshot_interval": 200,
+  "public_source": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "per_stage_job_seconds": 1000,
+  "note": "All stage targets have identical upstream scaled_schedule and snapshot interval; no poker algorithm changes."
+}
