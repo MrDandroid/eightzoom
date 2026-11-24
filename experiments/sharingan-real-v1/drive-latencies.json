@@ -1,0 +1,33 @@
+{
+  "per_street_native_lookup": {
+    "0": {
+      "n": 1246,
+      "p50_us": 557.7,
+      "p95_us": 906.2,
+      "p99_us": 1099.4,
+      "max_us": 1589.7
+    },
+    "1": {
+      "n": 320,
+      "p50_us": 572.8,
+      "p95_us": 846.8,
+      "p99_us": 954.7,
+      "max_us": 1255.7
+    },
+    "2": {
+      "n": 216,
+      "p50_us": 608.3,
+      "p95_us": 886.8,
+      "p99_us": 946.8,
+      "max_us": 1026.4
+    },
+    "3": {
+      "n": 131,
+      "p50_us": 674.1,
+      "p95_us": 938.9,
+      "p99_us": 1037.6,
+      "max_us": 1083.7
+    }
+  },
+  "scope": "sum of timed nativefind and nativeprobs only; excludes rangefetch,bucketlookup,construction,guard,mapping,IPC; endtoend separatelyreported"
+}

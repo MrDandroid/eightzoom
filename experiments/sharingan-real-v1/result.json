@@ -1,0 +1,40 @@
+{
+  "conclusion": "PASS",
+  "level": "Real six-player pure-Blueprint inference and integration smoke only",
+  "source_commit": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "model_revision": "c97c4736260db5b34d5e6ebd0a1544fccb401cf1",
+  "model_file_bytes": 169906172488,
+  "full_model_downloaded": false,
+  "download_body_bytes": 313237332,
+  "real_found_queries": 1996,
+  "unique_found_keys": 1716,
+  "hands_completed": 200,
+  "drive_queries": 1913,
+  "drive_missing": 0,
+  "passive_probe_found": 83,
+  "passive_probe_missing": 109,
+  "illegal_actions": 0,
+  "settlement_errors": 0,
+  "fallback_actions": 0,
+  "all_postflop_bucket_records_independently_byte_checked": 811,
+  "full_bucket_tar_sha256": "72c46597e63c6a245037d65989e72e8d03e76078aa758f149a9b2c61694227bc",
+  "actual_allocation_snapshot": {
+    "allocated_bytes": 1532073320,
+    "logical_bytes": 170865500582,
+    "file_count": 10089,
+    "compressed_file_size_bytes": 1530277726,
+    "allocation_semantics": "FileStandardInfo.AllocationSize, all files in data/root trees; hardlinks deduplicated"
+  },
+  "executable_sha256": "9b49461496932f68d17b4f87f89d7384813c3c50af0426c919a70efeab967eb3",
+  "profit_reproduction": false,
+  "eight_player_migration": false,
+  "publication_utc": "2026-11-24T11:25:50.151804+00:00",
+  "final_allocation_including_published_and_recheck": {
+    "allocated_bytes": 1643409304,
+    "logical_bytes": 170976696416,
+    "file_count": 19051,
+    "compressed_file_size_bytes": 1641473560,
+    "allocation_semantics": "FileStandardInfo.AllocationSize, all files in data/root trees; hardlinks deduplicated"
+  },
+  "verification_finished_utc": "2026-11-24T11:28:36.286421+00:00"
+}

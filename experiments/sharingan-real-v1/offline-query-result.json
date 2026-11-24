@@ -1,0 +1,21 @@
+{
+  "mode": "query",
+  "equal_input_output_records": 192,
+  "all_equal": true,
+  "summary": {
+    "event": "summary",
+    "found": 83,
+    "missing_or_invalid": 109,
+    "mode": "query",
+    "total": 192
+  },
+  "network_bytes": 0,
+  "elapsed_seconds": 0.6339422999881208,
+  "cache_verified_pages": 617,
+  "cached_batch_response_ms": {
+    "p50": 451.9581999629736,
+    "p95": 454.7187997959554,
+    "p99": 454.95699997991323
+  },
+  "latency_scope": "per result from receipt of32-way(192forquery)batch request; includes offline page verification, ack, native proof/map/lookup and IPC; all required real pages cached"
+}

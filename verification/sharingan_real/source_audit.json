@@ -1,0 +1,2880 @@
+{
+  "format": "sharingan-real-source-audit-v1",
+  "audited_utc": "2026-11-24T10:39:16.603931+00:00",
+  "network_downloads_performed": 0,
+  "scope": "Read-only official cached source/metadata audit; source fixed commit rehashed now. No real model or bucket payload read by this audit.",
+  "source": {
+    "repository": "https://github.com/markokraemer/poker-sharingan",
+    "commit": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+    "local_root": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main",
+    "all_cached_source_files_rehashed": 422,
+    "all_match": true,
+    "checks": [
+      {
+        "path": ".gitignore",
+        "bytes": 466,
+        "git_blob_sha1": "5c193e7df128b9b2b8cef886189a475dc4bec935",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "Cargo.lock",
+        "bytes": 63923,
+        "git_blob_sha1": "f9ea3b087941e4260a1db159295056b67a230f20",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "Cargo.toml",
+        "bytes": 1098,
+        "git_blob_sha1": "6c07190fac04fbc7cc634773b1523785d25c723f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "LICENSE",
+        "bytes": 11344,
+        "git_blob_sha1": "78fdcbf4970d64733f1d5524db0301a28a798958",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "MODEL_CARD.md",
+        "bytes": 12921,
+        "git_blob_sha1": "222001cd7f8ba58e142fa3b47facb5977190a041",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "NOTICE",
+        "bytes": 2004,
+        "git_blob_sha1": "c6793cb376a7d4e17ec724aed28919636fb3fe13",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "README.md",
+        "bytes": 2501,
+        "git_blob_sha1": "b2ecdcad5f4ba4a63cfdad4372b0f7949ee46c53",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/rlcard_bot_server.py",
+        "bytes": 2124,
+        "git_blob_sha1": "b5f34c4d0d2985366a73cb5cbff857b7176c87f3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/rlcard_train.py",
+        "bytes": 2008,
+        "git_blob_sha1": "0649c4e441151136c18c384f50f7cff22a4e628d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/run_rlcard.sh",
+        "bytes": 1260,
+        "git_blob_sha1": "9f235a39871d8cee648fe913ccce14084f7d6faf",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/run_rules.sh",
+        "bytes": 1034,
+        "git_blob_sha1": "19ed5267786a4d8ce66ce0d8ce7c78f55caef971",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/svan/agg_stats.py",
+        "bytes": 1224,
+        "git_blob_sha1": "1a9b9bb5da56f24b9cc12934e63c37b2bdd90dbd",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/svan/cd.sh",
+        "bytes": 288,
+        "git_blob_sha1": "bd4ea312c5dba29d46ebfdf70b96818582d693b2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/svan/extbridge.rs",
+        "bytes": 20975,
+        "git_blob_sha1": "e9caf61cceab1b4b10c3247d4cb9bcb7b596d095",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/adapters/svan/run.sh",
+        "bytes": 956,
+        "git_blob_sha1": "fa7eba1d22b9755ffe0d329448912b17955bc9c2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/Cargo.toml",
+        "bytes": 534,
+        "git_blob_sha1": "48054f24ecdce7d7d3318dc4cd86f59e6b408eac",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/EXTERNAL_BOTS.md",
+        "bytes": 17453,
+        "git_blob_sha1": "f3365450c44de62ac7257e6b8650eabad7489e1b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/RESULTS.md",
+        "bytes": 4059,
+        "git_blob_sha1": "4ea8fad9a234376c31a4e6bec971418862b986d0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/TRANSLATION.md",
+        "bytes": 11240,
+        "git_blob_sha1": "65a438595d4d9e64ae5cb49d3b7af66ca926efe2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/aivat.rs",
+        "bytes": 12400,
+        "git_blob_sha1": "2653fe792fb5770c38852da482df96af6af22e5f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/bp.rs",
+        "bytes": 19043,
+        "git_blob_sha1": "668d9f0af7fff9854b4c22e877264749558ec5fb",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/builtin.rs",
+        "bytes": 7928,
+        "git_blob_sha1": "7f0e43212d1e8f6d8f1e39af0eaf538d79d8e908",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/chart.rs",
+        "bytes": 20192,
+        "git_blob_sha1": "e7a3f485cb1763933182bea04ac9b8c1c45d9f3d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/compact.rs",
+        "bytes": 2658,
+        "git_blob_sha1": "b03d3cd6abe402bbd7416aefc24cd52f0007f518",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/ext.rs",
+        "bytes": 19092,
+        "git_blob_sha1": "cc5ac7577ff4842ffbeb83ce7b9f377dee989584",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/lbr.rs",
+        "bytes": 14777,
+        "git_blob_sha1": "46ac1f613dad4612b0e9814b9ba7c4889a3db7b0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/lib.rs",
+        "bytes": 1591,
+        "git_blob_sha1": "6f7efbbfe81ac1d8f34453cd49874f0d4cf4971c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/main.rs",
+        "bytes": 12057,
+        "git_blob_sha1": "c23cb4c770d97934b0509c0ca8a8ecef3e3a9713",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/matchrun.rs",
+        "bytes": 12419,
+        "git_blob_sha1": "0c0271266a50ab29163afc27b9fa55699360957a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/policy.rs",
+        "bytes": 5047,
+        "git_blob_sha1": "076907e38dcf81abcf55a58cfeb82f4ddc585c02",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/probe.rs",
+        "bytes": 5708,
+        "git_blob_sha1": "79abebdd4b5a0418fe1f121fabba912584dba333",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/slumbot.rs",
+        "bytes": 16949,
+        "git_blob_sha1": "314dc3931856aad2422f703720bd2236fc9e0f20",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/src/stats.rs",
+        "bytes": 1555,
+        "git_blob_sha1": "36eb38e3fb04a6f2a0d7c27d16faa55ea2113f76",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/tests/compact.rs",
+        "bytes": 5425,
+        "git_blob_sha1": "daee51da44da61207aa74f141ebc917e0f6bfb16",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/bench/tests/harness.rs",
+        "bytes": 7669,
+        "git_blob_sha1": "a1cb3bd1855b72861ba27734f413f6ba340da3b4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/Cargo.toml",
+        "bytes": 521,
+        "git_blob_sha1": "f0ce981cd84ae3f45c4ed493bd0acd6385456ef1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/RESULTS.md",
+        "bytes": 6664,
+        "git_blob_sha1": "f38a7f28c19bf9d9367c8e040c48eee8748810b9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/bots/ctl_quickstart.py",
+        "bytes": 350,
+        "git_blob_sha1": "c1ba7d1bff202efb096d38448b23f4973fce36d1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/examples/make_toy.rs",
+        "bytes": 433,
+        "git_blob_sha1": "c88dccdde0db487ce408712abfe7e94b5056241d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/abr.rs",
+        "bytes": 20393,
+        "git_blob_sha1": "6f8021cec4c4f7c4bdc654384d81f580db0f48a7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/audit.rs",
+        "bytes": 8260,
+        "git_blob_sha1": "c19215e932de537278c9d8adf30d562757823c9c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/buckets.rs",
+        "bytes": 2193,
+        "git_blob_sha1": "9bdebea754fa0409acd8bd30028b433916630796",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/cli.rs",
+        "bytes": 15940,
+        "git_blob_sha1": "6da369a9688a22eb393fc00df1f94eb7ccd091a1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/eval.rs",
+        "bytes": 2239,
+        "git_blob_sha1": "e4351de54d8729a56f36de179c17b1a7787f1470",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/game.rs",
+        "bytes": 3753,
+        "git_blob_sha1": "d5bd3875224075133feae72867edea660a2e90de",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/lbr.rs",
+        "bytes": 1490,
+        "git_blob_sha1": "2156b57e71e86dbd0c7b894eacf7f98fb9057da9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/lib.rs",
+        "bytes": 2854,
+        "git_blob_sha1": "71fb2dcb15ada1719d54ba76df2add7a71b5ad43",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/main.rs",
+        "bytes": 451,
+        "git_blob_sha1": "20d1e563eb7f981c75cacb6eae4e045f13f1a46c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/src/pushfold.rs",
+        "bytes": 10295,
+        "git_blob_sha1": "c330fbff936824496816058bc13e42e3996aa6ea",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/tests/curve.rs",
+        "bytes": 3824,
+        "git_blob_sha1": "5f3141ea2ceef9bfc8702995cfc64f9055e5c8ba",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/exploit/tests/pushfold.rs",
+        "bytes": 2649,
+        "git_blob_sha1": "426c79d299ed5944802e2ac0a16cbb2703d212f8",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/Cargo.toml",
+        "bytes": 786,
+        "git_blob_sha1": "00dc9f135f4d65e811e64db9d7e9cc9763e03121",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/README.md",
+        "bytes": 10663,
+        "git_blob_sha1": "0e9bb6ace77ea79e3cef74141c4d04e75fe97945",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/analyze.rs",
+        "bytes": 24469,
+        "git_blob_sha1": "b185d2dd0a19cb5d1757f65604317db752dd646d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/equity.rs",
+        "bytes": 7454,
+        "git_blob_sha1": "daae11149ae7e0cf72885293e450b0d6648ec8e6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/guard.rs",
+        "bytes": 7392,
+        "git_blob_sha1": "87d3a841794511d2ae491a769c224e85789a7e4b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/layout.rs",
+        "bytes": 8416,
+        "git_blob_sha1": "d16f279f13b2f3cab50e466fc60eddf5589a67b7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/lib.rs",
+        "bytes": 1254,
+        "git_blob_sha1": "7baf03bd58d09f0fa3f00f13eeaf0629dd0d44f6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/live.rs",
+        "bytes": 9960,
+        "git_blob_sha1": "1496f61a1b75dc696be50eb2e06c5177ed330026",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/main.rs",
+        "bytes": 10867,
+        "git_blob_sha1": "069bf8481ab00af7b4227b35b78775d99ee631be",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/mapping.rs",
+        "bytes": 8351,
+        "git_blob_sha1": "6e5092a0e0711d2f1b42269aa798f6b144f0fea4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/offline.rs",
+        "bytes": 9008,
+        "git_blob_sha1": "21650cb2b2978b31c7ecaf233560902f57601061",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/proto.rs",
+        "bytes": 13872,
+        "git_blob_sha1": "ec1b63a4e06a43dcbfa96e1cc0a267cd89065d52",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/searchpol.rs",
+        "bytes": 4946,
+        "git_blob_sha1": "dd288fea17efd643aa05ab74968a9b78fae42c5d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/session.rs",
+        "bytes": 51641,
+        "git_blob_sha1": "be85c61f2666714a0d7eb42b9d2b7056af3fcf2f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/sim.rs",
+        "bytes": 13391,
+        "git_blob_sha1": "60e5daec1af7bad075eebd8e3ab4bf94a4b90a40",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/src/trace.rs",
+        "bytes": 2548,
+        "git_blob_sha1": "3443c5e246c9e0363e9ae95551d9c094cf84a619",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/tests/fixtures/history_sample.json",
+        "bytes": 34745,
+        "git_blob_sha1": "bcbee92ff44160f2a6b2949413d5038d013076b7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/tests/fixtures/smoke_raw.jsonl",
+        "bytes": 393192,
+        "git_blob_sha1": "884a55109ebe2694d5ebfdfcda9042ea26976758",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/tests/search_guard.rs",
+        "bytes": 4057,
+        "git_blob_sha1": "6746895ae39031665d9aa24e88c4d2b94903c96a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/openpoker/tests/session_replay.rs",
+        "bytes": 37224,
+        "git_blob_sha1": "7a52bf49ea4b04fa5fe036983fd05529532a0ea5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/Cargo.toml",
+        "bytes": 535,
+        "git_blob_sha1": "f89ce769541864780a7eabca6668b270b7bab675",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/RESULTS.md",
+        "bytes": 5640,
+        "git_blob_sha1": "a9b9b542d50ca10ab74ee5df2eb9cf587a0c3bee",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/lib.rs",
+        "bytes": 888,
+        "git_blob_sha1": "4ccf2be6ed70afc6ea69b55e58d67c92e8bdd1ae",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/main.rs",
+        "bytes": 6704,
+        "git_blob_sha1": "b89a20571af6563aa9f65cf0b91e5f2140fa2e4c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/pokerbench.rs",
+        "bytes": 32262,
+        "git_blob_sha1": "c8c425082a27785041005efce0ab569bb51840f5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/policies.rs",
+        "bytes": 1686,
+        "git_blob_sha1": "81d679b625bffc7702fed55565b6d03c7bebfbb2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/replay.rs",
+        "bytes": 7126,
+        "git_blob_sha1": "74a77ff8a122bd45a192d544774472e728d3adc6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/river.rs",
+        "bytes": 9487,
+        "git_blob_sha1": "a781329ea8e29a1d237d152f5bebe7bd5a0f2883",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/solver.rs",
+        "bytes": 18791,
+        "git_blob_sha1": "1259b47ff1856979312e65b34035d98c480762ce",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/src/toy.rs",
+        "bytes": 1758,
+        "git_blob_sha1": "f981f9ce0b4fc7a4889bacc760863e7715dca18e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/referee/tests/referee.rs",
+        "bytes": 7418,
+        "git_blob_sha1": "73d83180eda8abc4bcf3a4c7f36ab93ed8f298f0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/Cargo.toml",
+        "bytes": 1286,
+        "git_blob_sha1": "4f4a9dfb86b339e479337bd9c8adb8fe3d5cf886",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/README.md",
+        "bytes": 12317,
+        "git_blob_sha1": "72f090990f9d8a8d36ad74e3c8e117b970e6f0d3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/migrations/0001_init.sql",
+        "bytes": 1341,
+        "git_blob_sha1": "3b75a922c453396476f9bddf0f2b07fe47c4218b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/scripts/house_run.py",
+        "bytes": 1605,
+        "git_blob_sha1": "9ff8bbc7e0fc8edb2e868236b72a1279811b44ba",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/scripts/throughput.py",
+        "bytes": 2382,
+        "git_blob_sha1": "4c010ff006176fe3893f9c29b5ca8580a427d147",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/api.rs",
+        "bytes": 43012,
+        "git_blob_sha1": "d3d895d1bd77c1fdf233d97673f9f5a93b0f7864",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/benchmarks.rs",
+        "bytes": 9821,
+        "git_blob_sha1": "c5143d212e7e0f35186262a4151fe8d90404516f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/config.rs",
+        "bytes": 8081,
+        "git_blob_sha1": "f60416e8d435b16a9b4a08d6d3db3d346563ac43",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/deck.rs",
+        "bytes": 1736,
+        "git_blob_sha1": "1ef06c0f09986d4f8fb6490dc9515c29c9958c9e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/error.rs",
+        "bytes": 3107,
+        "git_blob_sha1": "cbf262e17382bab166270c6da535f2fe0b5303d4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/hand.rs",
+        "bytes": 30982,
+        "git_blob_sha1": "baf0d95d9186b54c8a90d9040916c101b67c5b47",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/house.rs",
+        "bytes": 5336,
+        "git_blob_sha1": "c8abbef732ddaafdd28f5f7d65841f5545587be0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/hub.rs",
+        "bytes": 2394,
+        "git_blob_sha1": "a34aa733a6c29935b03ca7124a760731171c24cc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/lib.rs",
+        "bytes": 5884,
+        "git_blob_sha1": "8f8ad4ae7af880390f73aed374f43d8e7b29ad9b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/limits.rs",
+        "bytes": 2735,
+        "git_blob_sha1": "93807c940f07c430f29efdcd916f5f545b36ccba",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/main.rs",
+        "bytes": 2629,
+        "git_blob_sha1": "79887930e5a5f7130ab4f45bea135ef3dc4f5ff2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/matches.rs",
+        "bytes": 23659,
+        "git_blob_sha1": "9d4cac928cac95f2d86832be2867e831ccd9148d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/model.rs",
+        "bytes": 12971,
+        "git_blob_sha1": "e1ccc2bbf808faf85584915e3c304dfa8f21127d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/pgstore.rs",
+        "bytes": 15721,
+        "git_blob_sha1": "e2af353c745f56a725562e6d11bcb75efea6e0e9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/pipe_bot.rs",
+        "bytes": 5811,
+        "git_blob_sha1": "5d8d603fa88b862507abeca8ed774889fd7e0b84",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/results.rs",
+        "bytes": 6513,
+        "git_blob_sha1": "a6d11c8d6b701442b8d0ecf5dcbf11b6e6d75306",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/state.rs",
+        "bytes": 5931,
+        "git_blob_sha1": "fd03e380dbcb3b1f729e077d89238d4640459702",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/stats.rs",
+        "bytes": 14256,
+        "git_blob_sha1": "bdacea102a9ee32c3c75c445bcc72331fd2f048f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/store.rs",
+        "bytes": 14190,
+        "git_blob_sha1": "9822fd941f9c97a9f90146ca817ef23347654eae",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/table.rs",
+        "bytes": 33777,
+        "git_blob_sha1": "88980f34644ade6f35ca2045a7ea5c0140f3117e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/util.rs",
+        "bytes": 2250,
+        "git_blob_sha1": "acd6b90ffd9434776d705293db892fc8b4b98e2b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/webhook.rs",
+        "bytes": 1334,
+        "git_blob_sha1": "46f88ae336d354632eeb220a76ae70709a2d0d4f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/worker.rs",
+        "bytes": 53122,
+        "git_blob_sha1": "589cf9cc4dfb857f452f393e1422aa67fc1a1d9b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/writer.rs",
+        "bytes": 2578,
+        "git_blob_sha1": "58c2e8a89a81ffa6fd5bae236f9aa3a6f1754a51",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/src/ws.rs",
+        "bytes": 7224,
+        "git_blob_sha1": "f61aae818d37eda1ca047166e5d4f21ff59ee4db",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/tests/conformance.rs",
+        "bytes": 58900,
+        "git_blob_sha1": "328e6af70af0fc9be3644721f6396307a2172515",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/tests/hardening.rs",
+        "bytes": 17056,
+        "git_blob_sha1": "7cb1e732aca3d23c8e88da4ad866171afde68e8e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/tests/store.rs",
+        "bytes": 6328,
+        "git_blob_sha1": "cabf25f859f0109984314086ecf31834e54f3a2b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "arena/server/tests/worker.rs",
+        "bytes": 38610,
+        "git_blob_sha1": "807bc8f9137a15ca1634ed7ccc55c25434b78cca",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "data/README.md",
+        "bytes": 1459,
+        "git_blob_sha1": "29b31f73c26d1afb410a2d6dd1234f3046ef2f3e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/local/bots/tag_bot.py",
+        "bytes": 321,
+        "git_blob_sha1": "3472201a0bb3bd0119349608eea5f98a721efd3f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/local/compose.yml",
+        "bytes": 5287,
+        "git_blob_sha1": "36d1a69316aef38f3794f5af25a7fb07e9285444",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/local/e2e.sh",
+        "bytes": 16072,
+        "git_blob_sha1": "22d8d74f99bafa9a3a47479402eee56eb3b042fc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/local/empty-models/.gitkeep",
+        "bytes": 0,
+        "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/local/initdb/01-databases.sql",
+        "bytes": 160,
+        "git_blob_sha1": "503f14eb1d25f0136842a968ef7ebdbfe800d602",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/DESIGN.md",
+        "bytes": 23699,
+        "git_blob_sha1": "5756dd75d69015694eaaf6f782fd5e571159df9a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/README.md",
+        "bytes": 16329,
+        "git_blob_sha1": "90d847ebf9b01a5f188f63a9d4d82ed94a856a2e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/bot/launch_bot.mjs",
+        "bytes": 1212,
+        "git_blob_sha1": "8ea4f5c948ea2c80a86482f140e01ead485b985e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/bot/launch_bot.py",
+        "bytes": 1293,
+        "git_blob_sha1": "bd4781af91d2b5bc6ef4beeae1623f2fe6d516bd",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/bot/sharingan-scrub",
+        "bytes": 3149,
+        "git_blob_sha1": "b3fb7b4f18104734518af0b1474e03b3364ba722",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/bot/test_isolation.sh",
+        "bytes": 4372,
+        "git_blob_sha1": "5979ff46f7ca75cfe8781317a68c49a6c1bae913",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/bot/test_isolation_cheater.py",
+        "bytes": 8616,
+        "git_blob_sha1": "d4c8500710f99ed69a32bff0f2846f3d0dfe64cf",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/docker/Dockerfile",
+        "bytes": 4069,
+        "git_blob_sha1": "6a3f6345b88386b0c0008dd54bea0c4a32a6a7fc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/docker/Dockerfile.bot",
+        "bytes": 4477,
+        "git_blob_sha1": "bfb15da79c9d14f6b746a4dc169830a65870afd0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/docker/Dockerfile.bot.dockerignore",
+        "bytes": 167,
+        "git_blob_sha1": "77bd5e92ffa75a7fb0e6345a222404724efbbe81",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/docker/Dockerfile.dockerignore",
+        "bytes": 167,
+        "git_blob_sha1": "77bd5e92ffa75a7fb0e6345a222404724efbbe81",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/docker/Dockerfile.runner",
+        "bytes": 935,
+        "git_blob_sha1": "90714897491f2d3b5f4f16835481bec0e1cd7523",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/docker/Dockerfile.runner.dockerignore",
+        "bytes": 167,
+        "git_blob_sha1": "77bd5e92ffa75a7fb0e6345a222404724efbbe81",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/docker/entrypoint.sh",
+        "bytes": 4697,
+        "git_blob_sha1": "c7b876b612a89d1d4a7528d4470bd3c931b3a1c0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/edge/arena-proxy-worker.test.ts",
+        "bytes": 3676,
+        "git_blob_sha1": "c05f865a6a2244d1b8e0ed7a9c03a04bd1af1ae0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/edge/arena-proxy-worker.ts",
+        "bytes": 2246,
+        "git_blob_sha1": "220c72fd9dcc296837af8ab09eb287f4853292e0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/edge/wrangler.jsonc",
+        "bytes": 461,
+        "git_blob_sha1": "8aaee8f9866c2ef2416aeccde1e054b5335f9cb9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/.gitignore",
+        "bytes": 23,
+        "git_blob_sha1": "7af3cd0effd05d3b4048c313e6af68484729377c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/README.md",
+        "bytes": 5449,
+        "git_blob_sha1": "bd4dd6c6cfb429c3aa8852b59b38e13ae9c65acf",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/package-lock.json",
+        "bytes": 7782,
+        "git_blob_sha1": "d4f1b3f18d0f2e766162611b55fb824fab56108f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/package.json",
+        "bytes": 808,
+        "git_blob_sha1": "c8a7c9d6ed7211d5d02ac7e0a9b6bf8f769b64b1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/app.ts",
+        "bytes": 15176,
+        "git_blob_sha1": "912e74c60fbc97c16eb923f964d300466705f410",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/archive.ts",
+        "bytes": 5393,
+        "git_blob_sha1": "732952ca8e7dc1f1e1c6865d820da8771ac9458b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/arena.ts",
+        "bytes": 5243,
+        "git_blob_sha1": "8308a3a12e8cf1a23b2b6166d2e4146067aa9be0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/config.ts",
+        "bytes": 10985,
+        "git_blob_sha1": "45c6b1f11f586691cc025f2cc8785aa9aeca2bf3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/cost.ts",
+        "bytes": 2740,
+        "git_blob_sha1": "f130ad78da1e65dff593b883c02d39a76d345d5f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/db.ts",
+        "bytes": 4409,
+        "git_blob_sha1": "0a36d8dbccb59ed45c9f526303efc812a02e18c7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/job.ts",
+        "bytes": 26114,
+        "git_blob_sha1": "9e46c33cc614ddd719d11287ffb66194264dbc2b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/ledger.ts",
+        "bytes": 13214,
+        "git_blob_sha1": "130d62d9cf039e86fde23b69d8dcca2e3779328f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/log.ts",
+        "bytes": 355,
+        "git_blob_sha1": "6b9b589e36a5465d5cbbd28376032566f4715bf5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/logclean.ts",
+        "bytes": 2412,
+        "git_blob_sha1": "e14b09e4c344cf89eaa9657cfeda0007337181a4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/money.ts",
+        "bytes": 621,
+        "git_blob_sha1": "38bd343aed27868e1c1f8731b7bcda116dd0b4c3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/platinum/engine.ts",
+        "bytes": 4853,
+        "git_blob_sha1": "b9d83c59fc1f370d9662af1ec3440f74f9568397",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/platinum/local.ts",
+        "bytes": 12322,
+        "git_blob_sha1": "c50f9f93d8d8199c2594f3c1fe095f9da9a29ea4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/platinum/real.ts",
+        "bytes": 4641,
+        "git_blob_sha1": "4d0db509d3b86083b5be11374cab8dc8230026c0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/platinum/types.ts",
+        "bytes": 2926,
+        "git_blob_sha1": "173682163073598a6d194c55462e30b22eb765f6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/provision.ts",
+        "bytes": 1259,
+        "git_blob_sha1": "df9203572d8d9ff16e2bb4bd9740f8da0ea8a294",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/server.ts",
+        "bytes": 3300,
+        "git_blob_sha1": "fffd6a82682e1612209bb8a4b4d7f616f36a49d3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/service.ts",
+        "bytes": 29201,
+        "git_blob_sha1": "934c6a37c451d7de26531cd1d659013859be7496",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/store.ts",
+        "bytes": 8938,
+        "git_blob_sha1": "ed6c620c8ed0af09926dd9e354e1e0501e14ec52",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/src/stripe.ts",
+        "bytes": 9411,
+        "git_blob_sha1": "6591b8d6b22828ea6c8178281d149959b7555d2d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/archive.test.ts",
+        "bytes": 3187,
+        "git_blob_sha1": "209a3f1d7e03368b4aa31ccd78ee5ec77eda218b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/cost.test.ts",
+        "bytes": 3153,
+        "git_blob_sha1": "2651a68dd11893b0925765bf0b2254eaa0230408",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/free.test.ts",
+        "bytes": 25770,
+        "git_blob_sha1": "2cbc3b2ec72becc5575242b58ddaf3204005bc78",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/helpers.ts",
+        "bytes": 10987,
+        "git_blob_sha1": "7d76f5ceb9871ee42ee85bbb21ad2f7c4c17dcdc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/job.test.ts",
+        "bytes": 24090,
+        "git_blob_sha1": "d1a1f7966300d5802e3bd55e4ad252ecb6bf2d84",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/ledger.test.ts",
+        "bytes": 9988,
+        "git_blob_sha1": "29bc24a60ae5c017b6581d5a0a7a3d60da649fd2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/local.test.ts",
+        "bytes": 11936,
+        "git_blob_sha1": "6494bc224f7143136c56b496c74d3842222b7e6d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/real.test.ts",
+        "bytes": 8126,
+        "git_blob_sha1": "f13c0684383ac89115d32ef185e2a374b37dd692",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/service.test.ts",
+        "bytes": 18769,
+        "git_blob_sha1": "6ebcdd2107ae9bec22ab5136aa6e9d1f3cfcab27",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/test/stripe.test.ts",
+        "bytes": 8535,
+        "git_blob_sha1": "c2dea45bee8b6c06c77ec45416365f5b77b530b4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/runner/tsconfig.json",
+        "bytes": 380,
+        "git_blob_sha1": "518bf91d9641a403c56793159b60f47f3febff82",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/templates/sharingan-arena.json",
+        "bytes": 299,
+        "git_blob_sha1": "64c866948f7b0e618e2c849eb9d26c8011ab29e6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/templates/sharingan-bot.json",
+        "bytes": 441,
+        "git_blob_sha1": "97423cb2a1ed9de29ce0936b51b1c8671ebf770e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/platinum/templates/sharingan-core.json",
+        "bytes": 419,
+        "git_blob_sha1": "45431938996e26ac70be247692d15079eaae52da",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/Caddyfile",
+        "bytes": 1749,
+        "git_blob_sha1": "b2a42422fcbb0c9e2d361445317c04855b9167bc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/README.md",
+        "bytes": 12517,
+        "git_blob_sha1": "82ce6c8ee67cc9dc93e960e14838a3e8df255581",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/apparmor/sharingan-sandbox",
+        "bytes": 1970,
+        "git_blob_sha1": "1afbda6f68f51d3e77069df984fd81ae8bcb223f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/bin/backup.sh",
+        "bytes": 462,
+        "git_blob_sha1": "083b0ea4b48916e59feb1cd68e11df1f4b37c688",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/bin/healthcheck.sh",
+        "bytes": 781,
+        "git_blob_sha1": "62cb26ecfdee0f5f4374ad058d06b3d284432636",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/bin/sharingan-backup.service",
+        "bytes": 107,
+        "git_blob_sha1": "7e6f5ec8e5c894cc403113d9c723906e0777f7f4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/bin/sharingan-backup.timer",
+        "bytes": 155,
+        "git_blob_sha1": "a2d580137cc912c3e41d8abef8886c1bdbf5ee6e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/bin/sharingan-health.service",
+        "bytes": 163,
+        "git_blob_sha1": "928e55ebe36f8bf44e2228dabb00f715443ea584",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/bin/sharingan-health.timer",
+        "bytes": 135,
+        "git_blob_sha1": "0b9ab923ccb345be9ccb5e80147b0170cb9fa18f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/config/runner-public.env",
+        "bytes": 132,
+        "git_blob_sha1": "75df62505f4df5fb7338bc6743be8ecc20aecee5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/quadlet/sharingan-botnet.network",
+        "bytes": 188,
+        "git_blob_sha1": "0412fd98529e497e1b35ea36227fa560df4e57f7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/quadlet/sharingan-core.container",
+        "bytes": 1321,
+        "git_blob_sha1": "1bb21369274d2cd978b815c8d156ce080b8bd6b3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/quadlet/sharingan-egress.network",
+        "bytes": 126,
+        "git_blob_sha1": "3d027c9082747d6ed1c4dc6aafb0b250eb0d0852",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/quadlet/sharingan-postgres.container",
+        "bytes": 564,
+        "git_blob_sha1": "e0f95c051c3eff61db9898218b3792a150e1357e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/quadlet/sharingan-runner.container",
+        "bytes": 1773,
+        "git_blob_sha1": "d629f58d135d2948668cc7f0b1032958b4da12d2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "deploy/production/quadlet/sharingan.network",
+        "bytes": 37,
+        "git_blob_sha1": "65b00b68513be482dea0b43e032ae9d51fbd2179",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/ARENA_E2E.md",
+        "bytes": 11346,
+        "git_blob_sha1": "e932ddb5a36658258abb1249a24c770555a15576",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/BENCHMARK_LANDSCAPE.md",
+        "bytes": 20956,
+        "git_blob_sha1": "9becfb4c40eb84a76503d89c9dfa3e73bf0292f8",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/CHECKPOINT.md",
+        "bytes": 2135,
+        "git_blob_sha1": "c13cad22cb94665c5c1e91e466dd6f42fb1bcaa5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/DEVLOG.md",
+        "bytes": 50860,
+        "git_blob_sha1": "4b07efbbc72bc08970928fd688425e55f0ddcdeb",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/EVALUATION.md",
+        "bytes": 8251,
+        "git_blob_sha1": "64876f4793c3124ce2dc5445a8b5f82d011a1261",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/LEADERBOARD_E2E.md",
+        "bytes": 5560,
+        "git_blob_sha1": "028f135b5ee886bee7ae22839bcdc2e8af33596d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/METHOD.md",
+        "bytes": 4231,
+        "git_blob_sha1": "400631eab61cb90443c9e46e9302f7910f90a285",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/RESULTS.md",
+        "bytes": 282623,
+        "git_blob_sha1": "3b7c6359a3af1b9983c80fe2e2403fd25f5137f8",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/TABLE_API.md",
+        "bytes": 47722,
+        "git_blob_sha1": "f76ea616d8a52426aaa9c07ec8288e11fe6e71ba",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "docs/TRAINING.md",
+        "bytes": 7923,
+        "git_blob_sha1": "bdd3ae85288e7d83631e5237ba02512888fded7b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/cards/Cargo.toml",
+        "bytes": 203,
+        "git_blob_sha1": "28d18520569f968aa7d32fb589a4acd613f68899",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/cards/src/eval.rs",
+        "bytes": 7735,
+        "git_blob_sha1": "2fd3448a135744e08081d2f2aa46c32a1656f4cc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/cards/src/lib.rs",
+        "bytes": 5410,
+        "git_blob_sha1": "b65446c4c078ceddd9dab7cabd1c5fbb5845d1c8",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/cards/src/rng.rs",
+        "bytes": 3664,
+        "git_blob_sha1": "6073cbbbe959fc6f972b73e9d57d1aabfd3b8e05",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/iso/Cargo.toml",
+        "bytes": 218,
+        "git_blob_sha1": "b45e47ac12b95fdeea18ea664286ec20fd06c2ec",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/iso/examples/bench.rs",
+        "bytes": 1140,
+        "git_blob_sha1": "083e4051936e6566ffe1c932cc351d85e02a50a2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/iso/src/lib.rs",
+        "bytes": 21220,
+        "git_blob_sha1": "6d5d0f1c2bd4d50f0501f5bd296072c83cb44b8c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/iso/tests/iso.rs",
+        "bytes": 6715,
+        "git_blob_sha1": "41938c494709ce3538cb9bc073bf28987fcad2a1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/Cargo.toml",
+        "bytes": 220,
+        "git_blob_sha1": "59b22d26bb547d2d12ca928a8299c6f2458c1cb1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/src/abstraction.rs",
+        "bytes": 39314,
+        "git_blob_sha1": "4a07ac429d650fb9a610b1d91cf74d6ae615696c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/src/lib.rs",
+        "bytes": 15739,
+        "git_blob_sha1": "1ec68afe96053352e07a73424c1c6c8a66853f22",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/src/tree.rs",
+        "bytes": 2731,
+        "git_blob_sha1": "7238264e34627e3e2b4cb389b442a275dd54de24",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/tests/abstraction.rs",
+        "bytes": 6614,
+        "git_blob_sha1": "4ecae940566a0d4b80433f8b15ec1639a197f8b6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/tests/bench.rs",
+        "bytes": 1800,
+        "git_blob_sha1": "1b661bbade2a44e9489c702b2e09bfcc48e6146e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/tests/fuzz.rs",
+        "bytes": 4120,
+        "git_blob_sha1": "92e7a84e2da9152296e2a167e3b99f890985cc23",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "engine/nlhe/tests/rules.rs",
+        "bytes": 7910,
+        "git_blob_sha1": "2701c4f234b49fbf9b3e4b476c91f370f59b6445",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "model-cards/README.md",
+        "bytes": 1083,
+        "git_blob_sha1": "43de701218ba6d38875d547441efc81ed3dcd004",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "model-cards/sharingan-1/README.md",
+        "bytes": 12921,
+        "git_blob_sha1": "222001cd7f8ba58e142fa3b47facb5977190a041",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "model-cards/sharingan-2/README.md",
+        "bytes": 9137,
+        "git_blob_sha1": "48c6d28c3c98dcb34c64f5609bc802053187db3b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/Cargo.toml",
+        "bytes": 116,
+        "git_blob_sha1": "217de7ec7bde0aaf1c786ec292496178bfc9eaa7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/RESULTS.md",
+        "bytes": 1886,
+        "git_blob_sha1": "063ed500d95923c370350d25c6c1869bcf9fb965",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/examples/curves.rs",
+        "bytes": 2037,
+        "git_blob_sha1": "06cd74e5e99fd564e3b496d1ac8f64cea2a6d20d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/cfr.rs",
+        "bytes": 5530,
+        "git_blob_sha1": "a3a7accacd888d6ed90f6d99990690503ecf683f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/eval.rs",
+        "bytes": 4497,
+        "git_blob_sha1": "f0a1300dbb9f27eaede41f1b18d2d0436bba9de9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/game.rs",
+        "bytes": 1687,
+        "git_blob_sha1": "127675db28cf3cb7e1882dffcbea4fd60064fb1a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/kuhn.rs",
+        "bytes": 3645,
+        "git_blob_sha1": "3c1818efd7908bd80fbaeaca7b0a26932e87161b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/leduc.rs",
+        "bytes": 6679,
+        "git_blob_sha1": "e5c0033bb918dd4bf7b99765153796d9d6967e98",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/lib.rs",
+        "bytes": 832,
+        "git_blob_sha1": "d14ada0429a4a94f5f007b715b2e0c2fe14208ef",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/mccfr.rs",
+        "bytes": 8811,
+        "git_blob_sha1": "64d830d7490dff2694e2b67fa8b9cb86b8581816",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/src/tree.rs",
+        "bytes": 5481,
+        "git_blob_sha1": "d41b74fcf664a39d98f5ab0761b2a3bb85779e15",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/cfr-lab/tests/lab.rs",
+        "bytes": 5779,
+        "git_blob_sha1": "130d10ddfe17c1625c9bf52b633c1052f67d01bb",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/experiments/hc-run.sh",
+        "bytes": 517,
+        "git_blob_sha1": "552188d0b31eed34d3a9c183e60639a5fa87f93d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/experiments/hc-show.sh",
+        "bytes": 524,
+        "git_blob_sha1": "fc4b74f539e8068f40bf4db665bfe7624ab4067b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/experiments/probes.sh",
+        "bytes": 1781,
+        "git_blob_sha1": "da07dbbea37e7353e6a2d9134f5d779d6810c6f8",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/experiments/xlate-exploit.sh",
+        "bytes": 718,
+        "git_blob_sha1": "d264143e03761b943e9468caac0b7345be508f1e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/experiments/xlate-summary.py",
+        "bytes": 667,
+        "git_blob_sha1": "d1fd45d99192ebfa7d5f5b5e9699d6e637878747",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/experiments/xlate-wait-then.sh",
+        "bytes": 206,
+        "git_blob_sha1": "4c9b280d5310cc797ed5e852efc6381c188db67f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/Cargo.toml",
+        "bytes": 165,
+        "git_blob_sha1": "2dfb1883f0ccfda0666621ec3879e99bdf1d2c6e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/RESULTS.md",
+        "bytes": 10821,
+        "git_blob_sha1": "0bfe15014862b5b052fd91450d1ccfac31a12807",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/examples/report.rs",
+        "bytes": 4629,
+        "git_blob_sha1": "ad00008e2d196e7e9c73554d896f6d1d87432d6f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/src/beliefs.rs",
+        "bytes": 1936,
+        "git_blob_sha1": "8e898c2dfb1f2a455e48d289d0155638bf48fa5a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/src/blueprint.rs",
+        "bytes": 4223,
+        "git_blob_sha1": "081b11f6d9089af52bc1d212e2316cddbb1f4965",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/src/composite.rs",
+        "bytes": 5701,
+        "git_blob_sha1": "3c24ef704094358c352cd61259bf717f3483ae6f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/src/lib.rs",
+        "bytes": 951,
+        "git_blob_sha1": "fbcdc9c9dc7c75618b57ea5e6d5359e260fdef65",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/src/poker.rs",
+        "bytes": 1671,
+        "git_blob_sha1": "c9b6869469722c8fb098135042ccef788b6a4fbc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/src/subgame.rs",
+        "bytes": 11000,
+        "git_blob_sha1": "18ccd292f48bc11dd232afc50dd01215d37a597e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/src/view.rs",
+        "bytes": 4381,
+        "git_blob_sha1": "9ef0b107e7bae0b041be33fc2bd3d33edb6890c9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "research/search-lab/tests/search.rs",
+        "bytes": 11533,
+        "git_blob_sha1": "fe8d60bec09d6751c5f4c4e89c6cb3645dc2ad68",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/dev.sh",
+        "bytes": 1983,
+        "git_blob_sha1": "da8f89b4d3a65b867e00fa13ead8eac503952b95",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/eval_checkpoint.sh",
+        "bytes": 12368,
+        "git_blob_sha1": "9b0db2dfe13963bea72092714d6b7e9a305b0a37",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/README.md",
+        "bytes": 1776,
+        "git_blob_sha1": "7b0b412be88c168fafeea73026b979ab52ad8432",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/archive/arch",
+        "bytes": 254,
+        "git_blob_sha1": "39948f4336c9f544c93c3860721789452b212c6a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/archive/archive.py",
+        "bytes": 10307,
+        "git_blob_sha1": "1f0cfffe280013fa1af5477ea87879e4c2deed30",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/archive/finish_dev_then_delete.sh",
+        "bytes": 1552,
+        "git_blob_sha1": "ef9436901529bfe7e2c9d36ab54ae52bab901845",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/archive/finish_only.sh",
+        "bytes": 863,
+        "git_blob_sha1": "02cfd8f6b651022edbba0daa17a629fa575ccc2b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/archive/finish_then_delete.sh",
+        "bytes": 1586,
+        "git_blob_sha1": "570879553dab937810c390b2ff20a681c7aa9b83",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/archive/upload_parts.sh",
+        "bytes": 1601,
+        "git_blob_sha1": "812059a9dbbfa6b729178770ef5dc73fe437a52e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/finish-c/box_finish.sh",
+        "bytes": 2868,
+        "git_blob_sha1": "97e1d0d57e3255adbb1ad7e66140479130bd851a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/finish-c/finish_c_watch.sh",
+        "bytes": 3156,
+        "git_blob_sha1": "20942db4c0ef0dd27894289ac2de845c96f15e41",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/infra/inject_key.sh",
+        "bytes": 2719,
+        "git_blob_sha1": "c5acefbb3d5ad656752fe2777a04173641ebbdd6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/media/restore_original.py",
+        "bytes": 2167,
+        "git_blob_sha1": "6628e96a58637ea0443b4285ede43465e0dd0329",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/openpoker-live.sh",
+        "bytes": 840,
+        "git_blob_sha1": "4b4f818d8c50821514e6e82fafe4b7ad6ec18df1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/remote.sh",
+        "bytes": 2053,
+        "git_blob_sha1": "7a09e00c78dbe7c39715a5e1865a40f502728b52",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "scripts/sync-search.sh",
+        "bytes": 865,
+        "git_blob_sha1": "93362df4115e2b9c5ee40e9a4e9ab74fe0dfe5c9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/README.md",
+        "bytes": 3925,
+        "git_blob_sha1": "d62ac880f61e74f92d3fc4b875c4102df86a51de",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/README.md",
+        "bytes": 8363,
+        "git_blob_sha1": "d43a323ddffe06200766e99de17f35ebc665932b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/examples/e2e_min_raise.py",
+        "bytes": 250,
+        "git_blob_sha1": "d9cd631251840b3bdca5dbdb547c3779fa81ee63",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/examples/e2e_near_all_in.py",
+        "bytes": 536,
+        "git_blob_sha1": "f4790934413f101bfc491520583fb5ee0f700672",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/examples/e2e_quickstart.py",
+        "bytes": 363,
+        "git_blob_sha1": "b6b897c69abc6ac1724253221da9eb408898ff39",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/examples/e2e_tag.py",
+        "bytes": 143,
+        "git_blob_sha1": "a92ddb5615dc8648d8157a7868e62360b371a5e6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/examples/llm_example.py",
+        "bytes": 588,
+        "git_blob_sha1": "878725a356b028d0e22faad8f4d5ae0d9a144280",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/examples/quickstart.py",
+        "bytes": 708,
+        "git_blob_sha1": "4244a14f1bab01e0199565d9282607cbe2959d71",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/examples/run_builtin.py",
+        "bytes": 398,
+        "git_blob_sha1": "aff7b427ee9a16b6daa060ca5624026b4696753c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/pyproject.toml",
+        "bytes": 559,
+        "git_blob_sha1": "bbe561fd1fe2c0ee2c2a94834dbf319a94aefe95",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/__init__.py",
+        "bytes": 734,
+        "git_blob_sha1": "217e4fd766e154faff2eb274a497ad476264ecdf",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/bot.py",
+        "bytes": 1227,
+        "git_blob_sha1": "c292797f78a1697bb695917346ba46036832ea10",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/bots/__init__.py",
+        "bytes": 224,
+        "git_blob_sha1": "18febf1afd7cde950749e0fbc79c4feeb4f29b91",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/bots/calling_station.py",
+        "bytes": 318,
+        "git_blob_sha1": "35f634d6875669d711019a4850c702edb1135b1e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/bots/llm_bot.py",
+        "bytes": 2458,
+        "git_blob_sha1": "af9f53a555f879090da919b8a89ba220cab48707",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/bots/random_bot.py",
+        "bytes": 678,
+        "git_blob_sha1": "90ea842103c787875acdb6b01941d0c58d2b9086",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/bots/tight_aggressive.py",
+        "bytes": 1942,
+        "git_blob_sha1": "a411a2b06d2737bb0c03107fb97065ff15104d76",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/cli.py",
+        "bytes": 41782,
+        "git_blob_sha1": "dfe4c3aa538eeeff46f64ae8fa930ba6e2e57396",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/client.py",
+        "bytes": 18464,
+        "git_blob_sha1": "58a578d54324d0633f5ead13d9f5416fda2d066c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/helpers.py",
+        "bytes": 9094,
+        "git_blob_sha1": "f64eb9f68400ca17b850fd35ae582f6e58ded701",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/mock.py",
+        "bytes": 25261,
+        "git_blob_sha1": "75fdcdab9208775eec41b5e599be84b1c8cae8b2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/models.py",
+        "bytes": 14022,
+        "git_blob_sha1": "a8317a2aea7257255f3292b1903cdf7b271d6aad",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/pipe.py",
+        "bytes": 4754,
+        "git_blob_sha1": "54e1c201b66890396fcd956b15887e407dc75c42",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/sharingan/webhook.py",
+        "bytes": 3109,
+        "git_blob_sha1": "2fe638d2b13504e0c8d5f54ba437535c64e85f1d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/tests/conftest.py",
+        "bytes": 3143,
+        "git_blob_sha1": "41ee6b929e0dbf9cb330cf61a94a22988b5d681e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/tests/test_bots.py",
+        "bytes": 2576,
+        "git_blob_sha1": "3996d2db9e4a6b0c3bc026e41525a166fbd324b4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/tests/test_cli.py",
+        "bytes": 23591,
+        "git_blob_sha1": "36b21b5c7b1fc381bfde563e152cc35fcc61eda3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/tests/test_client.py",
+        "bytes": 7820,
+        "git_blob_sha1": "2d63fe60095afe736104e0034971c43a5f1587f0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/tests/test_e2e.py",
+        "bytes": 3267,
+        "git_blob_sha1": "0c2b1a3ec1ffb1f839bbc916a73dee9e1130b5b7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/tests/test_helpers.py",
+        "bytes": 3774,
+        "git_blob_sha1": "5e3e599b68150e53cbeb1ed8c77f6105cecf5731",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/python/tests/test_pipe.py",
+        "bytes": 7418,
+        "git_blob_sha1": "8043d75a1cfab3c0b94a6806d882876177c4cde6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/README.md",
+        "bytes": 3908,
+        "git_blob_sha1": "5b098bcb0537263b11b60eb0e74cc2ebd648a40f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/examples/builtin.ts",
+        "bytes": 474,
+        "git_blob_sha1": "0993c7eb46015caf7dc2fdff95fccaa5b2780b09",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/examples/llm.ts",
+        "bytes": 450,
+        "git_blob_sha1": "21fc2fc9043b3f7f05c8c3a8ae7562a4394e67b4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/examples/quickstart.ts",
+        "bytes": 718,
+        "git_blob_sha1": "0a014a20db7db1264fc98994031d4e903a58f06e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/package.json",
+        "bytes": 956,
+        "git_blob_sha1": "2d35d5be3e97b0adad4a56d9c5df7760bd6adce2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/bot.ts",
+        "bytes": 947,
+        "git_blob_sha1": "7bf96b0de5f655524fccb9274237a0c87f046ed1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/bots/callingStation.ts",
+        "bytes": 336,
+        "git_blob_sha1": "5317bbb6e5a12f59f774d194a49ffc84dda73214",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/bots/index.ts",
+        "bytes": 201,
+        "git_blob_sha1": "0507c1722e4742b96893fc0bf309de5884c25101",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/bots/llm.ts",
+        "bytes": 1437,
+        "git_blob_sha1": "84a9aa1a3a8f83a35d33f4158084c4faec258d8c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/bots/random.ts",
+        "bytes": 954,
+        "git_blob_sha1": "6225c3baa1385a37dad51ce83288d82f186d565d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/bots/tightAggressive.ts",
+        "bytes": 1570,
+        "git_blob_sha1": "caacd06e2668e6da822e7507ffc9b8f8e30abf56",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/client.ts",
+        "bytes": 4453,
+        "git_blob_sha1": "254e7e815a2dc6251290895b0725832e225a857f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/helpers.ts",
+        "bytes": 8138,
+        "git_blob_sha1": "63008c164251ca0debd6a197b25dec0ae31c03ab",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/index.ts",
+        "bytes": 364,
+        "git_blob_sha1": "08c06cc734a813a2bba70cb116d227a1907e57b2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/mock.ts",
+        "bytes": 14114,
+        "git_blob_sha1": "9d6d83512c6e485ff7e8411a97bbb094d7832391",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/runner.ts",
+        "bytes": 10482,
+        "git_blob_sha1": "48b564364951d17df427a63baeea84e886bf9682",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/types.ts",
+        "bytes": 4223,
+        "git_blob_sha1": "726f1d17436866f4313c5186280fdc1a6c1561b7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/src/webhook.ts",
+        "bytes": 2617,
+        "git_blob_sha1": "7d982a2a968bf8409c0d557f8c791fb85587f4a6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/test/bots.test.ts",
+        "bytes": 2387,
+        "git_blob_sha1": "6bc7ac206092bded153f97167ee91e72d886bb98",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/test/fixtures.ts",
+        "bytes": 1798,
+        "git_blob_sha1": "0a824b8c4fb845cf120d745acf997392eb5e493f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/test/helpers.test.ts",
+        "bytes": 2891,
+        "git_blob_sha1": "ef897a9f3df42b0142fe50abe8f660b9e9728649",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/test/runner.test.ts",
+        "bytes": 6663,
+        "git_blob_sha1": "20ab61643456614dbe07e15c714a25140ec06e6b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sdk/typescript/tsconfig.json",
+        "bytes": 312,
+        "git_blob_sha1": "0401d0bfc7e3ff0174457b4055fe2fe4385fe900",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/Cargo.toml",
+        "bytes": 265,
+        "git_blob_sha1": "2839fb195ad4dec2f847b55c95ccd336da640765",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/SEARCH_BUCKETS.md",
+        "bytes": 9640,
+        "git_blob_sha1": "0223dd1918f11e4b44d72aa92e4fd9997afdaa2d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/examples/build_search_buckets.rs",
+        "bytes": 3968,
+        "git_blob_sha1": "727e20f741dad05d990ae78b19c475f19f83d436",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/examples/check_buckets.rs",
+        "bytes": 2386,
+        "git_blob_sha1": "5d9afdfd72bc9cd4ace8f9a2e0fe17b5ed68cf0f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/examples/search_bucket_quality.rs",
+        "bytes": 10041,
+        "git_blob_sha1": "fd23ecc7ded24e813f49d5ce2cc8a52c0d37a6ef",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/src/bin/build_buckets.rs",
+        "bytes": 641,
+        "git_blob_sha1": "1da03f322b598f2a2c556a6cd3bc1e41d8bff373",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/src/equity.rs",
+        "bytes": 7956,
+        "git_blob_sha1": "98d60fb61d16ecb5eeb08693b1a12299f3b41972",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/src/kmeans.rs",
+        "bytes": 7545,
+        "git_blob_sha1": "38f0cb44470c3b9dca65b1857ed1b528a1c299bf",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/src/lib.rs",
+        "bytes": 612,
+        "git_blob_sha1": "550925fd470e30d6076ba92901035b32a415fc25",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/src/search_buckets.rs",
+        "bytes": 40751,
+        "git_blob_sha1": "3dc53fa7e28d7c26f583e38e3bf3aa3bd4c0bacc",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/abstraction/src/tables.rs",
+        "bytes": 10671,
+        "git_blob_sha1": "baf3d71697341003b27ef8d98331647407aff12d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/Cargo.toml",
+        "bytes": 285,
+        "git_blob_sha1": "d2e99d1b827dc1fcb7f3d31c59306d7d160f0403",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/examples/compact_scale.rs",
+        "bytes": 4456,
+        "git_blob_sha1": "d83f120aceef54381525b2b1920acca15c6a1bd1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/examples/compact_verify.rs",
+        "bytes": 2693,
+        "git_blob_sha1": "bcedbe58deac117394e4d18ced316fe902a4fc2e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/examples/save_bench.rs",
+        "bytes": 1211,
+        "git_blob_sha1": "58322c6593657624288706a036566475dd750aa6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/examples/speed.rs",
+        "bytes": 1315,
+        "git_blob_sha1": "a1110700954c25b13872c06ad2eab92816a1522c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/src/compact.rs",
+        "bytes": 39168,
+        "git_blob_sha1": "f435272f8b60dd14be6a0d00333fa3306ab8de10",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/src/io.rs",
+        "bytes": 5413,
+        "git_blob_sha1": "7ffc833b87fbb042581c611d1c2b89b26c89d9fa",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/src/lib.rs",
+        "bytes": 259,
+        "git_blob_sha1": "97cac19c2f3e36dfe44a65c66e0aec81662b3832",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/src/snapshot.rs",
+        "bytes": 10437,
+        "git_blob_sha1": "69b3c7d0c44ae45546edda0cd693444bb2c4d7ce",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/src/store.rs",
+        "bytes": 16341,
+        "git_blob_sha1": "82322cfe70d3fa336d265b5e774e233113015ca4",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/blueprint/src/trainer.rs",
+        "bytes": 13024,
+        "git_blob_sha1": "0fe6a46101b9ff7104416f13e53fdb6db7a7fd95",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/pluribus/Cargo.toml",
+        "bytes": 479,
+        "git_blob_sha1": "09b96f13898a12904397af53e8e2b19827984e87",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/pluribus/EVAL_PIPELINE.md",
+        "bytes": 14569,
+        "git_blob_sha1": "4b53b1b1f7fc5c9f39fc9fd7f4e69d44770c9a82",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/pluribus/src/h2h.rs",
+        "bytes": 4899,
+        "git_blob_sha1": "d859d94d406f055b954ab8472c84a8dcbe4ce8d8",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/pluribus/src/lib.rs",
+        "bytes": 1424,
+        "git_blob_sha1": "a92f584bcba3737f74154fc132b053740ab93dc5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/pluribus/src/live_eval.rs",
+        "bytes": 2671,
+        "git_blob_sha1": "ffd0022603b1bf867cc9c8a554e062db4b8255b0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/pluribus/src/main.rs",
+        "bytes": 14105,
+        "git_blob_sha1": "b003283f3d584b3929a7d55fa36d43c97a834a0f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/pluribus/tests/eval_pipeline.rs",
+        "bytes": 6924,
+        "git_blob_sha1": "920ba155d2b4ba5b25e0b0cfb9480aedc8e60181",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/Cargo.toml",
+        "bytes": 574,
+        "git_blob_sha1": "f3ae6c9f37784d679d36ad2087f398a2c846037e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/RESULTS.md",
+        "bytes": 32299,
+        "git_blob_sha1": "12cf3b206d216123d027cb0c9a3ef14ed4fd7314",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/examples/eval.rs",
+        "bytes": 8525,
+        "git_blob_sha1": "6d829ac8f3e352eabe9bc8cb0c42dbfaec338653",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/examples/gate.rs",
+        "bytes": 11163,
+        "git_blob_sha1": "0b86ebd5d0f1819fecff81bdbd5305b5cccd2c43",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/examples/probe.rs",
+        "bytes": 3598,
+        "git_blob_sha1": "fb8fd633af26eb185fcce14f0967abceaa1a1dc2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/examples/speed.rs",
+        "bytes": 2284,
+        "git_blob_sha1": "c65d1246dfe86558a421b390e17e49ec7721d0f5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/examples/vsbp.rs",
+        "bytes": 8716,
+        "git_blob_sha1": "302d912e84e4bfa66fa8f4b469a8e85823c66990",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/run_experiments.sh",
+        "bytes": 1328,
+        "git_blob_sha1": "947c9e9c00b45b9cca46933b1cb726beeba2a998",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/beliefs.rs",
+        "bytes": 5750,
+        "git_blob_sha1": "6bbe493cd188d8ba500d13fedf3afa874b0eae8a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/bp.rs",
+        "bytes": 8716,
+        "git_blob_sha1": "862add46bca614812cc700c0f2183f9bc3f18122",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/lib.rs",
+        "bytes": 282,
+        "git_blob_sha1": "ffdeef54a26f10b514714e060bc2084869de3904",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/policy.rs",
+        "bytes": 18256,
+        "git_blob_sha1": "a05f1d30b709926e534d96aabe7c2fbb4a685db3",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/solver.rs",
+        "bytes": 34084,
+        "git_blob_sha1": "3399cf87d82fbee5fed274af90f2f5ce70ba2816",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/table.rs",
+        "bytes": 8542,
+        "git_blob_sha1": "d6c18624d5c2a5f7f45e79a2e3560a78828ecae2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/testkit.rs",
+        "bytes": 4214,
+        "git_blob_sha1": "38ac35aa82d2eaab0c3136f81acafe7b6a700075",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/tree.rs",
+        "bytes": 7560,
+        "git_blob_sha1": "219af2eb39009977cc9a397f6cddf233a8913146",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/src/vector.rs",
+        "bytes": 31541,
+        "git_blob_sha1": "bfa4e159a81227bdb4b69419d7394b5b02061c22",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/tests/search.rs",
+        "bytes": 26949,
+        "git_blob_sha1": "4a38113686e8f47426023018cd07bdd09e357ad2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/search/tests/vector.rs",
+        "bytes": 4429,
+        "git_blob_sha1": "bad4a3f09f52d435d10f158d82bed540e7bf017d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/Cargo.toml",
+        "bytes": 871,
+        "git_blob_sha1": "c192396e09ba2d33233985c40cd2858be2c75143",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/README.md",
+        "bytes": 17157,
+        "git_blob_sha1": "e9aa0e92dde2b3240546b38888318eb906612ec5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/api.rs",
+        "bytes": 4984,
+        "git_blob_sha1": "298edeeffa06a70afc23a797a9d0ad2e62c56733",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/config.rs",
+        "bytes": 14104,
+        "git_blob_sha1": "14bb089da780b2bcfbca838492bed444c529161d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/decide.rs",
+        "bytes": 21160,
+        "git_blob_sha1": "f9aab6da65f1edfb773d4cd6d7b4bcc15c45dee1",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/error.rs",
+        "bytes": 1524,
+        "git_blob_sha1": "c40c44faed2b86ccb144ad70c050e324bd933e8f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/lib.rs",
+        "bytes": 788,
+        "git_blob_sha1": "2ae7e66e7848498af4ef46c3cdf13fe888a1c36d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/log.rs",
+        "bytes": 1044,
+        "git_blob_sha1": "f8eeffc5b642748ee2c5f59e2c4cbcd950350e6b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/main.rs",
+        "bytes": 2381,
+        "git_blob_sha1": "5e992da354e8400a0f5853508707d6eebd40fd3d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/replay.rs",
+        "bytes": 34931,
+        "git_blob_sha1": "47bab9dda1ef9c7a83e803d3b8f1ffe771d15377",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/src/server.rs",
+        "bytes": 13818,
+        "git_blob_sha1": "e8deea501b3215fc42a647a39a95b41314f8dbd5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/tests/api.rs",
+        "bytes": 22018,
+        "git_blob_sha1": "747946c09c0acb13a15349b3532e35baa47d109e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/tests/common/mod.rs",
+        "bytes": 14489,
+        "git_blob_sha1": "912dfacb34ee10c9ffe0f24c6b30a814862f8343",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/tests/fallback.rs",
+        "bytes": 3777,
+        "git_blob_sha1": "7addc65dad172218c02fbfc03a845110bd385ea6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/tests/fallback_fuzz.rs",
+        "bytes": 4278,
+        "git_blob_sha1": "8e52b19406653d0b78aa0d7340e37d5c638cbf4c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/tests/fuzz.rs",
+        "bytes": 15579,
+        "git_blob_sha1": "be36ec0311da8f42e6ff6d04e79f47c9f4d4754b",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/tests/probability_caps.rs",
+        "bytes": 5989,
+        "git_blob_sha1": "fd60f8ce66e0d65e8c9168f66c2fdc0d5af816ac",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "sharingan-1/serve/tests/search_source.rs",
+        "bytes": 4979,
+        "git_blob_sha1": "ea42226c3184f09fe43c0625e33da18526ad8fde",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/404.html",
+        "bytes": 742,
+        "git_blob_sha1": "51d7d4b99553702674492d837a8ded34569052c9",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/4795dcf68ee6493896acbb0f42b17aaf.txt",
+        "bytes": 32,
+        "git_blob_sha1": "9abee98597542e20f168ef04ab3f47d1d528dd58",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/_headers",
+        "bytes": 248,
+        "git_blob_sha1": "87e040adcbb15955c8245c32345697ffd9e60276",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/docs/index.html",
+        "bytes": 5853,
+        "git_blob_sha1": "848b0bd41a817521d65993247c703652fc4cec0e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/index.html",
+        "bytes": 7230,
+        "git_blob_sha1": "8b1655884a773816fa5cb78eea31c1c5afe54e7a",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/leaderboard/index.html",
+        "bytes": 1024,
+        "git_blob_sha1": "62c26bbd6f7898c22cdd31b1b44d595b558336a0",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/cfr/index.html",
+        "bytes": 18371,
+        "git_blob_sha1": "c084e2c53173503b188d5eba2433d5c54b80dbd2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/index.html",
+        "bytes": 5468,
+        "git_blob_sha1": "7835bb3cb1e0f7aa0f4462260b4067f53c620f16",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/measuring-poker-bots/index.html",
+        "bytes": 15417,
+        "git_blob_sha1": "3d6eccc9f4f0382b2ac0fb2cd4855bde6db7e9eb",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/open-source-pluribus/index.html",
+        "bytes": 17770,
+        "git_blob_sha1": "1fde50029dea29f5e5adb07bd5d1d6e3506f557f",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/pluribus/index.html",
+        "bytes": 17214,
+        "git_blob_sha1": "5efdaca42e4f30e8bb35b17a37948561ed371839",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/poker-ai-history/index.html",
+        "bytes": 17137,
+        "git_blob_sha1": "15b11206c3b912c041c2d7195951a815339756fb",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/poker-bot/index.html",
+        "bytes": 18878,
+        "git_blob_sha1": "30444f269af8cfa8e8d160d409204f445c0b7d4e",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/poker-solver-vs-bot/index.html",
+        "bytes": 15834,
+        "git_blob_sha1": "7fd931f45491c8cd02309fe10f89dcf9f0631e15",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/sharingan-2/index.html",
+        "bytes": 17106,
+        "git_blob_sha1": "ee4252053c7482bee4e4477fb133b2cb4662d590",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/learn/six-max-poker-ai/index.html",
+        "bytes": 15367,
+        "git_blob_sha1": "0de748293ef9f645b364bf546fd45700e860c288",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/llms.txt",
+        "bytes": 733,
+        "git_blob_sha1": "0f0446944953ba7c8d0c632d9596e4cf12dd6885",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/media/intro-poster.jpg",
+        "bytes": 202940,
+        "git_blob_sha1": "801e7fbfa82b9761cea333ef0d37d09fce3b5958",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/media/intro.mp4",
+        "bytes": 4784945,
+        "git_blob_sha1": "6cd651fe52c07e861341a768570cbbf3be1599ce",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/media/intro.vtt",
+        "bytes": 444,
+        "git_blob_sha1": "a417f8a9db4602b1ea79b4e4c52bc7c52462b1de",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/media/transcript.txt",
+        "bytes": 534,
+        "git_blob_sha1": "55ebf5b826f135a72aa87e3f07a1896abeef0077",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/og.png",
+        "bytes": 24815,
+        "git_blob_sha1": "de430bc030fff825b358257180b05421c49f32b5",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/play/check/check.py",
+        "bytes": 23847,
+        "git_blob_sha1": "a00bf5b9fbf38fa59a339b140241066bc3bb801c",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/play/eval.js",
+        "bytes": 6581,
+        "git_blob_sha1": "4812f5a28bad5427c683dcccc3f54c6bc8f7792d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/play/eval.test.js",
+        "bytes": 5891,
+        "git_blob_sha1": "0632320f637ccd4f7128ab978267cc1c7af264aa",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/play/index.html",
+        "bytes": 1029,
+        "git_blob_sha1": "f4798702b1c5e4d00939d5e15b54451315413205",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/play/play.css",
+        "bytes": 10945,
+        "git_blob_sha1": "15f34923ede3b2ef43a7cf62378306dc29587756",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/play/play.js",
+        "bytes": 66742,
+        "git_blob_sha1": "e007c640a82e217ca086c680a57093894fe6d586",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/robots.txt",
+        "bytes": 68,
+        "git_blob_sha1": "b8712f9e3209f5beb125ae5e99813de6f48d7ea7",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/shared.css",
+        "bytes": 2729,
+        "git_blob_sha1": "4bd282dd45dfe27da42e56820edad52551894fd6",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/shared.js",
+        "bytes": 794,
+        "git_blob_sha1": "6b950262215bdf1c6a87be38e4ec881d71d1314d",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/sitemap.xml",
+        "bytes": 1387,
+        "git_blob_sha1": "cb7bbba6ac43881121ab653236749ed74f7eb5e2",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "site/skill.md",
+        "bytes": 1021,
+        "git_blob_sha1": "a3856adacfef4400933a871518078cdb95668c19",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "skills/poker-sharingan/SKILL.md",
+        "bytes": 1021,
+        "git_blob_sha1": "a3856adacfef4400933a871518078cdb95668c19",
+        "matches_fixed_commit": true
+      },
+      {
+        "path": "wrangler.jsonc",
+        "bytes": 410,
+        "git_blob_sha1": "4f0d2bad1f7d61e0bc13cc856ae1349c046eeb13",
+        "matches_fixed_commit": true
+      }
+    ]
+  },
+  "model": {
+    "repository": "https://huggingface.co/markokraemer/sharingan-2",
+    "revision": "c97c4736260db5b34d5e6ebd0a1544fccb401cf1",
+    "last_modified_metadata": "2026-11-03T02:21:59.000Z",
+    "model_card_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/README.md",
+    "files": [
+      {
+        "name": ".gitattributes",
+        "bytes": 1946,
+        "sha256": null,
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/.gitattributes"
+      },
+      {
+        "name": "README.md",
+        "bytes": 5170,
+        "sha256": null,
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/README.md"
+      },
+      {
+        "name": "SHA256SUMS.models",
+        "bytes": 83,
+        "sha256": null,
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/SHA256SUMS.models"
+      },
+      {
+        "name": "SHA256SUMS.parts",
+        "bytes": 719,
+        "sha256": null,
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/SHA256SUMS.parts"
+      },
+      {
+        "name": "buckets-200.tar",
+        "bytes": 276817920,
+        "sha256": "72c46597e63c6a245037d65989e72e8d03e76078aa758f149a9b2c61694227bc",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/buckets-200.tar"
+      },
+      {
+        "name": "sharingan-2.plcp.part-00",
+        "bytes": 26843545600,
+        "sha256": "16219a1d8dcf1f25370a3a619e98fa89eb416880d62124fb0d16ee4ddcddd4ea",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/sharingan-2.plcp.part-00"
+      },
+      {
+        "name": "sharingan-2.plcp.part-01",
+        "bytes": 26843545600,
+        "sha256": "241e984e5741c2ad5e1d3b7f8ddaf8f73bded3859fd5d77ffd68655158148aff",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/sharingan-2.plcp.part-01"
+      },
+      {
+        "name": "sharingan-2.plcp.part-02",
+        "bytes": 26843545600,
+        "sha256": "4a0b8496dda0337a0808dac0db08a5a6d0318fdb7c16873340ada10023423516",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/sharingan-2.plcp.part-02"
+      },
+      {
+        "name": "sharingan-2.plcp.part-03",
+        "bytes": 26843545600,
+        "sha256": "12de1612b348433a0a64942f32e37c5cb10d9786b4a17aa1cc22331651c66714",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/sharingan-2.plcp.part-03"
+      },
+      {
+        "name": "sharingan-2.plcp.part-04",
+        "bytes": 26843545600,
+        "sha256": "e2c27f2a3cf0f3f10e9745437d39f207776fbcda4c8d6e3bd504c2ecd95d4424",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/sharingan-2.plcp.part-04"
+      },
+      {
+        "name": "sharingan-2.plcp.part-05",
+        "bytes": 26843545600,
+        "sha256": "523af7ea0a676a89b753d7cbf869215afa9cb959186bf5b9c6e1f461f43f2128",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/sharingan-2.plcp.part-05"
+      },
+      {
+        "name": "sharingan-2.plcp.part-06",
+        "bytes": 8844898888,
+        "sha256": "bf370d0be79bf50ef1a783c5509d6e0137af859773317f7b50bd41ddcd22bee5",
+        "pinned_download_url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/sharingan-2.plcp.part-06"
+      }
+    ],
+    "reassembled_bytes": 169906172488,
+    "advertised_reassembled_sha256": "0f57b29605cb0fc5f2ecf4c1fcb266df6321d8459784b1577a30d54bb94c5b8f",
+    "full_model_checksum_verified": false,
+    "checksum_limitation": "An advertised SHA256 is provenance metadata, not local verification. Partial range bytes cannot verify the whole file or its 25GiB parts. Full model SHA256 requires all 169906172488 bytes in correct concatenation order.",
+    "format": "Uncompressed PLCP1 compact quantized policy, 4096-aligned little-endian sections; split parts, not archive compression.",
+    "training_card_claim": "Blueprint C at 1.83e11 iterations;6max100BB;medium;169 lossless preflop +200 per postflop street; no real-time search weights"
+  },
+  "buckets": {
+    "archive": "buckets-200.tar",
+    "bytes": 276817920,
+    "advertised_sha256": "72c46597e63c6a245037d65989e72e8d03e76078aa758f149a9b2c61694227bc",
+    "url": "https://huggingface.co/markokraemer/sharingan-2/resolve/c97c4736260db5b34d5e6ebd0a1544fccb401cf1/buckets-200.tar",
+    "compression": "Published .tar (not .tar.gz); actual archive headers/content not inspected in this audit.",
+    "same_as_sharingan1": true,
+    "required_files": [
+      "meta.txt",
+      "flop.u16",
+      "turn.u16",
+      "river.u16"
+    ],
+    "meta_expected": "buckets 200 200 200",
+    "payload_format": "u16 little-endian bucket per suit-isomorphism class; HandIndexer [2,3],[2,4],[2,5]. Loader checks row counts but does NOT authenticate semantic bucket contents.",
+    "full_archive_checksum_verified": false,
+    "synthetic_forbidden": "experiments/generated/sharingan-runtime-v1/buckets-synthetic is synthetic test data and cannot be used as real abstraction.",
+    "references": [
+      {
+        "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\data\\README.md",
+        "lines": "5-17",
+        "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/data/README.md"
+      },
+      {
+        "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\sharingan-1\\abstraction\\src\\tables.rs",
+        "lines": "38-88",
+        "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/abstraction/src/tables.rs"
+      }
+    ]
+  },
+  "rules": {
+    "matched_requested_upstream_profile": true,
+    "players": 6,
+    "starting_stack_per_player": 10000,
+    "small_blind": 50,
+    "big_blind": 100,
+    "tick_bb": 0.01,
+    "ante": 0,
+    "straddle": 0,
+    "rake": 0,
+    "seat_convention": "SB0 BB1 UTG2 HJ3 CO4 BTN5;preflop first2;postflop first live non-allin starting0. Rotate player IDs around these engine seats between hands if desired.",
+    "odd_chip": "Per side-pot layer, split integer share and assign remaining 1-chip units to tied eligible winners starting left of button: engine seats0,1,...5. Net utilities sum0.",
+    "stack_reset": "Use fresh State::new(GameConfig::new(6)) every hand for exact100BB blueprint distribution; do not carry winnings into subsequent starting stacks.",
+    "production_difference": "Original application is8seats,SB100/BB200/UTGstraddle400 at0.005BB ticks,5%rake/cap5BB; none of those original settings match the official model. Run experiment in isolated upstream6max profile only.",
+    "references": [
+      {
+        "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\engine\\nlhe\\src\\lib.rs",
+        "lines": "1-20,67-88,171-199,429-481",
+        "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/lib.rs"
+      }
+    ]
+  },
+  "medium_menu": {
+    "pot_fraction_definition": "raise_to = cur_bet + frac*(pot+call), rounded to integer chip, clamped to legal bounds;ascending deduped;allin last",
+    "preflop_by_raise_depth": [
+      [
+        0.4,
+        0.5,
+        0.6,
+        0.75,
+        1,
+        1.5,
+        2,
+        3
+      ],
+      [
+        0.5,
+        0.75,
+        1,
+        1.5
+      ],
+      [
+        0.75,
+        1.25
+      ],
+      []
+    ],
+    "flop_by_raise_depth": [
+      [
+        0.33,
+        0.5,
+        1
+      ],
+      [
+        0.5,
+        1
+      ]
+    ],
+    "turn_river_by_raise_depth": [
+      [
+        0.5,
+        1
+      ],
+      [
+        1
+      ]
+    ],
+    "deeper_depths": "Repeat final depth menu",
+    "all_in": true,
+    "max_raises_per_street": [
+      4,
+      3,
+      3,
+      3
+    ],
+    "references": [
+      {
+        "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\arena\\bench\\src\\bp.rs",
+        "lines": "78-91",
+        "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/bp.rs"
+      },
+      {
+        "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\engine\\nlhe\\src\\abstraction.rs",
+        "lines": "154-188",
+        "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/abstraction.rs"
+      }
+    ]
+  },
+  "actual_policy_flow": [
+    {
+      "step": "Replay observed public actions through Shadow;abstract action index sequence determines node;street boundaries implicit",
+      "references": [
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\engine\\nlhe\\src\\abstraction.rs",
+          "lines": "190-257,482-700",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/abstraction.rs"
+        },
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\arena\\bench\\src\\bp.rs",
+          "lines": "270-287",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/bp.rs"
+        }
+      ]
+    },
+    {
+      "step": "Bucket from actual private hole and currently visible board;169 preflop otherwise downloaded table class",
+      "references": [
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\arena\\bench\\src\\bp.rs",
+          "lines": "34-59,323-327",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/bp.rs"
+        },
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\sharingan-1\\abstraction\\src\\tables.rs",
+          "lines": "38-51",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/abstraction/src/tables.rs"
+        }
+      ]
+    },
+    {
+      "step": "History rolling64 hash seed0x243F6A8885A308D3;each action index rotate_left23 xor(index+1),multiply golden ratio constant,xor>>29;infoset_key mixes history and bucket into nonzero64bit key",
+      "references": [
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\engine\\nlhe\\src\\abstraction.rs",
+          "lines": "190-249",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/abstraction.rs"
+        },
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\sharingan-1\\blueprint\\src\\store.rs",
+          "lines": "41-49",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/store.rs"
+        }
+      ]
+    },
+    {
+      "step": "Compact directory indexed by high key bits,binary-search sorted keys,na per entry,base every64 entries;probability u8/255;wrong action count or missing givesfalse",
+      "references": [
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\sharingan-1\\blueprint\\src\\compact.rs",
+          "lines": "1-28,280-340",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/compact.rs"
+        }
+      ]
+    },
+    {
+      "step": "BlueprintPolicy silently substitutes fallback on shadow desync or absent/wrong-count record;on success maps probabilities to ordered legal actions. Current keep_sync defaulttrue -> strength heuristic fallback;legacy passive check/call.",
+      "references": [
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\arena\\bench\\src\\bp.rs",
+          "lines": "289-371",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/bp.rs"
+        },
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\engine\\nlhe\\src\\abstraction.rs",
+          "lines": "405-431",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/engine/nlhe/src/abstraction.rs"
+        }
+      ]
+    },
+    {
+      "step": "Serve source=blueprint with searchdisabled does not certify no inner fallback;must audit raw source lookup found and menu/actioncount at every decision",
+      "references": [
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\sharingan-1\\serve\\src\\decide.rs",
+          "lines": "312-348",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/serve/src/decide.rs"
+        },
+        {
+          "file": "C:\\Users\\Administrator\\.codex\\cache\\eightzoom-research\\poker-sharingan-main\\arena\\bench\\src\\bp.rs",
+          "lines": "308-356",
+          "fixed_source_url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/arena/bench/src/bp.rs"
+        }
+      ]
+    }
+  ],
+  "pure_blueprint_200_hand_constraints": [
+    "Authenticate downloaded real bucket archive against pinned SHA256 before extraction;table dimensions alone cannot prove real data.",
+    "Use full model or provenance-honest range-backed reads from pinned official parts; never describe ranges as full-file-checksum verified.",
+    "Exactly six players,10000chips each fresh hand,50/100blinds,noante,straddle,rake,engine seatorder.",
+    "Medium sizing all seats; sampled only from positive-probability valid blueprint entries, no off-menu action translation.",
+    "Use upstream key/hash/bucketer/compactdecoder semantics;no search,training,new strategy/heuristic,coarse/synthetic abstraction or random fallback.",
+    "For every decision require sync_reason==0, actual Compact keyfound, q length equals ordered menu action count, sum(q)==255;record history,bucket,key,recordindex,qbytes,actions,sampledindex and provenance.",
+    "On missing/desync/invalidrow/networkerror stop and report incomplete; do not count heuristic-fallback continuation as pure blueprint.",
+    "200 completed hands is a runtime/integrity smoke test,not statistical strength or exploitability evidence."
+  ],
+  "metadata_provenance": [
+    {
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\progressive-pluribus-phase0\\hf2_metadata.json",
+      "bytes": 3201,
+      "sha256": "30e83b1262451b74fdc8819b05e261a4b2452148ae070518e56e8f179c14f30b"
+    },
+    {
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\progressive-pluribus-phase0\\hf2_README_md",
+      "bytes": 5170,
+      "sha256": "c33818a1702ffe9f6744cbab30895edea699dca5b60d915cedab9b554fb3da10"
+    },
+    {
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\progressive-pluribus-phase0\\hf2_SHA256SUMS_models",
+      "bytes": 83,
+      "sha256": "0b2f817bafe8e9a73ee730b7dbcc1ea6323256102798c8694fb023967e37f066"
+    },
+    {
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\progressive-pluribus-phase0\\hf2_SHA256SUMS_parts",
+      "bytes": 719,
+      "sha256": "e6756fdfa09f4f7b2f46461e6acaeee78dd4a309e5c10c4cbd813d27be89ab16"
+    },
+    {
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\progressive-pluribus-phase0\\hf1_metadata.json",
+      "bytes": 6269,
+      "sha256": "c2f430200a87706fb28247d635286a18039590ccd00862866b3ea4168cc7dbdb"
+    },
+    {
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\progressive-pluribus-phase0\\source-cache-verification.json",
+      "bytes": 98716,
+      "sha256": "acb97100f095d41471df59f4ef246072886f272c154f22deeadf8ece2e12ca3f"
+    }
+  ]
+}

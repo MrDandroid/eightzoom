@@ -1,0 +1,907 @@
+[
+  {
+    "actions": [
+      {
+        "kind": "fold"
+      },
+      {
+        "kind": "call"
+      },
+      {
+        "kind": "raise",
+        "to": 240
+      },
+      {
+        "kind": "raise",
+        "to": 275
+      },
+      {
+        "kind": "raise",
+        "to": 310
+      },
+      {
+        "kind": "raise",
+        "to": 363
+      },
+      {
+        "kind": "raise",
+        "to": 450
+      },
+      {
+        "kind": "raise",
+        "to": 625
+      },
+      {
+        "kind": "raise",
+        "to": 800
+      },
+      {
+        "kind": "raise",
+        "to": 1150
+      },
+      {
+        "kind": "raise",
+        "to": 10000
+      }
+    ],
+    "batch_access_proof_ns": 5211000,
+    "batch_map_open_ns": 4584500,
+    "batch_native_window_ns": 56508800,
+    "board": [],
+    "bucket": 67,
+    "event": "result",
+    "f32_bits": [
+      0,
+      1030811890,
+      1037095122,
+      1033937057,
+      1035516089,
+      1048115450,
+      1050977445,
+      1036568778,
+      1006665857,
+      0,
+      0
+    ],
+    "final_concrete_actions": [
+      {
+        "kind": "fold"
+      },
+      {
+        "kind": "call"
+      },
+      {
+        "kind": "raise",
+        "to": 240
+      },
+      {
+        "kind": "raise",
+        "to": 275
+      },
+      {
+        "kind": "raise",
+        "to": 310
+      },
+      {
+        "kind": "raise",
+        "to": 363
+      },
+      {
+        "kind": "raise",
+        "to": 450
+      },
+      {
+        "kind": "raise",
+        "to": 625
+      },
+      {
+        "kind": "raise",
+        "to": 800
+      },
+      {
+        "kind": "raise",
+        "to": 1150
+      },
+      {
+        "kind": "raise",
+        "to": 10000
+      }
+    ],
+    "final_normalized_action_probs": [
+      0.0,
+      0.058823530233519876,
+      0.10196078772492251,
+      0.07843137116116643,
+      0.09019607571775437,
+      0.24313725730513813,
+      0.32156862101572437,
+      0.0980392195393932,
+      0.007843137302381148,
+      0.0,
+      0.0
+    ],
+    "folded": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "hand": 101,
+    "history": 6162260427861051320,
+    "hole": [
+      37,
+      41
+    ],
+    "id": "101:1",
+    "index": 1519679220,
+    "key": 1933729354574498453,
+    "mismatch_rejected_unchanged": true,
+    "native_find_ns": 486800,
+    "native_probs_ns": 600,
+    "norm": 1.0000000530853868,
+    "offsets": {
+      "base": 134958833368,
+      "blob_end": 140074379852,
+      "blob_start": 140074379841,
+      "directory": 450235544,
+      "key": 16452409248,
+      "key_end": 16452409456,
+      "key_start": 16452409216,
+      "na_end": 121791452917,
+      "na_start": 121791452864
+    },
+    "ply": 1,
+    "pot": 250,
+    "probs": [
+      0.0,
+      0.05882353335618973,
+      0.10196079313755035,
+      0.0784313753247261,
+      0.09019608050584793,
+      0.24313727021217346,
+      0.32156863808631897,
+      0.09803922474384308,
+      0.007843137718737125,
+      0.0,
+      0.0
+    ],
+    "public_history": [
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 2,
+        "street": 0
+      }
+    ],
+    "raw_q": [
+      0,
+      15,
+      26,
+      20,
+      23,
+      62,
+      82,
+      25,
+      2,
+      0,
+      0
+    ],
+    "sample_uniform": 0.14563637944941954,
+    "sampled_dist_index": 2,
+    "seat": 3,
+    "selected_action": {
+      "kind": "raise",
+      "to": 240
+    },
+    "selected_index": 2,
+    "stacks": [
+      9950,
+      9900,
+      9900,
+      10000,
+      10000,
+      10000
+    ],
+    "status": "found",
+    "street": 0,
+    "street_bets": [
+      50,
+      100,
+      100,
+      0,
+      0,
+      0
+    ],
+    "hole_cards": [
+      "Jd",
+      "Qd"
+    ],
+    "board_cards": [],
+    "hole_class": "QJs"
+  },
+  {
+    "actions": [
+      {
+        "kind": "check"
+      },
+      {
+        "kind": "raise",
+        "to": 165
+      },
+      {
+        "kind": "raise",
+        "to": 250
+      },
+      {
+        "kind": "raise",
+        "to": 500
+      },
+      {
+        "kind": "raise",
+        "to": 9775
+      }
+    ],
+    "batch_access_proof_ns": 7385600,
+    "batch_map_open_ns": 5515800,
+    "batch_native_window_ns": 57388100,
+    "board": [
+      0,
+      31,
+      6
+    ],
+    "bucket": 192,
+    "event": "result",
+    "f32_bits": [
+      1041272977,
+      1052819650,
+      1048115450,
+      1047852278,
+      0
+    ],
+    "final_concrete_actions": [
+      {
+        "kind": "check"
+      },
+      {
+        "kind": "raise",
+        "to": 165
+      },
+      {
+        "kind": "raise",
+        "to": 250
+      },
+      {
+        "kind": "raise",
+        "to": 500
+      },
+      {
+        "kind": "raise",
+        "to": 9775
+      }
+    ],
+    "final_normalized_action_probs": [
+      0.14117646655615668,
+      0.37647059735129795,
+      0.24313725209703654,
+      0.23921568399550885,
+      0.0
+    ],
+    "folded": [
+      true,
+      false,
+      true,
+      true,
+      false,
+      true
+    ],
+    "hand": 156,
+    "history": 13745418984914694130,
+    "hole": [
+      47,
+      46
+    ],
+    "id": "156:7",
+    "index": 8234690396,
+    "key": 10478156657041182819,
+    "mismatch_rejected_unchanged": true,
+    "native_find_ns": 419700,
+    "native_probs_ns": 500,
+    "norm": 1.000000074505806,
+    "offsets": {
+      "base": 135798209768,
+      "blob_end": 155510476713,
+      "blob_start": 155510476708,
+      "directory": 2439640048,
+      "key": 70172498656,
+      "key_end": 70172498720,
+      "key_start": 70172498488,
+      "na_end": 128506464093,
+      "na_start": 128506464064
+    },
+    "ply": 7,
+    "pot": 500,
+    "probs": [
+      0.1411764770746231,
+      0.3764706254005432,
+      0.24313727021217346,
+      0.2392157018184662,
+      0.0
+    ],
+    "public_history": [
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 2,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 3,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "raise",
+          "to": 225
+        },
+        "index": 3,
+        "seat": 4,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 5,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 0,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 1,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "check"
+        },
+        "index": 0,
+        "seat": 1,
+        "street": 1
+      }
+    ],
+    "raw_q": [
+      36,
+      96,
+      62,
+      61,
+      0
+    ],
+    "sample_uniform": 0.47962903085065434,
+    "sampled_dist_index": 1,
+    "seat": 4,
+    "selected_action": {
+      "kind": "raise",
+      "to": 165
+    },
+    "selected_index": 1,
+    "stacks": [
+      9950,
+      9775,
+      10000,
+      10000,
+      9775,
+      10000
+    ],
+    "status": "found",
+    "street": 1,
+    "street_bets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hole_cards": [
+      "Ks",
+      "Kh"
+    ],
+    "board_cards": [
+      "2c",
+      "9s",
+      "3h"
+    ],
+    "hole_class": "KK"
+  },
+  {
+    "actions": [
+      {
+        "kind": "check"
+      },
+      {
+        "kind": "raise",
+        "to": 450
+      },
+      {
+        "kind": "raise",
+        "to": 900
+      },
+      {
+        "kind": "raise",
+        "to": 9575
+      }
+    ],
+    "batch_access_proof_ns": 1415600,
+    "batch_map_open_ns": 3593700,
+    "batch_native_window_ns": 50577700,
+    "board": [
+      22,
+      10,
+      5,
+      2
+    ],
+    "bucket": 15,
+    "event": "result",
+    "f32_bits": [
+      1053082822,
+      1051503789,
+      1049529999,
+      0
+    ],
+    "final_concrete_actions": [
+      {
+        "kind": "check"
+      },
+      {
+        "kind": "raise",
+        "to": 450
+      },
+      {
+        "kind": "raise",
+        "to": 900
+      },
+      {
+        "kind": "raise",
+        "to": 9575
+      }
+    ],
+    "final_normalized_action_probs": [
+      0.3843137392810739,
+      0.3372548915591901,
+      0.2784313691597361,
+      0.0
+    ],
+    "folded": [
+      true,
+      false,
+      true,
+      true,
+      true,
+      false
+    ],
+    "hand": 5,
+    "history": 3222493481047580050,
+    "hole": [
+      28,
+      37
+    ],
+    "id": "5:10",
+    "index": 3902779773,
+    "key": 4966113823320653889,
+    "mismatch_rejected_unchanged": true,
+    "native_find_ns": 774600,
+    "native_probs_ns": 500,
+    "norm": 1.0000000596046448,
+    "offsets": {
+      "base": 135256720936,
+      "blob_end": 145552521134,
+      "blob_start": 145552521130,
+      "directory": 1156267568,
+      "key": 35517213672,
+      "key_end": 35517213752,
+      "key_start": 35517213544,
+      "na_end": 124174553470,
+      "na_start": 124174553408
+    },
+    "ply": 10,
+    "pot": 900,
+    "probs": [
+      0.38431376218795776,
+      0.33725491166114807,
+      0.27843138575553894,
+      0.0
+    ],
+    "public_history": [
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 2,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 3,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 4,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "raise",
+          "to": 200
+        },
+        "index": 2,
+        "seat": 5,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 0,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 1,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "check"
+        },
+        "index": 0,
+        "seat": 1,
+        "street": 1
+      },
+      {
+        "action": {
+          "kind": "raise",
+          "to": 225
+        },
+        "index": 2,
+        "seat": 5,
+        "street": 1
+      },
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 1,
+        "street": 1
+      },
+      {
+        "action": {
+          "kind": "check"
+        },
+        "index": 0,
+        "seat": 1,
+        "street": 2
+      }
+    ],
+    "raw_q": [
+      98,
+      86,
+      71,
+      0
+    ],
+    "sample_uniform": 0.6520873429039274,
+    "sampled_dist_index": 1,
+    "seat": 5,
+    "selected_action": {
+      "kind": "raise",
+      "to": 450
+    },
+    "selected_index": 1,
+    "stacks": [
+      9950,
+      9575,
+      10000,
+      10000,
+      10000,
+      9575
+    ],
+    "status": "found",
+    "street": 2,
+    "street_bets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hole_cards": [
+      "9c",
+      "Jd"
+    ],
+    "board_cards": [
+      "7h",
+      "4h",
+      "3d",
+      "2h"
+    ],
+    "hole_class": "J9o"
+  },
+  {
+    "actions": [
+      {
+        "kind": "check"
+      },
+      {
+        "kind": "raise",
+        "to": 1328
+      },
+      {
+        "kind": "raise",
+        "to": 2656
+      },
+      {
+        "kind": "raise",
+        "to": 8822
+      }
+    ],
+    "batch_access_proof_ns": 4969600,
+    "batch_map_open_ns": 4294000,
+    "batch_native_window_ns": 70739100,
+    "board": [
+      35,
+      33,
+      13,
+      24,
+      15
+    ],
+    "bucket": 199,
+    "event": "result",
+    "f32_bits": [
+      1049793171,
+      1047589106,
+      1047062762,
+      1048608897
+    ],
+    "final_concrete_actions": [
+      {
+        "kind": "check"
+      },
+      {
+        "kind": "raise",
+        "to": 1328
+      },
+      {
+        "kind": "raise",
+        "to": 2656
+      },
+      {
+        "kind": "raise",
+        "to": 8822
+      }
+    ],
+    "final_normalized_action_probs": [
+      0.28627450547966327,
+      0.2352941194001365,
+      0.2274509830802093,
+      0.2509803920399909
+    ],
+    "folded": [
+      true,
+      false,
+      false,
+      true,
+      true,
+      true
+    ],
+    "hand": 3,
+    "history": 11547252766591248607,
+    "hole": [
+      12,
+      14
+    ],
+    "id": "3:12",
+    "index": 6468754180,
+    "key": 8231115799652817843,
+    "mismatch_rejected_unchanged": true,
+    "native_find_ns": 412700,
+    "native_probs_ns": 700,
+    "norm": 1.0000000596046448,
+    "offsets": {
+      "base": 135577467744,
+      "blob_end": 151451033297,
+      "blob_start": 151451033293,
+      "directory": 1916460080,
+      "key": 56045008928,
+      "key_end": 56045008992,
+      "key_start": 56045008736,
+      "na_end": 126740527877,
+      "na_start": 126740527872
+    },
+    "ply": 12,
+    "pot": 2656,
+    "probs": [
+      0.2862745225429535,
+      0.2352941334247589,
+      0.22745099663734436,
+      0.250980406999588
+    ],
+    "public_history": [
+      {
+        "action": {
+          "kind": "raise",
+          "to": 250
+        },
+        "index": 4,
+        "seat": 2,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 3,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 4,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 5,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 0,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 1,
+        "street": 0
+      },
+      {
+        "action": {
+          "kind": "check"
+        },
+        "index": 0,
+        "seat": 1,
+        "street": 1
+      },
+      {
+        "action": {
+          "kind": "raise",
+          "to": 264
+        },
+        "index": 1,
+        "seat": 2,
+        "street": 1
+      },
+      {
+        "action": {
+          "kind": "fold"
+        },
+        "index": 0,
+        "seat": 5,
+        "street": 1
+      },
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 1,
+        "street": 1
+      },
+      {
+        "action": {
+          "kind": "raise",
+          "to": 664
+        },
+        "index": 1,
+        "seat": 1,
+        "street": 2
+      },
+      {
+        "action": {
+          "kind": "call"
+        },
+        "index": 1,
+        "seat": 2,
+        "street": 2
+      }
+    ],
+    "raw_q": [
+      73,
+      60,
+      58,
+      64
+    ],
+    "sample_uniform": 0.11683625650780916,
+    "sampled_dist_index": 0,
+    "seat": 1,
+    "selected_action": {
+      "kind": "check"
+    },
+    "selected_index": 0,
+    "stacks": [
+      9950,
+      8822,
+      8822,
+      10000,
+      10000,
+      9750
+    ],
+    "status": "found",
+    "street": 3,
+    "street_bets": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hole_cards": [
+      "5c",
+      "5h"
+    ],
+    "board_cards": [
+      "Ts",
+      "Td",
+      "5d",
+      "8c",
+      "5s"
+    ],
+    "hole_class": "55"
+  }
+]

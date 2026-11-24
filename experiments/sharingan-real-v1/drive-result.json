@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "aborted": 0,
+    "ante": 0,
+    "attempted": 200,
+    "big_blind": 100,
+    "completed": 200,
+    "context_seed_base": 6001118325144176384,
+    "decisions": 1913,
+    "event": "summary",
+    "fallback_actions": 0,
+    "mode": "drive",
+    "players": 6,
+    "policy": "actual_upstream_Compact_only",
+    "rake": 0,
+    "sizing": "medium",
+    "small_blind": 50,
+    "stack": 10000,
+    "straddle": 0
+  },
+  "found": 1913,
+  "missing_or_invalid": 0,
+  "wall_seconds": 1074.8024790287018,
+  "peak_native_rss_observed_bytes": 289112064,
+  "cpu_last_sample": {
+    "user": 0.234375,
+    "system": 0.78125,
+    "children_user": 0.0,
+    "children_system": 0.0
+  },
+  "download_body_bytes": 313231360,
+  "actual_cached_pages": 8890,
+  "rounds": 65,
+  "physical_device_deltas": {
+    "PhysicalDrive0": {
+      "read_bytes": 96630272,
+      "write_bytes": 905175040,
+      "read_count": 6054,
+      "write_count": 39462
+    },
+    "PhysicalDrive1": {
+      "read_bytes": 354226176,
+      "write_bytes": 605402624,
+      "read_count": 11189,
+      "write_count": 23651
+    }
+  }
+}

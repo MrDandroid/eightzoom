@@ -1,0 +1,33 @@
+{
+  "mode": "drive",
+  "equal_input_output_records": 1913,
+  "all_equal": true,
+  "summary": {
+    "aborted": 0,
+    "ante": 0,
+    "attempted": 200,
+    "big_blind": 100,
+    "completed": 200,
+    "context_seed_base": 6001118325144176384,
+    "decisions": 1913,
+    "event": "summary",
+    "fallback_actions": 0,
+    "mode": "drive",
+    "players": 6,
+    "policy": "actual_upstream_Compact_only",
+    "rake": 0,
+    "sizing": "medium",
+    "small_blind": 50,
+    "stack": 10000,
+    "straddle": 0
+  },
+  "network_bytes": 0,
+  "elapsed_seconds": 20.836926500312984,
+  "cache_verified_pages": 8314,
+  "cached_batch_response_ms": {
+    "p50": 243.15180024132133,
+    "p95": 533.4781999699771,
+    "p99": 602.2622999735177
+  },
+  "latency_scope": "per result from receipt of32-way(192forquery)batch request; includes offline page verification, ack, native proof/map/lookup and IPC; all required real pages cached"
+}
