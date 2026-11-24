@@ -184,9 +184,23 @@ pub struct ExportReport {
     pub postflop_unknown_street: AverageCounts,
 }
 
+// Each worker updates a separate cache-line-aligned shard. Keep atomics even though the
+// normal par_scan path owns a worker index: unexpected pool/index reuse remains race-free.
+#[repr(align(128))]
+struct ReportShard([[AtomicU64; 7]; 2]);
+
+impl ReportShard {
+    fn new() -> Self {
+        Self(std::array::from_fn(|_| std::array::from_fn(|_| AtomicU64::new(0))))
+    }
+}
+
 /// Modify only a loaded export copy. Empty averages remain zero in the pure mode.
 pub fn export_with_mode(store: &Store, sums_path: Option<&Path>, mode: ExportMode) -> io::Result<ExportReport> {
-    let counters: [[AtomicU64; 7]; 2] = std::array::from_fn(|_| std::array::from_fn(|_| AtomicU64::new(0)));
+    // Rayon uses the caller's active pool, or the global pool outside a worker. Each
+    // export invocation owns its shards; separate pools/invocations never share them.
+    let counters: Vec<ReportShard> = (0..rayon::current_num_threads()).map(|_| ReportShard::new()).collect();
+    let fallback = ReportShard::new();
     let used = store.used_slots();
     let f = match sums_path {
         Some(p) if p.exists() => Some(File::open(p)?),
@@ -213,7 +227,10 @@ pub fn export_with_mode(store: &Store, sums_path: Option<&Path>, mode: ExportMod
             let mut p = [0f32; 32];
             let covered = !s.with_avg && hdr.used.iter().any(|&u| u > s.offset) && (0..n).any(|a| sums[base + a] > 0);
             let phi_nonempty = s.with_avg && store.avg(s).iter().map(|v| i64::from(v.load(Relaxed))).sum::<i64>() > 0;
-            let group = &counters[usize::from(!s.with_avg)];
+            // Checked lookup also supports a non-worker callback or a foreign pool with
+            // a larger index. Such callbacks share the safe atomic fallback shard.
+            let shard = rayon::current_thread_index().and_then(|i| counters.get(i)).unwrap_or(&fallback);
+            let group = &shard.0[usize::from(!s.with_avg)];
             group[0].fetch_add(1, Relaxed);
             group[if covered || phi_nonempty { 1 } else { 2 }].fetch_add(1, Relaxed);
             if phi_nonempty { group[3].fetch_add(1, Relaxed); }
@@ -243,12 +260,14 @@ pub fn export_with_mode(store: &Store, sums_path: Option<&Path>, mode: ExportMod
         lo = hi;
     }
     let read_counts = |row: usize| {
-        let c = &counters[row];
+        // Every par_scan has joined before reduction, so all callbacks are complete.
+        let c: [u64; 7] = std::array::from_fn(|column| counters.iter().chain(std::iter::once(&fallback))
+            .map(|shard| shard.0[row][column].load(Relaxed)).sum());
         AverageCounts {
-            infosets: c[0].load(Relaxed), average_nonempty: c[1].load(Relaxed),
-            average_empty: c[2].load(Relaxed), phi_nonempty: c[3].load(Relaxed),
-            snapshot_nonempty: c[4].load(Relaxed), current_positive_fallback: c[5].load(Relaxed),
-            uniform_empty: c[6].load(Relaxed),
+            infosets: c[0], average_nonempty: c[1],
+            average_empty: c[2], phi_nonempty: c[3],
+            snapshot_nonempty: c[4], current_positive_fallback: c[5],
+            uniform_empty: c[6],
         }
     };
     Ok(ExportReport { preflop: read_counts(0), postflop_unknown_street: read_counts(1) })
