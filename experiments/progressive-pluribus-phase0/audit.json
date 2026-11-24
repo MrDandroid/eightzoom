@@ -1,0 +1,50 @@
+{
+  "format": "progressive-pluribus-phase0-audit-v1",
+  "created_utc": "2026-11-24T03:02:40.681202+00:00",
+  "phase0_preparation": "COMPLETE",
+  "six_max_baseline_reproduction": "INCONCLUSIVE",
+  "eight_max_migration_allowed": false,
+  "source_commit": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "source_blobs_verified_unchanged": 422,
+  "models_downloaded": false,
+  "model_payload_hashes_verified": false,
+  "bucket_payload_downloaded": false,
+  "training_started": false,
+  "search_started": false,
+  "server_started": false,
+  "production_strategy_modified": false,
+  "paid_api_spend_usd": 0,
+  "cloud_resources_purchased": false,
+  "hardware_record": "hardware.json",
+  "resource_ledger": "resource-ledger.json",
+  "executed_checks": {
+    "windows_blueprint_cargo_check": {
+      "exit_code": 101,
+      "errors": 14,
+      "cause": "Unix fd/FileExt APIs unavailable on Windows"
+    },
+    "default_profile_tests": {
+      "cards_passed": 9,
+      "iso_passed": 4,
+      "iso_failed": 3,
+      "nlhe_not_reached": true
+    },
+    "release_profile_tests": {
+      "passed": 44,
+      "failed": 0
+    },
+    "model_loading_memory_and_latency": "NOT_MEASURED",
+    "training_throughput": "NOT_MEASURED",
+    "new_blueprint_returns": "NOT_MEASURED"
+  },
+  "next_single_proposed_work": "Linux six-max released-weight pure-Blueprint loading and bounded resource/evaluation workflow verification; not started",
+  "unresolved": [
+    "Linux runtime absent",
+    "weight and bucket payloads not downloaded/verified",
+    "released training-state checkpoint not provided",
+    "debug full-history iso path overflow",
+    "average-policy mathematical check and fault-injection resume not executed",
+    "published-return reproduction and independent learning not executed",
+    "six-to-eight state migration not established"
+  ]
+}

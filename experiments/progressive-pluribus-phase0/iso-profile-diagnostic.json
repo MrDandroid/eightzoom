@@ -1,0 +1,14 @@
+{
+  "scope": "Independent integer arithmetic explains observed debug overflow; no upstream patch and no proof about all indexed values",
+  "u64_max": 18446744073709551615,
+  "first_n_choose4_exceeding_u64": 145057,
+  "choose4_at_first_overflow": 18446992015420728760,
+  "indexer_2_3_1_1_max_suit": 720720,
+  "released_river_indexer_2_5_max_suit": 36036,
+  "debug_failed_tests": [
+    "sizes",
+    "roundtrip_2_3_1_1",
+    "isomorphism_random"
+  ],
+  "release_core_tests_passed": 44
+}

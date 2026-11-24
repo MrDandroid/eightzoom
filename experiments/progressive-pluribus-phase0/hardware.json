@@ -1,0 +1,48 @@
+{
+  "computer": {
+    "TotalPhysicalMemory": 34052079616,
+    "NumberOfLogicalProcessors": 20
+  },
+  "cpu": {
+    "Name": "Intel(R) Core(TM) Ultra 7 265KF",
+    "NumberOfCores": 20,
+    "NumberOfLogicalProcessors": 20
+  },
+  "os": {
+    "Caption": "Microsoft Windows 11 企业版",
+    "Version": "10.0.26100",
+    "FreePhysicalMemory": 9248924,
+    "TotalVisibleMemorySize": 33253984
+  },
+  "disks": [
+    {
+      "DriveLetter": "D",
+      "Size": 511701225472,
+      "SizeRemaining": 143889133568
+    },
+    {
+      "DriveLetter": "C",
+      "Size": 512175894528,
+      "SizeRemaining": 148803715072
+    },
+    {
+      "DriveLetter": "E",
+      "Size": 2048405794816,
+      "SizeRemaining": 1283153801216
+    }
+  ],
+  "gpu": "NVIDIA GeForce RTX 4080, 16376 MiB, 1559 MiB, 5 %, 610.88",
+  "wsl": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "未安装适用于 Linux 的 Windows 子系统。可通过运行 “wsl.exe --install” 进行安装。\r\r\n有关详细信息，请访问 https://aka.ms/wslinstall\r\r\n"
+  },
+  "tools": {
+    "cargo": "C:\\Users\\Administrator\\.cargo\\bin\\cargo.EXE",
+    "rustc": "C:\\Users\\Administrator\\.cargo\\bin\\rustc.EXE",
+    "docker": null,
+    "wsl": "C:\\Windows\\system32\\wsl.EXE",
+    "bash": null
+  },
+  "observed_utc": "2026-11-24T02:53:25.002614+00:00"
+}

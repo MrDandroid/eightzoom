@@ -1,0 +1,55 @@
+
+running 9 tests
+test tests::preflop_classes ... ok
+test tests::roundtrip_cards ... ok
+test eval::tests::spot_checks ... ok
+test rng::tests::draw_respects_dead ... ok
+test tests::hole_index_dense ... ok
+test rng::tests::deterministic_and_uniformish ... ok
+test eval::tests::exhaustive_five_card ... ok
+test eval::tests::seven_equals_best_five_sampled ... ok
+test eval::tests::exhaustive_seven_card ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test roundtrip_2_3_1_1 ... FAILED
+test exhaustive_preflop ... ok
+test sizes ... FAILED
+test roundtrip_2_5 ... ok
+test roundtrip_2_4 ... ok
+test exhaustive_flop ... ok
+test isomorphism_random ... FAILED
+
+failures:
+
+---- roundtrip_2_3_1_1 stdout ----
+
+thread 'roundtrip_2_3_1_1' (19020) panicked at engine\iso\src\lib.rs:124:32:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- sizes stdout ----
+
+thread 'sizes' (55404) panicked at engine\iso\src\lib.rs:124:32:
+attempt to add with overflow
+
+---- isomorphism_random stdout ----
+
+thread 'isomorphism_random' (35952) panicked at engine\iso\src\lib.rs:124:32:
+attempt to add with overflow
+
+
+failures:
+    isomorphism_random
+    roundtrip_2_3_1_1
+    sizes
+
+test result: FAILED. 4 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.78s
+

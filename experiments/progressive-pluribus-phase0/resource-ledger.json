@@ -1,0 +1,90 @@
+{
+  "format": "compact-blueprint-resource-budget-v1",
+  "started_utc": "2026-11-24T02:52:37.751918+00:00",
+  "development_deadline_utc": "2026-11-24T06:52:37.751918+00:00",
+  "maximum_aggregate_subprocess_wall_seconds": 900,
+  "setup_charge_seconds": 0,
+  "setup_charge_is_conservative_not_measured": true,
+  "charged_seconds": 48.25000000046566,
+  "rss_limit_bytes": 4294967296,
+  "jobs": [
+    {
+      "name": "windows-upstream-blueprint-check",
+      "command": [
+        "cargo",
+        "check",
+        "--locked",
+        "-p",
+        "blueprint",
+        "--target-dir",
+        "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/progressive-pluribus-phase0/target"
+      ],
+      "cwd": "C:/Users/Administrator/.codex/cache/eightzoom-research/poker-sharingan-main",
+      "start_utc": "2026-11-24T02:52:38.050711+00:00",
+      "reserved_seconds": 182.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 56120,
+      "exit_code": 101,
+      "wall_seconds": 4.391000000294298,
+      "cpu_seconds_sampled_lower_bound": 2.921875,
+      "peak_tree_rss_bytes_sampled": 600616960,
+      "end_utc": "2026-11-24T02:52:42.441036+00:00"
+    },
+    {
+      "name": "windows-upstream-engine-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "cards",
+        "-p",
+        "iso",
+        "-p",
+        "nlhe",
+        "--target-dir",
+        "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/progressive-pluribus-phase0/target"
+      ],
+      "cwd": "C:/Users/Administrator/.codex/cache/eightzoom-research/poker-sharingan-main",
+      "start_utc": "2026-11-24T02:53:16.212420+00:00",
+      "reserved_seconds": 122.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 28436,
+      "exit_code": 101,
+      "wall_seconds": 5.046000000089407,
+      "cpu_seconds_sampled_lower_bound": 19.671875,
+      "peak_tree_rss_bytes_sampled": 772395008,
+      "end_utc": "2026-11-24T02:53:21.261135+00:00"
+    },
+    {
+      "name": "release-upstream-engine-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--release",
+        "--locked",
+        "-p",
+        "cards",
+        "-p",
+        "iso",
+        "-p",
+        "nlhe",
+        "--target-dir",
+        "C:/Users/Administrator/.codex/worktrees/universal-zoom8/Zoom8-Decision-Audit-V1/experiments/generated/progressive-pluribus-phase0/target"
+      ],
+      "cwd": "C:/Users/Administrator/.codex/cache/eightzoom-research/poker-sharingan-main",
+      "start_utc": "2026-11-24T02:54:08.642838+00:00",
+      "reserved_seconds": 122.0,
+      "status": "finished",
+      "stop_reason": null,
+      "pid": 57208,
+      "exit_code": 0,
+      "wall_seconds": 38.813000000081956,
+      "cpu_seconds_sampled_lower_bound": 98.140625,
+      "peak_tree_rss_bytes_sampled": 1514090496,
+      "end_utc": "2026-11-24T02:54:47.460925+00:00"
+    }
+  ]
+}

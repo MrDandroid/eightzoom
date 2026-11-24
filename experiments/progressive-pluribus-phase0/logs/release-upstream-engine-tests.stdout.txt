@@ -1,0 +1,99 @@
+
+running 9 tests
+test eval::tests::spot_checks ... ok
+test rng::tests::draw_respects_dead ... ok
+test tests::hole_index_dense ... ok
+test tests::preflop_classes ... ok
+test tests::roundtrip_cards ... ok
+test rng::tests::deterministic_and_uniformish ... ok
+test eval::tests::exhaustive_five_card ... ok
+test eval::tests::seven_equals_best_five_sampled ... ok
+test eval::tests::exhaustive_seven_card ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test exhaustive_preflop ... ok
+test sizes ... ok
+test roundtrip_2_5 ... ok
+test roundtrip_2_4 ... ok
+test roundtrip_2_3_1_1 ... ok
+test exhaustive_flop ... ok
+test isomorphism_random ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.62s
+
+
+running 8 tests
+test abstraction::shadow_tests::check_mode_keeps_node_consistent_and_never_folds_to_nothing ... ok
+test abstraction::shadow_tests::overbet_never_becomes_a_phantom_all_in ... ok
+test abstraction::shadow_tests::tiny_bet_is_a_bet_by_default ... ok
+test abstraction::shadow_tests::on_menu_play_keeps_shadow_identical ... ok
+test abstraction::shadow_tests::small_bet_maps_to_smallest_raise_with_fold_option ... ok
+test abstraction::shadow_tests::own_actions_roundtrip_even_when_the_shadow_has_drifted ... ok
+test abstraction::shadow_tests::random_translation_follows_pseudo_harmonic_probability ... ok
+test abstraction::shadow_tests::keep_sync_follows_adversarial_sizes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 6 tests
+test clamps_and_dedupes_on_short_stacks ... ok
+test opening_menus ... ok
+test history_hash_distinguishes ... ok
+test translation ... ok
+test abstract_actions_are_legal ... ok
+test tree_sizes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.95s
+
+
+running 1 test
+test bench_apply_and_abstract_actions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+
+running 1 test
+test fuzz_one_million_hands ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+
+running 12 tests
+test all_in_runout_and_uncalled_bet ... ok
+test full_raise_reopens ... ok
+test heads_up_blind_order ... ok
+test odd_chip_goes_left_of_button ... ok
+test min_raise_tracks_increment ... ok
+test three_way_side_pot_with_split ... ok
+test short_all_in_does_not_reopen ... ok
+test heads_up_check_through_showdown ... ok
+test six_max_order_and_fold_to_bb ... ok
+test three_way_side_pots ... ok
+test short_all_in_still_open_to_unacted ... ok
+test short_blinds ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

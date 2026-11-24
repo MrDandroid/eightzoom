@@ -1,0 +1,139 @@
+    Updating crates.io index
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking cards v0.1.0 (C:\Users\Administrator\.codex\cache\eightzoom-research\poker-sharingan-main\engine\cards)
+    Checking either v1.19.0
+    Checking nlhe v0.1.0 (C:\Users\Administrator\.codex\cache\eightzoom-research\poker-sharingan-main\engine\nlhe)
+    Checking rayon v1.12.0
+    Checking blueprint v0.1.0 (C:\Users\Administrator\.codex\cache\eightzoom-research\poker-sharingan-main\sharingan-1\blueprint)
+error[E0433]: cannot find `unix` in `os`
+  --> sharingan-1\blueprint\src\snapshot.rs:22:14
+   |
+22 | use std::os::unix::fs::FileExt;
+   |              ^^^^ could not find `unix` in `os`
+
+error[E0433]: cannot find `unix` in `os`
+  --> sharingan-1\blueprint\src\compact.rs:54:14
+   |
+54 | use std::os::unix::fs::FileExt;
+   |              ^^^^ could not find `unix` in `os`
+
+error[E0432]: unresolved import `std::os::fd`
+  --> sharingan-1\blueprint\src\compact.rs:53:14
+   |
+53 | use std::os::fd::AsRawFd;
+   |              ^^ could not find `fd` in `os`
+   |
+note: found an item that was configured out
+  --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\std\src\os\mod.rs:70:9
+  ::: /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\std\src\os\mod.rs:77:1
+   |
+   = note: the item is gated here
+
+error[E0599]: no method named `read_exact_at` found for reference `&File` in the current scope
+  --> sharingan-1\blueprint\src\snapshot.rs:61:11
+   |
+61 |         f.read_exact_at(&mut bytes, h.data_start + lo * 2)?;
+   |           ^^^^^^^^^^^^^
+   |
+help: there is a method `read_exact` with a similar name, but with different arguments
+  --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\alloc\src\io\read.rs:396:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\snapshot.rs:143:11
+    |
+143 |         f.write_all_at(&u.min(used).to_le_bytes(), 16 + 8 * j as u64)?;
+    |           ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\snapshot.rs:146:7
+    |
+146 |     f.write_all_at(&n.to_le_bytes(), 16 + 8 * h.used.len() as u64)?;
+    |       ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `as_raw_fd` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:106:66
+    |
+106 |         let p = unsafe { mmap(std::ptr::null_mut(), len, 1, 2, f.as_raw_fd(), 0) };
+    |                                                                  ^^^^^^^^^
+    |
+help: there is a method `as_raw_handle` with a similar name
+    |
+106 -         let p = unsafe { mmap(std::ptr::null_mut(), len, 1, 2, f.as_raw_fd(), 0) };
+106 +         let p = unsafe { mmap(std::ptr::null_mut(), len, 1, 2, f.as_raw_handle(), 0) };
+    |
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:749:12
+    |
+749 |         of.write_all_at(&dir, off_dir + 8 * b_lo)?;
+    |            ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:750:12
+    |
+750 |         of.write_all_at(&keys, off_keys + 8 * g0)?;
+    |            ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:751:12
+    |
+751 |         of.write_all_at(&nas, off_na + g0)?;
+    |            ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:753:12
+    |
+753 |         of.write_all_at(&base, off_base + 8 * g0.div_ceil(64))?;
+    |            ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:754:12
+    |
+754 |         of.write_all_at(&blob, off_blob + start_blob[p])?;
+    |            ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:763:8
+    |
+763 |     of.write_all_at(&n_out.to_le_bytes(), off_dir + 8 * (dir_len - 1))?;
+    |        ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+error[E0599]: no method named `write_all_at` found for struct `File` in the current scope
+   --> sharingan-1\blueprint\src\compact.rs:773:8
+    |
+773 |     of.write_all_at(&h, 0)?;
+    |        ^^^^^^^^^^^^
+    |
+help: there is a method `write_all` with a similar name, but with different arguments
+   --> /rustc/b940084d7eb6a299eb4bfeb8e34901bc051e7ac4/library\core\src\io\write.rs:214:4
+
+Some errors have detailed explanations: E0432, E0433, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `blueprint` (lib) due to 14 previous errors
