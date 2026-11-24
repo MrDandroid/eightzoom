@@ -1,0 +1,233 @@
+{
+  "verdict": "INCONCLUSIVE",
+  "engineering_verdict": "PASS",
+  "download_verdict": "INCONCLUSIVE",
+  "download_recommended": false,
+  "reason": "Gate7 real-model active-query representativeness is not established",
+  "upstream_commit": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "query_exe_sha256": "c9ee580ae4e926c41aa6d1e859b90491d7489fc97dd9457ddfec024fda93ee6e",
+  "probability_region_bytes": 37355192320,
+  "host_physical_ram_bytes": 34052079616,
+  "full_file_bytes": 42949672960,
+  "phases": [
+    {
+      "pass_number": 1,
+      "queries": 9119920,
+      "unique_pages": 9119920,
+      "elapsed_seconds": 4962.8369909,
+      "qps": 1837.6424647278454,
+      "seed": 20261124,
+      "p50_ms": 0.468,
+      "p95_ms": 1.001,
+      "p99_ms": 1.241,
+      "max_ms": 73.0688,
+      "latency_quantiles_are_histogram_upper_bounds": true,
+      "domain_bucket_min": 142498,
+      "domain_bucket_max": 142499,
+      "named_target_file_process_disk_read_bytes_interval": {
+        "lower": 796341886976,
+        "upper": 797470224384,
+        "exact": false,
+        "boundary_epochs": [
+          1795506509.635278,
+          1795506514.6590595,
+          1795511469.4842024,
+          1795511474.5170681
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      },
+      "process_device_read_bytes_interval": {
+        "lower": 796342079488,
+        "upper": 797470639104,
+        "exact": false,
+        "boundary_epochs": [
+          1795506509.635278,
+          1795506514.6590595,
+          1795511469.4842024,
+          1795511474.5170681
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      },
+      "global_device_read_bytes_interval": {
+        "lower": 799609948160,
+        "upper": 800741500416,
+        "exact": false,
+        "boundary_epochs": [
+          1795506509.635278,
+          1795506514.6590595,
+          1795511469.4842024,
+          1795511474.5170681
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      },
+      "process_hardfault_events_interval": {
+        "lower": 12380593,
+        "upper": 12398040,
+        "exact": false,
+        "boundary_epochs": [
+          1795506509.635278,
+          1795506514.6590595,
+          1795511469.4842024,
+          1795511474.5170681
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      }
+    },
+    {
+      "pass_number": 2,
+      "queries": 3361387,
+      "unique_pages": 3361387,
+      "elapsed_seconds": 1800.0251677,
+      "qps": 1867.4111119763095,
+      "seed": 2026112402,
+      "p50_ms": 0.487,
+      "p95_ms": 1.001,
+      "p99_ms": 1.179,
+      "max_ms": 71.4646,
+      "latency_quantiles_are_histogram_upper_bounds": true,
+      "domain_bucket_min": 52057,
+      "domain_bucket_max": 52794,
+      "named_target_file_process_disk_read_bytes_interval": {
+        "lower": 279679627264,
+        "upper": 280624295936,
+        "exact": false,
+        "boundary_epochs": [
+          1795511469.4842024,
+          1795511474.5170681,
+          1795513272.2178974,
+          1795513274.659088
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      },
+      "process_device_read_bytes_interval": {
+        "lower": 279679696896,
+        "upper": 280624488448,
+        "exact": false,
+        "boundary_epochs": [
+          1795511469.4842024,
+          1795511474.5170681,
+          1795513272.2178974,
+          1795513274.659088
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      },
+      "global_device_read_bytes_interval": {
+        "lower": 280294851072,
+        "upper": 281239828480,
+        "exact": false,
+        "boundary_epochs": [
+          1795511469.4842024,
+          1795511474.5170681,
+          1795513272.2178974,
+          1795513274.659088
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      },
+      "process_hardfault_events_interval": {
+        "lower": 4346515,
+        "upper": 4361181,
+        "exact": false,
+        "boundary_epochs": [
+          1795511469.4842024,
+          1795511474.5170681,
+          1795513272.2178974,
+          1795513274.659088
+        ],
+        "semantics": "ETW cumulative consumer-delivery-time brackets, not exact event-time phase counts"
+      }
+    }
+  ],
+  "full_process_disk_read_bytes": 1077478921216,
+  "target_file_process_disk_read_bytes": 1077478387712,
+  "device_E_read_bytes": 1077480695808,
+  "etw_device_E_read_bytes": 1077480460288,
+  "ambiguous_process_disk_read_bytes": 148480,
+  "other_process_file_read_bytes": 385024,
+  "process_hardfault_events": 16749656,
+  "target_file_hardfault_events": 16748120,
+  "process_total_page_faults_last_sample": 72178096,
+  "process_read_transfer_bytes_last_sample": 169670,
+  "native_peak_working_set_bytes": 166952960,
+  "native_private_commit_peak_bytes": 90443776,
+  "native_max_used_virtual_address_bytes": 47301373952,
+  "minimum_available_ram_bytes": 9103466496,
+  "peak_child_tree_rss_bytes": 189784064,
+  "observed_peak_new_allocation_bytes": 43386915576,
+  "observed_guard_allocation_upper_bound_bytes": 43403692792,
+  "minimum_E_free_bytes": 1238853550080,
+  "guarded_query_tree_cpu_seconds": 790.140625,
+  "host_cpu_percent_mean": 14.36340366922869,
+  "host_cpu_percent_p95": 19.919325544481282,
+  "global_page_output_peak_pages_sec": 200.83898738381438,
+  "global_page_writes_peak_ops_sec": 4.014178479808532,
+  "system_pagefile_exact_read_write_bytes": null,
+  "exact_per_query_cache_hit_rate": null,
+  "cold_cache_verified": false,
+  "all_hot_cache_verified": false,
+  "trace_integrity": {
+    "query_status": 0,
+    "events_lost": 0,
+    "log_buffers_lost": 0,
+    "realtime_buffers_lost": 0,
+    "buffers_allocated": 64,
+    "callback_errors": 0,
+    "last_callback_error": null,
+    "process_trace_status": 0
+  },
+  "first_attempt": {
+    "verified_unique_pages": 2695168,
+    "stopped_by": "allocation telemetry FileNotFound race",
+    "data_error_observed": false,
+    "resource_breach_observed": false,
+    "evidence_preserved": true
+  },
+  "controller_cleanup": {
+    "removed": false,
+    "error": "ValueError('ownership marker missing')"
+  },
+  "explicit_postrun_cleanup": {
+    "status": "cleaned",
+    "cleaned": true,
+    "original_controller_cleanup": {
+      "removed": false,
+      "error": "ValueError('ownership marker missing')"
+    },
+    "explicit_cleanup_result": {
+      "path": "E:\\eightzoom-overram-v1-20261124-attempt2\\dense.plcp",
+      "existed": true,
+      "logical_bytes": 42949672960,
+      "actual_allocation_bytes": 42966450392,
+      "removed": true
+    },
+    "owned_directory_removed": true,
+    "confirmed_inactive_pids": {
+      "guard_wrapper": 57964,
+      "native": 28584,
+      "collector": 50556
+    },
+    "execution_record_unchanged": true,
+    "utc": "2026-11-24T09:41:16.335589+00:00",
+    "original_deadline_utc": "2026-11-24T11:04:52+00:00",
+    "root": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-overram-v1\\attempt2",
+    "data_dir": "E:\\eightzoom-overram-v1-20261124-attempt2",
+    "budget_reset": false
+  },
+  "budget": {
+    "start_utc": "2026-11-24T07:04:52+00:00",
+    "deadline_utc": "2026-11-24T11:04:52+00:00",
+    "cleanup_utc": "2026-11-24T09:41:16.335589+00:00",
+    "minutes_to_cleanup": 156.40559315000002,
+    "reset": false,
+    "extended": false
+  },
+  "weights_downloaded": false,
+  "wsl_installed": false,
+  "training_or_search": false,
+  "representativeness_limitations": [
+    "64 actions per synthetic row; first row per page",
+    "Synthetic metadata only5.594GB; actual full-model metadata/active-key occupancy not reproduced",
+    "Uniform global page permutation is not a real gameplay-derived query trace",
+    "Views reopened every8192queries to bound RSS; no cache advice or purge",
+    "Lookup/probability verification only, not complete real-model poker inference"
+  ]
+}
