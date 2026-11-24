@@ -1,0 +1,136 @@
+"""Small synthetic records only: no model files or simulations."""
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from .score_cross_teacher import DIAGNOSTICS, mix, score_cross
+from .test_score_teacher import fixture
+
+COMMON = "E:/run/seed-11/policy-50000.bin"
+LATE = "E:/run/seed-11/policy-100000.bin"
+SECOND = "E:/run/seed-22/policy-50000.bin"
+SECOND_LATE = "E:/run/seed-22/policy-100000.bin"
+THIRD = "E:/run/seed-33/policy-50000.bin"
+THIRD_LATE = "E:/run/seed-33/policy-100000.bin"
+
+
+def datasets(models=(COMMON,LATE),bound=True):
+    bridge = fixture(COMMON)
+    protocol = bridge[0]
+    protocol["configuration"]["sizing"] = {"fractions":[[1,2],[1,1]]}
+    protocol["configuration"]["bucket_hashes"] = protocol["bucket_hashes"]
+    for row in bridge:
+        if row["type"] == "cluster":
+            row["deck_seed"] = mix(protocol["deck_seed"] ^ mix(row["cluster"]))
+            for delta in row["diagnostic_delta_by_arm"]:
+                delta.update({key:[0]*4 for key in ("matched","missing","shape_mismatch","empty_weights")})
+        elif row["type"] == "arm_summary":
+            row["diagnostics"]["counts"].update({key:[0]*4 for key in ("matched","missing","shape_mismatch","empty_weights")})
+    p = {"type":"protocol","version":"zoom8-independent-synthetic-v1","models":list(models),
+         "deck_seed":123,"clusters_per_field":2,"hero_rotations":8,"original_bb_ticks":200,
+         "fields":3,"configuration":copy.deepcopy(protocol["configuration"])}
+    if bound:
+        p["model_sha256"] = {model:"a"*64 for model in models}
+    native = [p]
+    for arm in list(models)+["uniform","fold_free_check"]:
+        total = {key:[0]*4 for key in DIAGNOSTICS}
+        for r in bridge:
+            if r["type"] != "cluster":
+                continue
+            index = protocol["arms"].index(arm) if arm in protocol["arms"] else 3
+            ticks = r["returns_ticks_by_arm"][index].copy()
+            if arm not in ("uniform","fold_free_check"):
+                offset = (200 if "100000" in arm else 0) + (400 if "seed-22" in arm else 800 if "seed-33" in arm else 0)
+                ticks = [v+offset for v in ticks]
+            delta = r["diagnostic_delta_by_arm"][index]
+            row = {"type":"cluster","arm":arm,"cluster":r["cluster"],"field":r["field"],
+                "complete_hands":8,"returns_ticks":ticks,"rake_ticks":[0]*8,"illegal_count":0,"conservation_failures":0}
+            for key,target in DIAGNOSTICS.items():
+                row[key] = delta[target].copy()
+                total[key] = [a+b for a,b in zip(total[key],row[key])]
+            native.append(row)
+        native.append({"type":"summary","arm":arm,"complete_hands":48,"total_rake_ticks":0,
+                       "illegal_count":0,"conservation_failures":0,**total})
+        if bound and arm in models:
+            native.append({"type":"model_integrity","arm":arm,"sha256":"a"*64,"unchanged_after_evaluation":True})
+    return bridge,native
+
+
+class CrossTeacherTests(unittest.TestCase):
+    def run_score(self, bridge, *native, allow=False):
+        with tempfile.TemporaryDirectory() as directory:
+            paths = []
+            for i,records in enumerate((bridge,)+native):
+                path = Path(directory)/f"{i}.jsonl"
+                path.write_text("".join(json.dumps(r)+"\n" for r in records),encoding="utf-8")
+                paths.append(path)
+            return score_cross(paths[0],paths[1:],allow)
+
+    def test_full_pairing_hashes_and_early_late(self):
+        bridge,native = datasets()
+        result = self.run_score(bridge,native)
+        self.assertEqual(result["status"],"hash_bound_paired_evaluation")
+        self.assertEqual(result["paired_validation"]["matched_common_arm_cluster_rows"],18)
+        self.assertEqual(result["early_late"][0]["overall"]["ci95"],[100,100])
+        self.assertEqual(result["native_minus_teacher"][COMMON.casefold()]["overall"]["net_bb100"],-50)
+
+    def test_equal_seed_mixture_keeps_two_decks_and_uses_marginal_tails(self):
+        bridge,native = datasets()
+        _,second = datasets((SECOND,SECOND_LATE))
+        _,third = datasets((THIRD,THIRD_LATE))
+        result = self.run_score(bridge,native,second,third)
+        name = "equal_seed_mixture:policy-50000"
+        interval = result["native_minus_teacher"][name]["overall"]
+        self.assertEqual(interval["independent_deal_clusters"],2)
+        self.assertEqual(interval["net_bb100"],150)
+        self.assertEqual(result["seed_mixtures"][name]["weights"],[1/3]*3)
+        self.assertEqual(result["policies"][name]["tails"]["hands"],144)
+        self.assertEqual(result["policies"][name]["tails"]["min_bb"],0)
+        self.assertEqual(result["early_late"][-1]["overall"]["ci95"],[100,100])
+
+    def test_unbound_requires_explicit_development_flag(self):
+        bridge,native = datasets(bound=False)
+        with self.assertRaisesRegex(ValueError,"hash binding missing"):
+            self.run_score(bridge,native)
+        result = self.run_score(bridge,native,allow=True)
+        self.assertEqual(result["status"],"unbound_development_only")
+        self.assertEqual(len(result["unbound_native_models"]),2)
+
+    def test_hash_or_integrity_mismatch_never_bypassed(self):
+        bridge,native = datasets()
+        native[0]["model_sha256"][COMMON] = "b"*64
+        with self.assertRaisesRegex(ValueError,"model hash differs"):
+            self.run_score(bridge,native,allow=True)
+        bridge,native = datasets()
+        next(r for r in native if r["type"] == "model_integrity")["unchanged_after_evaluation"] = False
+        with self.assertRaisesRegex(ValueError,"model changed"):
+            self.run_score(bridge,native,allow=True)
+
+    def test_shared_baseline_diagnostic_and_rake_conflicts_rejected(self):
+        for key in ("rake_ticks","matched_by_street"):
+            bridge,native = datasets()
+            row = next(r for r in native if r["type"] == "cluster" and r["arm"] == "uniform")
+            row[key][0] += 1
+            with self.subTest(key=key),self.assertRaisesRegex(ValueError,"mismatch"):
+                self.run_score(bridge,native)
+
+    def test_protocol_mismatch_and_absent_common_model_rejected(self):
+        bridge,native = datasets()
+        native[0]["deck_seed"] += 1
+        with self.assertRaisesRegex(ValueError,"cross protocol mismatch"):
+            self.run_score(bridge,native)
+        bridge,native = datasets((LATE,))
+        with self.assertRaisesRegex(ValueError,"need common real model"):
+            self.run_score(bridge,native)
+
+    def test_native_summary_must_reconcile(self):
+        bridge,native = datasets()
+        next(r for r in native if r["type"] == "summary")["total_rake_ticks"] = 1
+        with self.assertRaisesRegex(ValueError,"native rake summary mismatch"):
+            self.run_score(bridge,native)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -73,6 +73,7 @@ def main():
         '--clusters',str(N),'--seed','6060707','--max-seconds','600'],660)
     execute(TAG+'-native-score',[sys.executable,'-m','verification.zoom8_selfplay.score',output,ROOT/f'{TAG}-native-results.json'],900)
     execute(TAG+'-teacher-score',[sys.executable,'-m','verification.zoom8_selfplay.score_teacher',ROOT/f'{TAG}-teacher-results.json',teacher],180)
+    execute(TAG+'-cross-score',[sys.executable,'-m','verification.zoom8_selfplay.score_cross_teacher',ROOT/f'{TAG}-cross-results.json',teacher,output],300)
     save(ROOT/f'{TAG}-completed.json',dict(native=str(output),teacher=str(teacher),models=[str(p)for p in models],
         phase='development_only',deck_seed=6060707,clusters=N,reserved_final_deck_used=False))
 
