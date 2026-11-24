@@ -2,3 +2,5 @@
 * -text
 # Unified-diff blank context lines require their leading space.
 learning/zoom8_mccfr/upstream-trainer.patch whitespace=-blank-at-eol
+# Raw Windows experiment outputs keep their checksummed CRLF bytes.
+experiments/zoom8-selfplay-v1/** whitespace=cr-at-eol

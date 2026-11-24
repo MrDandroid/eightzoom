@@ -1,0 +1,307 @@
+{
+  "format": "zoom8-native-followup-evidence-v1",
+  "selfplay_learning": "SUPPORTED_DEVELOPMENT",
+  "replacement": "NOT_ESTABLISHED",
+  "historical_negative_findings_preserved": true,
+  "teacher_used_in_followup": false,
+  "new_training_in_unknown_attribution": 0,
+  "reserved_final_deck_seed": 9080199,
+  "reserved_final_deck_used": false,
+  "verification": {
+    "passed": true,
+    "scope": "Independent streamed raw native outcome recomputation of all means, paired normal CIs, real marginal tails and baseline equality. Small-result hashes only; no model opened or simulation run.",
+    "raw_cluster_rows_verified": 245760,
+    "baseline_rows_verified": 49152,
+    "normal_intervals_recomputed": 192,
+    "tail_reports_recomputed": 12,
+    "bound_common_models": {
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\average-dense-200000.bin": "7fd83d14d197945320c996ad86689b2b61dd7edc7fd8ca18c09050549e5564dd",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\average-dense-200000.bin": "4e1e89c789f7d41e48c415f9ea4eef888e358e7c81e0d6e22736222c654880dd",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\average-dense-200000.bin": "550c047e7545986eb7b8fbfb706a8fb92329948f69c744a1cda5bbb416c1031e"
+    },
+    "illegal": 0,
+    "conservation_failures": 0,
+    "shape_mismatches": 0,
+    "prefix_scope": "Existing 64-cluster overlap attestation/model hashes checked; original prefix raw comparison not repeated."
+  },
+  "input_results": [
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\comparison.json",
+      "bytes": 209359,
+      "sha256": "4ee25b5d4db58f766eea7bb439ba9a4561e36843e2038ad977e2dbd0f82951a9"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\completed.json",
+      "bytes": 214,
+      "sha256": "fde9da18f881661d7b2137f4d90cabb36ffa94085bd273ba155f7a62e579524b"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\prefix-overlap.json",
+      "bytes": 914,
+      "sha256": "a6ed4d561e97d7880f4762afea489c33394566282752d0e8d32f4c9b98f1509a"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\unknown-policy-attribution-v1\\freeze.json",
+      "bytes": 2791,
+      "sha256": "42187bb0edc3aa1fc0075d3f20d1858d270ee33fec605050d700bcb1ebf73e1b"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\native-independent-summary.json",
+      "bytes": 387883,
+      "sha256": "c984d93f04835c5c4109e3130aad03945550006f0d781faf9c55d094722095fb"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\completed.json",
+      "bytes": 257,
+      "sha256": "413dd6454f6bd5650315502ed76980861fc3caea5aeeb24232d6a6ecdec40f1a"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-11-200000.json",
+      "bytes": 13299,
+      "sha256": "810f097d6edf2fc935d4ba37ffd920d063fdecc1cc79f7896eaaada33c50ec21"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-22-200000.json",
+      "bytes": 13300,
+      "sha256": "cc1e1f914c3df36eb2f6ab73c7eed2bc3903b2d8bb3b5208fdb10139b630a598"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\identity-33-200000.json",
+      "bytes": 13300,
+      "sha256": "e00e8da355be4b589e79f61128ccdd25f133f991838f8c82461d94684ddaac98"
+    }
+  ],
+  "unknown_policy_attribution": {
+    "deck_seed": 6060757,
+    "independent_deal_clusters": 8192,
+    "contrast": "fold_free_check minus uniform",
+    "pooled": {
+      "net_bb100": -255.67958831787107,
+      "ci95": [
+        -284.0031693489874,
+        -227.35600728675476
+      ],
+      "se_bb100": 14.450806648528731,
+      "independent_deal_clusters": 8192
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": 445.3297170003255,
+        "ci95": [
+          405.1453728096119,
+          485.5140611910391
+        ],
+        "se_bb100": 20.502216423833467,
+        "independent_deal_clusters": 8192
+      },
+      "categorical_spend_budget": {
+        "net_bb100": -932.9739481608073,
+        "ci95": [
+          -961.3441661046559,
+          -904.6037302169586
+        ],
+        "se_bb100": 14.47460099175951,
+        "independent_deal_clusters": 8192
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": -279.39453379313153,
+        "ci95": [
+          -345.00697344888835,
+          -213.7820941373747
+        ],
+        "se_bb100": 33.47573451824328,
+        "independent_deal_clusters": 8192
+      }
+    },
+    "by_position": [
+      {
+        "net_bb100": -344.1515706380208,
+        "ci95": [
+          -423.7772936810153,
+          -264.52584759502633
+        ],
+        "se_bb100": 40.62536889948698,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -390.2887234157986,
+        "ci95": [
+          -480.98415122145866,
+          -299.5932956101385
+        ],
+        "se_bb100": 46.2731774518674,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -282.0080837673611,
+        "ci95": [
+          -393.635870491589,
+          -170.38029704313317
+        ],
+        "se_bb100": 56.95295241032036,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -181.55988226996527,
+        "ci95": [
+          -252.33384596374876,
+          -110.78591857618179
+        ],
+        "se_bb100": 36.109165149889535,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -87.7607218424479,
+        "ci95": [
+          -148.11999358046745,
+          -27.401450104428335
+        ],
+        "se_bb100": 30.79554680511202,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -228.01453314887146,
+        "ci95": [
+          -291.4210606338889,
+          -164.60800566385402
+        ],
+        "se_bb100": 32.3502691250089,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -212.63873291015622,
+        "ci95": [
+          -273.83841912928335,
+          -151.4390466910291
+        ],
+        "se_bb100": 31.224329703636286,
+        "independent_deal_clusters": 8192
+      },
+      {
+        "net_bb100": -319.01445855034723,
+        "ci95": [
+          -390.8625910251953,
+          -247.16632607549917
+        ],
+        "se_bb100": 36.65721044635105,
+        "independent_deal_clusters": 8192
+      }
+    ],
+    "runtime_pooled": {
+      "uniform": {
+        "net_bb100": 46.517672220865855,
+        "ci95": [
+          0.19342281859962895,
+          92.84192162313208
+        ],
+        "se_bb100": 23.634821123605217,
+        "independent_deal_clusters": 8192
+      },
+      "fold_free_check": {
+        "net_bb100": -209.16191609700522,
+        "ci95": [
+          -245.43531679454463,
+          -172.8885153994658
+        ],
+        "se_bb100": 18.506837090581342,
+        "independent_deal_clusters": 8192
+      }
+    },
+    "marginal_tails": {
+      "uniform": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "fold_free_check": {
+        "cvar10_bb": -174.2828157212999,
+        "worst10_mean_bb": -174.28129715341709,
+        "worst_hand_bb": -200.0
+      }
+    },
+    "rank_price_deficit_recovery": {
+      "initial_deficit_vs_passive_bb100": 1050.8494313557942,
+      "recovered_fraction": 0.4237807089315984,
+      "predeclared_half_deficit_criterion_met": false
+    },
+    "negative_findings": [
+      "Rank-price-tree gain recovers less than half the passive-control deficit.",
+      "Fold fallback worsens pooled return and both other synthetic sources; it is not a general replacement.",
+      "CVaR10 improves but remains severely negative; worst hand remains -200 BB."
+    ]
+  },
+  "density_evidence": {
+    "independent_deal_clusters": 4096,
+    "equal_seed_dense_minus_base": [
+      {
+        "name": "equal_seed_mixture:average-dense-50000 minus average-base-50000",
+        "overall": {
+          "net_bb100": 174.41655646430118,
+          "ci95": [
+            119.22195825785965,
+            229.6111546707427
+          ],
+          "se_bb100": 28.160509289000775,
+          "independent_deal_clusters": 4096
+        }
+      },
+      {
+        "name": "equal_seed_mixture:average-dense-200000 minus average-base-200000",
+        "overall": {
+          "net_bb100": 181.68020460340713,
+          "ci95": [
+            130.40172135764104,
+            232.95868784917323
+          ],
+          "se_bb100": 26.162491451921483,
+          "independent_deal_clusters": 4096
+        }
+      }
+    ],
+    "paired_identity": [
+      {
+        "seed": 11,
+        "passed": true,
+        "index_sha256": "e23f777a196d91b9c73bf8b1e446d50a1a118f16ea87d4a3a4465b8395189e76",
+        "regret_sha256": "853e2afb11295fbd0b144c9eb0239ffb788c4849edd0b3141ad7087f697a3509",
+        "snapshot_sha256": "8e8a793669e36d2c1278da66a2e6e809a755cb7d2eb59a002f9779dd26291d0a",
+        "phi_changed_slots": 3319019
+      },
+      {
+        "seed": 22,
+        "passed": true,
+        "index_sha256": "23c57c7b486a45ce215920e9648df9f9986c8ab8ecb03159c04296021a3c4e44",
+        "regret_sha256": "7f2d60662e6df141c13534ce60ef6248a45d7b4a632bfdd51d3cbe139783a7fe",
+        "snapshot_sha256": "8ab30082ca12aa6114e98fbf6f865340200d9ffc77561d94600e2e51061a0629",
+        "phi_changed_slots": 3301354
+      },
+      {
+        "seed": 33,
+        "passed": true,
+        "index_sha256": "35a96e44a29644d58394db95edce30baf3d5fe3d6cf68798b7529cb991702e2e",
+        "regret_sha256": "3a54dec780b6e4685b10c7c3bd12ab8c02bdab49f5c1b5d39f339385789e2839",
+        "snapshot_sha256": "63b5eb2e68a7ffd4e313802080c513ad394a0a012069c01029dbec7f312b5088",
+        "phi_changed_slots": 3256365
+      }
+    ],
+    "completed": {
+      "completed_utc": "2026-11-24T18:41:35.363386+00:00",
+      "phase": "development_averaging_density_only",
+      "training_process_wall_seconds": 259.83688139915466,
+      "combined_incremental_logical_file_bytes": 18194172159,
+      "reserved_final_deck_used": false
+    },
+    "negative_findings": [
+      "Original density mixture CVaR10 remains -200 BB despite return gains.",
+      "Identity records were cross-checked; GB raw checkpoint/snapshot bytes were not reread."
+    ]
+  },
+  "limitations": [
+    "Uncalibrated fixed synthetic fields and development seeds only; no human-strength or universal robustness claim.",
+    "Nominal normal95 intervals retain full deck covariance across sources/positions/seeds; no sequential or multiple-comparison correction.",
+    "Equal seed mixture is random per-hand policy selection, not independent deal replication. Tails concatenate actual member outcomes.",
+    "Source-action frequencies are trajectory dependent, not common-probe coverage or causal payoff contributions.",
+    "Model/runtime integrity attestations and frozen bucket SHA records were checked as reported; GB models/buckets were not freshly hashed. Runtime protocol lacks its own bucket hash attestation.",
+    "Historical negative reports are unchanged; Teacher is not used as judge or gate in this followup."
+  ]
+}
