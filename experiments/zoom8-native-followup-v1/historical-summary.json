@@ -1,0 +1,421 @@
+{
+  "format": "zoom8-historical-independent-addendum-v1",
+  "archive_relation": "Subsequent addendum outside prior immutable manifest; no old manifest or report changed.",
+  "selfplay_learning": "SUPPORTED_DEVELOPMENT_AGAINST_HISTORICAL_SAME_ARCHITECTURE",
+  "replacement": "NOT_ESTABLISHED",
+  "teacher_used": false,
+  "new_training": 0,
+  "new_models": 0,
+  "reserved_final_deck_used": false,
+  "verification": {
+    "passed": true,
+    "raw_sha256": "f93b33bb21f9937aad6b48ce06fb084f38d3f930aea4a91d27263f2a15e1c06a",
+    "raw_cluster_rows": 98304,
+    "hands": 786432,
+    "independent_deal_clusters": 4096,
+    "hero_positions": 8,
+    "reference_fields": 3,
+    "training_seeds": 3,
+    "bound_model_exports": 6,
+    "same_sha_rotation_identities_checked": 12288,
+    "role_source_counts_reconciled": true,
+    "normal_intervals_recomputed": 120,
+    "real_marginal_tail_reports_recomputed": 10,
+    "illegal": 0,
+    "conservation_failures": 0,
+    "shape_mismatch": 0,
+    "identity_scope": "Each matching-SHA Hero/reference row has identical rake across8rotations and the eight Hero returns sum to minus one hand rake; this is not an independent human-source test."
+  },
+  "pooled_late_minus_early": {
+    "overall": {
+      "net_bb100": 224.00120205349393,
+      "ci95": [
+        174.83885003796343,
+        273.1635540690244
+      ],
+      "se_bb100": 25.082832660984955,
+      "independent_deal_clusters": 4096
+    },
+    "by_reference": {
+      "reference_seed_11": {
+        "net_bb100": 226.9800059000651,
+        "ci95": [
+          145.75381826709403,
+          308.2061935330362
+        ],
+        "se_bb100": 41.441932465801564,
+        "independent_deal_clusters": 4096
+      },
+      "reference_seed_22": {
+        "net_bb100": 205.38575744628903,
+        "ci95": [
+          125.23339823487562,
+          285.53811665770246
+        ],
+        "se_bb100": 40.8940608221497,
+        "independent_deal_clusters": 4096
+      },
+      "reference_seed_33": {
+        "net_bb100": 239.63784281412762,
+        "ci95": [
+          157.8196944453991,
+          321.4559911828561
+        ],
+        "se_bb100": 41.743953249351286,
+        "independent_deal_clusters": 4096
+      }
+    }
+  },
+  "per_seed_late_minus_early": {
+    "11": {
+      "overall": {
+        "net_bb100": 213.37744649251303,
+        "ci95": [
+          137.49806724400293,
+          289.25682574102314
+        ],
+        "se_bb100": 38.71396900434189,
+        "independent_deal_clusters": 4096
+      },
+      "by_reference": {
+        "reference_seed_11": {
+          "net_bb100": 154.2872314453125,
+          "ci95": [
+            35.18177869372356,
+            273.3926841969014
+          ],
+          "se_bb100": 60.76808813856579,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_22": {
+          "net_bb100": 266.3708038330078,
+          "ci95": [
+            136.01411017773648,
+            396.72749748827914
+          ],
+          "se_bb100": 66.5085171710568,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_33": {
+          "net_bb100": 219.47430419921875,
+          "ci95": [
+            86.30836553895864,
+            352.64024285947886
+          ],
+          "se_bb100": 67.94180543890822,
+          "independent_deal_clusters": 4096
+        }
+      }
+    },
+    "22": {
+      "overall": {
+        "net_bb100": 248.89149475097656,
+        "ci95": [
+          171.39083222529717,
+          326.39215727665595
+        ],
+        "se_bb100": 39.54115434983642,
+        "independent_deal_clusters": 4096
+      },
+      "by_reference": {
+        "reference_seed_11": {
+          "net_bb100": 285.4071960449219,
+          "ci95": [
+            151.7421665510286,
+            419.07222553881513
+          ],
+          "se_bb100": 68.19644361933331,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_22": {
+          "net_bb100": 244.4682769775391,
+          "ci95": [
+            125.57134347667737,
+            363.3652104784008
+          ],
+          "se_bb100": 60.66170076574578,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_33": {
+          "net_bb100": 216.79901123046875,
+          "ci95": [
+            81.307426172618,
+            352.29059628831953
+          ],
+          "se_bb100": 69.12835972339325,
+          "independent_deal_clusters": 4096
+        }
+      }
+    },
+    "33": {
+      "overall": {
+        "net_bb100": 209.7346649169922,
+        "ci95": [
+          130.85450983716106,
+          288.6148199968233
+        ],
+        "se_bb100": 40.244977081546494,
+        "independent_deal_clusters": 4096
+      },
+      "by_reference": {
+        "reference_seed_11": {
+          "net_bb100": 241.24559020996094,
+          "ci95": [
+            103.41145661803779,
+            379.0797238018841
+          ],
+          "se_bb100": 70.32353754689957,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_22": {
+          "net_bb100": 105.31819152832031,
+          "ci95": [
+            -31.937321600212528,
+            242.57370465685315
+          ],
+          "se_bb100": 70.02832302476165,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_33": {
+          "net_bb100": 282.6402130126953,
+          "ci95": [
+            160.97243932517688,
+            404.30798670021375
+          ],
+          "se_bb100": 62.07539473852982,
+          "independent_deal_clusters": 4096
+        }
+      }
+    }
+  },
+  "equal_seed_mixtures": {
+    "early": {
+      "overall": {
+        "net_bb100": -59.31167772081163,
+        "ci95": [
+          -108.2592936228651,
+          -10.364061818758152
+        ],
+        "se_bb100": 24.97327341941504,
+        "independent_deal_clusters": 4096
+      },
+      "by_reference": {
+        "reference_seed_11": {
+          "net_bb100": -132.85880533854166,
+          "ci95": [
+            -216.23596020463754,
+            -49.481650472445764
+          ],
+          "se_bb100": 42.539364727599946,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_22": {
+          "net_bb100": 0.4913431803385428,
+          "ci95": [
+            -87.92327812647297,
+            88.90596448715006
+          ],
+          "se_bb100": 45.109500666740566,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_33": {
+          "net_bb100": -45.567571004231766,
+          "ci95": [
+            -132.6450980287927,
+            41.50995602032914
+          ],
+          "se_bb100": 44.42730970640863,
+          "independent_deal_clusters": 4096
+        }
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      }
+    },
+    "late": {
+      "overall": {
+        "net_bb100": 164.68952433268228,
+        "ci95": [
+          103.78127714004665,
+          225.5977715253179
+        ],
+        "se_bb100": 31.07563632277328,
+        "independent_deal_clusters": 4096
+      },
+      "by_reference": {
+        "reference_seed_11": {
+          "net_bb100": 94.12120056152344,
+          "ci95": [
+            -4.053502906032492,
+            192.29590402907937
+          ],
+          "se_bb100": 50.089134422222415,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_22": {
+          "net_bb100": 205.8771006266276,
+          "ci95": [
+            102.00702094324816,
+            309.747180310007
+          ],
+          "se_bb100": 52.9949386139691,
+          "independent_deal_clusters": 4096
+        },
+        "reference_seed_33": {
+          "net_bb100": 194.07027180989584,
+          "ci95": [
+            89.78587992848789,
+            298.3546636913038
+          ],
+          "se_bb100": 53.206322388473446,
+          "independent_deal_clusters": 4096
+        }
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      }
+    }
+  },
+  "role_source_counts": {
+    "hero": [
+      {
+        "street": 0,
+        "decisions": 911420,
+        "source_counts": {
+          "positive": 624548,
+          "empty": 29333,
+          "missing": 33287,
+          "shape": 0,
+          "uniform": 125967,
+          "fold_free_check": 98285
+        }
+      },
+      {
+        "street": 1,
+        "decisions": 62446,
+        "source_counts": {
+          "positive": 8367,
+          "empty": 0,
+          "missing": 42702,
+          "shape": 0,
+          "uniform": 11190,
+          "fold_free_check": 187
+        }
+      },
+      {
+        "street": 2,
+        "decisions": 8135,
+        "source_counts": {
+          "positive": 372,
+          "empty": 0,
+          "missing": 6310,
+          "shape": 0,
+          "uniform": 1439,
+          "fold_free_check": 14
+        }
+      },
+      {
+        "street": 3,
+        "decisions": 1521,
+        "source_counts": {
+          "positive": 38,
+          "empty": 0,
+          "missing": 1212,
+          "shape": 0,
+          "uniform": 269,
+          "fold_free_check": 2
+        }
+      }
+    ],
+    "opponent": [
+      {
+        "street": 0,
+        "decisions": 6461933,
+        "source_counts": {
+          "positive": 5661029,
+          "empty": 357890,
+          "missing": 443014,
+          "shape": 0,
+          "uniform": 0,
+          "fold_free_check": 0
+        }
+      },
+      {
+        "street": 1,
+        "decisions": 507030,
+        "source_counts": {
+          "positive": 46466,
+          "empty": 0,
+          "missing": 460564,
+          "shape": 0,
+          "uniform": 0,
+          "fold_free_check": 0
+        }
+      },
+      {
+        "street": 2,
+        "decisions": 70493,
+        "source_counts": {
+          "positive": 1398,
+          "empty": 0,
+          "missing": 69095,
+          "shape": 0,
+          "uniform": 0,
+          "fold_free_check": 0
+        }
+      },
+      {
+        "street": 3,
+        "decisions": 13201,
+        "source_counts": {
+          "positive": 115,
+          "empty": 0,
+          "missing": 13086,
+          "shape": 0,
+          "uniform": 0,
+          "fold_free_check": 0
+        }
+      }
+    ]
+  },
+  "model_sha256": {
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-11\\average-dense-200000.bin": "7fd83d14d197945320c996ad86689b2b61dd7edc7fd8ca18c09050549e5564dd",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-22\\average-dense-200000.bin": "4e1e89c789f7d41e48c415f9ea4eef888e358e7c81e0d6e22736222c654880dd",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\averaging-density-v1\\dense\\seed-33\\average-dense-200000.bin": "550c047e7545986eb7b8fbfb706a8fb92329948f69c744a1cda5bbb416c1031e",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin": "6b2404767977d8bd79cf70436438b059df3e26bce6eed8d655191c762f2a3bf3",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-22\\average-dense-750000.bin": "59972e11f87e054bfbbb2c8d06270f28bd955236bf06624545df7b14de01d758",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-33\\average-dense-750000.bin": "7252670c261c25d7a7fbacc961eeee4c46408a55cfc503556714efd302257605"
+  },
+  "inputs": [
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\historical-judge-v1\\results.json",
+      "bytes": 46666,
+      "sha256": "8d7f41cf9f8bea9267ab5e11cfa8f645939d76a08d14c060458c1cab301d274d"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\historical-judge-v1\\freeze.json",
+      "bytes": 4146,
+      "sha256": "afdd4869b3d443ac9f41631f0ea1231df6ad5bdb77bd99efa68df444bc9c1f1b"
+    },
+    {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\historical-judge-v1\\completed.json",
+      "bytes": 242,
+      "sha256": "c638261f5d29b5280a7c4584cfdea29b773670b51acd30941a94331b52ad1963"
+    }
+  ],
+  "negative_findings_preserved": [
+    "Reference policies are three training seeds of the same architecture, not independent human sources.",
+    "Real lower-tail losses remain severe; positive historical-opponent gain does not establish acceptable product risk.",
+    "Prior synthetic rank-price and tail failures and the resource-bound1M noncompletion remain unchanged."
+  ],
+  "limitations": [
+    "Nominal normal95 intervals use complete deck clusters across all references, positions and seeds; no sequential or multiplicity correction.",
+    "Equal seed means represent random per-hand seed-policy choice; mixture tails concatenate actual member hand marginals.",
+    "Model hash/integrity records are checked without loading weights; source counts are operational trajectories, not independent probe coverage.",
+    "No equilibrium, human-strength, off-menu robustness or promotion conclusion."
+  ]
+}

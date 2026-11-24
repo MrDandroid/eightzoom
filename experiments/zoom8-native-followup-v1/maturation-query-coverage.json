@@ -1,0 +1,120 @@
+{
+  "format": "zoom8-own-reach-policy-query-coverage-v1",
+  "source_results_sha256": "818b9ad8418ea4fbe3e4c56e5b7b7f2f9360b4d1f7ba0feb688c98908e46fa6b",
+  "rows": [
+    {
+      "iteration": 200000,
+      "street": "Preflop",
+      "counts": {
+        "hero_decisions_by_street": 653758,
+        "matched_by_street": 561224,
+        "missing_by_street": 92534,
+        "empty_export_weights_by_street": 24597,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 536627,
+      "positive_export_query_fraction": 0.8208343148382123,
+      "explicit_uniform_missing_or_empty_fraction": 0.17916568516178769
+    },
+    {
+      "iteration": 200000,
+      "street": "Flop",
+      "counts": {
+        "hero_decisions_by_street": 170132,
+        "matched_by_street": 25567,
+        "missing_by_street": 144565,
+        "empty_export_weights_by_street": 0,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 25567,
+      "positive_export_query_fraction": 0.1502774316413138,
+      "explicit_uniform_missing_or_empty_fraction": 0.8497225683586862
+    },
+    {
+      "iteration": 200000,
+      "street": "Turn",
+      "counts": {
+        "hero_decisions_by_street": 55685,
+        "matched_by_street": 2353,
+        "missing_by_street": 53332,
+        "empty_export_weights_by_street": 0,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 2353,
+      "positive_export_query_fraction": 0.04225554458112598,
+      "explicit_uniform_missing_or_empty_fraction": 0.957744455418874
+    },
+    {
+      "iteration": 200000,
+      "street": "River",
+      "counts": {
+        "hero_decisions_by_street": 22497,
+        "matched_by_street": 216,
+        "missing_by_street": 22281,
+        "empty_export_weights_by_street": 0,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 216,
+      "positive_export_query_fraction": 0.009601280170689425,
+      "explicit_uniform_missing_or_empty_fraction": 0.9903987198293106
+    },
+    {
+      "iteration": 750000,
+      "street": "Preflop",
+      "counts": {
+        "hero_decisions_by_street": 648817,
+        "matched_by_street": 594786,
+        "missing_by_street": 54031,
+        "empty_export_weights_by_street": 14216,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 580570,
+      "positive_export_query_fraction": 0.8948131753637775,
+      "explicit_uniform_missing_or_empty_fraction": 0.10518682463622255
+    },
+    {
+      "iteration": 750000,
+      "street": "Flop",
+      "counts": {
+        "hero_decisions_by_street": 162141,
+        "matched_by_street": 56698,
+        "missing_by_street": 105443,
+        "empty_export_weights_by_street": 0,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 56698,
+      "positive_export_query_fraction": 0.34968330033736067,
+      "explicit_uniform_missing_or_empty_fraction": 0.6503166996626393
+    },
+    {
+      "iteration": 750000,
+      "street": "Turn",
+      "counts": {
+        "hero_decisions_by_street": 52964,
+        "matched_by_street": 9130,
+        "missing_by_street": 43834,
+        "empty_export_weights_by_street": 0,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 9130,
+      "positive_export_query_fraction": 0.17238124008760666,
+      "explicit_uniform_missing_or_empty_fraction": 0.8276187599123933
+    },
+    {
+      "iteration": 750000,
+      "street": "River",
+      "counts": {
+        "hero_decisions_by_street": 21260,
+        "matched_by_street": 1981,
+        "missing_by_street": 19279,
+        "empty_export_weights_by_street": 0,
+        "shape_mismatch_by_street": 0
+      },
+      "positive_export_rows": 1981,
+      "positive_export_query_fraction": 0.0931796801505174,
+      "explicit_uniform_missing_or_empty_fraction": 0.9068203198494826
+    }
+  ],
+  "scope": "Actual Hero decision visits under each policy and three synthetic fields; distributions differ by policy. This is not common-frozen-probe coverage, policy correctness or a measure of equilibrium. Positive exported averages can themselves be uniform and sparsely learned.",
+  "teacher_used": false
+}
