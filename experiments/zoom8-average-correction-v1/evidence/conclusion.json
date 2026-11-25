@@ -1,0 +1,999 @@
+{
+  "format": "zoom8-corrected-preflop-pilot-conclusion-v1",
+  "engineering": "PASS within tested snapshot semantics",
+  "playing_strength": "INCONCLUSIVE; no promotion",
+  "final_goal": "Not established; synthetic early-pilot results are not human playing-strength evidence",
+  "profile": "8p 200 original BB each; 1/2/4Chip liveUTG; noante; 5%rake cap5BB, preflop exempt; 1tick=.01Chip",
+  "candidate_binary_sha256": "7c44d50b237ce7f70b9ea81faef5a6c1efd75fb239a24dc26ec91947e2af9d88",
+  "seed_iterations": {
+    "11": 50000,
+    "22": 50000,
+    "33": 50000
+  },
+  "native_player_traversals": 1200000,
+  "training_complete_hands": null,
+  "training_complete_hands_limitation": "Not separately counted; traversals/averaging nodes are not complete hands",
+  "corrected_cycles": 150,
+  "corrected_seat_passes": 1200,
+  "checkpoint_count": 6,
+  "correction_tests": {
+    "library": 10,
+    "binary": 3,
+    "failures": 0
+  },
+  "evaluated_complete_hands": 98304,
+  "independent_deal_clusters": 512,
+  "paired_early_late": [
+    {
+      "name": "seed-11:average-50000 minus average-10000",
+      "left": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11\\average-50000.bin",
+      "right": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11\\average-10000.bin",
+      "overall": {
+        "net_bb100": -3.3679199218750124,
+        "ci95": [
+          -116.21944792291765,
+          109.48360807916762
+        ],
+        "se_bb100": 57.57731020461359,
+        "independent_deal_clusters": 512
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -13.777221679687498,
+          "ci95": [
+            -159.4952781192765,
+            131.9408347599015
+          ],
+          "se_bb100": 74.34594716305561,
+          "independent_deal_clusters": 512
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -94.2296142578125,
+          "ci95": [
+            -180.5292968430452,
+            -7.929931672579812
+          ],
+          "se_bb100": 44.03045029858811,
+          "independent_deal_clusters": 512
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 97.90307617187499,
+          "ci95": [
+            -202.30165781922108,
+            398.1078101629711
+          ],
+          "se_bb100": 153.1656806077021,
+          "independent_deal_clusters": 512
+        }
+      },
+      "by_position": [
+        {
+          "net_bb100": 120.87044270833336,
+          "ci95": [
+            -240.27169224357948,
+            482.0125776602462
+          ],
+          "se_bb100": 184.25619130199635,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 112.54882812500003,
+          "ci95": [
+            -160.3498531444927,
+            385.4475093944927
+          ],
+          "se_bb100": 139.23402105586365,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -63.49576822916667,
+          "ci95": [
+            -355.88401200666306,
+            228.89247554832968
+          ],
+          "se_bb100": 149.17767539668182,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 53.255859375000014,
+          "ci95": [
+            -314.7364950390881,
+            421.2482137890881
+          ],
+          "se_bb100": 187.75120123167758,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 210.94954427083334,
+          "ci95": [
+            -149.17699357844984,
+            571.0760821201166
+          ],
+          "se_bb100": 183.7380295149404,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -189.08007812500003,
+          "ci95": [
+            -505.53163941159903,
+            127.37148316159895
+          ],
+          "se_bb100": 161.45487820744844,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -29.996419270833297,
+          "ci95": [
+            -420.9699816206357,
+            360.97714307896905
+          ],
+          "se_bb100": 199.47630732132774,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -241.99576822916663,
+          "ci95": [
+            -549.0742972349299,
+            65.08276077659661
+          ],
+          "se_bb100": 156.67271888049146,
+          "independent_deal_clusters": 512
+        }
+      ],
+      "tails": {
+        "left": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "right": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "scope": "Separate marginal tails, not the tail of a return-difference wallet."
+      }
+    },
+    {
+      "name": "seed-22:average-50000 minus average-10000",
+      "left": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-22\\average-50000.bin",
+      "right": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-22\\average-10000.bin",
+      "overall": {
+        "net_bb100": -109.99283854166664,
+        "ci95": [
+          -235.66036871861445,
+          15.674691635281178
+        ],
+        "se_bb100": 64.11608682497338,
+        "independent_deal_clusters": 512
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -107.32470703125001,
+          "ci95": [
+            -251.7034381470687,
+            37.054024084568695
+          ],
+          "se_bb100": 73.66261791623404,
+          "independent_deal_clusters": 512
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -75.282958984375,
+          "ci95": [
+            -179.17321910227088,
+            28.607301133520863
+          ],
+          "se_bb100": 53.0052347540285,
+          "independent_deal_clusters": 512
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -147.370849609375,
+          "ci95": [
+            -480.45638467313273,
+            185.71468545438273
+          ],
+          "se_bb100": 169.9415995223254,
+          "independent_deal_clusters": 512
+        }
+      },
+      "by_position": [
+        {
+          "net_bb100": -94.97037760416664,
+          "ci95": [
+            -323.07813534914135,
+            133.1373801408081
+          ],
+          "se_bb100": 116.38150905355853,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -131.63509114583331,
+          "ci95": [
+            -410.74320277236296,
+            147.47302048069633
+          ],
+          "se_bb100": 142.4020977686376,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -193.6611328125,
+          "ci95": [
+            -497.0279884114878,
+            109.7057227864878
+          ],
+          "se_bb100": 154.77900795866725,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -174.71549479166666,
+          "ci95": [
+            -675.5293194800167,
+            326.0983298966835
+          ],
+          "se_bb100": 255.5172574940562,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 139.61393229166663,
+          "ci95": [
+            -221.00224047092485,
+            500.2301050542581
+          ],
+          "se_bb100": 183.98784324622014,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -188.90201822916657,
+          "ci95": [
+            -597.1685908217278,
+            219.3645543633947
+          ],
+          "se_bb100": 208.2992717308986,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -238.38216145833334,
+          "ci95": [
+            -574.4118854560263,
+            97.64756253935965
+          ],
+          "se_bb100": 171.44373673351683,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 2.709635416666689,
+          "ci95": [
+            -393.8805521696459,
+            399.2998230029793
+          ],
+          "se_bb100": 202.34193244199622,
+          "independent_deal_clusters": 512
+        }
+      ],
+      "tails": {
+        "left": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "right": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "scope": "Separate marginal tails, not the tail of a return-difference wallet."
+      }
+    },
+    {
+      "name": "seed-33:average-50000 minus average-10000",
+      "left": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-33\\average-50000.bin",
+      "right": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-33\\average-10000.bin",
+      "overall": {
+        "net_bb100": 79.57328287760417,
+        "ci95": [
+          -60.10189756413557,
+          219.2484633193439
+        ],
+        "se_bb100": 71.26284716415293,
+        "independent_deal_clusters": 512
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 34.49304199218749,
+          "ci95": [
+            -144.38334039869392,
+            213.36942438306892
+          ],
+          "se_bb100": 91.26346040351093,
+          "independent_deal_clusters": 512
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -13.788940429687507,
+          "ci95": [
+            -122.87293137279963,
+            95.2950505134246
+          ],
+          "se_bb100": 55.65509741995516,
+          "independent_deal_clusters": 512
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 218.01574707031247,
+          "ci95": [
+            -149.95725764560004,
+            585.988751786225
+          ],
+          "se_bb100": 187.74132893669005,
+          "independent_deal_clusters": 512
+        }
+      },
+      "by_position": [
+        {
+          "net_bb100": 286.7900390625,
+          "ci95": [
+            -175.7125920603646,
+            749.2926701853646
+          ],
+          "se_bb100": 235.97073016472686,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -61.20442708333338,
+          "ci95": [
+            -437.9014031476157,
+            315.492548980949
+          ],
+          "se_bb100": 192.1923347266747,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -30.524088541666682,
+          "ci95": [
+            -395.3619103125135,
+            334.3137332291801
+          ],
+          "se_bb100": 186.14174580145246,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 210.46777343750006,
+          "ci95": [
+            -226.48733687877228,
+            647.4228837537723
+          ],
+          "se_bb100": 222.93628077360833,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 346.7975260416667,
+          "ci95": [
+            -107.91113501479919,
+            801.5061870981326
+          ],
+          "se_bb100": 231.9942148247275,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 202.291015625,
+          "ci95": [
+            -176.76441666532048,
+            581.3464479153205
+          ],
+          "se_bb100": 193.39562871955127,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -128.14192708333331,
+          "ci95": [
+            -515.4330294967385,
+            259.1491753300719
+          ],
+          "se_bb100": 197.5975012313292,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -189.88964843750003,
+          "ci95": [
+            -489.49436021760005,
+            109.71506334259996
+          ],
+          "se_bb100": 152.85954682658164,
+          "independent_deal_clusters": 512
+        }
+      ],
+      "tails": {
+        "left": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "right": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "scope": "Separate marginal tails, not the tail of a return-difference wallet."
+      }
+    },
+    {
+      "name": "equal_seed_mixture:average-50000 minus average-10000",
+      "left": "equal_seed_mixture:average-50000",
+      "right": "equal_seed_mixture:average-10000",
+      "overall": {
+        "net_bb100": -11.262491861979186,
+        "ci95": [
+          -92.60507053960173,
+          70.08008681564336
+        ],
+        "se_bb100": 41.50131565184824,
+        "independent_deal_clusters": 512
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -28.869628906250018,
+          "ci95": [
+            -126.58933968884729,
+            68.85008187634726
+          ],
+          "se_bb100": 49.85699529724351,
+          "independent_deal_clusters": 512
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -61.10050455729164,
+          "ci95": [
+            -124.21540560399416,
+            2.0143964894108777
+          ],
+          "se_bb100": 32.201480125868635,
+          "independent_deal_clusters": 512
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 56.18265787760413,
+          "ci95": [
+            -160.04988498695786,
+            272.4152007421661
+          ],
+          "se_bb100": 110.32272595130713,
+          "independent_deal_clusters": 512
+        }
+      },
+      "by_position": [
+        {
+          "net_bb100": 104.23003472222221,
+          "ci95": [
+            -124.05017166172182,
+            332.51024110616623
+          ],
+          "se_bb100": 116.46949305303268,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -26.7635633680555,
+          "ci95": [
+            -230.6418917722591,
+            177.11476503614813
+          ],
+          "se_bb100": 104.01955530826716,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -95.89366319444443,
+          "ci95": [
+            -295.300064743449,
+            103.51273835456016
+          ],
+          "se_bb100": 101.73795997398193,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 29.669379340277757,
+          "ci95": [
+            -240.16609649180754,
+            299.5048551723631
+          ],
+          "se_bb100": 137.67116113881903,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": 232.45366753472217,
+          "ci95": [
+            -35.26705953988812,
+            500.17439460933247
+          ],
+          "se_bb100": 136.5922076911277,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -58.56369357638893,
+          "ci95": [
+            -281.4976279282434,
+            164.37024077546556
+          ],
+          "se_bb100": 113.74180324074209,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -132.17350260416669,
+          "ci95": [
+            -385.51966677212374,
+            121.17266156379037
+          ],
+          "se_bb100": 129.2582470244679,
+          "independent_deal_clusters": 512
+        },
+        {
+          "net_bb100": -143.05859375000006,
+          "ci95": [
+            -362.32131179395867,
+            76.20412429395856
+          ],
+          "se_bb100": 111.86873369589725,
+          "independent_deal_clusters": 512
+        }
+      ],
+      "tails": {
+        "left": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "right": {
+          "cvar10_bb": -200.0,
+          "worst10_mean_bb": -200.0,
+          "worst_hand_bb": -200.0
+        },
+        "scope": "Separate marginal tails, not the tail of a return-difference wallet."
+      }
+    }
+  ],
+  "mixture_early": {
+    "overall": {
+      "net_bb100": 13.714789496527757,
+      "ci95": [
+        -237.70139785076373,
+        265.13097684381927
+      ],
+      "se_bb100": 128.2735649731079,
+      "independent_deal_clusters": 512
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": -1162.5552571614585,
+        "ci95": [
+          -1513.5062862732193,
+          -811.6042280496978
+        ],
+        "se_bb100": 179.05664750600036,
+        "independent_deal_clusters": 512
+      },
+      "categorical_spend_budget": {
+        "net_bb100": 1066.748779296875,
+        "ci95": [
+          891.3326689418133,
+          1242.1648896519368
+        ],
+        "se_bb100": 89.4980154872764,
+        "independent_deal_clusters": 512
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 136.9508463541666,
+        "ci95": [
+          -461.01972058112904,
+          734.9214132894623
+        ],
+        "se_bb100": 305.08702394657945,
+        "independent_deal_clusters": 512
+      }
+    },
+    "by_position": [
+      {
+        "net_bb100": -465.45974392361114,
+        "ci95": [
+          -1136.490775441266,
+          205.57128759404355
+        ],
+        "se_bb100": 342.3627711824769,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 400.12109375,
+        "ci95": [
+          -273.9693612621676,
+          1074.2115487621677
+        ],
+        "se_bb100": 343.9237015368202,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 146.52842881944446,
+        "ci95": [
+          -558.1614610280392,
+          851.2183186669281
+        ],
+        "se_bb100": 359.53565808545085,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": -99.08648003472213,
+        "ci95": [
+          -912.9993233944303,
+          714.826363324986
+        ],
+        "se_bb100": 415.2616547753613,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 78.9348958333332,
+        "ci95": [
+          -739.4880233682379,
+          897.3578150349042
+        ],
+        "se_bb100": 417.5627138783526,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 142.10394965277771,
+        "ci95": [
+          -656.179510195307,
+          940.3874095008624
+        ],
+        "se_bb100": 407.28747951432894,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 45.9636501736111,
+        "ci95": [
+          -757.8768634967408,
+          849.804163843963
+        ],
+        "se_bb100": 410.122711056302,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": -139.38747829861114,
+        "ci95": [
+          -846.950426364991,
+          568.1754697677686
+        ],
+        "se_bb100": 361.0015041154999,
+        "independent_deal_clusters": 512
+      }
+    ],
+    "tails": {
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    }
+  },
+  "mixture_late": {
+    "overall": {
+      "net_bb100": 2.452297634548506,
+      "ci95": [
+        -227.1244898147265,
+        232.0290850838235
+      ],
+      "se_bb100": 117.13101400473215,
+      "independent_deal_clusters": 512
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": -1191.4248860677085,
+        "ci95": [
+          -1521.2502167568682,
+          -861.5995553785486
+        ],
+        "se_bb100": 168.2782299434489,
+        "independent_deal_clusters": 512
+      },
+      "categorical_spend_budget": {
+        "net_bb100": 1005.6482747395833,
+        "ci95": [
+          841.2016921677789,
+          1170.0948573113876
+        ],
+        "se_bb100": 83.90131763867569,
+        "independent_deal_clusters": 512
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 193.13350423177064,
+        "ci95": [
+          -339.2383607802773,
+          725.5053692438186
+        ],
+        "se_bb100": 271.6182984755347,
+        "independent_deal_clusters": 512
+      }
+    },
+    "by_position": [
+      {
+        "net_bb100": -361.2297092013889,
+        "ci95": [
+          -995.3673708600948,
+          272.9079524573169
+        ],
+        "se_bb100": 323.5396232952581,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 373.3575303819446,
+        "ci95": [
+          -272.2280468599908,
+          1018.94310762388
+        ],
+        "se_bb100": 329.3803965520079,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 50.63476562500006,
+        "ci95": [
+          -598.2142730944702,
+          699.4838043444704
+        ],
+        "se_bb100": 331.0454279180971,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": -69.41710069444463,
+        "ci95": [
+          -803.0152675982661,
+          664.1810662093767
+        ],
+        "se_bb100": 374.2847790325619,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 311.3885633680555,
+        "ci95": [
+          -422.90897255059105,
+          1045.686099286702
+        ],
+        "se_bb100": 374.64159995849315,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": 83.54025607638893,
+        "ci95": [
+          -629.2941870860083,
+          796.3746992387861
+        ],
+        "se_bb100": 363.6910424297945,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": -86.20985243055563,
+        "ci95": [
+          -822.0575815354382,
+          649.6378766743269
+        ],
+        "se_bb100": 375.4325148494299,
+        "independent_deal_clusters": 512
+      },
+      {
+        "net_bb100": -282.44607204861103,
+        "ci95": [
+          -945.7158539956358,
+          380.8237098984138
+        ],
+        "se_bb100": 338.4029499729719,
+        "independent_deal_clusters": 512
+      }
+    ],
+    "tails": {
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    }
+  },
+  "coverage": {
+    "10000": [
+      {
+        "street": "preflop",
+        "positive_exported_weight_queries": 2798,
+        "all_queries": 42959,
+        "fraction": 0.06513186992248422
+      },
+      {
+        "street": "flop",
+        "positive_exported_weight_queries": 41,
+        "all_queries": 14462,
+        "fraction": 0.0028350159037477526
+      },
+      {
+        "street": "turn",
+        "positive_exported_weight_queries": 3,
+        "all_queries": 4684,
+        "fraction": 0.0006404782237403928
+      },
+      {
+        "street": "river",
+        "positive_exported_weight_queries": 0,
+        "all_queries": 1802,
+        "fraction": 0.0
+      }
+    ],
+    "50000": [
+      {
+        "street": "preflop",
+        "positive_exported_weight_queries": 12502,
+        "all_queries": 42506,
+        "fraction": 0.294123182609514
+      },
+      {
+        "street": "flop",
+        "positive_exported_weight_queries": 339,
+        "all_queries": 13686,
+        "fraction": 0.024769837790442787
+      },
+      {
+        "street": "turn",
+        "positive_exported_weight_queries": 17,
+        "all_queries": 4486,
+        "fraction": 0.003789567543468569
+      },
+      {
+        "street": "river",
+        "positive_exported_weight_queries": 2,
+        "all_queries": 1737,
+        "fraction": 0.0011514104778353484
+      }
+    ]
+  },
+  "coverage_limitation": "On-policy positive exported rows, not common frozen-state coverage, nonuniformity, correctness or strength. Missing-regret rows can contribute uniform sampled preflop counts.",
+  "illegal_actions": 0,
+  "conservation_errors": 0,
+  "old_frozen_source_binary_config_hashes_unchanged": true,
+  "native_resume_check": {
+    "report": {
+      "bucket_sha256": {
+        "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+        "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+        "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+        "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+      },
+      "config_sha256": "99c95db165f724afa4e2a369327da93f63ae67671cd0517b7510134d1530f645",
+      "last_completed_cycle_and_checkpoint_work": 50000,
+      "latest_checkpoint": 50000,
+      "native_iterations_executed": 50000,
+      "reason": null,
+      "requested_target": 50000,
+      "resume_from": 50000,
+      "run_directory": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11",
+      "seed": 11,
+      "status": "completed"
+    },
+    "additional_training_iterations": 0
+  },
+  "resources": {
+    "guarded_child_wall_seconds_before_publication": 851.7982752323151,
+    "reserved_development_seconds": 300,
+    "sampled_owned_tree_cpu_seconds": 777.734375,
+    "peak_owned_tree_rss": 11057377280,
+    "min_available_ram_bytes": 12333051904,
+    "min_free_E_bytes": 545562505216,
+    "unique_phase_logical_bytes_before_publication": 22994959890,
+    "note": "CPU/RSS sampled per owned process tree; shared pages may be counted twice. Child wall sums can overlap. Development reservation is not measured development time. Physical per-file disk allocation not independently measured."
+  },
+  "causal_limit": "Cadence every1000 starting1000 differs from old dense10 profile; this is an early/late curve, not a clean causal return estimate for averaging correction.",
+  "decision": "Keep released policies unchanged. Do not reject MCCFR from this undertrained pilot. Full enumeration now materializes ~45M corrected preflop keys per50k seed and postflop positive queries remain1.8%; validate scalable equivalent accumulation/storage before any large expansion. No automatic training beyond50000, server or final blind test.",
+  "checkpoint_ledger": [
+    {
+      "seed": 11,
+      "iteration": 10000,
+      "corrected_rows": 9658221,
+      "raw_rows": 1397845,
+      "raw_slots": 5231889,
+      "inference_rows": 11024822,
+      "inference_slots": 47017461,
+      "snapshot_count": 1,
+      "files": {
+        "average.bin": "44622d899290db58636c554f5748994a583cdea30283e2b1cc18cfaa25656c36",
+        "average.bin.meta.json": "67a8da8249e6eda8c8fd5d817e651c2703d73314b90aaf66689c72ab2436a643",
+        "corrected.json": "e680c02cf2e86c23e9d3bd650688c6b18ae11dc22cf94b3d36d9181bbfa10d21",
+        "raw.bin": "e9ce51d82e21bf8af16c10ba1e80e5829e0c46118da6e1d5adb3697d85b837bf",
+        "snapshots.sum": "37bc67d2170c448d9c2fad695f05d50765f8fdbbb17fbd2a81676fe8f4b9e481"
+      },
+      "config_sha256": "99c95db165f724afa4e2a369327da93f63ae67671cd0517b7510134d1530f645",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 11,
+      "iteration": 50000,
+      "corrected_rows": 45711052,
+      "raw_rows": 5774296,
+      "raw_slots": 20224549,
+      "inference_rows": 51092479,
+      "inference_slots": 216618601,
+      "snapshot_count": 5,
+      "files": {
+        "average.bin": "2619f7cd763baa7c0bc919761c8b91919cfa7bec169e56de2c7bdd0a3ee05059",
+        "average.bin.meta.json": "70db84de5272ca84d4255ecb44e9f2410213a57684f97c1584b4e0bbc961b153",
+        "corrected.json": "4a0466ae68ebbc14d6b869fc2cc738044e562684ff26d7b9c366eb2d615d2413",
+        "raw.bin": "f7fb58ac49cddb6a91c7b03353bdc3ba92003f06de37ee9cbd92768e8218382d",
+        "snapshots.sum": "2db57ddff6529b6322ac5249de30b881472fbc831dd1ae1393bbf12aaa44f4dd"
+      },
+      "config_sha256": "99c95db165f724afa4e2a369327da93f63ae67671cd0517b7510134d1530f645",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 22,
+      "iteration": 10000,
+      "corrected_rows": 9959334,
+      "raw_rows": 1384172,
+      "raw_slots": 5173883,
+      "inference_rows": 11312330,
+      "inference_slots": 48242079,
+      "snapshot_count": 1,
+      "files": {
+        "average.bin": "d6383c825d56688b1c8d2d17e39aa5c865d9f2370785440fa5ba92c74c358d58",
+        "average.bin.meta.json": "2194509b83dda3b5143f0cba06c37f53e4918b80c71255949af9871c712ad7ec",
+        "corrected.json": "0f851126b1b85ee981370caaea61e605526a9bfb78401c17f12c21be83f6df03",
+        "raw.bin": "1adcd2923ab6c92f2cb107f8484fa3dacc89756c7851ac8365d30bad29d8e55c",
+        "snapshots.sum": "fb73f720a1487f938e41d303611207946a8e107fa04b5ca8e12e187c3b76a30b"
+      },
+      "config_sha256": "0b220d6285d95e42c2de4718157ea8be89468cd73df720878f291d88367ff834",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 22,
+      "iteration": 50000,
+      "corrected_rows": 45827529,
+      "raw_rows": 5692706,
+      "raw_slots": 19921873,
+      "inference_rows": 51121204,
+      "inference_slots": 216748605,
+      "snapshot_count": 5,
+      "files": {
+        "average.bin": "1514bdcb68f4fee0bdee09d6ef43b57b09be93baa6764dd72c88b2eab5323d83",
+        "average.bin.meta.json": "3c0a7dd809bc141cbd0b213cdc41ba47e7e92cbda0bc5a50df21605c21e4a317",
+        "corrected.json": "dbefb5d95f29eed7e45f0c1efea7b2646013c97ac753011e53f2f94993340403",
+        "raw.bin": "d47f8f39ce1082dcdf71b1ae2d24a59ab107d17aefbff55b2e5dad7e32b43fae",
+        "snapshots.sum": "e86b5fdb4037acd1502a55dafefa71f2c92fb45187e87d2496a40bfb726208a5"
+      },
+      "config_sha256": "0b220d6285d95e42c2de4718157ea8be89468cd73df720878f291d88367ff834",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 33,
+      "iteration": 10000,
+      "corrected_rows": 9986106,
+      "raw_rows": 1399909,
+      "raw_slots": 5238927,
+      "inference_rows": 11353811,
+      "inference_slots": 48397693,
+      "snapshot_count": 1,
+      "files": {
+        "average.bin": "fb95ecda5c4e586901dc23299ce205b95d83df26289974b753c511a08df89bbe",
+        "average.bin.meta.json": "1a586c98f116ff48049eb3b98f15622e15ddac180a6b9a389be224c305fe0b2a",
+        "corrected.json": "50d54bd88d95459ef321b46b76f2b94bdd6f667938d0d0583272b566965140e9",
+        "raw.bin": "f15083b37d1f400808cebf7fd68c50f2ea47134f0715d1ef35e01bad00241c5a",
+        "snapshots.sum": "cea499b02af894411dfc81da1a984457fc8a1b69406e04d9304ec88547bd911d"
+      },
+      "config_sha256": "37260cad7572b875409d4a4cd37ed682d566f4fb9b5803cdb4c3cc26cda87801",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 33,
+      "iteration": 50000,
+      "corrected_rows": 45496157,
+      "raw_rows": 5778627,
+      "raw_slots": 20267422,
+      "inference_rows": 50875199,
+      "inference_slots": 215599850,
+      "snapshot_count": 5,
+      "files": {
+        "average.bin": "c41b91360c334818e10a947369f45a1987d775175e6455bdca6c73c0f0f6f6a7",
+        "average.bin.meta.json": "8bea6938832070da0722b28115c4078623c504290daed9d6699f6cead8073bc8",
+        "corrected.json": "9abbadcba1ac571468e08e551572acd0e70c0ca9bbf152df8a7ab390acb97c90",
+        "raw.bin": "2412fc23069f521655c696e18d69828d1974f86bc7a4ffe1034b2e5d2790a026",
+        "snapshots.sum": "ad30a36ac622286db6384ebb8e1fd9a6bddf01397b0ab4f3cd6119026a680101"
+      },
+      "config_sha256": "37260cad7572b875409d4a4cd37ed682d566f4fb9b5803cdb4c3cc26cda87801",
+      "all_hashes_and_shapes_match": true
+    }
+  ],
+  "final_verification": {
+    "tests": 13,
+    "failures": 0,
+    "guarded_wall_seconds": 1.0897934436798096,
+    "finished_utc": "2026-11-25T07:00:33.318771+00:00"
+  }
+}

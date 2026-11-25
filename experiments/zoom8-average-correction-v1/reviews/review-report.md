@@ -1,0 +1,22 @@
+# Independent review of the frozen-snapshot correction
+
+**Spec verdict.** The corrected traversal and native benchmark path pass review. Checkpoint structural validation needs a fix before approving recovery or the complete deliverable.
+
+**Quality verdict.** The eight-seat transaction, independent random stream and control integration are sound for the bounded experiments. No code or models were changed during this review. I read the crate diff, native game/trainer/store interfaces and the existing eight-test log. I did not rerun the suite, load models or execute benchmarks.
+
+## Finding requiring correction
+
+**P2 — Recovery accepts a wrong legal action shape and can republish it.** At `learning/zoom8_average_v2/src/overlay.rs:285`, validation admits every odd key with a row of 1 through 24 elements. The actual root menu in the zero-raise fixture has two actions. Starting with its valid one-cycle checkpoint, extend a root row to three counts and recompute the canonical payload checksum. The lineage, expected profile and last-snapshot checks still match. Load succeeds. Query detects the error only for that key (`overlay.rs:198`), and a later completed cycle that misses the affected hole class can retain and publish the bad row. Even an impossible 24-action row passes the loader. The digest protects against accidental byte damage but cannot validate a writer's interpretation of the action menu. The integration tests only load data written by the same valid writer, plus mismatched sources or an invalid old file.
+
+Bind each persisted row to enough public history and preflop-class information to verify both its key and the profile's ordered legal menu on load, or use an equivalent independently verifiable representation. Test a checksummed malformed row whose length falls inside the broad range and an unrelated correct recovery. Avoid enumerating the entire 200BB public tree merely to load a small overlay.
+
+## Traversal, limits and evidence
+
+- At a frozen boundary, own actions use exact positive integer regret weights or uniform weights when all are nonpositive. The full walker visits every opponent action and continues through missing rows. It looks up only the acting seat's preflop class and the public action history. Per-seat RNG depends on averaging seed, boundary and seat. The two benchmark modes share the same deal for each pair of passes.
+- Native `Trainer::run` joins the batch, applies the scheduled discount and then invokes the callback. The test exercises four completed boundaries with one worker, checks the active native store before and after each corrected pass, compares the final complete store with the control and compares resumed overlay bytes at subsequent boundaries. The trainer constructs its primary RNG locally per iteration, and the correction never receives it. The reported independent arithmetic over three seeds and both zero-support/missing-row cases appears in the existing passing test log.
+- Enabled preflop decisions count toward the node budget. Deadline checks occur every 256 such decisions and at pass end. An incomplete pass prevents all eight seats' accumulated counts from being merged. Existing-row lengths and checked u64 additions are validated before mutation. The comparison mode emits attempted work with zero committed counts. Time limits cover each averaging pass only. The parent-run process guard must cover bucket loading, warmup, capture and total runtime.
+- The cold and up-to-1000-iteration paths both use native default game and sizing. The warmup captures an actual trainer and fingerprints the preflop rows and calibration table provenance. These runs can measure costs at those individual snapshots. They do not establish trained-policy strength or cost.
+
+## Scale limitation
+
+At `policy.rs:146`, capture scans the complete native index and builds an ordered map plus a separate vector allocation per preflop row while the native store is live. At `overlay.rs:223` save hashes a complete JSON payload buffer and serializes the complete envelope. At `overlay.rs:261` load reconstructs the map and allocates another full payload buffer to hash it. A traversal benchmark never calls save/load, and its peak memory cannot validate checkpoint feasibility. A future large-source decision needs a measured capture and checkpoint memory budget, or streaming serialization/hash verification and a smaller row representation. No production-scale experiment is authorized by this review.

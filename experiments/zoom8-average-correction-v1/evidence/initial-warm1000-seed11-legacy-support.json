@@ -1,0 +1,238 @@
+{
+  "job": {
+    "command": [
+      "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-average-v2-target\\release\\zoom8_average_v2.exe",
+      "benchmark-root",
+      "--seed",
+      "11",
+      "--mode",
+      "legacy-support",
+      "--max-nodes",
+      "5000000",
+      "--seconds",
+      "20",
+      "--warmup-iterations",
+      "1000",
+      "--buckets",
+      "E:\\eightzoom-real-v1-20261124\\buckets-200"
+    ],
+    "executable_sha256": "022c0a532edb1c258dd34d98c366c5f090e1a12efca82e1a59664dbde26d9335",
+    "environment_overrides": {
+      "RAYON_NUM_THREADS": "1"
+    },
+    "exit_code": 0,
+    "stop_reason": null,
+    "wall_seconds": 1.5824787616729736,
+    "sampled_peak_rss": 291905536,
+    "sampled_peak_root_rss": 284561408,
+    "largest_process_rss": 284561408,
+    "sampled_cpu_seconds": 0.109375,
+    "metric_scope": "owned_process_tree",
+    "cpu_accumulation": "sum_of_observed_maxima_by_pid_and_create_time",
+    "rss_shared_pages_may_be_counted_multiple_times": true,
+    "finished_utc": "2026-11-25T06:13:22.975364+00:00"
+  },
+  "data": {
+    "limits_per_seat": {
+      "max_nodes": 5000000,
+      "seconds": 20
+    },
+    "overlay": {
+      "status": "not-requested",
+      "verified": false
+    },
+    "profile": {
+      "bucket": "sha_cards::preflop_class/169",
+      "first_boundary": 1000,
+      "game": {
+        "bb": 200,
+        "cap_bb": 5,
+        "players": 8,
+        "rake_bps": 500,
+        "rake_preflop": false,
+        "sb": 100,
+        "stacks": [
+          40000,
+          40000,
+          40000,
+          40000,
+          40000,
+          40000,
+          40000,
+          40000
+        ]
+      },
+      "interval": 1,
+      "original_bb_ticks": 200,
+      "seed": 11,
+      "sizing": {
+        "fractions": [
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "max_raises": [
+          3,
+          2,
+          2,
+          2
+        ],
+        "preflop_open_bb": [
+          4,
+          6
+        ]
+      },
+      "source_kind": "trainer-current-regrets",
+      "source_parent": "calibration-empty-store/postflop-200/sha256-08c4b57295c124380f78ecac238ed4717b66b4c2b96f81e8cf4889c0ac3be646|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+      "tick_units_per_chip": 100,
+      "timing": "completed-iteration-frozen-all-eight-v2"
+    },
+    "report": {
+      "boundary": 1000,
+      "committed": false,
+      "committed_rows": 0,
+      "committed_updates": 0,
+      "mode": "legacy-support-missing-stop-attribution-only",
+      "passes": [
+        {
+          "hero_updates": 5,
+          "hole": [
+            49,
+            44
+          ],
+          "missing_rows": 4,
+          "nodes": 19,
+          "preflop_class": 168,
+          "seat": 0,
+          "seconds": 2.37e-05,
+          "status": "complete",
+          "stream_seed": 7226953614201695530,
+          "zero_opponent_branches": 6
+        },
+        {
+          "hero_updates": 3,
+          "hole": [
+            9,
+            36
+          ],
+          "missing_rows": 258,
+          "nodes": 371,
+          "preflop_class": 129,
+          "seat": 1,
+          "seconds": 0.0001554,
+          "status": "complete",
+          "stream_seed": 8822822294116680845,
+          "zero_opponent_branches": 11
+        },
+        {
+          "hero_updates": 1,
+          "hole": [
+            17,
+            21
+          ],
+          "missing_rows": 145,
+          "nodes": 219,
+          "preflop_class": 27,
+          "seat": 2,
+          "seconds": 7.39e-05,
+          "status": "complete",
+          "stream_seed": 16195582215205395196,
+          "zero_opponent_branches": 27
+        },
+        {
+          "hero_updates": 1,
+          "hole": [
+            0,
+            12
+          ],
+          "missing_rows": 0,
+          "nodes": 1,
+          "preflop_class": 16,
+          "seat": 3,
+          "seconds": 1e-06,
+          "status": "complete",
+          "stream_seed": 4411207159493271286,
+          "zero_opponent_branches": 0
+        },
+        {
+          "hero_updates": 3,
+          "hole": [
+            8,
+            16
+          ],
+          "missing_rows": 8,
+          "nodes": 15,
+          "preflop_class": 21,
+          "seat": 4,
+          "seconds": 6.2e-06,
+          "status": "complete",
+          "stream_seed": 4356861709883976081,
+          "zero_opponent_branches": 5
+        },
+        {
+          "hero_updates": 4,
+          "hole": [
+            26,
+            33
+          ],
+          "missing_rows": 2,
+          "nodes": 8,
+          "preflop_class": 125,
+          "seat": 5,
+          "seconds": 4.8e-06,
+          "status": "complete",
+          "stream_seed": 6765132896586418266,
+          "zero_opponent_branches": 5
+        },
+        {
+          "hero_updates": 13,
+          "hole": [
+            25,
+            17
+          ],
+          "missing_rows": 34,
+          "nodes": 69,
+          "preflop_class": 32,
+          "seat": 6,
+          "seconds": 2.55e-05,
+          "status": "complete",
+          "stream_seed": 13254809053301363473,
+          "zero_opponent_branches": 13
+        },
+        {
+          "hero_updates": 21,
+          "hole": [
+            15,
+            13
+          ],
+          "missing_rows": 153,
+          "nodes": 233,
+          "preflop_class": 3,
+          "seat": 7,
+          "seconds": 7.59e-05,
+          "status": "complete",
+          "stream_seed": 17145287016260262926,
+          "zero_opponent_branches": 18
+        }
+      ],
+      "snapshot": "204b5c8769f8d8c8ad8bcbf2b2cda0c5139d1982c237fb88b5ea9d8dc9a43250"
+    },
+    "warmup": {
+      "bucket_load_validate_seconds": 0.8858763,
+      "completed_iterations": 1000,
+      "halted": false,
+      "infosets_all_streets": 174026,
+      "legacy_average_triggers": 0,
+      "requested_iterations": 1000,
+      "snapshot_capture_seconds": 0.020177,
+      "store_capacity_slots": 4194304,
+      "threads": 1,
+      "warmup_and_capture_seconds": 0.1249793
+    }
+  }
+}

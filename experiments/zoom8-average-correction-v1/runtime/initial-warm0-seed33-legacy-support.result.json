@@ -1,0 +1,29 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-average-v2-target\\release\\zoom8_average_v2.exe",
+    "benchmark-root",
+    "--seed",
+    "33",
+    "--mode",
+    "legacy-support",
+    "--max-nodes",
+    "5000000",
+    "--seconds",
+    "20"
+  ],
+  "executable_sha256": "022c0a532edb1c258dd34d98c366c5f090e1a12efca82e1a59664dbde26d9335",
+  "environment_overrides": {
+    "RAYON_NUM_THREADS": "1"
+  },
+  "exit_code": 0,
+  "stop_reason": null,
+  "wall_seconds": 0.5191776752471924,
+  "sampled_peak_rss": 0,
+  "sampled_peak_root_rss": 0,
+  "largest_process_rss": 0,
+  "sampled_cpu_seconds": 0,
+  "metric_scope": "owned_process_tree",
+  "cpu_accumulation": "sum_of_observed_maxima_by_pid_and_create_time",
+  "rss_shared_pages_may_be_counted_multiple_times": true,
+  "finished_utc": "2026-11-25T06:13:20.310181+00:00"
+}

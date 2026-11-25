@@ -1,0 +1,17 @@
+[package]
+name = "zoom8_average_v2"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+zoom8_mccfr = { path = "../zoom8_mccfr" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ring = "0.17.14"
+
+rayon = "1.12"
+
+[profile.test]
+opt-level = 2

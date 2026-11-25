@@ -1,0 +1,48 @@
+{
+  "format": "zoom8-corrected-early-pilot-freeze-v1",
+  "created_epoch": 1795588848.9348564,
+  "binary_sha256": "7c44d50b237ce7f70b9ea81faef5a6c1efd75fb239a24dc26ec91947e2af9d88",
+  "source_sha256": {
+    "learning\\zoom8_average_v2\\Cargo.lock": "34933cca4ccf1190c140a8dd803984ea5b0a36f1a03e8762f327bbf5a7a24734",
+    "learning\\zoom8_average_v2\\Cargo.toml": "e12dfd206eeed67a604111ec3797f8593d2431209cbf7065af9571ae7be1aebe",
+    "learning\\zoom8_average_v2\\src\\hash.rs": "dc21d2a39377f8490a84d65bab4d64f54aba9b35141b320fcecb06d2009fc44c",
+    "learning\\zoom8_average_v2\\src\\hybrid.rs": "c14e1dff7026036422392cdea03e2583f9dd209257d72ac8c63702e6565882a1",
+    "learning\\zoom8_average_v2\\src\\lib.rs": "af468903699c4ed6178ea43562f5030dc8adfcf3d758081104dae7cadd3ba283",
+    "learning\\zoom8_average_v2\\src\\main.rs": "5fed93ded4b85480c675652fe5b455eac574a4f36d8014ea68f71fa8b97a0e0c",
+    "learning\\zoom8_average_v2\\src\\overlay.rs": "6ae8d622dacce7daa26a9c8b799eff394a5af0bf2e1c77e35a84192f515118e8",
+    "learning\\zoom8_average_v2\\src\\pilot.rs": "0864bded5a18be45ab77aea33e35a63860ee320eda800e5c04c5fe15f4b5a342",
+    "learning\\zoom8_average_v2\\src\\pilot_bundle.rs": "33e3becbedbe0561cd634b4b717c9d52fcf1272a344231fe0a38440949877ecc",
+    "learning\\zoom8_average_v2\\src\\policy.rs": "0ba1c83dd1cf4b8d586df0f8c0883ff87243be4f5e9ba72567653d3a4cd0b7d1",
+    "learning\\zoom8_average_v2\\src\\tests.rs": "9afaf72da13992be5005b683074233229bfbd5d735bee1cd50e1a8f075ce9d5a",
+    "learning\\zoom8_average_v2\\src\\walk.rs": "35409dc2ffd7fa378cfabf3d0e07244292cdf022a9886a6dcfbbc1ea5df6bd5c",
+    "learning\\zoom8_average_v2\\src\\warmup.rs": "47153a7e5925ede744cf423138d22f8c3b6f751ddfaa56cc5fb0a50987e858a5"
+  },
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "target": 50000,
+  "checkpoints": [
+    10000,
+    50000
+  ],
+  "corrected_boundaries": "Every1000 completediterations; newexplicitprofile, notcausalcomparison to old v3 interval10 average.",
+  "node_limit_per_pass": 20000000,
+  "seconds_per_pass": 60,
+  "total_process_wall_cap": 7200,
+  "max_new_unique_file_bytes": 28000000000,
+  "per_seed_internal_seconds": 900,
+  "quality": {
+    "development_only": true,
+    "clusters_per_field": 512,
+    "deck_seed": 6070611,
+    "fields": 3,
+    "hero_rotations": 8,
+    "teacher_used": false,
+    "final_deck9080199_used": false,
+    "purpose": "Early checkpoint learning curve, not mature-strength PASS/FAIL or clean attribution against oldavg schedules."
+  },
+  "no_automatic_beyond50000": true,
+  "no_paid_services": true
+}

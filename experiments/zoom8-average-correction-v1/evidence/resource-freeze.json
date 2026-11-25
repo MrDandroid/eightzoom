@@ -1,0 +1,43 @@
+{
+  "format": "zoom8-full-average-resource-freeze-v1",
+  "created_epoch": 1795587196.0020275,
+  "binary_sha256": "022c0a532edb1c258dd34d98c366c5f090e1a12efca82e1a59664dbde26d9335",
+  "source_sha256": {
+    "learning\\zoom8_average_v2\\Cargo.lock": "34933cca4ccf1190c140a8dd803984ea5b0a36f1a03e8762f327bbf5a7a24734",
+    "learning\\zoom8_average_v2\\Cargo.toml": "e12dfd206eeed67a604111ec3797f8593d2431209cbf7065af9571ae7be1aebe",
+    "learning\\zoom8_average_v2\\src\\hash.rs": "dc21d2a39377f8490a84d65bab4d64f54aba9b35141b320fcecb06d2009fc44c",
+    "learning\\zoom8_average_v2\\src\\lib.rs": "0daaedec484dd82356eccabde8b4679e0328737af4232ec4c5d8ef9a5dedfa8f",
+    "learning\\zoom8_average_v2\\src\\main.rs": "c539bd743531ddf0b786ae338eab2ed06b1a88f1b006a9fb9ffe358c05f511c6",
+    "learning\\zoom8_average_v2\\src\\overlay.rs": "86d44dbb1e83d795df68d3a76a5610f92469fb48fc4a0e477038ec368b780366",
+    "learning\\zoom8_average_v2\\src\\policy.rs": "0ba1c83dd1cf4b8d586df0f8c0883ff87243be4f5e9ba72567653d3a4cd0b7d1",
+    "learning\\zoom8_average_v2\\src\\tests.rs": "9afaf72da13992be5005b683074233229bfbd5d735bee1cd50e1a8f075ce9d5a",
+    "learning\\zoom8_average_v2\\src\\walk.rs": "35409dc2ffd7fa378cfabf3d0e07244292cdf022a9886a6dcfbbc1ea5df6bd5c",
+    "learning\\zoom8_average_v2\\src\\warmup.rs": "d448c1f645c45f43556894aa56751791d6432db9afbc7b16f0320549b83b0c42"
+  },
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "warmups": [
+    0,
+    1000
+  ],
+  "modes": [
+    "full",
+    "legacy-support"
+  ],
+  "first_limits": {
+    "max_nodes": 5000000,
+    "seconds": 20
+  },
+  "escalation": "Only full seed11 for each warmup if initial pass censored but job/resource guard succeeded; max20Mnodes/60sec per seat. Preserve initial results.",
+  "training": "1000iteration resource warmup only, not candidate campaign/strength evaluation; no old checkpoint loaded.",
+  "diagnostic_artifact": "Only full seed11 warm1000 writes a preflop-only overlay if all8passes complete; create-new and immediate reload verification. Full-game model/playing strength not established.",
+  "total_process_wall_cap_seconds": 7200,
+  "reserved_development_seconds": 300,
+  "ram_floor": 4294967296,
+  "E_free_floor": 536870912000,
+  "api_dollars": 0,
+  "server_dollars": 0
+}

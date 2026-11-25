@@ -1,0 +1,125 @@
+{
+  "format": "zoom8-corrected-pilot-independent-artifact-audit-v1",
+  "checkpoints": [
+    {
+      "seed": 11,
+      "iteration": 10000,
+      "corrected_rows": 9658221,
+      "raw_rows": 1397845,
+      "raw_slots": 5231889,
+      "inference_rows": 11024822,
+      "inference_slots": 47017461,
+      "snapshot_count": 1,
+      "files": {
+        "average.bin": "44622d899290db58636c554f5748994a583cdea30283e2b1cc18cfaa25656c36",
+        "average.bin.meta.json": "67a8da8249e6eda8c8fd5d817e651c2703d73314b90aaf66689c72ab2436a643",
+        "corrected.json": "e680c02cf2e86c23e9d3bd650688c6b18ae11dc22cf94b3d36d9181bbfa10d21",
+        "raw.bin": "e9ce51d82e21bf8af16c10ba1e80e5829e0c46118da6e1d5adb3697d85b837bf",
+        "snapshots.sum": "37bc67d2170c448d9c2fad695f05d50765f8fdbbb17fbd2a81676fe8f4b9e481"
+      },
+      "config_sha256": "99c95db165f724afa4e2a369327da93f63ae67671cd0517b7510134d1530f645",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 11,
+      "iteration": 50000,
+      "corrected_rows": 45711052,
+      "raw_rows": 5774296,
+      "raw_slots": 20224549,
+      "inference_rows": 51092479,
+      "inference_slots": 216618601,
+      "snapshot_count": 5,
+      "files": {
+        "average.bin": "2619f7cd763baa7c0bc919761c8b91919cfa7bec169e56de2c7bdd0a3ee05059",
+        "average.bin.meta.json": "70db84de5272ca84d4255ecb44e9f2410213a57684f97c1584b4e0bbc961b153",
+        "corrected.json": "4a0466ae68ebbc14d6b869fc2cc738044e562684ff26d7b9c366eb2d615d2413",
+        "raw.bin": "f7fb58ac49cddb6a91c7b03353bdc3ba92003f06de37ee9cbd92768e8218382d",
+        "snapshots.sum": "2db57ddff6529b6322ac5249de30b881472fbc831dd1ae1393bbf12aaa44f4dd"
+      },
+      "config_sha256": "99c95db165f724afa4e2a369327da93f63ae67671cd0517b7510134d1530f645",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 22,
+      "iteration": 10000,
+      "corrected_rows": 9959334,
+      "raw_rows": 1384172,
+      "raw_slots": 5173883,
+      "inference_rows": 11312330,
+      "inference_slots": 48242079,
+      "snapshot_count": 1,
+      "files": {
+        "average.bin": "d6383c825d56688b1c8d2d17e39aa5c865d9f2370785440fa5ba92c74c358d58",
+        "average.bin.meta.json": "2194509b83dda3b5143f0cba06c37f53e4918b80c71255949af9871c712ad7ec",
+        "corrected.json": "0f851126b1b85ee981370caaea61e605526a9bfb78401c17f12c21be83f6df03",
+        "raw.bin": "1adcd2923ab6c92f2cb107f8484fa3dacc89756c7851ac8365d30bad29d8e55c",
+        "snapshots.sum": "fb73f720a1487f938e41d303611207946a8e107fa04b5ca8e12e187c3b76a30b"
+      },
+      "config_sha256": "0b220d6285d95e42c2de4718157ea8be89468cd73df720878f291d88367ff834",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 22,
+      "iteration": 50000,
+      "corrected_rows": 45827529,
+      "raw_rows": 5692706,
+      "raw_slots": 19921873,
+      "inference_rows": 51121204,
+      "inference_slots": 216748605,
+      "snapshot_count": 5,
+      "files": {
+        "average.bin": "1514bdcb68f4fee0bdee09d6ef43b57b09be93baa6764dd72c88b2eab5323d83",
+        "average.bin.meta.json": "3c0a7dd809bc141cbd0b213cdc41ba47e7e92cbda0bc5a50df21605c21e4a317",
+        "corrected.json": "dbefb5d95f29eed7e45f0c1efea7b2646013c97ac753011e53f2f94993340403",
+        "raw.bin": "d47f8f39ce1082dcdf71b1ae2d24a59ab107d17aefbff55b2e5dad7e32b43fae",
+        "snapshots.sum": "e86b5fdb4037acd1502a55dafefa71f2c92fb45187e87d2496a40bfb726208a5"
+      },
+      "config_sha256": "0b220d6285d95e42c2de4718157ea8be89468cd73df720878f291d88367ff834",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 33,
+      "iteration": 10000,
+      "corrected_rows": 9986106,
+      "raw_rows": 1399909,
+      "raw_slots": 5238927,
+      "inference_rows": 11353811,
+      "inference_slots": 48397693,
+      "snapshot_count": 1,
+      "files": {
+        "average.bin": "fb95ecda5c4e586901dc23299ce205b95d83df26289974b753c511a08df89bbe",
+        "average.bin.meta.json": "1a586c98f116ff48049eb3b98f15622e15ddac180a6b9a389be224c305fe0b2a",
+        "corrected.json": "50d54bd88d95459ef321b46b76f2b94bdd6f667938d0d0583272b566965140e9",
+        "raw.bin": "f15083b37d1f400808cebf7fd68c50f2ea47134f0715d1ef35e01bad00241c5a",
+        "snapshots.sum": "cea499b02af894411dfc81da1a984457fc8a1b69406e04d9304ec88547bd911d"
+      },
+      "config_sha256": "37260cad7572b875409d4a4cd37ed682d566f4fb9b5803cdb4c3cc26cda87801",
+      "all_hashes_and_shapes_match": true
+    },
+    {
+      "seed": 33,
+      "iteration": 50000,
+      "corrected_rows": 45496157,
+      "raw_rows": 5778627,
+      "raw_slots": 20267422,
+      "inference_rows": 50875199,
+      "inference_slots": 215599850,
+      "snapshot_count": 5,
+      "files": {
+        "average.bin": "c41b91360c334818e10a947369f45a1987d775175e6455bdca6c73c0f0f6f6a7",
+        "average.bin.meta.json": "8bea6938832070da0722b28115c4078623c504290daed9d6699f6cead8073bc8",
+        "corrected.json": "9abbadcba1ac571468e08e551572acd0e70c0ca9bbf152df8a7ab390acb97c90",
+        "raw.bin": "2412fc23069f521655c696e18d69828d1974f86bc7a4ffe1034b2e5d2790a026",
+        "snapshots.sum": "ad30a36ac622286db6384ebb8e1fd9a6bddf01397b0ab4f3cd6119026a680101"
+      },
+      "config_sha256": "37260cad7572b875409d4a4cd37ed682d566f4fb9b5803cdb4c3cc26cda87801",
+      "all_hashes_and_shapes_match": true
+    }
+  ],
+  "completed_cycles": 150,
+  "completed_seat_passes": 1200,
+  "additional_training_iterations": 0,
+  "unique_phase_bytes": 22961528356,
+  "source_and_bucket_hashes_match": true,
+  "scope": "All six bundle hashes/configs/native record shapes/nonnegative inference weights/sidecar links checked. Multi-GB overlay JSON is hash-checked here; witnessed semantic load is separately exercised by native seed11 zero-iteration resume. No action-value or strength claim."
+}

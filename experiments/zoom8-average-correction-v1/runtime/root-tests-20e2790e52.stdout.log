@@ -1,0 +1,28 @@
+
+running 10 tests
+test tests::expired_deadline_and_all_legal_actions ... ok
+test tests::interrupted_cycle_preserves_checkpoint ... ok
+test tests::existing_and_absent_hero_rows_after_zero_opponent_action ... ok
+test tests::separate_effects_of_zero_opponent_action_and_missing_hero_row ... ok
+test tests::invalid_regrets_and_action_shapes_fail_closed ... ok
+test overlay::tests::checked_commit_overflow_and_shape_errors_preserve_all_counts ... ok
+test hybrid::tests::native_reader_gets_only_corrected_preflop_and_snapshot_postflop ... ok
+test overlay::tests::recovery_rejects_checksummed_wrong_root_menu ... ok
+test tests::actual_trainer_checkpoint_resume_and_action_query ... ok
+test tests::own_reach_and_second_hero_action_match_independent_probabilities ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+
+running 3 tests
+test tests::optional_output_requires_complete_cycle_and_roundtrips ... ok
+test pilot::tests::censored_cycle_keeps_raw_snapshot_and_inference_unpublished ... ok
+test pilot::tests::immutable_bundle_matches_uninterrupted_after_native_restart ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

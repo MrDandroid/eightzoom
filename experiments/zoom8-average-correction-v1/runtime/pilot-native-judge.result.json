@@ -1,0 +1,32 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\sharingan-training-v1\\target\\release\\evaluate.exe",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11\\config.json",
+    "E:\\eightzoom-real-v1-20261124\\buckets-200",
+    "512",
+    "6070611",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot-development-native.jsonl",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11\\average-10000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-22\\average-10000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-33\\average-10000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11\\average-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-22\\average-50000.bin",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-33\\average-50000.bin"
+  ],
+  "executable_sha256": "ff3dae9dd2d120c74e7e3f98783f383340f240e2a0220ddbca20dc9c24ab0c03",
+  "environment_overrides": {
+    "RAYON_NUM_THREADS": "1",
+    "ZOOM8_UNKNOWN_POLICY": "uniform"
+  },
+  "exit_code": 0,
+  "stop_reason": null,
+  "wall_seconds": 14.45189118385315,
+  "sampled_peak_rss": 2182086656,
+  "sampled_peak_root_rss": 2174750720,
+  "largest_process_rss": 2174750720,
+  "sampled_cpu_seconds": 13.078125,
+  "metric_scope": "owned_process_tree",
+  "cpu_accumulation": "sum_of_observed_maxima_by_pid_and_create_time",
+  "rss_shared_pages_may_be_counted_multiple_times": true,
+  "finished_utc": "2026-11-25T06:53:41.967048+00:00"
+}
