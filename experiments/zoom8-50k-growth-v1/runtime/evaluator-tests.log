@@ -1,0 +1,26 @@
+warning: method `resample_hidden_profiled` is never used
+   --> src\..\..\..\candidate\src\engine.rs:470:19
+    |
+138 | impl Hand {
+    | --------- method in this implementation
+...
+470 |     pub(crate) fn resample_hidden_profiled(&mut self, keep: Option<usize>, rng: &mut SmallRng) -> [u64;2] {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zoom8_mccfr` (lib) generated 1 warning
+   Compiling zoom8_mccfr v0.1.0 (E:\eightzoom\worktrees\universal-zoom8\learning\zoom8_mccfr)
+    Finished `release` profile [optimized] target(s) in 3.82s
+     Running unittests src\bin\evaluate.rs (E:/eightzoom/build/training-readiness-v1\release\deps\evaluate-f4706eae80e9d7f1.exe)
+
+running 6 tests
+test tests::unknown_fold_affects_missing_and_empty_but_never_real_weights_or_shape_errors ... ok
+test tests::paired_draws_are_reproducible_and_seat_specific ... ok
+test tests::trace_contains_only_hero_cards_and_current_public_board_without_changing_actions_or_rng ... ok
+test tests::weighted_sampling_respects_zeros_and_boundaries ... ok
+test tests::hashes_model_bytes_and_rejects_changes_after_evaluation ... ok
+test tests::default_uniform_matches_legacy_sampling_action_for_action ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

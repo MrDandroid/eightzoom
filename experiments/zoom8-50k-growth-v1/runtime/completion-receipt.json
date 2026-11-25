@@ -1,0 +1,18 @@
+{
+  "finished_epoch": 1795623615.4865844,
+  "elapsed_since_freeze": 635.986644744873,
+  "unique_logical_output_bytes": 7899382527,
+  "available_ram": 22909157376,
+  "free_disk": 160341594112,
+  "unchanged_trainer_sha256": "5d6d9b5f5be95274681732baa809ab2be3189627b1dce77e79cb1fa1347028d6",
+  "training_model_sha256": {
+    "10000": "26b6552dfb6fa5887a2af501e6d8bdcb64feb4ab3f1011810d35800e02d967fa",
+    "50000": "0e7ffb3b69915d14af6c8dfe3408739fe0fce0eb60f5083a489f185eae680788"
+  },
+  "evaluator_sha256": "be1c44d5ac1858054ba2588f6eb7ffb52e02149e3ad86bc18374310143e3ab27",
+  "source_archive_scope": "Exact originally frozen source files archived; final reproducer includes reviewed hash enforcement fixes; no model algorithm changes.",
+  "python_tests": 11,
+  "evaluator_tests": 6,
+  "additional_api_usd": 0,
+  "new_training_after50k": false
+}

@@ -1,0 +1,78 @@
+{
+  "checkpoints": [
+    {
+      "iteration": 10000,
+      "complete_sha256": "b80cd66f40a6522eac3c54cfdc1dda9fc6c68a11b44c6ce042846376212f0fa9",
+      "files_verified": 5,
+      "average_infosets": 11101787,
+      "average_slots": 47361447,
+      "snapshots": 1,
+      "snapshot_slots": 5204719,
+      "corrected_rows": 9743721,
+      "probe_coverage": [
+        {
+          "queries": 72,
+          "empty_uniform": 38,
+          "positive_hit": 15,
+          "missing_uniform": 19
+        },
+        {
+          "queries": 69,
+          "missing_uniform": 69
+        },
+        {
+          "queries": 69,
+          "missing_uniform": 69
+        },
+        {
+          "queries": 69,
+          "missing_uniform": 69
+        }
+      ],
+      "snapshot_coverages": [
+        5204719
+      ]
+    },
+    {
+      "iteration": 50000,
+      "complete_sha256": "ae6f14e64fc53fbf55730f78b0d9b734f84746b6a02c66d9bf5876cfaa1797eb",
+      "files_verified": 5,
+      "average_infosets": 51953686,
+      "average_slots": 220212968,
+      "snapshots": 5,
+      "snapshot_slots": 20401240,
+      "corrected_rows": 46529925,
+      "probe_coverage": [
+        {
+          "queries": 72,
+          "empty_uniform": 36,
+          "positive_hit": 21,
+          "missing_uniform": 15
+        },
+        {
+          "queries": 69,
+          "missing_uniform": 69
+        },
+        {
+          "queries": 69,
+          "missing_uniform": 69
+        },
+        {
+          "queries": 69,
+          "missing_uniform": 69
+        }
+      ],
+      "snapshot_coverages": [
+        5204719,
+        9347823,
+        13155015,
+        16824457,
+        20401240
+      ]
+    }
+  ],
+  "probe_sha256": "006cbb3c32dc9f9cb360444dc3fc413051b5e11298886dbc264abcd1ba19b1b1",
+  "probe_count": 279,
+  "scope": "Same279 diagnostic probes as previous milestone, not new strength evidence. Independent full PLBP4 row bounds and checkpoint SHA checks; native inference is separately exercised in frozen game evaluation.",
+  "correction_scope": "Original auxiliary auditor reported first coverage as payload length when count>1. Corrected PLSA2 header parsing only; no change to model, native exporter, probes or game outcomes. Original report retained."
+}
