@@ -1,0 +1,390 @@
+{
+  "format": "zoom8-update-correctness-v1",
+  "created_utc": "2026-11-25T03:56:25.113432+00:00",
+  "overall": "AUDIT_COMPLETED_FULL_PAPER_EQUIVALENCE_NOT_CERTIFIED",
+  "serial_updates": "PASS_BOUNDED_THREE_SEED_FIXTURES",
+  "base_and_extra_phi": "PASS_BOUNDED_EXACT_ROWS",
+  "pipeline": "PASS_FOUR_FIXTURE_INFOSETS",
+  "real_export": "PASS_FROZEN_ABSTRACT_QUERIES",
+  "paper_preflop_averaging": "NOT_EQUIVALENT_TO_LITERAL_FULL_OPPONENT_ENUMERATION",
+  "existing_approximation_changed": false,
+  "production_source_and_release_unchanged": true,
+  "rust_tests_passed": 88,
+  "python_tests_passed": 102,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "iterations_per_fixture": 12,
+  "extra_fixture": {
+    "interval": 2,
+    "production_candidate_interval": 10,
+    "base_triggers": 16,
+    "extra_triggers": 24,
+    "contributed_increments_by_seed": [
+      77,
+      62,
+      52
+    ],
+    "primary_rng_words_compared_after_each_iteration": 8
+  },
+  "pipeline_fixture": {
+    "legal_state_steps": 32,
+    "persisted_and_queried_infosets": 4,
+    "streets": 4,
+    "postflop_bucket": 0,
+    "postflop_bucket_is_test_only": true
+  },
+  "real_model_report": {
+    "format": "zoom8-export-oracle-v1",
+    "native_sha256": "7a81e42a18a6544afd2573c77734329efc5920e2bcf084faa5345bc9bf31714d",
+    "policy_sha256": "6b2404767977d8bd79cf70436438b059df3e26bce6eed8d655191c762f2a3bf3",
+    "histogram_sha256": "c3940e69846e3ab4a0a0926109bf4f94523feafa9d74713e96809ffa44e810cc",
+    "anchor": "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin",
+    "exact_integer_export_match": true,
+    "semantic_queries": 157265,
+    "by_street": [
+      {
+        "AVERAGE_POSITIVE": 193522,
+        "semantic_queries": 86199,
+        "KEY_MISSING": 18156,
+        "AVERAGE_EMPTY": 4799
+      },
+      {
+        "KEY_MISSING": 35363,
+        "semantic_queries": 47086,
+        "AVERAGE_POSITIVE": 18868
+      },
+      {
+        "KEY_MISSING": 14654,
+        "semantic_queries": 17011,
+        "AVERAGE_POSITIVE": 3009
+      },
+      {
+        "KEY_MISSING": 6360,
+        "semantic_queries": 6969,
+        "AVERAGE_POSITIVE": 633
+      }
+    ],
+    "max_rounded_mass_error": 2.0000000000575113e-06,
+    "raw_sha256": "f78d81cdf555ea98a3dee166efbb951ec54f508e3a6bfdce94ec9ac7d5171f23",
+    "snapshot_sha256": "034aba9ad6350d6daeac2d8d989418c327a9b328334f79ceef9bf53f94862d4d",
+    "new_training": 0,
+    "teacher_used": false,
+    "limitation": "One actual750k policy on existing abstract query histories/buckets. Does not reconstruct original visible states, independently verify bucket tables, or prove strategy strength. Native PLBP4 querying normalizes these positive slots; Compact quantization is a separate interface."
+  },
+  "real_model_runtime": {
+    "command": [
+      "C:\\Users\\Administrator\\.codex\\outputs\\eightzoom-neural-runtime\\Scripts\\python.exe",
+      "-m",
+      "verification.zoom8_selfplay.export_oracle",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\resource-target-native.jsonl",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\dense-maturation-v1\\seed-11\\average-dense-750000.bin",
+      "E:\\eightzoom-selfplay-200bb-v1-20261125\\update-correctness-v1\\export-result-shape-verified.json"
+    ],
+    "executable_sha256": "9f29b8965d6bf169315bbc20946f33b23c9dacb4587c3cccaf1f536b844b2dc2",
+    "environment_overrides": {
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "exit_code": 0,
+    "stop_reason": null,
+    "wall_seconds": 19.158111572265625,
+    "sampled_peak_rss": 1923690496,
+    "sampled_peak_root_rss": 4493312,
+    "largest_process_rss": 1919197184,
+    "sampled_cpu_seconds": 17.75,
+    "metric_scope": "owned_process_tree",
+    "cpu_accumulation": "sum_of_observed_maxima_by_pid_and_create_time",
+    "rss_shared_pages_may_be_counted_multiple_times": true,
+    "finished_utc": "2026-11-25T03:49:09.965195+00:00"
+  },
+  "counterexample": {
+    "opponent_first_actor": 3,
+    "opponent_current_action": "Call_probability1_Fold_probability0",
+    "averaging_player": 4,
+    "row_after_fold_support_conditioned": [
+      0,
+      0,
+      0
+    ],
+    "row_after_fold_full_enumeration": [
+      0,
+      1,
+      0
+    ],
+    "later_row_already_allocated": true,
+    "interpretation": "Current support-conditioned phi omits an own-reach increment on this existing legal history."
+  },
+  "sources": [
+    {
+      "url": "https://noambrown.com/papers/19-Science-Superhuman_Supp.pdf",
+      "location": "PDFpage18 UPDATE-STRATEGY lines13-15"
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper_files/paper/2009/file/00411460f7c92d2124a67ea0f4cb5f85-Paper.pdf",
+      "location": "Equation3; paper theory restricted to two-player zero-sum perfect-recall games"
+    }
+  ],
+  "limitations": [
+    "Shared game, legal menu, settlement, card and RNG primitives are not independently validated by the update reference.",
+    "Finite serial cases do not prove all stack profiles, production bucket correctness, concurrent interleavings or convergence.",
+    "Existing frozen abstract queries do not reconstruct original public/private states.",
+    "Known unallocated-row stopping and support-conditioned phi are retained; their causal effect on prior returns is unmeasured.",
+    "Known u16 snapshot sum saturation is an additional long-run capacity limit; current snapshot counts are below the deterministic saturation bound."
+  ],
+  "no_campaign_training": true,
+  "no_teacher_labels_or_fallback": true,
+  "new_candidate_models": 0,
+  "new_strategy_quality_test": false,
+  "api_dollars": 0,
+  "server_dollars": 0,
+  "recommended_next_work": "Version a precisely defined preflop averaging correction, validate missing-row and full-opponent-branch handling with this oracle before a single-variable training comparison. Do not infer additional iterations repair a different averaging definition.",
+  "reproduction": [
+    "cargo test --locked --offline --manifest-path learning/zoom8_mccfr/Cargo.toml --test update_oracle -- --nocapture",
+    "cargo test --locked --offline --manifest-path learning/zoom8_mccfr/Cargo.toml --test pipeline_oracle -- --nocapture",
+    "python -m unittest discover -s verification/zoom8_selfplay -t .",
+    "python -m verification.zoom8_selfplay.export_oracle NATIVE_JSONL ANCHOR_EXPORT NEW_RESULT_JSON"
+  ],
+  "zip_package": {
+    "archive": "evidence.zip",
+    "members": [
+      {
+        "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\update-correctness-v1\\export-result-shape-verified.json",
+        "member": "real-model/export-result-shape-verified.json",
+        "source_sha256": "35a69c3ebe31f638a3df4374ca19e9f7d7af49b1d097b1a59c2c35e5e448aa6d",
+        "source_bytes": 1524
+      },
+      {
+        "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\update-correctness-v1\\export-result-shape-verified.json.freeze.json",
+        "member": "real-model/export-result-shape-verified.json.freeze.json",
+        "source_sha256": "c3e48f0035121eef853da662ba30439c8708b80376631fc07a1800cda3e2b292",
+        "source_bytes": 417
+      },
+      {
+        "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\update-correctness-v1\\export-result.json",
+        "member": "real-model/export-result.json",
+        "source_sha256": "35a69c3ebe31f638a3df4374ca19e9f7d7af49b1d097b1a59c2c35e5e448aa6d",
+        "source_bytes": 1524
+      },
+      {
+        "source": "E:\\eightzoom-selfplay-200bb-v1-20261125\\update-correctness-v1\\export-result.json.freeze.json",
+        "member": "real-model/export-result.json.freeze.json",
+        "source_sha256": "c3e48f0035121eef853da662ba30439c8708b80376631fc07a1800cda3e2b292",
+        "source_bytes": 417
+      },
+      {
+        "source": ".superpowers\\sdd\\update-correctness\\extra-review-report.md",
+        "member": "review/extra-review-report.md",
+        "source_sha256": "9c75af541748f17b2aaf7d5ecabc9336ecb6a67a3296f086a5dce19e7bfae5e7",
+        "source_bytes": 1524
+      },
+      {
+        "source": ".superpowers\\sdd\\update-correctness\\fix1-review-report.md",
+        "member": "review/fix1-review-report.md",
+        "source_sha256": "4f1d8f875e9d43cba91daaa39e89c0ff1162fbd784efe2631decc77789d18352",
+        "source_bytes": 1261
+      },
+      {
+        "source": ".superpowers\\sdd\\update-correctness\\plan.md",
+        "member": "review/plan.md",
+        "source_sha256": "fb0338fb6a1239da4b506b049ad101159a383cbba7fce2956e426801917c4e47",
+        "source_bytes": 1618
+      },
+      {
+        "source": ".superpowers\\sdd\\update-correctness\\review-report.md",
+        "member": "review/review-report.md",
+        "source_sha256": "21259cca5ea470ded7656d1c201d98b93332af0e5fc6ae681d60c7a4523394b8",
+        "source_bytes": 4699
+      },
+      {
+        "source": ".superpowers\\sdd\\update-correctness\\root-report.md",
+        "member": "review/root-report.md",
+        "source_sha256": "67401522015be8617e6d6febaf06740aedb10a4932f9cb7ca4f6556c2dc78b8b",
+        "source_bytes": 3152
+      },
+      {
+        "source": ".superpowers\\sdd\\update-correctness\\update-brief.md",
+        "member": "review/update-brief.md",
+        "source_sha256": "b4c7d5a5dce2de9679cdd0124864956439baa5fc61e02c5e936f4dfc9886a2b6",
+        "source_bytes": 2257
+      },
+      {
+        "source": ".superpowers\\sdd\\update-correctness\\update-report.md",
+        "member": "review/update-report.md",
+        "source_sha256": "6e23178eae531aa24e850959d9d20661d97a67b8d58b7f43bb9e92bb7546bec9",
+        "source_bytes": 9331
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\export-red.log",
+        "member": "runtime/export-red.log",
+        "source_sha256": "8cd5cf77e3eef0f4b32984f3b5c4e620b56f2965c40e4a8b1e92be1dee015aa7",
+        "source_bytes": 970
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\export-shape-red.log",
+        "member": "runtime/export-shape-red.log",
+        "source_sha256": "fba8e3f18d52725b747724e11928cff04835461a19e5609d81372c996a8f5c53",
+        "source_bytes": 1124
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\pipeline.log",
+        "member": "runtime/pipeline.log",
+        "source_sha256": "366220f57203295757c23f8c04ada0ed6d287dbe72b568beeeef34915bd0ec05",
+        "source_bytes": 1138
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\python-final.log",
+        "member": "runtime/python-final.log",
+        "source_sha256": "47b373a3716df2f8206301e1a81a75845a5b0e375d32aaa7c469de319de2aa73",
+        "source_bytes": 456
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\python.log",
+        "member": "runtime/python.log",
+        "source_sha256": "8382c951f0eef886d762f7291a30c25e8bcf9b75e7afdb6f6610720fb1d2eaaf",
+        "source_bytes": 455
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export-shape-verified.resources.jsonl",
+        "member": "runtime/real-export/readonly-export-shape-verified.resources.jsonl",
+        "source_sha256": "3dd78114459944d02976fa8a9f859b6f2cb211aa5164678f7e2b7c095526a2c1",
+        "source_bytes": 15327
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export-shape-verified.result.json",
+        "member": "runtime/real-export/readonly-export-shape-verified.result.json",
+        "source_sha256": "3737f63a5c7085e14f071209cdde88304e69121eff871bdb10e0793e0cb3bb5c",
+        "source_bytes": 1084
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export-shape-verified.stderr.log",
+        "member": "runtime/real-export/readonly-export-shape-verified.stderr.log",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_bytes": 0
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export-shape-verified.stdout.log",
+        "member": "runtime/real-export/readonly-export-shape-verified.stdout.log",
+        "source_sha256": "861e4b36c994a287c15250c189cb87216a1328b1af4ffe3dfc031a99fc5c3217",
+        "source_bytes": 1373
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export.resources.jsonl",
+        "member": "runtime/real-export/readonly-export.resources.jsonl",
+        "source_sha256": "4fa7c9aa4296eefdef626509221a38bf8ca17679bda3a6e5f59e8d20d596560e",
+        "source_bytes": 24192
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export.result.json",
+        "member": "runtime/real-export/readonly-export.result.json",
+        "source_sha256": "36cafa201deda0cf4faac32c11bbcaad0b1267298afcd455fd1aceb871b10d9d",
+        "source_bytes": 1072
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export.stderr.log",
+        "member": "runtime/real-export/readonly-export.stderr.log",
+        "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_bytes": 0
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\real-export\\readonly-export.stdout.log",
+        "member": "runtime/real-export/readonly-export.stdout.log",
+        "source_sha256": "861e4b36c994a287c15250c189cb87216a1328b1af4ffe3dfc031a99fc5c3217",
+        "source_bytes": 1373
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\rust-final.log",
+        "member": "runtime/rust-final.log",
+        "source_sha256": "adb2dda4161576bb0a3c34c9bb279b098862e313ea2b8ca79e01d7dc181ec8c9",
+        "source_bytes": 10694
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\rust-full.log",
+        "member": "runtime/rust-full.log",
+        "source_sha256": "6518702869eafb4f9799ce7f8ed7dc53c5c2f7e761ba03e3c3f097ab79c27baa",
+        "source_bytes": 10622
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.extra.log",
+        "member": "runtime/update-oracle.extra.log",
+        "source_sha256": "d14c3a55dcec17a743ef37656036347ce93be246aeadab2ff76f34f1ff645e1a",
+        "source_bytes": 3142
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.initial.log",
+        "member": "runtime/update-oracle.initial.log",
+        "source_sha256": "43e5771476d9fdc399239b5db96c9829fa509dc642f8d2dd4e95a1118aa993f8",
+        "source_bytes": 2885
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.log",
+        "member": "runtime/update-oracle.log",
+        "source_sha256": "017646a29fa4449350774e2899c56fe8dffed81e0fedaeef9207a21a2f081d89",
+        "source_bytes": 2635
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.mutation.full-opponent-enumeration.log",
+        "member": "runtime/update-oracle.mutation.full-opponent-enumeration.log",
+        "source_sha256": "a2ebfbd1e455cd043ffd66bcdb3340ab7da49d098422a08a9e434e85603c9b3a",
+        "source_bytes": 1449
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.mutation.remove-river-exemption.log",
+        "member": "runtime/update-oracle.mutation.remove-river-exemption.log",
+        "source_sha256": "d576dd2e51a890efc0555765fb6a6ae9ef123786fef9886dd92716b5174dd6d1",
+        "source_bytes": 2894
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.mutation.skip-phi-discount.log",
+        "member": "runtime/update-oracle.mutation.skip-phi-discount.log",
+        "source_sha256": "4b495e67a95ec6b4523bd4f327b93c29e1c1f1ec6fd46a85a7a87a360c107dc9",
+        "source_bytes": 1562
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.mutation.truncate-regret.log",
+        "member": "runtime/update-oracle.mutation.truncate-regret.log",
+        "source_sha256": "0a373f602f5ee5b34558e7555a8cf2451b3aa45fd31cec7a42e0817397926902",
+        "source_bytes": 1562
+      },
+      {
+        "source": "experiments\\generated\\zoom8-update-correctness\\update-oracle.package.log",
+        "member": "runtime/update-oracle.package.log",
+        "source_sha256": "5e34aa72586555b235ca6a913b7bcd4f25b12f81cd44a6b748e84aaf5fd037a6",
+        "source_bytes": 10622
+      },
+      {
+        "source": "learning\\zoom8_mccfr\\README.md",
+        "member": "source/learning/zoom8_mccfr/README.md",
+        "source_sha256": "e19fd3c88fcd95fb16ae088807270e8fcaa5a7fabaf28d7f353511468313fe59",
+        "source_bytes": 16455
+      },
+      {
+        "source": "learning\\zoom8_mccfr\\tests\\pipeline_oracle.rs",
+        "member": "source/learning/zoom8_mccfr/tests/pipeline_oracle.rs",
+        "source_sha256": "3744700dd49c1bb8da1c0e9c50c4a3baab5c19357c1c61c51fb34ab9cae5128c",
+        "source_bytes": 5696
+      },
+      {
+        "source": "learning\\zoom8_mccfr\\tests\\update_oracle.rs",
+        "member": "source/learning/zoom8_mccfr/tests/update_oracle.rs",
+        "source_sha256": "68cd52144bb49ef3c746e410e4286d6d6b5282157f08cea843babbb8c0b0d83a",
+        "source_bytes": 27620
+      },
+      {
+        "source": "verification\\zoom8_selfplay\\export_oracle.py",
+        "member": "source/verification/zoom8_selfplay/export_oracle.py",
+        "source_sha256": "da25b36233bc6d09d81eb162cba85365aed779fade083e07ccbc8250523b9050",
+        "source_bytes": 5464
+      },
+      {
+        "source": "verification\\zoom8_selfplay\\test_export_oracle.py",
+        "member": "source/verification/zoom8_selfplay/test_export_oracle.py",
+        "source_sha256": "4b7bb84751323277fb77d6a4c6c25fa27ad2c6a14094a8cbc54ba34f46b1cebc",
+        "source_bytes": 1284
+      }
+    ],
+    "roundtrip_verified": true
+  },
+  "zip_sha256": "b8d0d5046cf0688ecd9b15043676eb17e0597ed88d1bfc8a4074517d9bd37fc2"
+}
