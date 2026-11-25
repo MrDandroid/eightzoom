@@ -1,0 +1,32 @@
+{
+  "conclusion": "FAIL",
+  "highest": 100000,
+  "late_minus50k": {
+    "net_bb100": 61.01234181722004,
+    "ci95": [
+      44.744351223971904,
+      77.28033241046818
+    ],
+    "se_bb100": 8.299995200636804,
+    "independent_deal_clusters": 8192,
+    "clusters": 8192,
+    "bb_per_100": 61.01234181722004
+  },
+  "late_minus_fold": {
+    "net_bb100": -36.71450381808812,
+    "ci95": [
+      -86.89370504877868,
+      13.464697412602447
+    ],
+    "se_bb100": 25.601633280964574,
+    "independent_deal_clusters": 8192,
+    "clusters": 8192,
+    "bb_per_100": -36.71450381808812
+  },
+  "positive_seeds": 3,
+  "adverse_source": true,
+  "tail_regression": false,
+  "interpretation": "bounded growth candidate only; not a universal algorithm verdict; synthetic evidence is not human profitability",
+  "resource_stop": "prospective20GiB admission",
+  "added": 8479148937
+}

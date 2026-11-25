@@ -1,0 +1,26 @@
+{
+  "highest": 100000,
+  "stages": [
+    10000,
+    50000,
+    100000
+  ],
+  "clusters": 8192,
+  "required_clusters_for80pct_zero_test_true25": 5843,
+  "dev_sd_bb100": 682.0959572162337,
+  "projected_seconds": 1691.2080000244082,
+  "remaining_seconds": 39208.55445790291,
+  "model_hashes": {
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-11\\manifest-10000.json": "a9f99b4d90c04476dd6637612f14d080eb326088bedd72873302feb5683b779f",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-11\\manifest-50000.json": "f5ac1c3ca38a05a7455d6d59368afa469d022428f62a6c5734a50b50946637f5",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-11\\manifest-100000.json": "0b3754e2fd2d1b0f049f9c76a07af9e702cde3bf46df8b8fdb5a4fda5254934e",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-22\\manifest-10000.json": "9c0a1f43c4d57ac0f7ad5420edaa6c16a7a4935436fb8f506da23455a3c6bd44",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-22\\manifest-50000.json": "d62fbcdfcfd05628ca19bda932bc5e3732733d7970c240b0c0ad58b23ae05120",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-22\\manifest-100000.json": "3818fad5d9a6f9c9635d91758f99af9dc264c906c34a9ff126c4d1fbbd67d305",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-33\\manifest-10000.json": "039599f554075170a3ff3af2458e5a2739b94f5d4d407788e5c02cfd79c90cc8",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-33\\manifest-50000.json": "240c8f7e78867c3de0010c7d5acb1b96f0e4e3ae1d4bea284820803bf8b4c34d",
+    "E:\\eightzoom\\outputs\\zoom8-corrected-growth-v1\\seed-33\\manifest-100000.json": "6c9a20721286cf29b1dfe83d4d7d5d7bf2a6a0decc32bb625fbff2696a522625"
+  },
+  "final_deck_seed": 202611261301,
+  "method": "normal95%paired independentdeckclusters; source/seat/seed averaged withincluster;conditional on3fixedtrainingseeds"
+}

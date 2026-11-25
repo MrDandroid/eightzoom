@@ -1,0 +1,11 @@
+{
+  "epoch": 1795629772.6476853,
+  "before_any_final_output": true,
+  "reason": "review found original controller treats any negative point CVaR change as significant; controller report is provisional",
+  "rule": "paired deck-cluster lower-tail influence95%interval; significantregression iff upper<0; adverse pointwithintervalcrossingzero is inconclusive,not automaticFAIL; fixed3seedconditional",
+  "files": {
+    "verification\\zoom8_selfplay\\growth_adjudication.py": "8bddd06c93264837c7857d148051a32cf1e81d73158db7e783ef2e6ff41e4301",
+    "verification\\zoom8_selfplay\\test_growth_adjudication.py": "cf50757c59232bc4f4ed95872b7bab7706192e6a7958221fff1bbfb3ffd5811a"
+  },
+  "no_tuning_on_final": true
+}

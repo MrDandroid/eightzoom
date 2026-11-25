@@ -1,0 +1,22 @@
+{
+  "epoch": 1795630495.7079546,
+  "rust_tests_passed": 58,
+  "python_tests_passed": 26,
+  "formal_results_rerun_after_hardening": false,
+  "final_adjudication": {
+    "conclusion": "FAIL",
+    "growth_evidence_pass": true,
+    "quality_promotion_pass": false
+  },
+  "source_role": "post-run hardened code; actual first execution source archives and executables retained in raw directory",
+  "source_sha256": {
+    "learning\\zoom8_average_v2\\src\\train_growth.rs": "f3fe85733456be8900a9eba93a14166e35f0009e0c9e3c9498d28a66cbd2ac76",
+    "learning\\zoom8_average_v2\\src\\evaluate_growth.rs": "1bcdae5196d409d34345cdac284c376d81fced9c335ac02cbde5d4e3c19d01db",
+    "verification\\zoom8_selfplay\\corrected_growth.py": "a1cd466ea119f0bfad822dc9e7eb4c9ee53f98daa3b0ea1e87b23657ef6af13d",
+    "verification\\zoom8_selfplay\\growth_adjudication.py": "a0acb7403d165f644f937452d281d1f294877d414d4553e984c113183b45d408",
+    "verification\\zoom8_selfplay\\growth_watchdog.py": "ba1684fc00289c5cbb41753bdd5b2af008f681d45611b967f80c710c70a95a65",
+    "verification\\zoom8_selfplay\\finalize_growth.py": "57f3ea0b2e3f3e7e01d485630b7c0766603238d2967aad72a29632a13570235d",
+    "verification\\zoom8_selfplay\\test_corrected_growth.py": "9c1b2b582014dcd22fb3d292437ad7385599b935e0436156764d7d85a64529aa",
+    "verification\\zoom8_selfplay\\test_growth_adjudication.py": "ed98f223b3a6404b531b56fc2d52f10bd0c5ef70ff2bca84aaa843a306e66759"
+  }
+}

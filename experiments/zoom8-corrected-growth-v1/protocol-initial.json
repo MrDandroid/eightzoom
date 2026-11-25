@@ -1,0 +1,30 @@
+{
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "stages": [
+    10000,
+    50000,
+    100000,
+    200000
+  ],
+  "workers": 1,
+  "slots": 67108864,
+  "preflop_snapshot_interval": 1000,
+  "postflop_snapshot_interval": 10000,
+  "information": "unchanged legacy",
+  "dev_deck": 202611261300,
+  "final_deck": 202611261301,
+  "dev_clusters": 256,
+  "final_min_clusters": 8192,
+  "final_max_clusters": 65536,
+  "practical_delta_bb100": 25,
+  "alpha": 0.05,
+  "power_reference": 0.8,
+  "power_note": "two-sided test zero at true25BB/100; additional point>=25gate has not80%pass probability at true25",
+  "final_once": true,
+  "scope": "synthetic conditional3seed experiment;not human verification",
+  "decision": "continue only >=2positive training seeds,pooledlate-minus50k>=25 and95lower>0,no significant adverse source/tail or reliable weakness tofold"
+}
