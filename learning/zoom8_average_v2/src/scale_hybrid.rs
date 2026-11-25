@@ -14,14 +14,14 @@ use zoom8_mccfr::{
 enum Weights<'a> {
     Post(Slot),
     Uniform(usize),
-    Corrected(&'a [u64]),
+    Corrected(&'a crate::count_row::CountRow),
 }
 impl Weights<'_> {
     fn shape(&self) -> (usize, bool) {
         match self {
             Self::Post(s) => (s.n_actions.into(), false),
             Self::Uniform(n) => (*n, true),
-            Self::Corrected(c) => (c.len(), true),
+            Self::Corrected(c) => (c.count_len(), true),
         }
     }
     fn write(&self, store: &Store, w: &mut impl Write) -> io::Result<()> {
@@ -37,8 +37,8 @@ impl Weights<'_> {
                 }
             }
             Self::Corrected(counts) => {
-                let sum: u128 = counts.iter().map(|&x| u128::from(x)).sum();
-                for &x in *counts {
+                let sum: u128 = counts.counts().map(u128::from).sum();
+                for x in counts.counts() {
                     let scaled = if sum == 0 {
                         0
                     } else {
@@ -46,7 +46,7 @@ impl Weights<'_> {
                     };
                     w.write_all(&scaled.to_le_bytes())?;
                 }
-                for _ in 0..counts.len() {
+                for _ in 0..counts.count_len() {
                     w.write_all(&0i32.to_le_bytes())?;
                 }
             }
@@ -63,7 +63,7 @@ fn rows(
     for i in 0..store.table_len() {
         if let Some((key, s)) = store.entry_at(i) {
             if let Some(row) = corrected.get(&key) {
-                if !s.with_avg || row.counts.len() != usize::from(s.n_actions) {
+                if !s.with_avg || row.count_len() != usize::from(s.n_actions) {
                     return Err(io::Error::other("native / witnessed row collision"));
                 }
                 // Every corrected row, including intersections, is emitted once below.
@@ -75,7 +75,7 @@ fn rows(
         }
     }
     for (&k, r) in corrected {
-        emit(k, Weights::Corrected(&r.counts))?;
+        emit(k, Weights::Corrected(r))?;
     }
     Ok(())
 }
@@ -167,16 +167,16 @@ mod tests {
         let overlap = overlay
             .witnessed_counts()
             .values()
-            .find(|r| !r.history.is_empty() && r.counts.len() == 2 && r.counts.contains(&0))
+            .find(|r| !r.history().is_empty() && r.count_len() == 2 && r.counts().any(|x| x == 0))
             .unwrap();
         let overlap_hist = overlap
-            .history
+            .history()
             .iter()
             .fold(HistKey::new(), |h, &i| h.pushed(i.into()))
             .key();
-        let overlap_bucket = u32::from(overlap.bucket);
+        let overlap_bucket = u32::from(overlap.bucket());
         let conflict = store.infoset(overlap_hist, overlap_bucket, 2, 169, true);
-        let old_action = overlap.counts.iter().position(|&v| v == 0).unwrap();
+        let old_action = overlap.counts().position(|v| v == 0).unwrap();
         store.bump_avg(conflict, old_action);
         store.add_regret(conflict, old_action, 900.0);
         let post = store.infoset(8421, 0, 2, 1, false);

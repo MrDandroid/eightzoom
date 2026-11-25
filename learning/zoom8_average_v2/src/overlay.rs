@@ -1,9 +1,10 @@
 use crate::{
-    hash::HashWriter,
     walk::{pass, Counts},
     FrozenPolicy, Limits, PassReport, Profile,
 };
 use serde::{Deserialize, Serialize};
+#[cfg(not(feature = "compact-average"))]
+use crate::hash::HashWriter;
 use std::{
     fs::{self, OpenOptions},
     io::{self, BufWriter, Write},
@@ -56,6 +57,7 @@ fn unique_rows<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Counts, D::Erro
     d.deserialize_map(Rows)
 }
 
+#[cfg(not(feature = "compact-average"))]
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Envelope {
@@ -138,6 +140,7 @@ fn menu_at(
     Ok((hist, list))
 }
 
+#[cfg(not(feature = "compact-average"))]
 fn payload_hash(data: &Data) -> io::Result<String> {
     let mut hash = HashWriter::new();
     hash.json(data)?;
@@ -203,17 +206,13 @@ impl Overlay {
     fn merge(&mut self, delta: Counts) -> Result<(), String> {
         for (key, row) in &delta {
             if let Some(old) = self.data.counts.get(key) {
-                if old.history != row.history || old.bucket != row.bucket {
+                if old.history() != row.history() || old.bucket() != row.bucket() {
                     return Err("overlay infoset key collision".into());
                 }
-                if old.counts.len() != row.counts.len() {
+                if old.count_len() != row.count_len() {
                     return Err("overlay action shape mismatch".into());
                 }
-                if old
-                    .counts
-                    .iter()
-                    .zip(&row.counts)
-                    .any(|(a, b)| a.checked_add(*b).is_none())
+                if old.counts().zip(row.counts()).any(|(a, b)| a.checked_add(b).is_none())
                 {
                     return Err("overlay count overflow".into());
                 }
@@ -224,8 +223,8 @@ impl Overlay {
                 .counts
                 .entry(key)
                 .and_modify(|old| {
-                    for (x, y) in old.counts.iter_mut().zip(&row.counts) {
-                        *x += y;
+                    for (i, y) in row.counts().enumerate() {
+                        old.set_count(i, old.count(i) + y);
                     }
                 })
                 .or_insert(row);
@@ -242,10 +241,10 @@ impl Overlay {
         let key = infoset_key(hist.key(), u32::from(bucket));
         let row = self.data.counts.get(&key);
         if row.is_some_and(|r| {
-            r.counts.len() != list.len()
-                || r.bucket != bucket
+            r.count_len() != list.len()
+                || r.bucket() != bucket
                 || !r
-                    .history
+                    .history()
                     .iter()
                     .copied()
                     .map(usize::from)
@@ -253,7 +252,7 @@ impl Overlay {
         }) {
             return Err("query action shape mismatch".into());
         }
-        let total: u128 = row.map_or(0, |r| r.counts.iter().map(|&x| u128::from(x)).sum());
+        let total: u128 = row.map_or(0, |r| r.counts().map(u128::from).sum());
         Ok(list
             .as_slice()
             .iter()
@@ -262,7 +261,7 @@ impl Overlay {
                 let prob = if total == 0 {
                     1.0 / list.len() as f64
                 } else {
-                    row.unwrap().counts[i] as f64 / total as f64
+                    row.unwrap().count(i) as f64 / total as f64
                 };
                 (action, prob)
             })
@@ -274,6 +273,7 @@ impl Overlay {
         self.write_to(&mut bytes).map_err(|e| e.to_string())?;
         Ok(bytes)
     }
+    #[cfg(not(feature = "compact-average"))]
     fn write_to(&self, writer: impl Write) -> io::Result<()> {
         #[derive(Serialize)]
         struct Borrowed<'a> {
@@ -319,13 +319,20 @@ impl Overlay {
         expected: &Profile,
         last: Option<&FrozenPolicy>,
     ) -> Result<Self, String> {
+        #[cfg(not(feature = "compact-average"))]
         let env: Envelope = serde_json::from_reader(std::io::BufReader::new(
             fs::File::open(path).map_err(|e| e.to_string())?,
-        ))
-        .map_err(|e| e.to_string())?;
+        )).map_err(|e| e.to_string())?;
+        #[cfg(not(feature = "compact-average"))]
+        let checksum_valid = env.sha256 == payload_hash(&env.payload).map_err(|e| e.to_string())?;
+        #[cfg(not(feature = "compact-average"))]
         let data = env.payload;
+        #[cfg(feature = "compact-average")]
+        let data = self::binary::read(path)?;
+        #[cfg(feature = "compact-average")]
+        let checksum_valid = true;
         expected.validate()?;
-        if env.sha256 != payload_hash(&data).map_err(|e| e.to_string())?
+        if !checksum_valid
             || &data.profile != expected
             || data.format != FORMAT
         {
@@ -350,10 +357,10 @@ impl Overlay {
             return Err("invalid counts or last snapshot mismatch".into());
         }
         for (&key, row) in &data.counts {
-            let (hist, menu) = menu_at(expected, row.history.iter().copied().map(usize::from))?;
-            if row.bucket >= 169
-                || infoset_key(hist.key(), u32::from(row.bucket)) != key
-                || menu.len() != row.counts.len()
+            let (hist, menu) = menu_at(expected, row.history().iter().copied().map(usize::from))?;
+            if row.bucket() >= 169
+                || infoset_key(hist.key(), u32::from(row.bucket())) != key
+                || menu.len() != row.count_len()
             {
                 return Err(
                     "persisted row does not match its preflop history, class and legal menu".into(),
@@ -367,6 +374,28 @@ impl Overlay {
 mod tests {
     use super::*;
     use zoom8_mccfr::game::{BetSizing, GameConfig};
+    #[cfg(feature = "compact-average")]
+    #[test]
+    fn compact_binary_magic_checksum_bounds_and_atomic_publish() {
+        let p = Profile::initial(GameConfig::default(), BetSizing::default(), 11).unwrap();
+        let overlay = Overlay::new(p.clone()).unwrap();
+        let bytes = overlay.bytes().unwrap();
+        assert_eq!(&bytes[..8], b"Z8AVG001");
+        let path = std::env::temp_dir().join(format!("zoom8-binary-{}.bin", std::process::id()));
+        overlay.save_new(&path).unwrap();
+        assert!(overlay.save_new(&path).is_err());
+        assert_eq!(Overlay::load(&path, &p, None).unwrap().bytes().unwrap(), bytes);
+        for pos in [0, 8, bytes.len() - 1] {
+            let mut bad = bytes.clone(); bad[pos] ^= 1;
+            fs::write(&path, &bad).unwrap();
+            assert!(Overlay::load(&path, &p, None).is_err());
+        }
+        for size in [0, 7, bytes.len() - 1] {
+            fs::write(&path, &bytes[..size]).unwrap();
+            assert!(Overlay::load(&path, &p, None).is_err());
+        }
+        fs::remove_file(path).unwrap();
+    }
     #[test]
     fn recovery_rejects_checksummed_wrong_root_menu() {
         let profile = Profile::initial(
@@ -391,7 +420,7 @@ mod tests {
             .data
             .counts
             .iter()
-            .find(|(_, r)| r.history.len() >= 2)
+            .find(|(_, r)| r.history().len() >= 2)
             .unwrap()
             .0;
         let good_bytes = overlay.bytes().unwrap();
@@ -404,15 +433,18 @@ mod tests {
             ("invalid-class", root),
         ] {
             let original = overlay.data.counts[&key].clone();
-            let row = overlay.data.counts.get_mut(&key).unwrap();
+            let mut history = original.history().to_vec();
+            let mut bucket = original.bucket();
+            let mut counts: Vec<_> = original.counts().collect();
             match issue {
-                "wrong-root-length" | "wrong-nested-length" => row.counts.push(0),
-                "illegal-history" => row.history[0] = 200,
-                "legal-history-wrong-key" => row.history.clear(),
-                "wrong-class" => row.bucket = (row.bucket + 1) % 169,
-                "invalid-class" => row.bucket = 169,
+                "wrong-root-length" | "wrong-nested-length" => counts.push(0),
+                "illegal-history" => history[0] = 200,
+                "legal-history-wrong-key" => history.clear(),
+                "wrong-class" => bucket = (bucket + 1) % 169,
+                "invalid-class" => bucket = 169,
                 _ => unreachable!(),
             }
+            overlay.data.counts.insert(key, crate::count_row::CountRow::new(&history, bucket, counts));
             // save_new recomputes the canonical checksum on this deliberately malformed row.
             overlay.save_new(&path).unwrap();
             let result = Overlay::load(&path, &profile, Some(&frozen));
@@ -440,6 +472,28 @@ mod tests {
         fs::remove_file(path).unwrap();
     }
     #[test]
+    fn overlapping_merges_preserve_exact_counts_and_query_probability_bits() {
+        use crate::count_row::CountRow;
+        let profile = Profile::initial(GameConfig::default(), BetSizing::default(), 11).unwrap();
+        let (_, menu) = menu_at(&profile, []).unwrap();
+        let hole = [0, 1];
+        let bucket = preflop_class(hole[0], hole[1]) as u8;
+        let key = infoset_key(HistKey::new().key(), u32::from(bucket));
+        let mut overlay = Overlay::new(profile).unwrap();
+        let mut a = vec![0; menu.len()]; a[0] = 255; a[1] = 17;
+        let mut b = vec![0; menu.len()]; b[0] = 1; b[1] = u32::MAX as u64;
+        for values in [&a, &b] {
+            let mut delta = Counts::new(); delta.insert(key, CountRow::new(&[], bucket, values.clone()));
+            overlay.merge(delta).unwrap();
+        }
+        let expected: Vec<_> = a.iter().zip(&b).map(|(x,y)| x+y).collect();
+        assert_eq!(overlay.data.counts[&key].counts().collect::<Vec<_>>(), expected);
+        let sum: u128 = expected.iter().map(|&x| u128::from(x)).sum();
+        for ((_, actual), value) in overlay.query(&[], hole).unwrap().into_iter().zip(expected) {
+            assert_eq!(actual.to_bits(), (value as f64 / sum as f64).to_bits());
+        }
+    }
+    #[test]
     fn checked_commit_overflow_and_shape_errors_preserve_all_counts() {
         let p = Profile::initial(
             GameConfig {
@@ -458,14 +512,12 @@ mod tests {
         let (_, delta) = collect(&f, limits, false, |_| {}).unwrap();
         // Fail on the last touched row to expose partial application of earlier rows.
         let (key, r) = delta.last_key_value().unwrap();
-        let mut overflow = vec![0; r.counts.len()];
-        overflow[r.counts.iter().position(|&n| n > 0).unwrap()] = u64::MAX;
-        let mut overflow_row = r.clone();
-        overflow_row.counts = overflow;
-        let mut wrong_length = r.clone();
-        wrong_length.counts.push(0);
-        let mut wrong_witness = r.clone();
-        wrong_witness.bucket = (r.bucket + 1) % 169;
+        let mut overflow = vec![0; r.count_len()];
+        overflow[r.counts().position(|n| n > 0).unwrap()] = u64::MAX;
+        let overflow_row = crate::count_row::CountRow::new(r.history(), r.bucket(), overflow);
+        let mut wrong = r.counts().collect::<Vec<_>>(); wrong.push(0);
+        let wrong_length = crate::count_row::CountRow::new(r.history(), r.bucket(), wrong);
+        let wrong_witness = crate::count_row::CountRow::new(r.history(), (r.bucket() + 1) % 169, r.counts().collect());
         for row in [overflow_row, wrong_length, wrong_witness] {
             let mut overlay = Overlay::new(p.clone()).unwrap();
             overlay.data.counts.insert(*key, row);
@@ -487,4 +539,14 @@ mod tests {
         assert_eq!(partial.committed_updates, 0);
         assert_eq!(overlay.bytes().unwrap(), before);
     }
+}
+
+#[cfg(feature = "compact-average")]
+#[path = "compact_codec.rs"]
+mod binary;
+#[cfg(feature = "compact-average")]
+impl Overlay {
+    fn write_to(&self, writer: impl Write) -> io::Result<()> { binary::write(&self.data, writer) }
+    /// Packed payload allocation bytes, excluding the B-tree nodes and allocator overhead.
+    pub fn packed_payload_bytes(&self) -> u64 { self.data.counts.values().map(|r| r.packed().len() as u64).sum() }
 }

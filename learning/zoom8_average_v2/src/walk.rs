@@ -1,5 +1,5 @@
 use crate::FrozenPolicy;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::{
     collections::BTreeMap,
     time::{Duration, Instant},
@@ -10,14 +10,7 @@ use zoom8_mccfr::{
     store::infoset_key,
 };
 
-/// Witness retained for every counted infoset. The native key alone is irreversible.
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(crate) struct CountRow {
-    pub history: Vec<u8>,
-    pub bucket: u8,
-    pub counts: Vec<u64>,
-}
+pub(crate) use crate::count_row::CountRow;
 pub(crate) type Counts = BTreeMap<u64, CountRow>;
 
 #[derive(Clone, Copy, Debug, Serialize)]
@@ -148,19 +141,14 @@ impl Walk<'_> {
                     })
                     .ok_or("invalid regret weights")?
             };
-            let entry = self.counts.entry(key).or_insert_with(|| CountRow {
-                history: path.clone(),
-                bucket,
-                counts: vec![0; n],
-            });
-            if entry.history != *path || entry.bucket != bucket {
+            let entry = self.counts.entry(key).or_insert_with(|| CountRow::new(path, bucket, vec![0; n]));
+            if entry.history() != path.as_slice() || entry.bucket() != bucket {
                 return Err("delta infoset key collision".into());
             }
-            let counts = &mut entry.counts;
-            if counts.len() != n {
+            if entry.count_len() != n {
                 return Err("delta action shape mismatch".into());
             }
-            counts[index] = counts[index].checked_add(1).ok_or("delta overflow")?;
+            entry.increment(index)?;
             self.report.hero_updates += 1;
             let mut child = st;
             child.apply(list.get(index));
@@ -228,4 +216,21 @@ pub(crate) fn pass(
     }
     walk.report.seconds = start.elapsed().as_secs_f64();
     Ok(walk.report)
+}
+
+#[cfg(all(test, feature = "compact-average"))]
+mod compact_tests {
+    use super::*;
+    #[test]
+    fn compact_row_has_single_fat_pointer_footprint() {
+        assert_eq!(std::mem::size_of::<CountRow>(), 16);
+    }
+    #[test]
+    fn compact_row_retains_legacy_json_long_history_and_wide_counts() {
+        let history: Vec<u8> = (0..=255).collect();
+        let counts = vec![0, 255, 256, 65536, u32::MAX as u64 + 1, u64::MAX];
+        let json = serde_json::json!({"history":history,"bucket":168,"counts":counts});
+        let row: CountRow = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(serde_json::to_value(row).unwrap(), json);
+    }
 }

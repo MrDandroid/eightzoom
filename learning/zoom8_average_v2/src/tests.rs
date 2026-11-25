@@ -108,9 +108,9 @@ fn existing_and_absent_hero_rows_after_zero_opponent_action() {
             let mut full = Counts::new();
             let stats = run_walk(&f, 5, deal, seed, false, &mut full).unwrap();
             assert!(stats.zero_opponent_branches > 0);
-            assert_eq!(full[&later].counts.iter().sum::<u64>(), 1);
+            assert_eq!(full[&later].counts().sum::<u64>(), 1);
             if present {
-                assert_eq!(full[&later].counts, [0, 1]);
+                assert_eq!(full[&later].counts().collect::<Vec<_>>(), [0, 1]);
             }
             let mut control = Counts::new();
             run_walk(&f, 5, deal, seed, true, &mut control).unwrap();
@@ -143,11 +143,11 @@ fn own_reach_and_second_hero_action_match_independent_probabilities() {
         for _ in 0..n {
             run_walk(&f, 3, deal, seeds.next_u64(), false, &mut counts).unwrap();
         }
-        let reached: u64 = counts[&later].counts.iter().sum();
-        assert_eq!(counts[&root].counts[1], reached); // exactly one arrival per own call
-        assert_eq!(counts[&root].counts[2], 0);
+        let reached: u64 = counts[&later].counts().sum();
+        assert_eq!(counts[&root].count(1), reached); // exactly one arrival per own call
+        assert_eq!(counts[&root].count(2), 0);
         let reach = reached as f64 / n as f64;
-        let joint = counts[&later].counts[1] as f64 / n as f64;
+        let joint = counts[&later].count(1) as f64 / n as f64;
         assert!(
             (reach - 3.0 / 4.0).abs() < 0.04 && (joint - (3.0 / 4.0) * (1.0 / 3.0)).abs() < 0.04,
             "{seed}: {reach}, {joint}"

@@ -1,6 +1,7 @@
 //! Own-reach preflop averages at frozen completed-iteration boundaries.
 //! No primary training RNG, old average counters or postflop policy are used.
 mod hash;
+mod count_row;
 pub mod hybrid;
 pub mod scale_hybrid;
 mod overlay;
