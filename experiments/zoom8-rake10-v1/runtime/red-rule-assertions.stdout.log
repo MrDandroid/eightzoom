@@ -1,0 +1,72 @@
+
+running 10 tests
+test tests::existing_and_absent_hero_rows_after_zero_opponent_action ... ok
+test tests::expired_deadline_and_all_legal_actions ... ok
+test tests::separate_effects_of_zero_opponent_action_and_missing_hero_row ... ok
+test tests::interrupted_cycle_preserves_checkpoint ... ok
+test tests::invalid_regrets_and_action_shapes_fail_closed ... ok
+test overlay::tests::checked_commit_overflow_and_shape_errors_preserve_all_counts ... ok
+test hybrid::tests::native_reader_gets_only_corrected_preflop_and_snapshot_postflop ... ok
+test overlay::tests::recovery_rejects_checksummed_wrong_root_menu ... ok
+test tests::actual_trainer_checkpoint_resume_and_action_query ... ok
+test tests::own_reach_and_second_hero_action_match_independent_probabilities ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+
+running 10 tests
+test pilot::tests::ten_bb_cap_is_used_by_actual_settlement_and_preflop_exemption ... FAILED
+test pilot::tests::ten_bb_cap_is_global_across_sidepots_and_excludes_unmatched_chips ... FAILED
+test pilot::tests::current_target_uses_ten_original_bb_rake_cap ... FAILED
+test tests::optional_output_requires_complete_cycle_and_roundtrips ... ok
+test pilot::tests::censored_cycle_keeps_raw_snapshot_and_inference_unpublished ... ok
+test pilot::continuation::continuation_tests::current_rules_reject_legacy_five_bb_parent_before_creating_output ... FAILED
+test pilot::continuation::continuation_tests::continuation_rejects_wrong_parent_config_duplicate_and_partial ... ok
+test pilot::continuation::continuation_tests::continuation_between_snapshot_folds_survives_deadline_without_parent_alias_repair ... ok
+test pilot::tests::immutable_bundle_matches_uninterrupted_after_native_restart ... ok
+test pilot::continuation::continuation_tests::continuation_two_restarts_equal_uninterrupted_and_preserve_parent ... ok
+
+failures:
+
+---- pilot::tests::ten_bb_cap_is_used_by_actual_settlement_and_preflop_exemption stdout ----
+
+thread 'pilot::tests::ten_bb_cap_is_used_by_actual_settlement_and_preflop_exemption' (51240) panicked at src\pilot.rs:414:9:
+assertion `left == right` failed
+  left: 1000
+ right: 2000
+
+---- pilot::tests::ten_bb_cap_is_global_across_sidepots_and_excludes_unmatched_chips stdout ----
+
+thread 'pilot::tests::ten_bb_cap_is_global_across_sidepots_and_excludes_unmatched_chips' (17556) panicked at src\pilot.rs:454:9:
+assertion `left == right` failed
+  left: 1000
+ right: 2000
+
+---- pilot::tests::current_target_uses_ten_original_bb_rake_cap stdout ----
+
+thread 'pilot::tests::current_target_uses_ten_original_bb_rake_cap' (8808) panicked at src\pilot.rs:397:9:
+assertion `left == right` failed
+  left: 5
+ right: 10
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pilot::continuation::continuation_tests::current_rules_reject_legacy_five_bb_parent_before_creating_output stdout ----
+{"committed":true,"corrected_rows":254,"elapsed_seconds":0.000146,"event":"pilot-average","iteration":1,"native_infosets":186,"nodes":912,"nodes_per_second":6246575.342465754,"passes":[{"hero_updates":32,"hole":[31,2],"missing_rows":126,"nodes":126,"preflop_class":112,"seat":0,"seconds":0.0000205,"status":"complete","stream_seed":8884676928872665792,"zero_opponent_branches":0},{"hero_updates":64,"hole":[2,17],"missing_rows":154,"nodes":155,"preflop_class":97,"seat":1,"seconds":0.0000231,"status":"complete","stream_seed":343614318970459845,"zero_opponent_branches":0},{"hero_updates":127,"hole":[40,9],"missing_rows":254,"nodes":254,"preflop_class":138,"seat":2,"seconds":0.0000435,"status":"complete","stream_seed":6690531687882994237,"zero_opponent_branches":0},{"hero_updates":1,"hole":[12,26],"missing_rows":0,"nodes":1,"preflop_class":109,"seat":3,"seconds":7e-7,"status":"complete","stream_seed":2781836932186861679,"zero_opponent_branches":0},{"hero_updates":2,"hole":[33,13],"missing_rows":129,"nodes":129,"preflop_class":44,"seat":4,"seconds":0.0000141,"status":"complete","stream_seed":11213145801885277400,"zero_opponent_branches":0},{"hero_updates":4,"hole":[45,19],"missing_rows":67,"nodes":69,"preflop_class":150,"seat":5,"seconds":7.6e-6,"status":"complete","stream_seed":4848026097339424064,"zero_opponent_branches":0},{"hero_updates":8,"hole":[6,5],"missing_rows":104,"nodes":105,"preflop_class":1,"seat":6,"seconds":0.0000113,"status":"complete","stream_seed":7232266488278789769,"zero_opponent_branches":0},{"hero_updates":16,"hole":[14,35],"missing_rows":73,"nodes":73,"preflop_class":122,"seat":7,"seconds":9.9e-6,"status":"complete","stream_seed":2968456904752725883,"zero_opponent_branches":0}],"snapshot":"0004799806ae9dcdeea6ce516ab95c038ccceaab569aa184a7434f83c8381895"}
+{"committed":true,"corrected_rows":508,"elapsed_seconds":0.000139,"event":"pilot-average","iteration":2,"native_infosets":367,"nodes":776,"nodes_per_second":5582733.812949641,"passes":[{"hero_updates":32,"hole":[22,10],"missing_rows":111,"nodes":111,"preflop_class":25,"seat":0,"seconds":0.000015,"status":"complete","stream_seed":5800595332176412068,"zero_opponent_branches":0},{"hero_updates":64,"hole":[5,16],"missing_rows":160,"nodes":160,"preflop_class":98,"seat":1,"seconds":0.0000231,"status":"complete","stream_seed":17640981108058591463,"zero_opponent_branches":0},{"hero_updates":127,"hole":[17,1],"missing_rows":254,"nodes":254,"preflop_class":19,"seat":2,"seconds":0.0000423,"status":"complete","stream_seed":11428089917142001650,"zero_opponent_branches":0},{"hero_updates":1,"hole":[26,1],"missing_rows":1,"nodes":1,"preflop_class":106,"seat":3,"seconds":9e-7,"status":"complete","stream_seed":4065302859149199898,"zero_opponent_branches":0},{"hero_updates":2,"hole":[37,2],"missing_rows":3,"nodes":3,"preflop_class":127,"seat":4,"seconds":1.5e-6,"status":"complete","stream_seed":11322704874094557290,"zero_opponent_branches":0},{"hero_updates":4,"hole":[22,1],"missing_rows":99,"nodes":100,"preflop_class":101,"seat":5,"seconds":0.0000109,"status":"complete","stream_seed":5890833590244050140,"zero_opponent_branches":0},{"hero_updates":8,"hole":[26,32],"missing_rows":60,"nodes":60,"preflop_class":125,"seat":6,"seconds":7.4e-6,"status":"complete","stream_seed":15031037864398451976,"zero_opponent_branches":0},{"hero_updates":16,"hole":[48,42],"missing_rows":86,"nodes":87,"preflop_class":167,"seat":7,"seconds":0.0000114,"status":"complete","stream_seed":10746395258048709150,"zero_opponent_branches":0}],"snapshot":"2bd1f4b60051bfbf12f40a3eed2223d562ec4deaa6916baa1c2b821829cda565"}
+{"directory":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\zoom8-pilot-test-old-rake-parent-55628-1795599801991373900\\checkpoint-2","event":"pilot-checkpoint","iteration":2}
+{"committed":true,"corrected_rows":762,"elapsed_seconds":0.0001342,"event":"pilot-average","iteration":3,"native_infosets":552,"nodes":896,"nodes_per_second":6676602.086438152,"passes":[{"hero_updates":32,"hole":[38,45],"missing_rows":99,"nodes":102,"preflop_class":155,"seat":0,"seconds":0.0000139,"status":"complete","stream_seed":2416174167404963255,"zero_opponent_branches":1},{"hero_updates":64,"hole":[12,40],"missing_rows":161,"nodes":162,"preflop_class":61,"seat":1,"seconds":0.0000206,"status":"complete","stream_seed":15011879900507921600,"zero_opponent_branches":0},{"hero_updates":127,"hole":[13,23],"missing_rows":253,"nodes":254,"preflop_class":104,"seat":2,"seconds":0.0000372,"status":"complete","stream_seed":3302580752867498104,"zero_opponent_branches":0},{"hero_updates":1,"hole":[29,13],"missing_rows":1,"nodes":1,"preflop_class":37,"seat":3,"seconds":5e-7,"status":"complete","stream_seed":16199805895670140209,"zero_opponent_branches":0},{"hero_updates":2,"hole":[14,44],"missing_rows":127,"nodes":129,"preflop_class":149,"seat":4,"seconds":0.0000117,"status":"complete","stream_seed":7518193980434369025,"zero_opponent_branches":0},{"hero_updates":4,"hole":[32,12],"missing_rows":99,"nodes":100,"preflop_class":44,"seat":5,"seconds":9e-6,"status":"complete","stream_seed":17401593022372587312,"zero_opponent_branches":0},{"hero_updates":8,"hole":[12,27],"missing_rows":75,"nodes":75,"preflop_class":109,"seat":6,"seconds":7.7e-6,"status":"complete","stream_seed":8414061903924562099,"zero_opponent_branches":0},{"hero_updates":16,"hole":[16,23],"missing_rows":71,"nodes":73,"preflop_class":105,"seat":7,"seconds":0.0000116,"status":"complete","stream_seed":13232323502031749925,"zero_opponent_branches":0}],"snapshot":"c15b05110ce638268dc699a38260b479a4d45ec17091097fea054d79c3848b2c"}
+{"committed":true,"corrected_rows":889,"elapsed_seconds":0.0001397,"event":"pilot-average","iteration":4,"native_infosets":709,"nodes":1005,"nodes_per_second":7193987.115246957,"passes":[{"hero_updates":32,"hole":[9,15],"missing_rows":93,"nodes":96,"preflop_class":96,"seat":0,"seconds":0.0000116,"status":"complete","stream_seed":3798273970195340022,"zero_opponent_branches":0},{"hero_updates":64,"hole":[40,50],"missing_rows":157,"nodes":160,"preflop_class":167,"seat":1,"seconds":0.0000191,"status":"complete","stream_seed":9431097081507634944,"zero_opponent_branches":0},{"hero_updates":127,"hole":[42,8],"missing_rows":253,"nodes":254,"preflop_class":138,"seat":2,"seconds":0.0000377,"status":"complete","stream_seed":10213513428233876927,"zero_opponent_branches":0},{"hero_updates":1,"hole":[29,16],"missing_rows":125,"nodes":128,"preflop_class":116,"seat":3,"seconds":0.0000125,"status":"complete","stream_seed":4369281637691379550,"zero_opponent_branches":0},{"hero_updates":2,"hole":[15,29],"missing_rows":127,"nodes":129,"preflop_class":115,"seat":4,"seconds":0.0000113,"status":"complete","stream_seed":16723622029314144821,"zero_opponent_branches":0},{"hero_updates":4,"hole":[26,35],"missing_rows":69,"nodes":69,"preflop_class":125,"seat":5,"seconds":6.1e-6,"status":"complete","stream_seed":3759122577913657335,"zero_opponent_branches":0},{"hero_updates":8,"hole":[3,45],"missing_rows":74,"nodes":75,"preflop_class":146,"seat":6,"seconds":7.3e-6,"status":"complete","stream_seed":1890295220769185035,"zero_opponent_branches":0},{"hero_updates":16,"hole":[25,45],"missing_rows":92,"nodes":94,"preflop_class":74,"seat":7,"seconds":9.3e-6,"status":"complete","stream_seed":3850667624756093850,"zero_opponent_branches":0}],"snapshot":"c1828b182bb40d6807c3d5ef083d8610847f17a72c9dd1bc7c7dc3321c57bf0d"}
+{"directory":"\\\\?\\C:\\Users\\Administrator\\AppData\\Local\\Temp\\zoom8-pilot-test-new-rake-child-55628-1795599801991391700\\checkpoint-4","event":"pilot-checkpoint","iteration":4}
+
+thread 'pilot::continuation::continuation_tests::current_rules_reject_legacy_five_bb_parent_before_creating_output' (52088) panicked at src\continuation.rs:284:9:
+assertion failed: child(&current, &parent, &out, 4, false).is_err()
+
+
+failures:
+    pilot::continuation::continuation_tests::current_rules_reject_legacy_five_bb_parent_before_creating_output
+    pilot::tests::current_target_uses_ten_original_bb_rake_cap
+    pilot::tests::ten_bb_cap_is_global_across_sidepots_and_excludes_unmatched_chips
+    pilot::tests::ten_bb_cap_is_used_by_actual_settlement_and_preflop_exemption
+
+test result: FAILED. 6 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+

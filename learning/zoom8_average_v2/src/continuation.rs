@@ -66,10 +66,12 @@ pub(super) fn execute<B: Bucketer>(
     let out = child_path(&parent, out)?;
     let parent_config = parent.join("config.json");
     let bytes = fs::read(&parent_config)?;
-    if serde_json::from_slice::<Config>(&bytes)? != *c {
-        return Err(Error::other(
-            "parent configuration differs from the supplied seed or loaded tables",
-        ));
+    let parent_rules: Config = serde_json::from_slice(&bytes)?;
+    if parent_rules != *c {
+        return Err(Error::other(format!(
+            "parent configuration or rules differ (parent cap={}BB, requested cap={}BB); changed rules require a new run",
+            parent_rules.game.cap_bb, c.game.cap_bb,
+        )));
     }
     let config_sha = bundle::sha256(&parent_config)?;
     let manifest = bundle::verify(&parent, c, &config_sha, base)?;
@@ -269,6 +271,22 @@ mod continuation_tests {
             }
         }
         files
+    }
+
+    #[test]
+    fn current_rules_reject_legacy_five_bb_parent_before_creating_output() {
+        let current = config();
+        let mut old = current.clone();
+        old.game.cap_bb = 5;
+        old.format = "zoom8-corrected-early-pilot-config-v1".into();
+        let parent = root("old-rake-parent");
+        let out = root("new-rake-child");
+        run(&old, &parent, 2, false).unwrap();
+        let before = inventory(&parent);
+        assert!(child(&current, &parent, &out, 4, false).is_err());
+        assert!(!out.exists());
+        assert_eq!(before, inventory(&parent));
+        fs::remove_dir_all(parent).unwrap();
     }
 
     #[test]

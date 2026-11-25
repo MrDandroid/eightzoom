@@ -1,0 +1,40 @@
+{
+  "format": "zoom8-rake10-rule-validation-v1",
+  "current_game": {
+    "players": 8,
+    "stacks": [
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000
+    ],
+    "sb": 100,
+    "bb": 200,
+    "rake_bps": 500,
+    "cap_bb": 10,
+    "rake_preflop": false
+  },
+  "native_test_passed": 20,
+  "new_rule_tests": 4,
+  "release_sha256": "1ebee27be1c45e07c63817d9b3f928694ae6e2a7105725e29160edceb59bf8a9",
+  "release_path": "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-rake10-target\\release\\zoom8_average_v2.exe",
+  "real_legacy_parent_rejected": true,
+  "rejected_output_created": false,
+  "old_config_caps": {
+    "11": 5,
+    "22": 5,
+    "33": 5
+  },
+  "old_binaries_unchanged": true,
+  "bulk_training_started": false,
+  "strategy_strength_tested": false,
+  "source_sha256": {
+    "configs\\zoom8-selfplay-current.json": "db6980ea6a0e7c601f10e3784360ae70a472fee20e6ee4571d00a645dce0a70a",
+    "learning\\zoom8_average_v2\\src\\pilot.rs": "f07a8f873c21c34ac378cc38fd9785b8358764c9bb4db995abd2b2b5dd87812c",
+    "learning\\zoom8_average_v2\\src\\continuation.rs": "fea93c56938f2e462c4158f5ededab3569ab41d05d78deab476e06598b611a7e"
+  }
+}

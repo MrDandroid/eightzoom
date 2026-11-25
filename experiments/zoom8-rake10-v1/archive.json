@@ -1,0 +1,158 @@
+{
+  "format": "zoom8-rake10-evidence-v1",
+  "compressed_streams": [
+    {
+      "source": "experiments\\generated\\zoom8-rake10-v1\\runtime\\green-current-rules.resources.jsonl",
+      "source_sha256": "d88eb0b900716163dbcc3f1e9dd605b865053f7c3c8ee68a1f26ecf36233caa8",
+      "source_bytes": 4336,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "data/green-current-rules.resources.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 678,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "experiments\\generated\\zoom8-rake10-v1\\runtime\\red-current-rules.resources.jsonl",
+      "source_sha256": "6bc1e1265ef982bf3b979abeafb3f6c33dbb2441025647c67953486bb897c766",
+      "source_bytes": 24401,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "data/red-current-rules.resources.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 2698,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "experiments\\generated\\zoom8-rake10-v1\\runtime\\red-rule-assertions.resources.jsonl",
+      "source_sha256": "41bd7aa1c39d8e0d6f12fd6f16d93ebefe1c27925c4fe87b9d5ce36e07c9dc15",
+      "source_bytes": 4750,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "data/red-rule-assertions.resources.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 717,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "experiments\\generated\\zoom8-rake10-v1\\runtime\\reject-real-legacy-parent.resources.jsonl",
+      "source_sha256": "6a9433b1beb274ce2d8f6760f47b70e23aa416dc5d1cda2b95dff38529a0217b",
+      "source_bytes": 1293,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "data/reject-real-legacy-parent.resources.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 384,
+      "roundtrip_verified": true
+    },
+    {
+      "source": "experiments\\generated\\zoom8-rake10-v1\\runtime\\release-rake10.resources.jsonl",
+      "source_sha256": "5410f6bf635ec5458665f0fd3022060853be774dc16b2f0409e45bb9bb396c03",
+      "source_bytes": 18247,
+      "compression": "single gzip stream, mtime=0, compresslevel=6; concatenate parts in listed order",
+      "parts": [
+        "data/release-rake10.resources.jsonl.gz.part-0000"
+      ],
+      "compressed_bytes": 2043,
+      "roundtrip_verified": true
+    }
+  ],
+  "files": {
+    "current-profile.json": {
+      "sha256": "db6980ea6a0e7c601f10e3784360ae70a472fee20e6ee4571d00a645dce0a70a",
+      "bytes": 175
+    },
+    "README.md": {
+      "sha256": "e509ccf047dbcb3ef11be7894918c572561c78f3e95bc015f2637f0db06cb3e4",
+      "bytes": 2345
+    },
+    "review-report.md": {
+      "sha256": "d5c8afde8798390e49a276dbde2786a538eed005e2715b6b3e38c1d69e6a8999",
+      "bytes": 1360
+    },
+    "validation.json": {
+      "sha256": "39bd68ab49ad5913691befb55771d087fa1d98990de994c51cc19db0295bc8d2",
+      "bytes": 1300
+    },
+    "data/green-current-rules.resources.jsonl.gz.part-0000": {
+      "sha256": "706502a2c94ad3e87e27f66948dd15a2ecde4ddf99cf5c6f48346ca4d379bdb9",
+      "bytes": 678
+    },
+    "data/red-current-rules.resources.jsonl.gz.part-0000": {
+      "sha256": "b9de2288c9b31be70461262d8a5da78df3776f48a9682530734b65f057d00bb0",
+      "bytes": 2698
+    },
+    "data/red-rule-assertions.resources.jsonl.gz.part-0000": {
+      "sha256": "9d92e9eb25c3dce01f1e43914403538abb8fc7dedb028ea0810cb2099444070a",
+      "bytes": 717
+    },
+    "data/reject-real-legacy-parent.resources.jsonl.gz.part-0000": {
+      "sha256": "fb9ee759fee3bee4272aea27a66886c17dac3bb1bc3325e1733c7752aef4b2f7",
+      "bytes": 384
+    },
+    "data/release-rake10.resources.jsonl.gz.part-0000": {
+      "sha256": "7b383b9728199e7180ce626d14d70b934b8d2256b44c260811e0a9befa8a73a3",
+      "bytes": 2043
+    },
+    "runtime/green-current-rules.result.json": {
+      "sha256": "c3344bab83a35fc0925c5e7937186c026d19924b6320c82ac1a93e2b3177fbde",
+      "bytes": 875
+    },
+    "runtime/green-current-rules.stderr.log": {
+      "sha256": "5bc746ee4baa634da00bde63e5ae30d49cf8a8d6872e66024d152f617aed95b8",
+      "bytes": 1078
+    },
+    "runtime/green-current-rules.stdout.log": {
+      "sha256": "b0018a8dcae6752ed65408a165081bb9f4af084d25d0711bac2e0046d603d9d0",
+      "bytes": 2073
+    },
+    "runtime/red-current-rules.result.json": {
+      "sha256": "89b2d7af3b4870826d445e9cffb3920c15cd3f9d7c2cd8ff6e0e595c3fee4c9f",
+      "bytes": 874
+    },
+    "runtime/red-current-rules.stderr.log": {
+      "sha256": "abf532daa306200cb939b25a165b926c7ea46b9388d2a9ae7d28956069b2c350",
+      "bytes": 3506
+    },
+    "runtime/red-current-rules.stdout.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runtime/red-rule-assertions.result.json": {
+      "sha256": "2e9eea6ec2c2b243f3b1404e08b30d1f898a98b5be0a43ed158dcb32ff95f997",
+      "bytes": 873
+    },
+    "runtime/red-rule-assertions.stderr.log": {
+      "sha256": "074bad1acb3c6d0006401bbfdfa1439d2ea6076ec49994df78db584370810316",
+      "bytes": 1107
+    },
+    "runtime/red-rule-assertions.stdout.log": {
+      "sha256": "0e3015065b858d9df0ab6475a728b3f3c76eef1adbadf93bb463fbce851aa81c",
+      "bytes": 11167
+    },
+    "runtime/reject-real-legacy-parent.result.json": {
+      "sha256": "3100ea4f82f2de02d725bc1d0172d10a7cb81cb9c965c5ac4aa40ad78324e329",
+      "bytes": 1164
+    },
+    "runtime/reject-real-legacy-parent.stderr.log": {
+      "sha256": "aebcc7dde344df667abbee38d4c22d31fc1c332cab14b8f8fb55553df23086e3",
+      "bytes": 107
+    },
+    "runtime/reject-real-legacy-parent.stdout.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "runtime/release-rake10.result.json": {
+      "sha256": "f9d9df02feaf1b6a5f931739a117cf97f38d2a9c38f50280b429f6c7935f6973",
+      "bytes": 893
+    },
+    "runtime/release-rake10.stderr.log": {
+      "sha256": "9d4b8a70f298098797d3cba8de8c001d4dcaefd1150e246ad388eefa7b27387e",
+      "bytes": 2715
+    },
+    "runtime/release-rake10.stdout.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

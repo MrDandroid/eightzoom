@@ -61,9 +61,13 @@ impl Config {
         loaded_table_sha256: String,
     ) -> Self {
         let s = schedule();
+        let game: GameConfig = serde_json::from_str(include_str!(
+            "../../../configs/zoom8-selfplay-current.json"
+        )).expect("invalid embedded current self-play rules");
+        game.validate().expect("invalid current self-play game profile");
         Self {
-            format: "zoom8-corrected-early-pilot-config-v1".into(),
-            game: GameConfig::default(),
+            format: "zoom8-corrected-early-pilot-rake10-config-v1".into(),
+            game,
             sizing: BetSizing::default(),
             seed,
             bucket_sha256,
@@ -386,6 +390,78 @@ pub fn cli(mut args: impl Iterator<Item = String>) -> Result<(), String> {
 mod tests {
     use super::*;
     use zoom8_mccfr::{game::Street, sha_cards::preflop_class};
+
+    fn requested_rules() -> Config {
+        Config::target(11, BTreeMap::new(), "rule-fixture".into())
+    }
+
+    #[test]
+    fn current_target_uses_ten_original_bb_rake_cap() {
+        let c = requested_rules();
+        assert_eq!(c.game.cap_bb, 10);
+        assert!(c.format.contains("rake10"));
+        assert_eq!(c.game.players, 8);
+        assert_eq!(c.game.stacks, [40_000; 8]);
+        assert_eq!((c.game.sb, c.game.bb), (100, 200));
+        assert_eq!(c.game.rake_bps, 500);
+        assert!(!c.game.rake_preflop);
+    }
+
+    #[test]
+    fn ten_bb_cap_is_used_by_actual_settlement_and_preflop_exemption() {
+        use zoom8_mccfr::game::{Action, State};
+        let c = requested_rules();
+        let mut allin = State::new(&c.game);
+        allin.apply(Action::RaiseTo(40_000));
+        while !allin.is_terminal() {
+            allin.apply(Action::CheckCall);
+        }
+        assert_eq!(allin.hand().rake_chips(), 2_000); // 10BB = 20Chip.
+        assert_eq!(allin.hand().utilities().iter().sum::<i64>(), -2_000);
+
+        let mut small = State::new(&c.game);
+        while !small.is_terminal() {
+            small.apply(Action::CheckCall);
+        }
+        assert_eq!(small.hand().rake_chips(), 160); // 5% of 16BB.
+        let mut preflop = State::new(&c.game);
+        while !preflop.is_terminal() {
+            preflop.apply(Action::Fold);
+        }
+        assert_eq!(preflop.hand().rake_chips(), 0);
+    }
+
+    #[test]
+    fn ten_bb_cap_is_global_across_sidepots_and_excludes_unmatched_chips() {
+        use zoom8_mccfr::game::{Action, Deal, State};
+        let mut c = requested_rules();
+        c.game.stacks[3] = 20_000;
+        c.game.stacks[4] = 40_000;
+        c.game.stacks[5] = 60_000;
+        let front = zoom8_mccfr::cards::parse_cards(
+            "2d 3d 4d 5d 6d 7d As Ah Ks Kh Qs Qh 8d 9d 2s 3s 2c 7h 9s Jh 4c",
+        ).unwrap();
+        let deck: [u8; 52] = front.iter().copied()
+            .chain((0..52).filter(|card| !front.contains(card)))
+            .collect::<Vec<_>>().try_into().unwrap();
+        let deal = Deal {
+            deck,
+            holes: std::array::from_fn(|seat| [deck[2 * seat], deck[2 * seat + 1]]),
+            board: deck[16..21].try_into().unwrap(),
+        };
+        let mut hand = State::from_deal(&c.game, &deal);
+        for amount in [20_000, 40_000, 60_000] {
+            hand.apply(Action::RaiseTo(amount));
+        }
+        while !hand.is_terminal() {
+            hand.apply(Action::Fold);
+        }
+        assert_eq!(hand.hand().rake_chips(), 2_000);
+        let returns = hand.payoffs(&deal);
+        assert_eq!(returns.iter().sum::<i64>(), -2_000);
+        assert_eq!(returns[5], -40_000, "unmatched 20,000 ticks returned in full");
+    }
+
     pub(super) struct Cards;
     impl Bucketer for Cards {
         fn bucket(&self, s: Street, h: [u8; 2], board: &[u8]) -> u32 {

@@ -8,7 +8,9 @@ These are own-reach counts over explicitly selected frozen snapshots. They do no
 
 Every complete cycle contains all eight player passes. Censoring any pass discards that cycle's increments. Each saved row includes an action-history witness, preflop bucket and counts; loading reconstructs the legal menu and checks its key and shape. Checked u64 counts replace the old phi accumulator. A format/profile/source mismatch is rejected. Missing corrected rows use explicit uniform legal actions. There is no Teacher or current-regret inference fallback.
 
-The pilot uses the existing eight-player, 200 original BB engine: SB100ticks, BB200ticks, fixed live UTG straddle400ticks, no ante, 5% rake capped5BB and preflop exemption. One tick is0.01Chip. Actual preflop169 and postflop200/200/200 bucket tables and the original full action menu are retained. No100BB constant is introduced into the engine.
+The current pilot uses the existing eight-player, 200 original BB engine: SB100ticks, BB200ticks, fixed live UTG straddle400ticks, no ante, 5% rake capped10BB and preflop exemption. One tick is0.01Chip. The active game profile is embedded from `configs/zoom8-selfplay-current.json`, and new runs use the separate `zoom8-corrected-early-pilot-rake10-config-v1` identity. Actual preflop169 and postflop200/200/200 bucket tables and the original full action menu are retained. No100BB constant is introduced into the engine.
+
+The previous correction/continuation experiments, their100000-iteration models and released practice versions remain frozen under the5BB cap. Their model/config hashes and source archives are unchanged. A current10BB run cannot resume a5BB checkpoint as the same trajectory: the config/rule comparison rejects it before creating child output. Start a new versioned run for the changed payoff rules. The old benchmark-root resource fixtures and historical controllers are legacy5BB tools, not10BB experiment evidence.
 
 The three-seed pilot freezes corrected preflop samples every1000 completed iterations, starting at1000, with equal selected-snapshot weights. Postflop uses the native pure average of snapshots at10000-iteration intervals. This **new declared schedule differs from the old dense-average candidate**; early-versus-late results are not a clean causal estimate of the averaging correction versus that older candidate.
 
@@ -17,12 +19,12 @@ Immutable checkpoint directories at10000 and50000 contain native raw training st
 Build and verify from the repository root, with the pinned upstream dependency prepared as described in the parent README:
 
 ```powershell
-$env:CARGO_TARGET_DIR = "$PWD/experiments/generated/zoom8-average-v2-target"
+$env:CARGO_TARGET_DIR = "$PWD/experiments/generated/zoom8-rake10-target"
 cargo test --locked --offline --manifest-path learning/zoom8_average_v2/Cargo.toml
 cargo build --release --locked --offline --manifest-path learning/zoom8_average_v2/Cargo.toml
 ```
 
-Run the original guarded experiment under **new** artifact/log directories to preserve the delivered run:
+The historical guarded experiment commands below reproduce the **5BB** experiment using its archived source/release. They are retained for historical evidence, not as the current10BB training controller:
 
 ```powershell
 $env:ZOOM8_AVERAGE_ROOT = 'E:/eightzoom-average-reproduction-NEW'
@@ -40,4 +42,4 @@ For a production checkpoint load without another training iteration, use the com
 
 The resource matrix measures the initial policy and a1000-iteration warmup. It does not measure copying or averaging the old750000-iteration policy. Positive exported-weight decisions in the judge measure coverage on that trajectory; counts can originate from uniformly sampled unvisited regret rows and are not independently verified strong actions. Training iterations, eight-player traversals, averaging-tree node visits and complete evaluation hands are reported separately.
 
-The delivered raw evidence and final figures are in `experiments/zoom8-average-correction-v1`. This is an engineering correction and early learning pilot, not a replacement for the practice table and not evidence of profitability against human players.
+The delivered5BB raw evidence and final figures are in `experiments/zoom8-average-correction-v1` and `experiments/zoom8-average-continuation-v1`. Current10BB rule checks and Windows build evidence are in `experiments/zoom8-rake10-v1`; no10BB bulk training or strategy-strength result is claimed by the rule change. This is not a replacement for the practice table or evidence of profitability against human players.

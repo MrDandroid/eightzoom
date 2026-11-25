@@ -17,6 +17,8 @@
 
 ## 已确认补充与当前执行边界
 
+**2026-11-25用户规则更新**：后续目标规则的抽水比例保持5%，封顶改为**10个原始BB＝20 Chip＝2000 ticks**，默认翻前结束免抽水。当前自我对弈仍为八人桌、各席200BB、固定1/2/4 Chip UTG活Straddle；长期50–300BB混合筹码目标不变。此前5BB封顶的模型、检查点、配置和实验报告按原规则冻结，不能改标签当成10BB结果。新训练使用独立10BB规则配置；旧规则累计不能冒充新规则同轨迹续训。
+
 更新日期：2026-11-23。本文件保留原Project Charter V2方针，并纳入用户随后明确的目标、资料来源、单位和资源边界。项目盘点与准备报告见[PROJECT_PREPARATION_REPORT_V2.md](PROJECT_PREPARATION_REPORT_V2.md)，资料清单见[POKER_KNOWLEDGE_CATALOG_V1.md](POKER_KNOWLEDGE_CATALOG_V1.md)。
 
 后续用户单独授权Poker Action Value Oracle V1，新增独立的13:47:13至15:47:13 UTC两小时窗口，见`experiments/action-value-oracle-v1/resource-budget.json`，没有续用下述旧窗口。该里程碑已完成[动作价值诊断](POKER_ACTION_VALUE_ORACLE_V1.md)，没有训练或修改正式Teacher。确定值与固定模型下的条件EV必须分开；Average概率不作为标量价值。工程完成不意味着策略晋级，仍无扩大训练授权。
@@ -46,7 +48,7 @@
 - 各席独立 50–300BB。
 - 原始BB始终以普通大盲2 Chip为基准。
 - 筹码精度0.005BB，即0.01 Chip。
-- 抽水5%，封顶5BB。
+- 抽水5%，封顶10BB。
 - 默认翻前结束免抽水。
 - 完整覆盖翻前、Flop、Turn、River。
 - 正确处理主池、边池、未匹配筹码、平局和结算。
