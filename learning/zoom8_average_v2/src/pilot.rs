@@ -1,4 +1,7 @@
 //! Bounded, serial pilot only. Training and postflop accumulation are native.
+#[path = "continuation.rs"]
+pub(crate) mod continuation;
+
 use crate::{
     pilot_bundle as bundle,
     warmup::{self, Tables},
@@ -93,19 +96,18 @@ impl<'a, B: Bucketer> Session<'a, B> {
         buckets: &'a B,
         run: &Path,
         config_sha: &str,
-        offset: u64,
+        manifest: Option<&bundle::Manifest>,
         deadline: Instant,
     ) -> io::Result<Self> {
-        let (store, manifest) = if offset > 0 {
-            let m = bundle::verify(run, c, config_sha, offset)?;
-            let store = zoom8_mccfr::io::load_with_fixed_geometry(
+        let offset = manifest.map_or(0, |m| m.boundary);
+        let store = if manifest.is_some() {
+            zoom8_mccfr::io::load_with_fixed_geometry(
                 &bundle::directory(run, offset).join(bundle::RAW),
                 c.slots,
                 c.slots / 2,
-            )?;
-            (store, Some(m))
+            )?
         } else {
-            (Store::new(c.slots), None)
+            Store::new(c.slots)
         };
         let mut trainer = Trainer::with_store(
             c.game.clone(),
@@ -137,7 +139,6 @@ impl<'a, B: Bucketer> Session<'a, B> {
                 return Err(Error::other("overlay row count differs from manifest"));
             }
             let post = ResidentSnapshots::load(&trainer.store, Some(&dir.join(bundle::POST)))?;
-            bundle::aliases(run, &dir, &m)?;
             (overlay, post)
         } else {
             (
@@ -160,6 +161,7 @@ impl<'a, B: Bucketer> Session<'a, B> {
         run: &Path,
         config_sha: &str,
         from: u64,
+        checkpoints: &[u64],
         deadline: Instant,
     ) -> io::Result<()> {
         let end = from
@@ -215,7 +217,7 @@ impl<'a, B: Bucketer> Session<'a, B> {
         if end % c.snapshot_every == 0 {
             self.post.fold(&self.trainer.store)?;
         }
-        if c.checkpoints.contains(&end) {
+        if checkpoints.contains(&end) {
             if self.post.count() as u64 != end / c.snapshot_every {
                 return Err(Error::other("postflop snapshot schedule mismatch"));
             }
@@ -293,11 +295,19 @@ fn execute<B: Bucketer>(
             "resume target predates latest committed checkpoint",
         ));
     }
-    let mut session = Session::open(c, buckets, run, &config_sha, offset, deadline)?;
+    let manifest = if offset > 0 {
+        Some(bundle::verify(run, c, &config_sha, offset)?)
+    } else {
+        None
+    };
+    let mut session = Session::open(c, buckets, run, &config_sha, manifest.as_ref(), deadline)?;
+    if let Some(m) = manifest {
+        bundle::aliases(run, &bundle::directory(run, offset), &m)?;
+    }
     let mut completed = offset;
     let mut failure = None;
     while completed < target {
-        match session.advance(c, run, &config_sha, completed, deadline) {
+        match session.advance(c, run, &config_sha, completed, &c.checkpoints, deadline) {
             Ok(()) => completed += c.average_every,
             Err(e) => {
                 failure = Some(e.to_string());
@@ -314,6 +324,19 @@ fn execute<B: Bucketer>(
     )
 }
 
+fn load_config(seed: u64, path: &Path) -> Result<(Config, Tables), String> {
+    let mut hashes = BTreeMap::new();
+    for name in ["meta.txt", "flop.u16", "turn.u16", "river.u16"] {
+        hashes.insert(
+            name.into(),
+            bundle::sha256(&path.join(name)).map_err(|e| e.to_string())?,
+        );
+    }
+    let tables = Tables(BucketTables::load(path).map_err(|e| e.to_string())?);
+    // Bind the loaded table contents as well as their serialized files.
+    let c = Config::target(seed, hashes, warmup::table_digest(&tables.0)?);
+    Ok((c, tables))
+}
 pub fn cli(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let mut seed = None;
     let mut buckets = None;
@@ -346,16 +369,7 @@ pub fn cli(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     let path = buckets.ok_or("pilot requires --buckets")?;
     let run = out.ok_or("pilot requires --out-dir")?;
     let deadline = Instant::now() + Duration::from_secs(seconds);
-    let mut hashes = BTreeMap::new();
-    for name in ["meta.txt", "flop.u16", "turn.u16", "river.u16"] {
-        hashes.insert(
-            name.into(),
-            bundle::sha256(&path.join(name)).map_err(|e| e.to_string())?,
-        );
-    }
-    let tables = Tables(BucketTables::load(&path).map_err(|e| e.to_string())?);
-    // Bind the loaded table contents as well as their serialized files.
-    let c = Config::target(seed, hashes, warmup::table_digest(&tables.0)?);
+    let (c, tables) = load_config(seed, &path)?;
     let result = rayon::ThreadPoolBuilder::new()
         .num_threads(1)
         .build()
@@ -372,7 +386,7 @@ pub fn cli(mut args: impl Iterator<Item = String>) -> Result<(), String> {
 mod tests {
     use super::*;
     use zoom8_mccfr::{game::Street, sha_cards::preflop_class};
-    struct Cards;
+    pub(super) struct Cards;
     impl Bucketer for Cards {
         fn bucket(&self, s: Street, h: [u8; 2], board: &[u8]) -> u32 {
             assert_eq!(board.len(), s.board_len());
@@ -390,7 +404,7 @@ mod tests {
             }
         }
     }
-    fn config() -> Config {
+    pub(super) fn config() -> Config {
         let mut c = Config::target(
             22,
             BTreeMap::from([("tiny".into(), "one-postflop-bucket-fixture".into())]),
@@ -404,7 +418,7 @@ mod tests {
         c.checkpoints = [2, 4];
         c
     }
-    fn root(label: &str) -> PathBuf {
+    pub(super) fn root(label: &str) -> PathBuf {
         std::env::temp_dir().join(format!(
             "zoom8-pilot-test-{label}-{}-{}",
             std::process::id(),
@@ -414,7 +428,7 @@ mod tests {
                 .as_nanos()
         ))
     }
-    fn run(c: &Config, dir: &Path, target: u64, resume: bool) -> io::Result<Value> {
+    pub(super) fn run(c: &Config, dir: &Path, target: u64, resume: bool) -> io::Result<Value> {
         rayon::ThreadPoolBuilder::new()
             .num_threads(1)
             .build()

@@ -1,0 +1,106 @@
+{
+  "format": "zoom8-corrected-average-continuation-freeze-v1",
+  "created_epoch": 1795594388.0019999,
+  "source_base": "1546a9a723164b402de92473aa0a08a4376052a7",
+  "parents": {
+    "11": {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11",
+      "manifest_sha256": "8994144be93bd3816489a17586f0c888e8cd0a4b1105c95da9aeb4665f79a9d9",
+      "config_sha256": "99c95db165f724afa4e2a369327da93f63ae67671cd0517b7510134d1530f645",
+      "files": {
+        "average.bin": "2619f7cd763baa7c0bc919761c8b91919cfa7bec169e56de2c7bdd0a3ee05059",
+        "average.bin.meta.json": "70db84de5272ca84d4255ecb44e9f2410213a57684f97c1584b4e0bbc961b153",
+        "corrected.json": "4a0466ae68ebbc14d6b869fc2cc738044e562684ff26d7b9c366eb2d615d2413",
+        "raw.bin": "f7fb58ac49cddb6a91c7b03353bdc3ba92003f06de37ee9cbd92768e8218382d",
+        "snapshots.sum": "2db57ddff6529b6322ac5249de30b881472fbc831dd1ae1393bbf12aaa44f4dd"
+      }
+    },
+    "22": {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-22",
+      "manifest_sha256": "cd063d45804473266fdfb818b16df59484eeeb37f2e43426a7ce6f4122264057",
+      "config_sha256": "0b220d6285d95e42c2de4718157ea8be89468cd73df720878f291d88367ff834",
+      "files": {
+        "average.bin": "1514bdcb68f4fee0bdee09d6ef43b57b09be93baa6764dd72c88b2eab5323d83",
+        "average.bin.meta.json": "3c0a7dd809bc141cbd0b213cdc41ba47e7e92cbda0bc5a50df21605c21e4a317",
+        "corrected.json": "dbefb5d95f29eed7e45f0c1efea7b2646013c97ac753011e53f2f94993340403",
+        "raw.bin": "d47f8f39ce1082dcdf71b1ae2d24a59ab107d17aefbff55b2e5dad7e32b43fae",
+        "snapshots.sum": "e86b5fdb4037acd1502a55dafefa71f2c92fb45187e87d2496a40bfb726208a5"
+      }
+    },
+    "33": {
+      "path": "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-33",
+      "manifest_sha256": "c70c6292bbcbfcf46863418eb4d2dba1773065507087b2886e76cfc8e04cfe84",
+      "config_sha256": "37260cad7572b875409d4a4cd37ed682d566f4fb9b5803cdb4c3cc26cda87801",
+      "files": {
+        "average.bin": "c41b91360c334818e10a947369f45a1987d775175e6455bdca6c73c0f0f6f6a7",
+        "average.bin.meta.json": "8bea6938832070da0722b28115c4078623c504290daed9d6699f6cead8073bc8",
+        "corrected.json": "9abbadcba1ac571468e08e551572acd0e70c0ca9bbf152df8a7ab390acb97c90",
+        "raw.bin": "2412fc23069f521655c696e18d69828d1974f86bc7a4ffe1034b2e5d2790a026",
+        "snapshots.sum": "ad30a36ac622286db6384ebb8e1fd9a6bddf01397b0ab4f3cd6119026a680101"
+      }
+    }
+  },
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "checkpoints": [
+    75000,
+    100000
+  ],
+  "original_binary_sha256": "7c44d50b237ce7f70b9ea81faef5a6c1efd75fb239a24dc26ec91947e2af9d88",
+  "binary_sha256": "66ba54d7712c652be4b109e42a8afa384b06f191c5b5e11a3b731444b1034b6e",
+  "judge_sha256": "ff3dae9dd2d120c74e7e3f98783f383340f240e2a0220ddbca20dc9c24ab0c03",
+  "bucket_sha256": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "source_sha256": {
+    "learning\\zoom8_average_v2\\Cargo.lock": "34933cca4ccf1190c140a8dd803984ea5b0a36f1a03e8762f327bbf5a7a24734",
+    "learning\\zoom8_average_v2\\Cargo.toml": "e12dfd206eeed67a604111ec3797f8593d2431209cbf7065af9571ae7be1aebe",
+    "learning\\zoom8_average_v2\\README.md": "8ac2b0217bc9fa839951081696fd934c314978030e6755d55bbdf781b61e117a",
+    "learning\\zoom8_average_v2\\src\\continuation.rs": "917d737b307ca4f50e5eacc10b081acb2c5cdfc5004c480acf1cb1ec1a4631bd",
+    "learning\\zoom8_average_v2\\src\\hash.rs": "dc21d2a39377f8490a84d65bab4d64f54aba9b35141b320fcecb06d2009fc44c",
+    "learning\\zoom8_average_v2\\src\\hybrid.rs": "c14e1dff7026036422392cdea03e2583f9dd209257d72ac8c63702e6565882a1",
+    "learning\\zoom8_average_v2\\src\\lib.rs": "af468903699c4ed6178ea43562f5030dc8adfcf3d758081104dae7cadd3ba283",
+    "learning\\zoom8_average_v2\\src\\main.rs": "33d0c701e64552a3790fd6f227b37834f7dcf0ad4f7f8964a16b316acd0dbc10",
+    "learning\\zoom8_average_v2\\src\\overlay.rs": "6ae8d622dacce7daa26a9c8b799eff394a5af0bf2e1c77e35a84192f515118e8",
+    "learning\\zoom8_average_v2\\src\\pilot.rs": "45eadaab86c25b44525c6c26bc37ef5363deb3e2e878f55c4cd8a9e9b8e0daca",
+    "learning\\zoom8_average_v2\\src\\pilot_bundle.rs": "33e3becbedbe0561cd634b4b717c9d52fcf1272a344231fe0a38440949877ecc",
+    "learning\\zoom8_average_v2\\src\\policy.rs": "0ba1c83dd1cf4b8d586df0f8c0883ff87243be4f5e9ba72567653d3a4cd0b7d1",
+    "learning\\zoom8_average_v2\\src\\tests.rs": "9afaf72da13992be5005b683074233229bfbd5d735bee1cd50e1a8f075ce9d5a",
+    "learning\\zoom8_average_v2\\src\\walk.rs": "35409dc2ffd7fa378cfabf3d0e07244292cdf022a9886a6dcfbbc1ea5df6bd5c",
+    "learning\\zoom8_average_v2\\src\\warmup.rs": "47153a7e5925ede744cf423138d22f8c3b6f751ddfaa56cc5fb0a50987e858a5"
+  },
+  "controller_sha256": "fc27fc0817530b2f7e431a2486fe730c7c4b794e46a8528c1b2d2fc9a36d0a7d",
+  "training": "Same native config bytes, primary RNG, full corrected average every1000 and post snapshots every10000; no reset or altered weights.",
+  "limits": {
+    "shared_old_new_child_wall_seconds": 7200,
+    "total_reserved_development_seconds": 600,
+    "available_ram_min": 4294967296,
+    "C_free_min": 68719476736,
+    "E_free_min": 536870912000,
+    "new_unique_logical_bytes_max": 68719476736,
+    "process_tree_rss_max": 21474836480
+  },
+  "escalation": "All seeds75000 first. Attempt100000 in11,22,33 order only if host available>=max75000 sampledRSS+6GiB and Cfree>=80GiB; stop escalation on any failed job. Common target is the highest fully published stage of all3, chosen before outcomes.",
+  "quality": [
+    {
+      "name": "reused-development",
+      "clusters": 512,
+      "deck_seed": 6070611
+    },
+    {
+      "name": "new-development",
+      "clusters": 2048,
+      "deck_seed": 6072633
+    }
+  ],
+  "quality_scope": "Paired independent full-deal clusters across fields/seats/seeds, synthetic only; not formal blindtest or promotion.",
+  "no_paid_services": true,
+  "no_teacher": true,
+  "automatic_beyond100000": false
+}

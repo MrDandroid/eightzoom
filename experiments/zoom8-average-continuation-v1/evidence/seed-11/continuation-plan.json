@@ -1,0 +1,30 @@
+{
+  "format": "zoom8-corrected-average-continuation-v1",
+  "parent_run": "\\\\?\\E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-11",
+  "parent_manifest_sha256": "8994144be93bd3816489a17586f0c888e8cd0a4b1105c95da9aeb4665f79a9d9",
+  "parent": {
+    "format": "zoom8-corrected-pilot-checkpoint-v1",
+    "boundary": 50000,
+    "config_sha256": "99c95db165f724afa4e2a369327da93f63ae67671cd0517b7510134d1530f645",
+    "bucket_sha256": {
+      "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+      "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+      "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+      "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+    },
+    "source_fingerprint": "10099ce39109c9796045e9f07e6fddd2001237d8dd7e4756b2ad78c9e8094cf0",
+    "snapshot_count": 5,
+    "files": {
+      "average.bin": "2619f7cd763baa7c0bc919761c8b91919cfa7bec169e56de2c7bdd0a3ee05059",
+      "average.bin.meta.json": "70db84de5272ca84d4255ecb44e9f2410213a57684f97c1584b4e0bbc961b153",
+      "corrected.json": "4a0466ae68ebbc14d6b869fc2cc738044e562684ff26d7b9c366eb2d615d2413",
+      "raw.bin": "f7fb58ac49cddb6a91c7b03353bdc3ba92003f06de37ee9cbd92768e8218382d",
+      "snapshots.sum": "2db57ddff6529b6322ac5249de30b881472fbc831dd1ae1393bbf12aaa44f4dd"
+    },
+    "corrected_rows": 45711052
+  },
+  "checkpoints": [
+    75000,
+    100000
+  ]
+}

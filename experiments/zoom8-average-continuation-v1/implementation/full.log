@@ -1,0 +1,48 @@
+warning: method `resample_hidden_profiled` is never used
+   --> C:\Users\Administrator\.codex\worktrees\universal-zoom8\Zoom8-Decision-Audit-V1\learning\zoom8_mccfr\src\..\..\..\candidate\src\engine.rs:470:19
+    |
+138 | impl Hand {
+    | --------- method in this implementation
+...
+470 |     pub(crate) fn resample_hidden_profiled(&mut self, keep: Option<usize>, rng: &mut SmallRng) -> [u64;2] {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zoom8_mccfr` (lib) generated 1 warning
+   Compiling zoom8_average_v2 v0.1.0 (C:\Users\Administrator\.codex\worktrees\universal-zoom8\Zoom8-Decision-Audit-V1\learning\zoom8_average_v2)
+    Finished `test` profile [optimized + debuginfo] target(s) in 3.07s
+     Running unittests src\lib.rs (experiments/generated/zoom8-average-continuation-target\debug\deps\zoom8_average_v2-86e7212f10f263e9.exe)
+
+running 10 tests
+test tests::existing_and_absent_hero_rows_after_zero_opponent_action ... ok
+test tests::expired_deadline_and_all_legal_actions ... ok
+test tests::interrupted_cycle_preserves_checkpoint ... ok
+test tests::separate_effects_of_zero_opponent_action_and_missing_hero_row ... ok
+test tests::invalid_regrets_and_action_shapes_fail_closed ... ok
+test overlay::tests::checked_commit_overflow_and_shape_errors_preserve_all_counts ... ok
+test hybrid::tests::native_reader_gets_only_corrected_preflop_and_snapshot_postflop ... ok
+test overlay::tests::recovery_rejects_checksummed_wrong_root_menu ... ok
+test tests::actual_trainer_checkpoint_resume_and_action_query ... ok
+test tests::own_reach_and_second_hero_action_match_independent_probabilities ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running unittests src\main.rs (experiments/generated/zoom8-average-continuation-target\debug\deps\zoom8_average_v2-73f33f6f4ac6e091.exe)
+
+running 6 tests
+test tests::optional_output_requires_complete_cycle_and_roundtrips ... ok
+test pilot::tests::censored_cycle_keeps_raw_snapshot_and_inference_unpublished ... ok
+test pilot::continuation::continuation_tests::continuation_rejects_wrong_parent_config_duplicate_and_partial ... ok
+test pilot::continuation::continuation_tests::continuation_between_snapshot_folds_survives_deadline_without_parent_alias_repair ... ok
+test pilot::tests::immutable_bundle_matches_uninterrupted_after_native_restart ... ok
+test pilot::continuation::continuation_tests::continuation_two_restarts_equal_uninterrupted_and_preserve_parent ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+   Doc-tests zoom8_average_v2
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

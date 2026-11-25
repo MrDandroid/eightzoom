@@ -43,6 +43,9 @@ fn publish(
 fn run() -> Result<(), String> {
     let mut args = env::args().skip(1);
     let command = args.next();
+    if command.as_deref() == Some("continue") {
+        return pilot::continuation::cli(args);
+    }
     if command.as_deref() == Some("pilot") {
         return pilot::cli(args);
     }

@@ -1,0 +1,34 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\.codex\\worktrees\\universal-zoom8\\Zoom8-Decision-Audit-V1\\experiments\\generated\\zoom8-average-continuation-target\\release\\zoom8_average_v2.exe",
+    "continue",
+    "--seed",
+    "33",
+    "--buckets",
+    "E:\\eightzoom-real-v1-20261124\\buckets-200",
+    "--parent-run",
+    "E:\\eightzoom-selfplay-200bb-v1-20261125\\average-correction-v1\\pilot\\seed-33",
+    "--out-dir",
+    "C:\\Users\\Administrator\\.codex\\outputs\\eightzoom-average-continuation-v1\\seed-33",
+    "--target",
+    "100000",
+    "--seconds",
+    "1800",
+    "--resume"
+  ],
+  "executable_sha256": "66ba54d7712c652be4b109e42a8afa384b06f191c5b5e11a3b731444b1034b6e",
+  "environment_overrides": {
+    "RAYON_NUM_THREADS": "1"
+  },
+  "exit_code": 0,
+  "stop_reason": null,
+  "wall_seconds": 271.06993889808655,
+  "sampled_peak_rss": 17501782016,
+  "sampled_peak_root_rss": 17494462464,
+  "largest_process_rss": 17494462464,
+  "sampled_cpu_seconds": 244.328125,
+  "metric_scope": "owned_process_tree",
+  "cpu_accumulation": "sum_of_observed_maxima_by_pid_and_create_time",
+  "rss_shared_pages_may_be_counted_multiple_times": true,
+  "finished_utc": "2026-11-25T08:37:11.390323+00:00"
+}

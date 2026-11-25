@@ -1,0 +1,20 @@
+{
+  "command": [
+    "C:\\Users\\Administrator\\.codex\\outputs\\eightzoom-neural-runtime\\Scripts\\python.exe",
+    "-c",
+    "import runpy; runpy.run_path('experiments/generated/average-continuation-integrity.py',run_name='__main__')"
+  ],
+  "executable_sha256": "9f29b8965d6bf169315bbc20946f33b23c9dacb4587c3cccaf1f536b844b2dc2",
+  "environment_overrides": {},
+  "exit_code": 1,
+  "stop_reason": null,
+  "wall_seconds": 0.544055700302124,
+  "sampled_peak_rss": 23707648,
+  "sampled_peak_root_rss": 4386816,
+  "largest_process_rss": 11812864,
+  "sampled_cpu_seconds": 0.015625,
+  "metric_scope": "owned_process_tree",
+  "cpu_accumulation": "sum_of_observed_maxima_by_pid_and_create_time",
+  "rss_shared_pages_may_be_counted_multiple_times": true,
+  "finished_utc": "2026-11-25T08:47:08.460267+00:00"
+}

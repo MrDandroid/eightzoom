@@ -1,0 +1,48 @@
+test_changed_judge_or_bucket_is_rejected (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_changed_judge_or_bucket_is_rejected) ... ERROR
+test_completed_job_name_is_not_reused (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_completed_job_name_is_not_reused) ... ok
+test_hardlinked_export_alias_is_counted_once (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_hardlinked_export_alias_is_counted_once) ... ok
+test_model_selection_and_evaluation_identity (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_model_selection_and_evaluation_identity) ... ERROR
+test_monitor_gets_shutdown_margin_when_budget_is_binding (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_monitor_gets_shutdown_margin_when_budget_is_binding) ... FAIL
+test_orphan_job_evidence_blocks_any_later_launch (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_orphan_job_evidence_blocks_any_later_launch) ... FAIL
+test_prior_compute_budget_cannot_be_reset_by_new_output_directory (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_prior_compute_budget_cannot_be_reset_by_new_output_directory) ... ok
+test_protection_boundaries_and_explicit_stop (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_protection_boundaries_and_explicit_stop) ... ok
+
+======================================================================
+ERROR: test_changed_judge_or_bucket_is_rejected (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_changed_judge_or_bucket_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\universal-zoom8\Zoom8-Decision-Audit-V1\verification\zoom8_selfplay\test_average_continue.py", line 112, in test_changed_judge_or_bucket_is_rejected
+    self.assertEqual(controller.prior_judge_sha(), controller.sha(judge))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'verification.zoom8_selfplay.average_continue' has no attribute 'prior_judge_sha'
+
+======================================================================
+ERROR: test_model_selection_and_evaluation_identity (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_model_selection_and_evaluation_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\universal-zoom8\Zoom8-Decision-Audit-V1\verification\zoom8_selfplay\test_average_continue.py", line 90, in test_model_selection_and_evaluation_identity
+    models = controller.judge_models(frozen, common, deck)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'verification.zoom8_selfplay.average_continue' has no attribute 'judge_models'
+
+======================================================================
+FAIL: test_monitor_gets_shutdown_margin_when_budget_is_binding (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_monitor_gets_shutdown_margin_when_budget_is_binding)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\universal-zoom8\Zoom8-Decision-Audit-V1\verification\zoom8_selfplay\test_average_continue.py", line 61, in test_monitor_gets_shutdown_margin_when_budget_is_binding
+    self.assertLessEqual(job.call_args.args[2], 45)
+AssertionError: 50 not less than or equal to 45
+
+======================================================================
+FAIL: test_orphan_job_evidence_blocks_any_later_launch (verification.zoom8_selfplay.test_average_continue.ContinuationProtectionTests.test_orphan_job_evidence_blocks_any_later_launch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\Administrator\.codex\worktrees\universal-zoom8\Zoom8-Decision-Audit-V1\verification\zoom8_selfplay\test_average_continue.py", line 52, in test_orphan_job_evidence_blocks_any_later_launch
+    with self.assertRaisesRegex(RuntimeError, "lost"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: RuntimeError not raised
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.033s
+
+FAILED (failures=2, errors=2)

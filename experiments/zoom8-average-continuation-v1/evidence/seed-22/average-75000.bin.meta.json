@@ -1,0 +1,21 @@
+{
+  "bucket_sha256": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "checkpoint_sha256": "020fa5b810a178071c24d07062d8c384681e4a7ae731d51b5154e3210c5e8bdb",
+  "config_sha256": "0b220d6285d95e42c2de4718157ea8be89468cd73df720878f291d88367ff834",
+  "corrected_preflop_rows": 66948543,
+  "format": "zoom8-hybrid-corrected-preflop-pure-snapshot-postflop-inference-v2",
+  "inference_only": true,
+  "iteration": 75000,
+  "model_sha256": "19daaf506f61189df0a92355f7d5a774fc352c90f0a4137a6b66c12b2c0aa98c",
+  "overlay_sha256": "98bd1b3e125e15aa76df7aa30fb6b67caaf910308f060f76e0f63c2b87604908",
+  "postflop_source": "native pure rounded postflop snapshot mean; missing uniform",
+  "preflop_source": "corrected full-opponent own-reach counts at completed boundaries; missing uniform",
+  "snapshot_count": 7,
+  "snapshot_sha256": "7323bc4caa88e0e0cf113a8ee43f9248355ca2464f9a132c5abe6f418537b164",
+  "source_preflop_fingerprint": "b5edb2c0b3943ea43cabd663d2a808608665a059b1f84f2869e20cbc9bd34a16"
+}
