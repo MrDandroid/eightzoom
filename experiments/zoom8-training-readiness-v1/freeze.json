@@ -1,0 +1,480 @@
+{
+  "format": "zoom8-training-readiness-freeze-v1",
+  "created_epoch": 1795619545.751141,
+  "exe": "E:\\eightzoom\\build\\training-readiness-v1\\release\\zoom8_scale_v1.exe",
+  "exe_sha256": "5d6d9b5f5be95274681732baa809ab2be3189627b1dce77e79cb1fa1347028d6",
+  "sources": {
+    "candidate\\src\\cards.rs": "d4554a48738b341836e9cedd60fd514325852ee331daed4542184fde7f621ad0",
+    "candidate\\src\\engine.rs": "7371baa0144e2011be66b432a33c96cbaf652eb672e28b2c00a6cd04c418a9a0",
+    "configs\\zoom8-selfplay-current.json": "db6980ea6a0e7c601f10e3784360ae70a472fee20e6ee4571d00a645dce0a70a",
+    "learning\\zoom8_average_v2\\src\\continuation.rs": "fea93c56938f2e462c4158f5ededab3569ab41d05d78deab476e06598b611a7e",
+    "learning\\zoom8_average_v2\\src\\hash.rs": "dc21d2a39377f8490a84d65bab4d64f54aba9b35141b320fcecb06d2009fc44c",
+    "learning\\zoom8_average_v2\\src\\hybrid.rs": "c14e1dff7026036422392cdea03e2583f9dd209257d72ac8c63702e6565882a1",
+    "learning\\zoom8_average_v2\\src\\lib.rs": "3e1a9f8c1accd158a1919c4e4d732b857beb12584d1fc08f2dd70f95de3f5f6f",
+    "learning\\zoom8_average_v2\\src\\main.rs": "33d0c701e64552a3790fd6f227b37834f7dcf0ad4f7f8964a16b316acd0dbc10",
+    "learning\\zoom8_average_v2\\src\\overlay.rs": "6ae8d622dacce7daa26a9c8b799eff394a5af0bf2e1c77e35a84192f515118e8",
+    "learning\\zoom8_average_v2\\src\\pilot.rs": "f07a8f873c21c34ac378cc38fd9785b8358764c9bb4db995abd2b2b5dd87812c",
+    "learning\\zoom8_average_v2\\src\\pilot_bundle.rs": "33e3becbedbe0561cd634b4b717c9d52fcf1272a344231fe0a38440949877ecc",
+    "learning\\zoom8_average_v2\\src\\policy.rs": "0ba1c83dd1cf4b8d586df0f8c0883ff87243be4f5e9ba72567653d3a4cd0b7d1",
+    "learning\\zoom8_average_v2\\src\\scale_bundle.rs": "2dc1020f4cf4468e77237d73fdd36b51f6dc38effc6853807c71617f9015d574",
+    "learning\\zoom8_average_v2\\src\\scale_hybrid.rs": "f3da2fec457406d807a49c38362d10e25e72ffbf49daf8c4a55de315bc837fb8",
+    "learning\\zoom8_average_v2\\src\\scale_main.rs": "7115611a765f556cf1cbd70f3acdcb6f8313ae43ef03a10d8e52fbe034346fe7",
+    "learning\\zoom8_average_v2\\src\\scale_memory.rs": "7d66acb9807d06c5a5f89d9ba4734bbc0e46803acfc498228ec912fb56883fa3",
+    "learning\\zoom8_average_v2\\src\\scale_pilot.rs": "767034fea03732f2bc96bf6fde2b6c3afd195afe3b8aac02962e445c8e1c13c1",
+    "learning\\zoom8_average_v2\\src\\tests.rs": "9afaf72da13992be5005b683074233229bfbd5d735bee1cd50e1a8f075ce9d5a",
+    "learning\\zoom8_average_v2\\src\\walk.rs": "35409dc2ffd7fa378cfabf3d0e07244292cdf022a9886a6dcfbbc1ea5df6bd5c",
+    "learning\\zoom8_average_v2\\src\\warmup.rs": "47153a7e5925ede744cf423138d22f8c3b6f751ddfaa56cc5fb0a50987e858a5",
+    "learning\\zoom8_mccfr\\src\\checkpoint_io.rs": "d53b365086d4fd43856e195cb628709f5b7565429e5d5f9ff0bd27ce2bcfc5f2",
+    "learning\\zoom8_mccfr\\src\\checkpoint_tests.rs": "466dfa86220f9f94183df921d2624b07b8e17025530d5c61dda3d23e9925dd6b",
+    "learning\\zoom8_mccfr\\src\\game.rs": "ff5231940c741c3edb156faeb63cdcc530dd5f643930548ab60a833d9c9f7398",
+    "learning\\zoom8_mccfr\\src\\lib.rs": "200fcf2c1ec3bd4ca512e9267cdc926f4d1a5c81b4e3ea8b31a7ac099ba85130",
+    "learning\\zoom8_mccfr\\src\\main.rs": "f598bcc2bd6133a82ad7999e35a985707c283a1862aba6268545d497154e05ae",
+    "learning\\zoom8_mccfr\\src\\snapshot.rs": "d872d8df4da0a1cf8b5fb09ef761549c54166ee8cf8fd2dacafb9a7ce08bb320",
+    "learning\\zoom8_mccfr\\src\\synthetic.rs": "411faf46e2e4088fb7d1c5337a06ef1e3649077a7c338d570d56ef98f58919c9",
+    "learning\\zoom8_mccfr\\src\\trainer.rs": "aa5da23357b998b27c108e299e60fa78cf720c6c794dd9a9b9b9088b30527675",
+    "learning\\zoom8_mccfr\\src\\wide_snapshot.rs": "b67812a3d86a9f556fc88936622007dfb79a28fa0cda3dc59314053f61081909",
+    "verification\\zoom8_selfplay\\readiness_calibration.py": "86f2c92d0ed4f5a20176ca3c4d2ee8f0959fcd5e38cbfa4e3677e4c8c70ef0ca"
+  },
+  "buckets": {
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21"
+  },
+  "profile": {
+    "players": 8,
+    "stacks": [
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000
+    ],
+    "sb": 100,
+    "bb": 200,
+    "rake_bps": 500,
+    "cap_bb": 10,
+    "rake_preflop": false
+  },
+  "budget": {
+    "campaign_seconds": 3600,
+    "total_compute_upper_seconds": 7200,
+    "build_diagnostic_reserve_seconds": 3600,
+    "overall_started_epoch": 1795618078.0894558,
+    "available_ram_floor": 4294967296,
+    "rss_max": 15032385536,
+    "disk_floor": 85899345920,
+    "new_unique_bytes_max": 21474836480
+  },
+  "host": {
+    "logical_cpus": 20,
+    "physical_cpus": 20,
+    "total_ram": 34052079616,
+    "available_ram": 23062089728
+  },
+  "build_bytes_at_freeze": 1574914722,
+  "stages": [
+    {
+      "name": "seed11-workers1-slots24-1000",
+      "row": {
+        "seed": 11,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed11-workers1-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed11-workers2-slots24-1000",
+      "row": {
+        "seed": 11,
+        "workers": 2,
+        "slots": 16777216,
+        "name": "seed11-workers2-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed11-workers4-slots24-1000",
+      "row": {
+        "seed": 11,
+        "workers": 4,
+        "slots": 16777216,
+        "name": "seed11-workers4-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed11-workers8-slots24-1000",
+      "row": {
+        "seed": 11,
+        "workers": 8,
+        "slots": 16777216,
+        "name": "seed11-workers8-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed22-workers1-slots24-1000",
+      "row": {
+        "seed": 22,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed22-workers1-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed22-workers2-slots24-1000",
+      "row": {
+        "seed": 22,
+        "workers": 2,
+        "slots": 16777216,
+        "name": "seed22-workers2-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed22-workers4-slots24-1000",
+      "row": {
+        "seed": 22,
+        "workers": 4,
+        "slots": 16777216,
+        "name": "seed22-workers4-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed22-workers8-slots24-1000",
+      "row": {
+        "seed": 22,
+        "workers": 8,
+        "slots": 16777216,
+        "name": "seed22-workers8-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed33-workers1-slots24-1000",
+      "row": {
+        "seed": 33,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed33-workers1-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed33-workers2-slots24-1000",
+      "row": {
+        "seed": 33,
+        "workers": 2,
+        "slots": 16777216,
+        "name": "seed33-workers2-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed33-workers4-slots24-1000",
+      "row": {
+        "seed": 33,
+        "workers": 4,
+        "slots": 16777216,
+        "name": "seed33-workers4-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed33-workers8-slots24-1000",
+      "row": {
+        "seed": 33,
+        "workers": 8,
+        "slots": 16777216,
+        "name": "seed33-workers8-slots24"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed11-workers1-slots22-1000",
+      "row": {
+        "seed": 11,
+        "workers": 1,
+        "slots": 4194304,
+        "name": "seed11-workers1-slots22"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed22-workers1-slots22-1000",
+      "row": {
+        "seed": 22,
+        "workers": 1,
+        "slots": 4194304,
+        "name": "seed22-workers1-slots22"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed33-workers1-slots22-1000",
+      "row": {
+        "seed": 33,
+        "workers": 1,
+        "slots": 4194304,
+        "name": "seed33-workers1-slots22"
+      },
+      "target": 1000,
+      "seconds": 150,
+      "resume": false
+    },
+    {
+      "name": "seed11-workers1-slots24-reload1000",
+      "row": {
+        "seed": 11,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed11-workers1-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed11-workers2-slots24-reload1000",
+      "row": {
+        "seed": 11,
+        "workers": 2,
+        "slots": 16777216,
+        "name": "seed11-workers2-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed11-workers4-slots24-reload1000",
+      "row": {
+        "seed": 11,
+        "workers": 4,
+        "slots": 16777216,
+        "name": "seed11-workers4-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed11-workers8-slots24-reload1000",
+      "row": {
+        "seed": 11,
+        "workers": 8,
+        "slots": 16777216,
+        "name": "seed11-workers8-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed22-workers1-slots24-reload1000",
+      "row": {
+        "seed": 22,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed22-workers1-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed22-workers2-slots24-reload1000",
+      "row": {
+        "seed": 22,
+        "workers": 2,
+        "slots": 16777216,
+        "name": "seed22-workers2-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed22-workers4-slots24-reload1000",
+      "row": {
+        "seed": 22,
+        "workers": 4,
+        "slots": 16777216,
+        "name": "seed22-workers4-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed22-workers8-slots24-reload1000",
+      "row": {
+        "seed": 22,
+        "workers": 8,
+        "slots": 16777216,
+        "name": "seed22-workers8-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed33-workers1-slots24-reload1000",
+      "row": {
+        "seed": 33,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed33-workers1-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed33-workers2-slots24-reload1000",
+      "row": {
+        "seed": 33,
+        "workers": 2,
+        "slots": 16777216,
+        "name": "seed33-workers2-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed33-workers4-slots24-reload1000",
+      "row": {
+        "seed": 33,
+        "workers": 4,
+        "slots": 16777216,
+        "name": "seed33-workers4-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed33-workers8-slots24-reload1000",
+      "row": {
+        "seed": 33,
+        "workers": 8,
+        "slots": 16777216,
+        "name": "seed33-workers8-slots24"
+      },
+      "target": 1000,
+      "seconds": 60,
+      "resume": true
+    },
+    {
+      "name": "seed11-workers1-slots24-10000",
+      "row": {
+        "seed": 11,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed11-workers1-slots24"
+      },
+      "target": 10000,
+      "seconds": 600,
+      "resume": true
+    },
+    {
+      "name": "seed22-workers1-slots24-10000",
+      "row": {
+        "seed": 22,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed22-workers1-slots24"
+      },
+      "target": 10000,
+      "seconds": 600,
+      "resume": true
+    },
+    {
+      "name": "seed33-workers1-slots24-10000",
+      "row": {
+        "seed": 33,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed33-workers1-slots24"
+      },
+      "target": 10000,
+      "seconds": 600,
+      "resume": true
+    },
+    {
+      "name": "seed11-workers1-slots24-reload10000",
+      "row": {
+        "seed": 11,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed11-workers1-slots24"
+      },
+      "target": 10000,
+      "seconds": 120,
+      "resume": true
+    },
+    {
+      "name": "seed22-workers1-slots24-reload10000",
+      "row": {
+        "seed": 22,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed22-workers1-slots24"
+      },
+      "target": 10000,
+      "seconds": 120,
+      "resume": true
+    },
+    {
+      "name": "seed33-workers1-slots24-reload10000",
+      "row": {
+        "seed": 33,
+        "workers": 1,
+        "slots": 16777216,
+        "name": "seed33-workers1-slots24"
+      },
+      "target": 10000,
+      "seconds": 120,
+      "resume": true
+    }
+  ],
+  "rules": "Fixed10BB profile; same native schedule/menu/real buckets; CAS per-cell regret updates; PLSA2 u64 snapshots; zero snapshots explicitly uniform, not trained support.",
+  "interpretation": "Throughput experiment, no return selection, no opponent/strength promotion. Parallel average convergence is not certified.",
+  "stop": "Stopcampaign on time/storage/RAM/RSS/STOP. Individual algorithm/store/deadline failure stays recorded; do not enlarge it automatically. Growth requires corresponding1000 checkpoint success."
+}

@@ -2,6 +2,7 @@
 //! No primary training RNG, old average counters or postflop policy are used.
 mod hash;
 pub mod hybrid;
+pub mod scale_hybrid;
 mod overlay;
 mod policy;
 mod walk;

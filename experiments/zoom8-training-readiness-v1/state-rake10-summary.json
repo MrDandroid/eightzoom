@@ -1,0 +1,70 @@
+{
+  "action_counts_fold_call_raise": [
+    3,
+    267,
+    9
+  ],
+  "forced_posts_ticks": [
+    100,
+    200,
+    400
+  ],
+  "histories": 9,
+  "independent_checks": [
+    "preflop rank/suit partition enumeration",
+    "history and infoset key arithmetic",
+    "menu construction/order against Hand bounds",
+    "u16 file seek at canonical index",
+    "export normalization and largest-remainder bytes"
+  ],
+  "invariance_scope": "current actor/current visible board and action history only; future queries may differ",
+  "limitations": "Synthetic distinct action weights exercise persistence/inference wiring; no trained strategy quality or bucket quality claim. Legality checks share Hand, not independent game rules.",
+  "negative_controls_history_hidden_key_menu": [
+    279,
+    279,
+    279
+  ],
+  "nonzero_buckets_by_street": [
+    72,
+    69,
+    69,
+    69
+  ],
+  "preflop_classes": 169,
+  "preflop_raw_combinations": 1326,
+  "profile_source": "configs/zoom8-selfplay-current.json (compile-time embedded)",
+  "seeds": [
+    621715,
+    719211,
+    812731
+  ],
+  "serialized_game_profile": {
+    "bb": 200,
+    "cap_bb": 10,
+    "players": 8,
+    "rake_bps": 500,
+    "rake_preflop": false,
+    "sb": 100,
+    "stacks": [
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000
+    ]
+  },
+  "shared_primitives": [
+    "Hand legal interface",
+    "Waugh canonical indexer source",
+    "BucketTables"
+  ],
+  "states_by_street": [
+    72,
+    69,
+    69,
+    69
+  ]
+}

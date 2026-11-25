@@ -2,6 +2,11 @@
 name = "zoom8_average_v2"
 version = "0.1.0"
 edition = "2021"
+default-run = "zoom8_average_v2"
+
+[[bin]]
+name = "zoom8_scale_v1"
+path = "src/scale_main.rs"
 
 [workspace]
 

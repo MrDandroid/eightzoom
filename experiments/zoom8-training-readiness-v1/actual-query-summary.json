@@ -1,0 +1,313 @@
+{
+  "independent_checks": [
+    "history/bucket key arithmetic",
+    "streamed PLBP4 header/index/arena decoding",
+    "arena bounds and exact file length",
+    "positive effective weights normalization or explicit uniform",
+    "SHA256 unchanged before/after"
+  ],
+  "limitations": "No new training, no teacher or hidden/future-card query input, no Nash/convergence/strength claim. Native loader and independent file parser share the documented PLBP4 format; menu legality depends on preceding visible-state oracle.",
+  "models": [
+    {
+      "boundary": 10000,
+      "counter_order": [
+        "matched",
+        "nonzero",
+        "empty",
+        "missing"
+      ],
+      "coverage": [
+        [
+          53,
+          15,
+          38,
+          19
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ]
+      ],
+      "estimated_load_bytes_with_transient": 545699756,
+      "file_infosets": 11101787,
+      "file_slots": 47361447,
+      "model": "runs/seed11-workers1-slots24/checkpoint-10000/average.bin",
+      "model_sha256_after": "b54b0df8c2bf546e9c31a735cf11423dc8cbc71c4007662948034a375bc96d4d",
+      "model_sha256_before": "b54b0df8c2bf546e9c31a735cf11423dc8cbc71c4007662948034a375bc96d4d",
+      "seed": 11,
+      "street_order": [
+        "preflop",
+        "flop",
+        "turn",
+        "river"
+      ],
+      "workers": 1
+    },
+    {
+      "boundary": 10000,
+      "counter_order": [
+        "matched",
+        "nonzero",
+        "empty",
+        "missing"
+      ],
+      "coverage": [
+        [
+          47,
+          0,
+          47,
+          25
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ]
+      ],
+      "estimated_load_bytes_with_transient": 540577216,
+      "file_infosets": 10965445,
+      "file_slots": 46762520,
+      "model": "runs/seed22-workers1-slots24/checkpoint-10000/average.bin",
+      "model_sha256_after": "dd72a8a1262d7ca6e5c28a3535172f2e966470acb7e4be72fa8cec58dddf68de",
+      "model_sha256_before": "dd72a8a1262d7ca6e5c28a3535172f2e966470acb7e4be72fa8cec58dddf68de",
+      "seed": 22,
+      "street_order": [
+        "preflop",
+        "flop",
+        "turn",
+        "river"
+      ],
+      "workers": 1
+    },
+    {
+      "boundary": 10000,
+      "counter_order": [
+        "matched",
+        "nonzero",
+        "empty",
+        "missing"
+      ],
+      "coverage": [
+        [
+          49,
+          6,
+          43,
+          23
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ]
+      ],
+      "estimated_load_bytes_with_transient": 524498564,
+      "file_infosets": 10534552,
+      "file_slots": 44897321,
+      "model": "runs/seed33-workers1-slots24/checkpoint-10000/average.bin",
+      "model_sha256_after": "7d77ee823291797cadcb78d150805e776eaa26b6903cfa87253905e56f3c5456",
+      "model_sha256_before": "7d77ee823291797cadcb78d150805e776eaa26b6903cfa87253905e56f3c5456",
+      "seed": 33,
+      "street_order": [
+        "preflop",
+        "flop",
+        "turn",
+        "river"
+      ],
+      "workers": 1
+    },
+    {
+      "boundary": 1000,
+      "counter_order": [
+        "matched",
+        "nonzero",
+        "empty",
+        "missing"
+      ],
+      "coverage": [
+        [
+          35,
+          3,
+          32,
+          37
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ]
+      ],
+      "estimated_load_bytes_with_transient": 174728004,
+      "file_infosets": 1087811,
+      "file_slots": 4688389,
+      "model": "runs/seed11-workers8-slots24/checkpoint-1000/average.bin",
+      "model_sha256_after": "1f254d2c5344cf27a80295dd3e5f19edc879d9e066c1f16c3981656bebe5edee",
+      "model_sha256_before": "1f254d2c5344cf27a80295dd3e5f19edc879d9e066c1f16c3981656bebe5edee",
+      "seed": 11,
+      "street_order": [
+        "preflop",
+        "flop",
+        "turn",
+        "river"
+      ],
+      "workers": 8
+    },
+    {
+      "boundary": 1000,
+      "counter_order": [
+        "matched",
+        "nonzero",
+        "empty",
+        "missing"
+      ],
+      "coverage": [
+        [
+          31,
+          0,
+          31,
+          41
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ]
+      ],
+      "estimated_load_bytes_with_transient": 184980292,
+      "file_infosets": 1366015,
+      "file_slots": 5860441,
+      "model": "runs/seed22-workers8-slots24/checkpoint-1000/average.bin",
+      "model_sha256_after": "aad39d4dbbb20544ed0328955b727593860904e99a781bdc6aa7deb75cccd269",
+      "model_sha256_before": "aad39d4dbbb20544ed0328955b727593860904e99a781bdc6aa7deb75cccd269",
+      "seed": 22,
+      "street_order": [
+        "preflop",
+        "flop",
+        "turn",
+        "river"
+      ],
+      "workers": 8
+    },
+    {
+      "boundary": 1000,
+      "counter_order": [
+        "matched",
+        "nonzero",
+        "empty",
+        "missing"
+      ],
+      "coverage": [
+        [
+          37,
+          0,
+          37,
+          35
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ],
+        [
+          0,
+          0,
+          0,
+          69
+        ]
+      ],
+      "estimated_load_bytes_with_transient": 174602604,
+      "file_infosets": 1083895,
+      "file_slots": 4676619,
+      "model": "runs/seed33-workers8-slots24/checkpoint-1000/average.bin",
+      "model_sha256_after": "b3fe39753f3ec842f88119afe4a1acf5aea73f3a0146a0a223675385764369cc",
+      "model_sha256_before": "b3fe39753f3ec842f88119afe4a1acf5aea73f3a0146a0a223675385764369cc",
+      "seed": 33,
+      "street_order": [
+        "preflop",
+        "flop",
+        "turn",
+        "river"
+      ],
+      "workers": 8
+    }
+  ],
+  "queries_per_model": 279,
+  "scope": "Actual trained corrected PLBP4 exports queried with279 legal real200-bucket visible-state traces. Ordered menus and their legal-action count come from separately verified current-profile trace; zero phi correctly falls back to exported regret weights. Missing/empty uniform is not learned support. One native model loaded at a time.",
+  "status": "PASS",
+  "total_hits": 252,
+  "total_queries": 1674,
+  "trace_sha256": "006cbb3c32dc9f9cb360444dc3fc413051b5e11298886dbc264abcd1ba19b1b1",
+  "trace_source": "E:/eightzoom/outputs/zoom8-training-readiness-v1\\state-rake10-trace.json"
+}

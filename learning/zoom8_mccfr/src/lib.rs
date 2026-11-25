@@ -20,3 +20,5 @@ pub mod snapshot;
 
 #[cfg(windows)]
 pub use blueprint::windows_compat;
+
+pub mod wide_snapshot;

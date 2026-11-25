@@ -12,13 +12,31 @@
 //! The paper schedules in wall-clock minutes; we schedule in iterations (`Schedule`), with
 //! `Schedule::paper(iters_per_minute)` mapping the paper's minutes onto our measured speed.
 
-use crate::store::{Slot, Store};
+use crate::store::{Slot, Store, REGRET_FLOOR};
 use sha_cards::{Card, Rng};
 use crate::game::{abstract_actions, ActionList, BetSizing, HistKey, MAX_ACTIONS};
 use crate::game::{Deal, GameConfig, State, Step, Street, MAX_PLAYERS};
 use rayon::prelude::*;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::time::Instant;
+
+/// Add one rounded regret delta without losing concurrent updates to this cell.
+/// Uses the inherited floor and i32 cap. Relaxed ordering preserves the trainer's
+/// asynchronous reads; this makes each cell update atomic, not a traversal.
+#[inline(always)]
+pub fn add_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) {
+    let cell = &store.regrets(slot)[action];
+    let rounded = delta.round() as i64;
+    let mut current = cell.load(Relaxed);
+    loop {
+        let next = i64::from(current).saturating_add(rounded)
+            .clamp(i64::from(REGRET_FLOOR), i64::from(i32::MAX)) as i32;
+        match cell.compare_exchange_weak(current, next, Relaxed, Relaxed) {
+            Ok(_) => return,
+            Err(observed) => current = observed,
+        }
+    }
+}
 
 /// Card abstraction used by the trainer: bucket of a player's private cards + visible board.
 pub trait Bucketer: Sync {
@@ -70,6 +88,8 @@ pub struct Trainer<'a, B: Bucketer> {
     pub iterations: AtomicU64,
     pub nodes: AtomicU64,
     pub seed: u64,
+    /// Opt-in CAS regret additions; false preserves the original load/store path.
+    pub atomic_regret_updates: bool,
     pub deadline: Option<std::time::Instant>,
     pub batch_size: u64,
     pub visits_by_street: [AtomicU64; 4],
@@ -119,7 +139,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000 }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000 }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -194,7 +214,11 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             }
             for a in 0..n {
                 if explored[a] {
-                    self.store.add_regret(slot, a, va[a] - v);
+                    if self.atomic_regret_updates {
+                        add_regret_atomic(&self.store, slot, a, va[a] - v);
+                    } else {
+                        self.store.add_regret(slot, a, va[a] - v);
+                    }
                     self.regret_updates[st.street().idx()].fetch_add(1, Relaxed);
                 }
             }

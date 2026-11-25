@@ -1,0 +1,71 @@
+{
+  "scope_version": "state-average-scope-v1",
+  "native_phi_serial_bound_not_generalizable": {
+    "tested_source": "learning/zoom8_mccfr/tests/visible_state_oracle.rs parallel_actual_trainer_exact_dominant_fold_2_4_8_threads",
+    "read_path": "trainer.store.avg(row), normalized with trainer.store.average(row)",
+    "toy": "100% rake/subblind exact dominant Fold game,64 iterations,legacy Hogwild and candidate CAS,2/4/8 workers,seeds11/22/33",
+    "valid_assertions": [
+      "exact current Fold probability1",
+      "raw phi nonnegative",
+      "positive phi denominator at most64",
+      "average equals raw phi/denominator"
+    ],
+    "serial_bound": "average Fold>=63/64 is diagnostic only; overlap and missing early rows mean no proved universal parallel finite-sample bound",
+    "average_convergence_status": "INCONCLUSIVE FOR NATIVE PHI ONLY",
+    "not_a_demonstrated_failure_of": "candidate corrected hybrid final export"
+  },
+  "candidate_final_export_source_confirmed_readonly": {
+    "entry": "learning/zoom8_average_v2/src/scale_hybrid.rs::write_hybrid",
+    "preflop": "rows() discards every native preflop phi row. Witnessed Overlay counts override intersections and include overlay-only rows; native preflop rows absent from Overlay export uniform.",
+    "preflop_provenance": "scale_pilot.rs::Session::advance captures FrozenPolicy at a completed native boundary, executes Overlay.cycle, requires committed complete cycle, then publishes Overlay with raw and snapshot parents. Corrected walk samples hero own strategy and enumerates every opponent branch, including zero-weight branches; missing source rows uniform.",
+    "postflop": "scale_hybrid imports zoom8_mccfr::wide_snapshot, normalizes PLSA2 wide snapshot means on a private raw copy, then emits postflop rows. Missing snapshot support uniform.",
+    "no_native_phi_dependency_for_final_preflop": true,
+    "cas_scope": "CAS protects regret additions; it does not synchronize sigma, equate trajectories, or certify convergence. Overlay snapshots are a separate averaging mechanism."
+  },
+  "fresh_hybrid_library_verification": {
+    "command": "cargo test --manifest-path learning/zoom8_average_v2/Cargo.toml -j2 --lib scale_hybrid::tests::native_reader_gets_only_corrected_preflop_and_snapshot_postflop -- --exact --nocapture",
+    "cargo_target": "E:/eightzoom/build/training-readiness-v1",
+    "result": "PASS1 test; exit0",
+    "log": "state-average-scope-library-test.log",
+    "verified": [
+      "native reader equals corrected Overlay probabilities",
+      "opposing native phi cannot override corrected overlap",
+      "missing corrected preflop row uniform",
+      "covered postflop snapshot average read",
+      "uncovered postflop row uniform",
+      "inference preflop phi counters zero",
+      "overwrite rejected"
+    ],
+    "limits": "Bounded constructed library fixture uses shared primitives and test postflop bucket0; it is not a real-table parallel final-export learning campaign."
+  },
+  "real_visible_pipeline_separate_scope": {
+    "report": "state-rake10-summary.json",
+    "trace": "state-rake10-trace.json",
+    "verified": "279 legal current-profile real200-bucket visible queries; independent key/menu arithmetic, current-information invariance, raw save/reload, native average export and compact inference",
+    "limits": "Synthetic distinct weights in native export path, not corrected Overlay plus PLSA2 scale_hybrid export. Composition with corrected hybrid source is supported by separate library test, not a single end-to-end learned final export on these real traces."
+  },
+  "not_tested_or_claimed_by_this_agent": [
+    "parallel corrected Overlay convergence",
+    "Nash equilibrium",
+    "exploitability",
+    "poker strength",
+    "bucket abstraction quality",
+    "a universal finite-sample average bound"
+  ],
+  "reporting_conclusion": "Native phi serial-bound deviations do not block or demonstrate failure of corrected candidate final export. Corrected export wiring passes its bounded library fixture; learning/convergence and full real-table final-export evidence must be assessed separately.",
+  "actual_trained_export_query_audit": {
+    "status": "PASS",
+    "summary": "actual-query-summary.json",
+    "trace": "actual-query-trace.json",
+    "log": "actual-query-tests.log",
+    "models": 6,
+    "queries": 1674,
+    "matched_preflop": 252,
+    "positive_weight_preflop": 24,
+    "empty_uniform_preflop": 228,
+    "missing_uniform": 1422,
+    "postflop_hits": 0,
+    "sha_unchanged_all_models": true,
+    "scope": "Actual corrected campaign PLBP4 models decoded independently and compared with native loader/average on279 current-profile real visible-state traces permodel. Positive supported preflop queries observed; all queried postflop rows missing. This adds actual-export inference evidence; no new training/export campaign or convergence claim."
+  }
+}

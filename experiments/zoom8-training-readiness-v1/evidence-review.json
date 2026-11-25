@@ -1,0 +1,142 @@
+{
+  "status": "PASS bounded engineering evidence; no strength/convergence qualification",
+  "review_epoch": 1795620220.6920533,
+  "checks": {
+    "jobs": 33,
+    "all_successful": true,
+    "exe_hash_unchanged": true,
+    "frozen_source_files": 30,
+    "changed_sources": [],
+    "changed_buckets": [],
+    "checkpoint_count": 18,
+    "snapshot_counts": {
+      "0": 15,
+      "1": 3
+    },
+    "campaign_seconds": 202.05899999849498,
+    "overall_wall_seconds_at_review": 2142.4608557224274,
+    "budget_start_matches_freeze": true,
+    "artifact_unique_bytes": 6169486985,
+    "build_unique_bytes": 1635825606,
+    "samples": 667,
+    "minimum_sampled_available_gib": 18.904632568359375,
+    "minimum_sampled_disk_gib": 156.91057968139648,
+    "maximum_sampled_rss_gib": 2.4865493774414062
+  },
+  "worker_matrix": [
+    {
+      "workers": 1,
+      "seed_count": 3,
+      "pooled_end_to_end_iterations_per_second": 291.8004085349516,
+      "per_seed_range": [
+        262.32948583984773,
+        315.2585120009276
+      ],
+      "raw_traverse_fraction_of_wall": 0.03896537302010908,
+      "corrected_average_fraction_of_wall": 0.3373233440493047,
+      "publish_fraction_of_wall": 0.3527009045986472,
+      "peak_sampled_rss_gib": 0.6672134399414062,
+      "pooled_sampled_cpu_cores": 0.7538177220486251
+    },
+    {
+      "workers": 2,
+      "seed_count": 3,
+      "pooled_end_to_end_iterations_per_second": 272.38060651316226,
+      "per_seed_range": [
+        254.00050800630353,
+        313.7747097664625
+      ],
+      "raw_traverse_fraction_of_wall": 0.022581005993396786,
+      "corrected_average_fraction_of_wall": 0.3512200472285569,
+      "publish_fraction_of_wall": 0.358052887250657,
+      "peak_sampled_rss_gib": 0.6908493041992188,
+      "pooled_sampled_cpu_cores": 0.8128858725627187
+    },
+    {
+      "workers": 4,
+      "seed_count": 3,
+      "pooled_end_to_end_iterations_per_second": 300.96308186567,
+      "per_seed_range": [
+        270.0513097333667,
+        324.88628982530867
+      ],
+      "raw_traverse_fraction_of_wall": 0.014677989566794185,
+      "corrected_average_fraction_of_wall": 0.35403241372828276,
+      "publish_fraction_of_wall": 0.3608728932628776,
+      "peak_sampled_rss_gib": 0.6691322326660156,
+      "pooled_sampled_cpu_cores": 0.8166758627709066
+    },
+    {
+      "workers": 8,
+      "seed_count": 3,
+      "pooled_end_to_end_iterations_per_second": 298.6263189440931,
+      "per_seed_range": [
+        254.00050800630353,
+        329.9241174574463
+      ],
+      "raw_traverse_fraction_of_wall": 0.011426149711755837,
+      "corrected_average_fraction_of_wall": 0.35661693212563994,
+      "publish_fraction_of_wall": 0.3633642046721797,
+      "peak_sampled_rss_gib": 0.7007102966308594,
+      "pooled_sampled_cpu_cores": 0.9145431017662852
+    }
+  ],
+  "growth_1000_to_10000": {
+    "jobs": 3,
+    "iterations": 27000,
+    "pooled_end_to_end_iterations_per_second": 281.70777513447325,
+    "phase_fractions_of_wall": {
+      "session-open": 0.030930596594452787,
+      "native-traverse": 0.028635382496544664,
+      "frozen-capture": 0.034820131672285926,
+      "corrected-average": 0.4522010746628007,
+      "postflop-snapshot": 0.003701264554900133,
+      "raw-save": 0.005248418263008482,
+      "snapshot-save": 0.003760805058217999,
+      "corrected-average-save": 0.2484094925085537,
+      "export-raw-load": 0.002400182588371746,
+      "export-normalize": 0.003616478861481698,
+      "export-write": 0.07006231793327834,
+      "checkpoint-hash": 0.016024265473053537,
+      "checkpoint-publish": 0.350191923333601
+    },
+    "phase_seconds": {
+      "session-open": 2.9645121000000003,
+      "native-traverse": 2.7445296000000003,
+      "frozen-capture": 3.3373006999999992,
+      "corrected-average": 43.3407598,
+      "postflop-snapshot": 0.354744,
+      "raw-save": 0.5030294,
+      "snapshot-save": 0.3604506,
+      "corrected-average-save": 23.8085594,
+      "export-raw-load": 0.2300431,
+      "export-normalize": 0.34661780000000003,
+      "export-write": 6.7150528000000005,
+      "checkpoint-hash": 1.5358296999999999,
+      "checkpoint-publish": 33.5637947
+    }
+  },
+  "actual_queries": {
+    "models": 6,
+    "total": 1674,
+    "preflop_matched": 252,
+    "preflop_positive": 24,
+    "preflop_empty_uniform": 228,
+    "preflop_missing_uniform": 180,
+    "postflop_matched": 0,
+    "postflop_missing_uniform": 1242,
+    "recorded_before_after_hashes_match_manifests": true
+  },
+  "material_missing": [
+    "Actual trained export queries exercise no supported postflop row; postflop normalization evidence remains the separate constructed fixture.",
+    "No strength, exploitability, Nash, abstraction-quality or convergence conclusion.",
+    "Only workers1 grew to10000; larger-run memory and scaling beyond the measured regime remain unqualified.",
+    "Memory metrics are sampled RSS/available physical RAM; process commit/pagefile peak was not recorded."
+  ],
+  "limitations": [
+    "Checkpoint/model multi-gigabyte payloads were not rehashed in this review; checkpoint manifests, PLSA2 headers, config hashes and recorded query before/after hashes were checked.",
+    "Nested publication subphases overlap aggregate checkpoint-publish and must not be added together. Raw/snapshot save subphase excludes following sync_all.",
+    "Native phi parallel-toy INCONCLUSIVE applies to unused native preflop phi; corrected final preflop export uses Overlay."
+  ],
+  "blockers": []
+}

@@ -1,0 +1,396 @@
+//! Additive, separately versioned postflop snapshots; PLSA1 is deliberately rejected.
+//! PLSA2 layout: 8-byte magic, little-endian u64 count, count x u64 arena
+//! coverages, u64 payload length, then length x u64 quantized strategy sums.
+//! Preserves round(255*p) and legacy export semantics. Use between quiescent
+//! training batches; storage grows with actual coverage, not arena capacity.
+pub use crate::snapshot::{AverageCounts, ExportMode, ExportReport, EXPORT_SCALE};
+use crate::store::{Slot, Store};
+#[cfg(windows)]
+use crate::windows_compat::FileExt;
+use std::fs::File;
+use std::io::{self, BufReader, BufWriter, Read, Write};
+#[cfg(unix)]
+use std::os::unix::fs::FileExt;
+use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+
+const MAGIC: &[u8; 8] = b"PLSA2\0\0\0";
+/// Slots per pass; each pass is one parallel scan of the whole index.
+const CHUNK: u64 = 1 << 26;
+const SLACK: u64 = 64;
+const IO_SLOTS: usize = 1 << 19;
+
+struct Header {
+    used: Vec<u64>,
+    n: u64,
+    data_start: u64,
+}
+
+fn invalid_data(message: &'static str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, message)
+}
+
+fn read_header(f: &File) -> io::Result<Header> {
+    let bytes = f.metadata()?.len();
+    let mut r = BufReader::new(f);
+    let mut b = [0u8; 8];
+    r.read_exact(&mut b)?;
+    if &b != MAGIC {
+        return Err(invalid_data("not a snapshot-sum file"));
+    }
+    let mut u = || -> io::Result<u64> {
+        r.read_exact(&mut b)?;
+        Ok(u64::from_le_bytes(b))
+    };
+    let k = u()?;
+    if k > bytes
+        .checked_sub(24)
+        .ok_or_else(|| invalid_data("truncated snapshot header"))?
+        / 8
+    {
+        return Err(invalid_data("invalid snapshot count"));
+    }
+    let data_start = k
+        .checked_mul(8)
+        .and_then(|n| n.checked_add(24))
+        .ok_or_else(|| invalid_data("snapshot header overflow"))?;
+    let data_bytes = bytes - data_start;
+    let mut used = Vec::new();
+    for _ in 0..k {
+        let next = u()?;
+        if next > data_bytes / 8 || used.last().is_some_and(|&prior| next < prior) {
+            return Err(invalid_data("invalid snapshot coverage"));
+        }
+        used.try_reserve(1).map_err(io::Error::other)?;
+        used.push(next);
+    }
+    let n = u()?;
+    if n != used.last().copied().unwrap_or(0) || n != data_bytes / 8 || data_bytes % 8 != 0 {
+        return Err(invalid_data(
+            "snapshot payload does not match coverage or file size",
+        ));
+    }
+    Ok(Header {
+        data_start,
+        used,
+        n,
+    })
+}
+
+pub fn snapshot_count(path: &Path) -> io::Result<usize> {
+    Ok(read_header(&File::open(path)?)?.used.len())
+}
+
+/// Sums for slots `[lo, hi)` (zeros past the end of the file's coverage).
+fn read_sums(f: &File, h: &Header, lo: u64, hi: u64) -> io::Result<Vec<u64>> {
+    let mut out = zeros(
+        hi.checked_sub(lo)
+            .ok_or_else(|| invalid_data("invalid range"))?,
+    )?;
+    let have = h.n.saturating_sub(lo).min(hi - lo) as usize;
+    read_payload(f, h.data_start + lo.min(h.n) * 8, &mut out[..have])?;
+    Ok(out)
+}
+
+fn read_payload(f: &File, mut offset: u64, sums: &mut [u64]) -> io::Result<()> {
+    let mut bytes = vec![0u8; sums.len().min(IO_SLOTS) * 8];
+    for chunk in sums.chunks_mut(IO_SLOTS) {
+        let buffer = &mut bytes[..chunk.len() * 8];
+        f.read_exact_at(buffer, offset)?;
+        for (o, c) in chunk.iter_mut().zip(buffer.chunks_exact(8)) {
+            *o = u64::from_le_bytes(c.try_into().unwrap());
+        }
+        offset += buffer.len() as u64;
+    }
+    Ok(())
+}
+
+fn write_header(w: &mut impl Write, used: &[u64], next: Option<u64>) -> io::Result<()> {
+    w.write_all(MAGIC)?;
+    let count = (used.len() as u64)
+        .checked_add(u64::from(next.is_some()))
+        .ok_or_else(|| invalid_data("snapshot count overflow"))?;
+    w.write_all(&count.to_le_bytes())?;
+    for u in used.iter().copied().chain(next) {
+        w.write_all(&u.to_le_bytes())?;
+    }
+    w.write_all(
+        &next
+            .or_else(|| used.last().copied())
+            .unwrap_or(0)
+            .to_le_bytes(),
+    )
+}
+
+fn write_payload(w: &mut impl Write, sums: &[u64]) -> io::Result<()> {
+    let mut bytes = Vec::with_capacity(sums.len().min(IO_SLOTS) * 8);
+    for chunk in sums.chunks(IO_SLOTS) {
+        bytes.clear();
+        bytes.extend(chunk.iter().flat_map(|sum| sum.to_le_bytes()));
+        w.write_all(&bytes)?;
+    }
+    Ok(())
+}
+
+fn zeros(n: u64) -> io::Result<Vec<u64>> {
+    let n = usize::try_from(n)
+        .map_err(|_| invalid_data("snapshot allocation exceeds address space"))?;
+    let mut out = Vec::new();
+    out.try_reserve_exact(n).map_err(io::Error::other)?;
+    out.resize(n, 0);
+    Ok(out)
+}
+#[derive(Clone, Copy)]
+struct Out(*mut u64);
+unsafe impl Send for Out {}
+unsafe impl Sync for Out {}
+
+// Preflight potentially overflowing sums before writes, avoiding a second arena copy.
+fn fold_sums(store: &Store, sums: &mut [u64]) -> io::Result<()> {
+    let needs_check = sums.iter().any(|&sum| sum > u64::MAX - 255);
+    let overflow = std::sync::atomic::AtomicBool::new(false);
+    let out = Out(sums.as_mut_ptr());
+    for apply in if needs_check {
+        &[false, true][..]
+    } else {
+        &[true][..]
+    } {
+        store.par_scan(0, store.table_len(), |_, s: Slot| {
+            if s.with_avg {
+                return;
+            }
+            let out = out;
+            let n = s.n_actions as usize;
+            let mut p = [0f32; 32];
+            store.strategy(s, &mut p[..n]);
+            for (a, &pa) in p.iter().enumerate().take(n) {
+                // SAFETY: quiescent Store assigns disjoint offsets to infosets;
+                // sums cover the complete used arena. Parallel passes join.
+                unsafe {
+                    let cell = out.0.add(s.offset as usize + a);
+                    match cell.read().checked_add((pa * 255.0).round() as u64) {
+                        Some(sum) if *apply => cell.write(sum),
+                        Some(_) => {}
+                        None => {
+                            overflow.store(true, Relaxed);
+                        }
+                    }
+                }
+            }
+        });
+        if overflow.load(Relaxed) {
+            return Err(invalid_data("snapshot sum overflow"));
+        }
+    }
+    Ok(())
+}
+
+pub struct ResidentSnapshots {
+    sums: Vec<u64>,
+    used: Vec<u64>,
+}
+impl ResidentSnapshots {
+    pub fn load(store: &Store, path: Option<&Path>) -> io::Result<Self> {
+        match path {
+            Some(path) => {
+                let file = File::open(path)?;
+                let h = read_header(&file)?;
+                if h.n > store.used_slots() || h.n > store.capacity() as u64 {
+                    return Err(invalid_data(
+                        "snapshot covers slots outside the checkpoint arena",
+                    ));
+                }
+                let mut sums = zeros(h.n)?;
+                read_payload(&file, h.data_start, &mut sums)?;
+                Ok(Self { sums, used: h.used })
+            }
+            None => Ok(Self {
+                sums: Vec::new(),
+                used: Vec::new(),
+            }),
+        }
+    }
+    pub fn count(&self) -> usize {
+        self.used.len()
+    }
+    pub fn fold(&mut self, store: &Store) -> io::Result<()> {
+        let used = store.used_slots();
+        if used < self.sums.len() as u64 || used > store.capacity() as u64 {
+            return Err(invalid_data(
+                "snapshot fold is outside the checkpoint arena",
+            ));
+        }
+        let n = usize::try_from(used)
+            .map_err(|_| invalid_data("snapshot arena exceeds address space"))?;
+        let old_len = self.sums.len();
+        self.sums
+            .try_reserve_exact(n - old_len)
+            .map_err(io::Error::other)?;
+        self.used.try_reserve(1).map_err(io::Error::other)?;
+        self.sums.resize(n, 0);
+        if let Err(error) = fold_sums(store, &mut self.sums) {
+            self.sums.truncate(old_len);
+            return Err(error);
+        }
+        self.used.push(used);
+        Ok(())
+    }
+    pub fn save(&self, path: &Path) -> io::Result<()> {
+        write_snapshot(path, |w| {
+            write_header(w, &self.used, None)?;
+            write_payload(w, &self.sums)
+        })
+    }
+}
+fn write_snapshot(
+    path: &Path,
+    write: impl FnOnce(&mut BufWriter<File>) -> io::Result<()>,
+) -> io::Result<()> {
+    let tmp = path.with_extension("tmp");
+    let mut w = BufWriter::with_capacity(1 << 20, File::create(&tmp)?);
+    write(&mut w)?;
+    w.flush()?;
+    drop(w);
+    std::fs::rename(tmp, path)
+}
+pub fn export_in_place(store: &Store, sums_path: Option<&Path>) -> io::Result<()> {
+    export_with_mode(store, sums_path, ExportMode::UpstreamAverageOrCurrent).map(|_| ())
+}
+// Each worker updates a separate cache-line-aligned shard. Keep atomics even though the
+// normal par_scan path owns a worker index: unexpected pool/index reuse remains race-free.
+#[repr(align(128))]
+struct ReportShard([[AtomicU64; 7]; 2]);
+
+impl ReportShard {
+    fn new() -> Self {
+        Self(std::array::from_fn(|_| {
+            std::array::from_fn(|_| AtomicU64::new(0))
+        }))
+    }
+}
+
+/// Modify only a loaded export copy. Empty averages remain zero in the pure mode.
+pub fn export_with_mode(
+    store: &Store,
+    sums_path: Option<&Path>,
+    mode: ExportMode,
+) -> io::Result<ExportReport> {
+    // Rayon uses the caller's active pool, or the global pool outside a worker. Each
+    // export invocation owns its shards; separate pools/invocations never share them.
+    let counters: Vec<ReportShard> = (0..rayon::current_num_threads())
+        .map(|_| ReportShard::new())
+        .collect();
+    let fallback = ReportShard::new();
+    let used = store.used_slots();
+    let f = match sums_path {
+        Some(p) => Some(File::open(p)?),
+        _ => None,
+    };
+    let hdr = match &f {
+        Some(f) => read_header(f)?,
+        None => Header {
+            used: vec![],
+            n: 0,
+            data_start: 0,
+        },
+    };
+    if hdr.n > used {
+        return Err(invalid_data(
+            "snapshot covers slots outside the export arena",
+        ));
+    }
+    let mut lo = 0u64;
+    while lo < used {
+        let hi = (lo + CHUNK).min(used);
+        // Infosets are owned by the chunk holding their first slot; SLACK covers their tails.
+        let sums = match &f {
+            Some(f) => read_sums(f, &hdr, lo, hi + SLACK)?,
+            None => zeros(hi + SLACK - lo)?,
+        };
+        store.par_scan(0, store.table_len(), |_, s: Slot| {
+            if s.offset < lo || s.offset >= hi {
+                return;
+            }
+            let n = s.n_actions as usize;
+            let base = (s.offset - lo) as usize;
+            let mut p = [0f32; 32];
+            let covered = !s.with_avg
+                && hdr.used.iter().any(|&u| u > s.offset)
+                && (0..n).any(|a| sums[base + a] > 0);
+            let phi_nonempty = s.with_avg
+                && store
+                    .avg(s)
+                    .iter()
+                    .map(|v| i64::from(v.load(Relaxed)))
+                    .sum::<i64>()
+                    > 0;
+            // Checked lookup also supports a non-worker callback or a foreign pool with
+            // a larger index. Such callbacks share the safe atomic fallback shard.
+            let shard = rayon::current_thread_index()
+                .and_then(|i| counters.get(i))
+                .unwrap_or(&fallback);
+            let group = &shard.0[usize::from(!s.with_avg)];
+            group[0].fetch_add(1, Relaxed);
+            group[if covered || phi_nonempty { 1 } else { 2 }].fetch_add(1, Relaxed);
+            if phi_nonempty {
+                group[3].fetch_add(1, Relaxed);
+            }
+            if covered {
+                group[4].fetch_add(1, Relaxed);
+            }
+            if !covered && !phi_nonempty {
+                let current_positive = store.regrets(s).iter().any(|v| v.load(Relaxed) > 0);
+                let fallback = mode == ExportMode::UpstreamAverageOrCurrent && current_positive;
+                group[if fallback { 5 } else { 6 }].fetch_add(1, Relaxed);
+            }
+            if covered {
+                let tot: f32 = (0..n).map(|a| sums[base + a] as f32).sum();
+                for a in 0..n {
+                    p[a] = sums[base + a] as f32 / tot;
+                }
+            } else if phi_nonempty || mode == ExportMode::UpstreamAverageOrCurrent {
+                // Preserve the existing normalization and current-strategy fallback exactly.
+                store.average(s, &mut p[..n]);
+            }
+            let regrets = store.regrets(s);
+            for a in 0..n {
+                regrets[a].store((p[a] * EXPORT_SCALE).round() as i32, Relaxed);
+            }
+            if s.with_avg {
+                store.avg(s).iter().for_each(|x| x.store(0, Relaxed));
+            }
+        });
+        lo = hi;
+    }
+    let read_counts = |row: usize| {
+        // Every par_scan has joined before reduction, so all callbacks are complete.
+        let c: [u64; 7] = std::array::from_fn(|column| {
+            counters
+                .iter()
+                .chain(std::iter::once(&fallback))
+                .map(|shard| shard.0[row][column].load(Relaxed))
+                .sum()
+        });
+        AverageCounts {
+            infosets: c[0],
+            average_nonempty: c[1],
+            average_empty: c[2],
+            phi_nonempty: c[3],
+            snapshot_nonempty: c[4],
+            current_positive_fallback: c[5],
+            uniform_empty: c[6],
+        }
+    };
+    Ok(ExportReport {
+        preflop: read_counts(0),
+        postflop_unknown_street: read_counts(1),
+    })
+}
+
+/// Export only accumulated averages; empty averages are represented by zero weights.
+pub fn export_average_in_place(
+    store: &Store,
+    sums_path: Option<&Path>,
+) -> io::Result<ExportReport> {
+    export_with_mode(store, sums_path, ExportMode::AverageOrUniform)
+}
