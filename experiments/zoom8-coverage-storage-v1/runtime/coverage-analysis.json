@@ -1,0 +1,274 @@
+{
+  "common_probes": {
+    "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-10000.bin": {
+      "counter_order": [
+        "queries",
+        "positive",
+        "empty",
+        "missing"
+      ],
+      "counts": [
+        [
+          6662,
+          523,
+          3972,
+          2167
+        ],
+        [
+          1282,
+          6,
+          0,
+          1276
+        ],
+        [
+          494,
+          0,
+          0,
+          494
+        ],
+        [
+          267,
+          0,
+          0,
+          267
+        ]
+      ],
+      "mode": "legacy",
+      "model": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-10000.bin",
+      "probe_count": 8705,
+      "type": "summary",
+      "nonuniform": [
+        523,
+        1,
+        0,
+        0
+      ]
+    },
+    "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-50000.bin": {
+      "counter_order": [
+        "queries",
+        "positive",
+        "empty",
+        "missing"
+      ],
+      "counts": [
+        [
+          6662,
+          1951,
+          3565,
+          1146
+        ],
+        [
+          1282,
+          39,
+          0,
+          1243
+        ],
+        [
+          494,
+          5,
+          0,
+          489
+        ],
+        [
+          267,
+          1,
+          0,
+          266
+        ]
+      ],
+      "mode": "legacy",
+      "model": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-50000.bin",
+      "probe_count": 8705,
+      "type": "summary",
+      "nonuniform": [
+        1936,
+        4,
+        1,
+        0
+      ]
+    },
+    "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public11\\average-10000.bin": {
+      "counter_order": [
+        "queries",
+        "positive",
+        "empty",
+        "missing"
+      ],
+      "counts": [
+        [
+          6662,
+          524,
+          3896,
+          2242
+        ],
+        [
+          1282,
+          4,
+          0,
+          1278
+        ],
+        [
+          494,
+          2,
+          0,
+          492
+        ],
+        [
+          267,
+          1,
+          0,
+          266
+        ]
+      ],
+      "mode": "public_state_v1",
+      "model": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public11\\average-10000.bin",
+      "probe_count": 8705,
+      "type": "summary",
+      "nonuniform": [
+        524,
+        1,
+        1,
+        1
+      ]
+    },
+    "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public11\\average-50000.bin": {
+      "counter_order": [
+        "queries",
+        "positive",
+        "empty",
+        "missing"
+      ],
+      "counts": [
+        [
+          6662,
+          1952,
+          3594,
+          1116
+        ],
+        [
+          1282,
+          60,
+          0,
+          1222
+        ],
+        [
+          494,
+          17,
+          0,
+          477
+        ],
+        [
+          267,
+          5,
+          0,
+          262
+        ]
+      ],
+      "mode": "public_state_v1",
+      "model": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public11\\average-50000.bin",
+      "probe_count": 8705,
+      "type": "summary",
+      "nonuniform": [
+        1938,
+        15,
+        5,
+        2
+      ]
+    },
+    "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public22\\average-10000.bin": {
+      "counter_order": [
+        "queries",
+        "positive",
+        "empty",
+        "missing"
+      ],
+      "counts": [
+        [
+          6662,
+          451,
+          4012,
+          2199
+        ],
+        [
+          1282,
+          7,
+          0,
+          1275
+        ],
+        [
+          494,
+          1,
+          0,
+          493
+        ],
+        [
+          267,
+          1,
+          0,
+          266
+        ]
+      ],
+      "mode": "public_state_v1",
+      "model": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public22\\average-10000.bin",
+      "probe_count": 8705,
+      "type": "summary",
+      "nonuniform": [
+        449,
+        2,
+        0,
+        0
+      ]
+    },
+    "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public22\\average-50000.bin": {
+      "counter_order": [
+        "queries",
+        "positive",
+        "empty",
+        "missing"
+      ],
+      "counts": [
+        [
+          6662,
+          1935,
+          3588,
+          1139
+        ],
+        [
+          1282,
+          63,
+          0,
+          1219
+        ],
+        [
+          494,
+          8,
+          0,
+          486
+        ],
+        [
+          267,
+          5,
+          0,
+          262
+        ]
+      ],
+      "mode": "public_state_v1",
+      "model": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\public22\\average-50000.bin",
+      "probe_count": 8705,
+      "type": "summary",
+      "nonuniform": [
+        1927,
+        14,
+        2,
+        1
+      ]
+    }
+  },
+  "alias": {
+    "groups": 1997,
+    "multiple_histories": 5,
+    "max_history_count": 2
+  },
+  "scope": "Identical8705 exogenous visible-state queries permodel. Positive export weights are lookup support, not independent proof of useful learning. Nonuniform means probability max-min>1e-6, also not strength proof."
+}

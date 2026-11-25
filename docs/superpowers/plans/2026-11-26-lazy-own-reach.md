@@ -1,0 +1,12 @@
+# Targeted lazy own-reach mean follow-up
+
+Same authorized coverage/storage milestone and original120min/20GiB guards; no budget reset. Storage exactPASS; lossy public-state candidate rejected by its independent final2-seed evaluation. Its frozen outcomes remain untouched.
+
+New general cause was measured independently on old frozen seed11: raw root169 positive classes versus40 exported mean classes; fifty averaging cycles expose exactly forty unique root classes. Do not patch hands, train against the new final set, or change MCCFR regret/sampling/reward/menu.
+
+1. Store the same completed1000..50000 preflop policies as sorted immutable sparse snapshots. Missing row means fresh uniform in each snapshot; omit explicit uniform rows to save space. Pure/mixed policies preserve native f32 policy; double-precision integration has numerical tolerance, not exact rational arithmetic.
+2. For a requested preflop public prefix and constant own169 class, compute sum_t ownReach_t(prefix)*sigma_t(action) / sum_t ownReach_t(prefix). Own reach multiplies only Hero's earlier action probabilities. Zero ownreach returns explicitly unsupported uniform. This is the deterministic behavioral mean of50 selected policies, not every training iteration or a multiplayer/raked Nash guarantee.
+3. Replay unchanged native legacy seed11, actual raw SHA equality at10000/50000 required. Reuse matching frozen postflop strategy by explicit external hash binding. Save no new dense mean table. First1000 preflight; actual additional replay artifacts1.5GiB cap plus global guards. Do not launch full replay if storage admission fails.
+4. Analytic tiny-tree/missing/zero-reach/widening/corruption/shape tests. A separate evaluator must produce bit-identical passthrough full-hand outcomes to native evaluator on16development clusters, seed202611260704, before final returns.
+5. New final deck seed202611260703,2048clusters,3synthetic sources,8Hero rotations; old10k/50k, lazy10k/50k, uniform and fold/free-check. Same existing paired full-deck CI/tails/source reporting. Freeze consumed manifests/parents before returns. Final runs once per arm. Practical+25BB/100 vs old50k and95% lower>0 for local improvement; not reliably weakfold and no tail/source regression. One training seed cannot establish cross-seed generalization or human strength.
+6. Preserve original public-state result and source archives. No extra API, cloud, rule changes, formal Teacher replacement, or next autonomous expansion beyond this diagnosis/fix and its new held-out validation.

@@ -495,14 +495,22 @@ mod tests {
         c
     }
     pub(super) fn root(label: &str) -> PathBuf {
+        root_at(label, std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos())
+    }
+    fn root_at(label: &str, stamp: u128) -> PathBuf {
+        static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let serial = SERIAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         std::env::temp_dir().join(format!(
-            "zoom8-pilot-test-{label}-{}-{}",
+            "zoom8-pilot-test-{label}-{}-{}-{}",
             std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
+            stamp,
+            serial
         ))
+    }
+    #[test]
+    fn root_paths_remain_unique_when_windows_clock_repeats() {
+        let paths: std::collections::HashSet<_> = (0..1000).map(|_|root_at("repeated-clock",42)).collect();
+        assert_eq!(paths.len(),1000);
     }
     pub(super) fn run(c: &Config, dir: &Path, target: u64, resume: bool) -> io::Result<Value> {
         rayon::ThreadPoolBuilder::new()

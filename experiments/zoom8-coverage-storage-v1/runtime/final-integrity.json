@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "checkpoints": [
+    {
+      "run": "storage11",
+      "boundary": 10000,
+      "component_files": 5,
+      "snapshots": 1,
+      "coverage_slots": 5204719,
+      "manifest_sha256": "e80cefb65538cff562210642e91de1478c2c29083c9a804f5b981fd97c75bb68"
+    },
+    {
+      "run": "storage11",
+      "boundary": 50000,
+      "component_files": 5,
+      "snapshots": 5,
+      "coverage_slots": 20401240,
+      "manifest_sha256": "5da4ccad70302e3c90bc6cc07acd32c7f990c99f6d7da698d02a81803d76d3b8"
+    },
+    {
+      "run": "public11",
+      "boundary": 10000,
+      "component_files": 5,
+      "snapshots": 1,
+      "coverage_slots": 5210892,
+      "manifest_sha256": "03e5e3249014ec47e772f78bda5a1c7d2621550bed1a39e00b36036cc8e227ce"
+    },
+    {
+      "run": "public11",
+      "boundary": 50000,
+      "component_files": 5,
+      "snapshots": 5,
+      "coverage_slots": 19870521,
+      "manifest_sha256": "f96c8406d9b70819bc1d63665f6381d13ec5ca65c9b8867efbf1d3d7f395453b"
+    },
+    {
+      "run": "public22",
+      "boundary": 10000,
+      "component_files": 5,
+      "snapshots": 1,
+      "coverage_slots": 5242605,
+      "manifest_sha256": "5d8a770b0ba3a849eb03470621069d37939c0385702f4dbb54dd90ecd901bc75"
+    },
+    {
+      "run": "public22",
+      "boundary": 50000,
+      "component_files": 5,
+      "snapshots": 5,
+      "coverage_slots": 20104033,
+      "manifest_sha256": "4ce49f1fbd059cbf3d1e770d2234905fb7fab336ede907d7a6a4c858cd2ba618"
+    }
+  ],
+  "lazy_parents_verified": 58,
+  "public_final_models_unchanged": true
+}

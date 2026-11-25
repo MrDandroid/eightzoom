@@ -1,0 +1,82 @@
+
+running 22 tests
+test count_row::tests::counters_widen_exactly_and_overflow_leaves_row_unchanged ... ok
+test tests::existing_and_absent_hero_rows_after_zero_opponent_action ... ok
+test count_row::tests::exact_legacy_serialization_field_order_and_witness ... ok
+test tests::expired_deadline_and_all_legal_actions ... ok
+test overlay::tests::overlapping_merges_preserve_exact_counts_and_query_probability_bits ... ok
+test tests::interrupted_cycle_preserves_checkpoint ... ok
+test tests::invalid_regrets_and_action_shapes_fail_closed ... ok
+test tests::separate_effects_of_zero_opponent_action_and_missing_hero_row ... ok
+test overlay::tests::checked_commit_overflow_and_shape_errors_preserve_all_counts ... ok
+test lazy_average::tests::query_rejects_present_menu_shape_and_illegal_history ... ok
+test lazy_average::tests::every_root_class_has_full_frozen_policy_support ... ok
+test lazy_average::tests::missing_rows_are_uniform_for_all_classes_and_report_low_support ... ok
+test lazy_average::tests::zero_own_reach_returns_explicit_uniform_low_support ... ok
+test lazy_average::tests::pure_then_omitted_uniform_is_a_fresh_uniform_policy ... ok
+test scale_hybrid::tests::native_reader_gets_only_corrected_preflop_and_snapshot_postflop ... ok
+test lazy_average::tests::own_reach_mean_is_point_two_six_and_ignores_opponent_reach ... ok
+test lazy_average::tests::snapshot_bounds_checksum_duplicate_index_and_immutable_publish_fail_closed ... ok
+test hybrid::tests::native_reader_gets_only_corrected_preflop_and_snapshot_postflop ... ok
+test lazy_average::tests::frozen_sigma_roundtrip_matches_native_strategy_bits_including_rounding_to_one ... ok
+test overlay::tests::recovery_rejects_checksummed_wrong_root_menu ... ok
+test tests::actual_trainer_checkpoint_resume_and_action_query ... ok
+test tests::own_reach_and_second_hero_action_match_independent_probabilities ... ok
+
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+
+running 4 tests
+test tests::frozen_post_lookup_missing_uses_uniform ... ok
+test tests::changed_bound_input_is_rejected ... ok
+test tests::manifest_rejects_unproved_or_cross_boundary_post_reuse ... ok
+test tests::existing_export_shape_error_is_fatal ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test tests::only_admitted_immutable_preflight_and_proof_targets ... ok
+test tests::projected_snapshots_include_all_fifty_boundaries_and_raw_reserve ... ok
+test native_replay_tests::frozen_native_config_rejects_seed_schedule_units_or_geometry_changes ... ok
+test scale_memory::tests::exact_store_geometry_and_reserve_gate ... ok
+test native_replay_tests::frozen_boundary_observation_consumes_no_native_rng_or_store_updates ... ok
+test restart_tests::absolute_rng_and_capture_offset_survive_thousand_iteration_checkpoint_restart ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+
+running 11 tests
+test pilot::tests::current_target_uses_ten_original_bb_rake_cap ... ok
+test pilot::tests::ten_bb_cap_is_used_by_actual_settlement_and_preflop_exemption ... ok
+test pilot::tests::ten_bb_cap_is_global_across_sidepots_and_excludes_unmatched_chips ... ok
+test pilot::tests::root_paths_remain_unique_when_windows_clock_repeats ... ok
+test tests::optional_output_requires_complete_cycle_and_roundtrips ... ok
+test pilot::tests::censored_cycle_keeps_raw_snapshot_and_inference_unpublished ... ok
+test pilot::continuation::continuation_tests::current_rules_reject_legacy_five_bb_parent_before_creating_output ... ok
+test pilot::continuation::continuation_tests::continuation_rejects_wrong_parent_config_duplicate_and_partial ... ok
+test pilot::continuation::continuation_tests::continuation_between_snapshot_folds_survives_deadline_without_parent_alias_repair ... ok
+test pilot::tests::immutable_bundle_matches_uninterrupted_after_native_restart ... ok
+test pilot::continuation::continuation_tests::continuation_two_restarts_equal_uninterrupted_and_preserve_parent ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+
+running 9 tests
+test pilot::tests::current_target_uses_ten_original_bb_rake_cap ... ok
+test pilot::tests::ten_bb_cap_is_global_across_sidepots_and_excludes_unmatched_chips ... ok
+test scale_memory::tests::exact_store_geometry_and_reserve_gate ... ok
+test readiness_tests::invalid_runtime_options_fail_before_output_creation ... ok
+test readiness_tests::configurable_workers_geometry_and_early_checkpoints_validate_before_loading_data ... ok
+test pilot::tests::ten_bb_cap_is_used_by_actual_settlement_and_preflop_exemption ... ok
+test readiness_tests::oversized_store_is_rejected_before_loading_buckets_or_allocating ... ok
+test pilot::tests::censored_cycle_keeps_raw_snapshot_and_inference_unpublished ... ok
+test pilot::tests::immutable_bundle_matches_uninterrupted_after_native_restart ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

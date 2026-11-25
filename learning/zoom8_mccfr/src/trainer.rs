@@ -40,6 +40,8 @@ pub fn add_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) {
 
 /// Card abstraction used by the trainer: bucket of a player's private cards + visible board.
 pub trait Bucketer: Sync {
+    /// Legacy by default; experiments may replace only postflop public history.
+    fn history_key(&self, _state: &State, hist: &HistKey, _sizing: &BetSizing) -> u64 { hist.key() }
     /// `board` holds exactly the cards visible on `street` (0, 3, 4 or 5).
     fn bucket(&self, street: Street, hole: [Card; 2], board: &[Card]) -> u32;
     /// Number of buckets on `street` (bucket ids are `< n_buckets`).
@@ -167,7 +169,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         let actor = st.to_act().unwrap();
         let street = st.street().idx();
         let nb = self.bucketer.n_buckets(st.street()) as usize;
-        self.store.try_infoset(hist.key(), ctx.buckets[actor][street], n, nb, street == 0)
+        self.store.try_infoset(self.bucketer.history_key(st, hist, &self.sizing), ctx.buckets[actor][street], n, nb, street == 0)
     }
 
     /// TRAVERSE-MCCFR / TRAVERSE-MCCFR-P. Returns the traverser's utility in chips.
@@ -248,7 +250,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
         let actor = st.to_act().unwrap();
-        let Some(slot) = self.store.lookup(hist.key(), ctx.buckets[actor][0]) else { return };
+        let Some(slot) = self.store.lookup(self.bucketer.history_key(&st, &hist, &self.sizing), ctx.buckets[actor][0]) else { return };
         if slot.n_actions as usize != n || !slot.with_avg {
             return; // key collision with an infoset of another shape (see Store::try_infoset)
         }
@@ -346,3 +348,42 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         }
     }
 }
+
+#[cfg(test)]
+mod public_key_tests {
+    use super::*;
+    use crate::public_state::{history_key,InformationMode};
+    struct Legacy;
+    impl Bucketer for Legacy {
+        fn bucket(&self,_:Street,_:[Card;2],_:&[Card])->u32 {0}
+        fn n_buckets(&self,_:Street)->u32 {1}
+    }
+    #[test]
+    fn default_bucketer_history_is_exact_on_every_street() {
+        let mut s=State::new(&GameConfig::default());let z=BetSizing::default();let mut h=HistKey::new();
+        while !s.is_terminal() {
+            assert_eq!(Legacy.history_key(&s,&h,&z),h.key());
+            let mut list=ActionList::new();abstract_actions(&s,&z,&mut list);
+            let index=list.as_slice().iter().position(|&a|a==crate::game::Action::CheckCall).unwrap();
+            s.apply(list.get(index));h=h.pushed(index);
+        }
+    }
+    struct Compact;
+    impl Bucketer for Compact {
+        fn bucket(&self,_:Street,_:[Card;2],_:&[Card])->u32 {0}
+        fn n_buckets(&self,_:Street)->u32 {1}
+        fn history_key(&self,s:&State,h:&HistKey,z:&BetSizing)->u64 {history_key(InformationMode::PublicStateV1,s,h,z)}
+    }
+    #[test]
+    fn trainer_allocates_at_shared_inference_key() {
+        let z=BetSizing::default();let cfg=GameConfig::default();
+        let t=Trainer::new(cfg.clone(),z.clone(),Schedule::paper(1),&Compact,1024,1);
+        let mut s=State::new(&cfg);for _ in 0..8 {s.apply(crate::game::Action::CheckCall);}
+        let h=HistKey::new();let expected=history_key(InformationMode::PublicStateV1,&s,&h,&z);
+        let ctx=t.sample_ctx(&mut Rng::new(11));let mut list=ActionList::new();abstract_actions(&s,&z,&mut list);
+        t.slot(&s,&h,&ctx,list.len()).unwrap();
+        assert!(t.store.lookup(expected,0).is_some(),"trainer must allocate at evaluator's shared key");
+    }
+}
+
+

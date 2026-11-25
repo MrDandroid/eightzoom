@@ -1,0 +1,30 @@
+warning: method `resample_hidden_profiled` is never used
+   --> E:\eightzoom\worktrees\universal-zoom8\learning\zoom8_mccfr\src\..\..\..\candidate\src\engine.rs:470:19
+    |
+138 | impl Hand {
+    | --------- method in this implementation
+...
+470 |     pub(crate) fn resample_hidden_profiled(&mut self, keep: Option<usize>, rng: &mut SmallRng) -> [u64;2] {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zoom8_mccfr` (lib) generated 1 warning
+warning: function `capture` is never used
+  --> src\warmup.rs:65:8
+   |
+65 | pub fn capture(path: &Path, n: u64, seed: u64) -> Result<(Profile, FrozenPolicy, Value), String> {
+   |        ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zoom8_average_v2` (bin "lazy_replay" test) generated 1 warning
+   Compiling zoom8_average_v2 v0.1.0 (E:\eightzoom\worktrees\universal-zoom8\learning\zoom8_average_v2)
+warning: `zoom8_average_v2` (bin "zoom8_scale_v1" test) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 3.31s
+     Running unittests src\lib.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\zoom8_average_v2-cdc5f409f855513d.exe)
+     Running unittests src\evaluate_lazy.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\evaluate_lazy-3fad2a07dc675370.exe)
+     Running unittests src\lazy_replay.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\lazy_replay-d0c76bc25aec3a8c.exe)
+     Running unittests src\main.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\zoom8_average_v2-9b692666e66701f5.exe)
+     Running unittests src\scale_main.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\zoom8_scale_v1-f6bb1b80743e590e.exe)
+   Doc-tests zoom8_average_v2

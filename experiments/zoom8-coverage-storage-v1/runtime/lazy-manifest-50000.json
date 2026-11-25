@@ -1,0 +1,3198 @@
+{
+  "bucket_sha256": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "completed_boundary": 50000,
+  "format": "zoom8-lazy-preflop-average-v1",
+  "game": {
+    "bb": 200,
+    "cap_bb": 10,
+    "players": 8,
+    "rake_bps": 500,
+    "rake_preflop": false,
+    "sb": 100,
+    "stacks": [
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000
+    ]
+  },
+  "information_mode": "legacy",
+  "native_config_sha256": "32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7",
+  "native_restart_boundary": 10000,
+  "output_cap_bytes": 1610612736,
+  "post_model": {
+    "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-50000\\average.bin",
+    "scope": "postflop only",
+    "sha256": "0e7ffb3b69915d14af6c8dfe3408739fe0fce0eb60f5083a489f185eae680788",
+    "verified_native_boundary": 50000
+  },
+  "profile": {
+    "bucket": "sha_cards::preflop_class/169",
+    "first_boundary": 1000,
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "interval": 1000,
+    "original_bb_ticks": 200,
+    "seed": 11,
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    },
+    "source_kind": "trainer-current-regrets",
+    "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+    "tick_units_per_chip": 100,
+    "timing": "completed-iteration-frozen-all-eight-v2"
+  },
+  "projected_final_bytes": 545778089,
+  "raw_proofs": {
+    "10000": {
+      "boundary": 10000,
+      "file_bytes": 45826444,
+      "matched": true,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\raw-10000.bin",
+      "reference_path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-10000\\raw.bin",
+      "reference_sha256": "a1f4b4c9186146b6359270b3da64673f309045e6697308293f9bb2deceb14ae1",
+      "sha256": "a1f4b4c9186146b6359270b3da64673f309045e6697308293f9bb2deceb14ae1"
+    },
+    "50000": {
+      "boundary": 50000,
+      "file_bytes": 186287872,
+      "matched": true,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\raw-50000.bin",
+      "reference_path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-50000\\raw.bin",
+      "reference_sha256": "bcbfccb617a354d9c36d157121cb295aed34a6c591a246b63e263628b7a4cb9d",
+      "sha256": "bcbfccb617a354d9c36d157121cb295aed34a6c591a246b63e263628b7a4cb9d"
+    }
+  },
+  "raw_reserve_bytes": 265668748,
+  "resume_checkpoint": {
+    "boundary": 50000,
+    "file_bytes": 186287872,
+    "matched": true,
+    "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\raw-50000.bin",
+    "reference_path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-50000\\raw.bin",
+    "reference_sha256": "bcbfccb617a354d9c36d157121cb295aed34a6c591a246b63e263628b7a4cb9d",
+    "sha256": "bcbfccb617a354d9c36d157121cb295aed34a6c591a246b63e263628b7a4cb9d"
+  },
+  "scope": "exact own-reach mean of selected frozen preflop current strategies; frozen postflop model reused only after identical raw proof",
+  "seed": 11,
+  "sizing": {
+    "fractions": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "max_raises": [
+      3,
+      2,
+      2,
+      2
+    ],
+    "preflop_open_bb": [
+      4,
+      6
+    ]
+  },
+  "snapshot_bytes": 280109341,
+  "snapshot_every": 1000,
+  "snapshots": [
+    {
+      "boundary": 1000,
+      "file_bytes": 282728,
+      "omitted_uniform": 94887,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-1000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 15074,
+      "sha256": "96c66bc43063918ce9b1baebe4ee8caded7c6de65a7fac899417bf0993143bd9",
+      "source_fingerprint": "0c891c2397d8fda3bcc8a93c18010980cd341f401de56039e6ef5c8776c3bbac",
+      "total_source_rows": 109961
+    },
+    {
+      "boundary": 2000,
+      "file_bytes": 541421,
+      "omitted_uniform": 170650,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-2000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 29214,
+      "sha256": "c034f7a67035f9f9b0c45aa8da3a89066f56f8d629948f30e672f378a83b1e95",
+      "source_fingerprint": "8a1ee2eb25ae64f885f6eb6146098579083977353caf778454f04056f3a3d29a",
+      "total_source_rows": 199864
+    },
+    {
+      "boundary": 3000,
+      "file_bytes": 791838,
+      "omitted_uniform": 239307,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-3000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 42994,
+      "sha256": "ce471eb80fee30ce03cf96af3314069d8d4835f715ad1d11ecd6125b77df2d67",
+      "source_fingerprint": "465f55c7302db7ff52c97e10f92a604f321117ccb4eba8327e5ccbd1e5c3527e",
+      "total_source_rows": 282301
+    },
+    {
+      "boundary": 4000,
+      "file_bytes": 1036226,
+      "omitted_uniform": 303439,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-4000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 56564,
+      "sha256": "3a619ac849fdada3ad4427a0425cba069eded241917a97a18e458e7cd8429b08",
+      "source_fingerprint": "537b34a77ccf44f04f6e5cfb053234b19bc1640aa67c39df5118c30ecc831fa8",
+      "total_source_rows": 360003
+    },
+    {
+      "boundary": 5000,
+      "file_bytes": 1277186,
+      "omitted_uniform": 363841,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-5000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 69960,
+      "sha256": "cfd55e7b44b957f502b56db31a4aa823ccf6fa5c508e885e12bfe0d5fa9bfc65",
+      "source_fingerprint": "97015f401482b67dc860f159edfb85b14045a04421d0146feed6b00e68282e7f",
+      "total_source_rows": 433801
+    },
+    {
+      "boundary": 6000,
+      "file_bytes": 1513650,
+      "omitted_uniform": 420435,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-6000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 83058,
+      "sha256": "7b91df446a17c657df57cddc2880098769d3ee97290269f26ae29e336ee76fb4",
+      "source_fingerprint": "7ab6539c47e52a51e63c35be084143fac0476b9bb40ecfea71da6f89adeb29c1",
+      "total_source_rows": 503493
+    },
+    {
+      "boundary": 7000,
+      "file_bytes": 1741390,
+      "omitted_uniform": 473337,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-7000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 95796,
+      "sha256": "082158f22abe90cffdd7c622a7edfbd89be4b5829df4362a88a1f6a2c8869114",
+      "source_fingerprint": "f6189c1c7957a1c41c2b23c95834e67152bb81c105703a526fc253739367f59e",
+      "total_source_rows": 569133
+    },
+    {
+      "boundary": 8000,
+      "file_bytes": 1970543,
+      "omitted_uniform": 525813,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-8000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 108513,
+      "sha256": "56517f49d9fcac3bd22fcaec47c680b15a4e14cd002b56211ff76d1874a3a50e",
+      "source_fingerprint": "615a2836b6ea273d0f8a1d77121358dcf75bd669937cfa2ffac413300319e4bc",
+      "total_source_rows": 634326
+    },
+    {
+      "boundary": 9000,
+      "file_bytes": 2199219,
+      "omitted_uniform": 576911,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-9000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 121263,
+      "sha256": "a84f0c92fed081249f90f0fbf8b30a32d70233c82b7de38a0d9c4ba86a92f9f3",
+      "source_fingerprint": "6caa97b283b762698f7a65a48300f7791b9934d9cf94a1a5568bed66ffe764ae",
+      "total_source_rows": 698174
+    },
+    {
+      "boundary": 10000,
+      "file_bytes": 2424944,
+      "omitted_uniform": 626007,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-10000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 133897,
+      "sha256": "6765e84e992891f593bcaf095db5dab154ad12f0789d86d3fcc0089306a7fda5",
+      "source_fingerprint": "ec84dea87e7f005e5be231ced3458df3f38870501baed4f368a7230c204062a3",
+      "total_source_rows": 759904
+    },
+    {
+      "boundary": 11000,
+      "file_bytes": 2650404,
+      "omitted_uniform": 674621,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-11000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 146446,
+      "sha256": "01dcfb49473a068cf2ac81aa1c1bf8d8125b37924674b88c118e7cba6dde3382",
+      "source_fingerprint": "fbcd15c4eea787c49a2a51ee9b7e229b86e90ac02d72701d1fe31989d655e999",
+      "total_source_rows": 821067
+    },
+    {
+      "boundary": 12000,
+      "file_bytes": 2870284,
+      "omitted_uniform": 720892,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-12000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 158727,
+      "sha256": "059e89d345d87f1ebf78385a972082e158a3b20b0a499de9c05e906fcbcb7f5d",
+      "source_fingerprint": "6e555d74da7199bdcfa7576e9342c444d1d3ee3e4d1a6b0e7a529480b6442d62",
+      "total_source_rows": 879619
+    },
+    {
+      "boundary": 13000,
+      "file_bytes": 3090344,
+      "omitted_uniform": 766527,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-13000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 171015,
+      "sha256": "c0b963641a69326b4d0cc107908efcf982ad0fa925ac0645a98fad9961b5f3bd",
+      "source_fingerprint": "13e7089f4eea8525ad85f8c4a5d773af33a66b3a9c1efbff83d539ec08b28700",
+      "total_source_rows": 937542
+    },
+    {
+      "boundary": 14000,
+      "file_bytes": 3303684,
+      "omitted_uniform": 810249,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-14000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 182970,
+      "sha256": "ce6efdff26dae94d2f4e05f53eab43c4c81d216501a780d0a8e61fa8a77c3a4d",
+      "source_fingerprint": "804395b3c099ea7f2609c5d05745bd911b780e4e6a52a92adec71da7ffd17bd5",
+      "total_source_rows": 993219
+    },
+    {
+      "boundary": 15000,
+      "file_bytes": 3517461,
+      "omitted_uniform": 853150,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-15000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 194874,
+      "sha256": "f7306b7a88a8d83c416e79e9ba56e162aaf82baf7c865f87f8ab1e3cb08b726e",
+      "source_fingerprint": "1bb42703fdc37bb3a29f2d027ad252847506d74e563e9ee390c7dffdd3fb37d5",
+      "total_source_rows": 1048024
+    },
+    {
+      "boundary": 16000,
+      "file_bytes": 3730533,
+      "omitted_uniform": 896209,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-16000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 206688,
+      "sha256": "06d09947981940e713abe235826da32706091cfbe243d3c24ec8364fad290613",
+      "source_fingerprint": "0a7e20481e664312d5b5b9ec3080f72691b9c9fbf4ecda87d9c65759a736ea4b",
+      "total_source_rows": 1102897
+    },
+    {
+      "boundary": 17000,
+      "file_bytes": 3942489,
+      "omitted_uniform": 938097,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-17000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 218498,
+      "sha256": "c9add3770f26ad0e111af075457a672899e2542245bf27ba37c55484b3fb1ced",
+      "source_fingerprint": "41a14666c4d0da4843127ac24c0b4f4276eec537111d1123861c08c5b567a385",
+      "total_source_rows": 1156595
+    },
+    {
+      "boundary": 18000,
+      "file_bytes": 4151393,
+      "omitted_uniform": 979035,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-18000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 230224,
+      "sha256": "d37d6aba1759ac7d0955f7c6001ec7e0fe6e9c1e07a3bba784bd0b5cc5f5e044",
+      "source_fingerprint": "23f24cb0050ba7d469ef7e668841ea4084f5e80dd8c18c969b4e0f870633821c",
+      "total_source_rows": 1209259
+    },
+    {
+      "boundary": 19000,
+      "file_bytes": 4361462,
+      "omitted_uniform": 1019192,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-19000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 241974,
+      "sha256": "f252425b95300dbdbfad20043cda2a955d5c99288c22968f872afb1d98cf33be",
+      "source_fingerprint": "35b0b4869c1c1b75e73a43a2d8528203c500389836844180e8f87c0c87f51453",
+      "total_source_rows": 1261166
+    },
+    {
+      "boundary": 20000,
+      "file_bytes": 4570454,
+      "omitted_uniform": 1059117,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-20000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 253603,
+      "sha256": "a3a29e9f00ec5dacaae59dfe42f75f0bc5df7b8e9bba40ec45846b072e4ea8a7",
+      "source_fingerprint": "17bfb3d011d1cc43a8660ade09083a2babe19a5a20d069fc4c0fa819aceef8d7",
+      "total_source_rows": 1312720
+    },
+    {
+      "boundary": 21000,
+      "file_bytes": 4774778,
+      "omitted_uniform": 1097238,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-21000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 264959,
+      "sha256": "8f2ff529d8f32f63891ac7c0998b958a93bfa5e7444e4bd3d95f077e9b019af7",
+      "source_fingerprint": "003b4783ff4328f2b4a57b731d6ac7512e0c39c2e0f551280c884f24e9fd9fd0",
+      "total_source_rows": 1362197
+    },
+    {
+      "boundary": 22000,
+      "file_bytes": 4978010,
+      "omitted_uniform": 1135694,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-22000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 276235,
+      "sha256": "ca90b942b55f1a6f795ca11978589d9ab8a3a0a099d7d29a8465c33a9b561c5a",
+      "source_fingerprint": "be1e5399638dd525fa0552ddf1739798d1a103d430b3da8cb82ae54022121dd4",
+      "total_source_rows": 1411929
+    },
+    {
+      "boundary": 23000,
+      "file_bytes": 5181606,
+      "omitted_uniform": 1173062,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-23000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 287550,
+      "sha256": "f05917e4bab727d84bde85e26fb4338a1ae6ad849071c53b8b86f141d8f5d930",
+      "source_fingerprint": "77da41862584463a70c8fd973589d6285de88b5a87d655a31a9ca365ec006eaf",
+      "total_source_rows": 1460612
+    },
+    {
+      "boundary": 24000,
+      "file_bytes": 5383890,
+      "omitted_uniform": 1210244,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-24000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 298870,
+      "sha256": "3319378baf9e3e5881abca301fa9ffe52ef0178b87a79ecfbc0badcc0dfa54fa",
+      "source_fingerprint": "beec5bbd5f2103638d1f0693d865a03edca38a2a4528e6bcef2a4d49ba270ab4",
+      "total_source_rows": 1509114
+    },
+    {
+      "boundary": 25000,
+      "file_bytes": 5585258,
+      "omitted_uniform": 1246800,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-25000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 310102,
+      "sha256": "df231e633824e1afd0bb78eba9003f6230f78542f96a6150bef50692c3bc330e",
+      "source_fingerprint": "bd79374d93c7a7333438f3394f4404af3d571fc46ef6dc17432a200e94f84ac9",
+      "total_source_rows": 1556902
+    },
+    {
+      "boundary": 26000,
+      "file_bytes": 5786458,
+      "omitted_uniform": 1282860,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-26000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 321327,
+      "sha256": "66938b9d2ba2d1138c1dcf32d1f8b402665862684cc2e54c68104525425f4d07",
+      "source_fingerprint": "e4e9b71282d5cd1a7d82b6add12d19c36930261ba24f77f2f5ee9e3cb9afb121",
+      "total_source_rows": 1604187
+    },
+    {
+      "boundary": 27000,
+      "file_bytes": 5987450,
+      "omitted_uniform": 1317883,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-27000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 332548,
+      "sha256": "4ca99a35c5cba1d144bc2c65450a8b525f76cd8d0de6c3690d423ed3baeee40f",
+      "source_fingerprint": "955076d58b5ce48f4202e8d6f446339891c09131950fd9c97341b09c48daf9f0",
+      "total_source_rows": 1650431
+    },
+    {
+      "boundary": 28000,
+      "file_bytes": 6191370,
+      "omitted_uniform": 1354084,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-28000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 343856,
+      "sha256": "0c3372bd801ac184cb26552662a469ba2552e881b81d49c77a3d837e088b72d9",
+      "source_fingerprint": "0e058d63ab77de203a31f50734fb4d7d1cac01ff82eae15ff6b15311e98a2eee",
+      "total_source_rows": 1697940
+    },
+    {
+      "boundary": 29000,
+      "file_bytes": 6393326,
+      "omitted_uniform": 1389168,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-29000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 355095,
+      "sha256": "f4ba0d2f7d4da350bdc1083965ecc03528efc9861ecbc1f6900f617ad0414989",
+      "source_fingerprint": "0548188f103aa1ec26712c0e2c861c4eefa65827bb098b683b5405b48aa31e0a",
+      "total_source_rows": 1744263
+    },
+    {
+      "boundary": 30000,
+      "file_bytes": 6596374,
+      "omitted_uniform": 1424248,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-30000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 366341,
+      "sha256": "c659ad7ce1c396e8d649636bf8b9616cf9bd00995c3bbc0955093b8212676c67",
+      "source_fingerprint": "3063f8536c5712c0d07fbd2c0045d587600ff9e8931ad7525979fc80acf66f7e",
+      "total_source_rows": 1790589
+    },
+    {
+      "boundary": 31000,
+      "file_bytes": 6796990,
+      "omitted_uniform": 1459204,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-31000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 377475,
+      "sha256": "66d39cd9aac2197c9e491bd5e406cc0d6690625adbca135c22f1d5b43e7df01e",
+      "source_fingerprint": "16169b6def42bb92fb7cd21ccda8a19a8b018540897a63cc7364be3e4dce9a92",
+      "total_source_rows": 1836679
+    },
+    {
+      "boundary": 32000,
+      "file_bytes": 6995230,
+      "omitted_uniform": 1493251,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-32000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 388455,
+      "sha256": "22c4438f1dcdfefd9e54764afdb833b01ef9c529851931ea5adc6d282a4bcff2",
+      "source_fingerprint": "5540411ae19c4dce93c66d69073da4d17db9468c97b8e76aae01763db0193ba8",
+      "total_source_rows": 1881706
+    },
+    {
+      "boundary": 33000,
+      "file_bytes": 7192902,
+      "omitted_uniform": 1526603,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-33000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 399457,
+      "sha256": "5aca55554f6fc0e2511b8ef52dec5c5a340823e9566656cb27da6a183a1e4150",
+      "source_fingerprint": "1d7e26e0144f087f699c6479ff6f12704b9b2ce0baae7b4594c4f1e5d000db6c",
+      "total_source_rows": 1926060
+    },
+    {
+      "boundary": 34000,
+      "file_bytes": 7393518,
+      "omitted_uniform": 1560567,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-34000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 410569,
+      "sha256": "93b0bd9c618bf8e4270fe7d87f0cad2b4cccb427dcec2efe19de750bb55423d4",
+      "source_fingerprint": "30c46666e293acaa6112c768f71ae3ccb99197b73cbf6760bb5206a7b27b362f",
+      "total_source_rows": 1971136
+    },
+    {
+      "boundary": 35000,
+      "file_bytes": 7588406,
+      "omitted_uniform": 1593565,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-35000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 421418,
+      "sha256": "75864e9b9986631db3a30a4cc70957f8ae381fcf8084561d2e66fe311c4e9a63",
+      "source_fingerprint": "5fda279e6da36d045f73b318f2bc4883ff256fd4b40fd2c5489b65902dbecc0d",
+      "total_source_rows": 2014983
+    },
+    {
+      "boundary": 36000,
+      "file_bytes": 7787874,
+      "omitted_uniform": 1626876,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-36000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 432492,
+      "sha256": "5ab2c1cbe433a0632be5289a66dde5019c1f5b6a3b37e476fdcb4a5bf9c6d42e",
+      "source_fingerprint": "abcf3594b52004b94f5b0b896343df1bf122242fee2046b39f9a31ed7ae04e60",
+      "total_source_rows": 2059368
+    },
+    {
+      "boundary": 37000,
+      "file_bytes": 7991286,
+      "omitted_uniform": 1660818,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-37000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 443755,
+      "sha256": "1ef287c1002026ad95119e56663b8757a8dd78fbad3cb185ea50220008ad141e",
+      "source_fingerprint": "2b7ffbbccbeace6a86938f1400768ff87653ce68ba7854e6d3dfa2d2ba0a11d0",
+      "total_source_rows": 2104573
+    },
+    {
+      "boundary": 38000,
+      "file_bytes": 8189014,
+      "omitted_uniform": 1693736,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-38000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 454682,
+      "sha256": "5ed68ecbf0d1abace7cd147169b973914a523f01e8ef266b124c7a11f7af1d20",
+      "source_fingerprint": "27f73cfe976df8b68887598cb9e0a6a974519347541cb77dd9afa55f67ee0fd2",
+      "total_source_rows": 2148418
+    },
+    {
+      "boundary": 39000,
+      "file_bytes": 8380474,
+      "omitted_uniform": 1724561,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-39000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 465337,
+      "sha256": "c2fa59fd53ed4add9da1cfb04cea7fe99910ea8c184a4de3ef1203d53d82449c",
+      "source_fingerprint": "50f794b8dacbb5f3c82b380ceefb7ceaf1c20d2c81b84f6e4b73ce6a4ae64d9a",
+      "total_source_rows": 2189898
+    },
+    {
+      "boundary": 40000,
+      "file_bytes": 8577494,
+      "omitted_uniform": 1757233,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-40000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 476226,
+      "sha256": "4744e3bb7186c9ce1ee10ee56799f8ea303197d646a1f31614a97706438dbcf4",
+      "source_fingerprint": "ec5b109a3ef6f149531452c65f9b5dc6ca0700a6e6ea39705eca930aa9377b0c",
+      "total_source_rows": 2233459
+    },
+    {
+      "boundary": 41000,
+      "file_bytes": 8769558,
+      "omitted_uniform": 1788373,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-41000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 486908,
+      "sha256": "fe85967900e83857f075d43342af4fcec49920ae946308d961beb143a0a5f00b",
+      "source_fingerprint": "a6c33bbceb99cfa9be1dad810776ca32284fc4fbd22f831e2be732f0b3caa3ec",
+      "total_source_rows": 2275281
+    },
+    {
+      "boundary": 42000,
+      "file_bytes": 8963058,
+      "omitted_uniform": 1820113,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-42000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 497662,
+      "sha256": "81beeb0a2ab4c55759ebb07f33234452b374cfb722c8711b3968502893474040",
+      "source_fingerprint": "8f8ed1a139e83be3b25487874d89bdc136bd40ba6fb88548b9995a83acec87e5",
+      "total_source_rows": 2317775
+    },
+    {
+      "boundary": 43000,
+      "file_bytes": 9156695,
+      "omitted_uniform": 1851227,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-43000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 508408,
+      "sha256": "031a950ecb72e2231c8ccd618429c479ba72ce21d0081b11bb1df327db399281",
+      "source_fingerprint": "2792cf5ab11abd3dbc07cd494326ac5fc1d4ea21b3d5609ea530dddd81314691",
+      "total_source_rows": 2359635
+    },
+    {
+      "boundary": 44000,
+      "file_bytes": 9349663,
+      "omitted_uniform": 1882432,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-44000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 519140,
+      "sha256": "695b54e7023ade21cfa98bedc9a0d6047a1ace20d7bafc5cd1c5a7318af8d783",
+      "source_fingerprint": "d4743846a3c0727026d84fe31ae0fe58e564ebf271e0ca180ee5b0c01eeb1e5a",
+      "total_source_rows": 2401572
+    },
+    {
+      "boundary": 45000,
+      "file_bytes": 9540687,
+      "omitted_uniform": 1912965,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-45000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 529720,
+      "sha256": "e7999e8b4f45a7f8c44527347d9daf2da5e5df3db13fc622e96cc3b9e3b28dae",
+      "source_fingerprint": "95e85feb059258267d868571689334491c7783c9bbea2ee64ce4bc4bfb2492d0",
+      "total_source_rows": 2442685
+    },
+    {
+      "boundary": 46000,
+      "file_bytes": 9733463,
+      "omitted_uniform": 1942925,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-46000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 540369,
+      "sha256": "20b9b874ef65e5a20999378c1c45ec73ec9d0402d46876bcf61fdef78ddf868f",
+      "source_fingerprint": "42d437731074b3bf55c5b895029be6d6dd917050a2355b3b3a4c6ee0b96989a7",
+      "total_source_rows": 2483294
+    },
+    {
+      "boundary": 47000,
+      "file_bytes": 9927499,
+      "omitted_uniform": 1973166,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-47000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 551040,
+      "sha256": "949799887debf6fdf5d503839e0a4f21ef120f171f3da61a79a348bc22a8c8c9",
+      "source_fingerprint": "d25ee5fec5d2152f946bb62f4b6819ccf20c49ada134397d4d8aafa546d90188",
+      "total_source_rows": 2524206
+    },
+    {
+      "boundary": 48000,
+      "file_bytes": 10124583,
+      "omitted_uniform": 2004621,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-48000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 561888,
+      "sha256": "d9aee53aca7245f32e46f41d1a95ef5ccb37d7c5ba7ea8fae79a50dc65ed21bd",
+      "source_fingerprint": "1f67589b4975cb417b618bf73545a03e8b302eb5bb4ac8c5b5396d67bc50b7d0",
+      "total_source_rows": 2566509
+    },
+    {
+      "boundary": 49000,
+      "file_bytes": 10316579,
+      "omitted_uniform": 2034449,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-49000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 572494,
+      "sha256": "7241b0360f7fd1d1857bc3235b824d508808cf697066347ab2047e94cf199b7e",
+      "source_fingerprint": "329039149b5de6869da8513e2d73b531ae47a0cd39139a82ad5a0e7d217a84d6",
+      "total_source_rows": 2606943
+    },
+    {
+      "boundary": 50000,
+      "file_bytes": 10508195,
+      "omitted_uniform": 2063581,
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-50000.bin",
+      "profile": {
+        "bucket": "sha_cards::preflop_class/169",
+        "first_boundary": 1000,
+        "game": {
+          "bb": 200,
+          "cap_bb": 10,
+          "players": 8,
+          "rake_bps": 500,
+          "rake_preflop": false,
+          "sb": 100,
+          "stacks": [
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000,
+            40000
+          ]
+        },
+        "interval": 1000,
+        "original_bb_ticks": 200,
+        "seed": 11,
+        "sizing": {
+          "fractions": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "max_raises": [
+            3,
+            2,
+            2,
+            2
+          ],
+          "preflop_open_bb": [
+            4,
+            6
+          ]
+        },
+        "source_kind": "trainer-current-regrets",
+        "source_parent": "zoom8-scale-from-empty-store/config-sha256-32e0f11e7d17d0aabb8b03fa095d22c544faf23a53f4e22734596160574bd1c7|schedule=Schedule { discount_interval: 1000, lcfr_until: 10000, prune_after: 5000, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 1000, avg_after: 10000 }|extra=None|postflop-bucket-counts=[169, 200, 200, 200]",
+        "tick_units_per_chip": 100,
+        "timing": "completed-iteration-frozen-all-eight-v2"
+      },
+      "rows": 583098,
+      "sha256": "9a3956544ed04c54e66d86f728f7e2b4f89270e722599637bd0d58fe1eeffd07",
+      "source_fingerprint": "87cf917b3b94bc2a4cf8242823af39c651d842d3afb9566596bd6766ef0ec959",
+      "total_source_rows": 2646679
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+
+running 58 tests
+test cards::tests::parse_examples ... ok
+test engine::external_board_tests::external_board_rejects_conflicts_without_mutating_state ... ok
+test engine::tests::min_raise_rules_and_clamping ... ok
+test engine::tests::check_down_to_showdown_best_hand_wins ... ok
+test engine::tests::side_pot_short_stack_only_wins_main_pot ... ok
+test engine::tests::zoom_rake_caps_once_across_allin_main_side_and_uncalled_chips ... ok
+test cards::tests::roundtrip ... ok
+test engine::tests::fold_around_bb_wins_blinds ... ok
+test engine::tests::heads_up_blind_order ... ok
+test engine::external_board_tests::external_board_survives_street_reveals_and_relocates_unknown_cards ... ok
+test engine::tests::multiway_allin_fast_forwards_to_showdown ... ok
+test engine::tests::resample_hidden_keeps_hero_and_board_no_duplicates ... ok
+test engine::tests::blinds_posted_and_utg_first ... ok
+test engine::tests::uncalled_bet_is_returned ... ok
+test engine::tests::zoom_live_straddle_preserves_option_in_each_button_position ... ok
+test engine::tests::bb_gets_option_then_flop_order ... ok
+test engine::tests::resample_hidden_with_places_requested_holes ... ok
+test engine::tests::zoom_rake_switch_excludes_the_unmatched_open ... ok
+test engine::tests::short_allin_raise_must_be_called ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_matched_dead_money_above_all_live_levels_is_awarded ... ok
+test engine::tests::zoom_short_allins_require_a_cumulative_full_raise_to_reopen ... ok
+test engine::tests::zoom_side_pot_rake_matches_the_eligible_winners ... ok
+test engine::tests::zoom_tie_assigns_one_odd_chip_per_pot_left_of_button ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_refunds_unique_excess_with_one_survivor ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_refunds_unique_unmatched_excess_at_showdown ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_refund_and_matched_dead_tail_can_coexist ... ok
+test engine::voluntary_fold_tests::voluntary_fold_allin_rejected_and_free_check_relinquishes_eligibility ... ok
+test engine::voluntary_fold_tests::voluntary_fold_preserves_pending_actor_and_paid_blind ... ok
+test eval::tests::categories ... ok
+test eval::tests::orderings ... ok
+test game::tests::calls_checks_reveal_streets_and_charge_one_hand_fee ... ok
+test game::tests::deal_uses_eight_private_blocks_then_five_board_cards ... ok
+test game::tests::preflop_foldout_refunds_uncalled_raise_without_rake ... ok
+test game::tests::default_menu_normalizes_sizes_and_respects_configured_raise_caps ... ok
+test game::tests::production_straddle_actor_is_seat_three ... ok
+test game::tests::showdown_refunds_uncalled_excess_before_raking_matched_pot ... ok
+test game::tests::tied_board_splits_identically_with_odd_tick_commitments ... ok
+test game::tests::unequal_allins_settle_sidepots_with_single_capped_rake ... ok
+test public_state::audit_tests::ignores_all_cards_and_retains_street_actor_status_price_and_spr ... ok
+test game::tests::validates_units_but_allows_variable_effective_depth_and_serializes ... ok
+test engine::voluntary_fold_settlement_tests::voluntary_fold_fuzz_preserves_every_tick_across_side_pots ... ok
+test public_state::audit_tests::deterministic_serialization_bands_and_decision_boundaries ... ok
+test snapshot::tests::average_only_never_substitutes_positive_current_regret_for_missing_average ... ok
+test public_state::audit_tests::two_actual_preflop_histories_merge_at_same_flop_geometry ... ok
+test public_state::tests::postflop_drops_history_while_legacy_and_preflop_remain_exact ... ok
+test game::tests::random_legal_menus_and_external_ranks_match_production_settlement ... ok
+test trainer::public_key_tests::default_bucketer_history_is_exact_on_every_street ... ok
+test trainer::public_key_tests::trainer_allocates_at_shared_inference_key ... ok
+test synthetic::tests::hidden_opponent_holes_and_future_board_do_not_change_synthetic_decisions ... ok
+test public_state::audit_tests::shared_keys_have_same_witness_and_ordered_action_semantics_on_random_paths ... ok
+test checkpoint_io::tests::roundtrip ... ok
+test snapshot::tests::average_only_preserves_nonempty_phi_and_snapshot_probabilities_bit_for_bit ... ok
+test snapshot::tests::snapshots_average_postflop_and_phi_preflop ... ok
+test snapshot::tests::malformed_headers_are_rejected_before_an_in_place_trim ... ok
+test engine::tests::fuzz_random_playouts_terminate_zero_sum ... ok
+test snapshot::tests::resident_sums_match_streamed_bytes_through_growth_and_reload ... ok
+test snapshot::tests::trim_drops_coverage_past_the_checkpoint ... ok
+test eval::tests::differential_vs_naive ... ok
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 9 tests
+test information_mode_tests::config_defaults_to_legacy_and_accepts_only_explicit_candidate_name ... ok
+test information_mode_tests::evaluator_reads_compact_training_key_and_legacy_keeps_old_lookup ... ok
+test tests::paired_draws_are_reproducible_and_seat_specific ... ok
+test tests::trace_contains_only_hero_cards_and_current_public_board_without_changing_actions_or_rng ... ok
+test tests::unknown_fold_affects_missing_and_empty_but_never_real_weights_or_shape_errors ... ok
+test tests::weighted_sampling_respects_zeros_and_boundaries ... ok
+test tests::hashes_model_bytes_and_rejects_changes_after_evaluation ... ok
+test information_mode_tests::model_metadata_mode_and_hash_must_match_before_evaluation ... ok
+test tests::default_uniform_matches_legacy_sampling_action_for_action ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+test tests::hidden_and_future_cards_cannot_change_a_current_policy_query ... ok
+test tests::missing_and_empty_exports_use_uniform_but_wrong_shape_is_fatal ... ok
+test tests::positive_export_weights_are_normalized_and_zero_weights_stay_zero ... ok
+test tests::matching_policy_rotations_settle_eight_hands_with_one_shared_rake ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 10 tests
+test profile_tests::averaging_density_profile_is_explicit_and_legacy_v2_defaults_to_none ... ok
+test profile_tests::streamed_sparse_snapshots_are_opt_in_and_exclude_resident_mode ... ok
+test profile_tests::resident_snapshots_are_an_opt_in_for_both_profiles ... ok
+test export_tests::new_hybrid_exports_have_source_sidecar_without_overwriting_existing_exports ... ok
+test export_tests::average_export_is_uniform_for_empty_phi_and_sidecars_identify_both_modes ... ok
+test export_tests::explicit_early_checkpoint_and_run_latest_select_the_actual_committed_source ... ok
+test checkpoint_tests::serial_custom_index_geometry_preserves_pruned_dense_training ... ok
+test checkpoint_tests::sparse_resident_checkpoints_match_streamed_and_replay_only_committed_state ... ok
+test checkpoint_tests::streamed_sparse_resumes_only_committed_sums_and_matches_both_older_modes ... ok
+test checkpoint_tests::streamed_sparse_deadline_commits_a_complete_nonfold_and_resource_halt_preserves_it ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+
+
+running 5 tests
+test serial_rounding_and_clamps_equal_legacy ... ok
+test legacy_default_and_atomic_opt_in_have_identical_serial_traversals ... ok
+test legacy_shared_cell_diagnostic_records_lost_updates ... ok
+test concurrent_allocation_has_one_slot_and_persists_exact_updates ... ok
+test atomic_shared_cell_retains_every_increment_at_1_2_4_8_workers ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+
+running 1 test
+test independent_extra_average_changes_only_phi_and_increases_root_samples_and_support ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 2 tests
+test binary_reports_streamed_sparse_and_serial_geometry_support ... ok
+test binary_reports_resident_snapshot_support_before_training ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 4 tests
+test every_deal_and_optional_action_profile_matches_independent_loss_formula ... ok
+test actual_external_sampling_and_average_learn_the_exact_dominant_fold ... ok
+test chance_sensitive_call_value_matches_exact_exchangeability_reference ... ok
+test multiway_sampling_learns_with_nonconstant_chance_rewards ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test legal_four_street_history_average_export_reload_and_compact_query_agree ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 5 tests
+test resource_halt_prevents_a_partial_batch_from_reaching_checkpoint_callback ... ok
+test serial_index_guard_rejects_a_multiworker_rayon_pool - should panic ... ok
+test store_refusal_prevents_checkpoint_callback_even_before_headroom_is_consumed ... ok
+test shifted_resume_batches_land_on_fixed_snapshot_boundaries ... ok
+test serial_resume_preserves_all_regrets_phi_offsets_and_next_iteration_stream ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 1 test
+test invalid_runtime_geometry_is_rejected_before_loading_bucket_tables ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+
+running 1 test
+test actual_six_candidate_exports_match_independent_plbp4_visible_queries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test zero_probability_opponent_branch_changes_unweighted_preflop_phi ... ok
+test complete_rows_match_each_iteration_and_lcfr_boundary ... ok
+test extra_average_rows_match_without_advancing_the_primary_rng ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+running 3 tests
+test actual_return_regret_updates_match_exact_two_step_values_in_both_modes ... ok
+test parallel_actual_trainer_exact_dominant_fold_2_4_8_threads ... ok
+test real_tables_visible_state_keys_ordered_menus_and_export_inference ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+
+running 7 tests
+test empty_averages_and_upstream_fallback_match_legacy_modes ... ok
+test checked_overflow_preserves_resident_state ... ok
+test zero_snapshot_file_exports_uniform_and_keeps_current_regrets_out ... ok
+test legacy_saturation_independent_sum ... ok
+test deterministic_six_hundred_sum_is_exact_and_large_zero_addition_is_allowed ... ok
+test six_hundred_snapshots_exact_bytes_resume_growth_and_normalization ... ok
+test malformed_truncated_legacy_and_outside_store_are_rejected ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

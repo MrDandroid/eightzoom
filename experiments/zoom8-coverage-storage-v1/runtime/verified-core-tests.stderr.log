@@ -1,0 +1,32 @@
+warning: method `resample_hidden_profiled` is never used
+   --> src\..\..\..\candidate\src\engine.rs:470:19
+    |
+138 | impl Hand {
+    | --------- method in this implementation
+...
+470 |     pub(crate) fn resample_hidden_profiled(&mut self, keep: Option<usize>, rng: &mut SmallRng) -> [u64;2] {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling zoom8_mccfr v0.1.0 (E:\eightzoom\worktrees\universal-zoom8\learning\zoom8_mccfr)
+warning: `zoom8_mccfr` (lib) generated 1 warning
+warning: `zoom8_mccfr` (lib test) generated 1 warning (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 1m 06s
+     Running unittests src\lib.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\zoom8_mccfr-8df084e6c69c36f8.exe)
+     Running unittests src\bin\coverage_probe.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\coverage_probe-dbb7e57297878581.exe)
+     Running unittests src\bin\evaluate.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\evaluate-f4706eae80e9d7f1.exe)
+     Running unittests src\bin\league.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\league-22540a82fde3016c.exe)
+     Running unittests src\main.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\zoom8_mccfr-5fb513aae2d31338.exe)
+     Running tests\atomic_regrets.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\atomic_regrets-ad2f603665c434bc.exe)
+     Running tests\averaging_density.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\averaging_density-d41b94f237ff8f36.exe)
+     Running tests\capabilities.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\capabilities-965a17c79ddefb27.exe)
+     Running tests\known_multiway.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\known_multiway-784b883cd7905653.exe)
+     Running tests\pipeline_oracle.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\pipeline_oracle-59ba137e19c919d1.exe)
+     Running tests\resume.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\resume-b123099a8884ed9d.exe)
+     Running tests\runtime_resources.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\runtime_resources-8f933f4720540be3.exe)
+     Running tests\trained_query_oracle.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\trained_query_oracle-cbee87979563cb3f.exe)
+     Running tests\update_oracle.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\update_oracle-765f033d619320e1.exe)
+     Running tests\visible_state_oracle.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\visible_state_oracle-8a8ab16e5838be08.exe)
+     Running tests\wide_snapshot.rs (E:\eightzoom\build\zoom8-coverage-storage-build\release\deps\wide_snapshot-8db90fe26bc5401b.exe)
+   Doc-tests zoom8_mccfr

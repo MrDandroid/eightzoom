@@ -15,6 +15,7 @@ use zoom8_mccfr::checkpoint_io as model_io;
 use zoom8_mccfr::game::{
     abstract_actions, Action, ActionList, BetSizing, Deal, GameConfig, HistKey, State,
 };
+use zoom8_mccfr::public_state::{history_key, InformationMode};
 use zoom8_mccfr::synthetic::{action_uniform, fold_or_check, mix, opponent_index, sample};
 
 fn file_hash(path: &Path) -> std::io::Result<String> {
@@ -49,8 +50,30 @@ fn verify_model_hash(path: &Path, expected: &str) -> std::io::Result<()> {
     Ok(())
 }
 
+fn verify_information_mode(path: &Path, mode: InformationMode, model_hash: &str) -> std::io::Result<()> {
+    use std::io::{Error,ErrorKind};
+    let mut companion=path.as_os_str().to_os_string();companion.push(".meta.json");
+    let meta=match File::open(Path::new(&companion)) {
+        Ok(file)=>serde_json::from_reader::<_,Value>(file)?,
+        Err(e) if e.kind()==ErrorKind::NotFound && mode==InformationMode::Legacy=>return Ok(()),
+        Err(e)=>return Err(e),
+    };
+    let declared:InformationMode=match meta.get("information_mode") {
+        Some(value)=>serde_json::from_value(value.clone()).map_err(|e|Error::new(ErrorKind::InvalidData,e))?,
+        None=>InformationMode::Legacy,
+    };
+    if declared!=mode {return Err(Error::new(ErrorKind::InvalidData,format!("model information mode {} differs from requested {}: {}",declared.name(),mode.name(),path.display())));}
+    match meta.get("model_sha256").and_then(Value::as_str) {
+        Some(hash) if hash!=model_hash=>return Err(Error::new(ErrorKind::InvalidData,"model metadata SHA256 differs from model bytes")),
+        None if mode==InformationMode::PublicStateV1=>return Err(Error::new(ErrorKind::InvalidData,"public-state model metadata requires model_sha256")),
+        _=>{},
+    }
+    Ok(())
+}
 #[derive(Deserialize)]
 struct Config {
+    #[serde(default)]
+    information_mode: InformationMode,
     game: GameConfig,
     sizing: BetSizing,
 }
@@ -231,6 +254,10 @@ fn baseline_choice(arm: &Arm<'_>, menu: &[Action], u: f64) -> Option<Choice> {
         Arm::Model(_) => None,
     }
 }
+/// Same key boundary as Trainer's Bucketer hook, with the unchanged card bucket supplied separately.
+fn state_model_choice(store: &Store, state: &State, hist: &HistKey, config: &Config, bucket: u32, menu: &[Action], u: f64, unknown: UnknownPolicy) -> Choice {
+    model_choice(store, history_key(config.information_mode, state, hist, &config.sizing), bucket, menu, u, unknown)
+}
 fn hero_action(
     arm: &Arm<'_>,
     state: &State,
@@ -240,6 +267,7 @@ fn hero_action(
     u: f64,
     d: &mut Diagnostics,
     unknown: UnknownPolicy,
+    config: &Config,
 ) -> Choice {
     let start = Instant::now();
     let street = state.street().idx();
@@ -249,11 +277,12 @@ fn hero_action(
         Arm::Model(store) => {
             let actor = state.to_act().unwrap();
             let bucket = tables.bucket(state.hand().hole(actor), state.hand().board());
-            let result = model_choice(store, hist.key(), bucket, menu, u, unknown);
+            let query_key = history_key(config.information_mode, state, hist, &config.sizing);
+            let result = state_model_choice(store, state, hist, config, bucket, menu, u, unknown);
             *d.queries
                 .entry((
                     d.current_field,
-                    hist.key(),
+                    query_key,
                     bucket,
                     street,
                     menu.len(),
@@ -451,6 +480,7 @@ fn run_arm(
                             u,
                             &mut d,
                             options.unknown,
+                            config,
                         )
                     } else {
                         Choice {
@@ -470,6 +500,11 @@ fn run_arm(
                     if cluster < options.trace_clusters {
                         if let Some(trace) = &mut options.trace {
                             let mut event = visible_decision(&state, hero, &hist, menu, &choice, u);
+                            event["query_history"] = json!(history_key(config.information_mode, &state, &hist, &config.sizing));
+                            event["information_mode"] = json!(config.information_mode);
+                            if config.information_mode == InformationMode::PublicStateV1 && state.street() != zoom8_mccfr::game::Street::Preflop {
+                                event["public_state_witness"] = json!(zoom8_mccfr::public_state::witness(&state, &config.sizing));
+                            }
                             event["arm"] = json!(label);
                             event["field"] = json!(FIELD_NAMES[field]);
                             event["cluster"] = json!(cluster);
@@ -577,6 +612,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .iter()
         .map(|path| Ok((path.clone(), file_hash(Path::new(path))?)))
         .collect::<std::io::Result<_>>()?;
+    for (path,hash) in &model_sha256 {verify_information_mode(Path::new(path),config.information_mode,hash)?;}
     let mut out = BufWriter::new(
         OpenOptions::new()
             .write(true)
@@ -587,6 +623,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &mut out,
         json!({"type":"protocol","version":"zoom8-independent-synthetic-v1","deck_seed":seed,"clusters_per_field":clusters,
         "fields":3,"hero_rotations":8,"models":&args[6..],"model_sha256":model_sha256,"configuration":serde_json::from_reader::<_,Value>(File::open(&args[1])?)?,
+        "information_mode":config.information_mode,"public_state_scope":"public_state_v1 discards cumulative postflop history and coarsens public money; imperfect recall; no CFR convergence guarantee",
         "bucket_directory":args[2],"original_bb_ticks":200,"menu_scope":"all actors restricted to training abstract menu; no off-menu claim",
         "opponent_scope":"three frozen synthetic mechanisms; uncalibrated; own hole, visible board and public betting only",
         "probability_source":"frozen PLBP4 probability export read from regret slots; average/current provenance unavailable in cleared export",
@@ -845,3 +882,49 @@ mod tests {
         assert!((0.0..1.0).contains(&a));
     }
 }
+
+
+#[cfg(test)]
+mod information_mode_tests {
+    use super::*;
+    #[test]
+    fn evaluator_reads_compact_training_key_and_legacy_keeps_old_lookup() {
+        let cfg=Config {game:GameConfig::default(), sizing:BetSizing::default(), information_mode:InformationMode::PublicStateV1};
+        let mut s=State::new(&cfg.game);for _ in 0..8{s.apply(Action::CheckCall);}
+        let mut list=ActionList::new();abstract_actions(&s,&cfg.sizing,&mut list);let h=HistKey::new();
+        let store=Store::new(64);let key=history_key(cfg.information_mode,&s,&h,&cfg.sizing);
+        let slot=store.infoset(key,7,list.len(),8,false);store.add_regret(slot,list.len()-1,100.);
+        let result=state_model_choice(&store,&s,&h,&cfg,7,list.as_slice(),0.0,UnknownPolicy::Uniform);
+        assert_eq!(result.source,Source::Matched);assert_eq!(result.index,list.len()-1);
+        let legacy=Config {information_mode:InformationMode::Legacy,..cfg};
+        assert_eq!(state_model_choice(&store,&s,&h,&legacy,7,list.as_slice(),0.0,UnknownPolicy::Uniform).source,Source::Missing);
+    }
+    #[test]
+    fn model_metadata_mode_and_hash_must_match_before_evaluation() {
+        let path=std::env::temp_dir().join(format!("zoom8-mode-{}-{}.bin",std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let meta=std::path::PathBuf::from(format!("{}.meta.json",path.display()));
+        assert!(verify_information_mode(&path,InformationMode::Legacy,"abc").is_ok());
+        assert!(verify_information_mode(&path,InformationMode::PublicStateV1,"abc").is_err());
+        std::fs::write(&meta,r#"{"information_mode":"public_state_v1","model_sha256":"abc"}"#).unwrap();
+        let result=std::panic::catch_unwind(||{
+            assert!(verify_information_mode(&path,InformationMode::PublicStateV1,"abc").is_ok());
+            assert!(verify_information_mode(&path,InformationMode::Legacy,"abc").is_err());
+            assert!(verify_information_mode(&path,InformationMode::PublicStateV1,"wrong").is_err());
+            std::fs::write(&meta,r#"{"model_sha256":"abc"}"#).unwrap();
+            assert!(verify_information_mode(&path,InformationMode::Legacy,"abc").is_ok());
+            assert!(verify_information_mode(&path,InformationMode::PublicStateV1,"abc").is_err());
+        });
+        std::fs::remove_file(meta).unwrap();if let Err(e)=result{std::panic::resume_unwind(e);}
+    }
+    #[test]
+    fn config_defaults_to_legacy_and_accepts_only_explicit_candidate_name() {
+        let base=json!({"game":GameConfig::default(),"sizing":BetSizing::default()});
+        let legacy:Config=serde_json::from_value(base.clone()).unwrap();assert_eq!(legacy.information_mode,InformationMode::Legacy);
+        let mut candidate=base;candidate["information_mode"]=json!("public_state_v1");
+        let candidate:Config=serde_json::from_value(candidate).unwrap();assert_eq!(candidate.information_mode,InformationMode::PublicStateV1);
+        assert!(serde_json::from_value::<InformationMode>(json!("compact")).is_err());
+    }
+}
+
+
+

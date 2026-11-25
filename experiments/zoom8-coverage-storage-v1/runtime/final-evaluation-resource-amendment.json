@@ -1,0 +1,25 @@
+{
+  "epoch": 1795625645.61696,
+  "source_freeze_sha256": "0acf3c3dcf457dbe874bf204324a729bbc20058112719b1f646afd2573d98753",
+  "requested_seeds": [
+    11,
+    22,
+    33
+  ],
+  "effective_seeds": [
+    11,
+    22
+  ],
+  "reason": "Prospective storage admission before final return evaluation. Third run interrupted before first checkpoint; no seed33 policy or return used. Keep2048newclusters and all original quality/learning gates.",
+  "frozen_effective_protocol": {
+    "deck_seed": 202611260702,
+    "clusters": 2048,
+    "mode": "one execution per arm; paired full deal clusters across sources/seats/seeds"
+  },
+  "gates": {
+    "storage": "exact raw/average SHA match frozen legacy11 at10k and50k; restored successfully",
+    "learning": "positive support improves on identical probes; at least two seeds improve late-minus-early with pooled95% lower>0",
+    "quality": "late seed mixture vs legacy50k lower95%>0; not reliably worse than fold/free-check; tails no worse than legacy; no source with unexplained significant reversal",
+    "limitations": "Pilot not human validation. Imperfect recall, no convergence/bounded abstraction loss theorem. Fail any quality gate=no promotion."
+  }
+}

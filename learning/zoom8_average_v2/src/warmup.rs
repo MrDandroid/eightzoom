@@ -9,6 +9,20 @@ use zoom8_mccfr::{
 };
 pub(crate) struct Tables(pub(crate) BucketTables);
 impl Bucketer for Tables {
+    #[cfg(feature = "public-state")]
+    fn history_key(
+        &self,
+        state: &zoom8_mccfr::game::State,
+        hist: &zoom8_mccfr::game::HistKey,
+        sizing: &BetSizing,
+    ) -> u64 {
+        zoom8_mccfr::public_state::history_key(
+            zoom8_mccfr::public_state::InformationMode::PublicStateV1,
+            state,
+            hist,
+            sizing,
+        )
+    }
     fn bucket(&self, _: Street, hole: [u8; 2], board: &[u8]) -> u32 {
         self.0.bucket(hole, board)
     }

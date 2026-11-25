@@ -28,6 +28,10 @@ use zoom8_mccfr::{
 #[serde(deny_unknown_fields)]
 pub(crate) struct Config {
     format: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    information_mode: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    average_storage: Option<String>,
     game: GameConfig,
     sizing: BetSizing,
     seed: u64,
@@ -66,7 +70,11 @@ impl Config {
         )).expect("invalid embedded current self-play rules");
         game.validate().expect("invalid current self-play game profile");
         Self {
-            format: "zoom8-scale-readiness-rake10-config-v1".into(),
+            format: if cfg!(feature="public-state") {"zoom8-public-state-rake10-config-v1"}
+                else if cfg!(feature="compact-average") {"zoom8-packed-average-rake10-config-v1"}
+                else {"zoom8-scale-readiness-rake10-config-v1"}.into(),
+            information_mode: cfg!(feature="public-state").then(||"public_state_v1".into()),
+            average_storage: cfg!(feature="compact-average").then(||"lossless-packed-v1".into()),
             game,
             sizing: BetSizing::default(),
             seed,

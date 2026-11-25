@@ -71,12 +71,18 @@ pub struct Manifest {
 }
 impl Manifest {
     fn metadata(&self) -> serde_json::Value {
-        serde_json::json!({"format":KIND,"iteration":self.boundary,"inference_only":true,"model_sha256":self.files[MODEL],
+        let mut value = serde_json::json!({"format":KIND,"iteration":self.boundary,"inference_only":true,"model_sha256":self.files[MODEL],
             "config_sha256":self.config_sha256,"bucket_sha256":self.bucket_sha256,"checkpoint_sha256":self.files[RAW],
             "snapshot_sha256":self.files[POST],"overlay_sha256":self.files[OVERLAY],"snapshot_count":self.snapshot_count,
             "preflop_source":"corrected full-opponent own-reach counts at completed boundaries; missing uniform",
             "postflop_source":"native pure rounded postflop snapshot mean; missing uniform",
-            "source_preflop_fingerprint":self.source_fingerprint,"corrected_preflop_rows":self.corrected_rows})
+            "source_preflop_fingerprint":self.source_fingerprint,"corrected_preflop_rows":self.corrected_rows});
+        if cfg!(feature="public-state") {
+            value["information_mode"] = serde_json::json!("public_state_v1");
+            value["recall_scope"] = serde_json::json!("imperfect recall: postflop cumulative public history discarded, monetary geometry quantized; no convergence guarantee");
+        }
+        if cfg!(feature="compact-average") {value["average_storage"] = serde_json::json!("lossless-packed-v1");}
+        value
     }
 }
 pub fn aliases(run: &Path, dir: &Path, m: &Manifest) -> io::Result<()> {

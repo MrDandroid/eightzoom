@@ -1,0 +1,2304 @@
+{
+  "policies": {
+    "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-10000.bin": {
+      "overall": {
+        "net_bb100": -300.1300455729167,
+        "ci95": [
+          -421.71716144133745,
+          -178.54292970449592
+        ],
+        "se_bb100": 62.0342427900106,
+        "independent_deal_clusters": 2048
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1370.9089355468752,
+          "ci95": [
+            -1551.422482335003,
+            -1190.3953887587475
+          ],
+          "se_bb100": 92.09874836128972,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 948.3509826660157,
+          "ci95": [
+            853.7945099200858,
+            1042.9074554119456
+          ],
+          "se_bb100": 48.24309833976013,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -477.83218383789057,
+          "ci95": [
+            -761.7859720818046,
+            -193.87839559397656
+          ],
+          "se_bb100": 144.87438175709897,
+          "independent_deal_clusters": 2048
+        }
+      },
+      "by_position": {
+        "0": {
+          "net_bb100": -280.76603190104163,
+          "ci95": [
+            -650.5314918592162,
+            88.99942805713295
+          ],
+          "se_bb100": 188.655846917436,
+          "independent_deal_clusters": 2048
+        },
+        "1": {
+          "net_bb100": -212.5214029947917,
+          "ci95": [
+            -585.3495880121836,
+            160.30678202260017
+          ],
+          "se_bb100": 190.2184617435673,
+          "independent_deal_clusters": 2048
+        },
+        "2": {
+          "net_bb100": -113.36059570312504,
+          "ci95": [
+            -482.30396961940295,
+            255.58277821315284
+          ],
+          "se_bb100": 188.23641526340708,
+          "independent_deal_clusters": 2048
+        },
+        "3": {
+          "net_bb100": -305.9601236979167,
+          "ci95": [
+            -699.6083070461459,
+            87.6880596503126
+          ],
+          "se_bb100": 200.84090987154556,
+          "independent_deal_clusters": 2048
+        },
+        "4": {
+          "net_bb100": -575.2497558593751,
+          "ci95": [
+            -941.9755153008797,
+            -208.52399641787053
+          ],
+          "se_bb100": 187.1049793068901,
+          "independent_deal_clusters": 2048
+        },
+        "5": {
+          "net_bb100": -701.3058268229167,
+          "ci95": [
+            -1070.565018689801,
+            -332.04663495603256
+          ],
+          "se_bb100": 188.3975468708593,
+          "independent_deal_clusters": 2048
+        },
+        "6": {
+          "net_bb100": -255.73356119791674,
+          "ci95": [
+            -627.0803209754588,
+            115.6131985796253
+          ],
+          "se_bb100": 189.46263253956226,
+          "independent_deal_clusters": 2048
+        },
+        "7": {
+          "net_bb100": 43.85693359375,
+          "ci95": [
+            -339.78264400901423,
+            427.49651119651423
+          ],
+          "se_bb100": 195.73447836875727,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-50000.bin": {
+      "overall": {
+        "net_bb100": -269.75148518880206,
+        "ci95": [
+          -387.7292062849724,
+          -151.77376409263172
+        ],
+        "se_bb100": 60.19271484498486,
+        "independent_deal_clusters": 2048
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1370.9525146484375,
+          "ci95": [
+            -1545.676705602559,
+            -1196.228323694316
+          ],
+          "se_bb100": 89.14499538475582,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 878.5605773925781,
+          "ci95": [
+            785.6658043585791,
+            971.4553504265772
+          ],
+          "se_bb100": 47.39529236428523,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -316.8625183105468,
+          "ci95": [
+            -594.2818911435711,
+            -39.44314547752248
+          ],
+          "se_bb100": 141.54049634337977,
+          "independent_deal_clusters": 2048
+        }
+      },
+      "by_position": {
+        "0": {
+          "net_bb100": -225.52783203124997,
+          "ci95": [
+            -591.1269330642483,
+            140.0712690017484
+          ],
+          "se_bb100": 186.53015358826448,
+          "independent_deal_clusters": 2048
+        },
+        "1": {
+          "net_bb100": -132.90559895833337,
+          "ci95": [
+            -506.7263580325952,
+            240.91516011592847
+          ],
+          "se_bb100": 190.72487707870502,
+          "independent_deal_clusters": 2048
+        },
+        "2": {
+          "net_bb100": -211.4744466145834,
+          "ci95": [
+            -568.7239139832242,
+            145.7750207540574
+          ],
+          "se_bb100": 182.27013641257184,
+          "independent_deal_clusters": 2048
+        },
+        "3": {
+          "net_bb100": -203.05525716145837,
+          "ci95": [
+            -576.6401528969832,
+            170.52963857406644
+          ],
+          "se_bb100": 190.60453864057388,
+          "independent_deal_clusters": 2048
+        },
+        "4": {
+          "net_bb100": -478.98819986979174,
+          "ci95": [
+            -839.6931539573825,
+            -118.28324578220099
+          ],
+          "se_bb100": 184.03313984060753,
+          "independent_deal_clusters": 2048
+        },
+        "5": {
+          "net_bb100": -674.7045084635417,
+          "ci95": [
+            -1036.793745493677,
+            -312.61527143340635
+          ],
+          "se_bb100": 184.73940664802828,
+          "independent_deal_clusters": 2048
+        },
+        "6": {
+          "net_bb100": -274.6385904947917,
+          "ci95": [
+            -637.9550790795162,
+            88.6778980899328
+          ],
+          "se_bb100": 185.36555540036963,
+          "independent_deal_clusters": 2048
+        },
+        "7": {
+          "net_bb100": 43.28255208333336,
+          "ci95": [
+            -344.9341033011461,
+            431.4992074678128
+          ],
+          "se_bb100": 198.0697221349385,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    "uniform": {
+      "overall": {
+        "net_bb100": -314.32921346028644,
+        "ci95": [
+          -436.0998403487489,
+          -192.558586571824
+        ],
+        "se_bb100": 62.12787086146042,
+        "independent_deal_clusters": 2048
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1388.6827392578127,
+          "ci95": [
+            -1569.1344214236933,
+            -1208.2310570919321
+          ],
+          "se_bb100": 92.06718477851045,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 948.9683837890624,
+          "ci95": [
+            853.7796177998251,
+            1044.1571497782995
+          ],
+          "se_bb100": 48.5656969332843,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -503.2732849121094,
+          "ci95": [
+            -788.1410451250492,
+            -218.40552469916952
+          ],
+          "se_bb100": 145.3406939861938,
+          "independent_deal_clusters": 2048
+        }
+      },
+      "by_position": {
+        "0": {
+          "net_bb100": -323.20841471354174,
+          "ci95": [
+            -689.6175094003404,
+            43.200679973256854
+          ],
+          "se_bb100": 186.9434156565299,
+          "independent_deal_clusters": 2048
+        },
+        "1": {
+          "net_bb100": -211.27441406249997,
+          "ci95": [
+            -584.9326690578081,
+            162.38384093280817
+          ],
+          "se_bb100": 190.64196683434088,
+          "independent_deal_clusters": 2048
+        },
+        "2": {
+          "net_bb100": -206.29915364583331,
+          "ci95": [
+            -571.1454091566541,
+            158.54710186498744
+          ],
+          "se_bb100": 186.1460487300106,
+          "independent_deal_clusters": 2048
+        },
+        "3": {
+          "net_bb100": -326.66650390625006,
+          "ci95": [
+            -722.3549863213216,
+            69.0219785088214
+          ],
+          "se_bb100": 201.88187878319974,
+          "independent_deal_clusters": 2048
+        },
+        "4": {
+          "net_bb100": -498.4424641927085,
+          "ci95": [
+            -868.0592501332881,
+            -128.82567825212897
+          ],
+          "se_bb100": 188.5799928268263,
+          "independent_deal_clusters": 2048
+        },
+        "5": {
+          "net_bb100": -683.9584147135417,
+          "ci95": [
+            -1054.117456034654,
+            -313.7993733924295
+          ],
+          "se_bb100": 188.85665373526135,
+          "independent_deal_clusters": 2048
+        },
+        "6": {
+          "net_bb100": -277.0982259114583,
+          "ci95": [
+            -649.3059182437815,
+            95.10946642086492
+          ],
+          "se_bb100": 189.90188384302206,
+          "independent_deal_clusters": 2048
+        },
+        "7": {
+          "net_bb100": 12.31388346354172,
+          "ci95": [
+            -372.4574643881262,
+            397.0852313152097
+          ],
+          "se_bb100": 196.31191216921835,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    "fold_free_check": {
+      "overall": {
+        "net_bb100": -36.200103759765625,
+        "ci95": [
+          -36.702020854837656,
+          -35.698186664693594
+        ],
+        "se_bb100": 0.256080150546953,
+        "independent_deal_clusters": 2048
+      },
+      "tails": {
+        "cvar10_bb": -2.0,
+        "worst10_mean_bb": -2.0,
+        "worst_hand_bb": -2.0
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -22.68768310546875,
+          "ci95": [
+            -24.029845864079622,
+            -21.345520346857878
+          ],
+          "se_bb100": 0.6847769176586075,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -42.96142578124999,
+          "ci95": [
+            -43.48271915160461,
+            -42.44013241089537
+          ],
+          "se_bb100": 0.26596600528297054,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -42.951202392578125,
+          "ci95": [
+            -43.25122404093364,
+            -42.65118074422261
+          ],
+          "se_bb100": 0.153072269569141,
+          "independent_deal_clusters": 2048
+        }
+      },
+      "by_position": {
+        "0": {
+          "net_bb100": -50.0,
+          "ci95": [
+            -50.0,
+            -50.0
+          ],
+          "se_bb100": 0.0,
+          "independent_deal_clusters": 2048
+        },
+        "1": {
+          "net_bb100": -100.0,
+          "ci95": [
+            -100.0,
+            -100.0
+          ],
+          "se_bb100": 0.0,
+          "independent_deal_clusters": 2048
+        },
+        "2": {
+          "net_bb100": -139.600830078125,
+          "ci95": [
+            -143.61616683870122,
+            -135.58549331754878
+          ],
+          "se_bb100": 2.048641204375624,
+          "independent_deal_clusters": 2048
+        },
+        "3": {
+          "net_bb100": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "se_bb100": 0.0,
+          "independent_deal_clusters": 2048
+        },
+        "4": {
+          "net_bb100": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "se_bb100": 0.0,
+          "independent_deal_clusters": 2048
+        },
+        "5": {
+          "net_bb100": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "se_bb100": 0.0,
+          "independent_deal_clusters": 2048
+        },
+        "6": {
+          "net_bb100": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "se_bb100": 0.0,
+          "independent_deal_clusters": 2048
+        },
+        "7": {
+          "net_bb100": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "se_bb100": 0.0,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-10000.json": {
+      "overall": {
+        "net_bb100": -154.76071166992188,
+        "ci95": [
+          -270.20997499436635,
+          -39.31144834547737
+        ],
+        "se_bb100": 58.902685369614545,
+        "independent_deal_clusters": 2048
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1276.4526672363281,
+          "ci95": [
+            -1448.220299039057,
+            -1104.6850354335993
+          ],
+          "se_bb100": 87.63654683812702,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 851.3981933593749,
+          "ci95": [
+            757.9946905985354,
+            944.8016961202144
+          ],
+          "se_bb100": 47.654848347367114,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -39.227661132812486,
+          "ci95": [
+            -314.59791731954283,
+            236.14259505391783
+          ],
+          "se_bb100": 140.49502866669914,
+          "independent_deal_clusters": 2048
+        }
+      },
+      "by_position": {
+        "0": {
+          "net_bb100": -257.6221516927083,
+          "ci95": [
+            -618.8016670084501,
+            103.5573636230335
+          ],
+          "se_bb100": 184.2752629161948,
+          "independent_deal_clusters": 2048
+        },
+        "1": {
+          "net_bb100": -126.90755208333336,
+          "ci95": [
+            -502.59554239898944,
+            248.7804382323227
+          ],
+          "se_bb100": 191.67754607941637,
+          "independent_deal_clusters": 2048
+        },
+        "2": {
+          "net_bb100": -193.76977539062506,
+          "ci95": [
+            -557.5004447449572,
+            169.96089396370712
+          ],
+          "se_bb100": 185.57687211955724,
+          "independent_deal_clusters": 2048
+        },
+        "3": {
+          "net_bb100": -101.25325520833337,
+          "ci95": [
+            -499.84816404506563,
+            297.3416536283989
+          ],
+          "se_bb100": 203.36474940649606,
+          "independent_deal_clusters": 2048
+        },
+        "4": {
+          "net_bb100": -246.56266276041663,
+          "ci95": [
+            -631.3983562481995,
+            138.2730307273663
+          ],
+          "se_bb100": 196.34474157539944,
+          "independent_deal_clusters": 2048
+        },
+        "5": {
+          "net_bb100": -377.39160156250006,
+          "ci95": [
+            -736.3831747688384,
+            -18.40002835616167
+          ],
+          "se_bb100": 183.1589659216012,
+          "independent_deal_clusters": 2048
+        },
+        "6": {
+          "net_bb100": 50.22086588541663,
+          "ci95": [
+            -310.95621130538774,
+            411.397943076221
+          ],
+          "se_bb100": 184.2740189749002,
+          "independent_deal_clusters": 2048
+        },
+        "7": {
+          "net_bb100": 15.200439453125014,
+          "ci95": [
+            -352.78223013304023,
+            383.18310903929023
+          ],
+          "se_bb100": 187.74625999294145,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json": {
+      "overall": {
+        "net_bb100": -119.98350016276041,
+        "ci95": [
+          -234.70869878164353,
+          -5.258301543877266
+        ],
+        "se_bb100": 58.53326460147099,
+        "independent_deal_clusters": 2048
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1224.1702575683594,
+          "ci95": [
+            -1390.7323418542373,
+            -1057.6081732824814
+          ],
+          "se_bb100": 84.98065524789688,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 767.7033386230469,
+          "ci95": [
+            676.2299966898886,
+            859.1766805562052
+          ],
+          "se_bb100": 46.67007241487671,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 96.51641845703125,
+          "ci95": [
+            -180.34494986667573,
+            373.37778678073823
+          ],
+          "se_bb100": 141.25580016515661,
+          "independent_deal_clusters": 2048
+        }
+      },
+      "by_position": {
+        "0": {
+          "net_bb100": -254.58138020833337,
+          "ci95": [
+            -607.9795675858627,
+            98.81680716919601
+          ],
+          "se_bb100": 180.30519764159664,
+          "independent_deal_clusters": 2048
+        },
+        "1": {
+          "net_bb100": -85.98697916666663,
+          "ci95": [
+            -462.7296883286459,
+            290.75572999531266
+          ],
+          "se_bb100": 192.21566793978536,
+          "independent_deal_clusters": 2048
+        },
+        "2": {
+          "net_bb100": -166.41748046875,
+          "ci95": [
+            -528.1030153456927,
+            195.2680544081927
+          ],
+          "se_bb100": 184.53343616170548,
+          "independent_deal_clusters": 2048
+        },
+        "3": {
+          "net_bb100": 175.602783203125,
+          "ci95": [
+            -190.0907701608587,
+            541.2963365671087
+          ],
+          "se_bb100": 186.57834355305292,
+          "independent_deal_clusters": 2048
+        },
+        "4": {
+          "net_bb100": -44.66943359375004,
+          "ci95": [
+            -418.4803862696517,
+            329.1415190821516
+          ],
+          "se_bb100": 190.71987381423554,
+          "independent_deal_clusters": 2048
+        },
+        "5": {
+          "net_bb100": -409.61254882812506,
+          "ci95": [
+            -758.5140970152826,
+            -60.71100064096754
+          ],
+          "se_bb100": 178.01099397303955,
+          "independent_deal_clusters": 2048
+        },
+        "6": {
+          "net_bb100": -194.83300781250003,
+          "ci95": [
+            -536.9147846429106,
+            147.24876901791058
+          ],
+          "se_bb100": 174.53151879102583,
+          "independent_deal_clusters": 2048
+        },
+        "7": {
+          "net_bb100": 20.63004557291661,
+          "ci95": [
+            -348.85686259245045,
+            390.1169537382837
+          ],
+          "se_bb100": 188.51372865579953,
+          "independent_deal_clusters": 2048
+        }
+      }
+    }
+  },
+  "pairs": [
+    {
+      "left": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json",
+      "right": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-50000.bin",
+      "overall": {
+        "net_bb100": 149.76798502604166,
+        "ci95": [
+          56.45261709362616,
+          243.08335295845717
+        ],
+        "se_bb100": 47.60988159817117,
+        "independent_deal_clusters": 2048
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 146.78225708007812,
+          "ci95": [
+            26.12744794415491,
+            267.4370662160013
+          ],
+          "se_bb100": 61.55857608975674,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -110.85723876953124,
+          "ci95": [
+            -179.31385971873988,
+            -42.40061782032261
+          ],
+          "se_bb100": 34.926847423065624,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 413.3789367675781,
+          "ci95": [
+            174.98792529774275,
+            651.7699482374135
+          ],
+          "se_bb100": 121.62806707644663,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    {
+      "left": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json",
+      "right": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-10000.json",
+      "overall": {
+        "net_bb100": 34.777211507161454,
+        "ci95": [
+          -36.753478200278906,
+          106.30790121460181
+        ],
+        "se_bb100": 36.49524985073488,
+        "independent_deal_clusters": 2048
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 52.28240966796876,
+          "ci95": [
+            -39.05131410410116,
+            143.61613344003868
+          ],
+          "se_bb100": 46.598838659219346,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -83.69485473632811,
+          "ci95": [
+            -132.12188868916797,
+            -35.26782078348824
+          ],
+          "se_bb100": 24.707670384101974,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 135.74407958984375,
+          "ci95": [
+            -48.28963930936453,
+            319.77779848905203
+          ],
+          "se_bb100": 93.89475454041239,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    {
+      "left": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json",
+      "right": "fold_free_check",
+      "overall": {
+        "net_bb100": -83.7833964029948,
+        "ci95": [
+          -198.47758089495738,
+          30.910788088967806
+        ],
+        "se_bb100": 58.51744106732786,
+        "independent_deal_clusters": 2048
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1201.4825744628906,
+          "ci95": [
+            -1367.8465176782893,
+            -1035.118631247492
+          ],
+          "se_bb100": 84.87956286499927,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 810.6647644042969,
+          "ci95": [
+            719.1812097877602,
+            902.1483190208336
+          ],
+          "se_bb100": 46.67528296762077,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 139.46762084960935,
+          "ci95": [
+            -137.3864754647325,
+            416.32171716395123
+          ],
+          "se_bb100": 141.25208995629686,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    {
+      "left": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-10000.json",
+      "right": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-10000.bin",
+      "overall": {
+        "net_bb100": 145.3693339029948,
+        "ci95": [
+          72.08663571715009,
+          218.65203208883952
+        ],
+        "se_bb100": 37.3891317274718,
+        "independent_deal_clusters": 2048
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 94.45626831054688,
+          "ci95": [
+            3.9839815231983238,
+            184.9285550978954
+          ],
+          "se_bb100": 46.15932999354518,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -96.95278930664062,
+          "ci95": [
+            -146.43603763402947,
+            -47.46954097925178
+          ],
+          "se_bb100": 25.24655526907594,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 438.6045227050781,
+          "ci95": [
+            245.4464198207002,
+            631.7626255894561
+          ],
+          "se_bb100": 98.55005249202955,
+          "independent_deal_clusters": 2048
+        }
+      }
+    },
+    {
+      "left": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json",
+      "right": "uniform",
+      "overall": {
+        "net_bb100": 194.34571329752603,
+        "ci95": [
+          107.77787210515382,
+          280.9135544898983
+        ],
+        "se_bb100": 44.16726591447562,
+        "independent_deal_clusters": 2048
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 164.51248168945312,
+          "ci95": [
+            57.31169877487346,
+            271.7132646040328
+          ],
+          "se_bb100": 54.694276997234525,
+          "independent_deal_clusters": 2048
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -181.2650451660156,
+          "ci95": [
+            -239.11969246307513,
+            -123.41039786895605
+          ],
+          "se_bb100": 29.51767719237732,
+          "independent_deal_clusters": 2048
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 599.7897033691406,
+          "ci95": [
+            376.875584122898,
+            822.7038226153833
+          ],
+          "se_bb100": 113.73169349298095,
+          "independent_deal_clusters": 2048
+        }
+      }
+    }
+  ],
+  "runtime": [
+    {
+      "accepted": true,
+      "action_count_categories": [
+        "fold",
+        "checkcall",
+        "raise",
+        "allin"
+      ],
+      "allin_category": "disjoint; includes all-in calls and all-in raises",
+      "arm": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-10000.bin",
+      "complete_hands": 49152,
+      "conservation_failures": 0,
+      "empty_export_weights_by_street": [
+        32172,
+        0,
+        0,
+        0
+      ],
+      "hero_decisions_by_street": [
+        56851,
+        19287,
+        6260,
+        2546
+      ],
+      "illegal_count": 0,
+      "latency": {
+        "count": 84944,
+        "max": 156600,
+        "p50": 400,
+        "p95": 700,
+        "p99": 1000,
+        "sample_count": 84944,
+        "sampling": "deterministic reservoir",
+        "unit": "ns"
+      },
+      "matched_by_street": [
+        35825,
+        48,
+        1,
+        0
+      ],
+      "missing_by_street": [
+        21026,
+        19239,
+        6259,
+        2546
+      ],
+      "seconds": 0.1645401,
+      "shape_mismatch_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shape_mismatch_is_fatal": true,
+      "source_actions": [
+        {
+          "actions": [
+            287,
+            238,
+            385,
+            209
+          ],
+          "decisions": 1119,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            962,
+            1330,
+            2111,
+            1077
+          ],
+          "decisions": 5480,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 0
+        },
+        {
+          "actions": [
+            2196,
+            2171,
+            4205,
+            2127
+          ],
+          "decisions": 10699,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "EMPTY_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            0,
+            16,
+            14,
+            6
+          ],
+          "decisions": 36,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 1
+        },
+        {
+          "actions": [
+            48,
+            2070,
+            4179,
+            2031
+          ],
+          "decisions": 8328,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 1
+        },
+        {
+          "actions": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "decisions": 1,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 2
+        },
+        {
+          "actions": [
+            76,
+            775,
+            1279,
+            693
+          ],
+          "decisions": 2823,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 2
+        },
+        {
+          "actions": [
+            68,
+            367,
+            602,
+            354
+          ],
+          "decisions": 1391,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 3
+        },
+        {
+          "actions": [
+            266,
+            213,
+            432,
+            255
+          ],
+          "decisions": 1166,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            1593,
+            1667,
+            2772,
+            1419
+          ],
+          "decisions": 7451,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 0
+        },
+        {
+          "actions": [
+            1941,
+            1923,
+            3812,
+            1915
+          ],
+          "decisions": 9591,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "EMPTY_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            0,
+            0,
+            2,
+            0
+          ],
+          "decisions": 2,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 1
+        },
+        {
+          "actions": [
+            173,
+            1602,
+            2984,
+            1510
+          ],
+          "decisions": 6269,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 1
+        },
+        {
+          "actions": [
+            74,
+            521,
+            854,
+            480
+          ],
+          "decisions": 1929,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 2
+        },
+        {
+          "actions": [
+            26,
+            203,
+            220,
+            205
+          ],
+          "decisions": 654,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 3
+        },
+        {
+          "actions": [
+            465,
+            189,
+            323,
+            391
+          ],
+          "decisions": 1368,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            2612,
+            1803,
+            1771,
+            1909
+          ],
+          "decisions": 8095,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 0
+        },
+        {
+          "actions": [
+            3434,
+            1736,
+            3371,
+            3341
+          ],
+          "decisions": 11882,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "EMPTY_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            0,
+            6,
+            0,
+            4
+          ],
+          "decisions": 10,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 1
+        },
+        {
+          "actions": [
+            751,
+            1229,
+            1159,
+            1503
+          ],
+          "decisions": 4642,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 1
+        },
+        {
+          "actions": [
+            209,
+            419,
+            348,
+            531
+          ],
+          "decisions": 1507,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 2
+        },
+        {
+          "actions": [
+            57,
+            157,
+            107,
+            180
+          ],
+          "decisions": 501,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 3
+        }
+      ],
+      "total_rake_ticks": 41128345,
+      "type": "summary",
+      "unknown_policy": "uniform",
+      "unknown_policy_applies": true
+    },
+    {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-10000.bin",
+      "sha256": "26b6552dfb6fa5887a2af501e6d8bdcb64feb4ab3f1011810d35800e02d967fa",
+      "type": "model_integrity",
+      "unchanged_after_evaluation": true
+    },
+    {
+      "accepted": true,
+      "action_count_categories": [
+        "fold",
+        "checkcall",
+        "raise",
+        "allin"
+      ],
+      "allin_category": "disjoint; includes all-in calls and all-in raises",
+      "arm": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-50000.bin",
+      "complete_hands": 49152,
+      "conservation_failures": 0,
+      "empty_export_weights_by_street": [
+        29691,
+        0,
+        0,
+        0
+      ],
+      "hero_decisions_by_street": [
+        56261,
+        18155,
+        5846,
+        2387
+      ],
+      "illegal_count": 0,
+      "latency": {
+        "count": 82649,
+        "max": 105500,
+        "p50": 500,
+        "p95": 800,
+        "p99": 1100,
+        "sample_count": 82649,
+        "sampling": "deterministic reservoir",
+        "unit": "ns"
+      },
+      "matched_by_street": [
+        45420,
+        425,
+        21,
+        3
+      ],
+      "missing_by_street": [
+        10841,
+        17730,
+        5825,
+        2384
+      ],
+      "seconds": 0.1778803,
+      "shape_mismatch_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shape_mismatch_is_fatal": true,
+      "source_actions": [
+        {
+          "actions": [
+            1577,
+            794,
+            1519,
+            1002
+          ],
+          "decisions": 4892,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            385,
+            579,
+            759,
+            372
+          ],
+          "decisions": 2095,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 0
+        },
+        {
+          "actions": [
+            2063,
+            2096,
+            4030,
+            2040
+          ],
+          "decisions": 10229,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "EMPTY_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            2,
+            84,
+            175,
+            93
+          ],
+          "decisions": 354,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 1
+        },
+        {
+          "actions": [
+            44,
+            1867,
+            3729,
+            1850
+          ],
+          "decisions": 7490,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 1
+        },
+        {
+          "actions": [
+            0,
+            4,
+            5,
+            6
+          ],
+          "decisions": 15,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 2
+        },
+        {
+          "actions": [
+            68,
+            705,
+            1232,
+            636
+          ],
+          "decisions": 2641,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 2
+        },
+        {
+          "actions": [
+            0,
+            0,
+            0,
+            3
+          ],
+          "decisions": 3,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 3
+        },
+        {
+          "actions": [
+            68,
+            334,
+            576,
+            345
+          ],
+          "decisions": 1323,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "KEY_MISSING",
+          "street": 3
+        },
+        {
+          "actions": [
+            1611,
+            915,
+            1640,
+            940
+          ],
+          "decisions": 5106,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            952,
+            956,
+            1585,
+            840
+          ],
+          "decisions": 4333,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 0
+        },
+        {
+          "actions": [
+            1730,
+            1795,
+            3413,
+            1739
+          ],
+          "decisions": 8677,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "EMPTY_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            0,
+            2,
+            11,
+            6
+          ],
+          "decisions": 19,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 1
+        },
+        {
+          "actions": [
+            170,
+            1481,
+            2811,
+            1438
+          ],
+          "decisions": 5900,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 1
+        },
+        {
+          "actions": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "decisions": 1,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 2
+        },
+        {
+          "actions": [
+            64,
+            477,
+            784,
+            456
+          ],
+          "decisions": 1781,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 2
+        },
+        {
+          "actions": [
+            23,
+            191,
+            196,
+            193
+          ],
+          "decisions": 603,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "KEY_MISSING",
+          "street": 3
+        },
+        {
+          "actions": [
+            2389,
+            786,
+            1146,
+            1410
+          ],
+          "decisions": 5731,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            1476,
+            1073,
+            930,
+            934
+          ],
+          "decisions": 4413,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 0
+        },
+        {
+          "actions": [
+            3120,
+            1572,
+            3039,
+            3054
+          ],
+          "decisions": 10785,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "EMPTY_EXPORT_WEIGHT",
+          "street": 0
+        },
+        {
+          "actions": [
+            0,
+            14,
+            22,
+            16
+          ],
+          "decisions": 52,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 1
+        },
+        {
+          "actions": [
+            702,
+            1153,
+            1059,
+            1426
+          ],
+          "decisions": 4340,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 1
+        },
+        {
+          "actions": [
+            0,
+            1,
+            2,
+            2
+          ],
+          "decisions": 5,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "MATCHED_EXPORT_WEIGHT",
+          "street": 2
+        },
+        {
+          "actions": [
+            202,
+            384,
+            320,
+            497
+          ],
+          "decisions": 1403,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 2
+        },
+        {
+          "actions": [
+            46,
+            148,
+            97,
+            167
+          ],
+          "decisions": 458,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "KEY_MISSING",
+          "street": 3
+        }
+      ],
+      "total_rake_ticks": 40793134,
+      "type": "summary",
+      "unknown_policy": "uniform",
+      "unknown_policy_applies": true
+    },
+    {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\average-50000.bin",
+      "sha256": "0e7ffb3b69915d14af6c8dfe3408739fe0fce0eb60f5083a489f185eae680788",
+      "type": "model_integrity",
+      "unchanged_after_evaluation": true
+    },
+    {
+      "accepted": true,
+      "action_count_categories": [
+        "fold",
+        "checkcall",
+        "raise",
+        "allin"
+      ],
+      "allin_category": "disjoint; includes all-in calls and all-in raises",
+      "arm": "uniform",
+      "complete_hands": 49152,
+      "conservation_failures": 0,
+      "empty_export_weights_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hero_decisions_by_street": [
+        56930,
+        19422,
+        6339,
+        2583
+      ],
+      "illegal_count": 0,
+      "latency": {
+        "count": 85274,
+        "max": 72700,
+        "p50": 0,
+        "p95": 100,
+        "p99": 100,
+        "sample_count": 85274,
+        "sampling": "deterministic reservoir",
+        "unit": "ns"
+      },
+      "matched_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "seconds": 0.0868668,
+      "shape_mismatch_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shape_mismatch_is_fatal": true,
+      "source_actions": [
+        {
+          "actions": [
+            3370,
+            3734,
+            6788,
+            3420
+          ],
+          "decisions": 17312,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_UNIFORM",
+          "street": 0
+        },
+        {
+          "actions": [
+            50,
+            2114,
+            4225,
+            2046
+          ],
+          "decisions": 8435,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_UNIFORM",
+          "street": 1
+        },
+        {
+          "actions": [
+            75,
+            786,
+            1304,
+            698
+          ],
+          "decisions": 2863,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_UNIFORM",
+          "street": 2
+        },
+        {
+          "actions": [
+            72,
+            372,
+            620,
+            360
+          ],
+          "decisions": 1424,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_UNIFORM",
+          "street": 3
+        },
+        {
+          "actions": [
+            3809,
+            3822,
+            7038,
+            3566
+          ],
+          "decisions": 18235,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_UNIFORM",
+          "street": 0
+        },
+        {
+          "actions": [
+            174,
+            1597,
+            2995,
+            1511
+          ],
+          "decisions": 6277,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_UNIFORM",
+          "street": 1
+        },
+        {
+          "actions": [
+            78,
+            527,
+            854,
+            480
+          ],
+          "decisions": 1939,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_UNIFORM",
+          "street": 2
+        },
+        {
+          "actions": [
+            28,
+            208,
+            215,
+            203
+          ],
+          "decisions": 654,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_UNIFORM",
+          "street": 3
+        },
+        {
+          "actions": [
+            6471,
+            3772,
+            5508,
+            5632
+          ],
+          "decisions": 21383,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_UNIFORM",
+          "street": 0
+        },
+        {
+          "actions": [
+            754,
+            1259,
+            1174,
+            1523
+          ],
+          "decisions": 4710,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_UNIFORM",
+          "street": 1
+        },
+        {
+          "actions": [
+            211,
+            425,
+            358,
+            543
+          ],
+          "decisions": 1537,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_UNIFORM",
+          "street": 2
+        },
+        {
+          "actions": [
+            59,
+            162,
+            109,
+            175
+          ],
+          "decisions": 505,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_UNIFORM",
+          "street": 3
+        }
+      ],
+      "total_rake_ticks": 41165748,
+      "type": "summary",
+      "unknown_policy": "uniform",
+      "unknown_policy_applies": false
+    },
+    {
+      "accepted": true,
+      "action_count_categories": [
+        "fold",
+        "checkcall",
+        "raise",
+        "allin"
+      ],
+      "allin_category": "disjoint; includes all-in calls and all-in raises",
+      "arm": "fold_free_check",
+      "complete_hands": 49152,
+      "conservation_failures": 0,
+      "empty_export_weights_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hero_decisions_by_street": [
+        48861,
+        2031,
+        1780,
+        1585
+      ],
+      "illegal_count": 0,
+      "latency": {
+        "count": 54257,
+        "max": 1500,
+        "p50": 0,
+        "p95": 100,
+        "p99": 100,
+        "sample_count": 54257,
+        "sampling": "deterministic reservoir",
+        "unit": "ns"
+      },
+      "matched_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "missing_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "seconds": 0.10963,
+      "shape_mismatch_by_street": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "shape_mismatch_is_fatal": true,
+      "source_actions": [
+        {
+          "actions": [
+            14619,
+            1489,
+            0,
+            0
+          ],
+          "decisions": 16108,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 0
+        },
+        {
+          "actions": [
+            31,
+            1473,
+            0,
+            0
+          ],
+          "decisions": 1504,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 1
+        },
+        {
+          "actions": [
+            112,
+            1378,
+            0,
+            0
+          ],
+          "decisions": 1490,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 2
+        },
+        {
+          "actions": [
+            158,
+            1251,
+            0,
+            0
+          ],
+          "decisions": 1409,
+          "field": "rank_price_tree",
+          "field_id": 0,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 3
+        },
+        {
+          "actions": [
+            16229,
+            155,
+            0,
+            0
+          ],
+          "decisions": 16384,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 0
+        },
+        {
+          "actions": [
+            47,
+            131,
+            0,
+            0
+          ],
+          "decisions": 178,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 1
+        },
+        {
+          "actions": [
+            42,
+            89,
+            0,
+            0
+          ],
+          "decisions": 131,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 2
+        },
+        {
+          "actions": [
+            31,
+            46,
+            0,
+            0
+          ],
+          "decisions": 77,
+          "field": "categorical_spend_budget",
+          "field_id": 1,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 3
+        },
+        {
+          "actions": [
+            16099,
+            270,
+            0,
+            0
+          ],
+          "decisions": 16369,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 0
+        },
+        {
+          "actions": [
+            143,
+            206,
+            0,
+            0
+          ],
+          "decisions": 349,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 1
+        },
+        {
+          "actions": [
+            52,
+            107,
+            0,
+            0
+          ],
+          "decisions": 159,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 2
+        },
+        {
+          "actions": [
+            35,
+            64,
+            0,
+            0
+          ],
+          "decisions": 99,
+          "field": "synthetic_stochastic_lag",
+          "field_id": 2,
+          "source": "BASELINE_FOLD_FREE_CHECK",
+          "street": 3
+        }
+      ],
+      "total_rake_ticks": 29191495,
+      "type": "summary",
+      "unknown_policy": "uniform",
+      "unknown_policy_applies": false
+    },
+    {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-10000.json",
+      "complete_hands": 49152,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          55312,
+          23623,
+          31689,
+          0
+        ],
+        [
+          16817,
+          39,
+          0,
+          16778
+        ],
+        [
+          5412,
+          0,
+          0,
+          5412
+        ],
+        [
+          2172,
+          0,
+          0,
+          2172
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 136100,
+        "p50": 1300,
+        "p95": 2300,
+        "p99": 3200
+      },
+      "seconds": 0.2010392,
+      "type": "summary"
+    },
+    {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-10000.json",
+      "consumed_sha256": {
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8",
+        "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-10000.json": "da18263f3e066d9f403fb805aa3f5332cd1f5a4461375fdf3b7d8fde7d69326e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-10000\\average.bin": "26b6552dfb6fa5887a2af501e6d8bdcb64feb4ab3f1011810d35800e02d967fa",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-10000\\average.bin.meta.json": "4a29cf22e664d73309f545f19e0e4eb6c235ded2dd167afbc99a4ddd2a92a994",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-10000\\raw.bin": "a1f4b4c9186146b6359270b3da64673f309045e6697308293f9bb2deceb14ae1",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-1000.bin": "96c66bc43063918ce9b1baebe4ee8caded7c6de65a7fac899417bf0993143bd9",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-10000.bin": "6765e84e992891f593bcaf095db5dab154ad12f0789d86d3fcc0089306a7fda5",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-2000.bin": "c034f7a67035f9f9b0c45aa8da3a89066f56f8d629948f30e672f378a83b1e95",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-3000.bin": "ce471eb80fee30ce03cf96af3314069d8d4835f715ad1d11ecd6125b77df2d67",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-4000.bin": "3a619ac849fdada3ad4427a0425cba069eded241917a97a18e458e7cd8429b08",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-5000.bin": "cfd55e7b44b957f502b56db31a4aa823ccf6fa5c508e885e12bfe0d5fa9bfc65",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-6000.bin": "7b91df446a17c657df57cddc2880098769d3ee97290269f26ae29e336ee76fb4",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-7000.bin": "082158f22abe90cffdd7c622a7edfbd89be4b5829df4362a88a1f6a2c8869114",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-8000.bin": "56517f49d9fcac3bd22fcaec47c680b15a4e14cd002b56211ff76d1874a3a50e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-9000.bin": "a84f0c92fed081249f90f0fbf8b30a32d70233c82b7de38a0d9c4ba86a92f9f3",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\raw-10000.bin": "a1f4b4c9186146b6359270b3da64673f309045e6697308293f9bb2deceb14ae1"
+      },
+      "type": "model_integrity",
+      "unchanged_after_evaluation": true
+    },
+    {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json",
+      "complete_hands": 49152,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          54813,
+          31340,
+          23473,
+          0
+        ],
+        [
+          15583,
+          384,
+          0,
+          15199
+        ],
+        [
+          5077,
+          14,
+          0,
+          5063
+        ],
+        [
+          2049,
+          2,
+          0,
+          2047
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 192600,
+        "p50": 12800,
+        "p95": 19800,
+        "p99": 29200
+      },
+      "seconds": 0.97206,
+      "type": "summary"
+    },
+    {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json",
+      "consumed_sha256": {
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200\\turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8",
+        "E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\manifest-50000.json": "1a347c0c9a7aca281b8b34c5926d7ba470c9d645fabf6b5fad49ed12eb8c89c5",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-10000\\raw.bin": "a1f4b4c9186146b6359270b3da64673f309045e6697308293f9bb2deceb14ae1",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-50000\\average.bin": "0e7ffb3b69915d14af6c8dfe3408739fe0fce0eb60f5083a489f185eae680788",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-50000\\average.bin.meta.json": "b3800f67a3df83df49def2f95dbf48fd2cc34c22ac5904b264c84d514a1157bf",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-50k-growth-v1\\run\\checkpoint-50000\\raw.bin": "bcbfccb617a354d9c36d157121cb295aed34a6c591a246b63e263628b7a4cb9d",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-1000.bin": "96c66bc43063918ce9b1baebe4ee8caded7c6de65a7fac899417bf0993143bd9",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-10000.bin": "6765e84e992891f593bcaf095db5dab154ad12f0789d86d3fcc0089306a7fda5",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-11000.bin": "01dcfb49473a068cf2ac81aa1c1bf8d8125b37924674b88c118e7cba6dde3382",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-12000.bin": "059e89d345d87f1ebf78385a972082e158a3b20b0a499de9c05e906fcbcb7f5d",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-13000.bin": "c0b963641a69326b4d0cc107908efcf982ad0fa925ac0645a98fad9961b5f3bd",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-14000.bin": "ce6efdff26dae94d2f4e05f53eab43c4c81d216501a780d0a8e61fa8a77c3a4d",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-15000.bin": "f7306b7a88a8d83c416e79e9ba56e162aaf82baf7c865f87f8ab1e3cb08b726e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-16000.bin": "06d09947981940e713abe235826da32706091cfbe243d3c24ec8364fad290613",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-17000.bin": "c9add3770f26ad0e111af075457a672899e2542245bf27ba37c55484b3fb1ced",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-18000.bin": "d37d6aba1759ac7d0955f7c6001ec7e0fe6e9c1e07a3bba784bd0b5cc5f5e044",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-19000.bin": "f252425b95300dbdbfad20043cda2a955d5c99288c22968f872afb1d98cf33be",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-2000.bin": "c034f7a67035f9f9b0c45aa8da3a89066f56f8d629948f30e672f378a83b1e95",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-20000.bin": "a3a29e9f00ec5dacaae59dfe42f75f0bc5df7b8e9bba40ec45846b072e4ea8a7",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-21000.bin": "8f2ff529d8f32f63891ac7c0998b958a93bfa5e7444e4bd3d95f077e9b019af7",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-22000.bin": "ca90b942b55f1a6f795ca11978589d9ab8a3a0a099d7d29a8465c33a9b561c5a",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-23000.bin": "f05917e4bab727d84bde85e26fb4338a1ae6ad849071c53b8b86f141d8f5d930",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-24000.bin": "3319378baf9e3e5881abca301fa9ffe52ef0178b87a79ecfbc0badcc0dfa54fa",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-25000.bin": "df231e633824e1afd0bb78eba9003f6230f78542f96a6150bef50692c3bc330e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-26000.bin": "66938b9d2ba2d1138c1dcf32d1f8b402665862684cc2e54c68104525425f4d07",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-27000.bin": "4ca99a35c5cba1d144bc2c65450a8b525f76cd8d0de6c3690d423ed3baeee40f",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-28000.bin": "0c3372bd801ac184cb26552662a469ba2552e881b81d49c77a3d837e088b72d9",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-29000.bin": "f4ba0d2f7d4da350bdc1083965ecc03528efc9861ecbc1f6900f617ad0414989",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-3000.bin": "ce471eb80fee30ce03cf96af3314069d8d4835f715ad1d11ecd6125b77df2d67",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-30000.bin": "c659ad7ce1c396e8d649636bf8b9616cf9bd00995c3bbc0955093b8212676c67",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-31000.bin": "66d39cd9aac2197c9e491bd5e406cc0d6690625adbca135c22f1d5b43e7df01e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-32000.bin": "22c4438f1dcdfefd9e54764afdb833b01ef9c529851931ea5adc6d282a4bcff2",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-33000.bin": "5aca55554f6fc0e2511b8ef52dec5c5a340823e9566656cb27da6a183a1e4150",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-34000.bin": "93b0bd9c618bf8e4270fe7d87f0cad2b4cccb427dcec2efe19de750bb55423d4",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-35000.bin": "75864e9b9986631db3a30a4cc70957f8ae381fcf8084561d2e66fe311c4e9a63",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-36000.bin": "5ab2c1cbe433a0632be5289a66dde5019c1f5b6a3b37e476fdcb4a5bf9c6d42e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-37000.bin": "1ef287c1002026ad95119e56663b8757a8dd78fbad3cb185ea50220008ad141e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-38000.bin": "5ed68ecbf0d1abace7cd147169b973914a523f01e8ef266b124c7a11f7af1d20",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-39000.bin": "c2fa59fd53ed4add9da1cfb04cea7fe99910ea8c184a4de3ef1203d53d82449c",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-4000.bin": "3a619ac849fdada3ad4427a0425cba069eded241917a97a18e458e7cd8429b08",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-40000.bin": "4744e3bb7186c9ce1ee10ee56799f8ea303197d646a1f31614a97706438dbcf4",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-41000.bin": "fe85967900e83857f075d43342af4fcec49920ae946308d961beb143a0a5f00b",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-42000.bin": "81beeb0a2ab4c55759ebb07f33234452b374cfb722c8711b3968502893474040",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-43000.bin": "031a950ecb72e2231c8ccd618429c479ba72ce21d0081b11bb1df327db399281",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-44000.bin": "695b54e7023ade21cfa98bedc9a0d6047a1ace20d7bafc5cd1c5a7318af8d783",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-45000.bin": "e7999e8b4f45a7f8c44527347d9daf2da5e5df3db13fc622e96cc3b9e3b28dae",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-46000.bin": "20b9b874ef65e5a20999378c1c45ec73ec9d0402d46876bcf61fdef78ddf868f",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-47000.bin": "949799887debf6fdf5d503839e0a4f21ef120f171f3da61a79a348bc22a8c8c9",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-48000.bin": "d9aee53aca7245f32e46f41d1a95ef5ccb37d7c5ba7ea8fae79a50dc65ed21bd",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-49000.bin": "7241b0360f7fd1d1857bc3235b824d508808cf697066347ab2047e94cf199b7e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-5000.bin": "cfd55e7b44b957f502b56db31a4aa823ccf6fa5c508e885e12bfe0d5fa9bfc65",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-50000.bin": "9a3956544ed04c54e66d86f728f7e2b4f89270e722599637bd0d58fe1eeffd07",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-6000.bin": "7b91df446a17c657df57cddc2880098769d3ee97290269f26ae29e336ee76fb4",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-7000.bin": "082158f22abe90cffdd7c622a7edfbd89be4b5829df4362a88a1f6a2c8869114",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-8000.bin": "56517f49d9fcac3bd22fcaec47c680b15a4e14cd002b56211ff76d1874a3a50e",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\policy-9000.bin": "a84f0c92fed081249f90f0fbf8b30a32d70233c82b7de38a0d9c4ba86a92f9f3",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\raw-10000.bin": "a1f4b4c9186146b6359270b3da64673f309045e6697308293f9bb2deceb14ae1",
+        "\\\\?\\E:\\eightzoom\\outputs\\zoom8-coverage-storage-v1\\lazy11\\raw-50000.bin": "bcbfccb617a354d9c36d157121cb295aed34a6c591a246b63e263628b7a4cb9d"
+      },
+      "type": "model_integrity",
+      "unchanged_after_evaluation": true
+    }
+  ],
+  "method": "Same2048independent deck clusters paired across sources/seats/arms. Nominal normal95%, singletraining seed11 only. Exact same native policies/rawproofs; onlypreflop averaging changes. No human claim."
+}

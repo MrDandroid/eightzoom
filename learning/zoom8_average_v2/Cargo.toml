@@ -10,6 +10,10 @@ path = "src/scale_main.rs"
 
 [workspace]
 
+[features]
+compact-average = []
+public-state = ["zoom8_mccfr/public-state"]
+
 [dependencies]
 zoom8_mccfr = { path = "../zoom8_mccfr" }
 serde = { version = "1", features = ["derive"] }
@@ -20,3 +24,11 @@ rayon = "1.12"
 
 [profile.test]
 opt-level = 2
+
+[[bin]]
+name = "lazy_replay"
+path = "src/lazy_replay.rs"
+
+[[bin]]
+name = "evaluate_lazy"
+path = "src/evaluate_lazy.rs"
