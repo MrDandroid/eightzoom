@@ -8,7 +8,8 @@ use zoom8_average_v2::{FrozenPolicy,Profile,lazy_average::{save_snapshot_new,tem
 use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::ResidentSnapshots};
 const SLOTS:usize=1<<26;
 const STEP:u64=1000;
-fn valid_target(n:u64)->bool{matches!(n,1000|10000|50000|100000|200000|300000|500000)}
+fn valid_target(n:u64)->bool{matches!(n,1000|10000|50000|100000|200000|300000|500000|1000000)}
+fn valid_allocation(n:usize,resume:bool)->bool{[1<<26,1<<27,1<<28,1<<29].contains(&n)&&(resume||n==SLOTS)}
 fn sha(p:&Path)->Result<String,String>{let mut f=File::open(p).map_err(|e|e.to_string())?;let mut h=ring::digest::Context::new(&ring::digest::SHA256);let mut b=[0;65536];loop{let n=f.read(&mut b).map_err(|e|e.to_string())?;if n==0{break;}h.update(&b[..n]);}Ok(h.finish().as_ref().iter().map(|b|format!("{b:02x}")).collect())}
 fn read(p:&Path)->Result<Value,String>{serde_json::from_reader(File::open(p).map_err(|e|e.to_string())?).map_err(|e|e.to_string())}
 fn write(p:&Path,v:&Value)->Result<(),String>{let mut f=OpenOptions::new().write(true).create_new(true).open(p).map_err(|e|e.to_string())?;serde_json::to_writer_pretty(&mut f,v).map_err(|e|e.to_string())?;f.write_all(b"\n").map_err(|e|e.to_string())?;f.sync_all().map_err(|e|e.to_string())}
@@ -111,7 +112,7 @@ fn cli()->Result<(),String>{
     if !valid_target(target)||![11,22,33].contains(&seed)||!(1..=36000).contains(&seconds){return Err("invalid seed/target/seconds".into());}
     let b=buckets.ok_or("requires --buckets")?;let out=out.ok_or("requires --out-dir")?;
     let allocation=slots.unwrap_or(if resume{read(&out.join("manifest.json"))?["runtime_allocation_slots"].as_u64().unwrap_or(SLOTS as u64)as usize}else{SLOTS});
-    if ![1<<26,1<<27,1<<28].contains(&allocation)||(!resume&&allocation!=SLOTS){return Err("unadmitted allocation; enlargement is resume-only".into());}
+    if !valid_allocation(allocation,resume){return Err("unadmitted allocation; enlargement is resume-only".into());}
     scale_memory::check(allocation,scale_memory::available_bytes()?)?;
     let m=rayon::ThreadPoolBuilder::new().num_threads(1).build().map_err(|e|e.to_string())?.install(||execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation))?;
     println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"]}));Ok(())
@@ -120,7 +121,11 @@ fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e
 #[cfg(test)]mod tests {
     use super::*;
     #[test]fn only_frozen_growth_boundaries_are_allowed(){
-        for n in [1000,10000,50000,100000,200000,300000,500000]{assert!(valid_target(n));}
-        for n in [0,999,1001,1000000]{assert!(!valid_target(n));}
+        for n in [1000,10000,50000,100000,200000,300000,500000,1000000]{assert!(valid_target(n));}
+        for n in [0,999,1001,1000001]{assert!(!valid_target(n));}
+    }
+    #[test]fn larger_store_is_resume_only_and_bounded(){
+        assert!(valid_allocation(1<<29,true));assert!(!valid_allocation(1<<29,false));
+        assert!(!valid_allocation(1<<30,true));assert!(valid_allocation(SLOTS,false));
     }
 }

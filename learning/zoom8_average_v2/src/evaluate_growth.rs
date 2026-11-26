@@ -10,7 +10,7 @@ fn validate_manifest(m:&Value)->Result<(),String>{
     let boundary=m["completed_boundary"].as_u64().ok_or("manifest boundary")?;
     let snapshots=m["snapshots"].as_array().ok_or("snapshots")?;
     if m["format"]!="zoom8-lazy-growth-v1"||m["information_mode"]!="legacy"||m["snapshot_every"]!=1000
-        ||![10000,50000,100000,200000,300000,500000].contains(&boundary)||snapshots.len()as u64*1000!=boundary
+        ||![10000,50000,100000,200000,300000,500000,1000000].contains(&boundary)||snapshots.len()as u64*1000!=boundary
         ||snapshots.iter().enumerate().any(|(i,s)|s["boundary"].as_u64()!=Some((i as u64+1)*1000))
         ||m["post_model"]["verified_native_boundary"].as_u64()!=Some(boundary)||m["post_model"]["scope"]!="postflop only"
         ||m["profile"]["seed"]!=m["seed"] {return Err("growth manifest lineage invalid".into());}
@@ -134,7 +134,7 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     assert!(bind(&p,&expected,&mut receipt).is_err());std::fs::remove_file(p).unwrap();
 }
 #[test]fn enlarged_growth_boundaries_require_complete_snapshot_lineage(){
-    for boundary in [300000u64,500000]{
+    for boundary in [300000u64,500000,1000000]{
         let mut m=json!({"format":"zoom8-lazy-growth-v1","information_mode":"legacy","completed_boundary":boundary,"snapshot_every":1000,"seed":11,"profile":{"seed":11},
             "snapshots":(1..=boundary/1000).map(|i|json!({"boundary":i*1000})).collect::<Vec<_>>(),
             "post_model":{"verified_native_boundary":boundary,"scope":"postflop only"},
