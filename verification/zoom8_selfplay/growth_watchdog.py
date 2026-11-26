@@ -37,7 +37,7 @@ def run(pid,created,phase=None):
     stop_name='guard-stop.json' if phase is None else phase+'-guard-stop.json'
     root=psutil.Process(pid)
     if root.create_time()!=created:raise RuntimeError('owned controller PID was reused')
-    allowed={'verification.zoom8_selfplay.corrected_growth','verification.zoom8_selfplay.growth200k','verification.zoom8_selfplay.growth300k','verification.zoom8_selfplay.growth500k'}
+    allowed={'verification.zoom8_selfplay.corrected_growth','verification.zoom8_selfplay.growth200k','verification.zoom8_selfplay.growth300k','verification.zoom8_selfplay.growth500k','verification.zoom8_selfplay.capacity1m'}
     if not allowed.intersection(root.cmdline()):raise RuntimeError('not the owned campaign')
     # A controller-spawned watchdog and its venv shim must outlive stopping
     # that controller. Otherwise it can kill itself and leave root suspended.
