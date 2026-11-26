@@ -88,3 +88,13 @@ authorizationgate was exercised and refused before build/modelloading.
 Fresh120minute compute request still pending. Main replay/controller/analysis
 are implemented and tested at unit/fixture level, but realendpoint identity,
 realmodelmemory, attribution and any strategyrepair remain unverified.
+
+Nov27 user explicitly replied "不设时间限制，去做吧" to the pending request.
+Time-only change: no aggregate deadline; keep14GiB RSS/40GiB cumulative files/
+4GiB available/80GiB free/no-training/zero API andserverfees. New authorization
+recorded with no_time_limit=true,deadline=null (no nonstandardJSONInfinity).
+Runtime normalizes this explicit flag to an infinite deadline for existing
+resource guards. Perprocess2hour stall protection remains operational only.
+New authorization regression observedRED(ValueError), thenGREEN;48Python
+tests pass. No policy math/model weights/source opponent changed. First combined
+docpatch failed validation and made no changes; corrected individually.

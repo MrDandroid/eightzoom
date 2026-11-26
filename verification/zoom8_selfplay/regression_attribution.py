@@ -13,14 +13,22 @@ def authorized_deadline(auth, now):
             or any(auth.get(k) != v for k,v in dict(disk_gib=40,rss_gib=14,api_dollars=0,server_dollars=0).items())):
         raise ValueError('explicit no-training compute approval required')
     start=auth.get('approved_epoch'); end=auth.get('deadline')
-    if (type(start) not in (int,float) or type(end) not in (int,float)
-            or not all(math.isfinite(x) for x in (start,end,now))
-            or not start <= now < end or not 0 < end-start <= 7200):
+    if (type(start) not in (int,float) or type(now) not in (int,float)
+            or not all(math.isfinite(x) for x in (start,now)) or now<start):
+        raise ValueError('invalid approval epoch')
+    if auth.get('no_time_limit') is True:
+        if end is not None:raise ValueError('unlimited approval has a contradictory deadline')
+        return math.inf
+    if (auth.get('no_time_limit') not in (None,False) or type(end) not in (int,float)
+            or not math.isfinite(end) or not now < end or not 0 < end-start <= 7200):
         raise ValueError('authorized diagnostic window missing/expired/over120min')
     return end
 
 
 def command_budget(remaining):
+    # Operational per-process stall guard; an explicitly unlimited campaign
+    # has no aggregate deadline and retains every RAM/disk/no-training limit.
+    if remaining==math.inf:return 7200,7185
     if not math.isfinite(remaining) or remaining <= 45:
         raise ValueError('insufficient authorized replay return margin')
     parent=min(7200,int(remaining-15))
@@ -214,11 +222,12 @@ def _environment(validate=True):
     if root.parent.resolve()!=Path('E:/eightzoom/outputs').resolve() or not root.name.startswith('zoom8-growth1m-v1-attribution'):
         raise ValueError('canonical attribution output root required')
     auth=json.loads((root/'authorization.json').read_bytes())
-    if validate: authorized_deadline(auth,time.time())
+    deadline=authorized_deadline(auth,time.time() if validate else auth.get('approved_epoch'))
     os.environ['ZOOM8_CORRECTED_GROWTH_ROOT']=str(root)
     from . import growth1m as g
-    if g.ROOT!=root or g.DEADLINE!=auth['deadline']:
+    if g.ROOT!=root or g.AUTHORIZATION!=auth:
         raise ValueError('supervision module imported with another frozen root')
+    g.DEADLINE=deadline
     g.setup()
     return root,auth,g
 
@@ -263,7 +272,7 @@ def run():
             time.sleep(.05)
         g.jobs.PARENT_CHECK=lambda:g.watchdog_health(watcher,log)
         sentinel=_child(root,g,'sentinel')
-        if auth['deadline']-time.time()<3*900+300:raise RuntimeError('insufficient time for complete3seed replay')
+        if g.DEADLINE-time.time()<3*900+300:raise RuntimeError('insufficient time for complete3seed replay')
         if g.added()+int(1.5*g.jobs.GIB)>40*g.jobs.GIB:raise RuntimeError('cannot reserve bounded replay files within cumulative40GiB')
         g.jobs.execute('build-attribution',['cargo','build','--release','--offline','--locked','--manifest-path',
             g.jobs.REPO/'learning/zoom8_average_v2/Cargo.toml','--bin','attribute_growth','--target-dir',g.BUILD,'-j','2'],600)
@@ -285,7 +294,7 @@ def run():
             if sha(dst)!=digest:raise ValueError('source changed during snapshot')
         cubes=[];observed=[]
         for i,seed in enumerate((11,22,33)):
-            remaining=auth['deadline']-time.time()
+            remaining=g.DEADLINE-time.time()
             if remaining<max([900,*observed])*(3-i)+180:raise RuntimeError('remaining3seed work cannot fit approved window')
             parent,native=command_budget(remaining)
             early=source/f'seed-{seed}/manifest-500000.json';late=source/f'seed-{seed}/manifest-1000000.json'
@@ -323,7 +332,7 @@ def run():
         for name in ('parent-watchdog-result.json','sentinel-watchdog-result.json'):
             p=root/name
             if p.exists():receipts.append(json.loads(p.read_bytes()))
-        if len(receipts)!=2 or any(r['stop'] for r in receipts) or time.time()>=auth['deadline']:
+        if len(receipts)!=2 or any(r['stop'] for r in receipts) or time.time()>=g.DEADLINE:
             outcome=dict(status='INCONCLUSIVE',reason='resource/deadline stop or missing monitor receipt',completed_seeds=finished)
         write_new(root/'replay-result.json',outcome)
 

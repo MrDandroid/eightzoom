@@ -21,8 +21,10 @@ implementation defects; do not force a source-specific monotonic winrate.
 - Same8players200BB,1/2/4Chip liveUTG,5%rake cap10BB,preflopexempt,BB200ticks.
 - Keep14GiB aggregate ownedRSS,>=4GiB available,40GiB cumulative physical
   artifacts including prior failedattempts/buildgrowth,>=80GiB Efree.
-- Existing absolute approval endsNov27 02:30China. New120minute no-training
-  compute extension requested asynchronously; no longreplay before approval.
+- User explicitly replied Nov27: "不设时间限制，去做吧". This supersedes the
+  prior02:30 cutoff and requested120minute aggregate window. No aggregate
+  deadline; retain all RAM/disk/no-training/zero-fee limits. Each process has
+  an operational stall timeout, not a new total-time cap.
 - Rejected: moretraining before cause; Fold/Teacher fallback substitutions to
   mask coverage; source-ID/hand-specific patches; post-result threshold changes.
 - Old final deals are now diagnostic-only. A fix needs a new frozen holdout;

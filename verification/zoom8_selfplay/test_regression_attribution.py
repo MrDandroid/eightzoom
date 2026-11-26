@@ -138,6 +138,17 @@ class AttributionTests(unittest.TestCase):
         for seconds in (30,0,float('nan')):
             with self.assertRaises(ValueError):budget(seconds)
 
+    def test_explicit_no_time_limit_keeps_all_resource_limits(self):
+        check=self.api('authorized_deadline')
+        auth=dict(explicit_time_approval=True,approved_epoch=100.,deadline=None,no_time_limit=True,
+                  disk_gib=40,rss_gib=14,no_training=True,api_dollars=0,server_dollars=0)
+        self.assertEqual(check(auth,1000000.),float('inf'))
+        self.assertEqual(a.command_budget(float('inf')),(7200,7185))
+        for key,value in [('no_time_limit',False),('deadline',7300.),('rss_gib',15),('disk_gib',41)]:
+            broken=dict(auth);broken[key]=value
+            with self.assertRaises(ValueError):check(broken,101.)
+        with self.assertRaises(ValueError):a.command_budget(float('-inf'))
+
     def test_watchdog_admits_only_known_owned_controller_modules(self):
         from . import growth_watchdog as watch
         self.assertTrue(hasattr(watch,'allowed_campaign'))
