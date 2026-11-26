@@ -60,7 +60,8 @@ fn live(manifest:&Path,buckets:&Path,slots:usize)->Result<Value,Box<dyn std::err
     let sched=Schedule{discount_interval:1000,lcfr_until:10000,prune_after:5000,prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000};
     let mut t=Trainer::with_store(profile.game.clone(),profile.sizing.clone(),sched,&tables,store,profile.seed);
     t.batch_size=1000;t.atomic_regret_updates=true;t.snapshot_after=10000;t.snapshot_every=10000;
-    let sums=ResidentSnapshots::load(&t.store,Some(Path::new(m["post_sums"]["path"].as_str().unwrap())))?;
+    let mut sums=ResidentSnapshots::load(&t.store,Some(Path::new(m["post_sums"]["path"].as_str().unwrap())))?;
+    sums.reserve_arena(slots)?;
     let archive=Archive::load(Path::new(m["storage_archive"]["path"].as_str().unwrap()),&profile,4*1024*1024*1024)?;
     archive.verify_prefix(archive.frame_count())?;let builder=Builder::resume(&archive)?;
     let origin=profile.source_parent.split("|schedule=").next().ok_or("origin")?;
@@ -70,7 +71,7 @@ fn live(manifest:&Path,buckets:&Path,slots:usize)->Result<Value,Box<dyn std::err
     // Hold all simultaneously, including source archive and resumed builder.
     std::thread::sleep(std::time::Duration::from_secs(3));
     let row=json!({"status":"passed","slots":slots,"infosets":t.store.infosets(),"used_slots":t.store.used_slots(),"post_snapshots":sums.count(),
-        "preflop_snapshots":archive.frame_count(),"archive":archive.report(),"frozen_policy_fingerprint":frozen.fingerprint(),"live_components_held_seconds":3,
+        "preflop_snapshots":archive.frame_count(),"archive":archive.report(),"frozen_policy_fingerprint":frozen.fingerprint(),"live_components_held_seconds":3,"snapshot_reserved_slots":sums.reserved_slots(),
         "iterations":0,"traversals":0,"regret_updates":0,"seconds":start.elapsed().as_secs_f64(),"source_manifest_sha256":original});
     drop(builder);drop(archive);drop(sums);drop(frozen);drop(t);drop(tables);
     if sha(manifest)?!=original{return Err("manifest changed".into())}Ok(row)

@@ -2,6 +2,31 @@ import unittest
 from . import growth1m as g
 
 class ControlledMillion(unittest.TestCase):
+    def test_disappearing_build_temp_retries_without_freshening_missing_sample(self):
+        from .growth_watchdog import DiskSampler
+        import time
+        calls=[]
+        def query():
+            calls.append(1)
+            if len(calls)==1:raise FileNotFoundError('temporary compiler directory disappeared')
+            return {'added':123,'free':456}
+        sampler=DiskSampler(query)
+        try:
+            time.sleep(.2)
+            self.assertIsNone(sampler.error)
+            self.assertEqual(sampler.latest['added'],123)
+            self.assertGreaterEqual(len(calls),2)
+        finally:sampler.close()
+    def test_persistently_missing_paths_still_fail_closed(self):
+        from .growth_watchdog import DiskSampler
+        import time
+        def missing():raise FileNotFoundError('missing root')
+        sampler=DiskSampler(missing)
+        try:
+            time.sleep(.35)
+            self.assertIsNotNone(sampler.error)
+            self.assertIsNone(sampler.latest)
+        finally:sampler.close()
     def test_new_disk_limit_preserves_ram_and_deadline_guards(self):
         args=dict(now=g.OLD_DEADLINE-1,rss=0,available=5*g.jobs.GIB,free=90*g.jobs.GIB,added=30*g.jobs.GIB)
         self.assertIsNone(g.campaign_guard(**args))

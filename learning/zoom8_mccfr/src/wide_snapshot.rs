@@ -213,6 +213,16 @@ impl ResidentSnapshots {
     pub fn count(&self) -> usize {
         self.used.len()
     }
+    /// Reserve virtual capacity once while the restored state is still small.
+    /// Length, values, coverage, quantization and serialization are unchanged.
+    /// Subsequent folds up to the admitted Store arena cannot reallocate sums.
+    pub fn reserve_arena(&mut self, capacity: usize) -> io::Result<()> {
+        if capacity < self.sums.len() {
+            return Err(invalid_data("snapshot reservation smaller than coverage"));
+        }
+        self.sums.try_reserve_exact(capacity-self.sums.len()).map_err(io::Error::other)
+    }
+    pub fn reserved_slots(&self) -> usize { self.sums.capacity() }
     pub fn fold(&mut self, store: &Store) -> io::Result<()> {
         let used = store.used_slots();
         if used < self.sums.len() as u64 || used > store.capacity() as u64 {
@@ -393,4 +403,34 @@ pub fn export_average_in_place(
     sums_path: Option<&Path>,
 ) -> io::Result<ExportReport> {
     export_with_mode(store, sums_path, ExportMode::AverageOrUniform)
+}
+
+#[cfg(test)]
+mod reservation_tests {
+    use super::*;
+    #[test]
+    fn reserved_growth_preserves_pointer_and_exact_snapshot_bytes() {
+        let store=Store::new(1024);
+        let first=store.infoset(1,1,2,1,false);
+        store.regrets(first)[0].store(3,Relaxed);
+        store.regrets(first)[1].store(1,Relaxed);
+        let mut control=ResidentSnapshots::load(&store,None).unwrap();
+        let mut reserved=ResidentSnapshots::load(&store,None).unwrap();
+        reserved.reserve_arena(store.capacity()).unwrap();
+        let ptr=reserved.sums.as_ptr();
+        for h in 2..32 {
+            let slot=store.infoset(h,1,3,1,false);
+            store.regrets(slot)[1].store(h as i32,Relaxed);
+            control.fold(&store).unwrap();reserved.fold(&store).unwrap();
+            assert_eq!(reserved.sums.as_ptr(),ptr);
+            assert_eq!(reserved.sums,control.sums);assert_eq!(reserved.used,control.used);
+        }
+        let mut a=Vec::new();let mut b=Vec::new();
+        write_header(&mut a,&control.used,None).unwrap();write_payload(&mut a,&control.sums).unwrap();
+        write_header(&mut b,&reserved.used,None).unwrap();write_payload(&mut b,&reserved.sums).unwrap();
+        assert_eq!(a,b);
+        assert!(reserved.reserve_arena(reserved.sums.len()-1).is_err());
+        assert!(reserved.reserve_arena(usize::MAX).is_err());
+        assert_eq!(reserved.sums,control.sums);assert_eq!(reserved.used,control.used);
+    }
 }

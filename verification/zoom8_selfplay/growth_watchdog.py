@@ -23,8 +23,17 @@ class DiskSampler:
     def __init__(self,query):
         self.latest=None;self.error=None;self.started=time.time();self.done=threading.Event()
         def sample():
+            vanished=0
             while not self.done.is_set():
-                try:self.latest=query()|{'epoch':time.time()}
+                try:
+                    self.latest=query()|{'epoch':time.time()};vanished=0
+                except FileNotFoundError as e:
+                    # Rename/delete of compiler/checkpoint temporaries races a
+                    # metadata walk. Retry the entire charge, never count zero
+                    # or refresh a stale sample. Persistent loss still fails.
+                    vanished+=1
+                    if vanished>=5:self.error=str(e);return
+                    self.done.wait(.05);continue
                 except BaseException as e:self.error=str(e);return
                 self.done.wait(.5)
         self.thread=threading.Thread(target=sample,daemon=True);self.thread.start()

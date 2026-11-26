@@ -45,6 +45,7 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     let store=if resume{let proof=&m["raw_proofs"][completed.to_string()];let raw=Path::new(proof["path"].as_str().ok_or("raw path")?);if sha(raw)?!=proof["sha256"].as_str().ok_or("raw SHA")?{return Err("raw changed".into());}zoom8_mccfr::io::load_with_fixed_geometry(raw,allocation,allocation/2).map_err(|e|e.to_string())?}else{Store::new(allocation)};
     let mut t=native(game,sizing,&tables,store,seed,deadline);
     let mut post=ResidentSnapshots::load(&t.store,if resume{Some(Path::new(m["post_sums"]["path"].as_str().ok_or("post sums path")?))}else{None}).map_err(|e|e.to_string())?;
+    if allocation==1<<29 {post.reserve_arena(allocation).map_err(|e|e.to_string())?;}
     if resume&&sha(Path::new(m["post_sums"]["path"].as_str().unwrap()))?!=m["post_sums"]["sha256"].as_str().ok_or("post sums SHA")?{return Err("post sums changed".into());}
     if post.count()as u64!=completed/10000{return Err("post snapshot count mismatch".into());}
     let origin=format!("zoom8-scale-from-empty-store/config-sha256-{origin_sha}");

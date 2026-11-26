@@ -58,13 +58,17 @@ def supervise(mode,pid,created):
         watch.guard=lambda **kw:watchdog_health(SimpleNamespace(poll=lambda:None),ROOT/('audit-watchdog.jsonl'if audit else 'parent-watchdog.jsonl'))or campaign_guard(**kw)
     phase={'sentinel':'sentinel','audit-sentinel':'audit-sentinel','audit-watchdog':'audit'}.get(mode)
     watch.run(pid,created,phase=phase)
-def audit_supervised():
+def audit_supervised(reservation=False):
     setup();watcher=child('audit-watchdog');start=time.monotonic();log=ROOT/'audit-watchdog.jsonl'
     while not log.exists()or not log.stat().st_size:
         if watcher.poll()is not None or time.monotonic()-start>10:raise RuntimeError('audit monitor startup failed')
         time.sleep(.05)
     jobs.PARENT_CHECK=lambda:watchdog_health(watcher,log);sentinel=child('audit-sentinel')
-    try:jobs.execute('independent-result-audit',[sys.executable,'-X','utf8','-m','verification.zoom8_selfplay.audit_growth1m'],max(1,int(DEADLINE-time.time()-30)))
+    try:
+        if reservation:
+            jobs.execute('reservation-build',['cargo','build','--release','--offline','--locked','--manifest-path',jobs.REPO/'learning/zoom8_average_v2/Cargo.toml','--bin','capacity_verify','--target-dir',BUILD,'-j','2'],600)
+            jobs.execute('reservation-live',[BUILD/'release/capacity_verify.exe','live',SOURCE/'seed-33/manifest-500000.json',1<<29,BUCKETS,'-','-',ROOT/'reservation-live.json'],600)
+        else:jobs.execute('independent-result-audit',[sys.executable,'-X','utf8','-m','verification.zoom8_selfplay.audit_growth1m'],max(1,int(DEADLINE-time.time()-30)))
     finally:
         atomic('audit-completion.json',dict(epoch=time.time()));watcher.wait(timeout=15);sentinel.wait(timeout=15)
     for p in ['audit-watchdog-result.json','audit-sentinel-watchdog-result.json']:
@@ -185,4 +189,5 @@ def run():
 if __name__=='__main__':
     if sys.argv[1]=='run':run()
     elif sys.argv[1]=='audit':audit_supervised()
+    elif sys.argv[1]=='reserve-check':audit_supervised(reservation=True)
     else:supervise(sys.argv[1],int(sys.argv[2]),float(sys.argv[3]))
