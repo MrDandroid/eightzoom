@@ -80,7 +80,7 @@ def verify_lineage(old,new,seed):
     if new['last_session']['resume_from']!=REFERENCE or new['last_session']['additional_iterations']!=TARGET-REFERENCE:raise ValueError('resume lineage')
     if new['runtime_allocation_slots']!=1<<28 or new['storage_archive']['verified_snapshots']!=300:raise ValueError('allocator/archive lineage')
 
-def verify_verdict(early,late,fold,reported):
+def verify_verdict(early,late,fold,reported,practical=25):
     difference=late-early;pooled=paired_ci(difference)
     source={}
     for i,f in enumerate(FIELDS):
@@ -89,11 +89,11 @@ def verify_verdict(early,late,fold,reported):
         source[f]=dict(net_bb100=point,ci95=[point-1.96*se,point+1.96*se])
     fold_diff=paired_ci(late-np.stack([fold]*3))
     positive=sum(float(difference[i].mean())>0 for i in range(3))
-    growth=pooled['net_bb100']>=25 and pooled['ci95'][0]>0 and positive>=2
+    growth=pooled['net_bb100']>=practical and pooled['ci95'][0]>0 and positive>=2
     adverse=any(v['ci95'][1]<0 for v in source.values())
     risk=tail_decision(tail_contrast(late.astype(float)/200,early.astype(float)/200))
     passed=growth and not adverse and fold_diff['ci95'][1]>=0 and risk=='NO_OBSERVED_REGRESSION'
-    conclusion='PASS' if passed else 'FAIL' if pooled['ci95'][1]<25 or adverse or fold_diff['ci95'][1]<0 or risk=='SIGNIFICANT_REGRESSION' else 'INCONCLUSIVE'
+    conclusion='PASS' if passed else 'FAIL' if pooled['ci95'][1]<practical or adverse or fold_diff['ci95'][1]<0 or risk=='SIGNIFICANT_REGRESSION' else 'INCONCLUSIVE'
     expected=dict(conclusion=conclusion,growth_evidence_pass=bool(growth),quality_promotion_pass=bool(passed))
     if any(reported.get(k)!=v for k,v in expected.items()):raise ValueError('provisional verdict differs from independent raw-tick gates')
     return expected|dict(by_source=source,late_minus_fold=fold_diff,tail_decision=risk,positive_seeds=positive)

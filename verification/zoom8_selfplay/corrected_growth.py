@@ -20,8 +20,9 @@ SEEDS=(11,22,33)
 STAGES=(10000,50000,100000,200000)
 PARENT_CHECK=None
 
-def guard(*,now,rss,available,free,added):
-    if now>=DEADLINE:return 'absolute13:00China deadline'
+def guard(*,now,rss,available,free,added,deadline=None):
+    endpoint=DEADLINE if deadline is None else deadline
+    if now>=endpoint:return 'absolute authorized deadline'
     if rss>14*GIB:return '14GiB process-tree RSS'
     if available<4*GIB:return '4GiB availableRAM'
     if free<80*GIB:return '80GiB free disk'

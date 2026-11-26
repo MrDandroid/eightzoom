@@ -1,5 +1,5 @@
 """External guard for the owned campaign parent, including parent-side scoring."""
-import json,sys,time,shutil
+import json,sys,time,shutil,threading
 from pathlib import Path
 import psutil
 from .corrected_growth import ROOT,BUILD,guard,added
@@ -14,22 +14,47 @@ def stop_verdict(reason,completed,prior,stage=200000):
         **{f'completed{stage//1000}kseeds':sorted(completed)},
         prior_provisional_conclusion=prior.get('conclusion'),provisional_pass_overridden=True)
 
-def run(pid,created):
+def read_completion(path):
+    try:return json.loads(path.read_bytes())
+    except (FileNotFoundError,json.JSONDecodeError):return None
+
+class DiskSampler:
+    """Slow per-file metadata IO must not block deadline/RAM/heartbeat checks."""
+    def __init__(self,query):
+        self.latest=None;self.error=None;self.started=time.time();self.done=threading.Event()
+        def sample():
+            while not self.done.is_set():
+                try:self.latest=query()|{'epoch':time.time()}
+                except BaseException as e:self.error=str(e);return
+                self.done.wait(.5)
+        self.thread=threading.Thread(target=sample,daemon=True);self.thread.start()
+    def close(self):self.done.set()
+
+def run(pid,created,phase=None):
+    if phase not in [None,'safety','audit','sentinel','audit-sentinel']:raise ValueError('unknown monitor phase')
+    prefix='parent-watchdog' if phase is None else phase+'-watchdog'
+    completion_name='audit-completion.json' if phase in ['audit','audit-sentinel'] else 'completion.json'
+    stop_name='guard-stop.json' if phase is None else phase+'-guard-stop.json'
     root=psutil.Process(pid)
     if root.create_time()!=created:raise RuntimeError('owned controller PID was reused')
-    allowed={'verification.zoom8_selfplay.corrected_growth','verification.zoom8_selfplay.growth200k','verification.zoom8_selfplay.growth300k'}
+    allowed={'verification.zoom8_selfplay.corrected_growth','verification.zoom8_selfplay.growth200k','verification.zoom8_selfplay.growth300k','verification.zoom8_selfplay.growth500k'}
     if not allowed.intersection(root.cmdline()):raise RuntimeError('not the owned campaign')
     # A controller-spawned watchdog and its venv shim must outlive stopping
     # that controller. Otherwise it can kill itself and leave root suspended.
     own=psutil.Process();protected={(p.pid,p.create_time()) for p in [own,*own.parents()] if p.pid!=pid}
     peak=0;low=2**64;stop=None;identities={(pid,created):root}
-    with (ROOT/'parent-watchdog.jsonl').open('x') as out:
+    budget=json.loads((ROOT/'budget.json').read_bytes()) if (ROOT/'budget.json').exists() else {}
+    sampler=DiskSampler(lambda:dict(added=added(),free=shutil.disk_usage(ROOT).free))
+    with (ROOT/(prefix+'.jsonl')).open('x') as out:
         while root.is_running() and root.create_time()==created:
+            disk=sampler.latest or dict(added=budget.get('prior_allocated_bytes',0)+(1<<30),free=budget.get('disk_min',80<<30),epoch=sampler.started)
+            disk_age=time.time()-disk['epoch']
+            io_problem=('disk sample failure: '+sampler.error) if sampler.error else 'disk sample stale60s' if disk_age>60 else None
             completion_stop=None
-            if (ROOT/'completion.json').exists():
+            completion=read_completion(ROOT/completion_name)
+            if completion is not None:
                 # A late publication must not bypass the last deadline poll.
-                completion=json.loads((ROOT/'completion.json').read_bytes())
-                completion_stop=guard(now=completion['epoch'],rss=peak,available=low,free=shutil.disk_usage(ROOT).free,added=added())
+                completion_stop=io_problem or guard(now=completion['epoch'],rss=peak,available=low,free=disk['free'],added=disk['added'])
                 if completion_stop is None:break
             for p in list(identities.values()):
                 try:
@@ -41,8 +66,10 @@ def run(pid,created):
                     if p.is_running() and p.create_time()==c_time:rss+=p.memory_info().rss;live.append(p)
                 except psutil.NoSuchProcess:pass
             ram=psutil.virtual_memory().available;peak=max(peak,rss);low=min(low,ram)
-            stop=completion_stop or guard(now=time.time(),rss=rss,available=ram,free=shutil.disk_usage(ROOT).free,added=added())
-            out.write(json.dumps(dict(epoch=time.time(),tree_rss_including_controller=rss,available_ram=ram,owned_processes=len(live),stop=stop))+'\n');out.flush()
+            disk_free=disk['free'];disk_added=disk['added']
+            stop=completion_stop or io_problem or guard(now=time.time(),rss=rss,available=ram,free=disk_free,added=disk_added)
+            out.write(json.dumps(dict(epoch=time.time(),tree_rss_including_controller=rss,available_ram=ram,owned_processes=len(live),
+                added_bytes=disk_added,free_disk=disk_free,disk_sample_age_seconds=disk_age,disk_sample_pending=sampler.latest is None,stop=stop))+'\n');out.flush()
             if stop:
                 completed=[]
                 for file in ROOT.glob('lineage-*.json'):
@@ -53,7 +80,7 @@ def run(pid,created):
                 try:prior=json.loads((ROOT/'result.json').read_bytes())
                 except (OSError,ValueError):prior={}
                 protocol=json.loads((ROOT/'protocol-initial.json').read_bytes()) if (ROOT/'protocol-initial.json').exists() else {}
-                write_new(ROOT/'guard-stop.json',stop_verdict(stop,completed,prior,stage=protocol.get('target_stage',200000)))
+                write_new(ROOT/stop_name,stop_verdict(stop,completed,prior,stage=protocol.get('target_stage',200000)))
                 root.suspend()
                 for p in root.children(recursive=True):identities.setdefault((p.pid,p.create_time()),p)
                 for p_id,c_time in stop_order(list(identities),protected,(pid,created)):
@@ -63,6 +90,7 @@ def run(pid,created):
                     except psutil.NoSuchProcess:pass
                 break
             time.sleep(.5)
-    write_new(ROOT/'parent-watchdog-result.json',dict(stop=stop,peak_tree_rss_including_controller=peak,min_available_ram=low,target_pid=pid,target_created=created,finished_epoch=time.time()))
+    sampler.close()
+    write_new(ROOT/(prefix+'-result.json'),dict(stop=stop,peak_tree_rss_including_controller=peak,min_available_ram=low,target_pid=pid,target_created=created,finished_epoch=time.time()))
 
 if __name__=='__main__':run(int(sys.argv[1]),float(sys.argv[2]))
