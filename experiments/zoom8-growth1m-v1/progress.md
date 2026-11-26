@@ -92,3 +92,52 @@ secondattempt1MrawSHA, then all3seeds, newonce-onlyformal and supervised audit.
 After main session exits: set ZOOM8_CORRECTED_GROWTH_ROOT to r3 and run
 python -X utf8 -u -m verification.zoom8_selfplay.growth1m audit before02:30.
 No new blind deals in audit. If incomplete, report INCONCLUSIVE and resources.
+
+23:37 thirdattempt seeds11/22 both completed full1M checkpoint/export/lineage.
+Nativejob wall6311.437/6317.375seconds, peaks14326067200/14302560256bytes,
+no guardstop. Each has100postflopsums and1000preflopframes, first500metadata
+unchanged. Seed11raw matches retained secondattempt1MrawSHA byte-for-byte;
+the old truncatedpostsum prefix also matches the recovered fullsum prefix.
+Proof JSONs retained under r3. These prove deterministic replay, not strength.
+Seed33 automatically resumed original500k and has reached509k. Cumulative
+charge34259603933bytes includes all failedattempts; nextseed admission passed.
+Inspected canonical debug/incremental cache in case space was needed, but
+NO cache/model/checkpoint was deleted. Formalreturns not yet started.
+
+Nov27 01:20 all3 full1M checkpoints/export/lineage passed. Native continuation
+and IO wall6311.437/6317.375/6319.860seconds; thirdjob peak13971742720bytes.
+Each adds500kiterations and4Mplayertraversals; total1.5Mnewiterations/12Mnew
+playertraversals, excluding failed repeatedwork. No paidservices used.
+Commonprobes completed108.73seconds. Samepostflopqueries across3seeds:
+500k positive1178/3846flop,272/1482turn,84/801river;1M1525/3846,
+394/1482,160/801 respectively. Bothemptycounts0; remainingqueries missing.
+Raw common-probes.jsonl and derived coverage-summary.json retained in r3.
+Nov27 01:26 fresh regressions:106Rust+34Python, allpassed,0filteredout.
+Nov27 01:40 finaldevelopmentarm dev33-1M in progress. Nativefullgame loops
+in completed256clusterarms report0illegal/0conservationerrors; startup/IO
+cost83-89seconds for500k and283-294seconds for1M. Not formalstrength evidence.
+Active session still28385. After main finishes MUST run supervised audit;
+authorization hardstop remains02:30China,40GiBcumulative,14GiBRSS,0fees.
+
+Nov27 02:02 maincompleted;02:07 independentaudit completed264.95seconds,
+exit0. Bothmainmonitors andbothauditmonitors stop=null. Frozeninputs unchanged.
+8192independentfull-dealclusters, onceperarm,1179648learnedpolicyhands plus
+393216controlhands=1572864completeformalhands. Noformalprofitreruns.0illegal,
+0conservationerrors. Integers-tick audit exactly matches primary and sourceCIs.
+Research verdict FAIL promotion:1Mminus500k+57.250177[40.423303,74.077051],
+positive3seeds(+63.421611,+53.424324,+54.904597). Growth evidence passes;
+categorical_spend_budgetdelta-18.199079[-29.733902,-6.664255] triggers frozen
+adverse-source veto. Rankprice delta+134.230632[109.675679,158.785584] but1M
+absolute still-702.295520BB/100; stochasticLAGdelta+55.718979[14.043732,97.394226].
+1Moverall156.079730 vs500k98.829553. NoTeachercomparison/humanstrengthclaim.
+BothCVaR10/worst10mean/worsthand=-200BB: floor-saturated tailmetric is NOT
+evidence of controlledtailrisk, despite noobservedregression on thismetric.
+Effectivecampaignpeak13.43972GiB, minavailable8.00430GiB; all priorcosts remain
+charged, deliverycharge39684731982bytes(~36.96GiB). Effectivecontinuation+IO
+18948.672seconds (~5h16min) across3seeds; priorfailedwork NOT extraindependence.
+Originalfailedattempts remain preserved and describedabove.
+delivery.json hascompleteartifact/modelSHAcatalog; reproduce_primary.py is
+read-only and was executed successfully, no newdeals/training/overwrites.
+experiments/zoom8-growth1m-v1/result.json contains compact tracked evidence.
+Allmilestoneworkfinished within02:30. Keepcodex/zoom8-growth1m-v1 isolated;
+no practicepromotion, no furthertraining/server/API/newmilestone authorized.
