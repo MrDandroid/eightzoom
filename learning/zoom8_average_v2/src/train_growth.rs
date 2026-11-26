@@ -8,7 +8,7 @@ use zoom8_average_v2::{FrozenPolicy,Profile,lazy_average::{save_snapshot_new,tem
 use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::ResidentSnapshots};
 const SLOTS:usize=1<<26;
 const STEP:u64=1000;
-fn valid_target(n:u64)->bool{matches!(n,1000|10000|50000|100000|200000)}
+fn valid_target(n:u64)->bool{matches!(n,1000|10000|50000|100000|200000|300000|500000)}
 fn sha(p:&Path)->Result<String,String>{let mut f=File::open(p).map_err(|e|e.to_string())?;let mut h=ring::digest::Context::new(&ring::digest::SHA256);let mut b=[0;65536];loop{let n=f.read(&mut b).map_err(|e|e.to_string())?;if n==0{break;}h.update(&b[..n]);}Ok(h.finish().as_ref().iter().map(|b|format!("{b:02x}")).collect())}
 fn read(p:&Path)->Result<Value,String>{serde_json::from_reader(File::open(p).map_err(|e|e.to_string())?).map_err(|e|e.to_string())}
 fn write(p:&Path,v:&Value)->Result<(),String>{let mut f=OpenOptions::new().write(true).create_new(true).open(p).map_err(|e|e.to_string())?;serde_json::to_writer_pretty(&mut f,v).map_err(|e|e.to_string())?;f.write_all(b"\n").map_err(|e|e.to_string())?;f.sync_all().map_err(|e|e.to_string())}
@@ -120,7 +120,7 @@ fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e
 #[cfg(test)]mod tests {
     use super::*;
     #[test]fn only_frozen_growth_boundaries_are_allowed(){
-        for n in [1000,10000,50000,100000,200000]{assert!(valid_target(n));}
+        for n in [1000,10000,50000,100000,200000,300000,500000]{assert!(valid_target(n));}
         for n in [0,999,1001,1000000]{assert!(!valid_target(n));}
     }
 }

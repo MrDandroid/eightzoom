@@ -18,6 +18,7 @@ BUCKETS=Path('E:/eightzoom/data/eightzoom-real-v1-20261124/buckets-200')
 OLD=Path('E:/eightzoom/outputs/zoom8-coverage-storage-v1')
 SEEDS=(11,22,33)
 STAGES=(10000,50000,100000,200000)
+PARENT_CHECK=None
 
 def guard(*,now,rss,available,free,added):
     if now>=DEADLINE:return 'absolute13:00China deadline'
@@ -41,9 +42,14 @@ def pooled_contrast(left,right):
 def admit(current,per_seed_next,reserve):
     return current+3*per_seed_next+reserve<=20*GIB
 
-def added():return unique_bytes(ROOT)+max(0,unique_bytes(BUILD)-json.loads((ROOT/'budget.json').read_bytes())['build_baseline'])
+def added():
+    prior=json.loads((ROOT/'prior-charge.json').read_bytes())['bytes'] if (ROOT/'prior-charge.json').exists() else 0
+    return prior+unique_bytes(ROOT)+max(0,unique_bytes(BUILD)-json.loads((ROOT/'budget.json').read_bytes())['build_baseline'])
 
 def check(rss=0):
+    if PARENT_CHECK:
+        problem=PARENT_CHECK()
+        if problem:return problem
     return guard(now=time.time(),rss=rss,available=psutil.virtual_memory().available,
         free=shutil.disk_usage(ROOT).free,added=added()) or ('userSTOP' if (ROOT/'STOP').exists() else None)
 
