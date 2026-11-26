@@ -39,6 +39,10 @@ class DiskSampler:
         self.thread=threading.Thread(target=sample,daemon=True);self.thread.start()
     def close(self):self.done.set()
 
+def allowed_campaign(args):
+    allowed={'verification.zoom8_selfplay.corrected_growth','verification.zoom8_selfplay.growth200k','verification.zoom8_selfplay.growth300k','verification.zoom8_selfplay.growth500k','verification.zoom8_selfplay.capacity1m','verification.zoom8_selfplay.growth1m','verification.zoom8_selfplay.regression_attribution'}
+    return bool(allowed.intersection(args))
+
 def run(pid,created,phase=None):
     if phase not in [None,'safety','audit','sentinel','audit-sentinel']:raise ValueError('unknown monitor phase')
     prefix='parent-watchdog' if phase is None else phase+'-watchdog'
@@ -46,8 +50,7 @@ def run(pid,created,phase=None):
     stop_name='guard-stop.json' if phase is None else phase+'-guard-stop.json'
     root=psutil.Process(pid)
     if root.create_time()!=created:raise RuntimeError('owned controller PID was reused')
-    allowed={'verification.zoom8_selfplay.corrected_growth','verification.zoom8_selfplay.growth200k','verification.zoom8_selfplay.growth300k','verification.zoom8_selfplay.growth500k','verification.zoom8_selfplay.capacity1m','verification.zoom8_selfplay.growth1m'}
-    if not allowed.intersection(root.cmdline()):raise RuntimeError('not the owned campaign')
+    if not allowed_campaign(root.cmdline()):raise RuntimeError('not the owned campaign')
     # A controller-spawned watchdog and its venv shim must outlive stopping
     # that controller. Otherwise it can kill itself and leave root suspended.
     own=psutil.Process();protected={(p.pid,p.create_time()) for p in [own,*own.parents()] if p.pid!=pid}
