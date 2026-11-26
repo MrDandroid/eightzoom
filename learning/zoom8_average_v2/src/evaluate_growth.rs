@@ -38,7 +38,8 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     let game:GameConfig=serde_json::from_value(manifest["game"].clone())?;game.validate()?;
     let sizing:BetSizing=serde_json::from_value(manifest["sizing"].clone())?;let profile:Profile=serde_json::from_value(manifest["profile"].clone())?;
     if game!=profile.game||sizing!=profile.sizing||game.bb!=200||game.cap_bb!=10{return Err("manifest profile/rules mismatch".into());}
-    let paths:Vec<PathBuf>=manifest["snapshots"].as_array().ok_or("snapshot list")?.iter().map(|r|r["path"].as_str().map(PathBuf::from).ok_or("snapshot path")).collect::<Result<_,_>>()?;
+    let frame_count=manifest["snapshots"].as_array().ok_or("snapshot list")?.len();
+    let paths:Vec<PathBuf>=if manifest.get("storage_archive").is_some(){vec![]}else{manifest["snapshots"].as_array().ok_or("snapshot list")?.iter().map(|r|r["path"].as_str().map(PathBuf::from).ok_or("snapshot path")).collect::<Result<_,_>>()?};
     let mut consumed=BTreeMap::from([(a[1].clone(),sha(manifest_path)?)]);
     for name in ["meta.txt","flop.u16","turn.u16","river.u16"]{
         bind(&Path::new(&a[2]).join(name),manifest["bucket_sha256"][name].as_str().ok_or("bucket hash missing")?,&mut consumed)?;
@@ -49,9 +50,17 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
 
     }
     for (p,r) in paths.iter().zip(manifest["snapshots"].as_array().unwrap()){
+        if manifest.get("storage_archive").is_some(){continue;}
         let digest=sha(p)?;if Some(digest.as_str())!=r["sha256"].as_str(){return Err("snapshot SHA mismatch".into());}consumed.insert(p.to_string_lossy().into_owned(),digest);
     }
-    let lazy=LazyAverage::load(&paths,&profile,6*1024*1024*1024)?;
+    let lazy=if let Some(a)=manifest.get("storage_archive"){
+        let path=Path::new(a["path"].as_str().ok_or("archive path")?);
+        bind(path,a["sha256"].as_str().ok_or("archive SHA")?,&mut consumed)?;
+        let archive=zoom8_average_v2::lazy_average::temporal::Archive::load(path,&profile,6*1024*1024*1024)?;
+        if archive.frame_count()<frame_count{return Err("archive misses required frames".into());}
+        for(i,s)in manifest["snapshots"].as_array().unwrap().iter().enumerate(){if archive.frame_sha(i)!=s["sha256"].as_str(){return Err("archive frame source differs from original manifest".into());}}
+        LazyAverage::from_archive(archive,&profile,frame_count)?
+    }else{LazyAverage::load(&paths,&profile,6*1024*1024*1024)?};
     let post=manifest["post_model"]["path"].as_str().ok_or("proved post-model path required")?;
     let digest=sha(Path::new(post))?;if Some(digest.as_str())!=manifest["post_model"]["sha256"].as_str(){return Err("post model hash mismatch".into());}consumed.insert(post.into(),digest);
     let sidecar=format!("{post}.meta.json");let meta:Value=serde_json::from_reader(File::open(&sidecar)?)?;

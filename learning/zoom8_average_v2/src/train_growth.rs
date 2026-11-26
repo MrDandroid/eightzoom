@@ -4,7 +4,7 @@ mod warmup;
 mod scale_memory;
 use serde_json::{json,Value};
 use std::{fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf},sync::atomic::Ordering::Relaxed,time::{Instant,Duration}};
-use zoom8_average_v2::{FrozenPolicy,Profile,lazy_average::save_snapshot_new};
+use zoom8_average_v2::{FrozenPolicy,Profile,lazy_average::{save_snapshot_new,temporal::{Archive,Builder}}};
 use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::ResidentSnapshots};
 const SLOTS:usize=1<<26;
 const STEP:u64=1000;
@@ -15,7 +15,7 @@ fn write(p:&Path,v:&Value)->Result<(),String>{let mut f=OpenOptions::new().write
 fn path(p:&Path)->Result<PathBuf,String>{fs::canonicalize(p).map_err(|e|e.to_string())}
 fn schedule()->Schedule{Schedule{discount_interval:1000,lcfr_until:10000,prune_after:5000,prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000}}
 fn native<'a,B:Bucketer>(game:GameConfig,sizing:BetSizing,b:&'a B,store:Store,seed:u64,deadline:Instant)->Trainer<'a,B>{let mut t=Trainer::with_store(game,sizing,schedule(),b,store,seed);t.batch_size=STEP;t.atomic_regret_updates=true;t.snapshot_after=10000;t.snapshot_every=10000;t.deadline=Some(deadline);t}
-fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant)->Result<Value,String>{
+fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize)->Result<Value,String>{
     let mut config=read(template)?;config["seed"]=json!(seed);
     let game:GameConfig=serde_json::from_value(config["game"].clone()).map_err(|e|e.to_string())?;
     let sizing:BetSizing=serde_json::from_value(config["sizing"].clone()).map_err(|e|e.to_string())?;
@@ -34,9 +34,14 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     let mut m=if resume{read(&run.join("manifest.json"))?}else{json!({"format":"zoom8-lazy-growth-v1","seed":seed,"game":game,"sizing":sizing,"information_mode":"legacy","native_config_sha256":config_sha,"bucket_sha256":config["bucket_sha256"],"snapshot_every":STEP,"snapshots":[],"completed_boundary":0,"raw_proofs":{},"post_model":null,"snapshot_bytes":0})};
     if m["seed"]!=seed||m["native_config_sha256"]!=config_sha||m["format"]!="zoom8-lazy-growth-v1"{return Err("resume manifest identity mismatch".into());}
     let mut completed=m["completed_boundary"].as_u64().ok_or("boundary")?;
+    let from_boundary=completed;
     if completed>target{return Err("resume beyond target".into());}
-    for s in m["snapshots"].as_array().ok_or("snapshot list")?{if sha(Path::new(s["path"].as_str().ok_or("snapshot path")?))?!=s["sha256"].as_str().ok_or("snapshot SHA")?{return Err("snapshot changed".into());}}
-    let store=if resume{let proof=&m["raw_proofs"][completed.to_string()];let raw=Path::new(proof["path"].as_str().ok_or("raw path")?);if sha(raw)?!=proof["sha256"].as_str().ok_or("raw SHA")?{return Err("raw changed".into());}zoom8_mccfr::io::load_with_fixed_geometry(raw,SLOTS,SLOTS/2).map_err(|e|e.to_string())?}else{Store::new(SLOTS)};
+    if m.get("storage_archive").is_some()&&!temporal{return Err("packed checkpoint requires explicit --temporal".into());}
+    if !temporal{for s in m["snapshots"].as_array().ok_or("snapshot list")?{if sha(Path::new(s["path"].as_str().ok_or("snapshot path")?))?!=s["sha256"].as_str().ok_or("snapshot SHA")?{return Err("snapshot changed".into());}}}
+    let previous_allocation=m["runtime_allocation_slots"].as_u64().unwrap_or(SLOTS as u64);
+    if (allocation as u64)<previous_allocation{return Err("allocation cannot shrink on resume".into());}
+    m["runtime_allocation_slots"]=json!(allocation);
+    let store=if resume{let proof=&m["raw_proofs"][completed.to_string()];let raw=Path::new(proof["path"].as_str().ok_or("raw path")?);if sha(raw)?!=proof["sha256"].as_str().ok_or("raw SHA")?{return Err("raw changed".into());}zoom8_mccfr::io::load_with_fixed_geometry(raw,allocation,allocation/2).map_err(|e|e.to_string())?}else{Store::new(allocation)};
     let mut t=native(game,sizing,&tables,store,seed,deadline);
     let mut post=ResidentSnapshots::load(&t.store,if resume{Some(Path::new(m["post_sums"]["path"].as_str().ok_or("post sums path")?))}else{None}).map_err(|e|e.to_string())?;
     if resume&&sha(Path::new(m["post_sums"]["path"].as_str().unwrap()))?!=m["post_sums"]["sha256"].as_str().ok_or("post sums SHA")?{return Err("post sums changed".into());}
@@ -44,6 +49,16 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     let origin=format!("zoom8-scale-from-empty-store/config-sha256-{origin_sha}");
     let profile=Profile::training(&t,&origin,STEP,STEP)?;
     if resume&&m["profile"]!=json!(profile){return Err("resume policy profile mismatch".into());}m["profile"]=json!(profile);
+    let mut packed=if temporal{
+        Some(if resume{
+            let record=&m["storage_archive"];let file=Path::new(record["path"].as_str().ok_or("resume requires a converted archive")?);
+            if sha(file)?!=record["sha256"].as_str().ok_or("archive SHA")?{return Err("archive changed".into());}
+            let a=Archive::load(file,&profile,4*1024*1024*1024)?;
+            if a.frame_count()as u64*STEP!=completed||m["snapshots"].as_array().ok_or("snapshots")?.len()!=a.frame_count(){return Err("resume archive boundary differs".into());}
+            for(i,s)in m["snapshots"].as_array().ok_or("snapshots")?.iter().enumerate(){if a.frame_sha(i)!=s["sha256"].as_str(){return Err("resume archive source differs".into());}}
+            a.verify_prefix(a.frame_count())?;Builder::resume(&a)?
+        }else{Builder::new(profile.clone())?})
+    }else{None};
     let mut offset=completed;
     while completed<target{
         if Instant::now()>=deadline{return Err("growth deadline".into());}
@@ -51,14 +66,15 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         t.run(completed,end,|_,b,_|seen=Some(b));
         if seen!=Some(end)||t.resource_halt.load(Relaxed)||t.store.is_full(){return Err("native interrupted/store guard; previous completed checkpoint retained".into());}
         let source=FrozenPolicy::capture_resumed(&t,end,&origin,&profile,offset)?;
-        let dest=run.join(format!("policy-{end}.bin"));let metadata=save_snapshot_new(&dest,&source)?;
-        let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;r["path"]=json!(path(&dest)?);m["snapshots"].as_array_mut().unwrap().push(r);
+        let dest=run.join(format!("policy-{end}.bin"));
+        let metadata=if let Some(b)=packed.as_mut(){b.push_policy(&source)?;b.last_metadata()?}else{save_snapshot_new(&dest,&source)?};
+        let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;if packed.is_none(){r["path"]=json!(path(&dest)?);}m["snapshots"].as_array_mut().unwrap().push(r);
         m["snapshot_bytes"]=json!(m["snapshot_bytes"].as_u64().ok_or("bytes")?.checked_add(metadata.file_bytes).ok_or("overflow")?);
         if end%10000==0{post.fold(&t.store).map_err(|e|e.to_string())?;}
         completed=end;
         eprintln!("{}",json!({"event":"growth-boundary","boundary":end,"seconds":start.elapsed().as_secs_f64(),"seed":seed,"infosets":t.store.infosets(),"used_slots":t.store.used_slots(),"capacity":t.store.capacity(),"index_capacity":t.store.index_capacity(),"snapshot_bytes":metadata.file_bytes,"snapshot_total":m["snapshot_bytes"],"post_snapshots":post.count(),"native_nodes_local":t.nodes.load(Relaxed),"visits":t.visits_by_street.each_ref().map(|v|v.load(Relaxed)),"updates":t.regret_updates.each_ref().map(|v|v.load(Relaxed))}));
         // Same native10k restart as the frozen seed11 predecessor.
-        if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(source);drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,SLOTS,SLOTS/2).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;}
+        if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(source);drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,allocation/2).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;}
     }
     let dir=run.join(format!("checkpoint-{target}"));fs::create_dir(&dir).map_err(|e|e.to_string())?;
     let raw=dir.join("raw.bin");zoom8_mccfr::io::save(&t.store,&raw).map_err(|e|e.to_string())?;
@@ -67,6 +83,14 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     m["raw_proofs"][target.to_string()]=json!({"boundary":target,"path":path(&raw)?,"sha256":raw_sha});
     m["post_sums"]=json!({"path":path(&sums)?,"sha256":sha(&sums)?});
     m["completed_boundary"]=json!(target);
+    m["last_session"]=json!({"resume_from":from_boundary,"additional_iterations":target-from_boundary,"allocation_slots":allocation,"temporal":temporal});
+    if let Some(b)=packed.as_mut(){
+        let file=dir.join("preflop.pack");let stats=b.save_new(&file)?;
+        let verified=Archive::load(&file,&profile,4*1024*1024*1024)?;
+        for(i,s)in m["snapshots"].as_array().ok_or("snapshots")?.iter().enumerate(){if verified.frame_sha(i)!=s["sha256"].as_str(){return Err("saved archive source differs".into());}}
+        verified.verify_prefix(verified.frame_count())?;
+        m["storage_archive"]=json!({"path":path(&file)?,"sha256":sha(&file)?,"format":"zoom8-lossless-temporal-f32-v1","verified_snapshots":target/STEP,"physical_bytes":stats.bytes});
+    }
     drop(t);drop(post);drop(tables);
     // Export only a loaded copy, preserving all live training regrets.
     let copy=zoom8_mccfr::io::load(&raw,0,0).map_err(|e|e.to_string())?;
@@ -81,14 +105,16 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
 }
 fn cli()->Result<(),String>{
     if cfg!(feature="public-state")||cfg!(feature="compact-average"){return Err("growth requires unchanged default features".into());}
-    let mut args=std::env::args().skip(1);let(mut buckets,mut out)=(None,None);let mut seed=11;let mut target=1000;let mut seconds=600;let mut resume=false;
+    let mut args=std::env::args().skip(1);let(mut buckets,mut out)=(None,None);let mut seed=11;let mut target=1000;let mut seconds=600;let mut resume=false;let mut temporal=false;let mut slots=None;
     let mut template=PathBuf::from("E:/eightzoom/outputs/zoom8-50k-growth-v1/run/config.json");
-    while let Some(flag)=args.next(){if flag=="--resume"{resume=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--template"=>template=PathBuf::from(value),_=>return Err(format!("unknown flag {flag}"))}}
+    while let Some(flag)=args.next(){if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--template"=>template=PathBuf::from(value),_=>return Err(format!("unknown flag {flag}"))}}
     if !valid_target(target)||![11,22,33].contains(&seed)||!(1..=36000).contains(&seconds){return Err("invalid seed/target/seconds".into());}
     let b=buckets.ok_or("requires --buckets")?;let out=out.ok_or("requires --out-dir")?;
-    scale_memory::check(SLOTS,scale_memory::available_bytes()?)?;
-    let m=rayon::ThreadPoolBuilder::new().num_threads(1).build().map_err(|e|e.to_string())?.install(||execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds)))?;
-    println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json")}));Ok(())
+    let allocation=slots.unwrap_or(if resume{read(&out.join("manifest.json"))?["runtime_allocation_slots"].as_u64().unwrap_or(SLOTS as u64)as usize}else{SLOTS});
+    if ![1<<26,1<<27,1<<28].contains(&allocation)||(!resume&&allocation!=SLOTS){return Err("unadmitted allocation; enlargement is resume-only".into());}
+    scale_memory::check(allocation,scale_memory::available_bytes()?)?;
+    let m=rayon::ThreadPoolBuilder::new().num_threads(1).build().map_err(|e|e.to_string())?.install(||execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation))?;
+    println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"]}));Ok(())
 }
 fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e}));std::process::exit(1);}}
 #[cfg(test)]mod tests {

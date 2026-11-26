@@ -1,0 +1,66 @@
+{
+  "actual_files_restored": 3,
+  "archive_sha256": "ce874ada59044c61808735abd099e23e0fcd68232eb88ee99d6dc896ac7d6da6",
+  "checks": [
+    {
+      "all_query_fields_exact": true,
+      "archive_latency_ns": {
+        "max": 58600,
+        "p50": 1700,
+        "p95": 4000,
+        "p99": 4800
+      },
+      "archive_load_seconds": 0.1057296,
+      "frames": 10,
+      "old_latency_ns": {
+        "max": 93600,
+        "p50": 3000,
+        "p95": 4500,
+        "p99": 5800
+      },
+      "old_load_seconds": 0.0199441,
+      "queries": 6831
+    },
+    {
+      "all_query_fields_exact": true,
+      "archive_latency_ns": {
+        "max": 126900,
+        "p50": 4000,
+        "p95": 13400,
+        "p99": 15800
+      },
+      "archive_load_seconds": 0.6917074,
+      "frames": 50,
+      "old_latency_ns": {
+        "max": 118200,
+        "p50": 16000,
+        "p95": 22300,
+        "p99": 29200
+      },
+      "old_load_seconds": 0.4282092,
+      "queries": 6831
+    },
+    {
+      "all_query_fields_exact": true,
+      "archive_latency_ns": {
+        "max": 151700,
+        "p50": 6900,
+        "p95": 26300,
+        "p99": 30100
+      },
+      "archive_load_seconds": 2.0128488,
+      "frames": 100,
+      "old_latency_ns": {
+        "max": 270300,
+        "p50": 34500,
+        "p95": 49000,
+        "p99": 66400
+      },
+      "old_load_seconds": 1.5990429000000002,
+      "queries": 6831
+    }
+  ],
+  "original_snapshot_sha_verified": 100,
+  "seconds": 9.1716341,
+  "status": "passed"
+}

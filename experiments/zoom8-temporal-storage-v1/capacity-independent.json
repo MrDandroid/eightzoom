@@ -1,0 +1,211 @@
+{
+  "status": "passed",
+  "projection_sha256": "64c875d7a7a4e6511611b26bff03076dd66ac3a9beb05dbc6b2748f4532ed88a",
+  "actual_geometry_reports": [
+    {
+      "geometry": {
+        "arena_capacity": 67108864,
+        "arena_stop_80pct": 53687091,
+        "arena_used": 37992802,
+        "index_capacity": 47934902,
+        "index_stop_65pct": 31157686,
+        "infosets": 11218020
+      },
+      "load_seconds": 0.4657373,
+      "projection_sha256": "64c875d7a7a4e6511611b26bff03076dd66ac3a9beb05dbc6b2748f4532ed88a",
+      "reloaded_projection_sha256": "64c875d7a7a4e6511611b26bff03076dd66ac3a9beb05dbc6b2748f4532ed88a",
+      "save_seconds": 1.1492617,
+      "saved_sha256": "20453fa053d637958e807aa8d42105e638a9cd1f05d075422c7ddeb54f455a0c",
+      "seconds": 3.881485,
+      "slots": 67108864,
+      "source_sha256": "d1f0b70a4424cd9059c9f48d3863c89ce749170af908a7785165c40b859c38d3",
+      "status": "passed",
+      "traversals": 0
+    },
+    {
+      "geometry": {
+        "arena_capacity": 134217728,
+        "arena_stop_80pct": 107374182,
+        "arena_used": 37992802,
+        "index_capacity": 95869805,
+        "index_stop_65pct": 62315373,
+        "infosets": 11218020
+      },
+      "load_seconds": 0.4713205,
+      "projection_sha256": "64c875d7a7a4e6511611b26bff03076dd66ac3a9beb05dbc6b2748f4532ed88a",
+      "reloaded_projection_sha256": "64c875d7a7a4e6511611b26bff03076dd66ac3a9beb05dbc6b2748f4532ed88a",
+      "save_seconds": 1.1807134,
+      "saved_sha256": "1392891533a7bc51feeda99653c69c3a134e4e4a4420366d6ed1ae22b3490842",
+      "seconds": 4.0768423,
+      "slots": 134217728,
+      "source_sha256": "d1f0b70a4424cd9059c9f48d3863c89ce749170af908a7785165c40b859c38d3",
+      "status": "passed",
+      "traversals": 0
+    },
+    {
+      "geometry": {
+        "arena_capacity": 268435456,
+        "arena_stop_80pct": 214748364,
+        "arena_used": 37992802,
+        "index_capacity": 191739611,
+        "index_stop_65pct": 124630747,
+        "infosets": 11218020
+      },
+      "load_seconds": 0.5653105,
+      "projection_sha256": "64c875d7a7a4e6511611b26bff03076dd66ac3a9beb05dbc6b2748f4532ed88a",
+      "reloaded_projection_sha256": "64c875d7a7a4e6511611b26bff03076dd66ac3a9beb05dbc6b2748f4532ed88a",
+      "save_seconds": 1.2277357,
+      "saved_sha256": "1fc4d87ae6fb287dcbf33f34718e77ee0498cc133715e487cf0db8a47a286021",
+      "seconds": 4.7209204,
+      "slots": 268435456,
+      "source_sha256": "d1f0b70a4424cd9059c9f48d3863c89ce749170af908a7785165c40b859c38d3",
+      "status": "passed",
+      "traversals": 0
+    }
+  ],
+  "observed": [
+    {
+      "seed": 11,
+      "iterations": 10000,
+      "infosets": 1389308,
+      "arena_used": 5204719,
+      "raw_bytes": 45826444
+    },
+    {
+      "seed": 11,
+      "iterations": 50000,
+      "infosets": 5815716,
+      "arena_used": 20401240,
+      "raw_bytes": 186287872
+    },
+    {
+      "seed": 11,
+      "iterations": 100000,
+      "infosets": 11218020,
+      "arena_used": 37992802,
+      "raw_bytes": 353895592
+    },
+    {
+      "seed": 22,
+      "iterations": 10000,
+      "infosets": 1405173,
+      "arena_used": 5273814,
+      "raw_bytes": 46388394
+    },
+    {
+      "seed": 22,
+      "iterations": 50000,
+      "infosets": 5951998,
+      "arena_used": 20812210,
+      "raw_bytes": 190384828
+    },
+    {
+      "seed": 22,
+      "iterations": 100000,
+      "infosets": 11280852,
+      "arena_used": 38089153,
+      "raw_bytes": 355411972
+    },
+    {
+      "seed": 33,
+      "iterations": 10000,
+      "infosets": 1438392,
+      "arena_used": 5373423,
+      "raw_bytes": 47384772
+    },
+    {
+      "seed": 33,
+      "iterations": 50000,
+      "infosets": 5953648,
+      "arena_used": 20804788,
+      "raw_bytes": 190384840
+    },
+    {
+      "seed": 33,
+      "iterations": 100000,
+      "infosets": 11408713,
+      "arena_used": 38523697,
+      "raw_bytes": 359451646
+    }
+  ],
+  "estimates": [
+    {
+      "iterations": 200000,
+      "linear_50k_100k_projection_max": [
+        {
+          "infosets": 22022628.0,
+          "arena_used": 73175926.0,
+          "raw_bytes": 689111032.0
+        },
+        {
+          "infosets": 21938560.0,
+          "arena_used": 72643039.0,
+          "raw_bytes": 685466260.0
+        },
+        {
+          "infosets": 22318843.0,
+          "arena_used": 73961515.0,
+          "raw_bytes": 697585258.0
+        }
+      ],
+      "minimum_power2_slots_at_existing_guards": 134217728,
+      "store_reserved_bytes": 2070787792,
+      "two_store_plus4GiB_allocation_gate": 8436542880,
+      "measured_geometry": true,
+      "limitations": "linear continuation of observed rates only; future visitation/pruning/time and temporal changes may be nonlinear; not a measured training run"
+    },
+    {
+      "iterations": 500000,
+      "linear_50k_100k_projection_max": [
+        {
+          "infosets": 54436452.0,
+          "arena_used": 178725298.0,
+          "raw_bytes": 1694757352.0
+        },
+        {
+          "infosets": 53911684.0,
+          "arena_used": 176304697.0,
+          "raw_bytes": 1675629124.0
+        },
+        {
+          "infosets": 55049233.0,
+          "arena_used": 180274969.0,
+          "raw_bytes": 1711986094.0
+        }
+      ],
+      "minimum_power2_slots_at_existing_guards": 268435456,
+      "store_reserved_bytes": 4141575600,
+      "two_store_plus4GiB_allocation_gate": 12578118496,
+      "measured_geometry": true,
+      "limitations": "linear continuation of observed rates only; future visitation/pruning/time and temporal changes may be nonlinear; not a measured training run"
+    },
+    {
+      "iterations": 1000000,
+      "linear_50k_100k_projection_max": [
+        {
+          "infosets": 108459492.0,
+          "arena_used": 354640918.0,
+          "raw_bytes": 3370834552.0
+        },
+        {
+          "infosets": 107200224.0,
+          "arena_used": 349074127.0,
+          "raw_bytes": 3325900564.0
+        },
+        {
+          "infosets": 109599883.0,
+          "arena_used": 357464059.0,
+          "raw_bytes": 3402654154.0
+        }
+      ],
+      "minimum_power2_slots_at_existing_guards": 536870912,
+      "store_reserved_bytes": 8283151200,
+      "two_store_plus4GiB_allocation_gate": 20861269696,
+      "measured_geometry": false,
+      "limitations": "linear continuation of observed rates only; future visitation/pruning/time and temporal changes may be nonlinear; not a measured training run"
+    }
+  ],
+  "traversals": 0,
+  "same_geometry_parallel_file_bytes_identical": false,
+  "physical_layout_note": "parallel reinsertion may reorder hash-table records; canonical keys/offsets/action shapes/all arena values must still match"
+}

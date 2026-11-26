@@ -1,0 +1,97 @@
+{
+  "measured_storage": [
+    {
+      "seed": 11,
+      "frames50_bytes": 26752599,
+      "frames100_bytes": 49956171,
+      "raw100k_bytes": 353895592
+    },
+    {
+      "seed": 22,
+      "frames50_bytes": 27330107,
+      "frames100_bytes": 50467328,
+      "raw100k_bytes": 355411972
+    },
+    {
+      "seed": 33,
+      "frames50_bytes": 27339611,
+      "frames100_bytes": 51002641,
+      "raw100k_bytes": 359451646
+    }
+  ],
+  "measured_legacy_training": [
+    {
+      "seed": 11,
+      "legacy_fullsnapshot_wall_seconds_through100k": 133.26599999982864,
+      "observed_sampled_cpu_seconds": 123.15625
+    },
+    {
+      "seed": 22,
+      "legacy_fullsnapshot_wall_seconds_through100k": 134.07799999974668,
+      "observed_sampled_cpu_seconds": 124.28125
+    },
+    {
+      "seed": 33,
+      "legacy_fullsnapshot_wall_seconds_through100k": 135.07900000037625,
+      "observed_sampled_cpu_seconds": 124.859375
+    }
+  ],
+  "scenarios": [
+    {
+      "iterations_per_seed": 200000,
+      "three_seed_temporal_archive_scenarios_bytes": [
+        291433786.0,
+        605704560.0
+      ],
+      "three_seed_single_stage_raw_plus_export_plus_postsum_estimate_bytes": 5902568940.0,
+      "three_seed_single_stage_total_scenarios_bytes": [
+        6194002726.0,
+        6508273500.0
+      ],
+      "additional_checkpoint_retention_not_included": true,
+      "legacy_cpu_wall_scaling_scenarios_through_target_seconds": [
+        804.8459999999031,
+        1609.6919999998063
+      ],
+      "note": "illustrative linear and quadratic scenarios,not statistical bounds or measured newtrainer runtime; new temporalvalidation/capture cost and future policy changes not measured"
+    },
+    {
+      "iterations_per_seed": 500000,
+      "three_seed_temporal_archive_scenarios_bytes": [
+        711456724.0,
+        3785653500.0
+      ],
+      "three_seed_single_stage_raw_plus_export_plus_postsum_estimate_bytes": 14447184852.0,
+      "three_seed_single_stage_total_scenarios_bytes": [
+        15158641576.0,
+        18232838352.0
+      ],
+      "additional_checkpoint_retention_not_included": true,
+      "legacy_cpu_wall_scaling_scenarios_through_target_seconds": [
+        2012.114999999758,
+        10060.57499999879
+      ],
+      "note": "illustrative linear and quadratic scenarios,not statistical bounds or measured newtrainer runtime; new temporalvalidation/capture cost and future policy changes not measured"
+    },
+    {
+      "iterations_per_seed": 1000000,
+      "three_seed_temporal_archive_scenarios_bytes": [
+        1411494954.0,
+        15142614000.0
+      ],
+      "three_seed_single_stage_raw_plus_export_plus_postsum_estimate_bytes": 28688211372.0,
+      "three_seed_single_stage_total_scenarios_bytes": [
+        30099706326.0,
+        43830825372.0
+      ],
+      "additional_checkpoint_retention_not_included": true,
+      "legacy_cpu_wall_scaling_scenarios_through_target_seconds": [
+        4024.229999999516,
+        40242.29999999516
+      ],
+      "note": "illustrative linear and quadratic scenarios,not statistical bounds or measured newtrainer runtime; new temporalvalidation/capture cost and future policy changes not measured"
+    }
+  ],
+  "new_real_training_iterations": 0,
+  "warning": "do not infer constant21x future compression or speedup; actual admission must use live resource measurements"
+}

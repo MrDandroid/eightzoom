@@ -18,6 +18,8 @@ use zoom8_mccfr::{
     game::{abstract_actions, ActionList, HistKey, State, Street, MAX_ACTIONS},
     store::infoset_key,
 };
+#[path = "temporal_average.rs"]
+pub mod temporal;
 const MAGIC: &[u8; 8] = b"Z8LZY001";
 const FORMAT: &str = "zoom8-frozen-preflop-current-f32-v1";
 const MAX_METADATA: usize = 1024 * 1024;
@@ -34,7 +36,7 @@ pub struct SnapshotMetadata {
     /// SHA256 of the entire published file, including its checksum footer.
     pub sha256: String,
 }
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, PartialEq)]
 pub struct LazyQuery {
     pub probabilities: Vec<f64>,
     pub status: String,
@@ -67,6 +69,7 @@ struct Snapshot {
 pub struct LazyAverage {
     profile: Profile,
     snapshots: Vec<Snapshot>,
+    archive: Option<(temporal::Archive,usize)>,
 }
 struct Policy {
     sigma: [f32; MAX_ACTIONS],
@@ -269,6 +272,10 @@ impl Snapshot {
         }
         let mut bytes = vec![0; size as usize];
         f.read_exact(&mut bytes).map_err(|e| e.to_string())?;
+        Self::from_bytes(bytes,max_bytes)
+    }
+    fn from_bytes(bytes:Vec<u8>,max_bytes:u64)->Result<Self,String>{
+        if bytes.len()<44||bytes.len()as u64>max_bytes{return Err("snapshot byte budget or truncated file".into());}
         let body = bytes.len() - 32;
         let digest = ring::digest::digest(&ring::digest::SHA256, &bytes[..body]);
         if digest.as_ref() != &bytes[body..] || &bytes[..8] != MAGIC {
@@ -448,7 +455,17 @@ impl LazyAverage {
         Ok(Self {
             profile: expected.clone(),
             snapshots,
+            archive:None,
         })
+    }
+    pub fn load_archive(path:&Path,expected:&Profile,max_bytes:u64,frames:usize)->Result<Self,String>{
+        let a=temporal::Archive::load(path,expected,max_bytes)?;
+        Self::from_archive(a,expected,frames)
+    }
+    pub fn from_archive(a:temporal::Archive,expected:&Profile,frames:usize)->Result<Self,String>{
+        if !a.matches_profile(expected)||frames==0||frames>a.frame_count(){return Err("archive prefix/profile bound".into());}
+        a.verify_prefix(frames)?;
+        Ok(Self{profile:expected.clone(),snapshots:vec![],archive:Some((a,frames))})
     }
     pub fn query(&self, history: &[usize], hero: usize, bucket: u8) -> Result<LazyQuery, String> {
         if hero >= 8 || bucket >= 169 {
@@ -486,22 +503,24 @@ impl LazyAverage {
             return Err("lazy empty legal menu".into());
         }
         let key = infoset_key(hist.key(), u32::from(bucket));
+        let frames=self.archive.as_ref().map_or(self.snapshots.len(),|(_,n)|*n);
         let mut q = LazyQuery {
             probabilities: vec![0.; n],
             status: "low_support".into(),
             own_reach_sum: 0.,
-            snapshots: self.snapshots.len(),
+            snapshots: frames,
             current_rows: 0,
             positive_current_snapshots: 0,
             nonuniform_current_snapshots: 0,
             informed_weight_sum: 0.,
         };
-        for s in &self.snapshots {
+        for frame in 0..frames {
+            let policy=|key,n|match &self.archive{Some((a,_))=>a.policy(frame,key,n),None=>self.snapshots[frame].policy(key,n)};
             let mut reach = 1.;
             for &(key, n, index) in &own_steps {
-                reach *= s.policy(key, n)?.sigma[index] as f64;
+                reach *= policy(key, n)?.sigma[index] as f64;
             }
-            let p = s.policy(key, n)?;
+            let p = policy(key, n)?;
             q.current_rows += usize::from(p.present);
             if reach > 0. && p.positive {
                 q.positive_current_snapshots += 1;
