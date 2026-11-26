@@ -35,6 +35,20 @@ def command_budget(remaining):
     return parent,parent-15
 
 
+def study_parameters(original,replication=None):
+    if original.get('clusters')!=8192 or original.get('final_deck_seed')!=202611262202:
+        raise ValueError('historical diagnostic deck changed')
+    if replication is None:return 8192,202611262202
+    if (replication.get('kind')!='preflop-mechanism-replication-v1'
+            or replication.get('clusters')!=8192
+            or type(replication.get('deck_seed')) is not int
+            or replication['deck_seed']==original['final_deck_seed']
+            or replication.get('comparison_masks')!=[0,6,7]
+            or replication.get('model_hashes')!=original['model_hashes']):
+        raise ValueError('replication must freeze a new deck and original model comparisons')
+    return replication['clusters'],replication['deck_seed']
+
+
 def _factor_values(values):
     x = np.asarray(values, dtype=np.float64)
     if x.ndim < 1 or x.shape[0] != 8 or not np.isfinite(x).all():
@@ -242,7 +256,7 @@ def _child(root,g,mode):
             creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
 
 
-def run():
+def run(confirmation=False):
     import os,time,shutil,psutil
     from pathlib import Path
     from .readiness_calibration import write_new,sha
@@ -251,17 +265,19 @@ def run():
     from .audit_growth300k import learned
     root,auth,g=_environment()
     if (root/'run-started.json').exists():raise ValueError('existing run is immutable; no automatic restart')
-    source=root.parent/'zoom8-growth1m-v1-r3';n=8192;deck=202611262202
+    source=root.parent/'zoom8-growth1m-v1-r3'
     old_freeze=json.loads((source/'final-freeze.json').read_bytes())
-    if old_freeze['clusters']!=n or old_freeze['final_deck_seed']!=deck:
-        raise ValueError('historical diagnostic deck changed')
+    replication=json.loads((root/'replication-freeze.json').read_bytes()) if confirmation else None
+    n,deck=study_parameters(old_freeze,replication)
     (root/'jobs').mkdir();(root/'release').mkdir();mark_inheritable(root)
     write_new(root/'run-started.json',dict(pid=os.getpid(),created=psutil.Process().create_time(),epoch=time.time()))
     write_new(root/'budget.json',dict(started=time.time(),deadline=auth['deadline'],authorization=auth,
         prior_allocated_bytes=g.added(),rss_max=14*g.jobs.GIB,available_min=4*g.jobs.GIB,disk_min=80*g.jobs.GIB,new_bytes_max=40*g.jobs.GIB))
     write_new(root/'protocol-initial.json',dict(factors=FACTORS,seeds=[11,22,33],clusters=n,deck_seed=deck,
-        old_deals_diagnostic_only=True,new_training=0,new_policy_exports=0,model_manifest_sha256=old_freeze['model_hashes'],
-        endpoint_rule='arm0 and arm7 must match every original tick for all fields/clusters/seats',
+        old_deals_diagnostic_only=not confirmation,independently_frozen_deals=confirmation,
+        comparison_masks=[0,6,7] if confirmation else list(range(8)),
+        new_training=0,new_policy_exports=0,model_manifest_sha256=old_freeze['model_hashes'],
+        endpoint_rule='same native binary proven against every original tick/rake in diagnostic study' if confirmation else 'arm0 and arm7 must match every original tick for all fields/clusters/seats',
         trace_rule='first64clusters/source,hero=cluster%8,all8factorarms;hard128MiBperseed',
         quality_gates_unchanged=True,no_source_specific_patch=True))
     watcher=_child(root,g,'watchdog');sentinel=None;finished=[];outcome=dict(status='INCONCLUSIVE',reason='not completed')
@@ -277,7 +293,11 @@ def run():
         g.jobs.execute('build-attribution',['cargo','build','--release','--offline','--locked','--manifest-path',
             g.jobs.REPO/'learning/zoom8_average_v2/Cargo.toml','--bin','attribute_growth','--target-dir',g.BUILD,'-j','2'],600)
         shutil.copy2(g.BUILD/'release/attribute_growth.exe',root/'release/attribute_growth.exe')
+        if confirmation and sha(root/'release/attribute_growth.exe')!=replication.get('native_executable_sha256'):
+            raise ValueError('replication changed the endpoint-proven native executable')
         frozen={str(root/'authorization.json'):sha(root/'authorization.json'),str(root/'release/attribute_growth.exe'):sha(root/'release/attribute_growth.exe')}
+        if confirmation:
+            frozen[str(root/'replication-freeze.json')]=sha(root/'replication-freeze.json')
         for seed in (11,22,33):
             for stage in (500000,1000000):
                 p=source/f'seed-{seed}/manifest-{stage}.json'
@@ -304,25 +324,32 @@ def run():
                 fields=FIELDS,original_bb_ticks=200,factor_order=FACTORS,
                 model_manifest_sha256=dict(early=old_freeze['model_hashes'][str(early)],late=old_freeze['model_hashes'][str(late)]))
             with out.open() as stream:cube,summary=parse_factorial(stream,expected)
-            e=learned(source/f'final-{seed}-500000.jsonl',str(early),n)[0]
-            l=learned(source/f'final-{seed}-1000000.jsonl',str(late),n)[0]
-            validate_endpoints(cube,e,l)
-            write_new(root/f'endpoint-verified-{seed}.json',dict(passed=True,seed=seed,every_tick_equal=True,
-                complete_endpoint_hands=48*n,summary=summary,data_sha256=sha(out),trace_sha256=sha(trace)))
+            if not confirmation:
+                e=learned(source/f'final-{seed}-500000.jsonl',str(early),n)[0]
+                l=learned(source/f'final-{seed}-1000000.jsonl',str(late),n)[0]
+                validate_endpoints(cube,e,l)
+            write_new(root/f'{"schema" if confirmation else "endpoint"}-verified-{seed}.json',
+                dict(passed=True,seed=seed,historical_endpoint_test=not confirmation,
+                     every_tick_equal=True if not confirmation else None,
+                     complete_endpoint_hands=48*n,summary=summary,data_sha256=sha(out),trace_sha256=sha(trace)))
             cubes.append(cube);finished.append(seed)
             observed.append(json.loads((root/f'jobs/replay-{seed}.result.json').read_bytes())['wall_seconds'])
         reason=g.jobs.check()
         if reason:raise RuntimeError(reason)
-        report=analyze_factorial(np.stack(cubes));original=json.loads((source/'independent-result.json').read_bytes())['delta_1m_minus500k']
-        actual=report['endpoint_delta']['overall']
-        if abs(actual['net_bb100']-original['net_bb100'])>1e-9 or any(abs(a-b)>1e-9 for a,b in zip(actual['ci95'],original['ci95'])):
-            raise ValueError('replayed endpoint aggregate differs from original audited study')
+        report=analyze_factorial(np.stack(cubes))
+        if not confirmation:
+            original=json.loads((source/'independent-result.json').read_bytes())['delta_1m_minus500k'];actual=report['endpoint_delta']['overall']
+            if abs(actual['net_bb100']-original['net_bb100'])>1e-9 or any(abs(a-b)>1e-9 for a,b in zip(actual['ci95'],original['ci95'])):
+                raise ValueError('replayed endpoint aggregate differs from original audited study')
+        else:
+            report['scope']='new frozen-deck mechanism replication; compare only predeclared0/6/7; rollback control6 is not a newly trained or CFR-average policy'
+            report['comparison_masks']=[0,6,7]
         write_new(root/'factorial-analysis.json',report)
         if any(sha(Path(p))!=h for p,h in frozen.items()):raise ValueError('frozen inference inputs changed')
         if any(sha(g.jobs.REPO/p)!=h for p,h in source_hashes.items()):raise ValueError('source changed during replay')
-        outcome=dict(status='DIAGNOSTIC_COMPLETE',causal_replay_validated=True,completed_seeds=finished,
+        outcome=dict(status='REPLICATION_COMPLETE' if confirmation else 'DIAGNOSTIC_COMPLETE',causal_replay_validated=not confirmation,completed_seeds=finished,
             original_study_immutable=True,new_training=0,production_fix_applied=False,
-            reason='factorial attribution complete; no strategy promotion or repair conclusion implied')
+            reason='frozen-deck mechanism replication complete' if confirmation else 'factorial attribution complete; no strategy promotion or repair conclusion implied')
     except BaseException as e:
         outcome=dict(status='INCONCLUSIVE',reason=str(e),completed_seeds=finished);raise
     finally:
@@ -340,6 +367,7 @@ def run():
 if __name__=='__main__':
     import sys
     if len(sys.argv)>1 and sys.argv[1]=='run':run()
+    elif len(sys.argv)>1 and sys.argv[1]=='confirm':run(confirmation=True)
     elif len(sys.argv)==4 and sys.argv[1] in ('watchdog','sentinel'):
         _,_,g=_environment(validate=False);g.supervise(sys.argv[1],int(sys.argv[2]),float(sys.argv[3]))
     else:raise SystemExit('Use run only after explicit fresh compute approval; watchdog modes are controller-owned.')

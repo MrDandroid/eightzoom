@@ -98,3 +98,42 @@ resource guards. Perprocess2hour stall protection remains operational only.
 New authorization regression observedRED(ValueError), thenGREEN;48Python
 tests pass. No policy math/model weights/source opponent changed. First combined
 docpatch failed validation and made no changes; corrected individually.
+
+Unlimited-time actualrun launched with execsession82761 under same outputroot
+E:/eightzoom/outputs/zoom8-growth1m-v1-attribution. Sourcecommitf9a5ab4.
+Seed11 completed495.14seconds; strict parser/summary accounting passed and
+393216pureendpoint fullhands exactlymatch original everyheropayoff tick.
+endpoint-verified-11.json retained. Seed22 automatically started. All3seeds
+required before interpreting effects or selecting a candidate. No live source
+changes during frozen replay; this ledger alone may be updated.
+After controller finishes inspect replay-result.json/factorial-analysis.json
+and bothmonitor receipts, then decide if a general evidence-based repair or
+candidate composition is justified. Original formalstudy remains immutable;
+any candidate needs a newly frozen independent holdout, not these olddeals.
+
+Actualdiagnostic all3seeds completed:495.14/515.27/512.31seconds,
+4718592completehands. Bothmonitorstop=null; parentpeak7124914176bytes.
+Everypureendpoint payoff AND rake matchedoriginal acrossall3seeds. Independent
+rawreader plus all6factorpermutations reproduces contributionmeans/CIs.
+Firstoneoffaudit used exactnormalquantile1.959963... instead of frozen rounded
+1.96 and asserted; corrected auditorconstant, not outcomes. Final auditpasses.
+Allobserved uninformedrouting actiondisagreements0; knownroundingcounterexample
+remains separately tested and not presented as actualregressioncause.
+Historical categorical contributions:preflop-18.256688[-29.761397,-6.751979],
+oldinformedpost+.157832[-.264063,.579727],olduninformedpost-.100222
+[-.702881,.502436]. Overallpreflop+53.303417[36.648723,69.958111].
+Category preflopactionsper100hands old→late:Fold37.8047→40.4048,
+CheckCall18.9891→18.2795,Raise51.5244→49.1160 (counts, not distincthands).
+No implementationdefect demonstrated; read-only pipelineexactness confirmed.
+
+Ruling: original frozenpolicy cannot be patched just to recover one script's
+exploit profit. Test one predeclared rollback controlmask6 on newfrozendeals,
+alongside pure0/7, to verify the tradeoff outofsample. This is NOT a newly
+trained strategy or CFR-average, not an automatically promoted candidate.
+Allother masks remain mechanism-only and cannot be selected after newreturns.
+OriginalFAIL remains. No threshold relaxation. If practicalgain is excluded,
+report no acceptable generalrepair within current frozen/no-training scope.
+New root zoom8-growth1m-v1-attribution-confirmation, newdeck202611270429,
+8192clusters, comparisons0/6/7 frozen before firstnewreturn. Authorization
+copied byte-for-byte from explicitunlimited grant; no timer/quota reset.
+New mode/protocolfreeze regression observedRED→GREEN;49Python tests pass.

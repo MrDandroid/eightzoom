@@ -149,6 +149,18 @@ class AttributionTests(unittest.TestCase):
             with self.assertRaises(ValueError):check(broken,101.)
         with self.assertRaises(ValueError):a.command_budget(float('-inf'))
 
+    def test_replication_freezes_new_deck_models_and_only_declared_comparisons(self):
+        plan=self.api('study_parameters')
+        old=dict(clusters=8192,final_deck_seed=202611262202,model_hashes={'a':'a'*64})
+        self.assertEqual(plan(old),(8192,202611262202))
+        fresh=dict(kind='preflop-mechanism-replication-v1',clusters=8192,deck_seed=202611270429,
+                   comparison_masks=[0,6,7],model_hashes=old['model_hashes'])
+        self.assertEqual(plan(old,fresh),(8192,202611270429))
+        for k,v in [('deck_seed',old['final_deck_seed']),('comparison_masks',[0,2,7]),
+                    ('clusters',1024),('model_hashes',{})]:
+            bad=dict(fresh);bad[k]=v
+            with self.assertRaises(ValueError):plan(old,bad)
+
     def test_watchdog_admits_only_known_owned_controller_modules(self):
         from . import growth_watchdog as watch
         self.assertTrue(hasattr(watch,'allowed_campaign'))
