@@ -56,3 +56,39 @@ Reservation regression also rejects undersized/overflowcapacity unchanged.
 Persistent missingdiskpaths stillfail; one disappearingtemp retried successfully.
 No second whole-branch review: this is the single post-review runtime fix pass,
 verified RED→GREEN and full relevant suites. Old failed artifacts preserved.
+
+18:12 user explicitly approved23:30China deadline, finish earlier if complete.
+Second attempt output root zoom8-growth1m-v1-r2, prior failedattempt and reserved
+restore outputs included in same cumulative40GiB charge. From original500k for
+all seeds; same newDEV/FINALdeck because no formalreturns previously started.
+No original failed iteration is counted toward successful model training.
+
+19:49 secondattempt completed native1M,125951012infosets,364178399usedslots,
+100postfolds,1000preflopsnapshotmetadata in memory. Saved complete3723831836byte
+raw. Parent5926s equal-slice timer stopped at5928.282s while snapshot-sumtemp
+had2319450936bytes (truncated). No complete sums/archive/average, so this is
+NOT a usable average-policy/continuation checkpoint. Partial raw retained with
+SHA in partial-1m-state.json, no finalprofitreturns accessed. Memory guard did
+notfire; sampledchildpeak13853552640bytes (<14GiB). This is own time-allocation
+error, not a new strategy fault. One attempted control command had SyntaxError
+before executing anything; no process was suspended or monitoring bypassed.
+
+Changed only orchestration: native training+checkpoint share approved global
+window, with15sparent/30snative margin; all independent user resource guards
+remain. No equal division acrossseeds. Whole-time admission estimates110minper
+seed plus20minjudge until actual cost; disk reserves nextbundle with same20%
+plus2GiB margin and hardcumulative40GiB. Test training_and_checkpoint_share...
+observedRED(missingfunction), thenGREEN;34Python relatedtests pass. No strategy,
+regret update, snapshot weighting or final statistical gate changed.
+
+20:02 user explicitly approved Nov27 02:30China, finish earlier if complete.
+Thirdattempt E:/eightzoom/outputs/zoom8-growth1m-v1-r3, active execsession28385.
+AuthorizationUTC=Nov26 18:30. Prior attempts/partialraw/tempfiles all still
+charged within40GiB; no deletion/reset/adoption of incomplete average state.
+From original500k for all3seeds again, newblinddecks unchanged as no formal
+returns previouslystarted. Must compare completedseed11rawSHA against retained
+secondattempt1MrawSHA, then all3seeds, newonce-onlyformal and supervised audit.
+
+After main session exits: set ZOOM8_CORRECTED_GROWTH_ROOT to r3 and run
+python -X utf8 -u -m verification.zoom8_selfplay.growth1m audit before02:30.
+No new blind deals in audit. If incomplete, report INCONCLUSIVE and resources.

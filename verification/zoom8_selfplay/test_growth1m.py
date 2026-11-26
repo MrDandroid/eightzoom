@@ -2,6 +2,13 @@ import unittest
 from . import growth1m as g
 
 class ControlledMillion(unittest.TestCase):
+    def test_training_and_checkpoint_share_authorized_wall_time_without_seed_division(self):
+        parent,native=g.training_budget(10800)
+        self.assertGreater(parent,10000)
+        self.assertEqual(parent-native,30)
+        self.assertLess(parent,10800)
+        self.assertLessEqual(g.training_budget(50000)[0],36000)
+        with self.assertRaises(ValueError):g.training_budget(40)
     def test_disappearing_build_temp_retries_without_freshening_missing_sample(self):
         from .growth_watchdog import DiskSampler
         import time
@@ -34,7 +41,7 @@ class ControlledMillion(unittest.TestCase):
             self.assertIsNotNone(g.campaign_guard(**(args|change)))
     def test_all_three_jobs_and_judge_must_fit(self):
         self.assertFalse(g.admit_time(1200,[],3))
-        self.assertTrue(g.admit_time(20000,[],3))
+        self.assertTrue(g.admit_time(23000,[],3))
     def test_disk_admission_carries_old_cost_and_reserves_remaining_seeds(self):
         gb=g.jobs.GIB
         self.assertTrue(g.admit_disk(19*gb,3,5*gb))

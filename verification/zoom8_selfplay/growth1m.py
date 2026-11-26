@@ -37,7 +37,11 @@ def added():
     if _prior is None:_prior=sum(allocated_tree(p)for p in prior_roots())
     baseline=json.loads((FIRST/'budget.json').read_bytes())['build_baseline']
     return _prior+allocated_tree(ROOT)+max(0,allocated_tree(BUILD)-baseline)
-def admit_time(remaining,observed,left):return remaining>max(observed,default=5400)*left+1200
+def admit_time(remaining,observed,left):return remaining>max(observed,default=6600)*left+1200
+def training_budget(remaining):
+    if remaining<=45:raise ValueError('insufficient authorized checkpoint window')
+    parent=min(36000,int(remaining-15))
+    return parent,parent-30
 def admit_disk(current,left,bundle):return current+left*bundle*1.2+2*jobs.GIB<=40*jobs.GIB
 def required_clusters(n):
     if n>65536:raise ValueError('required statistical power exceeds65536cluster cap')
@@ -103,10 +107,13 @@ def prepare():
 def train(seed,left,observed):
     remaining=DEADLINE-time.time()
     if not admit_time(remaining,observed,left):raise RuntimeError('remaining whole campaign cannot fit authorized deadline')
-    if not admit_disk(added(),left,5255653566):raise RuntimeError('cannot reserve remaining seed checkpoints within40GiB')
-    seconds=int(min(15000,(remaining-1200)/left))
+    if not admit_disk(added(),1,5255653566):raise RuntimeError('cannot reserve next seed checkpoint within40GiB')
+    # Admission estimates all remaining work, but a completed trainer must not
+    # lose its averages to an arbitrary equal slice during checkpoint IO.
+    # Native+parent stay bounded by the independently monitored user deadline.
+    seconds,native_seconds=training_budget(remaining)
     jobs.execute(f'train-{seed}-1000000',[ROOT/'release/train_growth.exe','--seed',seed,'--target',TARGET,'--buckets',BUCKETS,'--out-dir',ROOT/f'seed-{seed}',
-        '--resume','--temporal','--allocation-slots',1<<29,'--seconds',seconds-30],seconds)
+        '--resume','--temporal','--allocation-slots',1<<29,'--seconds',native_seconds],seconds)
     old=json.loads(manifest(seed,500000).read_bytes());new=json.loads(manifest(seed,TARGET).read_bytes());verify_lineage(old,new,seed)
     records=[new['raw_proofs'][str(TARGET)],new['post_model'],new['post_sums'],new['storage_archive']]
     for r in records:
