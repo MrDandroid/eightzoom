@@ -1,0 +1,19 @@
+{
+  "epoch": 1795663882.1530333,
+  "new_production_iterations": 300000,
+  "added_player_traversals": 2400000,
+  "final_full_hands": 1572864,
+  "independent_deal_clusters": 8192,
+  "python_tests_passed": 37,
+  "raw_tick_audit_passed": true,
+  "model_promotion": false,
+  "conclusion": "FAIL quality; growth evidence PASS",
+  "artifact_root": "E:\\eightzoom\\outputs\\zoom8-growth200k-v1",
+  "source_sha256": {
+    "verification\\zoom8_selfplay\\growth200k.py": "0e097b31c48c8ce79971f52e4b661af06c53359bd70503de381b1158d6b0641e",
+    "verification\\zoom8_selfplay\\growth_watchdog.py": "36c165c36f969c9f5749eca2edcf2c7041f8915cfbf2510c860d74e4e47b4522",
+    "verification\\zoom8_selfplay\\audit_growth200k.py": "be0fdf78948deaaa005c608006b662edfabeafd13148d2d9b54512a3c1bdf49d",
+    "verification\\zoom8_selfplay\\test_growth200k.py": "638dab9dc44d197fcc3eb19d536e292ed2cdc61439e35ece0febbe34f20f41f9",
+    "verification\\zoom8_selfplay\\test_audit_growth200k.py": "abdaf46bc018d6498ae1127def982538822ad4178fa416b8c35ff0e77888e7b8"
+  }
+}

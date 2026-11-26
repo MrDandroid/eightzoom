@@ -1,0 +1,30 @@
+{
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "reference_stage": 100000,
+  "target_stage": 200000,
+  "allocation_slots": 134217728,
+  "workers_per_seed": 1,
+  "preflop_snapshot_interval": 1000,
+  "postflop_snapshot_interval": 10000,
+  "development_deck": 202611261601,
+  "final_deck": 202611261602,
+  "dev_clusters": 256,
+  "min_final_clusters": 8192,
+  "max_final_clusters": 65536,
+  "power_rule": "ceil(((1.95996398454+.84162123357)*dev_paired_sd_BB100/25)^2),roundup1024,cap8192..65536; zero-test80pctattrue25,not80pctPASSattrue25",
+  "gates": {
+    "practical_gain_bb100": 25,
+    "paired_ci_lower_above": 0,
+    "positive_seeds_at_least": 2,
+    "source": "no paired95%upper<0 adverse source",
+    "tail": "paired lower-tail influence95%upper<0 is significantregression; adverse point notresolved precludesPASS",
+    "fold": "cannot reliablybelowfold/freecheck"
+  },
+  "final_once_per_arm": true,
+  "no_retraining_after_final": true,
+  "scope": "synthetic fixed3seed pilot;learning and quality separated;not humanstrengthverification"
+}

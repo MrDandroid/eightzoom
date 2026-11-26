@@ -1,0 +1,104 @@
+{
+  "conclusion": "FAIL",
+  "growth_evidence_pass": true,
+  "quality_promotion_pass": false,
+  "delta_200k_minus100k": {
+    "net_bb100": 67.4266594780816,
+    "ci95": [
+      50.68442013439993,
+      84.16889882176328
+    ],
+    "se_bb100": 8.54195884881718,
+    "independent_deal_clusters": 8192,
+    "clusters": 8192,
+    "bb_per_100": 67.4266594780816
+  },
+  "late_minus_fold": {
+    "net_bb100": 17.987267388237846,
+    "ci95": [
+      -29.82476426303527,
+      65.79929903951097
+    ],
+    "se_bb100": 24.393893699629142,
+    "independent_deal_clusters": 8192,
+    "clusters": 8192,
+    "bb_per_100": 17.987267388237846
+  },
+  "positive_seeds": 3,
+  "by_source": {
+    "rank_price_tree": {
+      "net_bb100": 104.96842956542969,
+      "ci95": [
+        82.29114290680525,
+        127.64571622405413
+      ],
+      "se_bb100": 11.570044213583902,
+      "independent_deal_clusters": 8192
+    },
+    "categorical_spend_budget": {
+      "net_bb100": -21.32854715983073,
+      "ci95": [
+        -32.39658393831691,
+        -10.260510381344554
+      ],
+      "se_bb100": 5.646957540043967,
+      "independent_deal_clusters": 8192
+    },
+    "synthetic_stochastic_lag": {
+      "net_bb100": 118.64009602864584,
+      "ci95": [
+        76.07810505984028,
+        161.2020869974514
+      ],
+      "se_bb100": 21.715301514696716,
+      "independent_deal_clusters": 8192
+    }
+  },
+  "by_seed": {
+    "11": {
+      "net_bb100": 69.19465637207031,
+      "ci95": [
+        41.78157332084747,
+        96.60773942329315
+      ],
+      "se_bb100": 13.986266862868796,
+      "independent_deal_clusters": 8192
+    },
+    "22": {
+      "net_bb100": 71.84035237630209,
+      "ci95": [
+        44.60729437654824,
+        99.07341037605595
+      ],
+      "se_bb100": 13.894417346813192,
+      "independent_deal_clusters": 8192
+    },
+    "33": {
+      "net_bb100": 61.2449696858724,
+      "ci95": [
+        33.85027320957829,
+        88.6396661621665
+      ],
+      "se_bb100": 13.976885957292914,
+      "independent_deal_clusters": 8192
+    }
+  },
+  "tail_difference": {
+    "delta_cvar10_bb": 0.0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "left_cvar10_bb": -200.0,
+    "right_cvar10_bb": -200.0,
+    "left_quantile": -200.0,
+    "right_quantile": -200.0,
+    "deck_clusters": 8192,
+    "method": "paired deck-cluster asymptotic lower-tail influence interval; conditional on fixed3seeds; atoms at quantile limit regularity"
+  },
+  "tail_decision": "NO_OBSERVED_REGRESSION",
+  "adverse_source": true,
+  "scope": "bounded continuation only;not a verdict on allMCCFR or humanprofitability",
+  "actual_new_iterations_total": 300000,
+  "final_once_per_arm": true
+}

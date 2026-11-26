@@ -1,0 +1,28 @@
+{
+  "reference_stage": 100000,
+  "highest": 200000,
+  "stages": [
+    100000,
+    200000
+  ],
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "clusters": 8192,
+  "final_deck_seed": 202611261602,
+  "required_clusters_for80pct_zero_test_true25": 6242,
+  "dev_sd_bb100": 704.9675609835693,
+  "projected_seconds": 2286.0832000136375,
+  "remaining_seconds": 6307.564106225967,
+  "model_hashes": {
+    "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-11\\manifest-100000.json": "90e11acb7b01999face1f02aff2d94abe750f0367b346199b1688be3f33455e9",
+    "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-11\\manifest-200000.json": "5abb4830247ee696233b410c5069deafe3ce129c06ad81bfa6f7c6976a7d25f8",
+    "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-22\\manifest-100000.json": "9b0af452bd037b50e958fb39e3a203b951af06fea578ba46a417fbeaedff5c3d",
+    "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-22\\manifest-200000.json": "e7b9dc8b31f66e5b975e11c086c21bf9cdbca04c28daa3d6144418efac810c6a",
+    "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-33\\manifest-100000.json": "76bcc3be547794a09f7e2774f06375ad4c4afd04373fdab9102ed08e273548cb",
+    "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-33\\manifest-200000.json": "1f682f0f4fa013f17dd3bbd6348bd84e4a917ee7dc7e8f14162bf698389d9740"
+  },
+  "method": "normal95%paired full-dealclusterCI conditional on fixed3trainingseeds;source/seat/seed averagedwithincluster"
+}

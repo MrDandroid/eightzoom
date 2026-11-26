@@ -1,0 +1,601 @@
+{
+  "result": {
+    "conclusion": "FAIL",
+    "growth_evidence_pass": true,
+    "quality_promotion_pass": false,
+    "delta_200k_minus100k": {
+      "net_bb100": 67.4266594780816,
+      "ci95": [
+        50.68442013439993,
+        84.16889882176328
+      ],
+      "se_bb100": 8.54195884881718,
+      "independent_deal_clusters": 8192,
+      "clusters": 8192,
+      "bb_per_100": 67.4266594780816
+    },
+    "late_minus_fold": {
+      "net_bb100": 17.987267388237846,
+      "ci95": [
+        -29.82476426303527,
+        65.79929903951097
+      ],
+      "se_bb100": 24.393893699629142,
+      "independent_deal_clusters": 8192,
+      "clusters": 8192,
+      "bb_per_100": 17.987267388237846
+    },
+    "positive_seeds": 3,
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": 104.96842956542969,
+        "ci95": [
+          82.29114290680525,
+          127.64571622405413
+        ],
+        "se_bb100": 11.570044213583902,
+        "independent_deal_clusters": 8192
+      },
+      "categorical_spend_budget": {
+        "net_bb100": -21.32854715983073,
+        "ci95": [
+          -32.39658393831691,
+          -10.260510381344554
+        ],
+        "se_bb100": 5.646957540043967,
+        "independent_deal_clusters": 8192
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 118.64009602864584,
+        "ci95": [
+          76.07810505984028,
+          161.2020869974514
+        ],
+        "se_bb100": 21.715301514696716,
+        "independent_deal_clusters": 8192
+      }
+    },
+    "by_seed": {
+      "11": {
+        "net_bb100": 69.19465637207031,
+        "ci95": [
+          41.78157332084747,
+          96.60773942329315
+        ],
+        "se_bb100": 13.986266862868796,
+        "independent_deal_clusters": 8192
+      },
+      "22": {
+        "net_bb100": 71.84035237630209,
+        "ci95": [
+          44.60729437654824,
+          99.07341037605595
+        ],
+        "se_bb100": 13.894417346813192,
+        "independent_deal_clusters": 8192
+      },
+      "33": {
+        "net_bb100": 61.2449696858724,
+        "ci95": [
+          33.85027320957829,
+          88.6396661621665
+        ],
+        "se_bb100": 13.976885957292914,
+        "independent_deal_clusters": 8192
+      }
+    },
+    "tail_difference": {
+      "delta_cvar10_bb": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "left_cvar10_bb": -200.0,
+      "right_cvar10_bb": -200.0,
+      "left_quantile": -200.0,
+      "right_quantile": -200.0,
+      "deck_clusters": 8192,
+      "method": "paired deck-cluster asymptotic lower-tail influence interval; conditional on fixed3seeds; atoms at quantile limit regularity"
+    },
+    "tail_decision": "NO_OBSERVED_REGRESSION",
+    "adverse_source": true
+  },
+  "policies": {
+    "100000": {
+      "overall": {
+        "net_bb100": -85.83216857910156,
+        "ci95": [
+          -136.0637068027012,
+          -35.60063035550193
+        ],
+        "se_bb100": 25.62833582836716,
+        "independent_deal_clusters": 8192
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": -90.0279769897461,
+          "ci95": [
+            -146.06174187253498,
+            -33.99421210695721
+          ],
+          "se_bb100": 28.58865555244331,
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": -89.49741872151692,
+          "ci95": [
+            -145.41081772668744,
+            -33.58401971634641
+          ],
+          "se_bb100": 28.52724439039312,
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": -77.97111002604166,
+          "ci95": [
+            -134.121538151361,
+            -21.820681900722313
+          ],
+          "se_bb100": 28.64817761495885,
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1206.515385945638,
+          "ci95": [
+            -1281.5952375940599,
+            -1131.435534297216
+          ],
+          "se_bb100": 38.306046759398924,
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 818.6672058105469,
+          "ci95": [
+            777.9086033715631,
+            859.4258082495306
+          ],
+          "se_bb100": 20.795205326012105,
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 130.35167439778647,
+          "ci95": [
+            12.415666079903176,
+            248.28768271566975
+          ],
+          "se_bb100": 60.171432815246575,
+          "independent_deal_clusters": 8192
+        }
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "fullbuyin_loss_frequency": 0.1348537868923611
+    },
+    "200000": {
+      "overall": {
+        "net_bb100": -18.405509101019955,
+        "ci95": [
+          -66.23115680514813,
+          29.420138603108217
+        ],
+        "se_bb100": 24.40084066537152,
+        "independent_deal_clusters": 8192
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": -20.83332061767579,
+          "ci95": [
+            -74.79491252990786,
+            33.12827129455628
+          ],
+          "se_bb100": 27.53142444501636,
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": -17.657066345214847,
+          "ci95": [
+            -71.29231260961977,
+            35.97817991919007
+          ],
+          "se_bb100": 27.3649215634719,
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": -16.72614034016927,
+          "ci95": [
+            -70.90046916642176,
+            37.44818848608321
+          ],
+          "se_bb100": 27.639963686863513,
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -1101.5469563802083,
+          "ci95": [
+            -1172.4883550770626,
+            -1030.605557683354
+          ],
+          "se_bb100": 36.19459117186448,
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 797.3386586507163,
+          "ci95": [
+            757.1723939892888,
+            837.5049233121438
+          ],
+          "se_bb100": 20.49299217419772,
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 248.9917704264323,
+          "ci95": [
+            135.2003905154477,
+            362.78315033741694
+          ],
+          "se_bb100": 58.056826485196225,
+          "independent_deal_clusters": 8192
+        }
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      },
+      "fullbuyin_loss_frequency": 0.12636311848958334
+    }
+  },
+  "runtime": {
+    "11-100000": {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-11\\manifest-100000.json",
+      "complete_hands": 196608,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          218916,
+          138441,
+          80475,
+          0
+        ],
+        [
+          59975,
+          4223,
+          0,
+          55752
+        ],
+        [
+          19588,
+          302,
+          0,
+          19286
+        ],
+        [
+          8040,
+          25,
+          0,
+          8015
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 295800,
+        "p50": 4300,
+        "p95": 16400,
+        "p99": 25200
+      },
+      "seconds": 2.1352,
+      "type": "summary"
+    },
+    "22-100000": {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-22\\manifest-100000.json",
+      "complete_hands": 196608,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          218828,
+          138475,
+          80353,
+          0
+        ],
+        [
+          60036,
+          4185,
+          0,
+          55851
+        ],
+        [
+          19783,
+          274,
+          0,
+          19509
+        ],
+        [
+          8185,
+          29,
+          0,
+          8156
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 349100,
+        "p50": 4200,
+        "p95": 16000,
+        "p99": 24500
+      },
+      "seconds": 2.1292013,
+      "type": "summary"
+    },
+    "33-100000": {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-33\\manifest-100000.json",
+      "complete_hands": 196608,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          219180,
+          138240,
+          80940,
+          0
+        ],
+        [
+          60500,
+          4185,
+          0,
+          56315
+        ],
+        [
+          20066,
+          258,
+          0,
+          19808
+        ],
+        [
+          8221,
+          27,
+          0,
+          8194
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 360300,
+        "p50": 4300,
+        "p95": 16400,
+        "p99": 25300
+      },
+      "seconds": 2.1653062,
+      "type": "summary"
+    },
+    "11-200000": {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-11\\manifest-200000.json",
+      "complete_hands": 196608,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          217804,
+          150366,
+          67438,
+          0
+        ],
+        [
+          57868,
+          8989,
+          0,
+          48879
+        ],
+        [
+          18819,
+          786,
+          0,
+          18033
+        ],
+        [
+          7762,
+          70,
+          0,
+          7692
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 450200,
+        "p50": 8900,
+        "p95": 38000,
+        "p99": 54800
+      },
+      "seconds": 4.2869599,
+      "type": "summary"
+    },
+    "22-200000": {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-22\\manifest-200000.json",
+      "complete_hands": 196608,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          217567,
+          150412,
+          67155,
+          0
+        ],
+        [
+          57650,
+          9131,
+          0,
+          48519
+        ],
+        [
+          18856,
+          827,
+          0,
+          18029
+        ],
+        [
+          7836,
+          93,
+          0,
+          7743
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 465600,
+        "p50": 8900,
+        "p95": 39000,
+        "p99": 54600
+      },
+      "seconds": 4.3266362,
+      "type": "summary"
+    },
+    "33-200000": {
+      "arm": "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-33\\manifest-200000.json",
+      "complete_hands": 196608,
+      "conservation_failures": 0,
+      "counter_order": [
+        "decisions",
+        "informed_or_matched",
+        "empty_uniform",
+        "missing_uniform"
+      ],
+      "counts": [
+        [
+          217925,
+          150341,
+          67584,
+          0
+        ],
+        [
+          57864,
+          9043,
+          0,
+          48821
+        ],
+        [
+          18942,
+          783,
+          0,
+          18159
+        ],
+        [
+          7741,
+          70,
+          0,
+          7671
+        ]
+      ],
+      "illegal_count": 0,
+      "low_reach": 0,
+      "query_latency_ns": {
+        "max": 425200,
+        "p50": 8900,
+        "p95": 38100,
+        "p99": 55000
+      },
+      "seconds": 4.3337176,
+      "type": "summary"
+    }
+  },
+  "controls": {
+    "uniform": {
+      "overall": {
+        "net_bb100": -365.75354512532556,
+        "ci95": [
+          -428.9379533296824,
+          -302.56913692096873
+        ],
+        "se_bb100": 32.236942961406534,
+        "independent_deal_clusters": 8192
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0
+      }
+    },
+    "fold_free_check": {
+      "overall": {
+        "net_bb100": -36.39277648925782,
+        "ci95": [
+          -36.636993972365616,
+          -36.14855900615002
+        ],
+        "se_bb100": 0.12460075668765219,
+        "independent_deal_clusters": 8192
+      },
+      "tails": {
+        "cvar10_bb": -2.0,
+        "worst10_mean_bb": -2.0,
+        "worst_hand_bb": -2.0
+      }
+    }
+  },
+  "freeze": {
+    "reference_stage": 100000,
+    "highest": 200000,
+    "stages": [
+      100000,
+      200000
+    ],
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "clusters": 8192,
+    "final_deck_seed": 202611261602,
+    "required_clusters_for80pct_zero_test_true25": 6242,
+    "dev_sd_bb100": 704.9675609835693,
+    "projected_seconds": 2286.0832000136375,
+    "remaining_seconds": 6307.564106225967,
+    "model_hashes": {
+      "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-11\\manifest-100000.json": "90e11acb7b01999face1f02aff2d94abe750f0367b346199b1688be3f33455e9",
+      "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-11\\manifest-200000.json": "5abb4830247ee696233b410c5069deafe3ce129c06ad81bfa6f7c6976a7d25f8",
+      "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-22\\manifest-100000.json": "9b0af452bd037b50e958fb39e3a203b951af06fea578ba46a417fbeaedff5c3d",
+      "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-22\\manifest-200000.json": "e7b9dc8b31f66e5b975e11c086c21bf9cdbca04c28daa3d6144418efac810c6a",
+      "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-33\\manifest-100000.json": "76bcc3be547794a09f7e2774f06375ad4c4afd04373fdab9102ed08e273548cb",
+      "E:\\eightzoom\\outputs\\zoom8-growth200k-v1\\seed-33\\manifest-200000.json": "1f682f0f4fa013f17dd3bbd6348bd84e4a917ee7dc7e8f14162bf698389d9740"
+    },
+    "method": "normal95%paired full-dealclusterCI conditional on fixed3trainingseeds;source/seat/seed averagedwithincluster"
+  }
+}
