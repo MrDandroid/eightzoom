@@ -1,0 +1,666 @@
+{
+  "executed": true,
+  "attribution_validation": "PASS",
+  "policy_repair_achieved": false,
+  "quality_promotion": "FAIL",
+  "original_formal_verdict_unchanged": "FAIL",
+  "runtime_source_commit": "90fc150",
+  "original_study_commit": "8028c3d",
+  "upstream_commit": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "native_executable_sha256": "ca9deeceedf70bc39e4da9c9c7d046d9868541bbaa65302e7f871f2187c6e971",
+  "rules": "8players; each200originalBB; SB1Chip,BB2Chip,UTGliveStraddle4Chip;tick=.01Chip=.005BB;5%rakecap10BB;noante;preflopendingexempt",
+  "fresh_deck_seed": 202611270429,
+  "independent_deal_clusters": 8192,
+  "fixed_training_seeds": [
+    11,
+    22,
+    33
+  ],
+  "historical_and_fresh_hands_each": 4718592,
+  "scope": "fresh once-only synthetic mechanism replication; conditional fixed3seeds; shared deal clusters are the only independent sampling units; no multiplicity correction",
+  "fresh_planned_contrasts": {
+    "1m_minus500k": {
+      "overall": {
+        "net_bb100": 60.97010209825304,
+        "ci95": [
+          44.372455634722584,
+          77.56774856178349
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 164.42620849609375,
+          "ci95": [
+            139.56817634159052,
+            189.28424065059698
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -16.688786824544273,
+          "ci95": [
+            -28.192652714635553,
+            -5.184920934452993
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 35.17288462320964,
+          "ci95": [
+            -5.830942504438212,
+            76.17671175085749
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": 79.82819112141927,
+          "ci95": [
+            53.662480184053926,
+            105.99390205878461
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": 40.24059041341147,
+          "ci95": [
+            13.466685313149188,
+            67.01449551367375
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": 62.84152475992839,
+          "ci95": [
+            36.58493977954797,
+            89.09810974030881
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "positive_seeds": 3,
+      "adverse_sources": [
+        "categorical_spend_budget"
+      ],
+      "tail_difference": {
+        "delta_cvar10_bb": 0.012394968668616002,
+        "ci95": [
+          -0.11000274299013188,
+          0.13479268032736388
+        ],
+        "limitation": "asymptotic influence interval; saturated loss floor is not proof of safety"
+      },
+      "promotion": "FAIL",
+      "failed_gates": [
+        "significant_source_regression"
+      ],
+      "fold_gate": "not measured; no PASS without it",
+      "interpretation": "planned diagnostic contrast, not a new trained policy"
+    },
+    "rollback_minus500k": {
+      "overall": {
+        "net_bb100": 4.119627210828993,
+        "ci95": [
+          1.531584553929409,
+          6.707669867728576
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 5.7752126057942705,
+          "ci95": [
+            -0.10049338723853651,
+            11.650918598827078
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 0.4061330159505208,
+          "ci95": [
+            -0.47174103070760925,
+            1.2840070626086508
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 6.177536010742187,
+          "ci95": [
+            1.1138483909731933,
+            11.241223630511179
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": 4.453369140625,
+          "ci95": [
+            0.11650714371708926,
+            8.79023113753291
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": 3.8403981526692705,
+          "ci95": [
+            -0.30026957478382155,
+            7.981065880122363
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": 4.065114339192709,
+          "ci95": [
+            -0.4260611402535046,
+            8.556289818638923
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "positive_seeds": 3,
+      "adverse_sources": [],
+      "tail_difference": {
+        "delta_cvar10_bb": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "limitation": "asymptotic influence interval; saturated loss floor is not proof of safety"
+      },
+      "promotion": "FAIL",
+      "failed_gates": [
+        "practical_25BB100_excluded"
+      ],
+      "fold_gate": "not measured; no PASS without it",
+      "interpretation": "planned diagnostic contrast, not a new trained policy"
+    },
+    "rollback_minus1m": {
+      "overall": {
+        "net_bb100": -56.85047488742404,
+        "ci95": [
+          -73.30567766648464,
+          -40.39527210836344
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -158.6509958902995,
+          "ci95": [
+            -183.02985046327316,
+            -134.27214131732583
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 17.094919840494793,
+          "ci95": [
+            5.643241230926092,
+            28.54659845006349
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -28.995348612467446,
+          "ci95": [
+            -69.73646450564682,
+            11.74576728071193
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": -75.37482198079427,
+          "ci95": [
+            -101.33944180276613,
+            -49.4102021588224
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": -36.40019226074219,
+          "ci95": [
+            -62.99710855875869,
+            -9.803275962725685
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": -58.77641042073567,
+          "ci95": [
+            -84.80949444683897,
+            -32.743326394632376
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "positive_seeds": 0,
+      "adverse_sources": [
+        "rank_price_tree"
+      ],
+      "tail_difference": {
+        "delta_cvar10_bb": -0.012394968668616002,
+        "ci95": [
+          -0.13479268032736388,
+          0.11000274299013188
+        ],
+        "limitation": "asymptotic influence interval; saturated loss floor is not proof of safety"
+      },
+      "promotion": "NOT_ADJUDICATED_REQUIRES_REMAINING_GATES",
+      "failed_gates": [],
+      "fold_gate": "not measured; no PASS without it",
+      "interpretation": "planned diagnostic contrast, not a new trained policy"
+    }
+  },
+  "fresh_preflop_contribution": {
+    "overall": {
+      "net_bb100": 56.915380548547816,
+      "ci95": [
+        40.50953542815944,
+        73.3212256689362
+      ],
+      "independent_deal_clusters": 8192
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": 158.80128775702582,
+        "ci95": [
+          134.65653393394106,
+          182.94604158011057
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "categorical_spend_budget": {
+        "net_bb100": -17.12014600965712,
+        "ci95": [
+          -28.56922361839882,
+          -5.67106840091542
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 29.06499989827474,
+        "ci95": [
+          -11.658858687954694,
+          69.78885848450417
+        ],
+        "independent_deal_clusters": 8192
+      }
+    },
+    "by_seed": {
+      "11": {
+        "net_bb100": 75.11022143893771,
+        "ci95": [
+          49.20501539247171,
+          101.01542748540372
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "22": {
+        "net_bb100": 36.45282109578451,
+        "ci95": [
+          9.961421160886072,
+          62.94422103068294
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "33": {
+        "net_bb100": 59.18309911092122,
+        "ci95": [
+          33.26652837402702,
+          85.09966984781542
+        ],
+        "independent_deal_clusters": 8192
+      }
+    }
+  },
+  "historical_preflop_contribution": {
+    "overall": {
+      "net_bb100": 53.30341692324038,
+      "ci95": [
+        36.648723160817795,
+        69.95811068566296
+      ]
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": 129.66885164048938,
+        "ci95": [
+          105.73690879739333,
+          153.60079448358545
+        ]
+      },
+      "categorical_spend_budget": {
+        "net_bb100": -18.25668843587239,
+        "ci95": [
+          -29.761397492239816,
+          -6.751979379504968
+        ]
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 48.49808756510417,
+        "ci95": [
+          7.136295457334384,
+          89.85987967287396
+        ]
+      }
+    }
+  },
+  "fresh_absolute_policies": {
+    "0": {
+      "overall": {
+        "net_bb100": 112.78761630588107,
+        "ci95": [
+          68.65879228953517,
+          156.91644032222698
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -909.0192718505859,
+          "ci95": [
+            -971.672273787222,
+            -846.3662699139498
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 827.1656646728516,
+          "ci95": [
+            789.3308468588358,
+            865.0004824868673
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 420.21645609537757,
+          "ci95": [
+            311.84557439006073,
+            528.5873378006944
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": 102.1794459025065,
+          "ci95": [
+            51.54292363762076,
+            152.81596816739224
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": 131.61664581298828,
+          "ci95": [
+            80.49008124706423,
+            182.74321037891235
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": 104.56675720214844,
+          "ci95": [
+            54.493261364770426,
+            154.64025303952644
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0,
+        "full_stack_loss_fraction": 0.11140611436631945
+      }
+    },
+    "6": {
+      "overall": {
+        "net_bb100": 116.90724351671007,
+        "ci95": [
+          72.86091964646842,
+          160.9535673869517
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -903.2440592447916,
+          "ci95": [
+            -965.6112502923227,
+            -840.8768681972606
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 827.571797688802,
+          "ci95": [
+            789.7460569315087,
+            865.3975384460953
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 426.3939921061198,
+          "ci95": [
+            318.1016717225227,
+            534.6863124897169
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": 106.6328150431315,
+          "ci95": [
+            56.00135976635038,
+            157.2642703199126
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": 135.45704396565756,
+          "ci95": [
+            84.34329657356923,
+            186.5707913577459
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": 108.63187154134116,
+          "ci95": [
+            58.66235320682636,
+            158.60138987585594
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "tails": {
+        "cvar10_bb": -200.0,
+        "worst10_mean_bb": -200.0,
+        "worst_hand_bb": -200.0,
+        "full_stack_loss_fraction": 0.1112942165798611
+      }
+    },
+    "7": {
+      "overall": {
+        "net_bb100": 173.75771840413412,
+        "ci95": [
+          132.0546351496331,
+          215.46080165863515
+        ],
+        "independent_deal_clusters": 8192
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": -744.5930633544922,
+          "ci95": [
+            -801.3292345880951,
+            -687.8568921208893
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "categorical_spend_budget": {
+          "net_bb100": 810.4768778483074,
+          "ci95": [
+            773.875616994156,
+            847.0781387024588
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 455.3893407185873,
+          "ci95": [
+            350.9239258854061,
+            559.8547555517684
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "by_seed": {
+        "11": {
+          "net_bb100": 182.00763702392578,
+          "ci95": [
+            133.81735323276408,
+            230.19792081508749
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "22": {
+          "net_bb100": 171.85723622639972,
+          "ci95": [
+            123.13046834626194,
+            220.58400410653752
+          ],
+          "independent_deal_clusters": 8192
+        },
+        "33": {
+          "net_bb100": 167.40828196207684,
+          "ci95": [
+            119.35459275795992,
+            215.46197116619376
+          ],
+          "independent_deal_clusters": 8192
+        }
+      },
+      "tails": {
+        "cvar10_bb": -199.98760503133138,
+        "worst10_mean_bb": -199.98752377803774,
+        "worst_hand_bb": -200.0,
+        "full_stack_loss_fraction": 0.09972127278645833
+      }
+    }
+  },
+  "actual_query_weighted_coverage": {
+    "0": {
+      "preflop": {
+        "decisions": 649130,
+        "positive_average_hits": 491052,
+        "hit_percent": 75.64771309290897
+      },
+      "flop": {
+        "decisions": 164370,
+        "positive_average_hits": 49527,
+        "hit_percent": 30.131410841394416
+      },
+      "turn": {
+        "decisions": 53575,
+        "positive_average_hits": 6890,
+        "hit_percent": 12.860475968268782
+      },
+      "river": {
+        "decisions": 21397,
+        "positive_average_hits": 1164,
+        "hit_percent": 5.440014955367575
+      }
+    },
+    "7": {
+      "preflop": {
+        "decisions": 644469,
+        "positive_average_hits": 510811,
+        "hit_percent": 79.26075575396179
+      },
+      "flop": {
+        "decisions": 156538,
+        "positive_average_hits": 60760,
+        "hit_percent": 38.814856456579236
+      },
+      "turn": {
+        "decisions": 51411,
+        "positive_average_hits": 10881,
+        "hit_percent": 21.164731283188424
+      },
+      "river": {
+        "decisions": 20615,
+        "positive_average_hits": 2697,
+        "hit_percent": 13.082706766917294
+      }
+    }
+  },
+  "coverage_limitation": "onpolicy path-dependent fractions; not frozen common-probe coverage or a causal explanation by themselves",
+  "finding": "Preflop policy changes replicate both most overall improvement and the categorical-source regression. The preregistered old-preflop rollback control loses most improvement and excludes the practical25BB100 target. No implementation defect was demonstrated as the cause of observed regression.",
+  "unresolved": [
+    "training noise versus abstraction loss versus strategic tradeoff not uniquely separated",
+    "most actual postflop queries still lack a positive learned average",
+    "no matching real-player data or human profitability proof",
+    "saturated lower-tail statistics do not establish safety"
+  ],
+  "engineering": {
+    "historical_pure_endpoints_all_payoff_and_rake_ticks_identical": true,
+    "illegal_actions": 0,
+    "settlement_errors": 0,
+    "uninformed_rounding_routing_action_disagreements": 0,
+    "retained_trace_trajectories": 4608,
+    "rust_tests": 117,
+    "python_tests": 49
+  },
+  "resources": {
+    "peak_owned_rss_bytes": 7125667840,
+    "min_available_ram_bytes": 15645851648,
+    "max_measured_cumulative_artifact_charge_bytes": 39897134139,
+    "min_measured_free_disk_bytes": 698721005568,
+    "bootstrap_disk_reservation_samples_excluded": 2,
+    "fresh_seed_wall_seconds": {
+      "11": 524.6089999997057,
+      "22": 513.7030000002123,
+      "33": 511.18800000008196
+    },
+    "historical_seed_wall_seconds": {
+      "11": 495.1399999996647,
+      "22": 515.2659999998286,
+      "33": 512.311999999918
+    }
+  },
+  "boundaries": {
+    "new_training": 0,
+    "model_weight_changes": 0,
+    "teacher_changes": 0,
+    "api_dollars": 0,
+    "server_dollars": 0,
+    "practice_policy_unchanged": true,
+    "aggregate_time_limit": null
+  },
+  "decision": {
+    "promote_1m": false,
+    "promote_rollback": false,
+    "rent_server_now": false,
+    "stop_this_frozen_policy_repair_attempt": true,
+    "keep_current_practice_version": true,
+    "next_work_not_started": "A separately budgeted, preregistered training continuation that tests improvement of postflop coverage and cross-source robustness; no per-source model routing or threshold relaxation"
+  },
+  "artifact_roots": {
+    "historical": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-attribution",
+    "fresh": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-attribution-confirmation"
+  },
+  "read_only_reproduction": {
+    "root_environment": "ZOOM8_AUDIT_ROOT",
+    "fresh_script": "experiments/zoom8-regression-attribution-v1/audits/audit_fresh.py",
+    "trace_script": "experiments/zoom8-regression-attribution-v1/audits/audit_traces.py",
+    "historical_script": "experiments/zoom8-regression-attribution-v1/audits/audit_historical.py"
+  }
+}

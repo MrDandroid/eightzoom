@@ -46,15 +46,20 @@ inputs; attribution is conditional on frozen opponents; controls are not fixes.
   on old-uninformed states (not all of this is newly learned coverage).
   Test bits000/111 exactly reproduce pure endpoints including absent/empty/
   zero-probability rows and legal action order. Strict frozen component binding.
-- [ ] Supervised bounded run after explicit time approval: three seeds serial,
+- [x] Supervised bounded run after explicit time approval: three seeds serial,
  8arms x3sources x8192clusters x8seats, same historical finaldeck202611262202.
   Compare every pure endpoint payoff byte-for-byte with original formal data.
   Capture only first64clusters/source rotatingonehero trajectories; bounded
   tracebytes and aggregate allother decisions. No output model exports.
-- [ ] Diagnose through all8 conditional contrasts, interactions, perstreet
+- [x] Diagnose through all8 conditional contrasts, interactions, perstreet
   support/actions/terminal outcomes. If a defect is reproduced: failing test,
   one minimal general fix, then once-only independently frozen validation with
   unchanged original quality gates. If no defect: report policy tradeoff or
   uncertainty honestly; do not manufacture a repair or claim the AI is ready.
-- [ ] Run relevant regression tests, independent whole-branch review, save raw
+- [x] Complete the once-only new-deck replication frozen at90fc150:
+  deck202611270429,8192clusters,all3seeds; only predeclared0/6/7 comparisons
+  may support quality conclusions. Independently recompute raw outcomes,
+  paired intervals and six-order contributions. Rollback6 is a diagnostic
+  control, not a new trained policy. OriginalFAIL and originalgates unchanged.
+- [x] Run relevant regression tests, independent whole-branch review, save raw
   evidence/commands/localcommit and final explanation; no automatic training.

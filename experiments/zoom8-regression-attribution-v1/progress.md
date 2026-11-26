@@ -137,3 +137,87 @@ New root zoom8-growth1m-v1-attribution-confirmation, newdeck202611270429,
 8192clusters, comparisons0/6/7 frozen before firstnewreturn. Authorization
 copied byte-for-byte from explicitunlimited grant; no timer/quota reset.
 New mode/protocolfreeze regression observedRED→GREEN;49Python tests pass.
+
+Fresh replication launched execsession39248, sourcecommit90fc150. Env
+ZOOM8_ATTRIBUTION_ROOT=E:/eightzoom/outputs/zoom8-growth1m-v1-attribution-confirmation;
+python -X utf8 -u -m verification.zoom8_selfplay.regression_attribution confirm.
+Selected rollbackcontrol6 was frozen before anynewreturns. It is diagnostic,
+not a proposed change to CFRmath or a productionstrategy. No othermask may be
+selected afterthisnewdata. Same originalnativebinary SHA required. Newdeals
+cannot be compared tick-for-tick to olddeals; schema verification states this
+explicitly and does not fake an endpoint-match claim. Oldall3endpointproofs
+and samebinary establish the unchanged evaluator reference.
+Independent fresh auditor frozen before interpreting anynewreturns:
+independent_verify.py SHA c0cc1e413095b952887780db59609dff427bab49473ec20bf09c59c569009b4e.
+Selftests pass for unitconversion, pairedcluster interval, identicaltailcontrast.
+Plan saved in confirmation/independent-audit-plan.json. Explicitly no historical
+endpoint equality claim on newdeals. No productionparser or Shapley helper is
+reused. Only planned0/6/7 comparisons may be qualityinterpreted; no maskselection.
+Seed11 fresh replication finished normally524.609seconds, peakownedRSS
+6940295168bytes, minavailable15881138176bytes. All8arms complete; source and
+model freeze maintained. No partialseed returns interpreted or maskselected.
+Independent tracevalidator checked1536terminaltrajectories,20984actionrows,
+2224Hero decisions for seed11; actionmenu/history/publicview/carduniqueness,
+phaseprefix and rawpayoff/rake correspondence passed. This is boundedtrace
+sanity, not a standalone theorem about absence of all possible leakage.
+Historical onpolicy queryweighted positiveaverage hits old→late:
+Flop29.7009→38.5260%,Turn12.7564→21.0872%,River5.3157→12.5616%.
+Categoricalold→late:3.7721→6.3198%,1.0921→2.2562%,.2201→.9337%.
+These are actualquery fractions, not the separate common-probe coverage.
+Coverage remains a limitation; this alone does not establish it as the causal
+source of categoricalreturnregression. Freshall3results still pending.
+
+Final fresh replication completed normally; seeds11/22/33 wallseconds
+524.609/513.703/511.188. Controller status REPLICATION_COMPLETE; both monitor
+receipts stop=null. Native executable unchanged. All consumed model and source
+hash checks passed. No newtraining, weightchange, Teacherchange or paidservice.
+Fresh8192 independentdealclusters; 4718592 completehands across8diagnosticarms,
+3sources,3fixedseeds,8Hero seats. These hands are NOT independent observations.
+
+Frozen independent raw/permutation audit passes and confirms both predeclared
+mechanism hypotheses. Fresh1M-minus500k overall+60.970102[44.372456,77.567749]
+BB/100, all3seeds positive; categorical-16.688787[-28.192653,-5.184921]. FAIL
+sourcegate remains. Preflop allocated overall+56.915381[40.509535,73.321226],
+category-17.120146[-28.569224,-5.671068]. Otherfactorinterpretations unchanged.
+Rollback6-minus500k+4.119627[1.531585,6.707670]: practical25BB100excluded, FAIL.
+Rollback6-minus1M-56.850475[-73.305678,-40.395272]. No othermask selected.
+No need to run foldcontrol to establishFAIL of either preregistered option;
+that gate remains unmeasured on newdeals, never relabeledpassed. No newpromotion.
+
+FreshCVaR10:500k/rollback=-200BB;1M=-199.987605BB. Paired1Mdelta+.012395BB,
+CI[-.110003,.134793], worsthand-200BB. Quantilefloor/atoms limit this metric;
+no claim of tail safety or humanwinning strength. Actualqueryweighted1M
+positiveaverage hits:Flop38.8149%,Turn21.1647%,River13.0827%; most actual
+postflopqueries stilluninformed. This is descriptive and not a unique training
+rootcause. No implementationfault shown as the observedregression cause.
+Training noise, abstraction loss and strategic tradeoff remain unseparated.
+
+Boundedtraceaudit all3seeds passes:4608terminaltrajectories,62376actionrows,
+6542Hero decisions. Selectedactions match menus/history and publicview schema;
+terminalHero payoff/rake match rawclusterdata. This is not a standalone proof
+against every possible informationleak. Routing-only disagreements=0; illegal
+moves=0; settlementerrors=0. Historicalpure endpoints again independently
+verified every payoff/rake tick against original outcomes; originalFAIL immutable.
+
+Freshparent peakownedRSS7125667840bytes; minavailable15645851648bytes.
+Sampled cumulative physicalcharge39897134139bytes, including previousattempts.
+Two initial disk-guard bootstrap reservations excluded from physicalmeasurement:
+these had pending=true and conservative80GiBfree/1GiBreservation placeholders.
+Measured minEfree698721005568bytes; no guard stopped. Sentinel intentionally
+checks primarydiskguard health rather than rescanning disk; itsadded=0 is not
+reported as a physicalusage measurement. No quota reset or file deletion.
+
+Final relevant checks freshly rerun:117Rust+49Python passed, noignored/filtered
+Rust tests. Independent historical/fresh/trace readers pass. Repositorycopies
+have only configurable ZOOM8_AUDIT_ROOT path selection; computationalbodies are
+identical to originalauditors, provenancehashes saved. All3 repositoryreaders
+actually rerun and assert identical existing auditresults. Only readonly
+auditors/report/docs added after scientificsourcefreeze finished.
+
+Decision: attribution validationPASS, acceptedpolicyrepairNOTACHIEVED;
+1M and rollback qualitypromotionFAIL. Stop this frozen/no-training repairattempt.
+Keep currentpractice and all originalmodels. No serverrental, no nexttraining
+or diagnosticcampaign automatically started. Continued training would require
+its own fixed budget and predeclared cross-source/coverage acceptance; do not
+claim moreiterations automatically repair this tradeoff. Result.json records
+actualdata, unresolvedcauses, resources and readonly reproductioncommands.
