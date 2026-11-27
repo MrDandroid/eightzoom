@@ -1,0 +1,90 @@
+{
+  "completed_epoch": 1795756120.3024983,
+  "local_engineering_acceptance": "PASS_WITH_DECLARED_SCOPE",
+  "recommendation": "Eligible for a finite budgeted server scaling/continuation pilot; do not require mature playing strength before this experiment",
+  "server_full_training_ready": false,
+  "server_readiness_pending": [
+    "versioned2M/expanded allocation admission is not yet enabled",
+    "actual larger-host geometry load/save/resume and resource smoke test",
+    "host OS/path compatibility and pinned environment",
+    "specific rental configuration and approved cost"
+  ],
+  "evidence": {
+    "rust_tests": 123,
+    "python_tests": 49,
+    "atomic_independent_update_oracle": {
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "iterations_each": 12,
+      "bounded_tree_nodes": 38670,
+      "each_step_regrets_and_discount_compared": true,
+      "primary_rng_continuation_compared": true,
+      "fixture": {
+        "players": 8,
+        "stack_ticks_per_seat": 501,
+        "card_buckets_per_street": 2,
+        "max_raises": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "scope": "bounded short-stack fixture using the real production engine; not exhaustive full200BB verification"
+      }
+    },
+    "atomic_actual_trainer_checkpoint_resume_pass": true,
+    "intentional_test_fault": {
+      "expected_test_failure_detected": true,
+      "fault": "test fixture only: increment one atomic-path regret cell by1 after first iteration",
+      "production_code_modified": false,
+      "test_source_restored_byte_for_byte": true,
+      "exit_code": 101,
+      "log": "E:\\eightzoom\\outputs\\zoom8-local-acceptance-v1\\intentional-test-fault.log"
+    },
+    "production_source_unchanged": true,
+    "model_manifest_sha256": {
+      "11": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "22": "028834e6746ccbae1487be332f92a23b1de72f434ee4b8b349852f9c3f057eb3",
+      "33": "a8aa6fdae4d2adf0c8351123176938bb394c46b9086064e8b39db9afd2141f7b"
+    }
+  },
+  "scope": {
+    "game": "current8max200BB,1/2/4Chip liveUTG,5%rakecap10BB; bounded mathematical fixtures and existing engineering tests",
+    "update_modes": [
+      "legacy retained",
+      "current atomic enabled"
+    ],
+    "production_algorithm_changed": false,
+    "production_weights_changed": false,
+    "new_campaign_training": false,
+    "rental_started": false,
+    "extra_fees": 0,
+    "resource_limits_changed": false
+  },
+  "limitations": [
+    "Finite tests do not prove every state, unknown defect or concurrent interleaving",
+    "Current continuation is single-threaded; test does not certify a parallel training mode",
+    "Bounded update oracle shares game/card/RNG primitives; not a wholly independent poker engine",
+    "Original strategy quality FAIL remains unchanged; no human strength proof",
+    "2M larger-host peak memory and runtime are not local measurements",
+    "Retained legacy averaging counterexample is intentionally not removed; current separate own-reach snapshot mean has its own tests"
+  ],
+  "stop_rules": [
+    "Any independent update mismatch prevents scaling until fixed",
+    "Any checkpoint/model corruption or illegal/conservation failure stops execution",
+    "Full server training must follow successful larger-host smoke tests and explicit resource/cost approval"
+  ],
+  "test_log_sha256": {
+    "mccfr-tests.log": "dcce770ab59020863ba353123e35b3da1664a0f7a5da509727b99637a138a842",
+    "average-tests.log": "0ac8647cb07840e48f5ab7fa2b4dd69975c2777404463c326a6b2b4864797eb5",
+    "python-tests.log": "8d7f0682c4bb4895fc60357c69643c4a134be8d0e66efedf736919c795c6825a",
+    "intentional-test-fault.log": "70d3744014f3ac27fb63a33b951f0fab4c436d2e976dfe13dc32a048a3880d55"
+  },
+  "changed_test_files": [
+    "learning/zoom8_average_v2/src/tests.rs",
+    "learning/zoom8_mccfr/tests/update_oracle.rs"
+  ]
+}

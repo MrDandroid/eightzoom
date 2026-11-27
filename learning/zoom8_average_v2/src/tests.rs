@@ -224,6 +224,15 @@ fn raw(t: &Trainer<Cards>) -> Vec<(u64, u64, u8, bool, Vec<i32>)> {
 }
 #[test]
 fn actual_trainer_checkpoint_resume_and_action_query() {
+    checkpoint_resume_and_action_query(false);
+}
+
+#[test]
+fn atomic_trainer_checkpoint_resume_and_action_query() {
+    checkpoint_resume_and_action_query(true);
+}
+
+fn checkpoint_resume_and_action_query(atomic: bool) {
     rayon::ThreadPoolBuilder::new()
         .num_threads(1)
         .build()
@@ -243,6 +252,7 @@ fn actual_trainer_checkpoint_resume_and_action_query() {
                     base.seed,
                 );
                 t.batch_size = 1;
+                t.atomic_regret_updates = atomic;
                 t
             };
             let control = trainer();
@@ -344,6 +354,8 @@ fn actual_trainer_checkpoint_resume_and_action_query() {
                 active.seed,
             );
             restarted.batch_size = 1;
+            restarted.atomic_regret_updates = atomic;
+            assert_eq!(restarted.atomic_regret_updates, control.atomic_regret_updates);
             drop(active);
             assert_eq!(restarted.iterations.load(Relaxed), 0);
             assert!(FrozenPolicy::capture(&restarted, 2, parent, &p).is_err());

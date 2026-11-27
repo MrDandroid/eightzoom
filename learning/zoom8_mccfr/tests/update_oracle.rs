@@ -563,6 +563,15 @@ fn audit_schedule() -> Schedule {
 
 #[test]
 fn complete_rows_match_each_iteration_and_lcfr_boundary() {
+    complete_rows_match_each_iteration(false);
+}
+
+#[test]
+fn atomic_rows_match_independent_reference_each_iteration_and_lcfr_boundary() {
+    complete_rows_match_each_iteration(true);
+}
+
+fn complete_rows_match_each_iteration(atomic: bool) {
     let (game, sizing) = game();
     let mut nodes = 0;
     let tree = Node::compile(State::new(&game), &sizing, HistKey::new(), &mut nodes);
@@ -578,9 +587,15 @@ fn complete_rows_match_each_iteration_and_lcfr_boundary() {
     let schedule = audit_schedule();
     rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
         for seed in [11u64, 22, 33] {
-            let make_trainer = || Trainer::new(game.clone(), sizing.clone(), schedule.clone(), &TwoBuckets, CAPACITY, seed);
+            let make_trainer = || {
+                let mut trainer = Trainer::new(game.clone(), sizing.clone(), schedule.clone(), &TwoBuckets, CAPACITY, seed);
+                trainer.atomic_regret_updates = atomic;
+                trainer
+            };
             let direct = make_trainer();
             let mut runner = make_trainer();
+            assert_eq!(direct.atomic_regret_updates, atomic);
+            assert_eq!(runner.atomic_regret_updates, atomic);
             runner.batch_size = 1;
             let mut reference = Reference::default();
             let stores = [&*direct.store, &*runner.store];
@@ -631,7 +646,7 @@ fn complete_rows_match_each_iteration_and_lcfr_boundary() {
                 assert!(coverage.protected_terminal > 0);
             }
             assert!(coverage.discounted_regrets > 0 && coverage.discounted_phi > 0);
-            eprintln!("seed={seed} tree_nodes={nodes} final_rows={} completed={checkpoints:?} discounts={discounts:?} {coverage:?}", reference.rows.len());
+            eprintln!("atomic={atomic} seed={seed} tree_nodes={nodes} final_rows={} completed={checkpoints:?} discounts={discounts:?} {coverage:?}", reference.rows.len());
         }
         check_river_exemption(&game, &sizing, &tree);
     });
