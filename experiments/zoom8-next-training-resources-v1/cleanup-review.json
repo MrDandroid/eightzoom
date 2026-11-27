@@ -1,0 +1,26 @@
+{
+  "items": {
+    "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\debug\\incremental": {
+      "allocated_bytes": 925442048,
+      "role": "rebuildable compiler output; debug aggregate includes incremental, do not sum overlapping rows",
+      "deleted": false
+    },
+    "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\debug": {
+      "allocated_bytes": 1557282816,
+      "role": "rebuildable compiler output; debug aggregate includes incremental, do not sum overlapping rows",
+      "deleted": false
+    },
+    "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\release": {
+      "allocated_bytes": 467120128,
+      "role": "rebuildable compiler output; debug aggregate includes incremental, do not sum overlapping rows",
+      "deleted": false
+    },
+    "E:\\eightzoom\\outputs\\zoom8-validation-tmp": {
+      "allocated_bytes": 0,
+      "role": "bounded test scratch directory",
+      "deleted": false
+    }
+  },
+  "decision": "Preserve everything. Physical E disk is not short; compiler cleanup does not authorize resetting40GiB cumulative limits and does not solve the memory/arena gate. Checkpoints, model archives, old failed-run evidence and frozen logs are not classified as disposable caches.",
+  "deleted_files": 0
+}

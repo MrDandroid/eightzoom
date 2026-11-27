@@ -1,0 +1,773 @@
+{
+  "created_epoch": 1795754508.3953593,
+  "source_commit": "13172001c7fb979df2269414099465eb9be0c138",
+  "no_training": true,
+  "no_model_changes": true,
+  "no_deletions": true,
+  "quota_limit_bytes": 42949672960,
+  "prior_roots_physical": {
+    "E:\\eightzoom\\outputs\\zoom8-growth300k-v1": 9949184,
+    "E:\\eightzoom\\outputs\\zoom8-growth300k-v1-r2": 9559068672,
+    "E:\\eightzoom\\outputs\\zoom8-growth500k-v1": 2578899858,
+    "E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r2": 4099069192,
+    "E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r3": 2839176456,
+    "E:\\eightzoom\\outputs\\zoom8-capacity1m-v1": 1124382704,
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1": 11395408,
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-attribution": 89257282,
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-attribution-confirmation": 87403112,
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r2": 2813906519,
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3": 16196039874,
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-reservation": 172032
+  },
+  "build_allocated_bytes": 2024411136,
+  "build_baseline_bytes": 1475704237,
+  "cumulative_charge_bytes": 39957427192,
+  "machine": {
+    "physical_ram": 34052079616,
+    "available_ram": 22888886272,
+    "e_free": 698740781056,
+    "cpu_logical": 20,
+    "cpu_physical": 20
+  },
+  "checkpoints": {
+    "11": {
+      "500000": {
+        "manifest_path": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-500000.json",
+        "manifest_sha256": "610ece2842fd9ab9aa7a93f614c02e4ebbd3adc3e8b1a22859378a686e6c763a",
+        "runtime_allocation_slots": 268435456,
+        "snapshots": 500,
+        "records": {
+          "raw": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1\\seed-11\\checkpoint-500000\\raw.bin",
+            "logical_bytes": 1820541080,
+            "allocated_bytes": 1113714688,
+            "links": 1,
+            "infosets": 60406966,
+            "used_slots": 183303917
+          },
+          "post_sums": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1\\seed-11\\checkpoint-500000\\snapshots.sum",
+            "logical_bytes": 1466431760,
+            "allocated_bytes": 259670016,
+            "links": 1,
+            "snapshot_count": 50,
+            "sum_slots": 183303917
+          },
+          "average": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1\\seed-11\\checkpoint-500000\\average.bin",
+            "logical_bytes": 1820541080,
+            "allocated_bytes": 1041547264,
+            "links": 1,
+            "infosets": 60406966,
+            "used_slots": 183303917
+          },
+          "preflop_archive": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1\\seed-11\\checkpoint-500000\\preflop.pack",
+            "logical_bytes": 242699178,
+            "allocated_bytes": 140349440,
+            "links": 1
+          }
+        }
+      },
+      "1000000": {
+        "manifest_path": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+        "manifest_sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+        "runtime_allocation_slots": 536870912,
+        "snapshots": 1000,
+        "records": {
+          "raw": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\raw.bin",
+            "logical_bytes": 3723831836,
+            "allocated_bytes": 2376810496,
+            "links": 1,
+            "infosets": 125951012,
+            "used_slots": 364178399
+          },
+          "post_sums": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\snapshots.sum",
+            "logical_bytes": 2913428016,
+            "allocated_bytes": 535609344,
+            "links": 1,
+            "snapshot_count": 100,
+            "sum_slots": 364178399
+          },
+          "average": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\average.bin",
+            "logical_bytes": 3723831836,
+            "allocated_bytes": 2195247104,
+            "links": 1,
+            "infosets": 125951012,
+            "used_slots": 364178399
+          },
+          "preflop_archive": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\preflop.pack",
+            "logical_bytes": 475173046,
+            "allocated_bytes": 279216128,
+            "links": 1
+          }
+        }
+      }
+    },
+    "22": {
+      "500000": {
+        "manifest_path": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-500000.json",
+        "manifest_sha256": "7f1f4f812e3a5151d21abc89947969958b10e41d27079d81952dcbf412806c65",
+        "runtime_allocation_slots": 268435456,
+        "snapshots": 500,
+        "records": {
+          "raw": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r2\\seed-22\\checkpoint-500000\\raw.bin",
+            "logical_bytes": 1818043386,
+            "allocated_bytes": 1111666688,
+            "links": 1,
+            "infosets": 60301799,
+            "used_slots": 183152745
+          },
+          "post_sums": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r2\\seed-22\\checkpoint-500000\\snapshots.sum",
+            "logical_bytes": 1465222384,
+            "allocated_bytes": 259493888,
+            "links": 1,
+            "snapshot_count": 50,
+            "sum_slots": 183152745
+          },
+          "average": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r2\\seed-22\\checkpoint-500000\\average.bin",
+            "logical_bytes": 1818043386,
+            "allocated_bytes": 1039470592,
+            "links": 1,
+            "infosets": 60301799,
+            "used_slots": 183152745
+          },
+          "preflop_archive": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r2\\seed-22\\checkpoint-500000\\preflop.pack",
+            "logical_bytes": 242205404,
+            "allocated_bytes": 140034048,
+            "links": 1
+          }
+        }
+      },
+      "1000000": {
+        "manifest_path": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-1000000.json",
+        "manifest_sha256": "028834e6746ccbae1487be332f92a23b1de72f434ee4b8b349852f9c3f057eb3",
+        "runtime_allocation_slots": 536870912,
+        "snapshots": 1000,
+        "records": {
+          "raw": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\checkpoint-1000000\\raw.bin",
+            "logical_bytes": 3707852096,
+            "allocated_bytes": 2366226432,
+            "links": 1,
+            "infosets": 125349388,
+            "used_slots": 362890772
+          },
+          "post_sums": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\checkpoint-1000000\\snapshots.sum",
+            "logical_bytes": 2903127000,
+            "allocated_bytes": 533823488,
+            "links": 1,
+            "snapshot_count": 100,
+            "sum_slots": 362890772
+          },
+          "average": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\checkpoint-1000000\\average.bin",
+            "logical_bytes": 3707852096,
+            "allocated_bytes": 2185297920,
+            "links": 1,
+            "infosets": 125349388,
+            "used_slots": 362890772
+          },
+          "preflop_archive": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\checkpoint-1000000\\preflop.pack",
+            "logical_bytes": 473782849,
+            "allocated_bytes": 278302720,
+            "links": 1
+          }
+        }
+      }
+    },
+    "33": {
+      "500000": {
+        "manifest_path": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-500000.json",
+        "manifest_sha256": "97f9668d23ff7699f19a90ff390187ab674272ad8072fd2b83049fbbe29021f6",
+        "runtime_allocation_slots": 268435456,
+        "snapshots": 500,
+        "records": {
+          "raw": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r3\\seed-33\\checkpoint-500000\\raw.bin",
+            "logical_bytes": 1834595740,
+            "allocated_bytes": 1123074048,
+            "links": 1,
+            "infosets": 60921500,
+            "used_slots": 184502179
+          },
+          "post_sums": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r3\\seed-33\\checkpoint-500000\\snapshots.sum",
+            "logical_bytes": 1476017856,
+            "allocated_bytes": 261312512,
+            "links": 1,
+            "snapshot_count": 50,
+            "sum_slots": 184502179
+          },
+          "average": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r3\\seed-33\\checkpoint-500000\\average.bin",
+            "logical_bytes": 1834595740,
+            "allocated_bytes": 1052639232,
+            "links": 1,
+            "infosets": 60921500,
+            "used_slots": 184502179
+          },
+          "preflop_archive": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth500k-v1-r3\\seed-33\\checkpoint-500000\\preflop.pack",
+            "logical_bytes": 243524014,
+            "allocated_bytes": 140939264,
+            "links": 1
+          }
+        }
+      },
+      "1000000": {
+        "manifest_path": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-1000000.json",
+        "manifest_sha256": "a8aa6fdae4d2adf0c8351123176938bb394c46b9086064e8b39db9afd2141f7b",
+        "runtime_allocation_slots": 536870912,
+        "snapshots": 1000,
+        "records": {
+          "raw": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\checkpoint-1000000\\raw.bin",
+            "logical_bytes": 3712733688,
+            "allocated_bytes": 2371158016,
+            "links": 1,
+            "infosets": 125615148,
+            "used_slots": 362915250
+          },
+          "post_sums": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\checkpoint-1000000\\snapshots.sum",
+            "logical_bytes": 2903322824,
+            "allocated_bytes": 533524480,
+            "links": 1,
+            "snapshot_count": 100,
+            "sum_slots": 362915250
+          },
+          "average": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\checkpoint-1000000\\average.bin",
+            "logical_bytes": 3712733688,
+            "allocated_bytes": 2189389824,
+            "links": 1,
+            "infosets": 125615148,
+            "used_slots": 362915250
+          },
+          "preflop_archive": {
+            "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\checkpoint-1000000\\preflop.pack",
+            "logical_bytes": 472455127,
+            "allocated_bytes": 277733376,
+            "links": 1
+          }
+        }
+      }
+    }
+  },
+  "training_runtime": {
+    "11": {
+      "exit_code": 0,
+      "wall_seconds": 6311.436999999918,
+      "peak_tree_rss": 14326067200,
+      "min_available_ram": 9215324160,
+      "stop": null,
+      "boundary_seconds_sum": 5256.1370675,
+      "last100k_seconds": 1286.8279044,
+      "last_boundary": {
+        "boundary": 1000000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 125951012,
+        "native_nodes_local": 188156737,
+        "post_snapshots": 100,
+        "seconds": 26.540311,
+        "seed": 11,
+        "snapshot_bytes": 149309853,
+        "snapshot_total": 82695387291,
+        "updates": [
+          38219320,
+          26720491,
+          23235652,
+          21101257
+        ],
+        "used_slots": 364178399,
+        "visits": [
+          101891089,
+          37988850,
+          25976223,
+          22300575
+        ]
+      }
+    },
+    "22": {
+      "exit_code": 0,
+      "wall_seconds": 6317.375,
+      "peak_tree_rss": 14302560256,
+      "min_available_ram": 8611024896,
+      "stop": null,
+      "boundary_seconds_sum": 5258.8306032,
+      "last100k_seconds": 1283.4999423,
+      "last_boundary": {
+        "boundary": 1000000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 125349388,
+        "native_nodes_local": 186478298,
+        "post_snapshots": 100,
+        "seconds": 26.5015563,
+        "seed": 22,
+        "snapshot_bytes": 149270381,
+        "snapshot_total": 82696041856,
+        "updates": [
+          37981937,
+          26319940,
+          22763775,
+          20631520
+        ],
+        "used_slots": 362890772,
+        "visits": [
+          101605437,
+          37549981,
+          25500848,
+          21822032
+        ]
+      }
+    },
+    "33": {
+      "exit_code": 0,
+      "wall_seconds": 6319.85999999987,
+      "peak_tree_rss": 13971742720,
+      "min_available_ram": 9040031744,
+      "stop": null,
+      "boundary_seconds_sum": 5266.5043722,
+      "last100k_seconds": 1284.2234354,
+      "last_boundary": {
+        "boundary": 1000000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 125615148,
+        "native_nodes_local": 188033967,
+        "post_snapshots": 100,
+        "seconds": 26.3637177,
+        "seed": 33,
+        "snapshot_bytes": 148051081,
+        "snapshot_total": 82626166006,
+        "updates": [
+          37985714,
+          26633796,
+          23562100,
+          21766360
+        ],
+        "used_slots": 362915250,
+        "visits": [
+          101212619,
+          37697629,
+          26212921,
+          22910798
+        ]
+      }
+    }
+  },
+  "progress": {
+    "11": [
+      {
+        "boundary": 501000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 60538849,
+        "native_nodes_local": 343125,
+        "post_snapshots": 50,
+        "seconds": 6.6539832,
+        "seed": 11,
+        "snapshot_bytes": 86824075,
+        "snapshot_total": 22952533122,
+        "updates": [
+          72994,
+          46396,
+          36262,
+          30915
+        ],
+        "used_slots": 183675547,
+        "visits": [
+          198983,
+          69156,
+          41638,
+          33348
+        ]
+      },
+      {
+        "boundary": 600000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 73676878,
+        "native_nodes_local": 34970019,
+        "post_snapshots": 60,
+        "seconds": 16.8362759,
+        "seed": 11,
+        "snapshot_bytes": 100813824,
+        "snapshot_total": 32255181458,
+        "updates": [
+          7385829,
+          4771436,
+          3806626,
+          3241378
+        ],
+        "used_slots": 220525717,
+        "visits": [
+          20043823,
+          7059035,
+          4373479,
+          3493682
+        ]
+      },
+      {
+        "boundary": 750000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 93550548,
+        "native_nodes_local": 90085028,
+        "post_snapshots": 75,
+        "seconds": 20.4979215,
+        "seed": 11,
+        "snapshot_bytes": 120419380,
+        "snapshot_total": 48880063766,
+        "updates": [
+          18751669,
+          12520239,
+          10319437,
+          8986082
+        ],
+        "used_slots": 275634834,
+        "visits": [
+          50518764,
+          18220208,
+          11730073,
+          9615983
+        ]
+      },
+      {
+        "boundary": 900000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 113153237,
+        "native_nodes_local": 148107648,
+        "post_snapshots": 90,
+        "seconds": 24.3069677,
+        "seed": 11,
+        "snapshot_bytes": 138252324,
+        "snapshot_total": 68307225042,
+        "updates": [
+          30379212,
+          20879994,
+          17788129,
+          15893868
+        ],
+        "used_slots": 329360635,
+        "visits": [
+          81279244,
+          29938175,
+          20011190,
+          16879039
+        ]
+      },
+      {
+        "boundary": 1000000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 125951012,
+        "native_nodes_local": 188156737,
+        "post_snapshots": 100,
+        "seconds": 26.540311,
+        "seed": 11,
+        "snapshot_bytes": 149309853,
+        "snapshot_total": 82695387291,
+        "updates": [
+          38219320,
+          26720491,
+          23235652,
+          21101257
+        ],
+        "used_slots": 364178399,
+        "visits": [
+          101891089,
+          37988850,
+          25976223,
+          22300575
+        ]
+      }
+    ],
+    "22": [
+      {
+        "boundary": 501000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 60428900,
+        "native_nodes_local": 333111,
+        "post_snapshots": 50,
+        "seconds": 6.6789839,
+        "seed": 22,
+        "snapshot_bytes": 86763867,
+        "snapshot_total": 22904666031,
+        "updates": [
+          72220,
+          43425,
+          33195,
+          27533
+        ],
+        "used_slots": 183514245,
+        "visits": [
+          199140,
+          65367,
+          38781,
+          29823
+        ]
+      },
+      {
+        "boundary": 600000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 73539734,
+        "native_nodes_local": 34780620,
+        "post_snapshots": 60,
+        "seconds": 16.5010418,
+        "seed": 22,
+        "snapshot_bytes": 100944408,
+        "snapshot_total": 32213443191,
+        "updates": [
+          7353591,
+          4718313,
+          3743614,
+          3180731
+        ],
+        "used_slots": 220405630,
+        "visits": [
+          20040750,
+          6997580,
+          4311239,
+          3431051
+        ]
+      },
+      {
+        "boundary": 750000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 93311243,
+        "native_nodes_local": 89558617,
+        "post_snapshots": 75,
+        "seconds": 20.2881429,
+        "seed": 22,
+        "snapshot_bytes": 120574556,
+        "snapshot_total": 48865732167,
+        "updates": [
+          18674513,
+          12370943,
+          10163826,
+          8856555
+        ],
+        "used_slots": 275285505,
+        "visits": [
+          50454952,
+          18049133,
+          11573758,
+          9480774
+        ]
+      },
+      {
+        "boundary": 900000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 112681382,
+        "native_nodes_local": 146950820,
+        "post_snapshots": 90,
+        "seconds": 23.8944048,
+        "seed": 22,
+        "snapshot_bytes": 138291640,
+        "snapshot_total": 68308773583,
+        "updates": [
+          30216176,
+          20585918,
+          17458377,
+          15585970
+        ],
+        "used_slots": 328410556,
+        "visits": [
+          81103320,
+          29610238,
+          19676872,
+          16560390
+        ]
+      },
+      {
+        "boundary": 1000000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 125349388,
+        "native_nodes_local": 186478298,
+        "post_snapshots": 100,
+        "seconds": 26.5015563,
+        "seed": 22,
+        "snapshot_bytes": 149270381,
+        "snapshot_total": 82696041856,
+        "updates": [
+          37981937,
+          26319940,
+          22763775,
+          20631520
+        ],
+        "used_slots": 362890772,
+        "visits": [
+          101605437,
+          37549981,
+          25500848,
+          21822032
+        ]
+      }
+    ],
+    "33": [
+      {
+        "boundary": 501000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 61049948,
+        "native_nodes_local": 337551,
+        "post_snapshots": 50,
+        "seconds": 6.5996217999999995,
+        "seed": 33,
+        "snapshot_bytes": 87014907,
+        "snapshot_total": 23125103721,
+        "updates": [
+          72840,
+          44930,
+          34874,
+          29180
+        ],
+        "used_slots": 184867201,
+        "visits": [
+          199049,
+          66706,
+          40176,
+          31620
+        ]
+      },
+      {
+        "boundary": 600000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 74113571,
+        "native_nodes_local": 34998114,
+        "post_snapshots": 60,
+        "seconds": 16.9168782,
+        "seed": 33,
+        "snapshot_bytes": 100857168,
+        "snapshot_total": 32440364141,
+        "updates": [
+          7362993,
+          4771704,
+          3868243,
+          3345242
+        ],
+        "used_slots": 221556279,
+        "visits": [
+          19972225,
+          7013251,
+          4421319,
+          3591319
+        ]
+      },
+      {
+        "boundary": 750000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 93771086,
+        "native_nodes_local": 90181907,
+        "post_snapshots": 75,
+        "seconds": 20.4829053,
+        "seed": 33,
+        "snapshot_bytes": 119936896,
+        "snapshot_total": 49034813645,
+        "updates": [
+          18680407,
+          12524086,
+          10518499,
+          9328799
+        ],
+        "used_slots": 275997589,
+        "visits": [
+          50245094,
+          18113154,
+          11884597,
+          9939062
+        ]
+      },
+      {
+        "boundary": 900000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 113038992,
+        "native_nodes_local": 148089780,
+        "post_snapshots": 90,
+        "seconds": 24.0911765,
+        "seed": 33,
+        "snapshot_bytes": 137239896,
+        "snapshot_total": 68351820133,
+        "updates": [
+          30214135,
+          20834986,
+          18078111,
+          16444092
+        ],
+        "used_slots": 328727806,
+        "visits": [
+          80758969,
+          29719667,
+          20223668,
+          17387476
+        ]
+      },
+      {
+        "boundary": 1000000,
+        "capacity": 536870912,
+        "event": "growth-boundary",
+        "index_capacity": 383479222,
+        "infosets": 125615148,
+        "native_nodes_local": 188033967,
+        "post_snapshots": 100,
+        "seconds": 26.3637177,
+        "seed": 33,
+        "snapshot_bytes": 148051081,
+        "snapshot_total": 82626166006,
+        "updates": [
+          37985714,
+          26633796,
+          23562100,
+          21766360
+        ],
+        "used_slots": 362915250,
+        "visits": [
+          101212619,
+          37697629,
+          26212921,
+          22910798
+        ]
+      }
+    ]
+  }
+}

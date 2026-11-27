@@ -1,0 +1,228 @@
+{
+  "created_epoch": 1795754708.213653,
+  "inventory_sha256": "2ff5de3d6c976395ef78d76e335c6f9e5b449411395e1ba1e231b480beda785a",
+  "scope": "Read-only resource preparation; all future iteration counts, sizes and runtimes are explicitly forecasts, not executed results",
+  "measured": {
+    "cumulative_charge_bytes": 39957427192,
+    "remaining40gib_budget_bytes": 2992245768,
+    "e_free_bytes": 698740781056,
+    "physical_ram": 34052079616,
+    "available_ram_at_inventory": 22888886272,
+    "current1m_seed_bundles_allocated_bytes": {
+      "11": 5386883072,
+      "22": 5363650560,
+      "33": 5371805696
+    },
+    "current1m_training_peak_rss_bytes": {
+      "11": 14326067200,
+      "22": 14302560256,
+      "33": 13971742720
+    }
+  },
+  "source_verified_constraints": {
+    "current_training_target_max": 1000000,
+    "current_allocation_max": 536870912,
+    "arena_stop_fraction": 0.8,
+    "threads_per_seed": 1,
+    "aggregate_owned_rss_limit": 15032385536,
+    "available_ram_floor": 4294967296,
+    "existing_production_preflight_for_doubled_arena_exceeds_installed_ram": true
+  },
+  "forecasts_by_seed": {
+    "11": {
+      "recent_slot_growth_per_iteration": {
+        "750000": 354.17426,
+        "900000": 348.17764
+      },
+      "predicted_current_arena_guard_iteration_range": [
+        1184424,
+        1187601
+      ],
+      "current_arena_guard_used_slots": 429496729,
+      "projected": {
+        "1500000": {
+          "infosets": 189939887,
+          "used_slots": 538267219,
+          "logical_component_bytes": {
+            "raw": 5571986866,
+            "average": 5571986866,
+            "post_sums": 4306138976,
+            "preflop_archive": 707646914
+          },
+          "total_logical_bytes": 16157759622,
+          "estimated_allocated_if_current_compression_holds": 8048658555
+        },
+        "2000000": {
+          "infosets": 253928762,
+          "used_slots": 712356039,
+          "logical_component_bytes": {
+            "raw": 7420141896,
+            "average": 7420141896,
+            "post_sums": 5698849936,
+            "preflop_archive": 940120782
+          },
+          "total_logical_bytes": 21479254510,
+          "estimated_allocated_if_current_compression_holds": 10710434038
+        }
+      },
+      "throughput_scenario_seconds_next1m": 12868.279044,
+      "prior_load_and_finalization_overhead_seconds": 1055.2999324999182
+    },
+    "22": {
+      "recent_slot_growth_per_iteration": {
+        "750000": 350.421068,
+        "900000": 344.80216
+      },
+      "predicted_current_arena_guard_iteration_range": [
+        1190074,
+        1193172
+      ],
+      "current_arena_guard_used_slots": 429496729,
+      "projected": {
+        "1500000": {
+          "infosets": 188689418,
+          "used_slots": 535291852,
+          "logical_component_bytes": {
+            "raw": 5537576956,
+            "average": 5537576956,
+            "post_sums": 4282336040,
+            "preflop_archive": 705360294
+          },
+          "total_logical_bytes": 16062850246,
+          "estimated_allocated_if_current_compression_holds": 7999342083
+        },
+        "2000000": {
+          "infosets": 252029448,
+          "used_slots": 707692932,
+          "logical_component_bytes": {
+            "raw": 7367301816,
+            "average": 7367301816,
+            "post_sums": 5661545080,
+            "preflop_archive": 936937739
+          },
+          "total_logical_bytes": 21333086451,
+          "estimated_allocated_if_current_compression_holds": 10635033605
+        }
+      },
+      "throughput_scenario_seconds_next1m": 12834.999423,
+      "prior_load_and_finalization_overhead_seconds": 1058.5443968
+    },
+    "33": {
+      "recent_slot_growth_per_iteration": {
+        "750000": 347.670644,
+        "900000": 341.87444
+      },
+      "predicted_current_arena_guard_iteration_range": [
+        1191507,
+        1194755
+      ],
+      "current_arena_guard_used_slots": 429496729,
+      "projected": {
+        "1500000": {
+          "infosets": 188495928,
+          "used_slots": 533852470,
+          "logical_component_bytes": {
+            "raw": 5528336608,
+            "average": 5528336608,
+            "post_sums": 4270820984,
+            "preflop_archive": 701386240
+          },
+          "total_logical_bytes": 16028880440,
+          "estimated_allocated_if_current_compression_holds": 7987880699
+        },
+        "2000000": {
+          "infosets": 251376708,
+          "used_slots": 704789690,
+          "logical_component_bytes": {
+            "raw": 7343939528,
+            "average": 7343939528,
+            "post_sums": 5638319144,
+            "preflop_archive": 930317353
+          },
+          "total_logical_bytes": 21256515553,
+          "estimated_allocated_if_current_compression_holds": 10603955702
+        }
+      },
+      "throughput_scenario_seconds_next1m": 12842.234354,
+      "prior_load_and_finalization_overhead_seconds": 1053.3556277998696
+    }
+  },
+  "memory_geometry": {
+    "536870912": {
+      "arena_slots": 536870912,
+      "index_slots": 383479222,
+      "store_reserved_bytes": 8283151200,
+      "post_sum_reserved_bytes": 4294967296,
+      "store_plus_post_reserved_bytes": 12578118496,
+      "existing_preflight_required_available_bytes": 20861269696
+    },
+    "1073741824": {
+      "arena_slots": 1073741824,
+      "index_slots": 766958445,
+      "store_reserved_bytes": 16566302416,
+      "post_sum_reserved_bytes": 8589934592,
+      "store_plus_post_reserved_bytes": 25156237008,
+      "existing_preflight_required_available_bytes": 37427572128
+    }
+  },
+  "disk_plan_scenarios": {
+    "one_final_checkpoint": {
+      "projected_new_logical_bytes": 64068856514,
+      "projected_new_allocated_if_current_compression_holds": 31949423345,
+      "one_checkpoint_logical_staging_reserve_bytes": 21479254510,
+      "cumulative_with20pct_new_output_margin_and_staging_if_compressed": 101923473364,
+      "cumulative_with20pct_new_output_margin_and_staging_if_uncompressed": 140466793167
+    },
+    "intermediate1p5m_and_final2m": {
+      "projected_new_logical_bytes": 112318346822,
+      "projected_new_allocated_if_current_compression_holds": 55985304682,
+      "one_checkpoint_logical_staging_reserve_bytes": 21479254510,
+      "cumulative_with20pct_new_output_margin_and_staging_if_compressed": 130766530969,
+      "cumulative_with20pct_new_output_margin_and_staging_if_uncompressed": 198366181537
+    }
+  },
+  "proposal": {
+    "next_milestones": [
+      1500000,
+      2000000
+    ],
+    "training_seeds": [
+      11,
+      22,
+      33
+    ],
+    "serial_seeds": true,
+    "host_ram_capacity_class_gib": 64,
+    "host_ram_is_capacity_estimate_not_benchmark": true,
+    "proposed_owned_rss_limit_gib": 48,
+    "available_ram_floor_gib": 8,
+    "proposed_cumulative_artifact_limit_gib": 200,
+    "preserve_all_existing_models": true,
+    "preserve_both_new_milestones": true,
+    "extra_checkpoint_staging_reserved": true,
+    "cpu_parallelism_unchanged": true
+  },
+  "blockers": [
+    "40GiB quota insufficient even for one new checkpoint at observed1M size",
+    "current arena protection projected near1.19M; 2M not admitted",
+    "doubled allocation requires34.857GiB available under current preflight, more than installed31.713GiB",
+    "14GiB owned RSS limit below doubled store+snapshot reservation alone",
+    "2M target and larger allocation are not enabled; no resource proposal automatically changes code or permission"
+  ],
+  "actions": {
+    "files_deleted": 0,
+    "models_modified": 0,
+    "training_started": false,
+    "paid_services_started": false,
+    "resource_limits_changed": false
+  },
+  "cleanup_decision": "No destructive cleanup needed: physical disk has ample room; caches cannot be used to silently reset the cumulative authorization. Existing model dependencies and old failed-run evidence remain preserved.",
+  "next_required_work": "Choose a resource envelope before any resumed training. With current limits, do not launch2M. If staying on32GiB and14GiB RSS, a separately verified lossless training-storage optimization is needed; it is not implemented by this preparation.",
+  "limitations": [
+    "No2M checkpoint exists; future information-set growth and compression may differ",
+    "Forecast slopes from last100k and250k are extrapolations, not guaranteed guard crossing times",
+    "memory geometry is reserved structures, not measured2M peak RSS",
+    "64GiB and200GiB are proposed capacities, not user-approved new limits",
+    "extra mathematical/quality evaluation time and possible training slowdown are not benchmarked"
+  ]
+}
