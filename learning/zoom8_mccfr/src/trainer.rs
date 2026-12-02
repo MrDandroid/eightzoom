@@ -105,6 +105,7 @@ pub struct Trainer<'a, B: Bucketer> {
     pub index_guard_pct: usize,
     pub snapshot_every: u64,
     pub snapshot_after: u64,
+    pub capture_updates: std::sync::Arc<crate::capture_updates::CaptureUpdates>,
 }
 
 thread_local! {
@@ -141,7 +142,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000 }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()) }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -169,7 +170,11 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         let actor = st.to_act().unwrap();
         let street = st.street().idx();
         let nb = self.bucketer.n_buckets(st.street()) as usize;
-        self.store.try_infoset(self.bucketer.history_key(st, hist, &self.sizing), ctx.buckets[actor][street], n, nb, street == 0)
+        let history=self.bucketer.history_key(st,hist,&self.sizing);
+        let bucket=ctx.buckets[actor][street];
+        let slot=self.store.try_infoset(history,bucket,n,nb,street==0)?;
+        self.capture_updates.record(history,bucket,slot);
+        Some(slot)
     }
 
     /// TRAVERSE-MCCFR / TRAVERSE-MCCFR-P. Returns the traverser's utility in chips.

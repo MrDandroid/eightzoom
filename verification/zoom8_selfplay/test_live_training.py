@@ -16,6 +16,39 @@ class LiveTrainingTests(unittest.TestCase):
         self.assertEqual(m.resource_stop(10*m.GIB, 4*m.GIB-1, 200*m.GIB), 'available_ram_below4GiB')
         self.assertEqual(m.resource_stop(10*m.GIB, 8*m.GIB, 80*m.GIB-1), 'disk_below80GiB')
 
+    def test_continuous_mode_has_only_host_ram_and_disk_resource_floors(self):
+        m=self.module()
+        self.assertIsNone(m.resource_stop(28*m.GIB,4*m.GIB,50*m.GIB,protection_only=True))
+        self.assertEqual(m.resource_stop(8*m.GIB,4*m.GIB-1,200*m.GIB,protection_only=True),'available_ram_below4GiB')
+        self.assertEqual(m.resource_stop(8*m.GIB,8*m.GIB,50*m.GIB-1,protection_only=True),'disk_below50GiB')
+
+    def test_continuous_save_boundary_is_not_a_final_iteration_limit(self):
+        m=self.module()
+        self.assertEqual(m.session_target(1400000,None),1450000)
+        self.assertEqual(m.session_target(100000000,None),100050000)
+        self.assertTrue(m.continue_session(None,1400000,1450000,continuous=True))
+        self.assertFalse(m.continue_session(None,1400000,1400000,continuous=True))
+        self.assertFalse(m.continue_session('user_stop',1400000,1401000,continuous=True))
+        self.assertEqual(m.training_request(dict(continuous=True)),(11,None))
+        with self.assertRaises(ValueError):m.training_request(dict(continuous=True,deadline=1))
+
+    def test_new_continuous_capacity_budget_tracks_available_ram_not_old_rss_cap(self):
+        m=self.module()
+        self.assertEqual(m.continuous_budget(available=25*m.GIB),21*m.GIB)
+        with self.assertRaises(ValueError):m.continuous_budget(available=4*m.GIB)
+
+    def test_continuous_progress_has_reserves_but_no_final_target_or_rss_limit(self):
+        from .training_progress import progress_text
+        m=self.module()
+        text=progress_text(dict(state='training',continuous=True,protection_only=True,
+                               target_iteration=None,rss_bytes=15*m.GIB,available_ram_bytes=6*m.GIB,
+                               disk_free_bytes=200*m.GIB))
+        self.assertIn('持续',text)
+        self.assertIn('4GiB',text)
+        self.assertIn('50GiB',text)
+        self.assertNotIn('本轮内存上限',text)
+        self.assertNotIn('本段目标',text)
+
     def test_auto_thread_selection_resolves_to_available_cpu_count(self):
         m = self.module()
         self.assertEqual(m.resolve_workers(0, 20), 20)
@@ -23,6 +56,11 @@ class LiveTrainingTests(unittest.TestCase):
         self.assertEqual(m.resolve_workers(4, 20), 4)
         with self.assertRaises(ValueError):
             m.resolve_workers(21, 20)
+        for available in [1,5,10,20,40,80]:
+            self.assertEqual(m.resolve_workers(0,available),available)
+            self.assertEqual(m.resolve_workers(-1,available),available)
+            for chosen in [1,5,10,20,40,80]:
+                if chosen<=available:self.assertEqual(m.resolve_workers(chosen,available),chosen)
 
     def test_automatic_and_fixed_memory_limits(self):
         m = self.module()

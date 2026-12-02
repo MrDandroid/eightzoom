@@ -128,8 +128,17 @@ class ResourceEstimatorTests(unittest.TestCase):
 class ResourceEstimatorGuiTests(unittest.TestCase):
     def setUp(self):
         import tkinter as tk
-        from .resource_estimator import BUCKETS, Config
+        from unittest.mock import patch
+        from .resource_estimator import BUCKETS, Config, HostInfo, GIB
+        from .live_training import SOURCE
         from .resource_estimator_ui import EstimatorWindow
+        # UI behavior tests must not depend on concurrent real training RSS or
+        # whichever large checkpoint the user's live controller last saved.
+        host=patch('verification.zoom8_selfplay.resource_estimator_ui.host_info',
+                   return_value=HostInfo(20,32*GIB,28*GIB,276806192,600*GIB))
+        source=patch('verification.zoom8_selfplay.live_training.source_manifest',
+                     return_value=SOURCE/'seed-11/manifest-1000000.json')
+        host.start();source.start();self.addCleanup(host.stop);self.addCleanup(source.stop)
         self.root = tk.Tk()
         self.root.withdraw()
         self.window = EstimatorWindow(self.root, Config(), BUCKETS)
@@ -199,7 +208,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         with patch('verification.zoom8_selfplay.live_training.start_background', return_value=Path('dummy')) as start, \
                 patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'):
             self.window.start_button.invoke()
-        start.assert_called_once_with(0, memory_gib=0.)
+        start.assert_called_once_with(0,continuous=True)
         self.assertEqual(self.window.notebook.select(), str(self.window.progress_tab))
         import tkinter as tk
         self.assertFalse(any(isinstance(child,tk.Toplevel) for child in self.root.winfo_children()))
@@ -214,27 +223,30 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
                 patch.object(self.window, 'calculate') as calculate:
             self.window.start_button.invoke()
         calculate.assert_not_called()
-        start.assert_called_once_with(0,memory_gib=0.)
+        start.assert_called_once_with(0,continuous=True)
 
-    def test_bad_memory_input_does_not_start_training(self):
+    def test_old_memory_setting_does_not_limit_or_block_continuous_start(self):
+        from pathlib import Path
         from unittest.mock import patch
-        self.window.memory_gib.set('nan')
-        with patch('verification.zoom8_selfplay.live_training.active_run', return_value=None), \
-                patch('verification.zoom8_selfplay.live_training.start_background') as start:
+        self.window.memory_gib.set('14')
+        with patch('verification.zoom8_selfplay.live_training.active_run',return_value=None), \
+                patch('verification.zoom8_selfplay.live_training.start_background',return_value=Path('dummy')) as start, \
+                patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'):
             self.window.start_button.invoke()
-        start.assert_not_called()
+        start.assert_called_once_with(0,continuous=True)
+        self.assertEqual(self.window.report['owned_process_budget_bytes'],24*1024**3)
 
-    def test_estimate_uses_the_selected_memory_budget(self):
+    def test_continuous_estimate_uses_host_available_memory_reserving_four_gib(self):
         self.window.memory_gib.set('20')
         self.window.calculate_button.invoke()
-        self.assertEqual(self.window.report['owned_process_budget_bytes'],20*1024**3)
+        self.assertEqual(self.window.report['owned_process_budget_bytes'],24*1024**3)
+        self.assertNotIn('所选训练上限',self.window.output.get('1.0','end'))
 
     def test_live_preview_uses_checkpoint_based_automatic_capacity(self):
-        self.window.memory_gib.set('20')
         self.window.calculate_button.invoke()
         plan = self.window.report['live_capacity_plan']
         self.assertGreater(plan['arena_save_slots'],plan['source_used_slots'])
-        self.assertLessEqual(plan['planned_bytes'],20*1024**3)
+        self.assertLessEqual(plan['planned_bytes'],24*1024**3)
         self.assertIn('自动',self.window.output.get('1.0','end'))
 
     def test_estimate_while_training_keeps_the_active_automatic_budget(self):

@@ -41,7 +41,7 @@ class EstimatorWindow:
         container = ttk.Frame(root, padding=24)
         container.pack(fill='both', expand=True)
         ttk.Label(container, text='设置资源，开始训练，在这里看进度', style='Title.TLabel').pack(anchor='w')
-        ttk.Label(container, text='线程和内存设置在启动时生效。接着最近检查点续训，保留原模型。').pack(anchor='w', pady=(6, 12))
+        ttk.Label(container, text='接着最近检查点持续续训；保留原模型，不设总时间或迭代上限。').pack(anchor='w', pady=(6, 12))
         self.host_label = ttk.Label(container, text='正在读取本机信息…')
         self.host_label.pack(anchor='w', pady=(0, 18))
         body = ttk.Frame(container)
@@ -60,17 +60,15 @@ class EstimatorWindow:
         self.cpu_choice.pack(fill='x', pady=(6, 4))
         self.cpu_choice.bind('<<ComboboxSelected>>', self._choose_cpu)
         ttk.Label(left, text='这里的线程设置同时用于\n内存估算和正式训练。', foreground='#596579').pack(anchor='w', pady=(0, 20))
-        ttk.Label(left, text='2. 训练内存上限（GiB）').pack(anchor='w')
-        self.memory_entry = ttk.Entry(left, textvariable=self.memory_gib, width=32)
-        self.memory_entry.pack(fill='x', pady=(6, 4))
-        ttk.Label(left, text='0 = 自动使用启动时可用内存，\n至少留 4GiB 给系统。也可填 20 等。', foreground='#596579').pack(anchor='w', pady=(0, 16))
+        ttk.Label(left, text='2. 持续训练保护线').pack(anchor='w')
+        ttk.Label(left, text='系统可用内存保留 4GiB\n磁盘剩余空间保留 50GiB\n不设置固定进程内存上限。', foreground='#596579').pack(anchor='w', pady=(6, 16))
         ttk.Label(left, text='3. 同时训练几个任务？').pack(anchor='w')
         self.model_choice = ttk.Combobox(left, state='readonly', width=32)
         self.model_choice.pack(fill='x', pady=(6, 4))
         self.model_choice.bind('<<ComboboxSelected>>', self._choose_models)
         ttk.Label(left, text='依次训练只需算 1 个任务。\n多个任务各自需要一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 20))
         ttk.Label(left, text='存储设置由程序处理').pack(anchor='w')
-        ttk.Label(left, text='按内存预算自动调整存储。\n已有学习数据全部保留。\n磁盘剩余空间单独显示。', foreground='#596579').pack(anchor='w', pady=(6, 20))
+        ttk.Label(left, text='按当前可用内存规划存储。\n保存后自动继续，手动停止可恢复。\n已有学习数据全部保留。', foreground='#596579').pack(anchor='w', pady=(6, 20))
         self.calculate_button = ttk.Button(left, text='仅估算（不启动）', command=self.calculate)
         self.calculate_button.pack(fill='x', pady=(8, 8))
         self.start_button = ttk.Button(left, text='估算并开始 / 继续训练', command=self.start_training, style='Accent.TButton')
@@ -95,7 +93,6 @@ class EstimatorWindow:
         self.output.pack(fill='both', expand=True)
         ttk.Button(right, text='查看技术明细', command=self.show_details).pack(anchor='e', pady=(8, 0))
         root.bind('<Return>', lambda event: self.calculate())
-        self.memory_gib.trace_add('write', lambda *_: self._changed())
         self.calculate()
         self._attach_latest()
 
@@ -145,16 +142,17 @@ class EstimatorWindow:
             config = Config(**numbers)
             host = host_info(self.buckets)
             self._sync_choices(host)
-            from .live_training import resolve_memory_limit, active_run, read
-            memory = float(self.memory_gib.get())
+            from .live_training import continuous_budget, active_run, read
             running = active_run()
-            if memory == 0 and running:
+            if running:
                 # Owned RAM is already subtracted from MemAvailable. Reopening
                 # the console must not charge that memory a second time.
-                limit = read(running/'status.json')['rss_limit_bytes']
+                status=read(running/'status.json')
+                limit=status.get('allocation_budget_bytes',status['rss_limit_bytes'])
             else:
-                limit = resolve_memory_limit(memory, host.total_bytes, host.available_bytes)
+                limit = continuous_budget(host.available_bytes)
             result = estimate(config, host, rss_limit_bytes=limit)
+            result['continuous']=True
             if config.models == 1 and config.slots == 1 << 29:
                 from .live_training import read, source_manifest
                 from .capacity import plan_from_manifest
@@ -181,7 +179,7 @@ class EstimatorWindow:
         if not result['production_entry_compatible']:
             conclusion = '所选组合目前只能先估算，当前训练入口还不能直接采用。'
         elif preview:
-            conclusion = '已按最近检查点和所选内存预算规划容量；实际用量仍受保护线监测。'
+            conclusion = '已按最近检查点和当前可用内存规划容量；持续训练只受4GiB/50GiB保护线监测。'
         elif result['owned_budget_exceeded']:
             conclusion = f'保守估算超过所选 {limit/GIB:.1f} G 上限；训练时会继续监测实际用量。'
         elif result['available_ram_shortfall_bytes']:
@@ -207,7 +205,7 @@ class EstimatorWindow:
         try:
             if int(self.variables['models'].get()) != 1:
                 raise ValueError('正式训练目前一次运行一个任务，请选择“依次训练”。')
-            run = start_background(int(self.variables['threads'].get()), memory_gib=float(self.memory_gib.get()))
+            run = start_background(int(self.variables['threads'].get()),continuous=True)
         except (OSError, ValueError, RuntimeError) as exc:
             self.status.set('训练未启动：'+str(exc))
             return

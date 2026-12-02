@@ -271,6 +271,64 @@ fn parallel_capture_is_exact_against_independent_serial_loop() {
     }
     fs::remove_dir(dir).unwrap();
 }
+
+#[test]
+fn cached_capture_refreshes_all_values_and_tracks_new_preflop_keys() {
+  //40/80 exercise concurrency correctness on this machine, not server speed.
+  for workers in [1,5,10,20,40,80] {
+   rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap().install(||{
+    let base=test_profile(22,0);
+    let mut schedule=Schedule::paper(5);schedule.strategy_interval=1;schedule.avg_after=0;
+    let mut t=Trainer::new(base.game.clone(),base.sizing.clone(),schedule,&Cards,1<<20,22);
+    t.batch_size=1;t.atomic_regret_updates=true;
+    let parent="cache-equivalence";let profile=Profile::training(&t,parent,1,1).unwrap();
+    let mut cache=crate::CaptureCache::new(&t).unwrap();
+    t.run(0,4,|trainer,boundary,_|{
+        let before=raw(trainer);
+        let expected=FrozenPolicy::capture_resumed_serial_reference(trainer,boundary,parent,&profile,0).unwrap();
+        let actual=cache.capture(trainer,boundary,parent,&profile,0).unwrap();
+        assert_eq!(actual.rows,expected.rows);
+        assert_eq!(actual.fingerprint(),expected.fingerprint());
+        assert!(cache.capture(trainer,boundary,parent,&profile,0).is_err(),"must recycle before recapture");
+        assert_eq!(raw(trainer),before);
+        cache.recycle(actual).unwrap();
+    });
+    let other=Trainer::new(base.game,base.sizing,Schedule::paper(5),&Cards,1<<20,22);
+    assert!(cache.capture(&other,4,parent,&profile,0).is_err(),"must reject another Store");
+    let file=std::path::PathBuf::from("E:/eightzoom/outputs/zoom8-validation-tmp")
+        .join(format!("cache-resume-{}-{workers}.bin",std::process::id()));
+    zoom8_mccfr::io::save(&t.store,&file).unwrap();
+    drop(cache);
+    let store=zoom8_mccfr::io::load(&file,1<<20,1<<19).unwrap();
+    let mut restarted=Trainer::with_store(t.game.clone(),t.sizing.clone(),t.sched.clone(),&Cards,store,t.seed);
+    restarted.batch_size=2;restarted.atomic_regret_updates=true;
+    drop(t);
+    let mut resumed=crate::CaptureCache::new(&restarted).unwrap();
+    restarted.run(4,8,|trainer,boundary,_|{
+        let expected=FrozenPolicy::capture_resumed_serial_reference(trainer,boundary,parent,&profile,4).unwrap();
+        let actual=resumed.capture(trainer,boundary,parent,&profile,4).unwrap();
+        assert_eq!(actual.rows,expected.rows);
+        assert_eq!(actual.fingerprint(),expected.fingerprint());
+        resumed.recycle(actual).unwrap();
+    });
+    fs::remove_file(file).unwrap();
+   });
+  }
+}
+
+#[test]
+fn fingerprint_matches_independent_canonical_byte_stream_across_buffer_boundaries() {
+    let p=test_profile(11,0);
+    let rows:BTreeMap<_,_>=(0..10000u64).map(|key|(key,vec![REGRET_FLOOR,0,1,key as i32])).collect();
+    let mut bytes=serde_json::to_vec(&p).unwrap();bytes.extend_from_slice(&1234000u64.to_le_bytes());
+    for (key,regrets) in &rows {
+        bytes.extend_from_slice(&key.to_le_bytes());bytes.push(regrets.len() as u8);
+        for r in regrets {bytes.extend_from_slice(&r.to_le_bytes());}
+    }
+    let expected:String=ring::digest::digest(&ring::digest::SHA256,&bytes).as_ref().iter()
+        .map(|b|format!("{b:02x}")).collect();
+    assert_eq!(FrozenPolicy::from_rows(&p,1234000,rows).unwrap().fingerprint(),expected);
+}
 #[test]
 fn actual_trainer_checkpoint_resume_and_action_query() {
     checkpoint_resume_and_action_query(false);

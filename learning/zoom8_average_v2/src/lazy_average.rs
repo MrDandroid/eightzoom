@@ -140,7 +140,60 @@ impl<W: Write> Write for Hashed<W> {
         self.out.flush()
     }
 }
-fn write_snapshot(source: &FrozenPolicy, out: impl Write) -> Result<(), String> {
+fn write_snapshot(source:&FrozenPolicy,out:impl Write)->Result<(),String>{
+    if source.rows.len()<4096{write_snapshot_serial_reference(source,out)}
+    else{write_snapshot_parallel(source,out)}
+}
+
+/// Per-row f32 operations retain their original order; only independent rows
+/// run concurrently. Chunk order and integer payload prefixes are canonical.
+fn write_snapshot_parallel(source:&FrozenPolicy,out:impl Write)->Result<(),String>{
+    use rayon::prelude::*;
+    source.profile.validate()?;
+    struct Encoded {index:Vec<(u64,u64)>,payload:Vec<u8>}
+    let entries:Vec<_>=source.rows.iter().collect();
+    let chunks:Vec<Encoded>=entries.par_chunks(1<<16).map(|entries|->Result<_,String>{
+        let mut chunk=Encoded{index:vec![],payload:vec![]};
+        for &(key,regrets) in entries{
+            let p=strategy(regrets)?;let mode=p.mode();
+            if mode==0{continue;}
+            let selected=if mode==1{p.sigma[..p.n].iter().position(|&x|x==1.).unwrap()as u64}else{0};
+            let meta=p.n as u64|(mode<<8)|((p.positive as u64)<<10)|(selected<<11)
+                |(if mode==2{(chunk.payload.len()as u64)<<OFFSET_SHIFT}else{0});
+            chunk.index.push((*key,meta));
+            if mode==2{for &x in &p.sigma[..p.n]{chunk.payload.extend_from_slice(&x.to_bits().to_le_bytes());}}
+        }Ok(chunk)
+    }).collect::<Result<_,_>>()?;
+    drop(entries); // Do not retain the reference vector while allocating output.
+    let rows=chunks.iter().map(|c|c.index.len()as u64).sum();
+    let payload_bytes=chunks.iter().try_fold(0u64,|n,c|n.checked_add(c.payload.len()as u64)
+        .ok_or("snapshot payload offset limit"))?;
+    if payload_bytes>=(1u64<<(64-OFFSET_SHIFT)){return Err("snapshot payload offset limit".into());}
+    let header=Header{format:FORMAT.into(),boundary:source.boundary,profile:source.profile.clone(),
+        source_fingerprint:source.fingerprint.clone(),rows,total_source_rows:source.rows.len()as u64,
+        omitted_uniform:source.rows.len()as u64-rows,payload_bytes};
+    let json=serde_json::to_vec(&header).map_err(|e|e.to_string())?;
+    if json.len()>MAX_METADATA{return Err("snapshot metadata size limit".into());}
+    let mut w=BufWriter::with_capacity(64*1024,Hashed{out,hash:ring::digest::Context::new(&ring::digest::SHA256)});
+    (||->io::Result<()>{
+        w.write_all(MAGIC)?;w.write_all(&(json.len()as u32).to_le_bytes())?;w.write_all(&json)?;
+        let mut base=0u64;
+        for chunk in &chunks {
+            for &(key,meta) in &chunk.index {
+                let meta=if (meta>>8)&3==2 {meta+(base<<OFFSET_SHIFT)}else{meta};
+                w.write_all(&key.to_le_bytes())?;w.write_all(&meta.to_le_bytes())?;
+            }
+            base+=chunk.payload.len()as u64;
+        }
+        for chunk in &chunks{w.write_all(&chunk.payload)?;}
+        w.flush()
+    })().map_err(|e|e.to_string())?;
+    let mut w=w.into_inner().map_err(|e|e.to_string())?;
+    let digest=w.hash.finish();w.out.write_all(digest.as_ref()).map_err(|e|e.to_string())
+}
+
+// Retained old three-pass encoder as fallback and independent exact reference.
+fn write_snapshot_serial_reference(source: &FrozenPolicy, out: impl Write) -> Result<(), String> {
     source.profile.validate()?;
     let mut payload_bytes = 0u64;
     let mut rows = 0u64;
@@ -170,10 +223,12 @@ fn write_snapshot(source: &FrozenPolicy, out: impl Write) -> Result<(), String> 
     if json.len() > MAX_METADATA {
         return Err("snapshot metadata size limit".into());
     }
-    let mut w = Hashed {
+    let sink = Hashed {
         out,
         hash: ring::digest::Context::new(&ring::digest::SHA256),
     };
+    // Hash exactly the same stream in blocks instead of millions of tiny calls.
+    let mut w=BufWriter::with_capacity(64*1024,sink);
     let write_result = (|| -> io::Result<()> {
         w.write_all(MAGIC)?;
         w.write_all(&(json.len() as u32).to_le_bytes())?;
@@ -212,6 +267,8 @@ fn write_snapshot(source: &FrozenPolicy, out: impl Write) -> Result<(), String> 
         Ok(())
     })();
     write_result.map_err(|e| e.to_string())?;
+    w.flush().map_err(|e|e.to_string())?;
+    let mut w=w.into_inner().map_err(|e|e.to_string())?;
     let digest = w.hash.finish();
     w.out.write_all(digest.as_ref()).map_err(|e| e.to_string())
 }

@@ -37,14 +37,39 @@ def atomic(path, value):
     os.replace(tmp, path)
 
 
-def resource_stop(rss, available, free, rss_limit=14*GIB):
-    if rss > rss_limit:
+def resource_stop(rss, available, free, rss_limit=14*GIB, *, protection_only=False):
+    if not protection_only and rss > rss_limit:
         return 'owned_rss_above14GiB' if rss_limit == 14*GIB else 'owned_rss_above_memory_limit'
     if available < 4*GIB:
         return 'available_ram_below4GiB'
-    if free < 80*GIB:
-        return 'disk_below80GiB'
+    floor=50*GIB if protection_only else 80*GIB
+    if free < floor:
+        return 'disk_below50GiB' if protection_only else 'disk_below80GiB'
     return None
+
+
+def continuous_budget(available=None):
+    """Allocation admission for this restore, never a fixed process RSS guard."""
+    available=psutil.virtual_memory().available if available is None else available
+    if available<=4*GIB:
+        raise ValueError('系统可用内存已触及4GiB保护线')
+    return available-4*GIB
+
+
+def session_target(before,target):
+    # A durable recovery boundary, not an overall experiment endpoint.
+    return before+50000 if target is None else target
+
+
+def checkpoint_disk_reserve(manifest):
+    """Reserve the next immutable checkpoint without spending the50GiB floor.
+
+    These files coexist with all old checkpoints. Include growth headroom and
+    a segment-writing allowance; the hard free-space guard remains active.
+    """
+    raw=manifest['raw_proofs'][str(manifest['completed_boundary'])]['path']
+    paths=[raw,manifest['post_model']['path'],manifest['post_sums']['path']]
+    return sum(Path(p).stat().st_size for p in paths)*5//4+GIB
 
 
 def resolve_memory_limit(value, total=None, available=None):
@@ -63,11 +88,8 @@ def resolve_memory_limit(value, total=None, available=None):
 
 def resolve_workers(threads, available=None):
     if available is None:
-        available = psutil.cpu_count(logical=True) or 1
-        try:
-            available = min(available, len(psutil.Process().cpu_affinity()) or available)
-        except (AttributeError, NotImplementedError, psutil.Error):
-            pass
+        from .cpu_workers import available_workers
+        available=available_workers()
     if type(threads) is not int or threads < -1:
         raise ValueError('线程数必须为整数，0/-1 表示全部可用线程')
     workers = available if threads in (0, -1) else threads
@@ -121,16 +143,21 @@ def apply_event(state, event):
                      nodes_this_session=event.get('native_nodes_local'))
 
 
-def continue_session(reason, before, after):
-    return after > before and reason in (
+def continue_session(reason, before, after, *, continuous=False):
+    return after > before and (reason in (
         'periodic_checkpoint', 'checkpoint_window', 'capacity_save_watermark', 'index_save_watermark')
+        or (continuous and reason is None))
 
 
 def training_request(request):
     seed=request.get('seed',11)
-    target=request.get('target_iteration',100000000)
     if type(seed) is not int or seed not in (11,22,33):
         raise ValueError('Unapproved training seed')
+    if request.get('continuous'):
+        if request.get('deadline') is not None or request.get('target_iteration') is not None:
+            raise ValueError('持续训练不能设置总截止或最终迭代上限')
+        return seed,None
+    target=request.get('target_iteration',100000000)
     if type(target) is not int or not 1000000<=target<=100000000 or target%1000:
         raise ValueError('Training target must be a supported batch boundary')
     return seed,target
@@ -173,7 +200,7 @@ def source_manifest():
     return SOURCE/'seed-11/manifest.json'
 
 
-def start_background(threads=None, memory_gib=None, *, require_new=False):
+def start_background(threads=None, memory_gib=None, *, require_new=False, continuous=False):
     CONTROL.mkdir(exist_ok=True)
     existing = active_run()
     if existing:
@@ -183,7 +210,9 @@ def start_background(threads=None, memory_gib=None, *, require_new=False):
         if threads is not None:
             if current.get('requested_workers', current.get('workers')) != resolve_workers(threads):
                 raise RuntimeError('当前任务线程数不同，请先保存后停止，再按新设置启动。')
-        if memory_gib is not None and memory_gib != current.get('requested_memory_gib', 14):
+        if continuous and not current.get('continuous'):
+            raise RuntimeError('当前是旧的有限任务，请先保存后停止，再开始持续训练。')
+        if not continuous and memory_gib is not None and memory_gib != current.get('requested_memory_gib', 14):
             raise RuntimeError('当前任务的内存设置不同，请先保存后停止，再按新设置启动。')
         return existing
     try:
@@ -195,7 +224,7 @@ def start_background(threads=None, memory_gib=None, *, require_new=False):
     if memory_gib is None:
         memory_gib = settings.get('memory_gib', 0)
     workers = resolve_workers(threads)
-    rss_limit = resolve_memory_limit(memory_gib)
+    rss_limit = continuous_budget() if continuous else resolve_memory_limit(memory_gib)
     from .resource_estimator import host_info
     selected = source_manifest()
     initial_source = read(selected)
@@ -208,6 +237,7 @@ def start_background(threads=None, memory_gib=None, *, require_new=False):
     initial = initial_source['completed_boundary']
     atomic(root/'source.json', dict(manifest=str(selected), workers=workers, requested_threads=threads,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
+                                   continuous=continuous,protection_only=continuous,
                                    capacity_plan=capacity))
     atomic(CONTROL/'settings.json', dict(threads=threads, memory_gib=memory_gib))
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
@@ -215,6 +245,7 @@ def start_background(threads=None, memory_gib=None, *, require_new=False):
                                    last_saved_manifest=str(selected),
                                    additional_iterations=0, workers=None, requested_workers=workers,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
+                                   continuous=continuous,protection_only=continuous,
                                    workers_verified=False, seed=11, started=time.time()))
     with (root/'controller.log').open('xb') as log:
         proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-u', '-m',
@@ -261,6 +292,8 @@ def run(root):
             atomic(CURRENT, dict(root=str(root), pid=os.getpid(), created=psutil.Process().create_time()))
             request = read(root/'source.json')
             seed,target=training_request(request)
+            continuous=bool(request.get('continuous'))
+            protection_only=continuous
             deadline=request.get('deadline')
             source_file = Path(request['manifest'])
             workers = resolve_workers(request['workers'])
@@ -281,24 +314,33 @@ def run(root):
                           iteration=source['completed_boundary'], last_saved_iteration=source['completed_boundary'],
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
                           stage='verifying_inputs', rss_peak_bytes=0, seed=seed,
-                          target_iteration=target,target_mode='fixed' if target<100000000 else 'until_stop_or_resource_limit',
+                          continuous=continuous,protection_only=protection_only,
+                          target_iteration=target,target_mode=('continuous' if continuous else
+                              'fixed' if target<100000000 else 'until_stop_or_resource_limit'),
                           rss_limit_bytes=rss_limit, save_watermark_bytes=save_watermark,
                           requested_memory_gib=request.get('requested_memory_gib', 14))
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=seed,target_iteration=target,deadline=deadline,
+                   continuous=continuous,protection_only=protection_only,
                    capacity_policy='lossless-independent-index-from-memory-budget-v1',
-                   initial_capacity_plan=request['capacity_plan'], rss_limit=rss_limit, available_floor=4*GIB,
+                   initial_capacity_plan=request['capacity_plan'], rss_limit=None if protection_only else rss_limit, available_floor=4*GIB,
                    requested_memory_gib=request.get('requested_memory_gib', 14),
-                   disk_floor=80*GIB, disk_policy='latest_user_available_disk_instruction',
+                   disk_floor=(50 if protection_only else 80)*GIB, disk_policy='latest_user_available_disk_instruction',
                    source_manifest_sha256=sha(source_file), native_executable_sha256=sha(executable),
                    sources_sha256={str(p.relative_to(REPO)):sha(p) for p in [
                        REPO/'learning/zoom8_average_v2/src/train_growth.rs',
+                       REPO/'learning/zoom8_average_v2/src/capture_cache.rs',
+                       REPO/'learning/zoom8_average_v2/src/policy.rs',
+                       REPO/'learning/zoom8_average_v2/src/lazy_average.rs',
                        REPO/'verification/zoom8_selfplay/live_training.py',
                        REPO/'verification/zoom8_selfplay/capacity.py',
                        REPO/'learning/zoom8_average_v2/src/disk_history.rs',
                        REPO/'learning/zoom8_average_v2/src/history_pages.rs',
                        REPO/'learning/zoom8_average_v2/src/scale_memory.rs',
                        REPO/'learning/zoom8_mccfr/src/trainer.rs',
+                       REPO/'learning/zoom8_mccfr/src/capture_updates.rs',
+                       REPO/'learning/zoom8_mccfr/src/cpu_workers.rs',
+                       REPO/'verification/zoom8_selfplay/cpu_workers.py',
                        REPO/'configs/zoom8-selfplay-current.json']},
                    preserves_frozen_models=True, promotion_evidence=False))
             while not (root/'STOP').exists():
@@ -307,13 +349,25 @@ def run(root):
                     break
                 current_source = read(training/'manifest.json')
                 from .resource_estimator import host_info
+                if continuous:
+                    if psutil.virtual_memory().available<=4*GIB:
+                        status.update(state='stopped',stage='resource_stop',stop_reason='available_ram_below4GiB')
+                        break
+                    rss_limit=continuous_budget()
+                    disk_reserve=checkpoint_disk_reserve(current_source)
+                    if shutil.disk_usage(root).free-disk_reserve<50*GIB:
+                        status.update(state='stopped',stage='saved',stop_reason='disk_checkpoint_reserve50GiB',
+                                      next_checkpoint_reserve_bytes=disk_reserve)
+                        break
                 try:
                     capacity = plan_from_manifest(current_source, workers, rss_limit, host_info().bucket_bytes)
                 except CapacityBudgetError as exc:
                     status.update(state='stopped', stage='saved', stop_reason='capacity_memory_budget',
                                   capacity_message=str(exc))
                     break
-                command = [str(executable), '--seed', str(seed), '--target', str(target), '--buckets', str(BUCKETS),
+                before = current_source['completed_boundary']
+                next_boundary=session_target(before,target)
+                command = [str(executable), '--seed', str(seed), '--target', str(next_boundary), '--buckets', str(BUCKETS),
                            '--out-dir', str(training), '--resume', '--temporal', '--disk-history',
                            '--allocation-slots', str(capacity['allocation_slots']),
                            '--index-infosets', str(capacity['index_max_infosets']),
@@ -321,9 +375,9 @@ def run(root):
                            '--seconds', str(min(36000,int(deadline-time.time())) if deadline else 36000),
                            '--live-stop', str(root/'STOP'), '--threads', str(workers)]
                 index = status.get('sessions', 0)+1
-                before = current_source['completed_boundary']
                 status.update(sessions=index, state='loading', stage='verifying_inputs',
-                              capacity_plan=capacity, geometry_verified=False)
+                              capacity_plan=capacity, geometry_verified=False,
+                              allocation_budget_bytes=rss_limit,next_autosave_boundary=next_boundary)
                 atomic(root/f'capacity-{index}.json', capacity)
                 atomic(status_path, status)
                 stderr = root/f'native-{index}.stderr.jsonl'
@@ -363,14 +417,14 @@ def run(root):
                                 apply_event(status, event)
                                 if event.get('status') == 'halted':
                                     status['native_error'] = event.get('reason')
-                        reason = resource_stop(charge, available, free, rss_limit=rss_limit)
+                        reason = resource_stop(charge, available, free, rss_limit=rss_limit,protection_only=protection_only)
                         time_reason=deadline_reason(deadline,time.time())
                         if time_reason=='campaign_deadline':reason=time_reason
                         if reason:
                             tree.stop()
                             proc.wait(timeout=10)
                             break
-                        if status['state'] == 'training' and (charge > save_watermark or available < 5*GIB):
+                        if not protection_only and status['state'] == 'training' and (charge > save_watermark or available < 5*GIB):
                             status['stop_requested_reason'] = 'memory_save_watermark' if charge > save_watermark else 'available_ram_save_watermark'
                             request_stop(root)
                         if time_reason=='campaign_deadline_save':
@@ -405,7 +459,7 @@ def run(root):
                     status.update(resume_seed11_manifest=str(training/'manifest.json'),
                                   resume_seed11_iteration=saved['completed_boundary'])
                 native_reason = receipt.get('live_stop_reason')
-                if not continue_session(native_reason, before, saved['completed_boundary']):
+                if not continue_session(native_reason, before, saved['completed_boundary'],continuous=continuous):
                     status.update(state='stopped' if native_reason else 'completed', stage='saved',
                                   stop_reason=status.get('stop_requested_reason') or (
                                       'capacity_memory_budget' if native_reason in ('capacity_save_watermark','index_save_watermark')

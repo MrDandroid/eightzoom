@@ -1,0 +1,133 @@
+{
+  "status": "verified_for_continuous_engineering_run",
+  "evidence_root": "E:\\eightzoom\\outputs\\zoom8-cpu-snapshot-v2-1796236507021735800",
+  "binary_binding": {
+    "old_executable_sha256": "2cc45de3e93c815d6f9c848a06f23d9461597cc37513be9aeccb107e2f43a2ff",
+    "new_executable_sha256": "bb547d418b147ecab4f928db706bc049e77aa6d00449ecf1527cc8847e87203d",
+    "pipeline_proof_sha256": "e743329660ca3e82f31313fada09f73e47da0ff1ce891e8f74407c59ebfe73c9",
+    "benchmark_proof_sha256": "07aaadd5dbbcfe34bc8ef119860a1d21f2cc56290c228746012a0bd9bb748404",
+    "throughput_proof_sha256": "336880b88f55b4b1aff34037c7a323af09bf466f09d38a1baf08c845555e53c2"
+  },
+  "correctness": {
+    "full_pipeline": {
+      "status": "passed",
+      "source": "E:\\eightzoom\\outputs\\zoom8-live-training-campaign-zoom8-live-training-campaign-1796225237368916200-11-1400000\\model\\manifest-1400000.json",
+      "boundary": 1401000,
+      "validation_updates_per_arm": 1000,
+      "workers": 1,
+      "all_raw_average_sums_identical": true,
+      "all_snapshot_metadata_identical": true,
+      "sha256": {
+        "raw": "6ce18c5c01dafd057bf261167c3fd1e691ba6eb42a4aaef9c2461d707c064084",
+        "average": "261305deb2ddcb0545bf62c929b262ee0af2fe91a94db85a8ec81211b3936817",
+        "sums": "c16497ca5064d44705fb9659f1cf78af0194339d3d55dee5ec178d5b4ff5c2b2"
+      }
+    },
+    "golden_snapshot_sha256": "aac27fc6c7ea5f9fdf4ba1c170d4cfb187973d3d05879f3039eaab5bccee6ee3",
+    "unchanged_raw": "07b2b804d9d6a4f716500e37fa2c46d6e2566fb5a789334dac00d441100fa6cc"
+  },
+  "snapshot_matrix": {
+    "cached1": {
+      "trials": 3,
+      "capture_median_seconds": 1.2125303,
+      "encode_write_median_seconds": 2.1302107
+    },
+    "cached10": {
+      "trials": 3,
+      "capture_median_seconds": 0.5139322,
+      "encode_write_median_seconds": 1.6796066
+    },
+    "cached20": {
+      "trials": 3,
+      "capture_median_seconds": 0.4926169,
+      "encode_write_median_seconds": 1.7131558
+    },
+    "cached5": {
+      "trials": 3,
+      "capture_median_seconds": 0.5929393,
+      "encode_write_median_seconds": 1.7074185
+    },
+    "parallel20": {
+      "trials": 3,
+      "capture_median_seconds": 2.5477906,
+      "encode_write_median_seconds": 2.1047813
+    },
+    "serial": {
+      "trials": 3,
+      "capture_median_seconds": 8.3098564,
+      "encode_write_median_seconds": 2.390323
+    }
+  },
+  "throughput": {
+    "old20_iter_s": 189.42121425503063,
+    "new20_iter_s": 529.8493548209854,
+    "batch_speedup": 2.7972017648858127,
+    "old_full10k_job_seconds": 278.5524809360504,
+    "new_full10k_job_seconds": 236.0380527973175,
+    "new_peak_charge_bytes": 15802675200
+  },
+  "tests": {
+    "python": 287,
+    "average_v2_rust": 104,
+    "mccfr_rust": 120,
+    "all_passed": true
+  },
+  "review": "Independent read-only Rust/encoder and Python/controller reviews: no remaining important findings; hidden legacy memory limit and Windows processor-group undercount fixed.",
+  "references": [
+    {
+      "url": "https://noambrown.com/papers/19-Science-Superhuman.pdf",
+      "scope": "parallel self-play baseline, not source-code identity or eight-player convergence guarantee"
+    },
+    {
+      "url": "https://github.com/markokraemer/poker-sharingan/blob/6a11d9b4e44e4819ed5eacb53552118ed1374f1b/sharingan-1/blueprint/src/trainer.rs",
+      "scope": "shared Store, per-iteration RNG, joined parallel batches; no algorithm/cadence change"
+    },
+    {
+      "url": "https://doc.rust-lang.org/std/thread/fn.available_parallelism.html",
+      "scope": "Windows>64 processor-group count limitation"
+    }
+  ],
+  "threads": {
+    "real_host": 20,
+    "real_frozen_store_capture_performance": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "correctness_only_pools": [
+      40,
+      80
+    ],
+    "windows_group_mismatch": "simulated64 primary-group/80 system test; actual80CPU server performance not measured",
+    "topology_limits": "Read-only availability estimate; special whole-group pinning/job/CPU-set/NUMA deployments require host verification. No OS affinity modified."
+  },
+  "continuous_policy": {
+    "seed": 11,
+    "start_iteration": 1400000,
+    "workers": 20,
+    "global_deadline": null,
+    "final_iteration_limit": null,
+    "fixed_process_rss_limit": null,
+    "system_available_ram_floor": 4294967296,
+    "disk_free_floor": 53687091200,
+    "next_checkpoint_disk_space_reserved": true,
+    "old_campaign_superseded": true,
+    "teacher_unchanged": true,
+    "automatic_promotion": false,
+    "cost_usd": 0
+  },
+  "commands": {
+    "validation": "E:\\eightzoom\\outputs\\zoom8-cpu-snapshot-v2-1796236507021735800\\final-validation.py",
+    "rust_average": "cargo test --manifest-path learning/zoom8_average_v2/Cargo.toml --target-dir E:/eightzoom/build/zoom8-cpu-snapshot-v2",
+    "rust_mccfr": "cargo test --manifest-path learning/zoom8_mccfr/Cargo.toml --target-dir E:/eightzoom/build/zoom8-mccfr-cpu-v2",
+    "python": "python -m unittest discover -s verification/zoom8_selfplay -t . -q",
+    "start": "python -X utf8 -c \"from verification.zoom8_selfplay.live_training import start_background; print(start_background(0,continuous=True))\""
+  },
+  "limitations": [
+    "Performance evidence is not policy-strength evidence.",
+    "20worker asynchronous training states differ: timings are descriptive, not paired policy EV.",
+    "Checkpoint/loading/export overhead is included separately; no claim of2.8x end-to-end speedup.",
+    "Frozen original seeds and models preserved; no independent final quality assessment run."
+  ]
+}

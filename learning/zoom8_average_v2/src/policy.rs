@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use rayon::prelude::*;
 use std::collections::BTreeMap;
+use std::io::{BufWriter,Write};
 use std::sync::atomic::Ordering::Relaxed;
 use zoom8_mccfr::{
     game::{BetSizing, GameConfig, Street, MAX_ACTIONS},
@@ -153,7 +154,7 @@ impl FrozenPolicy {
         Self::from_rows(profile,boundary,entries.into_iter().collect())
     }
 
-    fn validate_capture<B:Bucketer>(t:&Trainer<B>,boundary:u64,parent:&str,
+    pub(crate) fn validate_capture<B:Bucketer>(t:&Trainer<B>,boundary:u64,parent:&str,
                                    profile:&Profile,run_start:u64)->Result<(),String> {
         if &Profile::training(t, parent, profile.first_boundary, profile.interval)? != profile
             || t.resource_halt.load(Relaxed)
@@ -215,19 +216,21 @@ impl FrozenPolicy {
         profile.validate()?;
         let mut hash = crate::hash::HashWriter::new();
         hash.json(profile).map_err(|e| e.to_string())?;
-        hash.update(&boundary.to_le_bytes());
+        let mut buffer=BufWriter::with_capacity(64*1024,&mut hash);
+        buffer.write_all(&boundary.to_le_bytes()).map_err(|e|e.to_string())?;
         for (key, regrets) in &rows {
             if !(1..=MAX_ACTIONS).contains(&regrets.len())
                 || regrets.iter().any(|&r| r < REGRET_FLOOR)
             {
                 return Err("invalid source regrets".into());
             }
-            hash.update(&key.to_le_bytes());
-            hash.update(&[regrets.len() as u8]);
+            buffer.write_all(&key.to_le_bytes()).map_err(|e|e.to_string())?;
+            buffer.write_all(&[regrets.len() as u8]).map_err(|e|e.to_string())?;
             for r in regrets {
-                hash.update(&r.to_le_bytes());
+                buffer.write_all(&r.to_le_bytes()).map_err(|e|e.to_string())?;
             }
         }
+        buffer.flush().map_err(|e|e.to_string())?;drop(buffer);
         let fingerprint = hash.finish();
         Ok(Self {
             profile: profile.clone(),

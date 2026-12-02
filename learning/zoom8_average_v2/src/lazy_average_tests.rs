@@ -4,6 +4,24 @@ use zoom8_mccfr::{
     game::{abstract_actions, ActionList, BetSizing, GameConfig, HistKey, State, Street},
     store::infoset_key,
 };
+#[test]
+fn parallel_encoding_preserves_every_byte_across_chunks_and_worker_counts(){
+    let p=Profile::initial(GameConfig::default(),BetSizing::default(),11).unwrap();
+    let rows=(0..200017u64).map(|key|{
+        let r=match key%6 {
+            0=>vec![0,0],1=>vec![1,0,0],2=>vec![-310000000,1,3,7],
+            3=>vec![i32::MAX,1,i32::MAX,0],4=>vec![1,1,1,1],_=>vec![-1,-2,-3],
+        };(key,r)
+    }).collect();
+    let source=FrozenPolicy::from_rows(&p,1000,rows).unwrap();
+    let mut expected=vec![];write_snapshot_serial_reference(&source,&mut expected).unwrap();
+    for workers in [1,5,10,20,40,80] {
+        let actual=rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap().install(||{
+            let mut out=vec![];write_snapshot_parallel(&source,&mut out).unwrap();out
+        });
+        assert_eq!(actual,expected,"encoded bytes differ for{workers} workers");
+    }
+}
 fn fixture() -> (Profile, usize, Vec<usize>, HistKey, usize) {
     let p = Profile::initial(GameConfig::default(), BetSizing::default(), 11).unwrap();
     let mut st = State::new(&p.game);

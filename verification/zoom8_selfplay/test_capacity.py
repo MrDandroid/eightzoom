@@ -47,6 +47,17 @@ class CapacityTests(unittest.TestCase):
         self.assertEqual(a['allocation_slots'],b['allocation_slots'])
         self.assertEqual(a['history_cache_bytes'],16*1024**2)
 
+    def test_capture_structures_are_charged_without_consuming_growth_slack(self):
+        a=self.plan(segmented_history=True)
+        b=self.plan(segmented_history=True,capture_rows=27200198)
+        self.assertEqual(b['allowances']['capture_structure_bytes'],48*27200198+128*1024**2)
+        self.assertEqual(a['allowances']['growth_margin_bytes'],b['allowances']['growth_margin_bytes'])
+        self.assertGreaterEqual(b['allowances']['growth_margin_bytes'],GIB)
+        self.assertGreater(a['allocation_slots'],b['allocation_slots'])
+        c=self.plan(segmented_history=True,capture_rows=27200198,capture_file_bytes=188946558)
+        self.assertGreater(c['allowances']['capture_structure_bytes'],b['allowances']['capture_structure_bytes'])
+        self.assertGreater(b['allocation_slots'],c['allocation_slots'])
+
     def test_index_remains_admitted_for_different_action_density(self):
         for n, used in [(100000000, 410000000), (180000000, 410000000)]:
             with self.subTest(n=n):

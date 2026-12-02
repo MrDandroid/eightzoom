@@ -27,15 +27,24 @@ def checkpoint_shape(path):
 
 
 def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes,
-                  segmented_history=False):
+                  segmented_history=False, capture_rows=0, capture_file_bytes=0):
     values = (infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes)
     if any(type(x) is not int or x <= 0 for x in values) or infosets > used_slots:
         raise ValueError('容量规划需要有效的检查点、历史归档、线程数及内存预算')
+    if (type(capture_rows) is not int or not 0 <= capture_rows <= infosets
+            or type(capture_file_bytes) is not int or capture_file_bytes<0):
+        raise ValueError('快照结构数量无效')
     # The archive is decoded into a growing Builder; save verification also holds
     # an Archive. Allow four times its current bytes plus explicit growth slack.
     reserves = dict(history_bytes=2*GIB+16*MIB if segmented_history else max(2*GIB, 4*archive_bytes),
                     worker_bytes=workers*64*MIB, io_ui_bytes=384*MIB,
                     growth_margin_bytes=max(GIB, budget_bytes//10))
+    # Sorted key/Slot cache, merge peak (two 24-byte vectors), plus new keys.
+    # Row value storage is already in the history/capture allowance. Preserve
+    # the independent growth margin instead of silently spending it twice.
+    reserves['capture_structure_bytes'] = (max(48*capture_rows,
+        40*capture_rows+2*capture_file_bytes,24*capture_rows+4*capture_file_bytes)+128*MIB
+        if capture_rows else 0)
     reserves['native_minimum_extra_bytes'] = max(0,4*GIB-sum(reserves.values()))
     overhead = sum(reserves.values())
 
@@ -82,4 +91,6 @@ def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes):
     archive = Path(manifest['storage_archive']['path']).stat().st_size
     return plan_capacity(infosets=infosets, used_slots=used, archive_bytes=archive,
                          bucket_bytes=bucket_bytes, workers=workers, budget_bytes=budget_bytes,
+                         capture_rows=(manifest.get('snapshots') or [{}])[-1].get('total_source_rows',0),
+                         capture_file_bytes=(manifest.get('snapshots') or [{}])[-1].get('file_bytes',0),
                          segmented_history=manifest['storage_archive'].get('format')=='zoom8-segmented-temporal-f32-v1')

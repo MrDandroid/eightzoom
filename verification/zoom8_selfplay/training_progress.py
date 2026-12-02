@@ -8,6 +8,7 @@ from . import live_training as live
 from .resource_estimator import GIB
 
 STAGES = dict(starting='正在启动真实训练', verifying_inputs='正在核验原模型和桶表',
+              initializing_capture_cache='正在建立可复用快照索引',
               loading_buckets='正在加载真实桶表', loading_checkpoint='正在加载训练检查点',
               restoring_average='正在恢复平均策略累计', restoring_history='正在恢复历史策略快照',
               training='正在进行自我对弈', saving_checkpoint='正在保存可恢复检查点',
@@ -23,6 +24,8 @@ REASONS = dict(user_stop='按你的要求停止', capacity_save_watermark='当�
                owned_rss_above_memory_limit='触及本轮设置的内存保护线',
                owned_rss_above14GiB='触及14GiB进程内存保护线', available_ram_below4GiB='系统可用内存不足4GiB',
                disk_below80GiB='磁盘剩余空间不足80GiB', target_reached='达到本次迭代上限')
+REASONS.update(disk_below50GiB='磁盘剩余空间触及50GiB保护线',
+               disk_checkpoint_reserve50GiB='下一份检查点可能挤占50GiB磁盘安全余量，已保留最近完整进度')
 
 
 def progress_text(s):
@@ -34,7 +37,12 @@ def progress_text(s):
              f"训练种子：{s.get('seed', 11)}",
              '规则：八人200BB · 1/2/4活Straddle · 抽水5%封顶10BB', '']
     speed = s.get('iterations_per_second')
-    if s.get('target_iteration',100000000)<100000000:
+    if s.get('continuous'):
+        lines.insert(0,'持续训练：无总时间或迭代上限；触及保护线或手动停止时结束。')
+        lines.insert(1,'保护线：系统可用内存保留4GiB；磁盘保留50GiB。')
+        if s.get('next_autosave_boundary'):
+            lines.insert(2,f"下一自动保存点：{s['next_autosave_boundary']:,}（保存后自动续训）")
+    elif s.get('target_iteration',100000000)<100000000:
         lines.insert(0,f"本段目标：{s['target_iteration']:,} 次迭代")
     if s.get('campaign'):
         lines.insert(0,'三种子固定预算续训；各种子独立计数，最终目标各140万次。')
@@ -55,10 +63,11 @@ def progress_text(s):
                   f"历史查询缓存上限：{s['history_cache_limit_bytes']/1024**2:.0f} MiB（当前段和模型内存另计）"]
     if 'rss_bytes' in s:
         lines += [f"训练及监控进程内存：{s['rss_bytes']/GIB:.2f} GiB",
-                  f"本轮内存上限：{s.get('rss_limit_bytes',14*GIB)/GIB:.2f} GiB（启动时确定）",
                   f"已观察内存峰值：{s.get('rss_peak_bytes', 0)/GIB:.2f} GiB",
                   f"系统当前可用内存：{s['available_ram_bytes']/GIB:.2f} GiB",
                   f"磁盘剩余空间：{s['disk_free_bytes']/GIB:.1f} GiB"]
+        if not s.get('protection_only'):
+            lines.append(f"本轮内存上限：{s.get('rss_limit_bytes',14*GIB)/GIB:.2f} GiB（启动时确定）")
     if 'cpu_seconds_this_session' in s:
         lines.append(f"本段已消耗 CPU 时间：{s['cpu_seconds_this_session']:.1f} 秒")
     if 'cpu_cores_sampled' in s:

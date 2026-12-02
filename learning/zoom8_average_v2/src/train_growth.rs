@@ -4,13 +4,13 @@ mod warmup;
 mod scale_memory;
 use serde_json::{json,Value};
 use std::{fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf},sync::atomic::Ordering::Relaxed,time::{Instant,Duration}};
-use zoom8_average_v2::{FrozenPolicy,Profile,lazy_average::{save_snapshot_new,temporal::{Archive,Builder}}};
+use zoom8_average_v2::{FrozenPolicy,Profile,CaptureCache,lazy_average::{save_snapshot_new,temporal::{Archive,Builder}}};
 use zoom8_average_v2::lazy_average::disk_history;
 use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::ResidentSnapshots};
 const SLOTS:usize=1<<26;
 const STEP:u64=1000;
 fn valid_target(n:u64)->bool{matches!(n,1000|10000|50000|100000|200000|300000|500000|1000000)}
-fn requested_target(n:u64,live:bool)->bool{valid_target(n)||(live&&n>0&&n<=100_000_000&&n%STEP==0)}
+fn requested_target(n:u64,live:bool)->bool{valid_target(n)||(live&&n>0&&n%STEP==0)}
 fn live_reason(stop:bool,used:u64,capacity:u64)->Option<&'static str>{if stop{Some("user_stop")}else if used>=capacity*3/4{Some("capacity_save_watermark")}else{None}}
 fn capacity_reason(stop:bool,used:u64,capacity:u64,infosets:usize,index:usize)->Option<&'static str>{
     live_reason(stop,used,capacity).or_else(||(infosets>=index*3/5).then_some("index_save_watermark"))
@@ -100,6 +100,8 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     let mut offset=completed;
     if live.is_some(){m.as_object_mut().ok_or("manifest object")?.remove("live_stop_reason");}
     if live.is_some(){m["runtime_workers"]=json!(rayon::current_num_threads());}
+    stage(live.is_some(),"initializing_capture_cache");
+    let mut capture_cache=if live.is_some(){Some(CaptureCache::new(&t)?)}else{None};
     stage(live.is_some(),"training");
     while completed<target{
         if let Some(stop)=live{
@@ -112,7 +114,8 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         let end=completed+STEP;let start=Instant::now();let mut seen=None;
         t.run(completed,end,|_,b,_|seen=Some(b));
         if seen!=Some(end)||t.resource_halt.load(Relaxed)||t.store.is_full(){return Err("native interrupted/store guard; previous completed checkpoint retained".into());}
-        let source=FrozenPolicy::capture_resumed(&t,end,&origin,&profile,offset)?;
+        let source=if let Some(cache)=capture_cache.as_mut(){cache.capture(&t,end,&origin,&profile,offset)?}
+            else{FrozenPolicy::capture_resumed(&t,end,&origin,&profile,offset)?};
         let dest=run.join(format!("policy-{end}.bin"));
         let metadata=if let Some(w)=disk.as_mut(){w.push_policy(&source)?;w.last_metadata()?}else if let Some(b)=packed.as_mut(){b.push_policy(&source)?;b.last_metadata()?}else{save_snapshot_new(&dest,&source)?};
         let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;if packed.is_none()&&disk.is_none(){r["path"]=json!(path(&dest)?);}m["snapshots"].as_array_mut().unwrap().push(r);
@@ -120,9 +123,11 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         if end%10000==0{post.fold(&t.store).map_err(|e|e.to_string())?;}
         completed=end;
         eprintln!("{}",json!({"event":"growth-boundary","boundary":end,"seconds":start.elapsed().as_secs_f64(),"seed":seed,"infosets":t.store.infosets(),"used_slots":t.store.used_slots(),"capacity":t.store.capacity(),"index_capacity":t.store.index_capacity(),"snapshot_bytes":metadata.file_bytes,"snapshot_total":m["snapshot_bytes"],"post_snapshots":post.count(),"native_nodes_local":t.nodes.load(Relaxed),"visits":t.visits_by_street.each_ref().map(|v|v.load(Relaxed)),"updates":t.regret_updates.each_ref().map(|v|v.load(Relaxed))}));
+        if let Some(cache)=capture_cache.as_mut(){cache.recycle(source)?;}else{drop(source);}
         // Same native10k restart as the frozen seed11 predecessor.
-        if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(source);drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,index).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;}
+        if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(capture_cache.take());drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,index).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;if live.is_some(){capture_cache=Some(CaptureCache::new(&t)?);}}
     }
+    drop(capture_cache);
     if live.is_some()&&completed==from_boundary{return Ok(m);}
     let target=completed;
     stage(live.is_some(),"saving_checkpoint");
@@ -179,10 +184,10 @@ fn cli()->Result<(),String>{
         if memory.is_some(){return Err("live memory budget requires explicit index geometry".into())}
         scale_memory::check(allocation,scale_memory::available_bytes()?)?;
     }
-    let available=std::thread::available_parallelism().map_err(|e|e.to_string())?.get();
+    let available=zoom8_mccfr::cpu_workers::available()?;
     let workers=runtime_threads(requested_workers,available,live.is_some())?;
     let m=rayon::ThreadPoolBuilder::new().num_threads(workers).build().map_err(|e|e.to_string())?.install(||{
-        if live.is_some(){eprintln!("{}",json!({"event":"live-runtime","workers":rayon::current_num_threads(),"requested_threads":requested_workers}));}
+        if live.is_some(){eprintln!("{}",json!({"event":"live-runtime","workers":rayon::current_num_threads(),"requested_threads":requested_workers,"estimated_available_workers":available}));}
         execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history)
     })?;
     println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"],"live_stop_reason":m.get("live_stop_reason")}));Ok(())
@@ -199,6 +204,7 @@ fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e
         assert!(requested_target(2_000_000,true));
         assert!(!requested_target(2_000_001,true));
         assert!(!requested_target(0,true));
+        assert!(requested_target(100_050_000,true));
     }
     #[test]fn runtime_threads_follow_the_live_request_without_changing_legacy(){
         assert_eq!(runtime_threads(0,20,true).unwrap(),20);
@@ -207,6 +213,12 @@ fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e
         assert_eq!(runtime_threads(1,20,false).unwrap(),1);
         assert!(runtime_threads(20,20,false).is_err());
         assert!(runtime_threads(21,20,true).is_err());
+        for available in [1,5,10,20,40,80] {
+            assert_eq!(runtime_threads(0,available,true).unwrap(),available);
+            for chosen in [1,5,10,20,40,80] {
+                if chosen<=available {assert_eq!(runtime_threads(chosen as i32,available,true).unwrap(),chosen);}
+            }
+        }
     }
     #[test]fn live_stops_before_the_native_hard_capacity_guard(){
         assert_eq!(live_reason(true,10,100),Some("user_stop"));

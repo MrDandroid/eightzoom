@@ -2,7 +2,7 @@
 mod warmup;
 use serde_json::{json,Value};
 use std::{fs::{self,File,OpenOptions},io::Read,path::Path,time::Instant};
-use zoom8_average_v2::{FrozenPolicy,Profile,lazy_average::save_snapshot_new};
+use zoom8_average_v2::{CaptureCache,FrozenPolicy,Profile,lazy_average::save_snapshot_new};
 use zoom8_mccfr::{trainer::{Schedule,Trainer},sha_abstraction::tables::BucketTables};
 
 fn sha(path:&Path)->Result<String,String>{
@@ -54,37 +54,55 @@ fn run()->Result<Value,String>{
     let mut t=Trainer::with_store(p.game.clone(),p.sizing.clone(),sched,&tables,store,p.seed);
     t.extra_average_interval=config["extra_average_interval"].as_u64();
     let parent=p.source_parent.split("|schedule=").next().ok_or("origin")?;
-    let pool20=rayon::ThreadPoolBuilder::new().num_threads(20).build().map_err(|e|e.to_string())?;
-    let pool1=rayon::ThreadPoolBuilder::new().num_threads(1).build().map_err(|e|e.to_string())?;
+    let available=zoom8_mccfr::cpu_workers::available()?;
+    let mut counts=vec![1];counts.extend([5,10,20,40,80].into_iter().filter(|n|*n<=available));
+    if !counts.contains(&available){counts.push(available);}
+    counts.sort_unstable();counts.dedup();
+    let pools:Vec<_>=counts.iter().map(|&n|rayon::ThreadPoolBuilder::new().num_threads(n).build()
+        .map_err(|e|e.to_string())).collect::<Result<_,_>>()?;
+    let largest=pools.last().ok_or("missing pool")?;
+    eprintln!("{}",json!({"event":"capture-bench-stage","stage":"initializing_capture_cache"}));
+    let init=Instant::now();let mut cache=largest.install(||CaptureCache::new(&t))?;
+    let initialization_seconds=init.elapsed().as_secs_f64();
     let mut records=vec![];let mut fingerprint=None;let mut file_sha=None;
     for trial in 0..3 {
-        let methods=if trial%2==0{["serial","parallel20","parallel1"]}else{["parallel20","parallel1","serial"]};
-        for method in methods {
+        let mut methods:Vec<_>=counts.iter().enumerate().map(|(i,n)|(format!("cached{n}"),i)).collect();
+        methods.push((format!("parallel{}",counts.last().unwrap()),pools.len()-1));
+        methods.push(("serial".to_owned(),0));
+        if trial%2!=0{methods.reverse();}
+        for (method,pool_index) in methods {
             eprintln!("{}",json!({"event":"capture-bench-stage","stage":method,"trial":trial}));
-            let pool=if method=="parallel1"{&pool1}else{&pool20};
+            let pool=&pools[pool_index];
             let (source,seconds,cpu_seconds)=pool.install(||->Result<_,String>{
                 let before=cpu()?;let clock=Instant::now();
                 let f=if method=="serial"{FrozenPolicy::capture_resumed_serial_reference(&t,boundary,parent,&p,boundary)?}
+                    else if method.starts_with("cached"){cache.capture(&t,boundary,parent,&p,boundary)?}
                     else{FrozenPolicy::capture_resumed(&t,boundary,parent,&p,boundary)?};
                 Ok((f,clock.elapsed().as_secs_f64(),cpu()?-before))
             })?;
             if fingerprint.as_ref().is_some_and(|f|f!=source.fingerprint()){return Err("capture fingerprint differs".into());}
             fingerprint=Some(source.fingerprint().to_owned());
-            let metadata=if trial==0 {
-                let path=out.join(format!("{method}.bin"));let meta=save_snapshot_new(&path,&source)?;
+            let serialization_start=Instant::now();
+            let metadata={
+                let path=out.join(format!("{method}-{trial}.bin"));
+                let meta=pool.install(||save_snapshot_new(&path,&source))?;
                 if file_sha.as_ref().is_some_and(|hash|hash!=&meta.sha256){return Err("serialized snapshot differs".into());}
                 file_sha=Some(meta.sha256.clone());Some(meta)
-            }else{None};
+            };
+            let snapshot_serialization_seconds=serialization_start.elapsed().as_secs_f64();
             let row=json!({"method":method,"trial":trial,"seconds":seconds,"process_cpu_seconds":cpu_seconds,
                 "average_active_cores":cpu_seconds/seconds,"pool_workers":pool.current_num_threads(),
-                "fingerprint":source.fingerprint(),"metadata":metadata});
+                "fingerprint":source.fingerprint(),"metadata":metadata,
+                "snapshot_serialization_seconds":snapshot_serialization_seconds});
             println!("{row}");records.push(row);
+            if method.starts_with("cached"){cache.recycle(source)?;}
         }
     }
     if sha(raw)?!=expected{return Err("benchmark mutated raw checkpoint".into());}
     let report=json!({"status":"passed","training_iterations":0,"boundary":boundary,"seed":p.seed,
         "manifest_sha256":sha(manifest)?,"raw_unchanged_sha256":expected,"fingerprints_identical":true,
         "serialized_snapshots_identical":true,"snapshot_sha256":file_sha,"records":records,
+        "cache_initialization_seconds":initialization_seconds,
         "geometry":{"allocation_slots":allocation,"index_max_infosets":index,"index_capacity":t.store.index_capacity(),"infosets":t.store.infosets()}});
     let file=OpenOptions::new().write(true).create_new(true).open(out.join("result.json")).map_err(|e|e.to_string())?;
     serde_json::to_writer_pretty(&file,&report).map_err(|e|e.to_string())?;file.sync_all().map_err(|e|e.to_string())?;

@@ -7,6 +7,8 @@ pub mod eval;
 pub mod game;
 pub use blueprint::store;
 pub mod trainer;
+pub mod capture_updates;
+pub mod cpu_workers;
 pub mod synthetic;
 pub use abstraction as sha_abstraction;
 pub use blueprint as sha_blueprint;

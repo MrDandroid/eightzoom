@@ -62,3 +62,38 @@ Files: new audit-feature-only `capture_bench.rs`, guarded output scripts.
 - 277 Python and101 Rust default-feature tests pass. Independent Rust review clean; initial serial-pool concern was retracted after inspecting actual live train_growth --threads20 wiring. Recovery review identified ancestor blind-restart and proof-binding gaps; fixed with exclusive successor claims, chained identical-binary checks and mutation tests. Final review has no important findings; chained-resume test also added.
 - Raw evidence: `E:/eightzoom/outputs/zoom8-cpu-snapshot-1796232786823720800`. Summary: `experiments/zoom8-cpu-snapshot-v1/result.json`.
 - Ruling: re-freeze implementation only, retaining original budget deadlines/decks/gates; reuse seed11 completed states and seed22 partial state. Old protocol/result are not overwritten. Only the latest recovery successor may be resumed; no second blind attempt through an ancestor.
+
+### User-prioritized second optimization (Dec03)
+
+User judged the first2.3–2.5x whole-batch gain insufficient and asked about further optimization. New live ETW60.45s/0lost still shows large parallel record-copy/allocation work (~40% identifiable CPU branch), history encoding14.37%, post-mean fold19.06%. Campaign successor stopped cleanly at seed22=1.127M; seed11=1.4M retained, no blind run.
+
+- [ ] Add opt-in, sharded allocation observations in Trainer (metadata only; no RNG, regret, reward or strategy changes).
+- [ ] Add quiescent capture cache: rebuild structural key/slot index once after restore, discover new preflop keys, recycle row containers; refresh every current regret value at every existing snapshot boundary.
+- [ ] Preserve Store/checkpoint/policy formats. Reinitialize cache on native10k restart; use weak Store identity to reject wrong-state reuse.
+- [ ] Charge additional structural-cache memory explicitly in capacity planning, preserving at least1GiB growth margin and unchanged hard RAM/disk guards.
+- [ ] Buffer byte-identical fingerprint/snapshot hashing if isolated evidence and tests support it; never change floating summation order or omit rows.
+- [ ] Prove cache across updates/new keys/restart against independent serial capture, then same real-state and full-pipeline SHA comparisons. Re-profile/measure whole batches; no assumed20x/10x guarantee.
+- [ ] Re-freeze through the latest successor only, retain original decks/gates/budgets, and continue the original learning assessment.
+
+### Latest user override: continuous main training
+
+User explicitly superseded the finite campaign: first finish CPU optimization and correctness/performance validation, then continue the latest main seed11 checkpoint with all available20workers. No total time/final iteration cap; only system available RAM4GiB and disk free50GiB resource floors, or manual stop/program failure. The previous fixed RSS cap and campaign deadline do not apply. Preserve every old seed/model/report; no automatic blind test or policy promotion.
+
+- [x] Frozen real1.4M capture: cached20 median0.499s vs parallel20 median2.518s; original golden snapshot SHA/fingerprint unchanged. One-time cache initialization1.736s.
+- [x] New-key refresh, concurrent1/4/20worker observations and save/load/rebuild checked against independent serial capture.
+- [ ] Live-mode one-worker full training/raw/average/sums/snapshot equality.
+- [ ] Paired20worker whole-batch speed measurement, including native10k postflop fold.
+- [ ] Independent code/resource-controller review and all relevant tests.
+- [ ] Publish verified Release and start one continuous main job, observe real saved checkpoint/resume.
+
+Allocation admission is recalculated from currently available RAM minus4GiB; it is not a fixed RSS stop. Checkpoint disk reservation must not spend the50GiB floor. Periodic50k saves and per-process save windows automatically resume and are not final endpoints.
+
+## Second optimization final verification
+
+- Exact cache, all fresh values/new-key observation and recycle/restart lifecycle implemented. Cache/container memory explicitly charged; principal encoder peak also charged using source count N and snapshot bytes F: max(48N,40N+2F,24N+4F)+128MiB.
+- Actual1.4M canonical snapshot golden SHA unchanged across real1/5/10/20worker tests.40/80pools cover concurrency correctness only, not server speed. Windows default cross-group counting fixed with read-only APIs; special affinity/job/CPUset constraints still need host validation.
+- Intermediate whole-batch v2 showed history encoding as a major remaining cost. Added ordered independent-row parallel encoding, preserving original per-row f32 operations and complete byte stream; old encoder retained as reference/small-input fallback.
+- Final defaultRelease one-worker1000-update proof: all raw/average/sums SHA and snapshot metadata exactly match previous reference.20worker10k batches including postflop fold:52.7924s ->18.872s (~2.797x); total load/train/save/export jobs278.55s ->236.04s.
+-287Python +104averageRust +120MCCFRRust tests pass. Independent code/controller/encoder reviews have no remaining important findings.
+- Raw evidence: E:/eightzoom/outputs/zoom8-cpu-snapshot-v2-1796236507021735800; compact result experiments/zoom8-cpu-snapshot-v2/result.json.
+- Next: publish the bound verified binary, launch one continuous seed11run from1.4M, observe durable autosave/resume. No automatic old campaign, blind test, algorithm change or promotion.

@@ -39,11 +39,8 @@ class HostInfo:
 
 def host_info(buckets=BUCKETS):
     import psutil
-    cpus = psutil.cpu_count(logical=True) or 1
-    try:
-        cpus = min(cpus, len(psutil.Process().cpu_affinity()) or cpus)
-    except (AttributeError, NotImplementedError, psutil.Error):
-        pass
+    from .cpu_workers import available_workers
+    cpus=available_workers()
     try:
         size = sum((Path(buckets) / f'{street}.u16').stat().st_size
                    for street in ('flop', 'turn', 'river'))
@@ -191,14 +188,17 @@ def plain_summary(r, historical=None):
     config = r['config']
     if r.get('live_capacity_plan'):
         p = r['live_capacity_plan']
+        admission=(f"建议预留约 {g(p['planned_bytes'])}；当前可用内存对应的容量预算 {g(p['budget_bytes'])}。"
+                   if r.get('continuous') else f"建议预留约 {g(p['planned_bytes'])}；所选训练上限 {g(p['budget_bytes'])}。")
         return '\n'.join([
             f"本次使用 {r['resolved_threads_per_model']} 个线程，按最近保存的模型自动安排存储。",
-            f"建议预留约 {g(p['planned_bytes'])}；所选训练上限 {g(p['budget_bytes'])}。",
+            admission,
             '这是预算估算，不是已经消耗的内存，也不是实际最高用量的保证。', '',
             f"已有 {p['source_infosets']:,} 条策略记录，全部保留。",
             f"主要数组容量约 {g(p['array_bytes'])}，其余预留给历史记录、线程、保存及增长。",
             '容量接近上限时先保存，再在预算内自动调整；预算不足时保留进度并停止。',
-            '系统至少保留4GiB可用内存，实际用量会持续监测。', '',
+            ('持续训练只设系统可用内存4GiB、磁盘剩余50GiB保护；不设固定进程内存上限或总迭代/时间上限。'
+             if r.get('continuous') else '系统至少保留4GiB可用内存，实际用量会持续监测。'), '',
             f"电脑总内存：{g(r['host']['total_bytes'])}；现在可用：{g(r['host']['available_bytes'])}。",
             f"项目磁盘可用：{g(r['host'].get('disk_free_bytes') or 0)}；磁盘不能替代训练内存。",
             '历史和检查点仍会增长，目前没有可靠的全程磁盘最大值。', '',
