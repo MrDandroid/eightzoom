@@ -70,7 +70,7 @@ class EstimatorWindow:
         self.model_choice.bind('<<ComboboxSelected>>', self._choose_models)
         ttk.Label(left, text='依次训练只需算 1 个任务。\n多个任务各自需要一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 20))
         ttk.Label(left, text='存储设置由程序处理').pack(anchor='w')
-        ttk.Label(left, text='自动沿用当前训练配置。\n无需填写策略表大小。\n磁盘剩余空间单独显示。', foreground='#596579').pack(anchor='w', pady=(6, 20))
+        ttk.Label(left, text='按内存预算自动调整存储。\n已有学习数据全部保留。\n磁盘剩余空间单独显示。', foreground='#596579').pack(anchor='w', pady=(6, 20))
         self.calculate_button = ttk.Button(left, text='仅估算（不启动）', command=self.calculate)
         self.calculate_button.pack(fill='x', pady=(8, 8))
         self.start_button = ttk.Button(left, text='估算并开始 / 继续训练', command=self.start_training, style='Accent.TButton')
@@ -144,9 +144,22 @@ class EstimatorWindow:
                     raise ValueError(f'{LABELS[key]}请填写整数。') from None
             config = Config(**numbers)
             host = host_info(self.buckets)
-            from .live_training import resolve_memory_limit
-            limit = resolve_memory_limit(float(self.memory_gib.get()), host.total_bytes, host.available_bytes)
+            self._sync_choices(host)
+            from .live_training import resolve_memory_limit, active_run, read
+            memory = float(self.memory_gib.get())
+            running = active_run()
+            if memory == 0 and running:
+                # Owned RAM is already subtracted from MemAvailable. Reopening
+                # the console must not charge that memory a second time.
+                limit = read(running/'status.json')['rss_limit_bytes']
+            else:
+                limit = resolve_memory_limit(memory, host.total_bytes, host.available_bytes)
             result = estimate(config, host, rss_limit_bytes=limit)
+            if config.models == 1 and config.slots == 1 << 29:
+                from .live_training import read, source_manifest
+                from .capacity import plan_from_manifest
+                result['live_capacity_plan'] = plan_from_manifest(
+                    read(source_manifest()), result['resolved_threads_per_model'], limit, host.bucket_bytes)
         except (ValueError, OSError) as exc:
             self.report = None
             self.copy_button.configure(state='disabled')
@@ -162,9 +175,13 @@ class EstimatorWindow:
         self._sync_choices(host)
         self.host_label.configure(text=f'最近估算时：{host.cpus} 个可用 CPU 线程 · 总内存 {host.total_bytes/GIB:.1f} G · 可用内存 {host.available_bytes/GIB:.1f} G')
         self.status.set('预算估算 · 不是已经消耗的内存')
-        self.peak_label.configure(text=f"约 {result['planning_peak_all_models_bytes']/GIB:.1f} G")
+        preview = result.get('live_capacity_plan')
+        shown = preview['planned_bytes'] if preview else result['planning_peak_all_models_bytes']
+        self.peak_label.configure(text=f"约 {shown/GIB:.1f} G")
         if not result['production_entry_compatible']:
             conclusion = '所选组合目前只能先估算，当前训练入口还不能直接采用。'
+        elif preview:
+            conclusion = '已按最近检查点和所选内存预算规划容量；实际用量仍受保护线监测。'
         elif result['owned_budget_exceeded']:
             conclusion = f'保守估算超过所选 {limit/GIB:.1f} G 上限；训练时会继续监测实际用量。'
         elif result['available_ram_shortfall_bytes']:

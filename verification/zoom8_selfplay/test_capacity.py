@@ -1,0 +1,68 @@
+"""Lossless geometry admission: no training or large allocation in these tests."""
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+from .resource_estimator import GIB
+
+
+class CapacityTests(unittest.TestCase):
+    def plan(self, **changes):
+        from .capacity import plan_capacity
+        args = dict(infosets=140286558, used_slots=402973154,
+                    archive_bytes=525518971, bucket_bytes=276806192,
+                    workers=20, budget_bytes=20*GIB)
+        return plan_capacity(**(args | changes))
+
+    def test_current_checkpoint_grows_without_losing_index_or_average_room(self):
+        p = self.plan()
+        self.assertGreater(p['allocation_slots'], 1 << 29)
+        self.assertLess(p['planned_bytes'], 20*GIB+1)
+        self.assertGreaterEqual(p['allocation_slots']*70//100, 402973154)
+        self.assertGreaterEqual(p['index_capacity']*55//100, 140286558)
+        self.assertEqual(p['array_bytes'], 12*p['allocation_slots']+16*p['index_capacity']+276806192)
+        self.assertFalse(p['guaranteed_peak_bound'])
+
+    def test_too_small_budget_rejects_before_allocating_or_discarding_learning(self):
+        from .capacity import CapacityBudgetError
+        with self.assertRaises(CapacityBudgetError):
+            self.plan(budget_bytes=8*GIB)
+
+    def test_more_workers_or_history_reduces_growth_not_system_reserve(self):
+        a = self.plan(workers=1)
+        b = self.plan(workers=20)
+        c = self.plan(workers=20, archive_bytes=900000000)
+        self.assertGreater(a['allocation_slots'], b['allocation_slots'])
+        self.assertGreater(b['allocation_slots'], c['allocation_slots'])
+
+    def test_small_serial_plan_also_fits_the_native_nonarray_reserve(self):
+        p = self.plan(infosets=60000000,used_slots=180000000,workers=1,
+                      archive_bytes=200000000,budget_bytes=10*GIB)
+        self.assertGreaterEqual(p['planned_bytes']-p['array_bytes'],4*GIB)
+
+    def test_index_remains_admitted_for_different_action_density(self):
+        for n, used in [(100000000, 410000000), (180000000, 410000000)]:
+            with self.subTest(n=n):
+                p = self.plan(infosets=n, used_slots=used, budget_bytes=24*GIB)
+                self.assertGreater(p['allocation_slots']*3//4, used)
+                self.assertGreater(p['index_capacity']*3//5, n)
+
+    def test_checkpoint_header_and_length_are_checked_without_reading_payload(self):
+        from .capacity import checkpoint_shape
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp)/'raw.bin'
+            p.write_bytes(struct.pack('<8sQQ', b'PLBP4\0\0\0', 2, 6)+bytes(60))
+            self.assertEqual(checkpoint_shape(p), (2, 6))
+            p.write_bytes(p.read_bytes()[:-1])
+            with self.assertRaises(ValueError):
+                checkpoint_shape(p)
+            p.write_bytes(struct.pack('<8sQQ', b'WRONG!!!', 2, 6)+bytes(60))
+            with self.assertRaises(ValueError):
+                checkpoint_shape(p)
+
+    def test_bad_counts_and_budget_cannot_create_a_geometry(self):
+        for args in [dict(infosets=0), dict(used_slots=0), dict(infosets=True),
+                     dict(infosets=500000000), dict(workers=0), dict(budget_bytes=-1)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.plan(**args)

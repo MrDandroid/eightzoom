@@ -1,0 +1,81 @@
+"""Lossless live Store geometry planning; allowances are not peak guarantees.
+
+Only unused allocation changes. Every saved row, arena offset, regret and
+average accumulator is retained by the native streamed checkpoint loader.
+"""
+from pathlib import Path
+import struct
+
+from .resource_estimator import GIB, MIB
+
+
+class CapacityBudgetError(ValueError):
+    """The saved learning state plus safe growth does not fit this budget."""
+
+
+def checkpoint_shape(path):
+    path = Path(path)
+    with path.open('rb') as f:
+        header = f.read(24)
+    if len(header) != 24:
+        raise ValueError('训练检查点头部不完整')
+    magic, infosets, used = struct.unpack('<8sQQ', header)
+    if (magic != b'PLBP4\0\0\0' or not 0 < infosets <= used
+            or path.stat().st_size != 24+18*infosets+4*used):
+        raise ValueError('训练检查点格式、记录数量或文件长度不一致')
+    return infosets, used
+
+
+def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes):
+    values = (infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes)
+    if any(type(x) is not int or x <= 0 for x in values) or infosets > used_slots:
+        raise ValueError('容量规划需要有效的检查点、历史归档、线程数及内存预算')
+    # The archive is decoded into a growing Builder; save verification also holds
+    # an Archive. Allow four times its current bytes plus explicit growth slack.
+    reserves = dict(history_bytes=max(2*GIB, 4*archive_bytes),
+                    worker_bytes=workers*64*MIB, io_ui_bytes=384*MIB,
+                    growth_margin_bytes=max(GIB, budget_bytes//10))
+    reserves['native_minimum_extra_bytes'] = max(0,4*GIB-sum(reserves.values()))
+    overhead = sum(reserves.values())
+
+    def geometry(arena):
+        # At 75% arena use, project current row density plus 20% headroom,
+        # keeping the index below its 60% save watermark. Integer ceil only.
+        max_infosets = max((infosets*105*arena+100*used_slots-1)//(100*used_slots),
+                          (infosets*14+10)//11)
+        index = max(16, max_infosets*10//7)
+        arrays = 12*arena+16*index+bucket_bytes
+        return max_infosets, index, arrays
+
+    # Require useful runway rather than repeatedly restoring a full checkpoint.
+    minimum = max(1 << 26, (used_slots*10+6)//7)
+    mi, ix, arrays = geometry(minimum)
+    required = arrays+overhead
+    if required > budget_bytes:
+        raise CapacityBudgetError(
+            f'保留全部学习数据并预留继续训练空间，规划至少需要 {required/GIB:.2f}GiB；'
+            f'本轮上限为 {budget_bytes/GIB:.2f}GiB。原检查点已保留，不能靠丢弃策略继续。')
+    lo, hi = minimum, (budget_bytes-overhead-bucket_bytes)//12+1
+    while lo+1 < hi:
+        mid = (lo+hi)//2
+        if geometry(mid)[2]+overhead <= budget_bytes:
+            lo = mid
+        else:
+            hi = mid
+    mi, ix, arrays = geometry(lo)
+    return dict(format='zoom8-lossless-live-capacity-v1', allocation_slots=lo,
+                index_max_infosets=mi, index_capacity=ix, array_bytes=arrays,
+                planned_bytes=arrays+overhead, budget_bytes=budget_bytes,
+                source_infosets=infosets, source_used_slots=used_slots,
+                arena_save_slots=lo*3//4, index_save_infosets=ix*3//5,
+                allowances=reserves, guaranteed_peak_bound=False,
+                note='保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控')
+
+
+def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes):
+    boundary = manifest['completed_boundary']
+    raw = manifest['raw_proofs'][str(boundary)]['path']
+    infosets, used = checkpoint_shape(raw)
+    archive = Path(manifest['storage_archive']['path']).stat().st_size
+    return plan_capacity(infosets=infosets, used_slots=used, archive_bytes=archive,
+                         bucket_bytes=bucket_bytes, workers=workers, budget_bytes=budget_bytes)

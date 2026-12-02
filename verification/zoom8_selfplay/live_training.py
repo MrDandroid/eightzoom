@@ -13,6 +13,7 @@ import psutil
 from .jobs import ProcessTree
 from .resource_estimator import REPO, BUCKETS, GIB, MIB
 from .readiness_calibration import sha
+from .capacity import CapacityBudgetError, plan_from_manifest
 
 OUTPUTS = REPO.parents[1] / 'outputs'
 CONTROL = OUTPUTS / 'zoom8-live-training-control'
@@ -76,10 +77,13 @@ def resolve_workers(threads, available=None):
 
 
 def validate_source(source, seed, expected_game):
+    allocation = source.get('runtime_allocation_slots')
+    index = source.get('runtime_index_max_infosets', allocation//2 if type(allocation) is int else None)
     if (source.get('format') != 'zoom8-lazy-growth-v1' or source.get('seed') != seed
             or source.get('completed_boundary', 0) < 1000000
             or source.get('game') != expected_game
-            or source.get('runtime_allocation_slots') != 1 << 29):
+            or type(allocation) is not int or allocation < 1 << 26
+            or type(index) is not int or index <= 0):
         raise ValueError('Source checkpoint/rules/allocation do not match current approved model')
 
 
@@ -88,6 +92,14 @@ def apply_event(state, event):
         if event.get('workers') != state['requested_workers']:
             raise ValueError('Actual native worker count does not match requested configuration')
         state.update(workers=event['workers'], workers_verified=True)
+    elif event.get('event') == 'live-geometry':
+        plan = state['capacity_plan']
+        for key in ('allocation_slots', 'index_max_infosets', 'index_capacity'):
+            if event.get(key) != plan[key]:
+                raise ValueError('Actual native geometry differs from admitted capacity plan')
+        state.update(geometry_verified=True, allocation_slots=event['allocation_slots'],
+                     index_capacity=event['index_capacity'], used_slots=event['used_slots'],
+                     infosets=event['infosets'])
     elif event.get('event') == 'live-stage':
         stage = event['stage']
         state['stage'] = stage
@@ -103,6 +115,11 @@ def apply_event(state, event):
                      iterations_per_second=(new-old)/event['seconds'] if event.get('seconds', 0) > 0 else None,
                      infosets=event.get('infosets'), used_slots=event.get('used_slots'),
                      nodes_this_session=event.get('native_nodes_local'))
+
+
+def continue_session(reason, before, after):
+    return after > before and reason in (
+        'periodic_checkpoint', 'checkpoint_window', 'capacity_save_watermark', 'index_save_watermark')
 
 
 def active_run():
@@ -131,10 +148,12 @@ def source_manifest():
     return SOURCE/'seed-11/manifest.json'
 
 
-def start_background(threads=None, memory_gib=None):
+def start_background(threads=None, memory_gib=None, *, require_new=False):
     CONTROL.mkdir(exist_ok=True)
     existing = active_run()
     if existing:
+        if require_new:
+            raise RuntimeError('已有训练任务，验证程序不能接管或停止该任务。')
         current = read(existing/'status.json') if threads is not None or memory_gib is not None else {}
         if threads is not None:
             if current.get('requested_workers', current.get('workers')) != resolve_workers(threads):
@@ -152,17 +171,19 @@ def start_background(threads=None, memory_gib=None):
         memory_gib = settings.get('memory_gib', 0)
     workers = resolve_workers(threads)
     rss_limit = resolve_memory_limit(memory_gib)
-    from .resource_estimator import Config, estimate, host_info
-    if rss_limit < estimate(Config(threads=workers), host_info())['array_capacity_per_model_bytes']:
-        raise ValueError('所选内存上限低于当前训练配置的基础数组容量，请提高上限。')
+    from .resource_estimator import host_info
+    selected = source_manifest()
+    initial_source = read(selected)
+    validate_source(initial_source,11,read(REPO/'configs/zoom8-selfplay-current.json'))
+    capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes)
     if not EXE.is_file():
         raise RuntimeError('Native Release trainer is not built')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
-    selected = source_manifest()
-    initial = read(selected)['completed_boundary']
+    initial = initial_source['completed_boundary']
     atomic(root/'source.json', dict(manifest=str(selected), workers=workers, requested_threads=threads,
-                                   requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit))
+                                   requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
+                                   capacity_plan=capacity))
     atomic(CONTROL/'settings.json', dict(threads=threads, memory_gib=memory_gib))
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
                                    initial_iteration=initial, last_saved_iteration=initial,
@@ -234,22 +255,39 @@ def run(root):
                           requested_memory_gib=request.get('requested_memory_gib', 14))
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=11,
-                   allocation_slots=1 << 29, rss_limit=rss_limit, available_floor=4*GIB,
+                   capacity_policy='lossless-independent-index-from-memory-budget-v1',
+                   initial_capacity_plan=request['capacity_plan'], rss_limit=rss_limit, available_floor=4*GIB,
                    requested_memory_gib=request.get('requested_memory_gib', 14),
                    disk_floor=80*GIB, disk_policy='latest_user_available_disk_instruction',
                    source_manifest_sha256=sha(source_file), native_executable_sha256=sha(executable),
                    sources_sha256={str(p.relative_to(REPO)):sha(p) for p in [
                        REPO/'learning/zoom8_average_v2/src/train_growth.rs',
                        REPO/'verification/zoom8_selfplay/live_training.py',
+                       REPO/'verification/zoom8_selfplay/capacity.py',
+                       REPO/'learning/zoom8_average_v2/src/scale_memory.rs',
                        REPO/'learning/zoom8_mccfr/src/trainer.rs',
                        REPO/'configs/zoom8-selfplay-current.json']},
                    preserves_frozen_models=True, promotion_evidence=False))
             while not (root/'STOP').exists():
+                current_source = read(training/'manifest.json')
+                from .resource_estimator import host_info
+                try:
+                    capacity = plan_from_manifest(current_source, workers, rss_limit, host_info().bucket_bytes)
+                except CapacityBudgetError as exc:
+                    status.update(state='stopped', stage='saved', stop_reason='capacity_memory_budget',
+                                  capacity_message=str(exc))
+                    break
                 command = [str(executable), '--seed', '11', '--target', '100000000', '--buckets', str(BUCKETS),
-                           '--out-dir', str(training), '--resume', '--temporal', '--allocation-slots', str(1 << 29),
+                           '--out-dir', str(training), '--resume', '--temporal',
+                           '--allocation-slots', str(capacity['allocation_slots']),
+                           '--index-infosets', str(capacity['index_max_infosets']),
+                           '--live-memory-bytes', str(rss_limit),
                            '--seconds', '36000', '--live-stop', str(root/'STOP'), '--threads', str(workers)]
                 index = status.get('sessions', 0)+1
-                status.update(sessions=index, state='loading', stage='verifying_inputs')
+                before = current_source['completed_boundary']
+                status.update(sessions=index, state='loading', stage='verifying_inputs',
+                              capacity_plan=capacity, geometry_verified=False)
+                atomic(root/f'capacity-{index}.json', capacity)
                 atomic(status_path, status)
                 stderr = root/f'native-{index}.stderr.jsonl'
                 stdout = root/f'native-{index}.stdout.jsonl'
@@ -321,9 +359,11 @@ def run(root):
                               last_saved_manifest=str(training/'manifest.json'),
                               checkpoint_saved=True)
                 native_reason = receipt.get('live_stop_reason')
-                if native_reason not in ('periodic_checkpoint', 'checkpoint_window'):
+                if not continue_session(native_reason, before, saved['completed_boundary']):
                     status.update(state='stopped' if native_reason else 'completed', stage='saved',
-                                  stop_reason=status.get('stop_requested_reason') or native_reason or 'target_reached')
+                                  stop_reason=status.get('stop_requested_reason') or (
+                                      'capacity_memory_budget' if native_reason in ('capacity_save_watermark','index_save_watermark')
+                                      else native_reason or 'target_reached'))
                     break
                 atomic(status_path, status)
             else:

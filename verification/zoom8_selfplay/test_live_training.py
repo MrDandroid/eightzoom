@@ -93,6 +93,45 @@ class LiveTrainingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.validate_source(src | {'game': game | {'cap_bb': 5}}, 11, game)
 
+    def test_losslessly_expanded_geometry_remains_a_valid_resume_source(self):
+        m = self.module()
+        game = dict(players=8, cap_bb=10)
+        src = dict(format='zoom8-lazy-growth-v1', seed=11, completed_boundary=1115000,
+                   runtime_allocation_slots=700000000, runtime_index_max_infosets=260000000, game=game)
+        m.validate_source(src,11,game)
+        with self.assertRaises(ValueError):
+            m.validate_source(src | {'runtime_index_max_infosets':0},11,game)
+
+    def test_native_geometry_must_match_the_recorded_plan(self):
+        m = self.module()
+        s = dict(capacity_plan=dict(allocation_slots=700000000,index_max_infosets=260000000,
+                                   index_capacity=371428571))
+        event = dict(event='live-geometry',allocation_slots=700000000,index_max_infosets=260000000,
+                     index_capacity=371428571,used_slots=402973154,infosets=140286558)
+        m.apply_event(s,event)
+        self.assertTrue(s['geometry_verified'])
+        self.assertEqual(s['allocation_slots'],700000000)
+        with self.assertRaises(ValueError):
+            m.apply_event(s,event | {'allocation_slots':1 << 29})
+
+    def test_no_progress_capacity_receipt_cannot_restart_forever(self):
+        m = self.module()
+        self.assertTrue(m.continue_session('capacity_save_watermark',1114000,1115000))
+        self.assertTrue(m.continue_session('index_save_watermark',1114000,1115000))
+        self.assertFalse(m.continue_session('capacity_save_watermark',1114000,1114000))
+        self.assertFalse(m.continue_session('user_stop',1114000,1115000))
+
+    def test_progress_explains_automatic_capacity_and_budget_stop(self):
+        from .training_progress import progress_text
+        text = progress_text(dict(state='stopped',stage='saved',stop_reason='capacity_memory_budget',
+                                  capacity_plan=dict(allocation_slots=700000000,index_capacity=371428571,
+                                                     planned_bytes=20*1024**3),
+                                  used_slots=402973154,infosets=140286558))
+        self.assertIn('自动',text)
+        self.assertIn('700,000,000',text)
+        self.assertIn('内存预算',text)
+        self.assertIn('保留',text)
+
     def test_progress_text_keeps_saved_and_unsaved_iterations_distinct(self):
         name = 'verification.zoom8_selfplay.training_progress'
         self.assertIsNotNone(importlib.util.find_spec(name), 'Visible progress window is missing')
@@ -141,6 +180,13 @@ class LiveTrainingTests(unittest.TestCase):
         with patch.object(m, 'active_run', return_value=existing), patch.object(m.subprocess, 'Popen') as spawn:
             self.assertEqual(m.start_background(), existing)
         spawn.assert_not_called()
+
+    def test_validation_cannot_attach_to_another_active_job(self):
+        from unittest.mock import patch
+        m = self.module()
+        with patch.object(m,'active_run',return_value=m.OUTPUTS/'other-job'):
+            with self.assertRaises(RuntimeError):
+                m.start_background(0,memory_gib=0,require_new=True)
 
 
 if __name__ == '__main__':

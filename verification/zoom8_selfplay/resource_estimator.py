@@ -163,6 +163,11 @@ def format_report(r):
         lines.append('提示：总线程数超过本机可用 CPU 数。')
     lines += ['', '以下结果只用于规划，不能保证实际峰值低于估算值。']
     lines += r['limitations']
+    if r.get('live_capacity_plan'):
+        p = r['live_capacity_plan']
+        lines = [f"本次自动续训规划：{gb(p['planned_bytes'])}（含预留，非实测峰值）",
+                 f"自动存储容量：{p['allocation_slots']:,}；自动索引：{p['index_capacity']:,}",
+                 '以下为旧固定容量参考明细；本次实际启动采用上述自动容量。','']+lines
     return '\n'.join(lines)
 
 
@@ -184,6 +189,21 @@ def plain_summary(r, historical=None):
     def g(value):
         return f'{value / GIB:.1f} G'
     config = r['config']
+    if r.get('live_capacity_plan'):
+        p = r['live_capacity_plan']
+        return '\n'.join([
+            f"本次使用 {r['resolved_threads_per_model']} 个线程，按最近保存的模型自动安排存储。",
+            f"建议预留约 {g(p['planned_bytes'])}；所选训练上限 {g(p['budget_bytes'])}。",
+            '这是预算估算，不是已经消耗的内存，也不是实际最高用量的保证。', '',
+            f"已有 {p['source_infosets']:,} 条策略记录，全部保留。",
+            f"主要数组容量约 {g(p['array_bytes'])}，其余预留给历史记录、线程、保存及增长。",
+            '容量接近上限时先保存，再在预算内自动调整；预算不足时保留进度并停止。',
+            '系统至少保留4GiB可用内存，实际用量会持续监测。', '',
+            f"电脑总内存：{g(r['host']['total_bytes'])}；现在可用：{g(r['host']['available_bytes'])}。",
+            f"项目磁盘可用：{g(r['host'].get('disk_free_bytes') or 0)}；磁盘不能替代训练内存。",
+            '历史和检查点仍会增长，目前没有可靠的全程磁盘最大值。', '',
+            '“仅估算”不会启动训练；点击“估算并开始 / 继续训练”才会实际运行。',
+            '内存数字统一按1024进制显示（GiB，页面简称G）。'])
     lines = [
         f"这套设置：{r['resolved_threads_per_model']} 个线程，同时训练 {config['models']} 个任务。",
         f"建议预留约 {g(r['planning_peak_all_models_bytes'])} 内存给训练。",

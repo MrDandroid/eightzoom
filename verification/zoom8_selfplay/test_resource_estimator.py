@@ -229,6 +229,30 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         self.window.calculate_button.invoke()
         self.assertEqual(self.window.report['owned_process_budget_bytes'],20*1024**3)
 
+    def test_live_preview_uses_checkpoint_based_automatic_capacity(self):
+        self.window.memory_gib.set('20')
+        self.window.calculate_button.invoke()
+        plan = self.window.report['live_capacity_plan']
+        self.assertGreater(plan['arena_save_slots'],plan['source_used_slots'])
+        self.assertLessEqual(plan['planned_bytes'],20*1024**3)
+        self.assertIn('自动',self.window.output.get('1.0','end'))
+
+    def test_estimate_while_training_keeps_the_active_automatic_budget(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from .resource_estimator import HostInfo,GIB
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp,'status.json').write_text(json.dumps(dict(rss_limit_bytes=20*GIB)),encoding='utf-8')
+            with patch('verification.zoom8_selfplay.live_training.active_run',return_value=Path(tmp)), \
+                    patch('verification.zoom8_selfplay.resource_estimator_ui.host_info',
+                          return_value=HostInfo(20,32*GIB,8*GIB,276806192,600*GIB)):
+                self.window.memory_gib.set('0')
+                self.window.calculate_button.invoke()
+        self.assertIsNotNone(self.window.report)
+        self.assertEqual(self.window.report['owned_process_budget_bytes'],20*GIB)
+        self.assertIn('全部',self.window.cpu_choice['values'][0])
+
     def test_advanced_apply_keeps_newer_main_screen_cpu_selection(self):
         w = self.window
         w.variables['threads'].set('1')

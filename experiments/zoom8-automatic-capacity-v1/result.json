@@ -1,0 +1,137 @@
+{
+  "format": "zoom8-automatic-capacity-validation-v1",
+  "base_commit": "95dcd07fb7f1cbaad8d7d9cd4eb13ad535d56175",
+  "validation": {
+    "status": "passed",
+    "source_boundary": 1114000,
+    "first_saved": 1116000,
+    "last_saved": 1118000,
+    "source_unchanged": true,
+    "saved_checksums_verified": true,
+    "workers": 20,
+    "allocation_slots": 741776711,
+    "peak_rss": 14683320320,
+    "live_roots": [
+      "E:\\eightzoom\\outputs\\zoom8-live-training-1796217685874241600",
+      "E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800"
+    ],
+    "seconds": 1273.1037039756775,
+    "strategy_strength_tested": false
+  },
+  "reindex": {
+    "all_records_and_slots_identical": true,
+    "allocation_slots": 741937923,
+    "canonical_migrated_sha256": "0dcdd0810f11345174be6b068f7fe67303b0cb6b8589f9ccf08707233d65c89b",
+    "canonical_source_sha256": "0dcdd0810f11345174be6b068f7fe67303b0cb6b8589f9ccf08707233d65c89b",
+    "index_capacity": 387434931,
+    "index_max_infosets": 271204452,
+    "infosets": 140286558,
+    "mode": "lossless-live-reindex",
+    "seconds": 24.762582899999998,
+    "source_sha256": "2bc91f98cbcd2e2cb022899b5978971ba1e6aca78d8202ee5f241dba4e4ef9e9",
+    "status": "passed",
+    "traversals": 0,
+    "used_slots": 402973154
+  },
+  "reindex_resources": {
+    "command": [
+      "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\release\\capacity_verify.exe",
+      "reindex",
+      "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796213117983165500\\model\\checkpoint-1114000\\raw.bin",
+      "741937923",
+      "271204452",
+      "21412593664",
+      "-",
+      "E:\\eightzoom\\outputs\\zoom8-capacity-validation-1796217653546127200\\final-reindex\\reindex.json"
+    ],
+    "seconds": 28.273104190826416,
+    "peak_guard_charge": 11351646208,
+    "exit_code": 0
+  },
+  "sessions": [
+    {
+      "root": "E:\\eightzoom\\outputs\\zoom8-live-training-1796217685874241600",
+      "initial_iteration": 1114000,
+      "last_saved_iteration": 1116000,
+      "workers": 20,
+      "workers_verified": true,
+      "geometry_verified": true,
+      "capacity_plan": {
+        "format": "zoom8-lossless-live-capacity-v1",
+        "allocation_slots": 743300735,
+        "index_max_infosets": 271702608,
+        "index_capacity": 388146582,
+        "array_bytes": 15406760324,
+        "planned_bytes": 21443416042,
+        "budget_bytes": 21443416064,
+        "source_infosets": 140286558,
+        "source_used_slots": 402973154,
+        "arena_save_slots": 557475551,
+        "index_save_infosets": 232887949,
+        "allowances": {
+          "history_bytes": 2147483648,
+          "worker_bytes": 1342177280,
+          "io_ui_bytes": 402653184,
+          "growth_margin_bytes": 2144341606
+        },
+        "guaranteed_peak_bound": false,
+        "note": "保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控"
+      },
+      "rss_limit_bytes": 21443416064,
+      "rss_peak_bytes": 14683320320,
+      "stop_reason": "user_stop",
+      "last_saved_manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-1796217685874241600\\model\\manifest.json"
+    },
+    {
+      "root": "E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800",
+      "initial_iteration": 1116000,
+      "last_saved_iteration": 1118000,
+      "workers": 20,
+      "workers_verified": true,
+      "geometry_verified": true,
+      "capacity_plan": {
+        "format": "zoom8-lossless-live-capacity-v1",
+        "allocation_slots": 741776711,
+        "index_max_infosets": 271174903,
+        "index_capacity": 387392718,
+        "array_bytes": 15376410212,
+        "planned_bytes": 21409693693,
+        "budget_bytes": 21409693696,
+        "source_infosets": 140537118,
+        "source_used_slots": 403649151,
+        "arena_save_slots": 556332533,
+        "index_save_infosets": 232435630,
+        "allowances": {
+          "history_bytes": 2147483648,
+          "worker_bytes": 1342177280,
+          "io_ui_bytes": 402653184,
+          "growth_margin_bytes": 2140969369,
+          "native_minimum_extra_bytes": 0
+        },
+        "guaranteed_peak_bound": false,
+        "note": "保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控"
+      },
+      "rss_limit_bytes": 21409693696,
+      "rss_peak_bytes": 14679007232,
+      "stop_reason": "user_stop",
+      "last_saved_manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800\\model\\manifest.json"
+    }
+  ],
+  "tests": {
+    "python": 264,
+    "rust_mccfr": 118,
+    "rust_average_and_tools": 93
+  },
+  "reproduce": [
+    "python -X utf8 -m unittest discover -s verification/zoom8_selfplay -t .",
+    "cargo test --manifest-path learning/zoom8_mccfr/Cargo.toml",
+    "cargo test --manifest-path learning/zoom8_average_v2/Cargo.toml",
+    "python -X utf8 -m verification.zoom8_selfplay.capacity_smoke"
+  ],
+  "policy_promotion": false,
+  "limitations": [
+    "Finite RAM still limits stored learning; temporal history also grows.",
+    "Memory allowances are forecasts; actual guards remain active.",
+    "These tests establish engineering persistence, not improved playing strength."
+  ]
+}

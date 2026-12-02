@@ -14,6 +14,8 @@ STAGES = dict(starting='正在启动真实训练', verifying_inputs='正在核�
               exporting_average='正在导出平均策略', saved='已完成保存',
               resource_stop='资源保护停止', native_error='训练程序报错', controller_error='监控程序报错')
 REASONS = dict(user_stop='按你的要求停止', capacity_save_watermark='当前策略表接近容量上限，已先保存',
+               index_save_watermark='索引接近容量上限，已先保存',
+               capacity_memory_budget='当前内存预算不足以继续无损扩容，学习进度已保留',
                memory_save_watermark='接近内存保护线，已请求保存',
                available_ram_save_watermark='系统可用内存接近保护线，已请求保存',
                owned_rss_above_memory_limit='触及本轮设置的内存保护线',
@@ -33,6 +35,14 @@ def progress_text(s):
     lines.append(f'最近一批速度：{speed:.1f} 次迭代/秒' if speed else '迭代速度：进入训练后显示实测值')
     if 'infosets' in s:
         lines.append(f"策略记录数：{s['infosets']:,}")
+    if s.get('capacity_plan'):
+        plan = s['capacity_plan']
+        lines += [f"自动策略存储：{s.get('used_slots',plan.get('source_used_slots',0)):,} / {plan['allocation_slots']:,} 个存储单元",
+                  f"自动索引：{plan['index_capacity']:,} 个位置",
+                  f"本段容量规划：{plan['planned_bytes']/GIB:.2f} GiB（含预留，不是实测用量）",
+                  '接近容量时先保存，再在内存预算内自动调整；不丢弃已有策略。']
+    if s.get('capacity_message'):
+        lines.append(s['capacity_message'])
     if 'rss_bytes' in s:
         lines += [f"训练及监控进程内存：{s['rss_bytes']/GIB:.2f} GiB",
                   f"本轮内存上限：{s.get('rss_limit_bytes',14*GIB)/GIB:.2f} GiB（启动时确定）",
