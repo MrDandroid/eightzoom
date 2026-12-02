@@ -73,6 +73,11 @@ class CapacityTests(unittest.TestCase):
         self.assertGreater(p['arena_save_slots'],513300000)
         self.assertGreater(p['index_save_infosets'],181300000)
 
+    def test_continuous_initial_geometry_does_not_spend_all_ram_on_unused_capacity(self):
+        p=self.plan(segmented_history=True,protection_only=True,budget_bytes=24*GIB)
+        self.assertEqual(p['allocation_slots'],(402973154*10+6)//7)
+        self.assertLess(p['planned_bytes'],24*GIB)
+
     def test_index_remains_admitted_for_different_action_density(self):
         for n, used in [(100000000, 410000000), (180000000, 410000000)]:
             with self.subTest(n=n):

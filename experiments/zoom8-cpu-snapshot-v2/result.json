@@ -67,7 +67,7 @@
     "new_peak_charge_bytes": 15802675200
   },
   "tests": {
-    "python": 288,
+    "python": 289,
     "average_v2_rust": 104,
     "mccfr_rust": 120,
     "all_passed": true
@@ -116,7 +116,8 @@
     "teacher_unchanged": true,
     "automatic_promotion": false,
     "cost_usd": 0,
-    "capacity_mode": "Mandatory native-compatible arrays+4GiB workspace admission against host available minus4GiB; broader peak forecast is informational and not a stop ceiling;actual4GiBRAM/50GiBdisk monitors only at runtime."
+    "capacity_mode": "Mandatory native-compatible arrays+4GiB workspace admission against host available minus4GiB; broader peak forecast is informational and not a stop ceiling;actual4GiBRAM/50GiBdisk monitors only at runtime.",
+    "capacity_growth": "allocate needed70%occupancy target,74%minimum if constrained; resize at autosaves, not maximum unused table in RAM"
   },
   "commands": {
     "validation": "E:\\eightzoom\\outputs\\zoom8-cpu-snapshot-v2-1796236507021735800\\final-validation.py",

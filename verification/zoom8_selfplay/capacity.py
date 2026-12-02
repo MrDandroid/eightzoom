@@ -79,6 +79,12 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
             f'保留全部学习数据并预留继续训练空间，规划至少需要 {required/GIB:.2f}GiB；'
             f'本轮上限为 {budget_bytes/GIB:.2f}GiB。原检查点已保留，不能靠丢弃策略继续。')
     lo, hi = minimum, (budget_bytes-admission_overhead-bucket_bytes)//12+1
+    if protection_only:
+        # Do not fill spare RAM with empty index/arena capacity. Start with a
+        # useful70% occupancy target, then resize at durable recovery points.
+        # When that target cannot fit, the74% minimum still permits progress.
+        desired=max(1<<26,(used_slots*10+6)//7)
+        hi=min(hi,desired+1)
     while lo+1 < hi:
         mid = (lo+hi)//2
         if geometry(mid)[2]+admission_overhead <= budget_bytes:
