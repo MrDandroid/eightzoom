@@ -48,6 +48,11 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
         if capture_rows else 0)
     reserves['native_minimum_extra_bytes'] = max(0,4*GIB-sum(reserves.values()))
     overhead = sum(reserves.values())
+    # Protection-only runs have no extra RSS/forecast ceiling. Retain the native
+    # mandatory allocation preflight (complete arrays+4GiB non-array work), and
+    # record the broader forecast for information only. Actual host RAM/disk
+    # guards decide runtime stopping, including unpredictable transient peaks.
+    admission_overhead=4*GIB if protection_only else overhead
 
     def geometry(arena):
         # At 75% arena use, project current row density plus 20% headroom,
@@ -64,7 +69,7 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
     # short sessions can save and resize again without dropping learning data.
     minimum = max(1 << 26, (used_slots*100+73)//74 if protection_only else (used_slots*10+6)//7)
     mi, ix, arrays = geometry(minimum)
-    required = arrays+overhead
+    required = arrays+admission_overhead
     if required > budget_bytes:
         if protection_only:
             raise CapacityBudgetError(
@@ -73,17 +78,19 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
         raise CapacityBudgetError(
             f'保留全部学习数据并预留继续训练空间，规划至少需要 {required/GIB:.2f}GiB；'
             f'本轮上限为 {budget_bytes/GIB:.2f}GiB。原检查点已保留，不能靠丢弃策略继续。')
-    lo, hi = minimum, (budget_bytes-overhead-bucket_bytes)//12+1
+    lo, hi = minimum, (budget_bytes-admission_overhead-bucket_bytes)//12+1
     while lo+1 < hi:
         mid = (lo+hi)//2
-        if geometry(mid)[2]+overhead <= budget_bytes:
+        if geometry(mid)[2]+admission_overhead <= budget_bytes:
             lo = mid
         else:
             hi = mid
     mi, ix, arrays = geometry(lo)
     return dict(format='zoom8-lossless-live-capacity-v1', allocation_slots=lo,
                 index_max_infosets=mi, index_capacity=ix, array_bytes=arrays,
-                planned_bytes=arrays+overhead, budget_bytes=budget_bytes,
+                planned_bytes=arrays+admission_overhead, budget_bytes=budget_bytes,
+                estimated_peak_bytes=arrays+overhead,
+                estimated_peak_is_stop_limit=not protection_only,
                 source_infosets=infosets, source_used_slots=used_slots,
                 arena_save_slots=lo*3//4, index_save_infosets=ix*3//5,
                 allowances=reserves, guaranteed_peak_bound=False,

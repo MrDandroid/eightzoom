@@ -138,7 +138,9 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
                    return_value=HostInfo(20,32*GIB,28*GIB,276806192,600*GIB))
         source=patch('verification.zoom8_selfplay.live_training.source_manifest',
                      return_value=SOURCE/'seed-11/manifest-1000000.json')
-        host.start();source.start();self.addCleanup(host.stop);self.addCleanup(source.stop)
+        active=patch('verification.zoom8_selfplay.live_training.active_run',return_value=None)
+        host.start();source.start();active.start()
+        self.addCleanup(host.stop);self.addCleanup(source.stop);self.addCleanup(active.stop)
         self.root = tk.Tk()
         self.root.withdraw()
         self.window = EstimatorWindow(self.root, Config(), BUCKETS)

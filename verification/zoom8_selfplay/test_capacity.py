@@ -67,6 +67,9 @@ class CapacityTests(unittest.TestCase):
         p=self.plan(**values,protection_only=True)
         self.assertLessEqual(p['planned_bytes'],int(21.3*GIB))
         self.assertEqual(p['allowances']['growth_margin_bytes'],GIB)
+        self.assertEqual(p['planned_bytes'],p['array_bytes']+4*GIB)
+        self.assertGreater(p['estimated_peak_bytes'],p['planned_bytes'])
+        self.assertFalse(p['estimated_peak_is_stop_limit'])
         self.assertGreater(p['arena_save_slots'],513300000)
         self.assertGreater(p['index_save_infosets'],181300000)
 

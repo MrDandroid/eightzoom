@@ -322,7 +322,8 @@ def run(root):
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=seed,target_iteration=target,deadline=deadline,
                    continuous=continuous,protection_only=protection_only,
-                   capacity_policy='lossless-independent-index-from-memory-budget-v1',
+                   capacity_policy=('lossless-native-admission-host-floor-only-v1' if continuous else
+                                    'lossless-independent-index-from-memory-budget-v1'),
                    initial_capacity_plan=request['capacity_plan'], rss_limit=None if protection_only else rss_limit, available_floor=4*GIB,
                    requested_memory_gib=request.get('requested_memory_gib', 14),
                    disk_floor=(50 if protection_only else 80)*GIB, disk_policy='latest_user_available_disk_instruction',
