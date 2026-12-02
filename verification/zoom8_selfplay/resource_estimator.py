@@ -57,7 +57,7 @@ def host_info(buckets=BUCKETS):
     return HostInfo(cpus, ram.total, ram.available, size, disk_free)
 
 
-def estimate(config, host):
+def estimate(config, host, rss_limit_bytes=14*GIB):
     bounds = {'threads': (-1, 4096), 'slots': (1 << 20, 1 << 36),
               'models': (1, 64), 'per_thread_mib': (1, 65536),
               'history_mib': (0, 1048576), 'io_mib': (1, 65536),
@@ -72,6 +72,8 @@ def estimate(config, host):
             or not 0 <= host.available_bytes <= host.total_bytes):
         raise ValueError('CPU、内存或桶表大小缺失，不能生成完整估算')
     workers = host.cpus if config.threads in (0, -1) else config.threads
+    if type(rss_limit_bytes) is not int or rss_limit_bytes < 4*GIB:
+        raise ValueError('训练内存保护线至少为4GiB')
     index_slots = max(16, (config.slots // 2) * 10 // 7)
     components = {
         'index_bytes': index_slots * 16,
@@ -107,8 +109,8 @@ def estimate(config, host):
         'native_preflight_per_model_bytes': gate,
         'required_available_with_floor_bytes': required_available,
         'available_ram_shortfall_bytes': max(0, required_available - host.available_bytes),
-        'owned_process_budget_bytes': 14 * GIB,
-        'owned_budget_exceeded': total > 14 * GIB,
+        'owned_process_budget_bytes': rss_limit_bytes,
+        'owned_budget_exceeded': total > rss_limit_bytes,
         'available_ram_floor_bytes': 4 * GIB,
         'production_entry_compatible': admitted,
         'assumptions': {
@@ -154,7 +156,7 @@ def format_report(r):
         f"综合预留后的可用内存需求：{gb(r['required_available_with_floor_bytes'])}",
         f"本机当前可用内存：{gb(r['host']['available_bytes'])}",
         f"可用内存差额：{gb(r['available_ram_shortfall_bytes'])}",
-        f"现有 14 GiB 进程预算：{'规划值超出' if r['owned_budget_exceeded'] else '规划值未超出'}",
+        f"所选进程预算 {gb(r['owned_process_budget_bytes'])}：{'规划值超出' if r['owned_budget_exceeded'] else '规划值未超出'}",
         '现有训练入口线程／容量限制：' + ('符合（仍须其他检查）' if r['production_entry_compatible'] else '不符合，仅作方案估算'),
     ]
     if r['cpu_oversubscribed']:
@@ -206,8 +208,8 @@ def plain_summary(r, historical=None):
     elif config['slots'] < 1 << 29:
         reasons.append('你选择了比当前模型更小的容量，还需核对已有检查点能否装入。')
     if r['owned_budget_exceeded']:
-        reasons.append(f"估算值超过当前训练的 {g(r['owned_process_budget_bytes'])} 保护线；尚不能按这个预算放行。")
-        reasons.append('保护线是之前给训练程序设的限额，不是电脑的总内存；本次估算不会自动提高它。')
+        reasons.append(f"保守估算超过所选的 {g(r['owned_process_budget_bytes'])} 保护线；启动后仍以实际用量监测为准。")
+        reasons.append('保护线是给训练程序设的限额，不是电脑的总内存；可在左侧修改。')
     if reasons:
         lines += reasons
         lines.append('这不等于电脑一定跑不了；需要校准实际用量，并处理相应的程序限制。')

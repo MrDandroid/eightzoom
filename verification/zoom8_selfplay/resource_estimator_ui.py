@@ -12,14 +12,22 @@ LABELS = dict(threads='线程数', slots='策略存储容量', models='同时训
 
 
 class EstimatorWindow:
-    def __init__(self, root, config, buckets):
+    def __init__(self, root, config, buckets, memory_gib=None):
         self.root, self.buckets, self.report = root, buckets, None
         self.advanced_window = None
         self.historical = historical_peak_range()
+        if memory_gib is None:
+            from .live_training import CONTROL, read
+            try:
+                memory_gib = read(CONTROL/'settings.json').get('memory_gib', 0)
+            except (OSError, ValueError):
+                memory_gib = 0
+        self.memory_gib = tk.StringVar(root, str(memory_gib))
+        self.progress_panel = None
         self.variables = {f.name: tk.StringVar(root, str(getattr(config, f.name))) for f in fields(Config)}
-        root.title('eightzoom · 训练资源估算')
-        root.geometry('1090x740')
-        root.minsize(940, 660)
+        root.title('eightzoom · 训练控制台')
+        root.geometry('1210x840')
+        root.minsize(1040, 740)
         root.configure(background='#f3f5f8')
         style = ttk.Style(root)
         style.theme_use('clam')
@@ -32,31 +40,40 @@ class EstimatorWindow:
         style.map('Accent.TButton', background=[('active', '#1e499e')])
         container = ttk.Frame(root, padding=24)
         container.pack(fill='both', expand=True)
-        ttk.Label(container, text='这套训练设置，需要多少内存？', style='Title.TLabel').pack(anchor='w')
-        ttk.Label(container, text='选择 CPU 用量后点击估算。电脑内存会自动读取，这里不会开始训练。').pack(anchor='w', pady=(6, 12))
+        ttk.Label(container, text='设置资源，开始训练，在这里看进度', style='Title.TLabel').pack(anchor='w')
+        ttk.Label(container, text='线程和内存设置在启动时生效。接着最近检查点续训，保留原模型。').pack(anchor='w', pady=(6, 12))
         self.host_label = ttk.Label(container, text='正在读取本机信息…')
         self.host_label.pack(anchor='w', pady=(0, 18))
         body = ttk.Frame(container)
         body.pack(fill='both', expand=True)
         left = ttk.Frame(body, padding=(0, 0, 24, 0))
         left.pack(side='left', fill='y')
-        right = ttk.Frame(body)
-        right.pack(side='left', fill='both', expand=True)
+        self.notebook = ttk.Notebook(body)
+        self.notebook.pack(side='left', fill='both', expand=True)
+        right = ttk.Frame(self.notebook, padding=14)
+        self.progress_tab = ttk.Frame(self.notebook)
+        self.notebook.add(right, text='资源估算')
+        self.notebook.add(self.progress_tab, text='实际训练进度')
+        ttk.Label(self.progress_tab, text='尚未启动。点击左侧“估算并开始训练”，进度会显示在这里。', padding=20).pack(anchor='w')
         ttk.Label(left, text='1. 使用多少 CPU？').pack(anchor='w')
         self.cpu_choice = ttk.Combobox(left, state='readonly', width=32)
         self.cpu_choice.pack(fill='x', pady=(6, 4))
         self.cpu_choice.bind('<<ComboboxSelected>>', self._choose_cpu)
         ttk.Label(left, text='这里的线程设置同时用于\n内存估算和正式训练。', foreground='#596579').pack(anchor='w', pady=(0, 20))
-        ttk.Label(left, text='2. 同时训练几个任务？').pack(anchor='w')
+        ttk.Label(left, text='2. 训练内存上限（GiB）').pack(anchor='w')
+        self.memory_entry = ttk.Entry(left, textvariable=self.memory_gib, width=32)
+        self.memory_entry.pack(fill='x', pady=(6, 4))
+        ttk.Label(left, text='0 = 自动使用启动时可用内存，\n至少留 4GiB 给系统。也可填 20 等。', foreground='#596579').pack(anchor='w', pady=(0, 16))
+        ttk.Label(left, text='3. 同时训练几个任务？').pack(anchor='w')
         self.model_choice = ttk.Combobox(left, state='readonly', width=32)
         self.model_choice.pack(fill='x', pady=(6, 4))
         self.model_choice.bind('<<ComboboxSelected>>', self._choose_models)
         ttk.Label(left, text='依次训练只需算 1 个任务。\n多个任务各自需要一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 20))
         ttk.Label(left, text='存储设置由程序处理').pack(anchor='w')
         ttk.Label(left, text='自动沿用当前训练配置。\n无需填写策略表大小。\n磁盘剩余空间单独显示。', foreground='#596579').pack(anchor='w', pady=(6, 20))
-        self.calculate_button = ttk.Button(left, text='估算内存', command=self.calculate, style='Accent.TButton')
+        self.calculate_button = ttk.Button(left, text='仅估算（不启动）', command=self.calculate)
         self.calculate_button.pack(fill='x', pady=(8, 8))
-        self.start_button = ttk.Button(left, text='按所选线程开始正式续训', command=self.start_training, style='Accent.TButton')
+        self.start_button = ttk.Button(left, text='估算并开始 / 继续训练', command=self.start_training, style='Accent.TButton')
         self.start_button.pack(fill='x', pady=(0, 8))
         ttk.Button(left, text='高级设置（通常不用改）', command=self.show_advanced).pack(fill='x')
         self.copy_button = ttk.Button(left, text='复制中文结果', command=self.copy, state='disabled')
@@ -78,7 +95,9 @@ class EstimatorWindow:
         self.output.pack(fill='both', expand=True)
         ttk.Button(right, text='查看技术明细', command=self.show_details).pack(anchor='e', pady=(8, 0))
         root.bind('<Return>', lambda event: self.calculate())
+        self.memory_gib.trace_add('write', lambda *_: self._changed())
         self.calculate()
+        self._attach_latest()
 
     def _sync_choices(self, host):
         self.cpu_options = {'全部可用 CPU（%s 线程）' % host.cpus: 0,
@@ -125,7 +144,9 @@ class EstimatorWindow:
                     raise ValueError(f'{LABELS[key]}请填写整数。') from None
             config = Config(**numbers)
             host = host_info(self.buckets)
-            result = estimate(config, host)
+            from .live_training import resolve_memory_limit
+            limit = resolve_memory_limit(float(self.memory_gib.get()), host.total_bytes, host.available_bytes)
+            result = estimate(config, host, rss_limit_bytes=limit)
         except (ValueError, OSError) as exc:
             self.report = None
             self.copy_button.configure(state='disabled')
@@ -139,13 +160,13 @@ class EstimatorWindow:
             return
         self.report = result
         self._sync_choices(host)
-        self.host_label.configure(text=f'你的电脑：{host.cpus} 个可用 CPU 线程 · 总内存 {host.total_bytes/GIB:.1f} G · 现在可用 {host.available_bytes/GIB:.1f} G')
+        self.host_label.configure(text=f'最近估算时：{host.cpus} 个可用 CPU 线程 · 总内存 {host.total_bytes/GIB:.1f} G · 可用内存 {host.available_bytes/GIB:.1f} G')
         self.status.set('预算估算 · 不是已经消耗的内存')
         self.peak_label.configure(text=f"约 {result['planning_peak_all_models_bytes']/GIB:.1f} G")
         if not result['production_entry_compatible']:
             conclusion = '所选组合目前只能先估算，当前训练入口还不能直接采用。'
         elif result['owned_budget_exceeded']:
-            conclusion = '保守预算超过当前 14 G 保护线，需要先校准实际用量。'
+            conclusion = f'保守估算超过所选 {limit/GIB:.1f} G 上限；训练时会继续监测实际用量。'
         elif result['available_ram_shortfall_bytes']:
             conclusion = '按保守预算，需先腾出更多可用内存。'
         else:
@@ -161,17 +182,39 @@ class EstimatorWindow:
         self.output.configure(state='disabled')
 
     def start_training(self):
-        from .live_training import start_background
-        from .training_progress import TrainingProgressWindow
+        from .live_training import start_background, active_run
+        if not active_run():
+            self.calculate()
+            if self.report is None:
+                return
         try:
             if int(self.variables['models'].get()) != 1:
                 raise ValueError('正式训练目前一次运行一个任务，请选择“依次训练”。')
-            run = start_background(int(self.variables['threads'].get()))
+            run = start_background(int(self.variables['threads'].get()), memory_gib=float(self.memory_gib.get()))
         except (OSError, ValueError, RuntimeError) as exc:
             self.status.set('训练未启动：'+str(exc))
             return
         self.status.set('已按所选线程请求续训；实际线程数由训练进程确认并显示。')
-        TrainingProgressWindow(self.root, run)
+        self._attach_progress(run)
+        self.notebook.select(self.progress_tab)
+
+    def _attach_progress(self, run):
+        from .training_progress import TrainingProgressPanel
+        for child in self.progress_tab.winfo_children():
+            child.destroy()
+        self.progress_panel = TrainingProgressPanel(self.progress_tab, run)
+
+    def _attach_latest(self):
+        from pathlib import Path
+        from .live_training import CURRENT, read, active_run
+        try:
+            run = Path(read(CURRENT)['root'])
+            read(run/'status.json')
+            self._attach_progress(run)
+            if active_run():
+                self.notebook.select(self.progress_tab)
+        except (OSError, ValueError, KeyError):
+            pass
 
     def copy(self):
         if self.report is not None:
@@ -223,7 +266,7 @@ class EstimatorWindow:
         text.configure(state='disabled')
 
 
-def run(config, buckets):
+def run(config, buckets, memory_gib=None):
     root = tk.Tk()
-    EstimatorWindow(root, config, buckets)
+    EstimatorWindow(root, config, buckets, memory_gib)
     root.mainloop()

@@ -24,6 +24,31 @@ class LiveTrainingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.resolve_workers(21, 20)
 
+    def test_automatic_and_fixed_memory_limits(self):
+        m = self.module()
+        self.assertEqual(m.resolve_memory_limit(0,32*m.GIB,22*m.GIB),18*m.GIB)
+        self.assertEqual(m.resolve_memory_limit(20,32*m.GIB,22*m.GIB),20*m.GIB)
+        for bad in [-1, float('nan'), float('inf'), 1e308, True, 32]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                m.resolve_memory_limit(bad,32*m.GIB,22*m.GIB)
+
+    def test_monitor_uses_the_selected_limit(self):
+        m = self.module()
+        self.assertIsNone(m.resource_stop(15*m.GIB,8*m.GIB,200*m.GIB,rss_limit=20*m.GIB))
+        self.assertIsNotNone(m.resource_stop(21*m.GIB,8*m.GIB,200*m.GIB,rss_limit=20*m.GIB))
+
+    def test_active_automatic_budget_is_not_recomputed_while_already_running(self):
+        from unittest.mock import patch
+        m = self.module()
+        existing = m.OUTPUTS/'existing-live-run'
+        with patch.object(m, 'active_run', return_value=existing), \
+                patch.object(m, 'read', return_value=dict(requested_workers=20,requested_memory_gib=0)), \
+                patch.object(m.subprocess, 'Popen') as spawn:
+            self.assertEqual(m.start_background(0,memory_gib=0), existing)
+            with self.assertRaises(RuntimeError):
+                m.start_background(0,memory_gib=20)
+        spawn.assert_not_called()
+
     def test_actual_native_pool_must_match_requested_workers(self):
         m = self.module()
         state = dict(requested_workers=20, workers=None)
@@ -105,8 +130,9 @@ class LiveTrainingTests(unittest.TestCase):
                     patch.object(m, 'CURRENT', current), patch.object(m, 'active_run', return_value=None), \
                     patch.object(m, 'source_manifest', return_value=m.SOURCE/'seed-11/manifest.json'), \
                     patch.object(m.subprocess, 'Popen'):
-                m.start_background()
+                created = m.start_background(memory_gib=20)
             self.assertEqual(current.read_bytes(), before)
+            self.assertEqual(m.read(created/'source.json')['rss_limit_bytes'],20*m.GIB)
 
     def test_reopening_attaches_without_starting_another_trainer(self):
         from unittest.mock import patch

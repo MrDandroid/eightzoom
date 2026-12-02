@@ -195,10 +195,39 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         from pathlib import Path
         from unittest.mock import patch
         self.window.variables['threads'].set('0')
+        self.window.memory_gib.set('0')
         with patch('verification.zoom8_selfplay.live_training.start_background', return_value=Path('dummy')) as start, \
-                patch('verification.zoom8_selfplay.training_progress.TrainingProgressWindow'):
+                patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'):
             self.window.start_button.invoke()
-        start.assert_called_once_with(0)
+        start.assert_called_once_with(0, memory_gib=0.)
+        self.assertEqual(self.window.notebook.select(), str(self.window.progress_tab))
+        import tkinter as tk
+        self.assertFalse(any(isinstance(child,tk.Toplevel) for child in self.root.winfo_children()))
+
+    def test_reopen_running_auto_job_does_not_require_a_new_free_ram_estimate(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        self.window.memory_gib.set('0')
+        with patch('verification.zoom8_selfplay.live_training.active_run', return_value=Path('running')), \
+                patch('verification.zoom8_selfplay.live_training.start_background', return_value=Path('running')) as start, \
+                patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'), \
+                patch.object(self.window, 'calculate') as calculate:
+            self.window.start_button.invoke()
+        calculate.assert_not_called()
+        start.assert_called_once_with(0,memory_gib=0.)
+
+    def test_bad_memory_input_does_not_start_training(self):
+        from unittest.mock import patch
+        self.window.memory_gib.set('nan')
+        with patch('verification.zoom8_selfplay.live_training.active_run', return_value=None), \
+                patch('verification.zoom8_selfplay.live_training.start_background') as start:
+            self.window.start_button.invoke()
+        start.assert_not_called()
+
+    def test_estimate_uses_the_selected_memory_budget(self):
+        self.window.memory_gib.set('20')
+        self.window.calculate_button.invoke()
+        self.assertEqual(self.window.report['owned_process_budget_bytes'],20*1024**3)
 
     def test_advanced_apply_keeps_newer_main_screen_cpu_selection(self):
         w = self.window

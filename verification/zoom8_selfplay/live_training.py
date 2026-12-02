@@ -1,6 +1,7 @@
 """Actual configured-worker native continuation, with status and resource guards."""
 import contextlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -35,14 +36,28 @@ def atomic(path, value):
     os.replace(tmp, path)
 
 
-def resource_stop(rss, available, free):
-    if rss > 14*GIB:
-        return 'owned_rss_above14GiB'
+def resource_stop(rss, available, free, rss_limit=14*GIB):
+    if rss > rss_limit:
+        return 'owned_rss_above14GiB' if rss_limit == 14*GIB else 'owned_rss_above_memory_limit'
     if available < 4*GIB:
         return 'available_ram_below4GiB'
     if free < 80*GIB:
         return 'disk_below80GiB'
     return None
+
+
+def resolve_memory_limit(value, total=None, available=None):
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        raise ValueError('内存上限请填非负数字；0 表示自动。')
+    if total is None or available is None:
+        host = psutil.virtual_memory()
+        total, available = host.total, host.available
+    if value > (total-4*GIB)/GIB:
+        raise ValueError('内存上限超过本机可安全使用的内存，请降低上限。')
+    limit = available-4*GIB if value == 0 else int(value*GIB)
+    if limit < 4*GIB or limit > total-4*GIB:
+        raise ValueError('内存上限至少4GiB，并须为系统保留至少4GiB；请降低上限或先释放内存。')
+    return int(limit)
 
 
 def resolve_workers(threads, available=None):
@@ -116,33 +131,44 @@ def source_manifest():
     return SOURCE/'seed-11/manifest.json'
 
 
-def start_background(threads=None):
+def start_background(threads=None, memory_gib=None):
     CONTROL.mkdir(exist_ok=True)
     existing = active_run()
     if existing:
+        current = read(existing/'status.json') if threads is not None or memory_gib is not None else {}
         if threads is not None:
-            current = read(existing/'status.json')
             if current.get('requested_workers', current.get('workers')) != resolve_workers(threads):
                 raise RuntimeError('当前任务线程数不同，请先保存后停止，再按新设置启动。')
+        if memory_gib is not None and memory_gib != current.get('requested_memory_gib', 14):
+            raise RuntimeError('当前任务的内存设置不同，请先保存后停止，再按新设置启动。')
         return existing
+    try:
+        settings = read(CONTROL/'settings.json')
+    except (OSError, ValueError):
+        settings = {}
     if threads is None:
-        try:
-            threads = read(CONTROL/'settings.json')['threads']
-        except (OSError, ValueError, KeyError):
-            threads = 0
+        threads = settings.get('threads', 0)
+    if memory_gib is None:
+        memory_gib = settings.get('memory_gib', 0)
     workers = resolve_workers(threads)
+    rss_limit = resolve_memory_limit(memory_gib)
+    from .resource_estimator import Config, estimate, host_info
+    if rss_limit < estimate(Config(threads=workers), host_info())['array_capacity_per_model_bytes']:
+        raise ValueError('所选内存上限低于当前训练配置的基础数组容量，请提高上限。')
     if not EXE.is_file():
         raise RuntimeError('Native Release trainer is not built')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
     selected = source_manifest()
     initial = read(selected)['completed_boundary']
-    atomic(root/'source.json', dict(manifest=str(selected), workers=workers, requested_threads=threads))
-    atomic(CONTROL/'settings.json', dict(threads=threads))
+    atomic(root/'source.json', dict(manifest=str(selected), workers=workers, requested_threads=threads,
+                                   requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit))
+    atomic(CONTROL/'settings.json', dict(threads=threads, memory_gib=memory_gib))
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
                                    initial_iteration=initial, last_saved_iteration=initial,
                                    last_saved_manifest=str(selected),
                                    additional_iterations=0, workers=None, requested_workers=workers,
+                                   requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    workers_verified=False, seed=11, started=time.time()))
     with (root/'controller.log').open('xb') as log:
         proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-u', '-m',
@@ -190,6 +216,8 @@ def run(root):
             request = read(root/'source.json')
             source_file = Path(request['manifest'])
             workers = resolve_workers(request['workers'])
+            rss_limit = request.get('rss_limit_bytes', 14*GIB)
+            save_watermark = rss_limit-max(int(.35*GIB), int(rss_limit*.03))
             source = read(source_file)
             validate_source(source, 11, read(REPO/'configs/zoom8-selfplay-current.json'))
             training = root/'model'
@@ -201,10 +229,13 @@ def run(root):
             status.update(root=str(root), initial_iteration=source['completed_boundary'],
                           iteration=source['completed_boundary'], last_saved_iteration=source['completed_boundary'],
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
-                          stage='verifying_inputs', rss_peak_bytes=0, target_mode='until_stop_or_resource_limit')
+                          stage='verifying_inputs', rss_peak_bytes=0, target_mode='until_stop_or_resource_limit',
+                          rss_limit_bytes=rss_limit, save_watermark_bytes=save_watermark,
+                          requested_memory_gib=request.get('requested_memory_gib', 14))
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=11,
-                   allocation_slots=1 << 29, rss_limit=14*GIB, available_floor=4*GIB,
+                   allocation_slots=1 << 29, rss_limit=rss_limit, available_floor=4*GIB,
+                   requested_memory_gib=request.get('requested_memory_gib', 14),
                    disk_floor=80*GIB, disk_policy='latest_user_available_disk_instruction',
                    source_manifest_sha256=sha(source_file), native_executable_sha256=sha(executable),
                    sources_sha256={str(p.relative_to(REPO)):sha(p) for p in [
@@ -257,13 +288,13 @@ def run(root):
                                 apply_event(status, event)
                                 if event.get('status') == 'halted':
                                     status['native_error'] = event.get('reason')
-                        reason = resource_stop(charge, available, free)
+                        reason = resource_stop(charge, available, free, rss_limit=rss_limit)
                         if reason:
                             tree.stop()
                             proc.wait(timeout=10)
                             break
-                        if status['state'] == 'training' and charge > int(13.65*GIB):
-                            status['stop_requested_reason'] = 'memory_save_watermark'
+                        if status['state'] == 'training' and (charge > save_watermark or available < 5*GIB):
+                            status['stop_requested_reason'] = 'memory_save_watermark' if charge > save_watermark else 'available_ram_save_watermark'
                             request_stop(root)
                         if (root/'STOP').exists():
                             status['stop_requested'] = True

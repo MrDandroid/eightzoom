@@ -15,6 +15,8 @@ STAGES = dict(starting='正在启动真实训练', verifying_inputs='正在核�
               resource_stop='资源保护停止', native_error='训练程序报错', controller_error='监控程序报错')
 REASONS = dict(user_stop='按你的要求停止', capacity_save_watermark='当前策略表接近容量上限，已先保存',
                memory_save_watermark='接近内存保护线，已请求保存',
+               available_ram_save_watermark='系统可用内存接近保护线，已请求保存',
+               owned_rss_above_memory_limit='触及本轮设置的内存保护线',
                owned_rss_above14GiB='触及14GiB进程内存保护线', available_ram_below4GiB='系统可用内存不足4GiB',
                disk_below80GiB='磁盘剩余空间不足80GiB', target_reached='达到本次迭代上限')
 
@@ -33,6 +35,7 @@ def progress_text(s):
         lines.append(f"策略记录数：{s['infosets']:,}")
     if 'rss_bytes' in s:
         lines += [f"训练及监控进程内存：{s['rss_bytes']/GIB:.2f} GiB",
+                  f"本轮内存上限：{s.get('rss_limit_bytes',14*GIB)/GIB:.2f} GiB（启动时确定）",
                   f"已观察内存峰值：{s.get('rss_peak_bytes', 0)/GIB:.2f} GiB",
                   f"系统当前可用内存：{s['available_ram_bytes']/GIB:.2f} GiB",
                   f"磁盘剩余空间：{s['disk_free_bytes']/GIB:.1f} GiB"]
@@ -55,14 +58,10 @@ def progress_text(s):
     return '\n'.join(lines)
 
 
-class TrainingProgressWindow:
-    def __init__(self, parent, root, standalone=False):
+class TrainingProgressPanel:
+    def __init__(self, parent, root):
         self.root = Path(root)
-        self.window = parent if standalone else tk.Toplevel(parent)
-        self.window.title('eightzoom · 正式自我对弈训练进度')
-        self.window.geometry('900x700')
-        self.window.minsize(780, 600)
-        panel = ttk.Frame(self.window, padding=22)
+        self.frame = panel = ttk.Frame(parent, padding=18)
         panel.pack(fill='both', expand=True)
         self.title = ttk.Label(panel, text='正在连接真实训练进程…', font=('Microsoft YaHei UI', 18, 'bold'))
         self.title.pack(anchor='w')
@@ -79,14 +78,23 @@ class TrainingProgressWindow:
         self.output.pack(fill='both', expand=True)
         self.stop = ttk.Button(panel, text='保存后停止', command=self.request_stop)
         self.stop.pack(anchor='e', pady=(12, 0))
-        self.window.after(0, self.refresh)
+        self.timer = self.frame.after(0, self.refresh)
+        self.frame.bind('<Destroy>', self._destroyed)
+
+    def _destroyed(self, event):
+        if event.widget is self.frame and self.timer is not None:
+            try:
+                self.frame.after_cancel(self.timer)
+            except tk.TclError:
+                pass
+            self.timer = None
 
     def request_stop(self):
         live.request_stop(self.root)
         self.stop.configure(state='disabled', text='已请求保存，请等待…')
 
     def refresh(self):
-        if not self.window.winfo_exists():
+        if not self.frame.winfo_exists():
             return
         try:
             s = live.read(self.root/'status.json')
@@ -100,7 +108,16 @@ class TrainingProgressWindow:
                 self.stop.configure(state='disabled', text='任务已结束')
         except (OSError, ValueError) as exc:
             self.title.configure(text='等待状态更新：'+str(exc))
-        self.window.after(2000, self.refresh)
+        self.timer = self.frame.after(2000, self.refresh)
+
+
+class TrainingProgressWindow:
+    """Compatibility wrapper; the main application embeds TrainingProgressPanel."""
+    def __init__(self, parent, root, standalone=False):
+        self.window = parent if standalone else tk.Toplevel(parent)
+        self.window.title('eightzoom · 正式自我对弈训练进度')
+        self.window.geometry('900x700')
+        self.panel = TrainingProgressPanel(self.window, root)
 
 
 def main():
@@ -108,10 +125,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--threads', type=int, default=None)
     args = parser.parse_args()
-    root = live.start_background(args.threads)
-    window = tk.Tk()
-    TrainingProgressWindow(window, root, standalone=True)
-    window.mainloop()
+    from .resource_estimator import Config, BUCKETS
+    from .resource_estimator_ui import run
+    run(Config(threads=0 if args.threads is None else args.threads), BUCKETS)
 
 
 if __name__ == '__main__':
