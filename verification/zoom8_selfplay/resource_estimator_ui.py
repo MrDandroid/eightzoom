@@ -52,11 +52,8 @@ class EstimatorWindow:
         self.model_choice.pack(fill='x', pady=(6, 4))
         self.model_choice.bind('<<ComboboxSelected>>', self._choose_models)
         ttk.Label(left, text='依次训练只需算 1 个任务。\n多个任务各自需要一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 20))
-        ttk.Label(left, text='3. 策略存储容量').pack(anchor='w')
-        self.capacity_choice = ttk.Combobox(left, state='readonly', width=32)
-        self.capacity_choice.pack(fill='x', pady=(6, 4))
-        self.capacity_choice.bind('<<ComboboxSelected>>', self._choose_capacity)
-        ttk.Label(left, text='先保持当前容量即可。\n扩大容量不代表 AI 已经更强。', foreground='#596579').pack(anchor='w', pady=(0, 20))
+        ttk.Label(left, text='存储设置由程序处理').pack(anchor='w')
+        ttk.Label(left, text='自动沿用当前训练配置。\n无需填写策略表大小。\n磁盘剩余空间单独显示。', foreground='#596579').pack(anchor='w', pady=(6, 20))
         self.calculate_button = ttk.Button(left, text='估算内存', command=self.calculate, style='Accent.TButton')
         self.calculate_button.pack(fill='x', pady=(8, 8))
         ttk.Button(left, text='高级设置（通常不用改）', command=self.show_advanced).pack(fill='x')
@@ -86,11 +83,8 @@ class EstimatorWindow:
                             '一半线程（%s 线程）' % max(1, host.cpus//2): max(1, host.cpus//2),
                             '当前训练方式（1 线程）': 1}
         self.model_options = {'依次训练（每次 1 个，当前方式）': 1, '同时训练 2 个任务': 2, '同时训练 3 个任务': 3}
-        self.capacity_options = {'保持当前模型容量': 1 << 29, '扩大到当前的 2 倍（仅估算）': 1 << 30,
-                                 '扩大到当前的 4 倍（仅估算）': 1 << 31}
         for key, widget, options in [('threads', self.cpu_choice, self.cpu_options),
-                                     ('models', self.model_choice, self.model_options),
-                                     ('slots', self.capacity_choice, self.capacity_options)]:
+                                     ('models', self.model_choice, self.model_options)]:
             value = int(self.variables[key].get())
             if key == 'threads' and value == -1:
                 value = 0
@@ -109,10 +103,6 @@ class EstimatorWindow:
 
     def _choose_models(self, event=None):
         self.variables['models'].set(str(self.model_options[self.model_choice.get()]))
-        self._changed()
-
-    def _choose_capacity(self, event=None):
-        self.variables['slots'].set(str(self.capacity_options[self.capacity_choice.get()]))
         self._changed()
 
     def _changed(self):
@@ -189,7 +179,8 @@ class EstimatorWindow:
             local[key] = tk.StringVar(window, original.get())
             unit = '（MiB）' if key.endswith('_mib') else '（%）' if key == 'margin_percent' else ''
             ttk.Label(panel, text=LABELS[key]+unit).grid(row=row, column=0, sticky='w', pady=5)
-            ttk.Entry(panel, textvariable=local[key], width=25).grid(row=row, column=1, pady=5)
+            ttk.Entry(panel, textvariable=local[key], width=25,
+                      state='readonly' if key == 'slots' else 'normal').grid(row=row, column=1, pady=5)
 
         def apply():
             for key, value in local.items():

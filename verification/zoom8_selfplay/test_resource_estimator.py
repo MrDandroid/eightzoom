@@ -116,6 +116,14 @@ class ResourceEstimatorTests(unittest.TestCase):
         self.assertIn('还需腾出', text)
         self.assertIn('不是要求另外购买', text)
 
+    def test_disk_space_is_reported_separately_from_memory(self):
+        m = self.module()
+        host = m.HostInfo(20, 32*m.GIB, 24*m.GIB, 276806192, disk_free_bytes=600*m.GIB)
+        report = m.estimate(m.Config(threads=1), host)
+        self.assertIn('磁盘可用', m.plain_summary(report))
+        self.assertIn('不能替代', m.plain_summary(report))
+        self.assertFalse(report['guaranteed_upper_bound'])
+
 
 class ResourceEstimatorGuiTests(unittest.TestCase):
     def setUp(self):
@@ -165,6 +173,13 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         self.assertEqual(self.window.advanced_window, None)
         self.assertIn('全部', self.window.cpu_choice['values'][0])
         self.assertNotIn('slots', self.window.output.get('1.0', 'end'))
+
+    def test_capacity_is_automatic_and_not_editable_in_gui(self):
+        w = self.window
+        self.assertFalse(hasattr(w, 'capacity_choice'))
+        w.show_advanced()
+        capacity = w.advanced_window.winfo_children()[0].grid_slaves(row=2, column=1)[0]
+        self.assertEqual(str(capacity['state']), 'readonly')
 
     def test_changing_cpu_selection_clears_stale_result(self):
         w = self.window

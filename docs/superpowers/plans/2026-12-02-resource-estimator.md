@@ -54,3 +54,9 @@ User could not understand the original controls/results. Main screen now uses na
 Tests added before presentation changes verified the missing summaries and old JSON-copy behavior failed. Parameter changes clear stale results. Independent follow-up review found Advanced could overwrite a newer main-screen selection; reproduced using real Tk controls, then fixed by applying only fields actually edited in that dialog. Regression keeps the new CPU setting while updating a separate history allowance.
 
 Final related Python suite:72 passed (18 calculator/UI tests plus54 existing controller/audit tests). Native screenshots verified all basic controls, Chinese explanation and Details button are visible; launcher opens the simplified screen. Historic13.0–13.3GiB rounded measurements are read from the existing resource report, not inferred from the new estimate. No training or model changes.
+
+## Automatic capacity presentation
+
+User clarified they should not select storage size. Removed the capacity dropdown and made the corresponding Advanced field read-only; the estimator automatically uses the supplied current training configuration. This does not implement a dynamically growing or disk-backed trainer. Host context now also reads project-drive free disk space separately; explanation explicitly distinguishes RAM from checkpoint storage and states that unconstrained future checkpoint growth has no established maximum. No trainer resource guards were changed.
+
+Two additional tests first failed for the missing disk metadata and still-editable capacity. After implementation the full related Python suite passed74 tests. Existing memory arithmetic unchanged. No training, large allocation, downloads, or model edits.

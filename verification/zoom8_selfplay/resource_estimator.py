@@ -33,6 +33,7 @@ class HostInfo:
     total_bytes: int
     available_bytes: int
     bucket_bytes: int
+    disk_free_bytes: int | None = None
 
 
 def host_info(buckets=BUCKETS):
@@ -48,7 +49,11 @@ def host_info(buckets=BUCKETS):
     except OSError as exc:
         raise ValueError(f'无法读取真实桶表的文件大小：{exc}') from exc
     ram = psutil.virtual_memory()
-    return HostInfo(cpus, ram.total, ram.available, size)
+    try:
+        disk_free = psutil.disk_usage(str(REPO)).free
+    except OSError:
+        disk_free = None
+    return HostInfo(cpus, ram.total, ram.available, size, disk_free)
 
 
 def estimate(config, host):
@@ -210,6 +215,10 @@ def plain_summary(r, historical=None):
     if historical:
         lines += ['', f'上一轮实际训练峰值约 {g(historical[0])}～{g(historical[1])}。',
                   '那次策略表还没有填满；这里按完整容量和额外余量预留，所以数字更高。']
+    if r['host'].get('disk_free_bytes') is not None:
+        lines += ['', f"项目所在磁盘可用：{g(r['host']['disk_free_bytes'])}，用于保存模型文件。",
+                  '磁盘空间不能替代训练时的电脑内存。',
+                  '后续文件占用随训练规模和保留的检查点增加，目前没有可靠的全程最大值。']
     lines += ['', '点击估算不会开始训练，也不会更改训练保护线。',
               '内存数字统一按 1024 进制显示（GiB，页面简称 G）。']
     return '\n'.join(lines)
