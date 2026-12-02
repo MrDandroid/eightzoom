@@ -100,6 +100,10 @@ def apply_event(state, event):
         state.update(geometry_verified=True, allocation_slots=event['allocation_slots'],
                      index_capacity=event['index_capacity'], used_slots=event['used_slots'],
                      infosets=event['infosets'])
+    elif event.get('event') == 'live-history':
+        state.update(history_storage=event['format'],history_frames=event['frames'],
+                     history_cache_limit_bytes=event['cache_limit_bytes'],
+                     history_window_frames=event['window_frames'])
     elif event.get('event') == 'live-stage':
         stage = event['stage']
         state['stage'] = stage
@@ -264,6 +268,8 @@ def run(root):
                        REPO/'learning/zoom8_average_v2/src/train_growth.rs',
                        REPO/'verification/zoom8_selfplay/live_training.py',
                        REPO/'verification/zoom8_selfplay/capacity.py',
+                       REPO/'learning/zoom8_average_v2/src/disk_history.rs',
+                       REPO/'learning/zoom8_average_v2/src/history_pages.rs',
                        REPO/'learning/zoom8_average_v2/src/scale_memory.rs',
                        REPO/'learning/zoom8_mccfr/src/trainer.rs',
                        REPO/'configs/zoom8-selfplay-current.json']},
@@ -278,7 +284,7 @@ def run(root):
                                   capacity_message=str(exc))
                     break
                 command = [str(executable), '--seed', '11', '--target', '100000000', '--buckets', str(BUCKETS),
-                           '--out-dir', str(training), '--resume', '--temporal',
+                           '--out-dir', str(training), '--resume', '--temporal', '--disk-history',
                            '--allocation-slots', str(capacity['allocation_slots']),
                            '--index-infosets', str(capacity['index_max_infosets']),
                            '--live-memory-bytes', str(rss_limit),

@@ -103,11 +103,10 @@ fn load_model(m:&Value,consumed:&mut BTreeMap<String,String>)->Result<Model,Erro
     for proof in m["raw_proofs"].as_object().ok_or("raw lineage missing")?.values(){bind_record(proof,consumed)?;}
     bind_record(&m["post_sums"],consumed)?;
     let a=&m["storage_archive"];bind_record(a,consumed)?;
-    let archive=zoom8_average_v2::lazy_average::temporal::Archive::load(Path::new(a["path"].as_str().ok_or("archive path")?),&profile,6*1024*1024*1024)?;
     let frames=m["snapshots"].as_array().ok_or("frames missing")?;
-    if archive.frame_count()!=frames.len(){return Err("archive frame count mismatch".into());}
-    for(i,s)in frames.iter().enumerate(){if archive.frame_sha(i)!=s["sha256"].as_str(){return Err("archive frame identity mismatch".into());}}
-    let lazy=LazyAverage::from_archive(archive,&profile,frames.len())?;
+    let hashes=frames.iter().map(|s|s["sha256"].as_str().map(str::to_owned).ok_or("snapshot SHA")).collect::<Result<Vec<_>,_>>()?;
+    let lazy=LazyAverage::load_bound_history(Path::new(a["path"].as_str().ok_or("archive path")?),a["sha256"].as_str().ok_or("archive SHA")?,a["format"].as_str().ok_or("history format")?,&profile,&hashes,6*1024*1024*1024,zoom8_average_v2::lazy_average::disk_history::CACHE_BYTES)?;
+    for(path,digest)in lazy.history_dependencies(){consumed.insert(path.to_string_lossy().into_owned(),digest);}
     let post_path=Path::new(m["post_model"]["path"].as_str().ok_or("post model path")?);bind_record(&m["post_model"],consumed)?;
     let sidecar=format!("{}.meta.json",post_path.display());let side:Value=serde_json::from_reader(File::open(&sidecar)?)?;
     let boundary=m["completed_boundary"].as_u64().unwrap();

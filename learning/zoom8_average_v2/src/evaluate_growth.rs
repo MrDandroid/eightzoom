@@ -7,10 +7,13 @@ const FIELDS:[&str;3]=["rank_price_tree","categorical_spend_budget","synthetic_s
 fn sha(path:&Path)->Result<String,Box<dyn std::error::Error>>{let mut f=File::open(path)?;let mut h=ring::digest::Context::new(&ring::digest::SHA256);let mut bytes=[0;65536];loop{let n=f.read(&mut bytes)?;if n==0{break;}h.update(&bytes[..n]);}Ok(h.finish().as_ref().iter().map(|b|format!("{b:02x}")).collect())}
 fn row(out:&mut BufWriter<File>,r:Value)->Result<(),Box<dyn std::error::Error>>{serde_json::to_writer(&mut *out,&r)?;out.write_all(b"\n")?;Ok(())}
 fn validate_manifest(m:&Value)->Result<(),String>{
+    validate_manifest_mode(m,false)
+}
+fn validate_manifest_mode(m:&Value,live:bool)->Result<(),String>{
     let boundary=m["completed_boundary"].as_u64().ok_or("manifest boundary")?;
     let snapshots=m["snapshots"].as_array().ok_or("snapshots")?;
     if m["format"]!="zoom8-lazy-growth-v1"||m["information_mode"]!="legacy"||m["snapshot_every"]!=1000
-        ||![10000,50000,100000,200000,300000,500000,1000000].contains(&boundary)||snapshots.len()as u64*1000!=boundary
+        ||!([10000,50000,100000,200000,300000,500000,1000000].contains(&boundary)||(live&&boundary>0&&boundary<=100_000_000&&boundary%1000==0))||snapshots.len()as u64*1000!=boundary
         ||snapshots.iter().enumerate().any(|(i,s)|s["boundary"].as_u64()!=Some((i as u64+1)*1000))
         ||m["post_model"]["verified_native_boundary"].as_u64()!=Some(boundary)||m["post_model"]["scope"]!="postflop only"
         ||m["profile"]["seed"]!=m["seed"] {return Err("growth manifest lineage invalid".into());}
@@ -32,13 +35,13 @@ fn post_choice(store:&Store,h:u64,b:u32,n:usize,u:f64)->Result<(usize,&'static s
 fn main()->Result<(),Box<dyn std::error::Error>>{
     let a:Vec<String>=std::env::args().collect();if a.len()<6{return Err("evaluate_growth MANIFEST BUCKETS CLUSTERS SEED OUT [--passthrough|--roots-only]".into());}
     let passthrough=a.iter().skip(6).any(|s|s=="--passthrough");let roots=a.iter().skip(6).any(|s|s=="--roots-only");
-    if a.iter().skip(6).any(|s|s!="--passthrough"&&s!="--roots-only"){return Err("unknown option".into());}
+    let live=a.iter().skip(6).any(|s|s=="--live-checkpoint");
+    if a.iter().skip(6).any(|s|s!="--passthrough"&&s!="--roots-only"&&s!="--live-checkpoint"){return Err("unknown option".into());}
     let manifest_path=Path::new(&a[1]);let manifest:Value=serde_json::from_reader(File::open(manifest_path)?)?;
-    validate_manifest(&manifest)?;
+    if live{validate_manifest_mode(&manifest,true)?}else{validate_manifest(&manifest)?;}
     let game:GameConfig=serde_json::from_value(manifest["game"].clone())?;game.validate()?;
     let sizing:BetSizing=serde_json::from_value(manifest["sizing"].clone())?;let profile:Profile=serde_json::from_value(manifest["profile"].clone())?;
     if game!=profile.game||sizing!=profile.sizing||game.bb!=200||game.cap_bb!=10{return Err("manifest profile/rules mismatch".into());}
-    let frame_count=manifest["snapshots"].as_array().ok_or("snapshot list")?.len();
     let paths:Vec<PathBuf>=if manifest.get("storage_archive").is_some(){vec![]}else{manifest["snapshots"].as_array().ok_or("snapshot list")?.iter().map(|r|r["path"].as_str().map(PathBuf::from).ok_or("snapshot path")).collect::<Result<_,_>>()?};
     let mut consumed=BTreeMap::from([(a[1].clone(),sha(manifest_path)?)]);
     for name in ["meta.txt","flop.u16","turn.u16","river.u16"]{
@@ -56,11 +59,10 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     let lazy=if let Some(a)=manifest.get("storage_archive"){
         let path=Path::new(a["path"].as_str().ok_or("archive path")?);
         bind(path,a["sha256"].as_str().ok_or("archive SHA")?,&mut consumed)?;
-        let archive=zoom8_average_v2::lazy_average::temporal::Archive::load(path,&profile,6*1024*1024*1024)?;
-        if archive.frame_count()<frame_count{return Err("archive misses required frames".into());}
-        for(i,s)in manifest["snapshots"].as_array().unwrap().iter().enumerate(){if archive.frame_sha(i)!=s["sha256"].as_str(){return Err("archive frame source differs from original manifest".into());}}
-        LazyAverage::from_archive(archive,&profile,frame_count)?
+        let hashes=manifest["snapshots"].as_array().unwrap().iter().map(|s|s["sha256"].as_str().map(str::to_owned).ok_or("snapshot SHA")).collect::<Result<Vec<_>,_>>()?;
+        LazyAverage::load_bound_history(path,a["sha256"].as_str().ok_or("history SHA")?,a["format"].as_str().ok_or("history format")?,&profile,&hashes,6*1024*1024*1024,zoom8_average_v2::lazy_average::disk_history::CACHE_BYTES)?
     }else{LazyAverage::load(&paths,&profile,6*1024*1024*1024)?};
+    for(path,digest)in lazy.history_dependencies(){consumed.insert(path.to_string_lossy().into_owned(),digest);}
     let post=manifest["post_model"]["path"].as_str().ok_or("proved post-model path required")?;
     let digest=sha(Path::new(post))?;if Some(digest.as_str())!=manifest["post_model"]["sha256"].as_str(){return Err("post model hash mismatch".into());}consumed.insert(post.into(),digest);
     let sidecar=format!("{post}.meta.json");let meta:Value=serde_json::from_reader(File::open(&sidecar)?)?;
@@ -77,7 +79,7 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         out.flush()?;out.get_ref().sync_all()?;return Ok(());
     }
     let clusters:u64=a[3].parse()?;let seed:u64=a[4].parse()?;if clusters==0{return Err("positive cluster count".into());}
-    row(&mut out,json!({"type":"protocol","version":"zoom8-growth-mean-eval-v1","deck_seed":seed,"clusters_per_field":clusters,"fields":3,"hero_rotations":8,"arm":a[1],"passthrough":passthrough,"consumed_sha256":consumed,
+    row(&mut out,json!({"type":"protocol","version":"zoom8-growth-mean-eval-v1","deck_seed":seed,"clusters_per_field":clusters,"fields":3,"hero_rotations":8,"arm":a[1],"passthrough":passthrough,"live_checkpoint_engineering_mode":live,"consumed_sha256":consumed,
         "game":game,"sizing":sizing,"scope":"deterministic own-reach mean of selected frozen f32 preflop policies; native frozen postflop mean; menu-restricted synthetic stress test; no Teacher or human claim"}))?;
     let mut counts=[[0u64;4];4];let mut latency=Vec::new();let mut low_reach=0u64;let start=Instant::now();
     for field in 0..3{for cluster in 0..clusters{
@@ -143,5 +145,10 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         m["snapshots"].as_array_mut().unwrap().pop();
         assert!(validate_manifest(&m).is_err());
     }
+}
+#[test]fn live_checkpoint_smoke_does_not_expand_frozen_acceptance_by_default(){
+    let m=json!({"format":"zoom8-lazy-growth-v1","information_mode":"legacy","completed_boundary":2000,"snapshot_every":1000,"seed":11,"profile":{"seed":11},"snapshots":[{"boundary":1000},{"boundary":2000}],"post_model":{"verified_native_boundary":2000,"scope":"postflop only"},"raw_proofs":{"2000":{"boundary":2000,"sha256":"a".repeat(64)}}});
+    assert!(validate_manifest(&m).is_err());assert!(validate_manifest_mode(&m,true).is_ok());
+    let mut bad=m;bad["snapshots"].as_array_mut().unwrap().pop();assert!(validate_manifest_mode(&bad,true).is_err());
 }
 }

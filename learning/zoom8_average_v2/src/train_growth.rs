@@ -5,6 +5,7 @@ mod scale_memory;
 use serde_json::{json,Value};
 use std::{fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf},sync::atomic::Ordering::Relaxed,time::{Instant,Duration}};
 use zoom8_average_v2::{FrozenPolicy,Profile,lazy_average::{save_snapshot_new,temporal::{Archive,Builder}}};
+use zoom8_average_v2::lazy_average::disk_history;
 use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::ResidentSnapshots};
 const SLOTS:usize=1<<26;
 const STEP:u64=1000;
@@ -34,7 +35,7 @@ fn write(p:&Path,v:&Value)->Result<(),String>{let mut f=OpenOptions::new().write
 fn path(p:&Path)->Result<PathBuf,String>{fs::canonicalize(p).map_err(|e|e.to_string())}
 fn schedule()->Schedule{Schedule{discount_interval:1000,lcfr_until:10000,prune_after:5000,prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000}}
 fn native<'a,B:Bucketer>(game:GameConfig,sizing:BetSizing,b:&'a B,store:Store,seed:u64,deadline:Instant)->Trainer<'a,B>{let mut t=Trainer::with_store(game,sizing,schedule(),b,store,seed);t.batch_size=STEP;t.atomic_regret_updates=true;t.snapshot_after=10000;t.snapshot_every=10000;t.deadline=Some(deadline);t}
-fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>)->Result<Value,String>{
+fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool)->Result<Value,String>{
     stage(live.is_some(),"verifying_inputs");
     let mut config=read(template)?;config["seed"]=json!(seed);
     let game:GameConfig=serde_json::from_value(config["game"].clone()).map_err(|e|e.to_string())?;
@@ -76,7 +77,17 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     let profile=Profile::training(&t,&origin,STEP,STEP)?;
     if resume&&m["profile"]!=json!(profile){return Err("resume policy profile mismatch".into());}m["profile"]=json!(profile);
     stage(live.is_some(),"restoring_history");
-    let mut packed=if temporal{
+    let mut disk=if disk_history{
+        let work=run.join("history-parts");
+        Some(if resume{
+            let record=&m["storage_archive"];let file=Path::new(record["path"].as_str().ok_or("history path")?);let digest=record["sha256"].as_str().ok_or("history SHA")?;
+            if record["format"]==disk_history::FORMAT{disk_history::Writer::resume(file,digest,&profile,&work,disk_history::WINDOW,disk_history::CACHE_BYTES)?}
+            else{disk_history::Writer::import_legacy(file,digest,&profile,&work,disk_history::WINDOW,disk_history::CACHE_BYTES)?}
+        }else{disk_history::Writer::new(&profile,&work,disk_history::WINDOW,disk_history::CACHE_BYTES)?})
+    }else{None};
+    if let Some(w)=&disk{if w.frame_count()as u64*STEP!=completed||m["snapshots"].as_array().ok_or("snapshot list")?.len()!=w.frame_count(){return Err("disk history boundary mismatch".into())}for(i,s)in m["snapshots"].as_array().unwrap().iter().enumerate(){if w.frame_sha(i)!=s["sha256"].as_str(){return Err("disk history source mismatch on resume".into())}}}
+    if disk.is_some(){eprintln!("{}",json!({"event":"live-history","format":disk_history::FORMAT,"frames":completed/STEP,"cache_limit_bytes":disk_history::CACHE_BYTES,"window_frames":disk_history::WINDOW}));}
+    let mut packed=if temporal&&!disk_history{
         Some(if resume{
             let record=&m["storage_archive"];let file=Path::new(record["path"].as_str().ok_or("resume requires a converted archive")?);
             if sha(file)?!=record["sha256"].as_str().ok_or("archive SHA")?{return Err("archive changed".into());}
@@ -103,8 +114,8 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         if seen!=Some(end)||t.resource_halt.load(Relaxed)||t.store.is_full(){return Err("native interrupted/store guard; previous completed checkpoint retained".into());}
         let source=FrozenPolicy::capture_resumed(&t,end,&origin,&profile,offset)?;
         let dest=run.join(format!("policy-{end}.bin"));
-        let metadata=if let Some(b)=packed.as_mut(){b.push_policy(&source)?;b.last_metadata()?}else{save_snapshot_new(&dest,&source)?};
-        let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;if packed.is_none(){r["path"]=json!(path(&dest)?);}m["snapshots"].as_array_mut().unwrap().push(r);
+        let metadata=if let Some(w)=disk.as_mut(){w.push_policy(&source)?;w.last_metadata()?}else if let Some(b)=packed.as_mut(){b.push_policy(&source)?;b.last_metadata()?}else{save_snapshot_new(&dest,&source)?};
+        let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;if packed.is_none()&&disk.is_none(){r["path"]=json!(path(&dest)?);}m["snapshots"].as_array_mut().unwrap().push(r);
         m["snapshot_bytes"]=json!(m["snapshot_bytes"].as_u64().ok_or("bytes")?.checked_add(metadata.file_bytes).ok_or("overflow")?);
         if end%10000==0{post.fold(&t.store).map_err(|e|e.to_string())?;}
         completed=end;
@@ -131,6 +142,13 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         verified.verify_prefix(verified.frame_count())?;
         m["storage_archive"]=json!({"path":path(&file)?,"sha256":sha(&file)?,"format":"zoom8-lossless-temporal-f32-v1","verified_snapshots":target/STEP,"physical_bytes":stats.bytes});
     }
+    if let Some(w)=disk.as_mut(){
+        let file=dir.join("preflop.history.json");let stats=w.save_new(&file)?;let digest=sha(&file)?;
+        let r=disk_history::Reader::open(&file,&digest,&profile,disk_history::CACHE_BYTES)?;
+        for(i,s)in m["snapshots"].as_array().ok_or("snapshots")?.iter().enumerate(){if r.frame_sha(i)!=s["sha256"].as_str(){return Err("disk history source lineage differs".into())}}
+        m["storage_archive"]=json!({"path":path(&file)?,"sha256":digest,"format":disk_history::FORMAT,"verified_snapshots":target/STEP,"physical_bytes":stats.physical_bytes,"segments":stats.segments,"cache_limit_bytes":disk_history::CACHE_BYTES,"window_frames":disk_history::WINDOW});
+    }
+    drop(disk);drop(packed);
     drop(t);drop(post);drop(tables);
     // Export only a loaded copy, preserving all live training regrets.
     stage(live.is_some(),"exporting_average");
@@ -148,8 +166,9 @@ fn cli()->Result<(),String>{
     if cfg!(feature="public-state")||cfg!(feature="compact-average"){return Err("growth requires unchanged default features".into());}
     let mut args=std::env::args().skip(1);let(mut buckets,mut out)=(None,None);let mut seed=11;let mut target=1000;let mut seconds=600;let mut resume=false;let mut temporal=false;let mut slots=None;
     let mut template=PathBuf::from("E:/eightzoom/outputs/zoom8-50k-growth-v1/run/config.json");let mut live=None;let mut requested_workers=1;
-    let mut index=None;let mut memory=None;
-    while let Some(flag)=args.next(){if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
+    let mut index=None;let mut memory=None;let mut disk_history=false;
+    while let Some(flag)=args.next(){if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
+    if disk_history&&(!temporal||live.is_none()){return Err("disk history requires explicit live temporal mode".into())}
     if !requested_target(target,live.is_some())||![11,22,33].contains(&seed)||!(1..=36000).contains(&seconds){return Err("invalid seed/target/seconds".into());}
     let b=buckets.ok_or("requires --buckets")?;let out=out.ok_or("requires --out-dir")?;
     let allocation=slots.unwrap_or(if resume{read(&out.join("manifest.json"))?["runtime_allocation_slots"].as_u64().unwrap_or(SLOTS as u64)as usize}else{SLOTS});
@@ -164,7 +183,7 @@ fn cli()->Result<(),String>{
     let workers=runtime_threads(requested_workers,available,live.is_some())?;
     let m=rayon::ThreadPoolBuilder::new().num_threads(workers).build().map_err(|e|e.to_string())?.install(||{
         if live.is_some(){eprintln!("{}",json!({"event":"live-runtime","workers":rayon::current_num_threads(),"requested_threads":requested_workers}));}
-        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref())
+        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history)
     })?;
     println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"],"live_stop_reason":m.get("live_stop_reason")}));Ok(())
 }

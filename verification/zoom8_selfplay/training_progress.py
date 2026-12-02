@@ -43,6 +43,9 @@ def progress_text(s):
                   '接近容量时先保存，再在内存预算内自动调整；不丢弃已有策略。']
     if s.get('capacity_message'):
         lines.append(s['capacity_message'])
+    if s.get('history_storage')=='zoom8-segmented-temporal-f32-v1':
+        lines += [f"历史策略：磁盘分段，当前段最多 {s['history_window_frames']} 个快照",
+                  f"历史查询缓存上限：{s['history_cache_limit_bytes']/1024**2:.0f} MiB（当前段和模型内存另计）"]
     if 'rss_bytes' in s:
         lines += [f"训练及监控进程内存：{s['rss_bytes']/GIB:.2f} GiB",
                   f"本轮内存上限：{s.get('rss_limit_bytes',14*GIB)/GIB:.2f} GiB（启动时确定）",

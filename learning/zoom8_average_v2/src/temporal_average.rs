@@ -6,22 +6,25 @@ const ARCH_FORMAT: &str = "zoom8-lossless-temporal-f32-v1";
 const MAX_ARCH_META: usize = 16 * 1024 * 1024;
 const MIXED: u32 = 1 << 31;
 #[derive(Clone, Serialize, Deserialize)]
-struct Frame {
-    boundary: u64,
-    sha256: String,
-    file_bytes: u64,
-    header_json: String,
+pub(super) struct Frame {
+    pub(super) boundary: u64,
+    pub(super) sha256: String,
+    pub(super) file_bytes: u64,
+    pub(super) header_json: String,
 }
 #[derive(Serialize, Deserialize)]
-struct ArchiveHeader {
-    format: String,
-    profile: Profile,
-    frames: Vec<Frame>,
-    keys: u64,
-    events: u64,
-    mixed: u64,
-    payload_bytes: u64,
+pub(super) struct ArchiveHeader {
+    pub(super) format: String,
+    pub(super) profile: Profile,
+    #[serde(default,skip_serializing_if="is_zero")]
+    pub(super) first_frame: usize,
+    pub(super) frames: Vec<Frame>,
+    pub(super) keys: u64,
+    pub(super) events: u64,
+    pub(super) mixed: u64,
+    pub(super) payload_bytes: u64,
 }
+fn is_zero(n:&usize)->bool{*n==0}
 #[derive(Clone, Copy)]
 struct Event {
     key: u64,
@@ -30,6 +33,7 @@ struct Event {
 }
 pub struct Builder {
     profile: Profile,
+    first_frame: usize,
     frames: Vec<Frame>,
     previous: Vec<(u64, u32)>,
     events: Vec<Event>,
@@ -66,7 +70,7 @@ fn checked_end(start: u64, n: u64, width: u64) -> Result<u64, String> {
 fn valid_hash(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|c| c.is_ascii_hexdigit())
 }
-fn publish_new(
+pub(super) fn publish_new(
     path: &Path,
     write: impl FnOnce(&mut BufWriter<&mut File>) -> Result<(), String>,
 ) -> Result<(), String> {
@@ -102,9 +106,14 @@ impl Builder {
         Ok(SnapshotMetadata{boundary:f.boundary,profile:h.profile,source_fingerprint:h.source_fingerprint,rows:h.rows,total_source_rows:h.total_source_rows,omitted_uniform:h.omitted_uniform,file_bytes:f.file_bytes,sha256:f.sha256.clone()})
     }
     pub fn new(profile: Profile) -> Result<Self, String> {
+        Self::new_segment(profile,0)
+    }
+    pub fn new_segment(profile:Profile,first_frame:usize)->Result<Self,String>{
         profile.validate()?;
+        if first_frame>u32::MAX as usize{return Err("segment first frame limit".into())}
         Ok(Self {
             profile,
+            first_frame,
             frames: vec![],
             previous: vec![],
             events: vec![],
@@ -126,7 +135,7 @@ impl Builder {
         let boundary = self
             .profile
             .interval
-            .checked_mul(frame as u64)
+            .checked_mul((self.first_frame as u64).checked_add(frame as u64).ok_or("frame overflow")?)
             .and_then(|v| self.profile.first_boundary.checked_add(v))
             .ok_or("frame boundary overflow")?;
         if s.header.profile != self.profile || s.header.boundary != boundary {
@@ -200,7 +209,7 @@ impl Builder {
         Ok(())
     }
     pub fn resume(a: &Archive) -> Result<Self, String> {
-        let mut b = Self::new(a.header.profile.clone())?;
+        let mut b = Self::new_segment(a.header.profile.clone(),a.first_frame())?;
         b.frames = a.header.frames.clone();
         for i in 0..a.header.mixed as usize {
             let record = a.mixed_record(i).to_vec();
@@ -242,6 +251,7 @@ impl Builder {
         let h = ArchiveHeader {
             format: ARCH_FORMAT.into(),
             profile: self.profile.clone(),
+            first_frame:self.first_frame,
             frames: self.frames.clone(),
             keys: groups.len() as u64,
             events: self.events.len() as u64,
@@ -339,7 +349,7 @@ impl Archive {
             let expected_boundary = h
                 .profile
                 .interval
-                .checked_mul(i as u64)
+                .checked_mul((h.first_frame as u64).checked_add(i as u64).ok_or("frame overflow")?)
                 .and_then(|v| h.profile.first_boundary.checked_add(v))
                 .ok_or("boundary overflow")?;
             let source: Header =
@@ -436,6 +446,7 @@ impl Archive {
     pub fn frame_count(&self) -> usize {
         self.header.frames.len()
     }
+    pub fn first_frame(&self)->usize{self.header.first_frame}
     pub fn event_count(&self) -> u64 {
         self.header.events
     }

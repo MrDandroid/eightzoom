@@ -95,6 +95,15 @@ fn resumed_builder_and_live_policy_are_byte_identical() {
     assert_eq!(std::fs::read(all).unwrap(), std::fs::read(dst).unwrap());
 }
 #[test]
+fn offset_segment_restores_original_global_snapshot_bytes(){
+    let(d,p,files)=fixture();let mut b=Builder::new_segment(p.clone(),2).unwrap();
+    for f in &files[2..]{b.push_file(f,1024*1024).unwrap();}
+    let path=d.join("tail.pack");b.save_new(&path).unwrap();
+    let a=Archive::load(&path,&p,1024*1024).unwrap();assert_eq!(a.first_frame(),2);
+    for(i,f)in files[2..].iter().enumerate(){let mut bytes=Vec::new();a.restore_into(i,&mut bytes).unwrap();assert_eq!(bytes,std::fs::read(f).unwrap());}
+    let mut resumed=Builder::resume(&a).unwrap();assert!(resumed.push_file(&files[0],1024*1024).is_err());
+}
+#[test]
 fn corruption_budget_profile_and_epoch_order_fail_closed() {
     let (d, p, files) = fixture();
     let mut b = Builder::new(p.clone()).unwrap();

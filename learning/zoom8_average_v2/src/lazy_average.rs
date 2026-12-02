@@ -20,6 +20,8 @@ use zoom8_mccfr::{
 };
 #[path = "temporal_average.rs"]
 pub mod temporal;
+#[path = "disk_history.rs"]
+pub mod disk_history;
 const MAGIC: &[u8; 8] = b"Z8LZY001";
 const FORMAT: &str = "zoom8-frozen-preflop-current-f32-v1";
 const MAX_METADATA: usize = 1024 * 1024;
@@ -70,6 +72,7 @@ pub struct LazyAverage {
     profile: Profile,
     snapshots: Vec<Snapshot>,
     archive: Option<(temporal::Archive,usize)>,
+    disk_archive:Option<(disk_history::Reader,usize)>,
 }
 struct Policy {
     sigma: [f32; MAX_ACTIONS],
@@ -456,6 +459,7 @@ impl LazyAverage {
             profile: expected.clone(),
             snapshots,
             archive:None,
+            disk_archive:None,
         })
     }
     pub fn load_archive(path:&Path,expected:&Profile,max_bytes:u64,frames:usize)->Result<Self,String>{
@@ -465,7 +469,29 @@ impl LazyAverage {
     pub fn from_archive(a:temporal::Archive,expected:&Profile,frames:usize)->Result<Self,String>{
         if !a.matches_profile(expected)||frames==0||frames>a.frame_count(){return Err("archive prefix/profile bound".into());}
         a.verify_prefix(frames)?;
-        Ok(Self{profile:expected.clone(),snapshots:vec![],archive:Some((a,frames))})
+        if a.first_frame()!=0{return Err("single archive must begin at frame0".into())}
+        Ok(Self{profile:expected.clone(),snapshots:vec![],archive:Some((a,frames)),disk_archive:None})
+    }
+    pub fn load_segmented(path:&Path,digest:&str,expected:&Profile,cache_bytes:usize,frames:usize)->Result<Self,String>{
+        let a=disk_history::Reader::open(path,digest,expected,cache_bytes)?;
+        if frames==0||frames>a.frame_count(){return Err("disk history prefix bound".into())}
+        Ok(Self{profile:expected.clone(),snapshots:vec![],archive:None,disk_archive:Some((a,frames))})
+    }
+    pub fn history_cache_stats(&self)->Option<disk_history::CacheStats>{self.disk_archive.as_ref().map(|(a,_)|a.cache_stats())}
+    pub fn history_dependencies(&self)->Vec<(PathBuf,String)>{self.disk_archive.as_ref().map_or(vec![],|(a,_)|a.dependencies())}
+    pub fn load_bound_history(path:&Path,digest:&str,format:&str,expected:&Profile,hashes:&[String],legacy_budget:u64,cache_bytes:usize)->Result<Self,String>{
+        if hashes.is_empty(){return Err("history requires snapshot lineage".into())}
+        if format==disk_history::FORMAT{
+            let a=disk_history::Reader::open(path,digest,expected,cache_bytes)?;
+            if a.frame_count()<hashes.len(){return Err("history prefix count".into())}
+            for(i,hash)in hashes.iter().enumerate(){if a.frame_sha(i)!=Some(hash.as_str()){return Err("disk history source hash mismatch".into())}}
+            Ok(Self{profile:expected.clone(),snapshots:vec![],archive:None,disk_archive:Some((a,hashes.len()))})
+        }else if format=="zoom8-lossless-temporal-f32-v1"{
+            if disk_history::sha_file(path)?!=digest{return Err("legacy history digest mismatch".into())}
+            let a=temporal::Archive::load(path,expected,legacy_budget)?;
+            for(i,hash)in hashes.iter().enumerate(){if a.frame_sha(i)!=Some(hash.as_str()){return Err("legacy history source hash mismatch".into())}}
+            Self::from_archive(a,expected,hashes.len())
+        }else{Err("unknown history storage format".into())}
     }
     pub fn query(&self, history: &[usize], hero: usize, bucket: u8) -> Result<LazyQuery, String> {
         if hero >= 8 || bucket >= 169 {
@@ -503,7 +529,7 @@ impl LazyAverage {
             return Err("lazy empty legal menu".into());
         }
         let key = infoset_key(hist.key(), u32::from(bucket));
-        let frames=self.archive.as_ref().map_or(self.snapshots.len(),|(_,n)|*n);
+        let frames=self.disk_archive.as_ref().map(|(_,n)|*n).unwrap_or_else(||self.archive.as_ref().map_or(self.snapshots.len(),|(_,n)|*n));
         let mut q = LazyQuery {
             probabilities: vec![0.; n],
             status: "low_support".into(),
@@ -515,7 +541,7 @@ impl LazyAverage {
             informed_weight_sum: 0.,
         };
         for frame in 0..frames {
-            let policy=|key,n|match &self.archive{Some((a,_))=>a.policy(frame,key,n),None=>self.snapshots[frame].policy(key,n)};
+            let policy=|key,n|if let Some((a,_))=&self.disk_archive{a.policy(frame,key,n)}else{match &self.archive{Some((a,_))=>a.policy(frame,key,n),None=>self.snapshots[frame].policy(key,n)}};
             let mut reach = 1.;
             for &(key, n, index) in &own_steps {
                 reach *= policy(key, n)?.sigma[index] as f64;

@@ -1,0 +1,246 @@
+{
+  "format": "zoom8-disk-history-acceptance-v1",
+  "base_commit": "8ca32e5",
+  "engineering_status": "PASS",
+  "source": "E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800\\model\\manifest.json",
+  "source_manifest_sha256": "dc00c5a9347a7b20e19d5019a8432bc886d5f668294dab9a2267ac24e4470e9d",
+  "bench": {
+    "status": "passed",
+    "query_outputs_byte_identical": true,
+    "source_boundary": 1118000,
+    "modes": {
+      "legacy": {
+        "cache": null,
+        "frames": 1118,
+        "iterations": 0,
+        "latency_ns": {
+          "max": 473000,
+          "p50": 110100,
+          "p95": 305000,
+          "p99": 330100
+        },
+        "queries": 338,
+        "restore_seconds": 247.3871071,
+        "status": "passed",
+        "total_seconds": 250.4429853
+      },
+      "import": {
+        "frames": 1118,
+        "iterations": 0,
+        "report": {
+          "cache_limit_bytes": 16777216,
+          "frames": 1118,
+          "physical_bytes": 527279944,
+          "segments": 1
+        },
+        "seconds": 245.4118759,
+        "source_manifest_sha256": "dc00c5a9347a7b20e19d5019a8432bc886d5f668294dab9a2267ac24e4470e9d",
+        "status": "passed"
+      },
+      "disk": {
+        "cache": {
+          "file_read_bytes": 904744960,
+          "hits": 16665066,
+          "misses": 220885,
+          "peak_bytes": 16777216,
+          "resident_bytes": 16777216
+        },
+        "frames": 1118,
+        "iterations": 0,
+        "latency_ns": {
+          "max": 39889000,
+          "p50": 8464800,
+          "p95": 31159800,
+          "p99": 32196400
+        },
+        "queries": 338,
+        "restore_seconds": 0.2036926,
+        "status": "passed",
+        "total_seconds": 7.4921676999999995
+      }
+    },
+    "measured": {
+      "legacy": {
+        "command": [
+          "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500\\history_audit.exe",
+          "legacy",
+          "E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800\\model\\manifest.json",
+          "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500"
+        ],
+        "seconds": 254.1505365371704,
+        "peak_native_rss": 1923887104,
+        "sampled_cpu_seconds": 249.21875,
+        "exit_code": 0
+      },
+      "import": {
+        "command": [
+          "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500\\history_audit.exe",
+          "import",
+          "E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800\\model\\manifest.json",
+          "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500"
+        ],
+        "seconds": 248.44555044174194,
+        "peak_native_rss": 761344000,
+        "sampled_cpu_seconds": 246.375,
+        "exit_code": 0
+      },
+      "disk": {
+        "command": [
+          "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500\\history_audit.exe",
+          "disk",
+          "E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800\\model\\manifest.json",
+          "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500"
+        ],
+        "seconds": 10.86427927017212,
+        "peak_native_rss": 41594880,
+        "sampled_cpu_seconds": 7.296875,
+        "exit_code": 0
+      }
+    }
+  },
+  "deterministic": {
+    "status": "passed",
+    "initial": 1000,
+    "completed": 2000,
+    "workers": 1,
+    "raw_sha256": "0abdb00f730a18243dadeb765da780956c5610c3a0b601affa83ba54cc908c83",
+    "average_sha256": "00df2ed21f55739b3c9d1cb158b48a385659f4c4f3e6e0f9783b33e0e4158917",
+    "sums_sha256": "ceeeaa9a4870e01e3f8d20fb56617708d1c3274b1c87ccb0da73c1f327b9b570",
+    "all_snapshot_metadata_identical": true,
+    "scope": "storage-only deterministic trainer equivalence, no playing-strength claim"
+  },
+  "deterministic_wide": {
+    "status": "passed",
+    "initial": 10000,
+    "completed": 20000,
+    "workers": 1,
+    "postflop_snapshots": 2,
+    "raw_sha256": "0d7be70f999700df988ec7ea1e73bfc8762c8da9ddbd57cc03ba5f470e4c89a6",
+    "average_sha256": "d9f8a65800fc281dcfcece7cb4d9712a1ee681398319306c7935e7e30053f034",
+    "sums_sha256": "84b225afe1b880a79708e0ceee4244e32f8c52b19010463fb9e439000ff6e9b6",
+    "all_snapshot_metadata_identical": true,
+    "scope": "storage-only deterministic trainer equivalence, no playing-strength claim"
+  },
+  "live": {
+    "status": "passed",
+    "source_boundary": 1118000,
+    "first_saved": 1120000,
+    "last_saved": 1122000,
+    "source_unchanged": true,
+    "all_latest_checksums_verified": true,
+    "peak_rss": 14105174016,
+    "sessions": [
+      {
+        "root": "E:\\eightzoom\\outputs\\zoom8-live-training-1796222181572411600",
+        "workers": 20,
+        "initial_iteration": 1118000,
+        "last_saved_iteration": 1120000,
+        "rss_peak_bytes": 14029037568,
+        "rss_limit_bytes": 21501747200,
+        "history_storage": "zoom8-segmented-temporal-f32-v1",
+        "history_cache_limit_bytes": 16777216,
+        "history_window_frames": 16
+      },
+      {
+        "root": "E:\\eightzoom\\outputs\\zoom8-live-training-1796222279730506100",
+        "workers": 20,
+        "initial_iteration": 1120000,
+        "last_saved_iteration": 1122000,
+        "rss_peak_bytes": 14105174016,
+        "rss_limit_bytes": 21590274048,
+        "history_storage": "zoom8-segmented-temporal-f32-v1",
+        "history_cache_limit_bytes": 16777216,
+        "history_window_frames": 16
+      }
+    ],
+    "policy_promotion": false
+  },
+  "integration_smoke": {
+    "status": "passed",
+    "complete_hands": 24,
+    "illegal_actions": 0,
+    "settlement_errors": 0,
+    "all_model_and_segment_digests_unchanged": true,
+    "query_latency_ns": {
+      "max": 22393600,
+      "p50": 3756300,
+      "p95": 5827800,
+      "p99": 9199500
+    },
+    "policy_promotion": false,
+    "hero_decisions_by_street": [
+      [
+        24,
+        19,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "referenced_history_logical_bytes": 1172324667,
+  "segments": [
+    {
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796218276290155800\\model\\checkpoint-1118000\\preflop.pack",
+      "sha256": "62b3c3189c69bb9a40e9029cd822937d6c269bb40e25fafa152a71526d623ff6",
+      "bytes": 527278339,
+      "first_frame": 0,
+      "frames": 1118
+    },
+    {
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796222181572411600\\model\\history-parts\\segment-1118-23188-1796222248880311900.pack",
+      "sha256": "e111112b445ddec03600a5349a0dd422cd4c332c90db2b9c0b0217e338756d72",
+      "bytes": 322321012,
+      "first_frame": 1118,
+      "frames": 2
+    },
+    {
+      "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796222279730506100\\model\\history-parts\\segment-1120-19220-1796222345738455100.pack",
+      "sha256": "50a224e73a8cfcd2f4d783d7f593f2c965614497760c7b026e91eea5c65def3d",
+      "bytes": 322725316,
+      "first_frame": 1120,
+      "frames": 2
+    }
+  ],
+  "tests": {
+    "python": 266,
+    "rust_mccfr": 118,
+    "rust_average_and_tools": 100
+  },
+  "policy_promotion": false,
+  "limitations": [
+    "Main Store and wide postflop sums remain in RAM and grow with strategy coverage.",
+    "Frame metadata and the current <=16-frame Builder also use RAM;16MiB is only cached payload data.",
+    "New segment file cap512MiB fails safely instead of discarding records.",
+    "Segment dependencies must accompany checkpoints; disk footprint increases.",
+    "Default Windows caches retained; no cold-start result or physical disk IO attribution claimed.",
+    "Original audit memory-budget number was lost to the fixed config-name collision; immutable identities and resource samples retained. Live training budgets are recorded.",
+    "24-hand integration smoke had preflop Hero decisions only; no strategy-strength conclusion."
+  ],
+  "reproduction": [
+    "python -X utf8 -m unittest discover -s verification/zoom8_selfplay -t .",
+    "cargo test --manifest-path learning/zoom8_average_v2/Cargo.toml",
+    "cargo test --manifest-path learning/zoom8_mccfr/Cargo.toml",
+    "python -X utf8 -m verification.zoom8_selfplay.history_validation bench",
+    "python -X utf8 -m verification.zoom8_selfplay.history_validation deterministic-wide OUTPUT_ROOT",
+    "python -X utf8 -m verification.zoom8_selfplay.history_validation live OUTPUT_ROOT"
+  ],
+  "raw_evidence": "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500"
+}

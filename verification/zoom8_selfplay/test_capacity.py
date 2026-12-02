@@ -41,6 +41,12 @@ class CapacityTests(unittest.TestCase):
                       archive_bytes=200000000,budget_bytes=10*GIB)
         self.assertGreaterEqual(p['planned_bytes']-p['array_bytes'],4*GIB)
 
+    def test_segmented_history_allowance_does_not_scale_with_all_past_payload(self):
+        a=self.plan(segmented_history=True,archive_bytes=512*1024**2)
+        b=self.plan(segmented_history=True,archive_bytes=100*GIB)
+        self.assertEqual(a['allocation_slots'],b['allocation_slots'])
+        self.assertEqual(a['history_cache_bytes'],16*1024**2)
+
     def test_index_remains_admitted_for_different_action_density(self):
         for n, used in [(100000000, 410000000), (180000000, 410000000)]:
             with self.subTest(n=n):

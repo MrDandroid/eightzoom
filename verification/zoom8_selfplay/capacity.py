@@ -26,13 +26,14 @@ def checkpoint_shape(path):
     return infosets, used
 
 
-def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes):
+def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes,
+                  segmented_history=False):
     values = (infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes)
     if any(type(x) is not int or x <= 0 for x in values) or infosets > used_slots:
         raise ValueError('容量规划需要有效的检查点、历史归档、线程数及内存预算')
     # The archive is decoded into a growing Builder; save verification also holds
     # an Archive. Allow four times its current bytes plus explicit growth slack.
-    reserves = dict(history_bytes=max(2*GIB, 4*archive_bytes),
+    reserves = dict(history_bytes=2*GIB+16*MIB if segmented_history else max(2*GIB, 4*archive_bytes),
                     worker_bytes=workers*64*MIB, io_ui_bytes=384*MIB,
                     growth_margin_bytes=max(GIB, budget_bytes//10))
     reserves['native_minimum_extra_bytes'] = max(0,4*GIB-sum(reserves.values()))
@@ -69,6 +70,8 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
                 source_infosets=infosets, source_used_slots=used_slots,
                 arena_save_slots=lo*3//4, index_save_infosets=ix*3//5,
                 allowances=reserves, guaranteed_peak_bound=False,
+                history_storage='segmented' if segmented_history else 'legacy',
+                history_cache_bytes=16*MIB if segmented_history else None,
                 note='保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控')
 
 
@@ -78,4 +81,5 @@ def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes):
     infosets, used = checkpoint_shape(raw)
     archive = Path(manifest['storage_archive']['path']).stat().st_size
     return plan_capacity(infosets=infosets, used_slots=used, archive_bytes=archive,
-                         bucket_bytes=bucket_bytes, workers=workers, budget_bytes=budget_bytes)
+                         bucket_bytes=bucket_bytes, workers=workers, budget_bytes=budget_bytes,
+                         segmented_history=manifest['storage_archive'].get('format')=='zoom8-segmented-temporal-f32-v1')
