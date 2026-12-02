@@ -1,0 +1,104 @@
+"""Live job status/lineage/resource safety, without launching long training."""
+import importlib.util
+import unittest
+
+
+class LiveTrainingTests(unittest.TestCase):
+    def module(self):
+        name = 'verification.zoom8_selfplay.live_training'
+        self.assertIsNotNone(importlib.util.find_spec(name), 'Actual training controller is missing')
+        return __import__(name, fromlist=['resource_stop'])
+
+    def test_actual_guards_preserve_ram_and_free_disk_floors(self):
+        m = self.module()
+        self.assertIsNone(m.resource_stop(10*m.GIB, 8*m.GIB, 200*m.GIB))
+        self.assertEqual(m.resource_stop(14*m.GIB+1, 8*m.GIB, 200*m.GIB), 'owned_rss_above14GiB')
+        self.assertEqual(m.resource_stop(10*m.GIB, 4*m.GIB-1, 200*m.GIB), 'available_ram_below4GiB')
+        self.assertEqual(m.resource_stop(10*m.GIB, 8*m.GIB, 80*m.GIB-1), 'disk_below80GiB')
+
+    def test_loading_status_never_invents_training_progress(self):
+        m = self.module()
+        state = dict(iteration=1000000, initial_iteration=1000000, last_saved_iteration=1000000)
+        m.apply_event(state, dict(event='live-stage', stage='restoring_history'))
+        self.assertEqual(state['iteration'], 1000000)
+        self.assertEqual(state['state'], 'loading')
+        self.assertEqual(state['last_saved_iteration'], 1000000)
+
+    def test_real_boundary_advances_iterations_but_not_durable_checkpoint(self):
+        m = self.module()
+        state = dict(iteration=1000000, initial_iteration=1000000, last_saved_iteration=1000000)
+        m.apply_event(state, dict(event='growth-boundary', boundary=1001000, seconds=10, infosets=123, used_slots=456))
+        self.assertEqual(state['iteration'], 1001000)
+        self.assertEqual(state['additional_iterations'], 1000)
+        self.assertEqual(state['iterations_per_second'], 100)
+        self.assertEqual(state['last_saved_iteration'], 1000000)
+
+    def test_invalid_or_replayed_boundaries_do_not_fake_progress(self):
+        m = self.module()
+        state = dict(iteration=1001000, initial_iteration=1000000, last_saved_iteration=1000000)
+        with self.assertRaises(ValueError):
+            m.apply_event(state, dict(event='growth-boundary', boundary=999000, seconds=10))
+
+    def test_rules_and_source_checkpoint_are_checked(self):
+        m = self.module()
+        game = dict(players=8, stacks=[40000]*8, sb=100, bb=200,
+                    rake_bps=500, cap_bb=10, rake_preflop=False)
+        src = dict(format='zoom8-lazy-growth-v1', seed=11, completed_boundary=1000000,
+                   runtime_allocation_slots=1 << 29, game=game)
+        m.validate_source(src, 11, game)
+        with self.assertRaises(ValueError):
+            m.validate_source(src | {'seed': 22}, 11, game)
+        with self.assertRaises(ValueError):
+            m.validate_source(src | {'game': game | {'cap_bb': 5}}, 11, game)
+
+    def test_progress_text_keeps_saved_and_unsaved_iterations_distinct(self):
+        name = 'verification.zoom8_selfplay.training_progress'
+        self.assertIsNotNone(importlib.util.find_spec(name), 'Visible progress window is missing')
+        m = __import__(name, fromlist=['progress_text'])
+        text = m.progress_text(dict(state='training', stage='training', iteration=1002000,
+                                   initial_iteration=1000000, last_saved_iteration=1000000,
+                                   workers=1, additional_iterations=2000))
+        self.assertIn('1,002,000', text)
+        self.assertIn('1,000,000', text)
+        self.assertIn('2,000', text)
+        self.assertNotIn('100%', text)
+
+    def test_finished_progress_freezes_elapsed_and_does_not_claim_still_stopping(self):
+        from .training_progress import progress_text
+        text = progress_text(dict(state='stopped', stage='saved', started=10, updated=70,
+                                  iteration=1001000, initial_iteration=1000000,
+                                  last_saved_iteration=1001000, stop_requested=True))
+        self.assertIn('1.0 分钟', text)
+        self.assertNotIn('正在等待', text)
+
+    def test_launcher_does_not_overwrite_an_existing_controller_pointer(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        m = self.module()
+        with TemporaryDirectory(dir=m.OUTPUTS/'zoom8-validation-tmp') as temp:
+            output = Path(temp).resolve()
+            self.assertTrue(output.is_relative_to(m.OUTPUTS.resolve()))
+            control = output/'control'
+            control.mkdir()
+            current = control/'current.json'
+            current.write_text('{"owned_by":"other_controller"}', encoding='utf-8')
+            before = current.read_bytes()
+            with patch.object(m, 'OUTPUTS', output), patch.object(m, 'CONTROL', control), \
+                    patch.object(m, 'CURRENT', current), patch.object(m, 'active_run', return_value=None), \
+                    patch.object(m, 'source_manifest', return_value=m.SOURCE/'seed-11/manifest.json'), \
+                    patch.object(m.subprocess, 'Popen'):
+                m.start_background()
+            self.assertEqual(current.read_bytes(), before)
+
+    def test_reopening_attaches_without_starting_another_trainer(self):
+        from unittest.mock import patch
+        m = self.module()
+        existing = m.OUTPUTS/'existing-live-run'
+        with patch.object(m, 'active_run', return_value=existing), patch.object(m.subprocess, 'Popen') as spawn:
+            self.assertEqual(m.start_background(), existing)
+        spawn.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

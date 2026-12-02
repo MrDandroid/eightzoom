@@ -1,0 +1,271 @@
+"""Actual single-worker native continuation, with durable status and resource guards."""
+import contextlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+import psutil
+from .jobs import ProcessTree
+from .resource_estimator import REPO, BUCKETS, GIB, MIB
+from .readiness_calibration import sha
+
+OUTPUTS = REPO.parents[1] / 'outputs'
+CONTROL = OUTPUTS / 'zoom8-live-training-control'
+CURRENT = CONTROL / 'current.json'
+SOURCE = OUTPUTS / 'zoom8-growth1m-v1-r3'
+EXE = REPO.parents[1] / 'build/zoom8-coverage-storage-build/release/train_growth.exe'
+ACTIVE = {'starting', 'loading', 'training', 'saving', 'stopping'}
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def atomic(path, value):
+    path = Path(path)
+    tmp = path.with_suffix(path.suffix + '.next')
+    with tmp.open('w', encoding='utf-8') as f:
+        json.dump(value, f, ensure_ascii=False, indent=2, allow_nan=False)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def resource_stop(rss, available, free):
+    if rss > 14*GIB:
+        return 'owned_rss_above14GiB'
+    if available < 4*GIB:
+        return 'available_ram_below4GiB'
+    if free < 80*GIB:
+        return 'disk_below80GiB'
+    return None
+
+
+def validate_source(source, seed, expected_game):
+    if (source.get('format') != 'zoom8-lazy-growth-v1' or source.get('seed') != seed
+            or source.get('completed_boundary', 0) < 1000000
+            or source.get('game') != expected_game
+            or source.get('runtime_allocation_slots') != 1 << 29):
+        raise ValueError('Source checkpoint/rules/allocation do not match current approved model')
+
+
+def apply_event(state, event):
+    if event.get('event') == 'live-stage':
+        stage = event['stage']
+        state['stage'] = stage
+        state['state'] = ('training' if stage == 'training' else 'saving' if stage in
+                          ('saving_checkpoint', 'exporting_average') else 'loading')
+    elif event.get('event') == 'growth-boundary':
+        old = state['iteration']
+        new = event['boundary']
+        if type(new) is not int or new <= old or new % 1000:
+            raise ValueError('Native progress is not a new completed batch')
+        state.update(state='training', stage='training', iteration=new,
+                     additional_iterations=new-state['initial_iteration'],
+                     iterations_per_second=(new-old)/event['seconds'] if event.get('seconds', 0) > 0 else None,
+                     infosets=event.get('infosets'), used_slots=event.get('used_slots'),
+                     nodes_this_session=event.get('native_nodes_local'))
+
+
+def active_run():
+    try:
+        current = read(CURRENT)
+        proc = psutil.Process(current['pid'])
+        if (proc.is_running() and abs(proc.create_time()-current['created']) < .01
+                and 'verification.zoom8_selfplay.live_training' in proc.cmdline()):
+            return Path(current['root'])
+    except (OSError, ValueError, KeyError, psutil.Error):
+        pass
+    return None
+
+
+def source_manifest():
+    """Resume the last verified durable live checkpoint, or the frozen1M base."""
+    try:
+        current = read(CURRENT)
+        previous = read(Path(current['root'])/'status.json')
+        candidate = Path(previous['last_saved_manifest']).resolve()
+        if (candidate.is_relative_to(OUTPUTS.resolve())
+                and previous['last_saved_iteration'] > 1000000 and candidate.is_file()):
+            return candidate
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return SOURCE/'seed-11/manifest.json'
+
+
+def start_background():
+    CONTROL.mkdir(exist_ok=True)
+    existing = active_run()
+    if existing:
+        return existing
+    if not EXE.is_file():
+        raise RuntimeError('Native Release trainer is not built')
+    root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
+    root.mkdir()
+    selected = source_manifest()
+    initial = read(selected)['completed_boundary']
+    atomic(root/'source.json', dict(manifest=str(selected)))
+    atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
+                                   initial_iteration=initial, last_saved_iteration=initial,
+                                   last_saved_manifest=str(selected),
+                                   additional_iterations=0, workers=1, seed=11, started=time.time()))
+    with (root/'controller.log').open('xb') as log:
+        proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-u', '-m',
+                                 'verification.zoom8_selfplay.live_training', str(root)],
+                                cwd=REPO, stdout=log, stderr=log,
+                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    # Only the controller holding controller_lock may publish CURRENT.
+    return root
+
+
+def request_stop(root):
+    root = Path(root).resolve()
+    if root.parent != OUTPUTS.resolve() or not root.name.startswith('zoom8-live-training-'):
+        raise ValueError('Not an owned live training directory')
+    (root/'STOP').touch(exist_ok=True)
+
+
+@contextlib.contextmanager
+def controller_lock():
+    import msvcrt
+    CONTROL.mkdir(exist_ok=True)
+    with (CONTROL/'controller.lock').open('a+b') as f:
+        if f.tell() == 0:
+            f.write(b'0')
+            f.flush()
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        try:
+            yield
+        finally:
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def run(root):
+    root = Path(root).resolve()
+    if root.parent != OUTPUTS.resolve() or not root.name.startswith('zoom8-live-training-'):
+        raise ValueError('Owned canonical output directory required')
+    status = read(root/'status.json')
+    status_path = root/'status.json'
+    proc = tree = None
+    try:
+        with controller_lock():
+            atomic(CURRENT, dict(root=str(root), pid=os.getpid(), created=psutil.Process().create_time()))
+            source_file = Path(read(root/'source.json')['manifest'])
+            source = read(source_file)
+            validate_source(source, 11, read(REPO/'configs/zoom8-selfplay-current.json'))
+            training = root/'model'
+            training.mkdir()
+            shutil.copy2(source_file.parent/'config.json', training/'config.json')
+            shutil.copy2(source_file, training/'manifest.json')
+            executable = root/'train_growth.exe'
+            shutil.copy2(EXE, executable)
+            status.update(root=str(root), initial_iteration=source['completed_boundary'],
+                          iteration=source['completed_boundary'], last_saved_iteration=source['completed_boundary'],
+                          last_saved_manifest=str(source_file), source=str(source_file), state='loading',
+                          stage='verifying_inputs', rss_peak_bytes=0, target_mode='until_stop_or_resource_limit')
+            atomic(root/'run-config.json', dict(source=str(source_file), workers=1, seed=11,
+                   allocation_slots=1 << 29, rss_limit=14*GIB, available_floor=4*GIB,
+                   disk_floor=80*GIB, disk_policy='latest_user_available_disk_instruction',
+                   source_manifest_sha256=sha(source_file), native_executable_sha256=sha(executable),
+                   sources_sha256={str(p.relative_to(REPO)):sha(p) for p in [
+                       REPO/'learning/zoom8_average_v2/src/train_growth.rs',
+                       REPO/'verification/zoom8_selfplay/live_training.py',
+                       REPO/'learning/zoom8_mccfr/src/trainer.rs',
+                       REPO/'configs/zoom8-selfplay-current.json']},
+                   preserves_frozen_models=True, promotion_evidence=False))
+            while not (root/'STOP').exists():
+                command = [str(executable), '--seed', '11', '--target', '100000000', '--buckets', str(BUCKETS),
+                           '--out-dir', str(training), '--resume', '--temporal', '--allocation-slots', str(1 << 29),
+                           '--seconds', '36000', '--live-stop', str(root/'STOP')]
+                index = status.get('sessions', 0)+1
+                status.update(sessions=index, state='loading', stage='verifying_inputs')
+                atomic(status_path, status)
+                stderr = root/f'native-{index}.stderr.jsonl'
+                stdout = root/f'native-{index}.stdout.jsonl'
+                cursor = 0
+                reason = None
+                with stderr.open('xb') as err, stdout.open('xb') as out:
+                    proc = subprocess.Popen(command, cwd=REPO, stdout=out, stderr=err,
+                                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                    tree = ProcessTree(proc)
+                    while True:
+                        sample = tree.sample()
+                        measured = sample['rss'] + psutil.Process().memory_info().rss
+                        # Charge additional UI headroom against the unchanged owned-process guard.
+                        charge = measured + 128*MIB
+                        available = psutil.virtual_memory().available
+                        free = shutil.disk_usage(root).free
+                        status.update(updated=time.time(), rss_bytes=measured, guard_charge_bytes=charge,
+                                      rss_peak_bytes=max(status['rss_peak_bytes'], measured),
+                                      available_ram_bytes=available, disk_free_bytes=free,
+                                      native_pid=proc.pid, cpu_seconds_this_session=sample['cpu_seconds'])
+                        with stderr.open('rb') as logs:
+                            logs.seek(cursor)
+                            for line in logs:
+                                if not line.endswith(b'\n'):
+                                    break
+                                cursor += len(line)
+                                try:
+                                    event = json.loads(line)
+                                except (ValueError, UnicodeError):
+                                    continue
+                                apply_event(status, event)
+                                if event.get('status') == 'halted':
+                                    status['native_error'] = event.get('reason')
+                        reason = resource_stop(charge, available, free)
+                        if reason:
+                            tree.stop()
+                            proc.wait(timeout=10)
+                            break
+                        if status['state'] == 'training' and charge > int(13.65*GIB):
+                            status['stop_requested_reason'] = 'memory_save_watermark'
+                            request_stop(root)
+                        if (root/'STOP').exists():
+                            status['stop_requested'] = True
+                        atomic(status_path, status)
+                        if proc.poll() is not None:
+                            break
+                        time.sleep(2)
+                if reason or proc.returncode != 0:
+                    status.update(state='stopped' if reason else 'failed',
+                                  stage='resource_stop' if reason else 'native_error',
+                                  stop_reason=reason or status.get('native_error', f'native_exit_{proc.returncode}'))
+                    break
+                rows = [json.loads(line) for line in stdout.read_text(encoding='utf-8').splitlines() if line.strip()]
+                if not rows or rows[-1].get('status') != 'completed':
+                    raise ValueError('Native process exited without a complete receipt')
+                receipt = rows[-1]
+                saved = read(training/'manifest.json')
+                validate_source(saved, 11, source['game'])
+                if saved['completed_boundary'] != receipt['boundary']:
+                    raise ValueError('Receipt and durable manifest disagree')
+                status.update(last_saved_iteration=saved['completed_boundary'],
+                              iteration=max(status['iteration'], saved['completed_boundary']),
+                              additional_iterations=max(status['iteration'], saved['completed_boundary'])-status['initial_iteration'],
+                              last_saved_manifest=str(training/'manifest.json'),
+                              checkpoint_saved=True)
+                native_reason = receipt.get('live_stop_reason')
+                if native_reason not in ('periodic_checkpoint', 'checkpoint_window'):
+                    status.update(state='stopped' if native_reason else 'completed', stage='saved',
+                                  stop_reason=status.get('stop_requested_reason') or native_reason or 'target_reached')
+                    break
+                atomic(status_path, status)
+            else:
+                status.update(state='stopped', stage='saved', stop_reason='user_stop')
+    except BaseException as exc:
+        if proc is not None and proc.poll() is None and tree is not None:
+            tree.stop()
+        status.update(state='failed', stage='controller_error', stop_reason=str(exc))
+    finally:
+        status.update(updated=time.time())
+        atomic(status_path, status)
+
+
+if __name__ == '__main__':
+    run(Path(sys.argv[1]))

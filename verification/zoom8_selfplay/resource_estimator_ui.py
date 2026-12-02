@@ -56,6 +56,8 @@ class EstimatorWindow:
         ttk.Label(left, text='自动沿用当前训练配置。\n无需填写策略表大小。\n磁盘剩余空间单独显示。', foreground='#596579').pack(anchor='w', pady=(6, 20))
         self.calculate_button = ttk.Button(left, text='估算内存', command=self.calculate, style='Accent.TButton')
         self.calculate_button.pack(fill='x', pady=(8, 8))
+        self.start_button = ttk.Button(left, text='开始正式续训（1 线程）', command=self.start_training, style='Accent.TButton')
+        self.start_button.pack(fill='x', pady=(0, 8))
         ttk.Button(left, text='高级设置（通常不用改）', command=self.show_advanced).pack(fill='x')
         self.copy_button = ttk.Button(left, text='复制中文结果', command=self.copy, state='disabled')
         self.copy_button.pack(fill='x', pady=(8, 0))
@@ -157,6 +159,17 @@ class EstimatorWindow:
         self.output.delete('1.0', 'end')
         self.output.insert('1.0', text)
         self.output.configure(state='disabled')
+
+    def start_training(self):
+        from .live_training import start_background
+        from .training_progress import TrainingProgressWindow
+        try:
+            run = start_background()
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.status.set('训练未启动：'+str(exc))
+            return
+        self.status.set('正式续训使用已验收的1线程；资源估算设置不会更改训练配置。')
+        TrainingProgressWindow(self.root, run)
 
     def copy(self):
         if self.report is not None:

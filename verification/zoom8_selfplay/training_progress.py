@@ -1,0 +1,111 @@
+"""Visible status for actual native self-play, separate from formula estimates."""
+import time
+from pathlib import Path
+import tkinter as tk
+from tkinter import ttk
+
+from . import live_training as live
+from .resource_estimator import GIB
+
+STAGES = dict(starting='正在启动真实训练', verifying_inputs='正在核验原模型和桶表',
+              loading_buckets='正在加载真实桶表', loading_checkpoint='正在加载训练检查点',
+              restoring_average='正在恢复平均策略累计', restoring_history='正在恢复历史策略快照',
+              training='正在进行自我对弈', saving_checkpoint='正在保存可恢复检查点',
+              exporting_average='正在导出平均策略', saved='已完成保存',
+              resource_stop='资源保护停止', native_error='训练程序报错', controller_error='监控程序报错')
+REASONS = dict(user_stop='按你的要求停止', capacity_save_watermark='当前策略表接近容量上限，已先保存',
+               memory_save_watermark='接近内存保护线，已请求保存',
+               owned_rss_above14GiB='触及14GiB进程内存保护线', available_ram_below4GiB='系统可用内存不足4GiB',
+               disk_below80GiB='磁盘剩余空间不足80GiB', target_reached='达到本次迭代上限')
+
+
+def progress_text(s):
+    iteration = s.get('iteration', 0)
+    initial = s.get('initial_iteration', 0)
+    lines = [f"累计完成迭代：{iteration:,}", f"本次新增迭代：{iteration-initial:,}",
+             f"已持久保存至：{s.get('last_saved_iteration', initial):,}",
+             f"实际训练线程：{s.get('workers', 1)}　训练种子：{s.get('seed', 11)}",
+             '规则：八人200BB · 1/2/4活Straddle · 抽水5%封顶10BB', '']
+    speed = s.get('iterations_per_second')
+    lines.append(f'最近一批速度：{speed:.1f} 次迭代/秒' if speed else '迭代速度：进入训练后显示实测值')
+    if 'infosets' in s:
+        lines.append(f"策略记录数：{s['infosets']:,}")
+    if 'rss_bytes' in s:
+        lines += [f"训练及监控进程内存：{s['rss_bytes']/GIB:.2f} GiB",
+                  f"已观察内存峰值：{s.get('rss_peak_bytes', 0)/GIB:.2f} GiB",
+                  f"系统当前可用内存：{s['available_ram_bytes']/GIB:.2f} GiB",
+                  f"磁盘剩余空间：{s['disk_free_bytes']/GIB:.1f} GiB"]
+    if 'cpu_seconds_this_session' in s:
+        lines.append(f"本段已消耗 CPU 时间：{s['cpu_seconds_this_session']:.1f} 秒")
+    if s.get('started'):
+        end = time.time() if s.get('state') in live.ACTIVE else s.get('updated', time.time())
+        lines.append(f"本次已运行：{max(0, end-s['started'])/60:.1f} 分钟")
+    if s.get('stop_requested') and s.get('state') in live.ACTIVE:
+        lines += ['', '正在等待训练程序保存后停止；尚未显示停止完成。']
+    if s.get('stop_reason'):
+        lines += ['', '停止原因：'+REASONS.get(s['stop_reason'], s['stop_reason'])]
+    lines += ['', '累计迭代包括尚未保存的更新；“已持久保存至”才是可恢复进度。',
+              '迭代次数不是完整牌局数量，也不代表牌力已经提升。',
+              '关闭此窗口不会停止训练；使用“保存后停止”按钮结束任务。']
+    if s.get('last_saved_manifest'):
+        lines += ['', '最近保存：'+s['last_saved_manifest']]
+    return '\n'.join(lines)
+
+
+class TrainingProgressWindow:
+    def __init__(self, parent, root, standalone=False):
+        self.root = Path(root)
+        self.window = parent if standalone else tk.Toplevel(parent)
+        self.window.title('eightzoom · 正式自我对弈训练进度')
+        self.window.geometry('900x700')
+        self.window.minsize(780, 600)
+        panel = ttk.Frame(self.window, padding=22)
+        panel.pack(fill='both', expand=True)
+        self.title = ttk.Label(panel, text='正在连接真实训练进程…', font=('Microsoft YaHei UI', 18, 'bold'))
+        self.title.pack(anchor='w')
+        ttk.Label(panel, text='单线程续训 · 保留原模型 · 下方数据来自实际训练日志').pack(anchor='w', pady=(8, 12))
+        self.bar = ttk.Progressbar(panel, mode='indeterminate')
+        self.bar.pack(fill='x', pady=(0, 12))
+        self.bar.start(20)
+        box = ttk.Frame(panel)
+        box.pack(fill='both', expand=True)
+        self.output = tk.Text(box, wrap='word', font=('Microsoft YaHei UI', 11), relief='flat', padx=15, pady=12, height=12)
+        scrollbar = ttk.Scrollbar(box, command=self.output.yview)
+        self.output.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side='right', fill='y')
+        self.output.pack(fill='both', expand=True)
+        self.stop = ttk.Button(panel, text='保存后停止', command=self.request_stop)
+        self.stop.pack(anchor='e', pady=(12, 0))
+        self.window.after(0, self.refresh)
+
+    def request_stop(self):
+        live.request_stop(self.root)
+        self.stop.configure(state='disabled', text='已请求保存，请等待…')
+
+    def refresh(self):
+        if not self.window.winfo_exists():
+            return
+        try:
+            s = live.read(self.root/'status.json')
+            self.title.configure(text=STAGES.get(s.get('stage'), s.get('stage', '等待进度')))
+            self.output.configure(state='normal')
+            self.output.delete('1.0', 'end')
+            self.output.insert('1.0', progress_text(s))
+            self.output.configure(state='disabled')
+            if s['state'] not in live.ACTIVE:
+                self.bar.stop()
+                self.stop.configure(state='disabled', text='任务已结束')
+        except (OSError, ValueError) as exc:
+            self.title.configure(text='等待状态更新：'+str(exc))
+        self.window.after(2000, self.refresh)
+
+
+def main():
+    root = live.start_background()
+    window = tk.Tk()
+    TrainingProgressWindow(window, root, standalone=True)
+    window.mainloop()
+
+
+if __name__ == '__main__':
+    main()
