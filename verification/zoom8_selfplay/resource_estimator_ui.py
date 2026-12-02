@@ -157,7 +157,7 @@ class EstimatorWindow:
                 from .live_training import read, source_manifest
                 from .capacity import plan_from_manifest
                 result['live_capacity_plan'] = plan_from_manifest(
-                    read(source_manifest()), result['resolved_threads_per_model'], limit, host.bucket_bytes)
+                    read(source_manifest()), result['resolved_threads_per_model'], limit, host.bucket_bytes,protection_only=True)
         except (ValueError, OSError) as exc:
             self.report = None
             self.copy_button.configure(state='disabled')

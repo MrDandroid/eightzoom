@@ -229,7 +229,7 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     selected = source_manifest()
     initial_source = read(selected)
     validate_source(initial_source,11,read(REPO/'configs/zoom8-selfplay-current.json'))
-    capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes)
+    capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
     if not EXE.is_file():
         raise RuntimeError('Native Release trainer is not built')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
@@ -360,9 +360,9 @@ def run(root):
                                       next_checkpoint_reserve_bytes=disk_reserve)
                         break
                 try:
-                    capacity = plan_from_manifest(current_source, workers, rss_limit, host_info().bucket_bytes)
+                    capacity = plan_from_manifest(current_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
                 except CapacityBudgetError as exc:
-                    status.update(state='stopped', stage='saved', stop_reason='capacity_memory_budget',
+                    status.update(state='stopped', stage='saved', stop_reason='memory_restore_protection' if continuous else 'capacity_memory_budget',
                                   capacity_message=str(exc))
                     break
                 before = current_source['completed_boundary']

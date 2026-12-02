@@ -58,6 +58,18 @@ class CapacityTests(unittest.TestCase):
         self.assertGreater(c['allowances']['capture_structure_bytes'],b['allowances']['capture_structure_bytes'])
         self.assertGreater(b['allocation_slots'],c['allocation_slots'])
 
+    def test_continuous_mode_does_not_stop_for_legacy_growth_runway(self):
+        from .capacity import CapacityBudgetError
+        values=dict(infosets=181300000,used_slots=513300000,archive_bytes=2*GIB,
+                    capture_rows=28200000,capture_file_bytes=194000000,
+                    segmented_history=True,budget_bytes=int(21.3*GIB))
+        with self.assertRaises(CapacityBudgetError):self.plan(**values)
+        p=self.plan(**values,protection_only=True)
+        self.assertLessEqual(p['planned_bytes'],int(21.3*GIB))
+        self.assertEqual(p['allowances']['growth_margin_bytes'],GIB)
+        self.assertGreater(p['arena_save_slots'],513300000)
+        self.assertGreater(p['index_save_infosets'],181300000)
+
     def test_index_remains_admitted_for_different_action_density(self):
         for n, used in [(100000000, 410000000), (180000000, 410000000)]:
             with self.subTest(n=n):

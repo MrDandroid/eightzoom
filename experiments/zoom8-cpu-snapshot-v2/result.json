@@ -67,7 +67,7 @@
     "new_peak_charge_bytes": 15802675200
   },
   "tests": {
-    "python": 287,
+    "python": 288,
     "average_v2_rust": 104,
     "mccfr_rust": 120,
     "all_passed": true
@@ -115,7 +115,8 @@
     "old_campaign_superseded": true,
     "teacher_unchanged": true,
     "automatic_promotion": false,
-    "cost_usd": 0
+    "cost_usd": 0,
+    "capacity_mode": "no legacy large-runway stop;74%minimum vs75%save/80%native guards;1GiBtemporary slack;actual4GiB/50GiB monitors unchanged"
   },
   "commands": {
     "validation": "E:\\eightzoom\\outputs\\zoom8-cpu-snapshot-v2-1796236507021735800\\final-validation.py",
@@ -129,5 +130,13 @@
     "20worker asynchronous training states differ: timings are descriptive, not paired policy EV.",
     "Checkpoint/loading/export overhead is included separately; no claim of2.8x end-to-end speedup.",
     "Frozen original seeds and models preserved; no independent final quality assessment run."
-  ]
+  ],
+  "initial_live_session": {
+    "root": "E:/eightzoom/outputs/zoom8-live-training-1796238965200443700",
+    "source_iteration": 1400000,
+    "saved_iteration": 1450000,
+    "peak_rss_bytes": 16244305920,
+    "stop_reason": "legacy growth runway admission; corrected for continuous mode before resume",
+    "not_actual_ram_or_disk_floor": true
+  }
 }

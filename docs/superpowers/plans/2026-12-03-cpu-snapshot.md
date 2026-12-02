@@ -97,3 +97,7 @@ Allocation admission is recalculated from currently available RAM minus4GiB; it 
 -287Python +104averageRust +120MCCFRRust tests pass. Independent code/controller/encoder reviews have no remaining important findings.
 - Raw evidence: E:/eightzoom/outputs/zoom8-cpu-snapshot-v2-1796236507021735800; compact result experiments/zoom8-cpu-snapshot-v2/result.json.
 - Next: publish the bound verified binary, launch one continuous seed11run from1.4M, observe durable autosave/resume. No automatic old campaign, blind test, algorithm change or promotion.
+
+### Continuous integration correction
+
+First live segment saved1.45M correctly, but legacy large-runway estimate(21.53GiB vs21.30GiB budget) stopped continuation before actual host protection. Fixed continuous-only planner: minimum74% occupancy remains below unchanged75%save/80%native guards, keep1GiB transient/growth slack instead of old10%extra reserve, all cache/history/worker allowances unchanged. Launcher/controller/UI explicitly pass mode. Actual restore-admission failure has separate reason memory_restore_protection; it is not falsely reported as an observed4GiB floor.288Python tests pass and independent review is clean. Resume from durable1.45M, same verified nativebinary, no new training algorithm/model rewrite.

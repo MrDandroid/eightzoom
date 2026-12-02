@@ -27,7 +27,8 @@ def checkpoint_shape(path):
 
 
 def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes,
-                  segmented_history=False, capture_rows=0, capture_file_bytes=0):
+                  segmented_history=False, capture_rows=0, capture_file_bytes=0,
+                  protection_only=False):
     values = (infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes)
     if any(type(x) is not int or x <= 0 for x in values) or infosets > used_slots:
         raise ValueError('容量规划需要有效的检查点、历史归档、线程数及内存预算')
@@ -38,7 +39,7 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
     # an Archive. Allow four times its current bytes plus explicit growth slack.
     reserves = dict(history_bytes=2*GIB+16*MIB if segmented_history else max(2*GIB, 4*archive_bytes),
                     worker_bytes=workers*64*MIB, io_ui_bytes=384*MIB,
-                    growth_margin_bytes=max(GIB, budget_bytes//10))
+                    growth_margin_bytes=GIB if protection_only else max(GIB, budget_bytes//10))
     # Sorted key/Slot cache, merge peak (two 24-byte vectors), plus new keys.
     # Row value storage is already in the history/capture allowance. Preserve
     # the independent growth margin instead of silently spending it twice.
@@ -58,10 +59,17 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
         return max_infosets, index, arrays
 
     # Require useful runway rather than repeatedly restoring a full checkpoint.
-    minimum = max(1 << 26, (used_slots*10+6)//7)
+    # Continuous mode must not stop just because a legacy large-runway target
+    # cannot fit.74% is still below the unchanged75% save /80% native guard;
+    # short sessions can save and resize again without dropping learning data.
+    minimum = max(1 << 26, (used_slots*100+73)//74 if protection_only else (used_slots*10+6)//7)
     mi, ix, arrays = geometry(minimum)
     required = arrays+overhead
     if required > budget_bytes:
+        if protection_only:
+            raise CapacityBudgetError(
+                f'按系统保留4GiB可用内存保护，完整恢复及临时分配预计至少需要 {required/GIB:.2f}GiB；'
+                f'当前可安全分配 {budget_bytes/GIB:.2f}GiB。最近检查点已保留，不能丢弃学习数据。')
         raise CapacityBudgetError(
             f'保留全部学习数据并预留继续训练空间，规划至少需要 {required/GIB:.2f}GiB；'
             f'本轮上限为 {budget_bytes/GIB:.2f}GiB。原检查点已保留，不能靠丢弃策略继续。')
@@ -84,7 +92,7 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
                 note='保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控')
 
 
-def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes):
+def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes, *, protection_only=False):
     boundary = manifest['completed_boundary']
     raw = manifest['raw_proofs'][str(boundary)]['path']
     infosets, used = checkpoint_shape(raw)
@@ -93,4 +101,5 @@ def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes):
                          bucket_bytes=bucket_bytes, workers=workers, budget_bytes=budget_bytes,
                          capture_rows=(manifest.get('snapshots') or [{}])[-1].get('total_source_rows',0),
                          capture_file_bytes=(manifest.get('snapshots') or [{}])[-1].get('file_bytes',0),
+                         protection_only=protection_only,
                          segmented_history=manifest['storage_archive'].get('format')=='zoom8-segmented-temporal-f32-v1')
