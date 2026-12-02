@@ -12,7 +12,9 @@ STAGES = dict(starting='正在启动真实训练', verifying_inputs='正在核�
               restoring_average='正在恢复平均策略累计', restoring_history='正在恢复历史策略快照',
               training='正在进行自我对弈', saving_checkpoint='正在保存可恢复检查点',
               exporting_average='正在导出平均策略', saved='已完成保存',
-              resource_stop='资源保护停止', native_error='训练程序报错', controller_error='监控程序报错')
+              resource_stop='资源保护停止', native_error='训练程序报错', controller_error='监控程序报错',
+              development_evaluation='正在进行独立牌序开发评估',final_evaluation='正在进行冻结盲测',
+              campaign_complete='三种子训练与评估任务已结束')
 REASONS = dict(user_stop='按你的要求停止', capacity_save_watermark='当前策略表接近容量上限，已先保存',
                index_save_watermark='索引接近容量上限，已先保存',
                capacity_memory_budget='当前内存预算不足以继续无损扩容，学习进度已保留',
@@ -32,6 +34,11 @@ def progress_text(s):
              f"训练种子：{s.get('seed', 11)}",
              '规则：八人200BB · 1/2/4活Straddle · 抽水5%封顶10BB', '']
     speed = s.get('iterations_per_second')
+    if s.get('target_iteration',100000000)<100000000:
+        lines.insert(0,f"本段目标：{s['target_iteration']:,} 次迭代")
+    if s.get('campaign'):
+        lines.insert(0,'三种子固定预算续训；各种子独立计数，最终目标各140万次。')
+        if s.get('campaign_phase'):lines.insert(0,s['campaign_phase'])
     lines.append(f'最近一批速度：{speed:.1f} 次迭代/秒' if speed else '迭代速度：进入训练后显示实测值')
     if 'infosets' in s:
         lines.append(f"策略记录数：{s['infosets']:,}")
@@ -110,6 +117,11 @@ class TrainingProgressPanel:
         if not self.frame.winfo_exists():
             return
         try:
+            current=live.active_run()
+            if current is not None and current!=self.root:
+                self.root=current
+                self.stop.configure(state='normal',text='保存后停止')
+                self.bar.start(20)
             s = live.read(self.root/'status.json')
             self.title.configure(text=STAGES.get(s.get('stage'), s.get('stage', '等待进度')))
             self.output.configure(state='normal')
@@ -119,6 +131,8 @@ class TrainingProgressPanel:
             if s['state'] not in live.ACTIVE:
                 self.bar.stop()
                 self.stop.configure(state='disabled', text='任务已结束')
+            elif not s.get('stop_requested'):
+                self.stop.configure(state='normal',text='保存后停止')
         except (OSError, ValueError) as exc:
             self.title.configure(text='等待状态更新：'+str(exc))
         self.timer = self.frame.after(2000, self.refresh)

@@ -126,12 +126,31 @@ def continue_session(reason, before, after):
         'periodic_checkpoint', 'checkpoint_window', 'capacity_save_watermark', 'index_save_watermark')
 
 
+def training_request(request):
+    seed=request.get('seed',11)
+    target=request.get('target_iteration',100000000)
+    if type(seed) is not int or seed not in (11,22,33):
+        raise ValueError('Unapproved training seed')
+    if type(target) is not int or not 1000000<=target<=100000000 or target%1000:
+        raise ValueError('Training target must be a supported batch boundary')
+    return seed,target
+
+
+def deadline_reason(deadline, now):
+    if deadline is not None:
+        if now>=deadline:return 'campaign_deadline'
+        if now>=deadline-300:return 'campaign_deadline_save'
+    return None
+
+
 def active_run():
     try:
         current = read(CURRENT)
         proc = psutil.Process(current['pid'])
         if (proc.is_running() and abs(proc.create_time()-current['created']) < .01
-                and 'verification.zoom8_selfplay.live_training' in proc.cmdline()):
+                and any(m in proc.cmdline() for m in (
+                    'verification.zoom8_selfplay.live_training',
+                    'verification.zoom8_selfplay.learning_campaign'))):
             return Path(current['root'])
     except (OSError, ValueError, KeyError, psutil.Error):
         pass
@@ -143,9 +162,11 @@ def source_manifest():
     try:
         current = read(CURRENT)
         previous = read(Path(current['root'])/'status.json')
-        candidate = Path(previous['last_saved_manifest']).resolve()
+        campaign=previous.get('campaign',False)
+        candidate = Path(previous['resume_seed11_manifest'] if campaign else previous['last_saved_manifest']).resolve()
+        saved=previous['resume_seed11_iteration'] if campaign else previous['last_saved_iteration']
         if (candidate.is_relative_to(OUTPUTS.resolve())
-                and previous['last_saved_iteration'] > 1000000 and candidate.is_file()):
+                and saved > 1000000 and candidate.is_file()):
             return candidate
     except (OSError, ValueError, KeyError, TypeError):
         pass
@@ -239,26 +260,32 @@ def run(root):
         with controller_lock():
             atomic(CURRENT, dict(root=str(root), pid=os.getpid(), created=psutil.Process().create_time()))
             request = read(root/'source.json')
+            seed,target=training_request(request)
+            deadline=request.get('deadline')
             source_file = Path(request['manifest'])
             workers = resolve_workers(request['workers'])
             rss_limit = request.get('rss_limit_bytes', 14*GIB)
             save_watermark = rss_limit-max(int(.35*GIB), int(rss_limit*.03))
             source = read(source_file)
-            validate_source(source, 11, read(REPO/'configs/zoom8-selfplay-current.json'))
+            validate_source(source, seed, read(REPO/'configs/zoom8-selfplay-current.json'))
             training = root/'model'
             training.mkdir()
             shutil.copy2(source_file.parent/'config.json', training/'config.json')
             shutil.copy2(source_file, training/'manifest.json')
             executable = root/'train_growth.exe'
-            shutil.copy2(EXE, executable)
+            selected_executable=Path(request.get('executable',EXE))
+            if request.get('executable_sha256') and sha(selected_executable)!=request['executable_sha256']:
+                raise ValueError('Frozen trainer executable changed')
+            shutil.copy2(selected_executable, executable)
             status.update(root=str(root), initial_iteration=source['completed_boundary'],
                           iteration=source['completed_boundary'], last_saved_iteration=source['completed_boundary'],
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
-                          stage='verifying_inputs', rss_peak_bytes=0, target_mode='until_stop_or_resource_limit',
+                          stage='verifying_inputs', rss_peak_bytes=0, seed=seed,
+                          target_iteration=target,target_mode='fixed' if target<100000000 else 'until_stop_or_resource_limit',
                           rss_limit_bytes=rss_limit, save_watermark_bytes=save_watermark,
                           requested_memory_gib=request.get('requested_memory_gib', 14))
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
-                   requested_threads=request['requested_threads'], seed=11,
+                   requested_threads=request['requested_threads'], seed=seed,target_iteration=target,deadline=deadline,
                    capacity_policy='lossless-independent-index-from-memory-budget-v1',
                    initial_capacity_plan=request['capacity_plan'], rss_limit=rss_limit, available_floor=4*GIB,
                    requested_memory_gib=request.get('requested_memory_gib', 14),
@@ -275,6 +302,9 @@ def run(root):
                        REPO/'configs/zoom8-selfplay-current.json']},
                    preserves_frozen_models=True, promotion_evidence=False))
             while not (root/'STOP').exists():
+                if deadline_reason(deadline,time.time()):
+                    status.update(state='stopped',stage='saved',stop_reason='campaign_deadline_save')
+                    break
                 current_source = read(training/'manifest.json')
                 from .resource_estimator import host_info
                 try:
@@ -283,12 +313,13 @@ def run(root):
                     status.update(state='stopped', stage='saved', stop_reason='capacity_memory_budget',
                                   capacity_message=str(exc))
                     break
-                command = [str(executable), '--seed', '11', '--target', '100000000', '--buckets', str(BUCKETS),
+                command = [str(executable), '--seed', str(seed), '--target', str(target), '--buckets', str(BUCKETS),
                            '--out-dir', str(training), '--resume', '--temporal', '--disk-history',
                            '--allocation-slots', str(capacity['allocation_slots']),
                            '--index-infosets', str(capacity['index_max_infosets']),
                            '--live-memory-bytes', str(rss_limit),
-                           '--seconds', '36000', '--live-stop', str(root/'STOP'), '--threads', str(workers)]
+                           '--seconds', str(min(36000,int(deadline-time.time())) if deadline else 36000),
+                           '--live-stop', str(root/'STOP'), '--threads', str(workers)]
                 index = status.get('sessions', 0)+1
                 before = current_source['completed_boundary']
                 status.update(sessions=index, state='loading', stage='verifying_inputs',
@@ -333,12 +364,17 @@ def run(root):
                                 if event.get('status') == 'halted':
                                     status['native_error'] = event.get('reason')
                         reason = resource_stop(charge, available, free, rss_limit=rss_limit)
+                        time_reason=deadline_reason(deadline,time.time())
+                        if time_reason=='campaign_deadline':reason=time_reason
                         if reason:
                             tree.stop()
                             proc.wait(timeout=10)
                             break
                         if status['state'] == 'training' and (charge > save_watermark or available < 5*GIB):
                             status['stop_requested_reason'] = 'memory_save_watermark' if charge > save_watermark else 'available_ram_save_watermark'
+                            request_stop(root)
+                        if time_reason=='campaign_deadline_save':
+                            status['stop_requested_reason']=time_reason
                             request_stop(root)
                         if (root/'STOP').exists():
                             status['stop_requested'] = True
@@ -356,7 +392,7 @@ def run(root):
                     raise ValueError('Native process exited without a complete receipt')
                 receipt = rows[-1]
                 saved = read(training/'manifest.json')
-                validate_source(saved, 11, source['game'])
+                validate_source(saved, seed, source['game'])
                 if saved['completed_boundary'] != receipt['boundary']:
                     raise ValueError('Receipt and durable manifest disagree')
                 status.update(last_saved_iteration=saved['completed_boundary'],
@@ -364,6 +400,10 @@ def run(root):
                               additional_iterations=max(status['iteration'], saved['completed_boundary'])-status['initial_iteration'],
                               last_saved_manifest=str(training/'manifest.json'),
                               checkpoint_saved=True)
+                if (status.get('campaign') and seed==11
+                        and saved['completed_boundary']>status.get('resume_seed11_iteration',0)):
+                    status.update(resume_seed11_manifest=str(training/'manifest.json'),
+                                  resume_seed11_iteration=saved['completed_boundary'])
                 native_reason = receipt.get('live_stop_reason')
                 if not continue_session(native_reason, before, saved['completed_boundary']):
                     status.update(state='stopped' if native_reason else 'completed', stage='saved',
