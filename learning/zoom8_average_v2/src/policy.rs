@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use rayon::prelude::*;
 use std::collections::BTreeMap;
 use std::sync::atomic::Ordering::Relaxed;
 use zoom8_mccfr::{
@@ -128,6 +129,32 @@ impl FrozenPolicy {
         profile: &Profile,
         run_start: u64,
     ) -> Result<Self, String> {
+        Self::validate_capture(t,boundary,parent,profile,run_start)?;
+        // Trainer::run has joined all updating tasks before this call. Each
+        // worker only reads immutable keys/slots and copies atomic regrets.
+        // Sort before bulk-building the canonical map, preserving fingerprint
+        // order and every record exactly; never sample or omit a source row.
+        let mut entries:Vec<_>=(0..t.store.table_len()).into_par_iter()
+            .with_min_len(1<<16)
+            .filter_map(|i| {
+                let (key,s)=t.store.entry_at(i)?;
+                if !s.with_avg {return None;}
+                Some(if !(1..=MAX_ACTIONS).contains(&(s.n_actions as usize))
+                    || s.offset.checked_add(s.len()).is_none_or(|end|end>t.store.used_slots()) {
+                    Err("invalid source slot".to_string())
+                } else {
+                    Ok((key,t.store.regrets(s).iter().map(|r|r.load(Relaxed)).collect::<Vec<_>>()))
+                })
+            }).collect::<Result<Vec<_>,String>>()?;
+        entries.par_sort_unstable_by_key(|row|row.0);
+        if entries.windows(2).any(|rows|rows[0].0==rows[1].0) {
+            return Err("duplicate source key".into());
+        }
+        Self::from_rows(profile,boundary,entries.into_iter().collect())
+    }
+
+    fn validate_capture<B:Bucketer>(t:&Trainer<B>,boundary:u64,parent:&str,
+                                   profile:&Profile,run_start:u64)->Result<(),String> {
         if &Profile::training(t, parent, profile.first_boundary, profile.interval)? != profile
             || t.resource_halt.load(Relaxed)
             || t.store.is_full()
@@ -146,6 +173,15 @@ impl FrozenPolicy {
                 }
             }
         }
+        Ok(())
+    }
+
+    /// Read-only comparator containing the original serial collection loop.
+    /// Excluded from normal training/inference builds.
+    #[cfg(any(test,feature="capture-audit"))]
+    pub fn capture_resumed_serial_reference<B:Bucketer>(t:&Trainer<B>,boundary:u64,parent:&str,
+                                   profile:&Profile,run_start:u64)->Result<Self,String> {
+        Self::validate_capture(t,boundary,parent,profile,run_start)?;
         let mut rows = BTreeMap::new();
         for i in 0..t.store.table_len() {
             if let Some((key, s)) = t.store.entry_at(i) {

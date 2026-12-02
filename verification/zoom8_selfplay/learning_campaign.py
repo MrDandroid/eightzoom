@@ -93,11 +93,62 @@ def guarded(root,name,command,budget,deadline):
     return live.read(folder/f'{name}.run.json')
 
 
-def freeze():
+def recovery_state(old):
+    old=Path(old).resolve()
+    if (old/'recovery-successor.json').exists():
+        raise ValueError('Recovery already has a successor; resume the latest successor instead')
+    if (old/'final-freeze.json').exists() or any(old.glob('final-*.jsonl')):
+        raise ValueError('Cannot restart or replace an already frozen blind assessment')
+    previous=live.read(old/'protocol.json');models=dict(previous.get('reused_models',{}))
+    expected=live.read(live.REPO/'configs/zoom8-selfplay-current.json')
+    def include(path):
+        path=Path(path).resolve()
+        if not path.is_relative_to(live.OUTPUTS.resolve()):raise ValueError('Checkpoint outside canonical outputs')
+        m=live.read(path);seed=m.get('seed');boundary=m.get('completed_boundary')
+        if seed not in SEEDS or type(boundary) is not int or not STAGES[0]<=boundary<=STAGES[-1]:
+            raise ValueError('Unexpected recovery checkpoint')
+        live.validate_source(m,seed,expected)
+        models[f'{seed}-{boundary}']=dict(path=str(path),sha256=sha(path))
+    for item in list(models.values()):
+        if sha(Path(item['path']))!=item['sha256']:raise ValueError('Previously reused checkpoint changed')
+        include(item['path'])
+    for seed in SEEDS:
+        baseline=old/f'baseline-{seed}/manifest.json'
+        if baseline.exists():include(baseline)
+    for row in live.read(old/'status.json').get('training',[]):
+        include(Path(row['root'])/'model'/f"manifest-{row['saved']}.json")
+    return previous,models
+
+
+def freeze(resume_from=None,build=None,validation=None):
     if live.active_run():raise RuntimeError('Existing training is active')
+    previous,reused=recovery_state(resume_from) if resume_from else (None,{})
+    if previous:
+        if not validation:raise ValueError('Exact acceleration validation is required')
+        proof=live.read(Path(validation)/'pipeline-result.json')
+        if (proof.get('status')!='passed' or not proof.get('all_raw_average_sums_identical')
+                or not proof.get('all_snapshot_metadata_identical')):
+            raise ValueError('Full pipeline equivalence not established')
+        if live.read(Path(validation)/'snapshots/result.json').get('status')!='passed':
+            raise ValueError('Capture benchmark failed')
+        binding=live.read(Path(validation)/'binary-binding.json')
+        if (sha(Path(validation)/'pipeline-result.json')!=binding.get('pipeline_proof_sha256')
+                or sha(Path(validation)/'snapshots/result.json')!=binding.get('benchmark_proof_sha256')):
+            raise ValueError('Acceleration proof does not match binary binding')
+        candidate=Path(build)/'train_growth.exe' if build else live.EXE
+        if sha(candidate)!=binding.get('new_executable_sha256'):
+            raise ValueError('Resume binary differs from verified acceleration binary')
+        old_digest=previous.get('files_sha256',{}).get(str(Path(resume_from).resolve()/'release/train_growth.exe'))
+        reference_ok=bool(old_digest) and binding.get('old_executable_sha256')==old_digest
+        # An interrupted successor may reuse its exact same already-proved
+        # optimized binary/proof, without rerunning or relaxing the experiment.
+        prior=previous.get('binary_binding')
+        if not reference_ok and prior and old_digest==binding.get('new_executable_sha256'):
+            reference_ok=(sha(Path(prior['path']))==prior['sha256'] and live.read(prior['path'])==binding)
+        if not reference_ok:raise ValueError('Acceleration reference is not the frozen previous trainer')
     root=live.OUTPUTS/f'zoom8-live-training-campaign-{time.time_ns()}';root.mkdir()
     release=root/'release';release.mkdir()
-    build=live.EXE.parent
+    build=Path(build) if build else live.EXE.parent
     for name in ('train_growth','evaluate_growth','history_audit','evaluate'):
         shutil.copy2(build/f'{name}.exe',release/f'{name}.exe')
     sources={}
@@ -107,6 +158,14 @@ def freeze():
         if m['completed_boundary']!=1000000:raise ValueError('Common frozen 1M baseline required')
         sources[str(seed)]=dict(path=str(source),sha256=sha(source),
                                config_sha256=sha(source.parent/'config.json'))
+    for item in reused.values():
+        m=live.read(item['path']);original=live.read(sources[str(m['seed'])]['path'])
+        if any(m[k]!=original[k] for k in ('profile','game','sizing','bucket_sha256','native_config_sha256')):
+            raise ValueError('Recovery changed original learning profile')
+        if m['snapshots'][:len(original['snapshots'])]!=original['snapshots']:
+            raise ValueError('Recovery changed original snapshot lineage')
+        if any(m['raw_proofs'].get(k)!=v for k,v in original['raw_proofs'].items()):
+            raise ValueError('Recovery changed original raw lineage')
     files=[*release.iterdir(),live.REPO/'configs/zoom8-selfplay-current.json']
     files+=list((live.REPO/'verification/zoom8_selfplay').glob('*.py'))
     for folder in ('learning/zoom8_average_v2/src','learning/zoom8_mccfr/src'):
@@ -126,9 +185,26 @@ def freeze():
                      tails='existing paired lower-tail influence gate',min_clusters=8192,max_clusters=65536),
           final_stages=[1000000,1400000],final_attempts_per_arm=1,cost_usd=0,
           scope='synthetic independent opponents; no human profitability claim; Teacher practice unchanged')
+    if previous:
+        for key in ('created','deadline','training_deadline','seeds','stages','workers','requested_memory_gib',
+                    'rss_limit_bytes','available_floor_bytes','disk_floor_bytes','development_clusters',
+                    'development_deck','final_deck','fields','hero_rotations','gates','final_stages',
+                    'final_attempts_per_arm','scope'):
+            protocol[key]=previous[key]
+        protocol.update(resume_from=str(Path(resume_from).resolve()),reused_models=reused,
+            previous_protocol_sha256=sha(Path(resume_from)/'protocol.json'),implementation_refrozen=started,
+            equivalence_proof=dict(path=str(Path(validation)/'pipeline-result.json'),
+                                   sha256=sha(Path(validation)/'pipeline-result.json')),
+            benchmark_proof=dict(path=str(Path(validation)/'snapshots/result.json'),
+                                sha256=sha(Path(validation)/'snapshots/result.json')),
+            binary_binding=dict(path=str(Path(validation)/'binary-binding.json'),
+                                sha256=sha(Path(validation)/'binary-binding.json')))
     if protocol['development_deck']==protocol['final_deck']:raise ValueError('Distinct independent deck seeds required')
     write_new(root/'protocol.json',protocol)
     live.atomic(root/'status.json',dict(state='starting',stage='frozen',started=started))
+    if previous:
+        write_new(Path(resume_from)/'recovery-successor.json',dict(root=str(root),
+            protocol_sha256=sha(root/'protocol.json'),created=started))
     return root
 
 
@@ -138,6 +214,14 @@ def verify_frozen(p):
     for source in p['sources'].values():
         if sha(Path(source['path']))!=source['sha256']:raise ValueError('Frozen baseline manifest changed')
         if sha(Path(source['path']).parent/'config.json')!=source['config_sha256']:raise ValueError('Frozen baseline config changed')
+    for item in p.get('reused_models',{}).values():
+        if sha(Path(item['path']))!=item['sha256']:raise ValueError('Reused checkpoint changed')
+    proof=p.get('equivalence_proof')
+    if proof and sha(Path(proof['path']))!=proof['sha256']:raise ValueError('Equivalence proof changed')
+    binding=p.get('binary_binding')
+    if binding and sha(Path(binding['path']))!=binding['sha256']:raise ValueError('Binary proof changed')
+    benchmark=p.get('benchmark_proof')
+    if benchmark and sha(Path(benchmark['path']))!=benchmark['sha256']:raise ValueError('Benchmark proof changed')
 
 
 def run(root):
@@ -165,13 +249,27 @@ def run(root):
                 s=live.read(current/'status.json');s.update(state='loading',stage='verifying_inputs',
                     campaign_phase=f'准备种子{seed}；下方为上一段已保存进度')
                 live.atomic(current/'status.json',s)
-            base=root/f'baseline-{seed}';base.mkdir()
-            with live.controller_lock():
-                guarded(root,f'import-{seed}',[root/'release/history_audit.exe','import',p['sources'][str(seed)]['path'],base],
-                        p['rss_limit_bytes'],p['training_deadline'])
+            reused=p.get('reused_models',{})
+            if f'{seed}-1000000' in reused:
+                base=Path(reused[f'{seed}-1000000']['path']).parent
+            else:
+                base=root/f'baseline-{seed}';base.mkdir()
+                with live.controller_lock():
+                    guarded(root,f'import-{seed}',[root/'release/history_audit.exe','import',p['sources'][str(seed)]['path'],base],
+                            p['rss_limit_bytes'],p['training_deadline'])
             source=base/'manifest.json';manifests[(seed,1000000)]=source
+            available={live.read(item['path'])['completed_boundary']:Path(item['path'])
+                       for key,item in reused.items() if key.startswith(f'{seed}-')}
             for target in STAGES[1:]:
                 if stop_requested(root):raise RuntimeError('user_stop')
+                if target in available:
+                    manifests[(seed,target)]=available[target];source=available[target]
+                    if seed==11 and target>resume_n:resume,resume_n=source,target
+                    status.setdefault('reused_stages',[]).append(dict(seed=seed,target=target,path=str(source)))
+                    live.atomic(root/'status.json',status)
+                    continue
+                lower=[n for n in available if live.read(source)['completed_boundary']<n<target]
+                if lower:source=available[max(lower)]
                 current=live.OUTPUTS/f'zoom8-live-training-campaign-{root.name}-{seed}-{target}'
                 current.mkdir()
                 source_model=live.read(source)
@@ -281,8 +379,8 @@ def run(root):
 
 
 def main():
-    if sys.argv[1]=='start':
-        root=freeze()
+    if sys.argv[1] in ('start','resume'):
+        root=freeze() if sys.argv[1]=='start' else freeze(Path(sys.argv[2]),Path(sys.argv[3]),Path(sys.argv[4]))
         with (root/'controller.log').open('xb') as log:
             proc=subprocess.Popen([sys.executable,'-X','utf8','-u','-m',__spec__.name,'run',str(root)],cwd=live.REPO,
                 stdout=log,stderr=log,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))

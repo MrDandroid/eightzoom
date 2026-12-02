@@ -108,5 +108,87 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(initial_hash,c.sha(source))
             self.assertEqual(r['training'][0]['saved'],1050000)
 
+    def test_recovery_preserves_completed_and_partial_models_and_rejects_blind_restart(self):
+        from . import learning_campaign as c
+        with tempfile.TemporaryDirectory(dir=live.OUTPUTS) as d:
+            root=Path(d);old=root/'old';old.mkdir()
+            child=root/'zoom8-live-training-previous';model=child/'model';model.mkdir(parents=True)
+            game=live.read(live.REPO/'configs/zoom8-selfplay-current.json')
+            def fixture(seed,boundary):
+                return dict(format='zoom8-lazy-growth-v1',seed=seed,completed_boundary=boundary,
+                            runtime_allocation_slots=1<<29,game=game)
+            base=old/'baseline-11';base.mkdir();live.atomic(base/'manifest.json',fixture(11,1000000))
+            partial=model/'manifest-1034000.json';live.atomic(partial,fixture(22,1034000))
+            live.atomic(old/'protocol.json',dict(final_deck=99,development_deck=88,created=1,deadline=43201))
+            live.atomic(old/'status.json',dict(training=[dict(seed=22,saved=1034000,root=str(child))]))
+            p,reused=c.recovery_state(old)
+            self.assertEqual((p['final_deck'],p['development_deck']),(99,88))
+            self.assertEqual(set(reused),{'11-1000000','22-1034000'})
+            self.assertEqual(reused['22-1034000']['path'],str(partial))
+            (old/'final-freeze.json').write_text('{}')
+            with self.assertRaises(ValueError):c.recovery_state(old)
+
+    def test_resume_freeze_keeps_original_decks_budget_and_gates_and_binds_binary(self):
+        from . import learning_campaign as c
+        previous=dict(created=100,deadline=43300,training_deadline=21700,seeds=list(c.SEEDS),stages=list(c.STAGES),
+            workers=20,requested_memory_gib=0,rss_limit_bytes=20*live.GIB,available_floor_bytes=4*live.GIB,
+            disk_floor_bytes=80*live.GIB,development_clusters=128,development_deck=88,final_deck=99,
+            fields=c.FIELDS,hero_rotations=8,gates={'practical_bb100':25},final_stages=[1000000,1400000],
+            final_attempts_per_arm=1,scope='unit fixture, never executed')
+        with tempfile.TemporaryDirectory(dir=live.OUTPUTS) as d:
+            output=Path(d);old=output/'old';old.mkdir();build=output/'build';build.mkdir()
+            source=output/'source';source.mkdir()
+            for seed in c.SEEDS:
+                folder=source/f'seed-{seed}';folder.mkdir();live.atomic(folder/'config.json',{'seed':seed})
+                fixture=dict(format='zoom8-lazy-growth-v1',seed=seed,completed_boundary=1000000,
+                    runtime_allocation_slots=1<<29,game=live.read(live.REPO/'configs/zoom8-selfplay-current.json'),
+                    sizing={},profile={'seed':seed},bucket_sha256={},snapshots=[],raw_proofs={},
+                    native_config_sha256=c.sha(folder/'config.json'))
+                live.atomic(folder/'manifest-1000000.json',fixture)
+            for name in ('train_growth','evaluate_growth','history_audit','evaluate'):
+                (build/f'{name}.exe').write_bytes(name.encode())
+            (old/'release').mkdir();reference=old/'release/train_growth.exe';reference.write_bytes(b'old-reference')
+            previous['files_sha256']={str(reference):c.sha(reference)}
+            baseline=old/'baseline-11';baseline.mkdir()
+            model=live.read(source/'seed-11/manifest-1000000.json')
+            live.atomic(baseline/'manifest.json',model)
+            live.atomic(old/'protocol.json',previous);live.atomic(old/'status.json',dict(training=[]))
+            proof=output/'proof';(proof/'snapshots').mkdir(parents=True)
+            live.atomic(proof/'pipeline-result.json',dict(status='passed',all_raw_average_sums_identical=True,
+                        all_snapshot_metadata_identical=True))
+            live.atomic(proof/'snapshots/result.json',dict(status='passed'))
+            binding=dict(new_executable_sha256=c.sha(build/'train_growth.exe'),old_executable_sha256=c.sha(reference),
+                pipeline_proof_sha256=c.sha(proof/'pipeline-result.json'),
+                benchmark_proof_sha256=c.sha(proof/'snapshots/result.json'))
+            live.atomic(proof/'binary-binding.json',binding)
+            with patch.object(live,'OUTPUTS',output),patch.object(live,'SOURCE',source), \
+                    patch.object(live,'active_run',return_value=None):
+                for name in ('pipeline-result.json','snapshots/result.json'):
+                    path=proof/name;original=path.read_bytes();value=live.read(path);value['changed']=True
+                    live.atomic(path,value)
+                    with self.assertRaisesRegex(ValueError,'proof'):c.freeze(old,build,proof)
+                    path.write_bytes(original)
+                live.atomic(proof/'binary-binding.json',{**binding,'old_executable_sha256':'wrong'})
+                with self.assertRaisesRegex(ValueError,'reference'):c.freeze(old,build,proof)
+                live.atomic(proof/'binary-binding.json',binding)
+                original_exe=(build/'train_growth.exe').read_bytes()
+                (build/'train_growth.exe').write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError,'binary'):c.freeze(old,build,proof)
+                (build/'train_growth.exe').write_bytes(original_exe)
+                new=c.freeze(old,build,proof)
+                p=live.read(new/'protocol.json')
+                for key in ('created','deadline','training_deadline','workers','rss_limit_bytes',
+                            'development_deck','final_deck','gates','final_attempts_per_arm'):
+                    self.assertEqual(p[key],previous[key],key)
+                self.assertIn('11-1000000',p['reused_models'])
+                # A failed launch can resume through its latest successor with
+                # the identical already-proved binary; never through ancestor A.
+                latest=c.freeze(new,build,proof)
+                self.assertEqual(live.read(latest/'protocol.json')['final_deck'],previous['final_deck'])
+                (latest/'final-freeze.json').write_text('{}')
+                with self.assertRaisesRegex(ValueError,'successor'):c.freeze(old,build,proof)
+                with self.assertRaisesRegex(ValueError,'successor'):c.freeze(new,build,proof)
+                with self.assertRaisesRegex(ValueError,'blind'):c.freeze(latest,build,proof)
+
 
 if __name__=='__main__':unittest.main()

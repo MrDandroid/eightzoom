@@ -1,0 +1,74 @@
+{
+  "status": "ENGINEERING_PASS",
+  "scope": "exact snapshot collection acceleration; not policy strength",
+  "raw_output": "E:\\eightzoom\\outputs\\zoom8-cpu-snapshot-1796232786823720800",
+  "median_capture_speedup": 3.3898510733728044,
+  "capture": {
+    "serial": {
+      "seconds": [
+        8.5164939,
+        8.330041,
+        8.4594781
+      ],
+      "median_seconds": 8.4594781,
+      "median_active_cores": 0.9941427659239613
+    },
+    "parallel1": {
+      "seconds": [
+        8.9612825,
+        8.5779301,
+        8.6297973
+      ],
+      "median_seconds": 8.6297973,
+      "median_active_cores": 0.9903716348636482
+    },
+    "parallel20": {
+      "seconds": [
+        2.477809,
+        2.4955309,
+        2.6695185
+      ],
+      "median_seconds": 2.4955309,
+      "median_active_cores": 4.208390014903436
+    }
+  },
+  "capture_peak_guard_charge_bytes": 11035381760,
+  "capture_snapshot_bytes": 188946558,
+  "capture_source_rows": 27200198,
+  "capture_snapshot_sha256": "aac27fc6c7ea5f9fdf4ba1c170d4cfb187973d3d05879f3039eaab5bccee6ee3",
+  "full_pipeline": {
+    "status": "passed",
+    "source": "E:\\eightzoom\\outputs\\zoom8-live-training-campaign-zoom8-live-training-campaign-1796225237368916200-11-1400000\\model\\manifest-1400000.json",
+    "boundary": 1401000,
+    "validation_updates_per_arm": 1000,
+    "workers": 1,
+    "all_raw_average_sums_identical": true,
+    "all_snapshot_metadata_identical": true,
+    "sha256": {
+      "raw": "6ce18c5c01dafd057bf261167c3fd1e691ba6eb42a4aaef9c2461d707c064084",
+      "average": "261305deb2ddcb0545bf62c929b262ee0af2fe91a94db85a8ec81211b3936817",
+      "sums": "c16497ca5064d44705fb9659f1cf78af0194339d3d55dee5ec178d5b4ff5c2b2"
+    }
+  },
+  "binaries": {
+    "old_executable_path": "E:\\eightzoom\\outputs\\zoom8-live-training-campaign-1796225237368916200\\release\\train_growth.exe",
+    "old_executable_sha256": "138d42508f84f2ae0d6ce75c04268bf3930c3d7e7a2a84909252b13135f16d77",
+    "new_executable_path": "E:\\eightzoom\\build\\zoom8-cpu-snapshot-v1\\release\\train_growth.exe",
+    "new_executable_sha256": "2cc45de3e93c815d6f9c848a06f23d9461597cc37513be9aeccb107e2f43a2ff",
+    "new_executable_last_modified": 1796233063.8089619,
+    "pipeline_proof_sha256": "e743329660ca3e82f31313fada09f73e47da0ff1ce891e8f74407c59ebfe73c9",
+    "benchmark_proof_sha256": "c445699880db80acd68175c4abe720d682d10f00054122d0a08e2961627ce1b0",
+    "scope": "binary hashes verified after successful full-pipeline validation; executables not rebuilt or modified during validation"
+  },
+  "validation": {
+    "python_tests": 277,
+    "rust_tests": 101,
+    "independent_reviews": "no remaining important findings"
+  },
+  "original_training_preserved": {
+    "seed11": 1400000,
+    "seed22": 1034000,
+    "seed33": 1000000
+  },
+  "strategy_quality": "not evaluated yet; original blind deck/gates retained"
+}

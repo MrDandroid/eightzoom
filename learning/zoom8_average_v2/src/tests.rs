@@ -222,6 +222,55 @@ fn raw(t: &Trainer<Cards>) -> Vec<(u64, u64, u8, bool, Vec<i32>)> {
     rows.sort();
     rows
 }
+
+#[test]
+fn parallel_capture_is_exact_against_independent_serial_loop() {
+    let base = test_profile(22, 0);
+    let trainer = Trainer::new(base.game.clone(), base.sizing.clone(), Schedule::paper(5),
+                               &Cards, 1 << 20, base.seed);
+    // Empty and postflop-only stores, then mixed preflop/postflop records.
+    let profile = Profile::training(&trainer, "capture-equivalence-fixture", 1000, 1000).unwrap();
+    let dir = std::path::PathBuf::from("E:/eightzoom/outputs/zoom8-validation-tmp")
+        .join(format!("capture-{}-{}",std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir_all(&dir).unwrap();
+    for phase in 0..3 {
+        if phase>0 {
+            for i in 0..8192usize {
+                let count = 1 + i%zoom8_mccfr::game::MAX_ACTIONS;
+                let with_avg = phase==2 && i%3!=0;
+                let slot=trainer.store.infoset((phase*10000+i+1) as u64,(i%169) as u32,
+                                               count,169,with_avg);
+                for (a,r) in trainer.store.regrets(slot).iter().enumerate() {
+                    r.store([REGRET_FLOOR,0,1,i32::MAX][(i+a)%4],Relaxed);
+                }
+                if with_avg {
+                    for a in trainer.store.avg(slot) {a.store(123,Relaxed);}
+                }
+            }
+        }
+        let before=raw(&trainer);
+        let expected=FrozenPolicy::capture_resumed_serial_reference(&trainer,1400000,
+            "capture-equivalence-fixture",&profile,1400000).unwrap();
+        let reference_file=dir.join(format!("reference-{phase}.bin"));
+        let metadata=crate::lazy_average::save_snapshot_new(&reference_file,&expected).unwrap();
+        for workers in [1,4,20] {
+            let actual=rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap().install(||
+                FrozenPolicy::capture_resumed(&trainer,1400000,"capture-equivalence-fixture",
+                                              &profile,1400000).unwrap());
+            assert_eq!(actual.rows,expected.rows);
+            assert_eq!(actual.fingerprint(),expected.fingerprint());
+            let file=dir.join(format!("parallel-{phase}-{workers}.bin"));
+            let got=crate::lazy_average::save_snapshot_new(&file,&actual).unwrap();
+            assert_eq!(got.sha256,metadata.sha256);
+            assert_eq!(fs::read(&file).unwrap(),fs::read(&reference_file).unwrap());
+            fs::remove_file(file).unwrap();
+        }
+        assert_eq!(raw(&trainer),before,"capture must never modify regrets or average counters");
+        fs::remove_file(reference_file).unwrap();
+    }
+    fs::remove_dir(dir).unwrap();
+}
 #[test]
 fn actual_trainer_checkpoint_resume_and_action_query() {
     checkpoint_resume_and_action_query(false);

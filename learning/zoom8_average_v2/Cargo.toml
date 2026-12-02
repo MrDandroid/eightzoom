@@ -13,6 +13,7 @@ path = "src/scale_main.rs"
 [features]
 compact-average = []
 public-state = ["zoom8_mccfr/public-state"]
+capture-audit = []
 
 [dependencies]
 zoom8_mccfr = { path = "../zoom8_mccfr" }
@@ -60,3 +61,8 @@ path = "src/attribute_growth.rs"
 [[bin]]
 name = "history_audit"
 path = "src/history_audit.rs"
+
+[[bin]]
+name = "capture_bench"
+path = "src/capture_bench.rs"
+required-features = ["capture-audit"]
