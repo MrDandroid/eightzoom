@@ -1,92 +1,165 @@
-"""Small native window around the read-only resource calculator."""
+"""Native resource planner with plain-language defaults and optional details."""
 from dataclasses import fields
-import json
 import tkinter as tk
 from tkinter import ttk
 
-from .resource_estimator import Config, GIB, estimate, format_report, host_info
+from .resource_estimator import (Config, GIB, estimate, format_report,
+                                 historical_peak_range, host_info, plain_summary)
+
+LABELS = dict(threads='线程数', slots='策略存储容量', models='同时训练任务数',
+              per_thread_mib='每线程临时预留', history_mib='历史记录预留',
+              io_mib='保存恢复预留', margin_percent='安全余量')
 
 
 class EstimatorWindow:
     def __init__(self, root, config, buckets):
         self.root, self.buckets, self.report = root, buckets, None
+        self.advanced_window = None
+        self.historical = historical_peak_range()
+        self.variables = {f.name: tk.StringVar(root, str(getattr(config, f.name))) for f in fields(Config)}
         root.title('eightzoom · 训练资源估算')
-        root.geometry('1050x790')
-        root.minsize(850, 650)
+        root.geometry('1090x740')
+        root.minsize(940, 660)
         root.configure(background='#f3f5f8')
         style = ttk.Style(root)
         style.theme_use('clam')
         style.configure('.', font=('Microsoft YaHei UI', 10))
         style.configure('TFrame', background='#f3f5f8')
         style.configure('TLabel', background='#f3f5f8')
-        style.configure('Title.TLabel', font=('Microsoft YaHei UI', 19, 'bold'))
-        style.configure('Accent.TButton', foreground='white', background='#2456b8', padding=(16, 9))
+        style.configure('Title.TLabel', font=('Microsoft YaHei UI', 20, 'bold'))
+        style.configure('Number.TLabel', font=('Microsoft YaHei UI', 24, 'bold'), foreground='#2456b8')
+        style.configure('Accent.TButton', foreground='white', background='#2456b8', padding=(14, 10))
         style.map('Accent.TButton', background=[('active', '#1e499e')])
         container = ttk.Frame(root, padding=24)
         container.pack(fill='both', expand=True)
-        ttk.Label(container, text='训练前，先算清楚内存', style='Title.TLabel').pack(anchor='w')
-        ttk.Label(container, text='只读估算工具 · 不启动训练 · 不修改模型或资源限制').pack(anchor='w', pady=(5, 14))
+        ttk.Label(container, text='这套训练设置，需要多少内存？', style='Title.TLabel').pack(anchor='w')
+        ttk.Label(container, text='选择 CPU 用量后点击估算。电脑内存会自动读取，这里不会开始训练。').pack(anchor='w', pady=(6, 12))
         self.host_label = ttk.Label(container, text='正在读取本机信息…')
-        self.host_label.pack(anchor='w', pady=(0, 12))
+        self.host_label.pack(anchor='w', pady=(0, 18))
         body = ttk.Frame(container)
         body.pack(fill='both', expand=True)
         left = ttk.Frame(body, padding=(0, 0, 24, 0))
         left.pack(side='left', fill='y')
         right = ttk.Frame(body)
         right.pack(side='left', fill='both', expand=True)
-        self.variables = {field.name: tk.StringVar(root, str(getattr(config, field.name)))
-                          for field in fields(Config)}
-        rows = [('threads', '每个模型的线程数', '0 或 -1 = 本机可用最大值'),
-                ('slots', '策略表容量（slots）', '同一模型各线程共享这张表'),
-                ('models', '同时训练的独立模型数', '当前三个种子依次运行，填 1'),
-                ('per_thread_mib', '每线程临时预留（MiB）', '规划假设，尚未实测多线程'),
-                ('history_mib', '历史／快照预留（MiB）', '每模型；长训练可能超过此值'),
-                ('io_mib', '保存恢复预留（MiB）', '每模型；不是额外复制整个策略表'),
-                ('margin_percent', '额外安全余量（%）', '应用于上述容量与预留合计')]
-        self.inputs = {}
-        for row, (name, label, hint) in enumerate(rows):
-            ttk.Label(left, text=label).grid(row=row*3, column=0, sticky='w')
-            if name == 'slots':
-                widget = ttk.Combobox(left, textvariable=self.variables[name], state='readonly',
-                                      values=[str(1 << n) for n in range(26, 34)], width=25)
-            else:
-                widget = ttk.Entry(left, textvariable=self.variables[name], width=27)
-            widget.grid(row=row*3+1, column=0, sticky='ew', pady=(3, 2))
-            ttk.Label(left, text=hint, foreground='#596579', font=('Microsoft YaHei UI', 9)).grid(
-                row=row*3+2, column=0, sticky='w', pady=(0, 9))
-            self.inputs[name] = widget
-        self.calculate_button = ttk.Button(left, text='计算内存', command=self.calculate, style='Accent.TButton')
-        self.calculate_button.grid(row=22, column=0, sticky='ew', pady=(8, 7))
-        self.copy_button = ttk.Button(right, text='复制完整结果', command=self.copy, state='disabled')
-        self.copy_button.pack(anchor='e', pady=(0, 8))
-        self.status = tk.StringVar(root, '选择参数后点击计算。')
-        ttk.Label(right, textvariable=self.status, wraplength=620, foreground='#2456b8').pack(anchor='w', pady=(0, 8))
+        ttk.Label(left, text='1. 使用多少 CPU？').pack(anchor='w')
+        self.cpu_choice = ttk.Combobox(left, state='readonly', width=32)
+        self.cpu_choice.pack(fill='x', pady=(6, 4))
+        self.cpu_choice.bind('<<ComboboxSelected>>', self._choose_cpu)
+        ttk.Label(left, text='当前训练只开放 1 线程。\n其他选项可以先估算预算。', foreground='#596579').pack(anchor='w', pady=(0, 20))
+        ttk.Label(left, text='2. 同时训练几个任务？').pack(anchor='w')
+        self.model_choice = ttk.Combobox(left, state='readonly', width=32)
+        self.model_choice.pack(fill='x', pady=(6, 4))
+        self.model_choice.bind('<<ComboboxSelected>>', self._choose_models)
+        ttk.Label(left, text='依次训练只需算 1 个任务。\n多个任务各自需要一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 20))
+        ttk.Label(left, text='3. 策略存储容量').pack(anchor='w')
+        self.capacity_choice = ttk.Combobox(left, state='readonly', width=32)
+        self.capacity_choice.pack(fill='x', pady=(6, 4))
+        self.capacity_choice.bind('<<ComboboxSelected>>', self._choose_capacity)
+        ttk.Label(left, text='先保持当前容量即可。\n扩大容量不代表 AI 已经更强。', foreground='#596579').pack(anchor='w', pady=(0, 20))
+        self.calculate_button = ttk.Button(left, text='估算内存', command=self.calculate, style='Accent.TButton')
+        self.calculate_button.pack(fill='x', pady=(8, 8))
+        ttk.Button(left, text='高级设置（通常不用改）', command=self.show_advanced).pack(fill='x')
+        self.copy_button = ttk.Button(left, text='复制中文结果', command=self.copy, state='disabled')
+        self.copy_button.pack(fill='x', pady=(8, 0))
+        self.status = tk.StringVar(root, '预算估算，尚未实测。')
+        ttk.Label(right, textvariable=self.status, wraplength=650, foreground='#2456b8').pack(anchor='w')
+        self.peak_label = ttk.Label(right, text='—', style='Number.TLabel')
+        self.peak_label.pack(anchor='w', pady=(5, 2))
+        ttk.Label(right, text='建议为这套训练设置预留的内存，包含安全余量。').pack(anchor='w', pady=(0, 10))
+        self.summary_label = ttk.Label(right, text='', wraplength=650)
+        self.summary_label.pack(anchor='w', pady=(0, 12))
         box = ttk.Frame(right)
         box.pack(fill='both', expand=True)
         self.output = tk.Text(box, wrap='word', state='disabled', background='white', foreground='#17263e',
-                              relief='flat', padx=16, pady=14, font=('Microsoft YaHei UI', 10), width=50)
+                              relief='flat', padx=15, pady=12, font=('Microsoft YaHei UI', 10), width=54, height=12)
         scrollbar = ttk.Scrollbar(box, command=self.output.yview)
         self.output.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side='right', fill='y')
         self.output.pack(fill='both', expand=True)
+        ttk.Button(right, text='查看技术明细', command=self.show_details).pack(anchor='e', pady=(8, 0))
         root.bind('<Return>', lambda event: self.calculate())
         self.calculate()
 
+    def _sync_choices(self, host):
+        self.cpu_options = {'全部可用 CPU（%s 线程）' % host.cpus: 0,
+                            '一半线程（%s 线程）' % max(1, host.cpus//2): max(1, host.cpus//2),
+                            '当前训练方式（1 线程）': 1}
+        self.model_options = {'依次训练（每次 1 个，当前方式）': 1, '同时训练 2 个任务': 2, '同时训练 3 个任务': 3}
+        self.capacity_options = {'保持当前模型容量': 1 << 29, '扩大到当前的 2 倍（仅估算）': 1 << 30,
+                                 '扩大到当前的 4 倍（仅估算）': 1 << 31}
+        for key, widget, options in [('threads', self.cpu_choice, self.cpu_options),
+                                     ('models', self.model_choice, self.model_options),
+                                     ('slots', self.capacity_choice, self.capacity_options)]:
+            value = int(self.variables[key].get())
+            if key == 'threads' and value == -1:
+                value = 0
+            choice = next((name for name, number in options.items() if number == value), None)
+            if key == 'threads' and value == 1:
+                choice = '当前训练方式（1 线程）'
+            if choice is None:
+                choice = '自定义设置（见高级设置）'
+                options[choice] = value
+            widget.configure(values=list(options))
+            widget.set(choice)
+
+    def _choose_cpu(self, event=None):
+        self.variables['threads'].set(str(self.cpu_options[self.cpu_choice.get()]))
+        self._changed()
+
+    def _choose_models(self, event=None):
+        self.variables['models'].set(str(self.model_options[self.model_choice.get()]))
+        self._changed()
+
+    def _choose_capacity(self, event=None):
+        self.variables['slots'].set(str(self.capacity_options[self.capacity_choice.get()]))
+        self._changed()
+
+    def _changed(self):
+        self.report = None
+        self.copy_button.configure(state='disabled')
+        self.peak_label.configure(text='待估算')
+        self.summary_label.configure(text='当前设置的结果尚未计算。')
+        self.status.set('设置已变更，点击“估算内存”刷新结果。')
+        self._write('点击左侧“估算内存”，查看当前设置的中文说明。')
+
     def calculate(self):
         try:
-            config = Config(**{key: int(value.get().strip()) for key, value in self.variables.items()})
+            numbers = {}
+            for key, value in self.variables.items():
+                try:
+                    numbers[key] = int(value.get().strip())
+                except ValueError:
+                    raise ValueError(f'{LABELS[key]}请填写整数。') from None
+            config = Config(**numbers)
             host = host_info(self.buckets)
             result = estimate(config, host)
         except (ValueError, OSError) as exc:
             self.report = None
             self.copy_button.configure(state='disabled')
-            self.status.set('参数或数据不完整，请修改后重新计算。')
-            self._write(str(exc))
+            self.status.set('参数需要修改，尚未生成预算估算。')
+            self.peak_label.configure(text='—')
+            self.summary_label.configure(text='请检查高级设置，修正后重新估算。')
+            message = str(exc)
+            for key, label in LABELS.items():
+                message = message.replace(key, label)
+            self._write(message)
             return
         self.report = result
-        self.host_label.configure(text=f'本机可用 CPU：{host.cpus}　总内存：{host.total_bytes/GIB:.2f} GiB　当前可用：{host.available_bytes/GIB:.2f} GiB')
-        self.status.set(f"规划峰值合计 {result['planning_peak_all_models_bytes']/GIB:.2f} GiB · 含假设与余量，不是保证上限")
-        self._write(format_report(result))
+        self._sync_choices(host)
+        self.host_label.configure(text=f'你的电脑：{host.cpus} 个可用 CPU 线程 · 总内存 {host.total_bytes/GIB:.1f} G · 现在可用 {host.available_bytes/GIB:.1f} G')
+        self.status.set('预算估算 · 不是已经消耗的内存')
+        self.peak_label.configure(text=f"约 {result['planning_peak_all_models_bytes']/GIB:.1f} G")
+        if not result['production_entry_compatible']:
+            conclusion = '所选组合目前只能先估算，当前训练入口还不能直接采用。'
+        elif result['owned_budget_exceeded']:
+            conclusion = '保守预算超过当前 14 G 保护线，需要先校准实际用量。'
+        elif result['available_ram_shortfall_bytes']:
+            conclusion = '按保守预算，需先腾出更多可用内存。'
+        else:
+            conclusion = '按本次预算，内存余量够用；实际启动仍需检查。'
+        self.summary_label.configure(text=conclusion)
+        self._write(plain_summary(result, self.historical))
         self.copy_button.configure(state='normal')
 
     def _write(self, text):
@@ -98,8 +171,50 @@ class EstimatorWindow:
     def copy(self):
         if self.report is not None:
             self.root.clipboard_clear()
-            self.root.clipboard_append(json.dumps(self.report, ensure_ascii=False, indent=2))
-            self.status.set('已复制完整 JSON 结果；未启动训练。')
+            self.root.clipboard_append(plain_summary(self.report, self.historical))
+            self.status.set('已复制中文说明；未启动训练。')
+
+    def show_advanced(self):
+        if self.advanced_window is not None and self.advanced_window.winfo_exists():
+            self.advanced_window.lift()
+            return
+        window = self.advanced_window = tk.Toplevel(self.root)
+        window.title('高级设置 · 只影响估算')
+        panel = ttk.Frame(window, padding=20)
+        panel.pack(fill='both', expand=True)
+        ttk.Label(panel, text='这些是预算假设。修改不会改变正式训练配置。').grid(row=0, column=0, columnspan=2, pady=(0, 12))
+        local = {}
+        original_values = {key: value.get() for key, value in self.variables.items()}
+        for row, (key, original) in enumerate(self.variables.items(), 1):
+            local[key] = tk.StringVar(window, original.get())
+            unit = '（MiB）' if key.endswith('_mib') else '（%）' if key == 'margin_percent' else ''
+            ttk.Label(panel, text=LABELS[key]+unit).grid(row=row, column=0, sticky='w', pady=5)
+            ttk.Entry(panel, textvariable=local[key], width=25).grid(row=row, column=1, pady=5)
+
+        def apply():
+            for key, value in local.items():
+                # Preserve newer main-screen choices when this nonmodal dialog
+                # has not edited the corresponding field.
+                if value.get() != original_values[key]:
+                    self.variables[key].set(value.get())
+            self.calculate()
+            if self.report is not None:
+                window.destroy()
+        ttk.Button(panel, text='应用并重新估算', command=apply, style='Accent.TButton').grid(row=9, column=0, columnspan=2, sticky='ew', pady=(12, 0))
+
+    def show_details(self):
+        if self.report is None:
+            return
+        window = tk.Toplevel(self.root)
+        window.title('计算细节 · 技术参考')
+        window.geometry('850x660')
+        text = tk.Text(window, wrap='word', padx=15, pady=15, font=('Microsoft YaHei UI', 10))
+        bar = ttk.Scrollbar(window, command=text.yview)
+        text.configure(yscrollcommand=bar.set)
+        bar.pack(side='right', fill='y')
+        text.pack(fill='both', expand=True)
+        text.insert('1.0', format_report(self.report))
+        text.configure(state='disabled')
 
 
 def run(config, buckets):

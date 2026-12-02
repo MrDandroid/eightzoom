@@ -46,3 +46,11 @@ Native screenshot inspection found the initial bottom Copy button clipped; moved
 Fixed a real Windows CLI encoding failure exposed by the first post-implementation test run: UTF-8 parent initially received GBK from the child. CLI now sets UTF-8 explicitly; subprocess JSON test passed. No training, allocation of large tables, downloads, paid services or authorization changes.
 
 Independent focused code review completed: no actionable correctness issues in geometry, u64 sums, CPU resolution, validation or upper-bound disclosures. No production training changes are included.
+
+## Plain-language revision after user feedback
+
+User could not understand the original controls/results. Main screen now uses named CPU, independent-task and capacity presets. Internal numeric fields moved to an optional Advanced window. Large headline shows recommended training reservation; Chinese explanation separates installed/free RAM, startup reservation, historic actual consumption and existing process limits. Copy produces Chinese prose; unchanged technical report remains behind Details. Launcher defaults to the currently supported one-worker mode. Estimation math and permissions are unchanged.
+
+Tests added before presentation changes verified the missing summaries and old JSON-copy behavior failed. Parameter changes clear stale results. Independent follow-up review found Advanced could overwrite a newer main-screen selection; reproduced using real Tk controls, then fixed by applying only fields actually edited in that dialog. Regression keeps the new CPU setting while updating a separate history allowance.
+
+Final related Python suite:72 passed (18 calculator/UI tests plus54 existing controller/audit tests). Native screenshots verified all basic controls, Chinese explanation and Details button are visible; launcher opens the simplified screen. Historic13.0–13.3GiB rounded measurements are read from the existing resource report, not inferred from the new estimate. No training or model changes.

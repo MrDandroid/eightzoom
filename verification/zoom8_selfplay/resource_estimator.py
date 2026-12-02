@@ -158,6 +158,63 @@ def format_report(r):
     return '\n'.join(lines)
 
 
+def historical_peak_range():
+    """Existing measured data for explanation only, never used as a peak bound."""
+    source = REPO / 'experiments/zoom8-next-training-resources-v1/resource-plan.json'
+    try:
+        values = json.loads(source.read_text(encoding='utf-8'))['measured']['current1m_training_peak_rss_bytes'].values()
+        values = [int(v) for v in values]
+        if values and min(values) > 0:
+            return min(values), max(values)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def plain_summary(r, historical=None):
+    """Explain the same calculation without exposing storage internals."""
+    def g(value):
+        return f'{value / GIB:.1f} G'
+    config = r['config']
+    lines = [
+        f"这套设置：{r['resolved_threads_per_model']} 个线程，同时训练 {config['models']} 个任务。",
+        f"建议预留约 {g(r['planning_peak_all_models_bytes'])} 内存给训练。",
+        '这是预算估算，不是已经消耗的内存，也不是实际最高用量的保证。',
+        '', '你的电脑现在够不够？',
+        f"电脑总内存：{g(r['host']['total_bytes'])}；现在可用：{g(r['host']['available_bytes'])}。",
+        f"开始前建议至少空出 {g(r['required_available_with_floor_bytes'])}。",
+        f"这个数字已包含系统预留和现有启动检查，不需要再加一次 {g(r['available_ram_floor_bytes'])}。",
+    ]
+    if r['available_ram_shortfall_bytes']:
+        lines.append(f"按这套保守预算，还需腾出约 {g(r['available_ram_shortfall_bytes'])}；不是要求另外购买这么多内存。")
+    else:
+        lines.append('按这套保守预算，目前可用内存够用。')
+    lines += ['', '目前能不能直接按这个方案训练？']
+    reasons = []
+    if r['resolved_threads_per_model'] != 1:
+        reasons.append('当前训练程序尚未开放多线程；这里先比较预算，实际仍是单线程。')
+    if config['models'] != 1:
+        reasons.append('当前训练流程是一个任务结束后再跑下一个，同时训练多个任务还未开放。')
+    if config['slots'] > 1 << 29:
+        reasons.append('你选择了更大的策略存储容量，当前训练入口还未开放该容量。')
+    elif config['slots'] < 1 << 29:
+        reasons.append('你选择了比当前模型更小的容量，还需核对已有检查点能否装入。')
+    if r['owned_budget_exceeded']:
+        reasons.append(f"估算值超过当前训练的 {g(r['owned_process_budget_bytes'])} 保护线；尚不能按这个预算放行。")
+        reasons.append('保护线是之前给训练程序设的限额，不是电脑的总内存；本次估算不会自动提高它。')
+    if reasons:
+        lines += reasons
+        lines.append('这不等于电脑一定跑不了；需要校准实际用量，并处理相应的程序限制。')
+    else:
+        lines.append('上述线程和容量符合现有入口限制；实际启动仍由训练程序做检查。')
+    if historical:
+        lines += ['', f'上一轮实际训练峰值约 {g(historical[0])}～{g(historical[1])}。',
+                  '那次策略表还没有填满；这里按完整容量和额外余量预留，所以数字更高。']
+    lines += ['', '点击估算不会开始训练，也不会更改训练保护线。',
+              '内存数字统一按 1024 进制显示（GiB，页面简称 G）。']
+    return '\n'.join(lines)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--json', action='store_true')

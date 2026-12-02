@@ -90,6 +90,32 @@ class ResourceEstimatorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.host_info(m.REPO / 'configs')
 
+    def test_plain_summary_explains_estimate_and_actual_consumption_separately(self):
+        m = self.module()
+        r = m.estimate(m.Config(threads=1), self.host(m))
+        text = m.plain_summary(r, historical=(13*m.GIB, int(13.4*m.GIB)))
+        self.assertIn('建议预留', text)
+        self.assertIn('上一轮实际训练', text)
+        self.assertIn('不是已经消耗', text)
+        self.assertNotIn('u64', text)
+        self.assertNotIn('slots', text)
+
+    def test_plain_summary_names_all_actual_blockers(self):
+        m = self.module()
+        r = m.estimate(m.Config(threads=20), self.host(m))
+        text = m.plain_summary(r)
+        self.assertIn('尚未开放多线程', text)
+        self.assertIn('14.0 G', text)
+        self.assertNotIn('保证能运行', text)
+
+    def test_plain_summary_distinguishes_free_ram_from_installed_ram(self):
+        m = self.module()
+        host = m.HostInfo(20, 32*m.GIB, 10*m.GIB, 276806192)
+        r = m.estimate(m.Config(threads=1), host)
+        text = m.plain_summary(r)
+        self.assertIn('还需腾出', text)
+        self.assertIn('不是要求另外购买', text)
+
 
 class ResourceEstimatorGuiTests(unittest.TestCase):
     def setUp(self):
@@ -113,7 +139,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         self.assertGreater(w.report['planning_peak_per_model_bytes'], first['planning_peak_per_model_bytes'])
         self.assertEqual(w.report['array_capacity_per_model_bytes'], first['array_capacity_per_model_bytes'])
         self.assertFalse(w.report['training_started'])
-        self.assertIn('不是保证上限', w.status.get())
+        self.assertIn('预算估算', w.status.get())
 
     def test_bad_input_clears_previous_report_and_disables_copy(self):
         w = self.window
@@ -122,7 +148,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         w.calculate_button.invoke()
         self.assertIsNone(w.report)
         self.assertEqual(str(w.copy_button['state']), 'disabled')
-        self.assertIn('models', w.output.get('1.0', 'end'))
+        self.assertIn('同时训练任务数', w.output.get('1.0', 'end'))
 
     def test_copy_uses_last_result_without_touching_system_clipboard_in_test(self):
         from unittest.mock import patch
@@ -130,9 +156,41 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         with patch.object(self.root, 'clipboard_clear') as clear, patch.object(self.root, 'clipboard_append') as append:
             w.copy_button.invoke()
         clear.assert_called_once()
-        result = json.loads(append.call_args.args[0])
-        self.assertEqual(result, w.report)
-        self.assertFalse(result['launch_authorized'])
+        result = append.call_args.args[0]
+        self.assertIn('建议预留', result)
+        self.assertIn('不是已经消耗', result)
+        self.assertFalse(result.startswith('{'))
+
+    def test_advanced_settings_are_not_on_the_main_screen(self):
+        self.assertEqual(self.window.advanced_window, None)
+        self.assertIn('全部', self.window.cpu_choice['values'][0])
+        self.assertNotIn('slots', self.window.output.get('1.0', 'end'))
+
+    def test_changing_cpu_selection_clears_stale_result(self):
+        w = self.window
+        self.assertIsNotNone(w.report)
+        w.cpu_choice.set('当前训练方式（1 线程）')
+        w._choose_cpu()
+        self.assertIsNone(w.report)
+        self.assertEqual(str(w.copy_button['state']), 'disabled')
+        w.calculate_button.invoke()
+        self.assertEqual(w.report['resolved_threads_per_model'], 1)
+
+    def test_advanced_apply_keeps_newer_main_screen_cpu_selection(self):
+        w = self.window
+        w.variables['threads'].set('1')
+        w.calculate_button.invoke()
+        w.show_advanced()
+        panel = w.advanced_window.winfo_children()[0]
+        history = panel.grid_slaves(row=5, column=1)[0]
+        history.delete(0, 'end')
+        history.insert(0, '3072')
+        w.cpu_choice.set(w.cpu_choice['values'][0])
+        w._choose_cpu()
+        apply_button = panel.grid_slaves(row=9, column=0)[0]
+        apply_button.invoke()
+        self.assertEqual(w.report['config']['threads'], 0)
+        self.assertEqual(w.report['config']['history_mib'], 3072)
 
 
 if __name__ == '__main__':
