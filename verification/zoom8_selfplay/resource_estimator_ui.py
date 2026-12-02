@@ -46,7 +46,7 @@ class EstimatorWindow:
         self.cpu_choice = ttk.Combobox(left, state='readonly', width=32)
         self.cpu_choice.pack(fill='x', pady=(6, 4))
         self.cpu_choice.bind('<<ComboboxSelected>>', self._choose_cpu)
-        ttk.Label(left, text='当前训练只开放 1 线程。\n其他选项可以先估算预算。', foreground='#596579').pack(anchor='w', pady=(0, 20))
+        ttk.Label(left, text='这里的线程设置同时用于\n内存估算和正式训练。', foreground='#596579').pack(anchor='w', pady=(0, 20))
         ttk.Label(left, text='2. 同时训练几个任务？').pack(anchor='w')
         self.model_choice = ttk.Combobox(left, state='readonly', width=32)
         self.model_choice.pack(fill='x', pady=(6, 4))
@@ -56,7 +56,7 @@ class EstimatorWindow:
         ttk.Label(left, text='自动沿用当前训练配置。\n无需填写策略表大小。\n磁盘剩余空间单独显示。', foreground='#596579').pack(anchor='w', pady=(6, 20))
         self.calculate_button = ttk.Button(left, text='估算内存', command=self.calculate, style='Accent.TButton')
         self.calculate_button.pack(fill='x', pady=(8, 8))
-        self.start_button = ttk.Button(left, text='开始正式续训（1 线程）', command=self.start_training, style='Accent.TButton')
+        self.start_button = ttk.Button(left, text='按所选线程开始正式续训', command=self.start_training, style='Accent.TButton')
         self.start_button.pack(fill='x', pady=(0, 8))
         ttk.Button(left, text='高级设置（通常不用改）', command=self.show_advanced).pack(fill='x')
         self.copy_button = ttk.Button(left, text='复制中文结果', command=self.copy, state='disabled')
@@ -164,11 +164,13 @@ class EstimatorWindow:
         from .live_training import start_background
         from .training_progress import TrainingProgressWindow
         try:
-            run = start_background()
+            if int(self.variables['models'].get()) != 1:
+                raise ValueError('正式训练目前一次运行一个任务，请选择“依次训练”。')
+            run = start_background(int(self.variables['threads'].get()))
         except (OSError, ValueError, RuntimeError) as exc:
             self.status.set('训练未启动：'+str(exc))
             return
-        self.status.set('正式续训使用已验收的1线程；资源估算设置不会更改训练配置。')
+        self.status.set('已按所选线程请求续训；实际线程数由训练进程确认并显示。')
         TrainingProgressWindow(self.root, run)
 
     def copy(self):

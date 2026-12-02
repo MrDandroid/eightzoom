@@ -1,4 +1,4 @@
-"""Actual single-worker native continuation, with durable status and resource guards."""
+"""Actual configured-worker native continuation, with status and resource guards."""
 import contextlib
 import json
 import os
@@ -45,6 +45,21 @@ def resource_stop(rss, available, free):
     return None
 
 
+def resolve_workers(threads, available=None):
+    if available is None:
+        available = psutil.cpu_count(logical=True) or 1
+        try:
+            available = min(available, len(psutil.Process().cpu_affinity()) or available)
+        except (AttributeError, NotImplementedError, psutil.Error):
+            pass
+    if type(threads) is not int or threads < -1:
+        raise ValueError('线程数必须为整数，0/-1 表示全部可用线程')
+    workers = available if threads in (0, -1) else threads
+    if not 1 <= workers <= available:
+        raise ValueError(f'线程数必须在 1 到 {available} 之间')
+    return workers
+
+
 def validate_source(source, seed, expected_game):
     if (source.get('format') != 'zoom8-lazy-growth-v1' or source.get('seed') != seed
             or source.get('completed_boundary', 0) < 1000000
@@ -54,7 +69,11 @@ def validate_source(source, seed, expected_game):
 
 
 def apply_event(state, event):
-    if event.get('event') == 'live-stage':
+    if event.get('event') == 'live-runtime':
+        if event.get('workers') != state['requested_workers']:
+            raise ValueError('Actual native worker count does not match requested configuration')
+        state.update(workers=event['workers'], workers_verified=True)
+    elif event.get('event') == 'live-stage':
         stage = event['stage']
         state['stage'] = stage
         state['state'] = ('training' if stage == 'training' else 'saving' if stage in
@@ -97,22 +116,34 @@ def source_manifest():
     return SOURCE/'seed-11/manifest.json'
 
 
-def start_background():
+def start_background(threads=None):
     CONTROL.mkdir(exist_ok=True)
     existing = active_run()
     if existing:
+        if threads is not None:
+            current = read(existing/'status.json')
+            if current.get('requested_workers', current.get('workers')) != resolve_workers(threads):
+                raise RuntimeError('当前任务线程数不同，请先保存后停止，再按新设置启动。')
         return existing
+    if threads is None:
+        try:
+            threads = read(CONTROL/'settings.json')['threads']
+        except (OSError, ValueError, KeyError):
+            threads = 0
+    workers = resolve_workers(threads)
     if not EXE.is_file():
         raise RuntimeError('Native Release trainer is not built')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
     selected = source_manifest()
     initial = read(selected)['completed_boundary']
-    atomic(root/'source.json', dict(manifest=str(selected)))
+    atomic(root/'source.json', dict(manifest=str(selected), workers=workers, requested_threads=threads))
+    atomic(CONTROL/'settings.json', dict(threads=threads))
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
                                    initial_iteration=initial, last_saved_iteration=initial,
                                    last_saved_manifest=str(selected),
-                                   additional_iterations=0, workers=1, seed=11, started=time.time()))
+                                   additional_iterations=0, workers=None, requested_workers=workers,
+                                   workers_verified=False, seed=11, started=time.time()))
     with (root/'controller.log').open('xb') as log:
         proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-u', '-m',
                                  'verification.zoom8_selfplay.live_training', str(root)],
@@ -156,7 +187,9 @@ def run(root):
     try:
         with controller_lock():
             atomic(CURRENT, dict(root=str(root), pid=os.getpid(), created=psutil.Process().create_time()))
-            source_file = Path(read(root/'source.json')['manifest'])
+            request = read(root/'source.json')
+            source_file = Path(request['manifest'])
+            workers = resolve_workers(request['workers'])
             source = read(source_file)
             validate_source(source, 11, read(REPO/'configs/zoom8-selfplay-current.json'))
             training = root/'model'
@@ -169,7 +202,8 @@ def run(root):
                           iteration=source['completed_boundary'], last_saved_iteration=source['completed_boundary'],
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
                           stage='verifying_inputs', rss_peak_bytes=0, target_mode='until_stop_or_resource_limit')
-            atomic(root/'run-config.json', dict(source=str(source_file), workers=1, seed=11,
+            atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
+                   requested_threads=request['requested_threads'], seed=11,
                    allocation_slots=1 << 29, rss_limit=14*GIB, available_floor=4*GIB,
                    disk_floor=80*GIB, disk_policy='latest_user_available_disk_instruction',
                    source_manifest_sha256=sha(source_file), native_executable_sha256=sha(executable),
@@ -182,7 +216,7 @@ def run(root):
             while not (root/'STOP').exists():
                 command = [str(executable), '--seed', '11', '--target', '100000000', '--buckets', str(BUCKETS),
                            '--out-dir', str(training), '--resume', '--temporal', '--allocation-slots', str(1 << 29),
-                           '--seconds', '36000', '--live-stop', str(root/'STOP')]
+                           '--seconds', '36000', '--live-stop', str(root/'STOP'), '--threads', str(workers)]
                 index = status.get('sessions', 0)+1
                 status.update(sessions=index, state='loading', stage='verifying_inputs')
                 atomic(status_path, status)
@@ -194,8 +228,12 @@ def run(root):
                     proc = subprocess.Popen(command, cwd=REPO, stdout=out, stderr=err,
                                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
                     tree = ProcessTree(proc)
+                    previous_cpu, previous_clock = 0., time.monotonic()
                     while True:
                         sample = tree.sample()
+                        clock = time.monotonic()
+                        cores = max(0., sample['cpu_seconds']-previous_cpu)/max(.001, clock-previous_clock)
+                        previous_cpu, previous_clock = sample['cpu_seconds'], clock
                         measured = sample['rss'] + psutil.Process().memory_info().rss
                         # Charge additional UI headroom against the unchanged owned-process guard.
                         charge = measured + 128*MIB
@@ -204,7 +242,8 @@ def run(root):
                         status.update(updated=time.time(), rss_bytes=measured, guard_charge_bytes=charge,
                                       rss_peak_bytes=max(status['rss_peak_bytes'], measured),
                                       available_ram_bytes=available, disk_free_bytes=free,
-                                      native_pid=proc.pid, cpu_seconds_this_session=sample['cpu_seconds'])
+                                      native_pid=proc.pid, cpu_seconds_this_session=sample['cpu_seconds'],
+                                      cpu_cores_sampled=cores)
                         with stderr.open('rb') as logs:
                             logs.seek(cursor)
                             for line in logs:

@@ -34,3 +34,13 @@ No strategy-quality acceptance gates are relaxed. Training progress alone is not
 ## Known operational limits
 
 Only the verified single-worker configuration is admitted. The table allocation remains2^29 slots. Live mode saves at75%arena occupancy, before the inherited80%hard guard, or after50knew iterations, and resumes periodic checkpoints automatically. Capacity/memory/user stops are terminal and visible. Resource hard stops retain the last durable checkpoint; uncommitted updates can be lost. No claim of unlimited training,20worker correctness, full-growth memory bound, independent payoff improvement, or human strength.
+
+## Thread-selection correction (supersedes single-worker-only UI wiring)
+
+User explicitly selected0/all20 and rejected the formal button's fixed1worker behavior. Old job was gracefully stopped and saved1,015,000 iterations. Live mode now accepts `--threads`;0/-1 resolve to host parallelism, while legacy commands still require1. UI passes the selected value. Worker count is emitted from inside the real Rayon pool, checked against the request by the controller, displayed separately from the request, and recorded in live manifests/session metadata. New checkpoints can mix historical1worker learning with a documented20worker continuation; parallel scheduling is not bitwise reproducible.
+
+Before implementation, tests reproduced missing native resolution, missing actual-worker verification and GUI not forwarding0. Added20thread atomic-add exact-count and bounded shared-trainer invariants across3seeds. An initial river-visit assertion was invalid for40random short-stack iterations, where every hand may end before a river decision; replaced with guaranteed root visitation. No poker/update algorithm changed. Full relevant Rust128/Python86 tests passed; Release built. Independent focused review found no actionable issues in current thread forwarding/source/guard behavior.
+
+Actual20worker native smoke: `E:/eightzoom/outputs/zoom8-live20-smoke-1796209926350829400/result.json`: native pool reported20, completed1000, saved on STOP, resumed2000; original raw checksum unchanged. This remains a bounded engineering check, not playing-strength evidence.
+
+New actual run: `E:/eightzoom/outputs/zoom8-live-training-1796210073905874400`, started from durably saved1,015,000. Observed requested20, native-confirmed20, workers_verified=true; entered self-play and completed1,017,000 at observation. Existing14GiB aggregate charge,4GiB available-RAM and80GiB free-disk protections preserved. Multi-thread long-run correctness/performance remains empirically bounded by these checks; no convergence or strength claims.

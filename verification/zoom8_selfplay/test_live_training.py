@@ -16,6 +16,23 @@ class LiveTrainingTests(unittest.TestCase):
         self.assertEqual(m.resource_stop(10*m.GIB, 4*m.GIB-1, 200*m.GIB), 'available_ram_below4GiB')
         self.assertEqual(m.resource_stop(10*m.GIB, 8*m.GIB, 80*m.GIB-1), 'disk_below80GiB')
 
+    def test_auto_thread_selection_resolves_to_available_cpu_count(self):
+        m = self.module()
+        self.assertEqual(m.resolve_workers(0, 20), 20)
+        self.assertEqual(m.resolve_workers(-1, 20), 20)
+        self.assertEqual(m.resolve_workers(4, 20), 4)
+        with self.assertRaises(ValueError):
+            m.resolve_workers(21, 20)
+
+    def test_actual_native_pool_must_match_requested_workers(self):
+        m = self.module()
+        state = dict(requested_workers=20, workers=None)
+        m.apply_event(state, dict(event='live-runtime', workers=20))
+        self.assertEqual(state['workers'], 20)
+        self.assertTrue(state['workers_verified'])
+        with self.assertRaises(ValueError):
+            m.apply_event(state, dict(event='live-runtime', workers=1))
+
     def test_loading_status_never_invents_training_progress(self):
         m = self.module()
         state = dict(iteration=1000000, initial_iteration=1000000, last_saved_iteration=1000000)

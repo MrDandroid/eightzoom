@@ -2,7 +2,8 @@
 
 Array geometry follows pinned blueprint::Store and ResidentSnapshots. Thread,
 history, I/O and allocator allowances are planning assumptions, not measured
-upper bounds. The current production entry point remains single-threaded.
+upper bounds. Live continuation accepts the selected worker count; legacy
+commands retain their original single-worker behavior.
 """
 import argparse
 from dataclasses import asdict, dataclass
@@ -90,7 +91,7 @@ def estimate(config, host):
     # not an exact allocation total or a promise that all other checks pass.
     gate = store * 2 + 4 * GIB
     required_available = max(total, gate * config.models) + 4 * GIB
-    admitted = (workers == 1 and config.models == 1
+    admitted = (workers <= host.cpus and config.models == 1
                 and config.slots in (1 << 26, 1 << 27, 1 << 28, 1 << 29))
     return {
         'format': 'zoom8-readonly-resource-estimate-v1',
@@ -122,7 +123,7 @@ def estimate(config, host):
             '每线程临时空间、历史快照/归档和 I/O 预留为假设；未实测多线程峰值。',
             '归档、临时对象及分配器可能超出预留；该结果不是严格内存上界。',
             '保存恢复峰值包含在预留及余量中，需真实工作负载验证。',
-            '0/-1 自动线程仅用于本估算器；正式训练入口仍固定 1 个工作线程。',
+            '0/-1 表示全部可用线程；正式续训会从训练进程核对实际线程数。',
             '容量更大不代表支持更多迭代或已经获准训练；现有权限和保护线保持不变。',
         ],
         'guaranteed_upper_bound': False,
@@ -196,8 +197,8 @@ def plain_summary(r, historical=None):
         lines.append('按这套保守预算，目前可用内存够用。')
     lines += ['', '目前能不能直接按这个方案训练？']
     reasons = []
-    if r['resolved_threads_per_model'] != 1:
-        reasons.append('当前训练程序尚未开放多线程；这里先比较预算，实际仍是单线程。')
+    if r['resolved_threads_per_model'] > r['host']['cpus']:
+        reasons.append('所选线程数超过本机可用线程数，当前机器不能直接采用。')
     if config['models'] != 1:
         reasons.append('当前训练流程是一个任务结束后再跑下一个，同时训练多个任务还未开放。')
     if config['slots'] > 1 << 29:
@@ -212,6 +213,8 @@ def plain_summary(r, historical=None):
         lines.append('这不等于电脑一定跑不了；需要校准实际用量，并处理相应的程序限制。')
     else:
         lines.append('上述线程和容量符合现有入口限制；实际启动仍由训练程序做检查。')
+    if r['resolved_threads_per_model'] > 1:
+        lines.append('多线程的实际内存仍需监测；更多线程不保证按比例提速。')
     if historical:
         lines += ['', f'上一轮实际训练峰值约 {g(historical[0])}～{g(historical[1])}。',
                   '那次策略表还没有填满；这里按完整容量和额外余量预留，所以数字更高。']

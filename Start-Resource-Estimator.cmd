@@ -7,5 +7,5 @@ if not exist "%ESTIMATOR_PY%" (
   pause
   exit /b 1
 )
-"%ESTIMATOR_PY%" -X utf8 -m verification.zoom8_selfplay.resource_estimator --gui --threads 1
+"%ESTIMATOR_PY%" -X utf8 -m verification.zoom8_selfplay.resource_estimator --gui --threads 0
 if errorlevel 1 pause

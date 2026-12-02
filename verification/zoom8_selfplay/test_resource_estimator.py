@@ -32,7 +32,7 @@ class ResourceEstimatorTests(unittest.TestCase):
         for n in [0, -1]:
             r = m.estimate(m.Config(threads=n), self.host(m))
             self.assertEqual(r['resolved_threads_per_model'], 20)
-            self.assertFalse(r['production_entry_compatible'])
+            self.assertTrue(r['production_entry_compatible'])
 
     def test_more_threads_do_not_duplicate_shared_tables(self):
         m = self.module()
@@ -104,7 +104,7 @@ class ResourceEstimatorTests(unittest.TestCase):
         m = self.module()
         r = m.estimate(m.Config(threads=20), self.host(m))
         text = m.plain_summary(r)
-        self.assertIn('尚未开放多线程', text)
+        self.assertIn('多线程的实际内存仍需监测', text)
         self.assertIn('14.0 G', text)
         self.assertNotIn('保证能运行', text)
 
@@ -190,6 +190,15 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         self.assertEqual(str(w.copy_button['state']), 'disabled')
         w.calculate_button.invoke()
         self.assertEqual(w.report['resolved_threads_per_model'], 1)
+
+    def test_start_passes_the_selected_auto_threads_to_the_trainer(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        self.window.variables['threads'].set('0')
+        with patch('verification.zoom8_selfplay.live_training.start_background', return_value=Path('dummy')) as start, \
+                patch('verification.zoom8_selfplay.training_progress.TrainingProgressWindow'):
+            self.window.start_button.invoke()
+        start.assert_called_once_with(0)
 
     def test_advanced_apply_keeps_newer_main_screen_cpu_selection(self):
         w = self.window

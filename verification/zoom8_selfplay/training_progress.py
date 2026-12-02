@@ -24,7 +24,8 @@ def progress_text(s):
     initial = s.get('initial_iteration', 0)
     lines = [f"累计完成迭代：{iteration:,}", f"本次新增迭代：{iteration-initial:,}",
              f"已持久保存至：{s.get('last_saved_iteration', initial):,}",
-             f"实际训练线程：{s.get('workers', 1)}　训练种子：{s.get('seed', 11)}",
+             f"请求线程：{s.get('requested_workers', s.get('workers', 1))}　实际训练线程：{s.get('workers') or '等待进程确认'}",
+             f"训练种子：{s.get('seed', 11)}",
              '规则：八人200BB · 1/2/4活Straddle · 抽水5%封顶10BB', '']
     speed = s.get('iterations_per_second')
     lines.append(f'最近一批速度：{speed:.1f} 次迭代/秒' if speed else '迭代速度：进入训练后显示实测值')
@@ -37,6 +38,8 @@ def progress_text(s):
                   f"磁盘剩余空间：{s['disk_free_bytes']/GIB:.1f} GiB"]
     if 'cpu_seconds_this_session' in s:
         lines.append(f"本段已消耗 CPU 时间：{s['cpu_seconds_this_session']:.1f} 秒")
+    if 'cpu_cores_sampled' in s:
+        lines.append(f"最近采样 CPU 使用：约 {s['cpu_cores_sampled']:.1f} 个逻辑核")
     if s.get('started'):
         end = time.time() if s.get('state') in live.ACTIVE else s.get('updated', time.time())
         lines.append(f"本次已运行：{max(0, end-s['started'])/60:.1f} 分钟")
@@ -63,7 +66,7 @@ class TrainingProgressWindow:
         panel.pack(fill='both', expand=True)
         self.title = ttk.Label(panel, text='正在连接真实训练进程…', font=('Microsoft YaHei UI', 18, 'bold'))
         self.title.pack(anchor='w')
-        ttk.Label(panel, text='单线程续训 · 保留原模型 · 下方数据来自实际训练日志').pack(anchor='w', pady=(8, 12))
+        ttk.Label(panel, text='按所选线程续训 · 保留原模型 · 下方数据来自实际训练日志').pack(anchor='w', pady=(8, 12))
         self.bar = ttk.Progressbar(panel, mode='indeterminate')
         self.bar.pack(fill='x', pady=(0, 12))
         self.bar.start(20)
@@ -101,7 +104,11 @@ class TrainingProgressWindow:
 
 
 def main():
-    root = live.start_background()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--threads', type=int, default=None)
+    args = parser.parse_args()
+    root = live.start_background(args.threads)
     window = tk.Tk()
     TrainingProgressWindow(window, root, standalone=True)
     window.mainloop()
