@@ -335,6 +335,8 @@ fn train_street_centroids(
 }
 
 pub struct Abstraction {
+    /// Fixed eight-seat search uses the exact production buckets and postflop menu.
+    checkpoint: Option<(Arc<zoom8_mccfr::sha_abstraction::tables::BucketTables>,[u8;4])>,
     pub cfg: AbsConfig,
     pub centroids: Option<Centroids>,
     /// Exact-key memo (hot path: one packed-u64 lookup per visit).
@@ -354,6 +356,12 @@ pub struct Abstraction {
 }
 
 impl Abstraction {
+    pub fn from_checkpoint(tables: Arc<zoom8_mccfr::sha_abstraction::tables::BucketTables>, sizing: &zoom8_mccfr::game::BetSizing) -> Result<Self,String> {
+        if sizing.fractions != [[1,2],[1,1]] {return Err("unsupported checkpoint search fractions".into());}
+        let mut abs=Self::new(AbsConfig::default());
+        abs.checkpoint=Some((tables,sizing.max_raises));
+        Ok(abs)
+    }
     /// Raw-equity bucketing on every street (no k-means centroids).
     #[allow(dead_code)]
     pub fn new(cfg: AbsConfig) -> Self {
@@ -362,6 +370,7 @@ impl Abstraction {
 
     pub fn with_centroids(cfg: AbsConfig, centroids: Option<Centroids>) -> Self {
         Abstraction {
+            checkpoint:None,
             cfg,
             centroids,
             cache: DashMap::with_hasher(ahash::RandomState::new()),
@@ -509,6 +518,21 @@ impl Abstraction {
         }
         acts.push(AbsAction::CheckCall);
 
+        if let Some((_,caps))=&self.checkpoint {
+            debug_assert!(h.street()!=Street::Preflop);
+            if h.n_raises()<caps[h.street() as usize] {
+                if let Some((lo,hi))=h.raise_bounds() {
+                    let mut last=None;
+                    for i in [2,4] {
+                        let to=Self::bet_target(h,i).clamp(lo,hi);
+                        if to<hi && last!=Some(to){acts.push(AbsAction::Bet(i));last=Some(to);}
+                    }
+                    acts.push(AbsAction::AllIn);
+                }
+            }
+            return acts;
+        }
+
         if let Some((lo, hi)) = h.raise_bounds() {
             let mut seen: Vec<u32> = Vec::with_capacity(4);
             for &i in self.bet_menu(h.street(), h.n_raises()) {
@@ -561,6 +585,7 @@ impl Abstraction {
     /// over future runouts (falls back to quantized raw equity without
     /// centroids). River: quantized MC equity vs one uniform random hand.
     pub fn bucket(&self, hole: [Card; 2], board: &[Card], rng: &mut SmallRng) -> u16 {
+        if let Some((tables,_))=&self.checkpoint {return tables.bucket(hole,board) as u16;}
         if board.is_empty() {
             return preflop_bucket(hole);
         }

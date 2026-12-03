@@ -54,6 +54,7 @@ fn end(start: u64, n: u64, width: u64) -> Result<u64, String> {
 }
 struct DiskArchive {
     file: File,
+    resident: Option<Vec<u8>>,
     len: u64,
     id: usize,
     header: ArchiveHeader,
@@ -123,6 +124,7 @@ impl DiskArchive {
         }
         Ok(Self {
             file,
+            resident: None,
             len,
             id,
             header: h,
@@ -134,6 +136,11 @@ impl DiskArchive {
         })
     }
     fn read(&self, offset: u64, n: usize) -> Result<Vec<u8>, String> {
+        if let Some(data) = &self.resident {
+            let start = usize::try_from(offset).map_err(|_| "resident offset overflow")?;
+            let stop = start.checked_add(n).ok_or("resident span overflow")?;
+            return data.get(start..stop).map(|s| s.to_vec()).ok_or("resident read out of bounds".into());
+        }
         self.cache.read(&self.file, self.id, self.len, offset, n)
     }
     fn key(&self, i: usize) -> Result<(u64, u64, usize), String> {
@@ -323,6 +330,26 @@ impl Reader {
     }
     pub fn cache_stats(&self) -> CacheStats {
         self.cache.stats()
+    }
+    /// Stage only segments used by the fixed range-likelihood quadrature before play.
+    /// The usual validated decoder and seek offsets are identical for both read paths.
+    pub(super) fn stage(&mut self, frames: &[usize], limit_bytes: u64) -> Result<u64, String> {
+        let mut total = 0u64;
+        for (chunk, segment) in self.index.chunks.iter().zip(&mut self.segments) {
+            if !frames.iter().any(|f| (chunk.first_frame..chunk.first_frame + chunk.frames).contains(f)) {
+                continue;
+            }
+            total = total.checked_add(chunk.bytes).ok_or("resident size overflow")?;
+            if total > limit_bytes { return Err("range likelihood staging exceeds memory allowance".into()); }
+            if segment.resident.is_none() {
+                let data = fs::read(&chunk.path).map_err(|e| e.to_string())?;
+                if data.len() as u64 != chunk.bytes || hex(ring::digest::digest(&ring::digest::SHA256, &data).as_ref()) != chunk.sha256 {
+                    return Err("staged history segment SHA mismatch".into());
+                }
+                segment.resident = Some(data);
+            }
+        }
+        Ok(total)
     }
     pub(super) fn policy(&self, frame: usize, key: u64, n: usize) -> Result<Policy, String> {
         let i = self

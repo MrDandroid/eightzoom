@@ -16,7 +16,7 @@ use zoom8_mccfr::{
 pub struct Checkpoint {
     pub game: GameConfig,
     pub sizing: BetSizing,
-    pub tables: BucketTables,
+    pub tables: std::sync::Arc<BucketTables>,
     pub lazy: LazyAverage,
     pub store: Store,
     pub consumed: BTreeMap<String, String>,
@@ -263,7 +263,7 @@ fn load_bound(
     Ok(Checkpoint {
         game,
         sizing,
-        tables,
+        tables: std::sync::Arc::new(tables),
         lazy,
         store,
         consumed,

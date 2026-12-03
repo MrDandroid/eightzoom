@@ -12,6 +12,8 @@ use zoom8_mccfr::game::{
     abstract_actions, Action, ActionList, BetSizing, GameConfig, HistKey, State,
 };
 use zoom8_mccfr::synthetic::sample;
+mod online;
+mod paired;
 
 #[derive(clap::Args)]
 pub struct Args {
@@ -22,6 +24,11 @@ pub struct Args {
     /// Also admit versioned checkpoints published by the continuous trainer.
     #[arg(long)]
     live_checkpoint: bool,
+    #[arg(long,value_enum,default_value="off")]
+    search: online::Mode,
+    /// Run the frozen engineering comparison; write one record per complete hand.
+    #[arg(long)]
+    paired_output: Option<PathBuf>,
 }
 
 #[derive(Deserialize)]
@@ -251,10 +258,21 @@ fn handle(model: &Checkpoint, request: Request) -> Result<Value, String> {
 }
 
 pub fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
-    let model = load_for_play(&args.manifest, &args.buckets, args.live_checkpoint)?;
+    let mut model = load_for_play(&args.manifest, &args.buckets, args.live_checkpoint)?;
+    if args.paired_output.is_some() || args.search != online::Mode::Off {
+        let staged = model.lazy.stage_midpoint_frames(online::RANGE_FRAMES, 3 << 30)?;
+        eprintln!("Staged {staged} bytes of verified range history.");
+    }
+    if let Some(path)=args.paired_output {
+        paired::run(&model,&path)?;
+        return model.verify_inputs();
+    }
     let mut out = io::BufWriter::new(io::stdout().lock());
     for (i, line) in io::stdin().lock().lines().enumerate() {
-        let result = handle(&model, serde_json::from_str(&line?)?)
+        let line=line?;
+        let start=std::time::Instant::now();
+        let req=serde_json::from_str(&line)?;
+        let result = if args.search==online::Mode::Off {handle(&model,req)} else {online::handle(&model,req,args.search,start)}
             .map_err(|e| format!("request {}: {e}", i + 1))?;
         serde_json::to_writer(&mut out, &result)?;
         writeln!(out)?;
@@ -266,6 +284,20 @@ pub fn run(args: Args) -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn seventy_percent_bet_keeps_real_price_and_player_behind() {
+        use PlayerAction::{CheckCall as C, Fold as F, RaiseTo as R};
+        let game=GameConfig{cap_bb:10,..Default::default()};
+        // Seats 3 and 4 limp, straddler checks; dead blinds contribute 300 ticks.
+        let history=[C,C,F,F,F,F,F,C,R(1050)];
+        let pos=online::Position::replay(&game,&BetSizing::default(), &history).unwrap();
+        assert_eq!(pos.real.hand().pot(),2550);
+        assert_eq!(pos.real.hand().to_call(),1050);
+        assert_eq!(pos.real.to_act(),Some(3));
+        assert!(!pos.real.is_folded(4));
+        assert!(pos.translated>0);
+        assert_eq!(pos.shadow.unwrap().hand().to_call(),750);
+    }
     #[test]
     fn public_query_rejects_hidden_cards_and_wrong_card_layout() {
         assert!(

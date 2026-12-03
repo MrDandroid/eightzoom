@@ -551,6 +551,24 @@ impl LazyAverage {
         }else{Err("unknown history storage format".into())}
     }
     pub fn query(&self, history: &[usize], hero: usize, bucket: u8) -> Result<LazyQuery, String> {
+        self.query_frames(history, hero, bucket, usize::MAX, None)
+    }
+
+    pub fn stage_midpoint_frames(&mut self, limit: usize, bytes: u64) -> Result<u64, String> {
+        if limit == 0 { return Err("empty frame budget".into()); }
+        let Some((archive, frames)) = &mut self.disk_archive else { return Ok(0) };
+        let used = (*frames).min(limit);
+        let selected = (0..used).map(|i| Self::midpoint(i, *frames, used)).collect::<Vec<_>>();
+        archive.stage(&selected, bytes)
+    }
+    fn midpoint(i: usize, frames: usize, used: usize) -> usize {
+        ((2 * i as u128 + 1) * frames as u128 / (2 * used as u128)) as usize
+    }
+    /// Equally spaced midpoint frames for an approximate action likelihood in online search.
+    /// Exact policy decisions request every frame. Stop before a partial average can escape.
+    pub fn query_frames(&self, history: &[usize], hero: usize, bucket: u8, limit: usize,
+        deadline: Option<std::time::Instant>) -> Result<LazyQuery,String> {
+        if limit == 0 { return Err("empty frame budget".into()); }
         if hero >= 8 || bucket >= 169 {
             return Err("lazy hero or preflop class out of bounds".into());
         }
@@ -597,7 +615,11 @@ impl LazyAverage {
             nonuniform_current_snapshots: 0,
             informed_weight_sum: 0.,
         };
-        for frame in 0..frames {
+        let used=frames.min(limit);
+        q.snapshots=used;
+        for i in 0..used {
+            if i%8==0 && deadline.is_some_and(|t|std::time::Instant::now()>=t){return Err("decision deadline".into());}
+            let frame = Self::midpoint(i, frames, used);
             let policy=|key,n|if let Some((a,_))=&self.disk_archive{a.policy(frame,key,n)}else{match &self.archive{Some((a,_))=>a.policy(frame,key,n),None=>self.snapshots[frame].policy(key,n)}};
             let mut reach = 1.;
             for &(key, n, index) in &own_steps {

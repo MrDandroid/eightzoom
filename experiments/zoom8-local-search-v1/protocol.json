@@ -1,0 +1,21 @@
+{
+  "scope": "paired engineering pilot on a frozen single seed; exploratory subgroup intervals",
+  "checkpoint_sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+  "training_seed": 11,
+  "iterations": 2009000,
+  "deal_seed_hex": "58385f5345415243",
+  "independent_clusters": 64,
+  "seats": 8,
+  "sources": ["rank_price_tree","categorical_spend_budget","synthetic_stochastic_lag"],
+  "arms": ["Off","TurnRiver","Postflop"],
+  "contrasts": [["TurnRiver","Off"],["Postflop","Off"],["Postflop","TurnRiver"]],
+  "paired_ci": "two-sided nominal 95% Student t interval over 64 equal-weight deal clusters",
+  "practical_gain_bb100": 3,
+  "deployment": "research only; inconclusive for benefit unless at least +3 BB/100 with lower 95% bound above zero; tail or source regression blocks promotion",
+  "search": "current public decision root; external sampling CFR+ to hand end in frozen betting menu, frozen root prior, empirical mean of targeted Hero root policies, no Teacher",
+  "samples": {"public_joint_deals":32,"hero_conditional_joint_deals":32,"likelihood_preflop_midpoint_frames":8,"traversals":384},
+  "end_to_end_limit_ms":3000,
+  "soft_search_deadline_ms":2800,
+  "engineering_first": ["royal flush fold/call after rake","off-menu real price and player behind","all-in main/side pot","hidden/future-card invariance","expired budget returns legal action"],
+  "stop": "Abort on engineering fixture, illegal action, settlement error or decision over 3 seconds. No alternate deck or threshold."
+}

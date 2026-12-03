@@ -187,6 +187,14 @@ fn segmented_nonempty_own_reach_has_independent_point_two_six_value() {
         let source=FrozenPolicy::from_rows(&p,i,BTreeMap::from([(infoset_key(HistKey::new().key(),0),first),(infoset_key(hist.key(),0),later)])).unwrap();writer.push_policy(&source).unwrap();}
     let index=d.join("weighted.json");writer.save_new(&index).unwrap();let lazy=LazyAverage::load_segmented(&index,&sha_file(&index).unwrap(),&p,4096,2).unwrap();let q=lazy.query(&path,hero,0).unwrap();
     assert!((q.probabilities[0]-0.26).abs()<1e-7);assert!((q.probabilities[0]-0.5).abs()>0.1);assert!(lazy.history_cache_stats().unwrap().peak_bytes<=4096);
+    let mut staged = lazy;
+    let before = staged.query_frames(&path, hero, 0, 1, None).unwrap();
+    assert!(staged.stage_midpoint_frames(1, 1).is_err());
+    assert!(staged.stage_midpoint_frames(1, 1 << 20).unwrap() > 0);
+    let after = staged.query_frames(&path, hero, 0, 1, None).unwrap();
+    assert_eq!(before.probabilities, after.probabilities);
+    assert_eq!(after.snapshots, 1);
+    assert_eq!(q.probabilities, staged.query(&path, hero, 0).unwrap().probabilities);
 }
 
 #[test]

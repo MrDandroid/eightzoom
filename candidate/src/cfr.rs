@@ -192,6 +192,7 @@ pub struct RnrCfg {
 }
 
 pub struct Trainer {
+    local_deadline: Option<std::time::Instant>,
     pub abs: Arc<Abstraction>,
     pub cfg: TrainConfig,
     nodes: DashMap<InfoKey, Node, ahash::RandomState>,
@@ -295,6 +296,7 @@ pub fn make_key(bucket: u16, hist: &[u8]) -> InfoKey {
 impl Trainer {
     pub fn new(abs: Arc<Abstraction>, cfg: TrainConfig) -> Self {
         Trainer {
+            local_deadline: None,
             abs,
             cfg,
             nodes: DashMap::with_hasher(ahash::RandomState::new()),
@@ -313,6 +315,26 @@ impl Trainer {
     pub fn with_qre(mut self, lambda: Option<f64>) -> Self {
         self.qre_lambda = lambda;
         self
+    }
+
+    /// Fresh decision-local tree. Never publish a traversal interrupted by the clock.
+    pub(crate) fn start_local(&mut self, deadline: std::time::Instant, priors: impl IntoIterator<Item=(u16,Vec<f64>)>) {
+        self.local_deadline=Some(deadline);
+        for (bucket, p) in priors {
+            let n=p.len();
+            self.nodes.insert(make_key(bucket,&[]),Node{
+                regret:p.into_iter().map(|v|v*self.cfg.hand.bb as f64).collect(),strat:vec![0.;n]});
+        }
+    }
+    pub(crate) fn local_root(&self,bucket:u16) -> Option<Vec<f64>> {
+        let node=self.nodes.get(&make_key(bucket,&[]))?;
+        let mut p=Vec::new();
+        regret_matching(&node.regret,&mut p);
+        Some(p)
+    }
+    pub(crate) fn local_step(&self, hand:&Hand, seat:usize, weight:f64, rng:&mut SmallRng) -> bool {
+        self.traverse(hand,&mut Vec::new(),seat,weight,false,false,rng);
+        !self.local_deadline.is_some_and(|t|std::time::Instant::now()>=t)
     }
 
     pub fn with_rnr(mut self, rnr: Option<RnrCfg>) -> Self {
@@ -486,6 +508,7 @@ impl Trainer {
         model_opp: bool,
         rng: &mut SmallRng,
     ) -> f64 {
+        if self.local_deadline.is_some_and(|t|std::time::Instant::now()>=t) {return 0.;}
         if h.is_terminal() {
             return h.utilities()[traverser] as f64;
         }
