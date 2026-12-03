@@ -1,0 +1,79 @@
+{
+  "accepted": true,
+  "exports": {
+    "arena_sha256": [
+      "d2c233443cf34f1cd3c6d1fef74a0a9b8c806c00130b632671abf1b0f70d7c94",
+      "d2c233443cf34f1cd3c6d1fef74a0a9b8c806c00130b632671abf1b0f70d7c94"
+    ],
+    "arena_slots": [
+      320954,
+      320954
+    ],
+    "canonical_sha256": [
+      "e906a60303221cdb272d6e89301cc99fdbc9c9f9d4203d2a157adfaa94029edd",
+      "e906a60303221cdb272d6e89301cc99fdbc9c9f9d4203d2a157adfaa94029edd"
+    ],
+    "changed_index_positions": 2190,
+    "compared_rows": 71317,
+    "equivalent": true,
+    "missing_keys": [
+      0,
+      0
+    ],
+    "offset_mismatch_rows": 0,
+    "phi_mismatch_rows": 0,
+    "probability_mismatch_rows": 0,
+    "raw_sha256": [
+      "3c0ac982d7cca5e50147532feea0bcdcc9ce58727f71bb8c8dd07a9f16757f4b",
+      "6658ed27c38ac37f69e56a03bf61e5a384500887724a568c97f1adb730738882"
+    ],
+    "serialized_key_counts": [
+      71317,
+      71317
+    ],
+    "shape_mismatch_rows": 0,
+    "unindexed_payload_equal": true,
+    "unindexed_slots": [
+      0,
+      0
+    ],
+    "weight_mismatch_rows": 0
+  },
+  "inputs": {
+    "blueprint_bytes_equal": true,
+    "blueprint_sha256": [
+      "b16860f01165134a22588093a77b42f34c0759ee23d87b92c182f28506107322",
+      "b16860f01165134a22588093a77b42f34c0759ee23d87b92c182f28506107322"
+    ],
+    "snapshot_bytes_equal": true,
+    "snapshot_sha256": [
+      "8ecd6eb6dc7eafce0cefb32e8f2e11abdf61d685cb8ffe65fcb28b77288105c2",
+      "8ecd6eb6dc7eafce0cefb32e8f2e11abdf61d685cb8ffe65fcb28b77288105c2"
+    ]
+  },
+  "schema": "mixed-plbp4-equivalence-v1",
+  "sources_to_exports": [
+    {
+      "accepted": true,
+      "action_weights_compared": 194123,
+      "average_mismatch_rows": 0,
+      "empty": 16994,
+      "nonzero_export_phi_rows": 0,
+      "phi_nonempty": 28229,
+      "snapshot_nonempty": 26094,
+      "source_rows": 71317,
+      "unindexed_payload_equal_to_input": true
+    },
+    {
+      "accepted": true,
+      "action_weights_compared": 194123,
+      "average_mismatch_rows": 0,
+      "empty": 16994,
+      "nonzero_export_phi_rows": 0,
+      "phi_nonempty": 28229,
+      "snapshot_nonempty": 26094,
+      "source_rows": 71317,
+      "unindexed_payload_equal_to_input": true
+    }
+  ]
+}

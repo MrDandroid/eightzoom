@@ -1,0 +1,288 @@
+{
+  "reference": "development late-11, first 16 deal clusters, all 3 opponent fields and all eight seats; all six exports evaluated at exactly the same decisions",
+  "reference_raw_sha256": "a2e4828de9b273c9782a3c3d18973e1979c04f54d459769ea2fe713a17e3bb09",
+  "decisions": 583,
+  "unique_keys": 502,
+  "whole_store_note": "Only pre/post group is encoded by PLBP4, per-street figures come from common probes. Equal positive means all exported weights exactly equal. Source support and actual nonuniform choices differ.",
+  "models": {
+    "early-11": {
+      "model_sha256": "a4751d54db6265e8cf3c36e1623e3b5804c6f057d29981294769ab92c3242599",
+      "stage": 65536,
+      "reported_training_key_shape_collisions": 0,
+      "rows": {
+        "preflop": {
+          "empty": 65245,
+          "nonuniform": 113134,
+          "equal_positive": 2736
+        },
+        "postflop_all": {
+          "nonuniform": 84688,
+          "equal_positive": 39863
+        }
+      },
+      "common_decisions": {
+        "by_street": [
+          {
+            "empty": 34,
+            "nonuniform": 370,
+            "absent": 9,
+            "equal_positive": 1
+          },
+          {
+            "nonuniform": 92,
+            "equal_positive": 5,
+            "absent": 2
+          },
+          {
+            "nonuniform": 36,
+            "absent": 2,
+            "equal_positive": 7
+          },
+          {
+            "absent": 4,
+            "equal_positive": 6,
+            "nonuniform": 15
+          }
+        ],
+        "preflop": {
+          "legal_shove_opportunities": 382,
+          "shove_probability_sum": 81.7672228031195,
+          "positive_rows": 340,
+          "positive_rows_shove_probability_sum": 72.55055613645283,
+          "mean_shove_probability_on_legal_opportunities": 0.2140503214741348,
+          "mean_shove_probability_on_supported_legal_opportunities": 0.21338398863662597
+        }
+      }
+    },
+    "late-11": {
+      "model_sha256": "e48b356bea57b3c1c3cd56c05154f302e3b52ce040eafbbda3e7138c9881c310",
+      "stage": 262144,
+      "reported_training_key_shape_collisions": 0,
+      "rows": {
+        "preflop": {
+          "empty": 62467,
+          "nonuniform": 157219,
+          "equal_positive": 2937
+        },
+        "postflop_all": {
+          "nonuniform": 137151,
+          "equal_positive": 43927
+        }
+      },
+      "common_decisions": {
+        "by_street": [
+          {
+            "nonuniform": 409,
+            "empty": 4,
+            "equal_positive": 1
+          },
+          {
+            "nonuniform": 97,
+            "equal_positive": 2
+          },
+          {
+            "nonuniform": 43,
+            "equal_positive": 2
+          },
+          {
+            "nonuniform": 24,
+            "absent": 1
+          }
+        ],
+        "preflop": {
+          "legal_shove_opportunities": 382,
+          "shove_probability_sum": 68.98714344939548,
+          "positive_rows": 378,
+          "positive_rows_shove_probability_sum": 68.00381011606214,
+          "mean_shove_probability_on_legal_opportunities": 0.18059461635967403,
+          "mean_shove_probability_on_supported_legal_opportunities": 0.17990425956630196
+        }
+      }
+    },
+    "early-22": {
+      "model_sha256": "63334ef0e6b8a0a9a80617eab8d82cb384f28ef7676393f65e3fe7917e045e20",
+      "stage": 65536,
+      "reported_training_key_shape_collisions": 0,
+      "rows": {
+        "preflop": {
+          "empty": 63534,
+          "nonuniform": 114852,
+          "equal_positive": 2784
+        },
+        "postflop_all": {
+          "nonuniform": 84715,
+          "equal_positive": 40403
+        }
+      },
+      "common_decisions": {
+        "by_street": [
+          {
+            "nonuniform": 372,
+            "empty": 34,
+            "absent": 8
+          },
+          {
+            "nonuniform": 89,
+            "equal_positive": 6,
+            "absent": 4
+          },
+          {
+            "nonuniform": 35,
+            "equal_positive": 8,
+            "absent": 2
+          },
+          {
+            "absent": 5,
+            "nonuniform": 15,
+            "equal_positive": 5
+          }
+        ],
+        "preflop": {
+          "legal_shove_opportunities": 382,
+          "shove_probability_sum": 82.81397389245491,
+          "positive_rows": 343,
+          "positive_rows_shove_probability_sum": 74.34730722578821,
+          "mean_shove_probability_on_legal_opportunities": 0.2167905075718715,
+          "mean_shove_probability_on_supported_legal_opportunities": 0.21675599774282278
+        }
+      }
+    },
+    "late-22": {
+      "model_sha256": "11ea25548ebd784bc2dab07c6ccf9b7a6d54c7efbd93498280bf7045d43893f7",
+      "stage": 262144,
+      "reported_training_key_shape_collisions": 0,
+      "rows": {
+        "preflop": {
+          "empty": 61300,
+          "nonuniform": 158368,
+          "equal_positive": 3043
+        },
+        "postflop_all": {
+          "nonuniform": 136768,
+          "equal_positive": 43618
+        }
+      },
+      "common_decisions": {
+        "by_street": [
+          {
+            "nonuniform": 406,
+            "empty": 8
+          },
+          {
+            "nonuniform": 97,
+            "equal_positive": 2
+          },
+          {
+            "nonuniform": 44,
+            "equal_positive": 1
+          },
+          {
+            "nonuniform": 24,
+            "absent": 1
+          }
+        ],
+        "preflop": {
+          "legal_shove_opportunities": 382,
+          "shove_probability_sum": 64.22094410916212,
+          "positive_rows": 375,
+          "positive_rows_shove_probability_sum": 62.77094410916213,
+          "mean_shove_probability_on_legal_opportunities": 0.1681176547360265,
+          "mean_shove_probability_on_supported_legal_opportunities": 0.167389184291099
+        }
+      }
+    },
+    "early-33": {
+      "model_sha256": "4c312ad606ac9c02498cb1e8e2a87ba9ce3896f299669036666e5fc789b0c078",
+      "stage": 65536,
+      "reported_training_key_shape_collisions": 0,
+      "rows": {
+        "preflop": {
+          "nonuniform": 113292,
+          "empty": 63615,
+          "equal_positive": 2763
+        },
+        "postflop_all": {
+          "nonuniform": 83581,
+          "equal_positive": 40116
+        }
+      },
+      "common_decisions": {
+        "by_street": [
+          {
+            "nonuniform": 389,
+            "empty": 20,
+            "absent": 5
+          },
+          {
+            "equal_positive": 7,
+            "nonuniform": 88,
+            "absent": 4
+          },
+          {
+            "equal_positive": 4,
+            "nonuniform": 37,
+            "absent": 4
+          },
+          {
+            "absent": 3,
+            "equal_positive": 6,
+            "nonuniform": 16
+          }
+        ],
+        "preflop": {
+          "legal_shove_opportunities": 382,
+          "shove_probability_sum": 83.82393368310994,
+          "positive_rows": 358,
+          "positive_rows_shove_probability_sum": 78.32393368310994,
+          "mean_shove_probability_on_legal_opportunities": 0.21943438136939775,
+          "mean_shove_probability_on_supported_legal_opportunities": 0.21878193766231827
+        }
+      }
+    },
+    "late-33": {
+      "model_sha256": "211e398f1288aa7afd522da448ea5de261ff720f52219e4b8e439bd093996b65",
+      "stage": 262144,
+      "reported_training_key_shape_collisions": 0,
+      "rows": {
+        "preflop": {
+          "empty": 60925,
+          "nonuniform": 159418,
+          "equal_positive": 2942
+        },
+        "postflop_all": {
+          "equal_positive": 44298,
+          "nonuniform": 137132
+        }
+      },
+      "common_decisions": {
+        "by_street": [
+          {
+            "nonuniform": 409,
+            "empty": 4,
+            "absent": 1
+          },
+          {
+            "nonuniform": 97,
+            "equal_positive": 2
+          },
+          {
+            "nonuniform": 44,
+            "equal_positive": 1
+          },
+          {
+            "nonuniform": 24,
+            "absent": 1
+          }
+        ],
+        "preflop": {
+          "legal_shove_opportunities": 382,
+          "shove_probability_sum": 66.29141295360661,
+          "positive_rows": 377,
+          "positive_rows_shove_probability_sum": 65.10807962027326,
+          "mean_shove_probability_on_legal_opportunities": 0.1735377302450435,
+          "mean_shove_probability_on_supported_legal_opportunities": 0.17270047644634817
+        }
+      }
+    }
+  }
+}

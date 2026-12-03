@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 use abstraction::tables::BucketTables;
 use blueprint::store::Store;
 use zoom8_mccfr::{checkpoint_io as io, snapshot};
+use zoom8_mccfr::mixed;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
@@ -59,11 +60,25 @@ struct Config {
     resident_snapshots: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     streamed_sparse_snapshots: bool,
+    #[serde(default,skip_serializing_if="Option::is_none")]
+    mixed_depth:Option<serde_json::Value>,
 }
 
 impl Config {
     fn validate_training_profile(&self) -> Result<(), String> {
         self.game.validate()?;
+        if mixed::supported(&self.format) {
+            if self.game != mixed_game() || self.sizing!=BetSizing::default()
+                || self.mixed_depth!=Some(profile_for(&self.format)) || !self.streamed_sparse_snapshots
+                || self.extra_average_interval.is_some() || self.resident_snapshots
+                || self.snapshot_every==0 || self.schedule.avg_after!=self.snapshot_every
+                || self.planned_iterations / self.snapshot_every>255
+                || self.threads==0 || self.memory_gb<=0. || !self.memory_gb.is_finite() {
+                return Err("invalid mixed-depth rule, sampler, key, schedule or runtime profile".into());
+            }
+            return Ok(());
+        }
+        if self.mixed_depth.is_some() {return Err("mixed profile requires its own format".into());}
         if self.resident_snapshots && self.streamed_sparse_snapshots {
             return Err("resident_snapshots and streamed_sparse_snapshots are mutually exclusive".into());
         }
@@ -111,10 +126,10 @@ impl RuntimeStore {
         config: &Config, threads: usize, budget_gb: f64,
         index_gb: Option<f64>, arena_gb: Option<f64>, index_guard_pct: usize,
     ) -> Result<Self, String> {
-        if threads == 0 || threads > config.threads {
+        if threads == 0 || (!mixed::supported(&config.format) && threads > config.threads) {
             return Err("ZOOM8_THREADS must be positive and at most the configured threads".into());
         }
-        if !budget_gb.is_finite() || budget_gb <= 0. || budget_gb > config.memory_gb
+        if !budget_gb.is_finite() || budget_gb <= 0. || (!mixed::supported(&config.format) && budget_gb > config.memory_gb)
             || budget_gb > isize::MAX as f64 / 1e9
         {
             return Err("ZOOM8_STORE_GB must be finite, positive, addressable, and at most configured memory_gb".into());
@@ -176,13 +191,41 @@ fn sync_data(path: &Path) {
     OpenOptions::new().read(true).write(true).open(path).unwrap().sync_all().unwrap();
 }
 
-struct Tables(BucketTables);
+fn mixed_game()->GameConfig {
+    GameConfig{stacks:[mixed::MIN_TICKS;8],cap_bb:10,..GameConfig::default()}
+}
+
+fn mixed_profile()->serde_json::Value {
+    json!({"sampler":mixed::SAMPLER,"representation":mixed::REPRESENTATION,
+        "min_ticks":mixed::MIN_TICKS,"max_ticks":mixed::MAX_TICKS,"tick_chip":0.01,
+        "sb_ticks":100,"bb_ticks":200,"live_utg_straddle_ticks":400,"ante_ticks":0,
+        "rake_bps":500,"rake_cap_bb":10,"rake_preflop":false,
+        "root":"one sampled eight-seat layout per absolute iteration, shared by every traversal and preflop averaging pass in that iteration",
+        "game_stacks":"placeholder lower endpoints; iteration_root always supplies all eight realized stacks",
+        "averaging":"preflop sampled own-action counts from UPDATE-STRATEGY with positive-reach opponents on previously allocated rows; postflop mean of quantized current strategies at scheduled boundaries since row allocation; pure export marks empty rows as zero",
+        "information":"imperfect recall; no eight-player equilibrium guarantee"})
+}
+
+fn profile_for(format:&str)->serde_json::Value {
+    let mut profile=mixed_profile();
+    if format==mixed::FORMAT_V2 {profile["representation"]=json!(mixed::REPRESENTATION_V2);}
+    profile
+}
+struct Tables {cards:BucketTables,mixed:bool,coarse:bool,stop_file:Option<PathBuf>}
 impl Bucketer for Tables {
+    fn stop_before_batch(&self)->bool {self.stop_file.as_ref().is_some_and(|p|p.exists())}
+    fn iteration_root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {
+        if self.mixed {mixed::root(game,seed,t)}else{zoom8_mccfr::game::State::new(game)}
+    }
+    fn history_key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {
+        if self.coarse {mixed::coarse_history_key(s,h,z)}
+        else if self.mixed {mixed::history_key(s,h,z)}else{h.key()}
+    }
     fn bucket(&self, _street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
-        self.0.bucket(hole, board)
+        self.cards.bucket(hole, board)
     }
     fn n_buckets(&self, street: Street) -> u32 {
-        if street == Street::Preflop { 169 } else { self.0.buckets[street.idx() - 1] as u32 }
+        if street == Street::Preflop { 169 } else { self.cards.buckets[street.idx() - 1] as u32 }
     }
 }
 
@@ -191,6 +234,17 @@ fn write_new(path: &Path, value: &impl Serialize) {
     serde_json::to_writer_pretty(&mut file, value).unwrap();
     file.write_all(b"\n").unwrap();
     file.sync_all().unwrap();
+}
+
+/// The discoverable marker is published only after all of its bytes are on disk.
+fn publish_marker(path:&Path,value:&impl Serialize) {
+    assert!(!path.exists(),"attempt to replace committed metadata");
+    let nonce=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    let tmp=path.with_extension(format!("{}-{nonce}.partial",std::process::id()));
+    write_new(&tmp,value);
+    fs::rename(tmp,path).unwrap();
+    #[cfg(unix)]
+    File::open(path.parent().filter(|p|!p.as_os_str().is_empty()).unwrap_or(Path::new("."))).unwrap().sync_all().unwrap();
 }
 
 fn latest(run: &Path) -> Option<(u64, PathBuf)> {
@@ -241,8 +295,17 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
     assert!(fs::symlink_metadata(&staging).is_err(), "export staging directory must be new");
     let (iteration, checkpoint) = select_export_checkpoint(run);
     verify_checkpoint(&checkpoint);
-    let checkpoint = fs::canonicalize(checkpoint).unwrap();
+    let checkpoint = fs::canonicalize(&checkpoint).or_else(|_|std::path::absolute(&checkpoint)).unwrap();
     let marker: serde_json::Value = serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap();
+    if marker["rules"].as_str().is_some_and(mixed::supported) {
+        assert_eq!(mode,snapshot::ExportMode::AverageOrUniform,"mixed candidates require pure average export");
+        assert_eq!(marker["mixed_depth"],profile_for(marker["rules"].as_str().unwrap()),"mixed checkpoint profile mismatch");
+        let config_path=checkpoint.parent().unwrap().join("config.json");
+        assert_eq!(marker["config_sha256"].as_str(),Some(hash(&config_path).as_str()));
+        let saved:Config=serde_json::from_reader(File::open(&config_path).unwrap()).unwrap();
+        saved.validate_training_profile().unwrap();
+        assert_eq!(saved.format,marker["rules"].as_str().unwrap());
+    }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
     let store = io::load(&checkpoint.join("blueprint.bin"), 0, 0).unwrap();
     let report = snapshot::export_with_mode(&store, Some(&checkpoint.join("snapshots.sum")), mode).unwrap();
@@ -252,7 +315,7 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
     io::save(&store, &staged_policy).unwrap();
     sync_data(&staged_policy);
     let policy_sha256 = hash(&staged_policy);
-    let provenance = json!({
+    let mut provenance = json!({
         "format":"zoom8-export-provenance-v1","mode":mode,"source":checkpoint,"iteration":iteration,
         "checkpoint_sha256":marker["checkpoint_sha256"],"snapshot_sha256":marker["snapshot_sha256"],
         "policy_sha256":policy_sha256,"infosets":store.infosets(),
@@ -265,43 +328,84 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
         },
         "counts_unit":"allocated infosets, not evaluation visits"
     });
+    if marker["rules"].as_str().is_some_and(mixed::supported) {
+        for field in ["rules","mixed_depth","config_sha256","bucket_hashes","seed"] {
+            provenance[field]=marker[field].clone();
+        }
+    }
     write_new(&staged_sidecar, &provenance);
     // Hard-link publication fails if either destination already exists; never replaces a file.
-    fs::hard_link(&staged_policy, output).unwrap();
-    fs::hard_link(&staged_sidecar, &sidecar).unwrap();
+    publish_export_file(&staged_policy, output).unwrap();
+    publish_export_file(&staged_sidecar, &sidecar).unwrap();
     fs::remove_file(staged_policy).unwrap();
     fs::remove_file(staged_sidecar).unwrap();
     fs::remove_dir(staging).unwrap();
     println!("{}", json!({"export":output,"source":checkpoint,"infosets":store.infosets(),"mode":mode,"sidecar":sidecar,"policy_sha256":policy_sha256}));
 }
 
+fn publish_export_file(source:&Path,dest:&Path)->std::io::Result<()> {
+    match fs::hard_link(source,dest) {
+        Ok(())=>Ok(()),
+        Err(e) if matches!(e.kind(),std::io::ErrorKind::Unsupported|std::io::ErrorKind::PermissionDenied)=>{
+            // Filesystems without hard links still publish the verified policy before its
+            // trust marker, never replacing a file another writer already created.
+            let mut out=OpenOptions::new().write(true).create_new(true).open(dest)?;
+            std::io::copy(&mut File::open(source)?,&mut out)?;
+            out.sync_all()?;
+            if hash(source)!=hash(dest) {return Err(std::io::Error::other("export copy checksum mismatch"));}
+            Ok(())
+        }
+        Err(e)=>Err(e),
+    }
+}
+
 fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
-    assert_eq!(config.bucket_hashes, bucket_hashes(&config.buckets), "bucket artifacts changed");
+    let is_mixed=mixed::supported(&config.format);
+    let buckets=if is_mixed {
+        std::env::var_os("ZOOM8_BUCKETS").map(PathBuf::from).unwrap_or_else(||config.buckets.clone())
+    }else{config.buckets.clone()};
+    assert_eq!(config.bucket_hashes, bucket_hashes(&buckets), "bucket artifacts changed");
     assert!(target <= config.planned_iterations && seconds > 0);
     assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
     assert!(config.snapshot_every > 0 && config.checkpoint_every > 0 && config.memory_gb > 0.);
     fs::create_dir_all(run).unwrap();
+    let _writer=if is_mixed {
+        let lock=OpenOptions::new().read(true).write(true).create(true).truncate(false)
+            .open(run.join("mixed-train.lock")).unwrap();
+        lock.try_lock().expect("another trainer is writing this run");
+        Some(lock)
+    }else{None};
     let saved_config = run.join("config.json");
     if saved_config.exists() {
         let original: Config = serde_json::from_reader(File::open(&saved_config).unwrap()).unwrap();
         assert_eq!(config, original, "resume profile/schedule must stay identical");
     } else {
-        write_new(&saved_config, &config);
+        if is_mixed {publish_marker(&saved_config,&config);}else{write_new(&saved_config, &config);}
     }
     rayon::ThreadPoolBuilder::new().num_threads(runtime.threads).build_global().unwrap();
-    let tables = Tables(BucketTables::load(&config.buckets).unwrap());
+    let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),mixed:is_mixed,coarse:config.format==mixed::FORMAT_V2,
+        stop_file:if is_mixed {std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from)}else{None}};
     let committed = latest(run);
     if let Some((_, path)) = &committed {
         verify_checkpoint(path);
+        if is_mixed {
+            let marker:serde_json::Value=serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
+            assert_eq!(marker["rules"],config.format);
+            assert_eq!(marker["mixed_depth"],profile_for(&config.format));
+            assert_eq!(marker["config_sha256"].as_str(),Some(hash(&saved_config).as_str()));
+            assert_eq!(marker["iteration"].as_u64(),committed.as_ref().map(|(i,_)|*i));
+        }
     }
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
     assert!(target > start, "target must advance past existing checkpoint");
     let blueprint_path = committed.as_ref().map(|(_, path)| path.join("blueprint.bin"));
     let store = runtime.load(blueprint_path.as_deref()).unwrap();
     let mut trainer = Trainer::with_store(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, store, config.seed);
+    trainer.atomic_regret_updates=is_mixed;
+    trainer.guard_average_count=is_mixed;
     trainer.index_guard_pct = runtime.index_guard_pct;
     trainer.batch_size = config.batch_size;
     trainer.snapshot_every = config.snapshot_every;
@@ -399,14 +503,18 @@ impl<'a> TrainingCheckpoints<'a> {
         {
             self.save(trainer, last_observed, false);
         }
-        let last = latest(self.run).expect("no iterations completed");
-        if last.0 == target {
+        let last = latest(self.run).map(|p|p.0).unwrap_or(0);
+        if last == target {
             if let Some(path) = &self.working_sums {
                 if path.exists() { fs::remove_file(path).unwrap(); }
                 fs::remove_dir(path.parent().unwrap()).unwrap();
             }
         }
-        println!("{}", json!({"finished_at":last.0,"target":target,"store_full":trainer.store.is_full(),
+        let reason=if last==target {"target"}else if trainer.average_full.load(Relaxed) {"average_count_capacity"}
+            else if trainer.bucketer.stop_before_batch() {"stop_file"}
+            else if trainer.resource_halt.load(Relaxed) || trainer.store.is_full() {"store_capacity"}
+            else {"deadline"};
+        println!("{}", json!({"finished_at":last,"target":target,"reason":reason,"store_full":trainer.store.is_full(),
             "resource_halt":trainer.resource_halt.load(Relaxed),"elapsed":self.started.elapsed().as_secs_f64()}));
     }
 
@@ -480,7 +588,7 @@ impl<'a> TrainingCheckpoints<'a> {
         sync_data(&checkpoint.join("blueprint.bin"));
         if snapshots.exists() { sync_data(&snapshots); }
         let runtime = self.runtime;
-        let progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
+        let mut progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
             "stage_iterations":trainer.iterations.load(Relaxed),"stage_nodes":trainer.nodes.load(Relaxed),
             "visits_by_street":trainer.visits_by_street.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
             "regret_update_calls_by_street":trainer.regret_updates.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
@@ -508,7 +616,17 @@ impl<'a> TrainingCheckpoints<'a> {
             "runtime_index_guard_pct":runtime.index_guard_pct,
             "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
-        write_new(&checkpoint.join("complete.json"), &progress);
+        if mixed::supported(&config.format) {
+            progress["rules"]=json!(config.format);
+            progress["mixed_depth"]=profile_for(&config.format);
+            progress["config_sha256"]=json!(hash(&run.join("config.json")));
+            progress["bucket_hashes"]=json!(config.bucket_hashes);
+            progress["last_layout_ticks"]=json!(mixed::sample_stacks(config.seed,iteration-1));
+            progress["next_layout_ticks"]=json!(mixed::sample_stacks(config.seed,iteration));
+            publish_marker(&checkpoint.join("complete.json"),&progress);
+            #[cfg(unix)]
+            File::open(run).unwrap().sync_all().unwrap();
+        }else{write_new(&checkpoint.join("complete.json"), &progress);}
         println!("{progress}");
         std::io::stdout().flush().unwrap();
         self.previous = Some(checkpoint);
@@ -524,7 +642,8 @@ fn main() {
             assert_eq!(args.len(), 1, "capabilities");
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
-                "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true}));
+                "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
+                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2]}));
         }
         Some("init") => {
             assert_eq!(args.len(), 3, "init CONFIG SEED");
@@ -535,9 +654,30 @@ fn main() {
                     prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000},
                 snapshot_every:10000,batch_size:1000,buckets:PathBuf::from("E:/eightzoom-real-v1-20261124/buckets-200"),
                 bucket_hashes:bucket_hashes(Path::new("E:/eightzoom-real-v1-20261124/buckets-200")),checkpoint_every:10000,
-                extra_average_interval:None,resident_snapshots:false,streamed_sparse_snapshots:false,
+                extra_average_interval:None,resident_snapshots:false,streamed_sparse_snapshots:false,mixed_depth:None,
             };
             write_new(Path::new(&args[1]), &config);
+        }
+        Some("init-mixed")|Some("init-mixed-v2")=>{
+            let format=if args[0]=="init-mixed-v2" {mixed::FORMAT_V2}else{mixed::FORMAT};
+            assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
+            // Reading a known file does not require directory-handle privileges on Windows.
+            // Its SHA256 supplies identity; only a cwd-independent path is needed here.
+            let buckets=std::path::absolute(&args[2]).unwrap();
+            let horizon=args[4].parse::<u64>().unwrap();
+            assert!((2..=u64::MAX/16).contains(&horizon),"invalid mixed horizon");
+            let fold=horizon.div_ceil(64);
+            let config=Config {format:format.into(),game:mixed_game(),sizing:BetSizing::default(),
+                seed:args[3].parse().unwrap(),planned_iterations:horizon,threads:args[5].parse().unwrap(),
+                memory_gb:args[6].parse().unwrap(),
+                schedule:ScheduleConfig{discount_interval:(horizon/1200).max(1),lcfr_until:horizon/28,
+                    prune_after:horizon/58,prune_prob:0.95,prune_threshold:-300_000_000,
+                    strategy_interval:(horizon/10000).clamp(1,1000),avg_after:fold},
+                snapshot_every:fold,batch_size:fold.min(256),bucket_hashes:bucket_hashes(&buckets),buckets,
+                checkpoint_every:fold*16,extra_average_interval:None,resident_snapshots:false,
+                streamed_sparse_snapshots:true,mixed_depth:Some(profile_for(format))};
+            config.validate_training_profile().unwrap();
+            publish_marker(Path::new(&args[1]),&config);
         }
         Some("train") => {
             assert_eq!(args.len(), 5, "train CONFIG RUN TARGET SECONDS");

@@ -1,0 +1,45 @@
+{
+  "accepted": true,
+  "archive": "eightzoom-50-300bb-windows-x64-v2.zip",
+  "archive_sha256": "a953af3c8f5e9ee7804de9bf299598b50f3e3fe845a60123e272fe5eceda7659",
+  "archive_verified": {
+    "files": 13,
+    "platform": "Windows-x86_64",
+    "profile": "zoom8-mixed-depth-v2",
+    "bytes": 106752509,
+    "sha256": "a953af3c8f5e9ee7804de9bf299598b50f3e3fe845a60123e272fe5eceda7659"
+  },
+  "extracted_verified": {
+    "files": 13,
+    "platform": "Windows-x86_64",
+    "profile": "zoom8-mixed-depth-v2"
+  },
+  "bindings": {
+    "bin/zoom8_mccfr.exe": "14da46d302a1845b856dac188cd46921420c111a02f2ef10e87f1a306ce53cfb",
+    "bin/mixed_holdout_judge.exe": "99b3a73b37e7121085ed3dbedb65ba83d4def00c9379ab670a240c6a9b8ae81e",
+    "tool/mixed_run.py": "d83871c3cd39723124d86e87d4a9802e5ce011f4c7b958c030e02837a9f79525",
+    "tool/cpu_workers.py": "95a3d22bb43ddd01493ff0120a294f83eb6d4ff386f58684b5f18f832171badd",
+    "tool/mixed_bundle.py": "5c5e374eec4e76532b4e623e2836d372bd1627490b7f05413969d6dcbfa02958"
+  },
+  "native_profiles": [
+    "zoom8-mixed-depth-v1",
+    "zoom8-mixed-depth-v2"
+  ],
+  "extracted_relpath": "experiments/generated/zoom8-mixed-portable-train-verify-v2/server relocated",
+  "profile": "zoom8-mixed-depth-v2",
+  "relocated_bucket_paths_verified": true,
+  "isolated_with_no_original_drive_on_child_PATH": true,
+  "manager_v2_flag_present": true,
+  "preflight": {
+    "threads": 20,
+    "store_gb": 9.6,
+    "planned_peak_bytes": 22018572288,
+    "available_ram_bytes": 26442969088,
+    "free_disk_bytes": 934210150400,
+    "ram_floor_bytes": 4294967296,
+    "disk_floor_bytes": 53687091200,
+    "estimate": "RAM allowance for this process; measure real peak on this host"
+  },
+  "psutil_version": "7.1.3",
+  "training_started": false
+}

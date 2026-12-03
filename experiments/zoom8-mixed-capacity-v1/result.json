@@ -1,0 +1,395 @@
+{
+  "profile": "zoom8-mixed-capacity-v1",
+  "seed": 701,
+  "trainer_sha256": "6677949dfc5b83666e3171f855c3e1109cb26b7883f16d7609a20ba97ba62bdd",
+  "config_sha256": "ab6f7bfc09f2baa67f0cbaebca9f4033bf811ec7fdcd0166dad1773af7e06ffb",
+  "main_bind_sha256": "3d4545d1a2460c1faf07eb4f6539edc111b2a56de80d111637b3ff150bdfda0f",
+  "completed_judge_sha256": "a0d1cb8e4617aa5f9df2d443f9b047d52c2bd14d50007ada8b85b0aa90983b20",
+  "cpu": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+  "logical_processors": 20,
+  "os": "Windows-11-10.0.26100-SP0",
+  "installed_ram_bytes": 34052079616,
+  "store_budget_gb_decimal": 2,
+  "main_pilot_growth": {
+    "11": {
+      "stages": {
+        "16384": {
+          "iterations": 16384,
+          "rows": 3702834,
+          "slots": 15669813,
+          "raw_bytes": 129330288,
+          "snapshot_bytes": 31339778,
+          "raw_plus_snapshot_bytes": 160670066,
+          "snapshots": 16,
+          "store_index_gb": 3.84,
+          "store_arena_gb": 2.16,
+          "nodes": 4117558,
+          "street_visits": [
+            2712990,
+            1012772,
+            281517,
+            110279
+          ],
+          "regret_updates": [
+            785185,
+            459221,
+            174006,
+            79714
+          ],
+          "phase_peak_rss_bytes": 4214267904,
+          "observed_min_table_gb_at_default_split": 0.21763629166666668
+        },
+        "65536": {
+          "iterations": 65536,
+          "rows": 13149491,
+          "slots": 54341815,
+          "raw_bytes": 454058122,
+          "snapshot_bytes": 108684166,
+          "raw_plus_snapshot_bytes": 562742288,
+          "snapshots": 64,
+          "store_index_gb": 3.84,
+          "store_arena_gb": 2.16,
+          "nodes": 11588902,
+          "street_visits": [
+            7845034,
+            2675022,
+            765526,
+            303320
+          ],
+          "regret_updates": [
+            2309556,
+            1237163,
+            479066,
+            221857
+          ],
+          "phase_peak_rss_bytes": 4462424064,
+          "observed_min_table_gb_at_default_split": 0.7547474305555556
+        }
+      },
+      "observed_rows_growth": 3.5511964619531957,
+      "observed_slots_growth": 3.4679300257124956,
+      "final_retained_job_bytes": 2046164893
+    },
+    "22": {
+      "stages": {
+        "16384": {
+          "iterations": 16384,
+          "rows": 3740024,
+          "slots": 15806903,
+          "raw_bytes": 130548068,
+          "snapshot_bytes": 31613958,
+          "raw_plus_snapshot_bytes": 162162026,
+          "snapshots": 16,
+          "store_index_gb": 3.84,
+          "store_arena_gb": 2.16,
+          "nodes": 4158966,
+          "street_visits": [
+            2732403,
+            1028501,
+            285745,
+            112317
+          ],
+          "regret_updates": [
+            790862,
+            465678,
+            176507,
+            81331
+          ],
+          "phase_peak_rss_bytes": 4222136320,
+          "observed_min_table_gb_at_default_split": 0.21954031944444444
+        },
+        "65536": {
+          "iterations": 65536,
+          "rows": 13314981,
+          "slots": 54975908,
+          "raw_bytes": 459573314,
+          "snapshot_bytes": 109952352,
+          "raw_plus_snapshot_bytes": 569525666,
+          "snapshots": 64,
+          "store_index_gb": 3.84,
+          "store_arena_gb": 2.16,
+          "nodes": 11753191,
+          "street_visits": [
+            7917121,
+            2731758,
+            788497,
+            315815
+          ],
+          "regret_updates": [
+            2335061,
+            1265521,
+            494383,
+            231565
+          ],
+          "phase_peak_rss_bytes": 4467843072,
+          "observed_min_table_gb_at_default_split": 0.7635542777777778
+        }
+      },
+      "observed_rows_growth": 3.5601325018235177,
+      "observed_slots_growth": 3.4779683281411926,
+      "final_retained_job_bytes": 2068764922
+    },
+    "33": {
+      "stages": {
+        "16384": {
+          "iterations": 16384,
+          "rows": 3725521,
+          "slots": 15753937,
+          "raw_bytes": 130075150,
+          "snapshot_bytes": 31508026,
+          "raw_plus_snapshot_bytes": 161583176,
+          "snapshots": 16,
+          "store_index_gb": 3.84,
+          "store_arena_gb": 2.16,
+          "nodes": 4142782,
+          "street_visits": [
+            2727098,
+            1021386,
+            282731,
+            111567
+          ],
+          "regret_updates": [
+            788798,
+            462044,
+            174334,
+            80503
+          ],
+          "phase_peak_rss_bytes": 4221833216,
+          "observed_min_table_gb_at_default_split": 0.21880468055555558
+        },
+        "65536": {
+          "iterations": 65536,
+          "rows": 13253372,
+          "slots": 54724005,
+          "raw_bytes": 457456740,
+          "snapshot_bytes": 109448546,
+          "raw_plus_snapshot_bytes": 566905286,
+          "snapshots": 64,
+          "store_index_gb": 3.84,
+          "store_arena_gb": 2.16,
+          "nodes": 11694213,
+          "street_visits": [
+            7889647,
+            2710328,
+            782901,
+            311337
+          ],
+          "regret_updates": [
+            2326285,
+            1256687,
+            492211,
+            228403
+          ],
+          "phase_peak_rss_bytes": 4465152000,
+          "observed_min_table_gb_at_default_split": 0.760055625
+        }
+      },
+      "observed_rows_growth": 3.5574546486249843,
+      "observed_slots_growth": 3.473671692352204,
+      "final_retained_job_bytes": 2060033382
+    }
+  },
+  "thread_trials": [
+    {
+      "threads": 1,
+      "iterations": 16384,
+      "wall_seconds": 20.86929920001421,
+      "native_loop_seconds": 20.4954361,
+      "cpu_user_plus_kernel_seconds": 16.78125,
+      "mean_logical_cores": 0.8041118122446859,
+      "cpu_pct_of_host": 4.0205590612234285,
+      "iterations_per_wall_second": 785.0766737768005,
+      "peak_rss_bytes": 1664995328,
+      "min_system_available_ram_bytes": 24621785088,
+      "min_free_disk_bytes": 936726728704,
+      "retained_job_bytes": 412651524,
+      "sampled_peak_job_bytes": 412651524,
+      "checkpoint_count": 4,
+      "checkpoint_boundaries": [
+        4096,
+        8192,
+        12288,
+        16384
+      ],
+      "final_generation": {
+        "iterations": 16384,
+        "rows": 3707653,
+        "slots": 15706425,
+        "raw_bytes": 129563478,
+        "snapshot_bytes": 31413386,
+        "raw_plus_snapshot_bytes": 160976864,
+        "snapshots": 64,
+        "store_index_gb": 1.28,
+        "store_arena_gb": 0.72,
+        "nodes": 4124562,
+        "street_visits": [
+          2723589,
+          1011510,
+          279583,
+          109880
+        ],
+        "regret_updates": [
+          789391,
+          459130,
+          173040,
+          79649
+        ]
+      },
+      "native_log_sha256": "dc4609c2ed73f3172422c3b76a63664e29740b2526787e8aa481ab0a0a85f276",
+      "os_process_read_bytes": 2074848552,
+      "os_process_write_bytes": 1471464376,
+      "speedup_vs_one": 1.0
+    },
+    {
+      "threads": 5,
+      "iterations": 16384,
+      "wall_seconds": 9.266784299979918,
+      "native_loop_seconds": 8.884595000000001,
+      "cpu_user_plus_kernel_seconds": 21.46875,
+      "mean_logical_cores": 2.3167421734469986,
+      "cpu_pct_of_host": 11.583710867234995,
+      "iterations_per_wall_second": 1768.0351100905095,
+      "peak_rss_bytes": 1669173248,
+      "min_system_available_ram_bytes": 24900468736,
+      "min_free_disk_bytes": 936185159680,
+      "retained_job_bytes": 412456425,
+      "sampled_peak_job_bytes": 412456425,
+      "checkpoint_count": 4,
+      "checkpoint_boundaries": [
+        4096,
+        8192,
+        12288,
+        16384
+      ],
+      "final_generation": {
+        "iterations": 16384,
+        "rows": 3715728,
+        "slots": 15710358,
+        "raw_bytes": 129724560,
+        "snapshot_bytes": 31421252,
+        "raw_plus_snapshot_bytes": 161145812,
+        "snapshots": 64,
+        "store_index_gb": 1.28,
+        "store_arena_gb": 0.72,
+        "nodes": 4132327,
+        "street_visits": [
+          2719524,
+          1018053,
+          282882,
+          111868
+        ],
+        "regret_updates": [
+          786585,
+          461993,
+          174970,
+          81233
+        ]
+      },
+      "native_log_sha256": "ade2c50b8792acc9f33a9f840bd84145dd803e7cc1f8b936b05c26ab1a22dfa3",
+      "os_process_read_bytes": 2073169406,
+      "os_process_write_bytes": 1469880135,
+      "speedup_vs_one": 2.2520540593633367
+    },
+    {
+      "threads": 10,
+      "iterations": 16384,
+      "wall_seconds": 7.973707900033332,
+      "native_loop_seconds": 7.5852494,
+      "cpu_user_plus_kernel_seconds": 27.125,
+      "mean_logical_cores": 3.401805074887006,
+      "cpu_pct_of_host": 17.00902537443503,
+      "iterations_per_wall_second": 2054.752971316081,
+      "peak_rss_bytes": 1670316032,
+      "min_system_available_ram_bytes": 24895832064,
+      "min_free_disk_bytes": 935764267008,
+      "retained_job_bytes": 413365541,
+      "sampled_peak_job_bytes": 413365541,
+      "checkpoint_count": 4,
+      "checkpoint_boundaries": [
+        4096,
+        8192,
+        12288,
+        16384
+      ],
+      "final_generation": {
+        "iterations": 16384,
+        "rows": 3720435,
+        "slots": 15750742,
+        "raw_bytes": 129970822,
+        "snapshot_bytes": 31502020,
+        "raw_plus_snapshot_bytes": 161472842,
+        "snapshots": 64,
+        "store_index_gb": 1.28,
+        "store_arena_gb": 0.72,
+        "nodes": 4139595,
+        "street_visits": [
+          2726730,
+          1017773,
+          282567,
+          112525
+        ],
+        "regret_updates": [
+          790050,
+          462634,
+          174763,
+          81699
+        ]
+      },
+      "native_log_sha256": "03662975c42ba1da6271ec50d26f554df5b8e4a57b3baa0e8103a85ff48b09e7",
+      "os_process_read_bytes": 2077214032,
+      "os_process_write_bytes": 1473783317,
+      "speedup_vs_one": 2.6172640710762645
+    },
+    {
+      "threads": 20,
+      "iterations": 16384,
+      "wall_seconds": 7.406853400054388,
+      "native_loop_seconds": 7.0150611,
+      "cpu_user_plus_kernel_seconds": 36.890625,
+      "mean_logical_cores": 4.980606879532558,
+      "cpu_pct_of_host": 24.903034397662786,
+      "iterations_per_wall_second": 2212.005438082478,
+      "peak_rss_bytes": 1675153408,
+      "min_system_available_ram_bytes": 24902041600,
+      "min_free_disk_bytes": 935488946176,
+      "retained_job_bytes": 412395789,
+      "sampled_peak_job_bytes": 412395789,
+      "checkpoint_count": 4,
+      "checkpoint_boundaries": [
+        4096,
+        8192,
+        12288,
+        16384
+      ],
+      "final_generation": {
+        "iterations": 16384,
+        "rows": 3704375,
+        "slots": 15687291,
+        "raw_bytes": 129427938,
+        "snapshot_bytes": 31375118,
+        "raw_plus_snapshot_bytes": 160803056,
+        "snapshots": 64,
+        "store_index_gb": 1.28,
+        "store_arena_gb": 0.72,
+        "nodes": 4120851,
+        "street_visits": [
+          2718437,
+          1010208,
+          281442,
+          110764
+        ],
+        "regret_updates": [
+          788179,
+          458503,
+          173452,
+          80002
+        ]
+      },
+      "native_log_sha256": "5c204c43b179d32128ae562cdb63dcb12868c750ebb046dbb8f48f14228de2b5",
+      "os_process_read_bytes": 2074640042,
+      "os_process_write_bytes": 1471270621,
+      "speedup_vs_one": 2.817566120568954
+    }
+  ],
+  "scope": "One sequential timing per thread count, same shared configuration and seed. Updates are asynchronous, so visited row/node counts need not agree. Timing includes fresh process load, updates, 64 snapshot folds and 4 durable generation commits. Disk high-water and free RAM sampled; IO is Windows process accounting, not physical device writes. No huge-horizon memory extrapolation."
+}

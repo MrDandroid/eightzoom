@@ -1,0 +1,10 @@
+{
+  "profile": "zoom8-mixed-depth-v2",
+  "population": "8 seats independently uniform over integer ticks from 10000 through 60000; 8-max 1/2/4 live straddle, 5% rake capped at 10 original BB",
+  "matched_development": "V1 and V2 at 65536 completed iterations on identical 65536 native horizons, 3 matched training seeds, common fresh layouts, opponents and deals",
+  "candidate_development": "V2 stage 65536 versus 262144 trained on one unchanged horizon 262144",
+  "isolation": "New evaluation deck and unordered stack multisets distinct from V1 development and reserved blind set, actual V1/V2 training and new V2 development. Equal-weight field and position blocks retained inside each cluster.",
+  "dev_gate": "Uniform-iid lower-resolution late candidate practical learning direction positive for at least 2 of 3 seeds. Each flop, turn and river matched hit fraction improves versus V1 in the equal-budget comparison. If the guard fails, do not open blind.",
+  "confirm": "IID primary reported separately from interior and endpoint stress clusters. Frozen 3 independent synthetic fields. Practical early-to-late full-game improvement at least 25 BB/100, paired two-sided 97.5% lower bound above zero, 2 of 3 seeds positive, earlier source and tail/fold gates unchanged. Use 80% planned primary power at true +50 BB/100 estimated on 384 iid development clusters with SD inflation 1.15, ceiling 24576 total deals. Check all seen/reserved exact unordered stack multisets. No blind retesting.",
+  "resources": "Three independent training seeds 11,22,33, eight traversers per iteration, sequential models, 20 local workers, 6.0 decimal GB native store budget, 4 GiB system memory and 50 GiB disk protection"
+}

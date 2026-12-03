@@ -40,6 +40,12 @@ pub fn add_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) {
 
 /// Card abstraction used by the trainer: bucket of a player's private cards + visible board.
 pub trait Bucketer: Sync {
+    fn stop_before_batch(&self) -> bool { false }
+    /// Public chance at the start of an iteration. All sampled deals in that iteration
+    /// use this root, including the separate average-strategy traversals.
+    fn iteration_root(&self, game: &GameConfig, _seed:u64, _iteration:u64) -> State {
+        State::new(game)
+    }
     /// Legacy by default; experiments may replace only postflop public history.
     fn history_key(&self, _state: &State, hist: &HistKey, _sizing: &BetSizing) -> u64 { hist.key() }
     /// `board` holds exactly the cards visible on `street` (0, 3, 4 or 5).
@@ -92,6 +98,9 @@ pub struct Trainer<'a, B: Bucketer> {
     pub seed: u64,
     /// Opt-in CAS regret additions; false preserves the original load/store path.
     pub atomic_regret_updates: bool,
+    /// Mixed-depth long runs stop before publishing an overflowing preflop average counter.
+    pub guard_average_count:bool,
+    pub average_full:std::sync::atomic::AtomicBool,
     pub deadline: Option<std::time::Instant>,
     pub batch_size: u64,
     pub visits_by_street: [AtomicU64; 4],
@@ -142,7 +151,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()) }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()) }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -263,7 +272,14 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         self.store.strategy(slot, &mut sigma[..n]);
         if actor == p {
             let a = rng.sample_weighted(&sigma[..n]);
-            self.store.bump_avg(slot, a);
+            if self.guard_average_count {
+                let cell=&self.store.avg(slot)[a];
+                if cell.fetch_update(Relaxed,Relaxed,|n| n.checked_add(1)).is_err() {
+                    self.average_full.store(true,Relaxed);
+                    self.resource_halt.store(true,Relaxed);
+                    return;
+                }
+            }else{self.store.bump_avg(slot, a);}
             let mut s2 = st.clone();
             s2.apply(list.get(a));
             self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
@@ -281,7 +297,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// One MCCFR iteration `t`: one traversal per player.
     pub fn iteration(&self, t: u64, rng: &mut Rng) {
-        let root = State::new(&self.game);
+        let root = self.bucketer.iteration_root(&self.game,self.seed,t);
         for p in 0..self.game.players {
             let base_average = t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after;
             if base_average {
@@ -324,7 +340,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         let mut t = from;
         let batch = self.batch_size.max(1);
         while t < to {
-            if self.resource_halt.load(Relaxed) || self.store.is_full() || self.deadline.is_some_and(|d| Instant::now() >= d) { break; }
+            if self.resource_halt.load(Relaxed) || self.store.is_full() || self.deadline.is_some_and(|d| Instant::now() >= d) || self.bucketer.stop_before_batch() { break; }
             // Never let a batch straddle a discount boundary.
             let mut end = (t + batch).min(to);
             if t < self.snapshot_after {

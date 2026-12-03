@@ -1,0 +1,36 @@
+{
+  "profile": "zoom8-mixed-depth-v2",
+  "range_bb_inclusive": [
+    50,
+    300
+  ],
+  "seats": 8,
+  "stack_sampler": "independent uniform integer ticks per seat",
+  "ticks_per_bb": 200,
+  "forced_posts_ticks": [
+    100,
+    200,
+    400
+  ],
+  "ante": 0,
+  "rake_bps": 500,
+  "rake_cap_bb": 10,
+  "no_flop_no_drop": true,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "early_iteration": 65536,
+  "late_iteration": 262144,
+  "planned_iterations": 262144,
+  "threads": 20,
+  "store_gb_decimal": 6,
+  "parallel_models": 1,
+  "min_available_memory_gib": 4,
+  "min_free_disk_gib": 50,
+  "holdout_design_sha256": "6de9d0a2ee36c34a91dcabf7729cb5bc4e16c09fd1bd349405d4cddb69f7510f",
+  "binding": "Train the early and late average policies on the same iteration schedule before inspecting their development returns. Use holdout-v1 power, tail, opponent and baseline gates for any formal investment recommendation.",
+  "trainer_sha256": "14da46d302a1845b856dac188cd46921420c111a02f2ef10e87f1a306ce53cfb",
+  "purpose": "Independent early-versus-late full-hand improvement and server investment decision."
+}

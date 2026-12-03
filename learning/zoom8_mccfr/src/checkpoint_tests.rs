@@ -48,6 +48,7 @@ fn config(resident_snapshots: bool, checkpoint_every: u64) -> Config {
         extra_average_interval: Some(10),
         resident_snapshots,
         streamed_sparse_snapshots: false,
+        mixed_depth:None,
     }
 }
 
