@@ -1,0 +1,309 @@
+{
+  "load_plus_first_preflop_ms": 145037.26030001417,
+  "samples": [
+    {
+      "case": "profitable_call",
+      "millis": 7.828400004655123,
+      "reply": {
+        "action": "CheckCall",
+        "elapsed_us": 7729,
+        "hero": 3,
+        "hero_conditioned_ess": 7.040688376884189,
+        "menu": [
+          "Fold",
+          "CheckCall"
+        ],
+        "pot": 44300,
+        "probabilities": [
+          0.0004447031145294507,
+          0.9995552968854705
+        ],
+        "public_range_ess": 1.7282952262328148,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 3,
+        "timeout": false,
+        "to_call": 36000,
+        "translated": 2,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "rake_makes_fold_better",
+      "millis": 4.964600026141852,
+      "reply": {
+        "action": "Fold",
+        "elapsed_us": 4685,
+        "hero": 3,
+        "hero_conditioned_ess": 4.107622500849508,
+        "menu": [
+          "Fold",
+          "CheckCall"
+        ],
+        "pot": 40700,
+        "probabilities": [
+          0.9983316839983066,
+          0.0016683160016934078
+        ],
+        "public_range_ess": 1.2560168047100015,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 3,
+        "timeout": false,
+        "to_call": 39600,
+        "translated": 0,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "three_way_off_menu",
+      "millis": 8.191300032194704,
+      "reply": {
+        "action": {
+          "RaiseTo": 2850
+        },
+        "elapsed_us": 7946,
+        "hero": 3,
+        "hero_conditioned_ess": 1.9219011490459244,
+        "menu": [
+          "Fold",
+          "CheckCall",
+          {
+            "RaiseTo": 2850
+          },
+          {
+            "RaiseTo": 4650
+          },
+          {
+            "RaiseTo": 39600
+          }
+        ],
+        "pot": 2550,
+        "probabilities": [
+          0.168152099511606,
+          0.16750141162056065,
+          0.0958930995105241,
+          0.28747710452059044,
+          0.28097628483671877
+        ],
+        "public_range_ess": 1.9016339366573263,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 1,
+        "timeout": false,
+        "to_call": 1050,
+        "translated": 1,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "profitable_call",
+      "millis": 3.9071000064723194,
+      "reply": {
+        "action": "CheckCall",
+        "elapsed_us": 3843,
+        "hero": 3,
+        "hero_conditioned_ess": 7.040688376884189,
+        "menu": [
+          "Fold",
+          "CheckCall"
+        ],
+        "pot": 44300,
+        "probabilities": [
+          0.0004447031145294507,
+          0.9995552968854705
+        ],
+        "public_range_ess": 1.7282952262328148,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 3,
+        "timeout": false,
+        "to_call": 36000,
+        "translated": 2,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "rake_makes_fold_better",
+      "millis": 3.763899963814765,
+      "reply": {
+        "action": "Fold",
+        "elapsed_us": 3715,
+        "hero": 3,
+        "hero_conditioned_ess": 4.107622500849508,
+        "menu": [
+          "Fold",
+          "CheckCall"
+        ],
+        "pot": 40700,
+        "probabilities": [
+          0.9983316839983066,
+          0.0016683160016934078
+        ],
+        "public_range_ess": 1.2560168047100015,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 3,
+        "timeout": false,
+        "to_call": 39600,
+        "translated": 0,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "three_way_off_menu",
+      "millis": 6.0193000244908035,
+      "reply": {
+        "action": {
+          "RaiseTo": 2850
+        },
+        "elapsed_us": 5966,
+        "hero": 3,
+        "hero_conditioned_ess": 1.9219011490459244,
+        "menu": [
+          "Fold",
+          "CheckCall",
+          {
+            "RaiseTo": 2850
+          },
+          {
+            "RaiseTo": 4650
+          },
+          {
+            "RaiseTo": 39600
+          }
+        ],
+        "pot": 2550,
+        "probabilities": [
+          0.168152099511606,
+          0.16750141162056065,
+          0.0958930995105241,
+          0.28747710452059044,
+          0.28097628483671877
+        ],
+        "public_range_ess": 1.9016339366573263,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 1,
+        "timeout": false,
+        "to_call": 1050,
+        "translated": 1,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "profitable_call",
+      "millis": 4.615900048520416,
+      "reply": {
+        "action": "CheckCall",
+        "elapsed_us": 4556,
+        "hero": 3,
+        "hero_conditioned_ess": 7.040688376884189,
+        "menu": [
+          "Fold",
+          "CheckCall"
+        ],
+        "pot": 44300,
+        "probabilities": [
+          0.0004447031145294507,
+          0.9995552968854705
+        ],
+        "public_range_ess": 1.7282952262328148,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 3,
+        "timeout": false,
+        "to_call": 36000,
+        "translated": 2,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "rake_makes_fold_better",
+      "millis": 3.669500001706183,
+      "reply": {
+        "action": "Fold",
+        "elapsed_us": 3532,
+        "hero": 3,
+        "hero_conditioned_ess": 4.107622500849508,
+        "menu": [
+          "Fold",
+          "CheckCall"
+        ],
+        "pot": 40700,
+        "probabilities": [
+          0.9983316839983066,
+          0.0016683160016934078
+        ],
+        "public_range_ess": 1.2560168047100015,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 3,
+        "timeout": false,
+        "to_call": 39600,
+        "translated": 0,
+        "traversals": 384
+      }
+    },
+    {
+      "case": "three_way_off_menu",
+      "millis": 5.287499981932342,
+      "reply": {
+        "action": {
+          "RaiseTo": 2850
+        },
+        "elapsed_us": 5223,
+        "hero": 3,
+        "hero_conditioned_ess": 1.9219011490459244,
+        "menu": [
+          "Fold",
+          "CheckCall",
+          {
+            "RaiseTo": 2850
+          },
+          {
+            "RaiseTo": 4650
+          },
+          {
+            "RaiseTo": 39600
+          }
+        ],
+        "pot": 2550,
+        "probabilities": [
+          0.168152099511606,
+          0.16750141162056065,
+          0.0958930995105241,
+          0.28747710452059044,
+          0.28097628483671877
+        ],
+        "public_range_ess": 1.9016339366573263,
+        "search_enabled": true,
+        "searched": true,
+        "shadow_available": true,
+        "source": "matched",
+        "street": 1,
+        "timeout": false,
+        "to_call": 1050,
+        "translated": 1,
+        "traversals": 384
+      }
+    }
+  ],
+  "executable_sha256": "20b83718d5c91266a3f39cc2f1cbb6e6be2484109631341ff5ffda8efafa7ef6"
+}

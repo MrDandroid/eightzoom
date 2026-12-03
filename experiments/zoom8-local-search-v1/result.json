@@ -1,0 +1,341 @@
+{
+  "engineering": {
+    "expired_return": {
+      "action": "CheckCall",
+      "elapsed_us": 3000005,
+      "hero": 3,
+      "hero_conditioned_ess": null,
+      "menu": [
+        "Fold",
+        "CheckCall"
+      ],
+      "pot": 44300,
+      "probabilities": [
+        0.08538299798965454,
+        0.9146170020103455
+      ],
+      "public_range_ess": null,
+      "search_enabled": true,
+      "searched": false,
+      "shadow_available": true,
+      "source": "matched",
+      "street": 3,
+      "timeout": true,
+      "to_call": 36000,
+      "translated": 2,
+      "traversals": 0
+    },
+    "hidden_future_same_distribution": true,
+    "off_menu": {
+      "action": {
+        "RaiseTo": 2850
+      },
+      "elapsed_us": 8099,
+      "hero": 3,
+      "hero_conditioned_ess": 1.9219011490459244,
+      "menu": [
+        "Fold",
+        "CheckCall",
+        {
+          "RaiseTo": 2850
+        },
+        {
+          "RaiseTo": 4650
+        },
+        {
+          "RaiseTo": 39600
+        }
+      ],
+      "pot": 2550,
+      "probabilities": [
+        0.168152099511606,
+        0.16750141162056065,
+        0.0958930995105241,
+        0.28747710452059044,
+        0.28097628483671877
+      ],
+      "public_range_ess": 1.9016339366573263,
+      "search_enabled": true,
+      "searched": true,
+      "shadow_available": true,
+      "source": "matched",
+      "street": 1,
+      "timeout": false,
+      "to_call": 1050,
+      "translated": 1,
+      "traversals": 384
+    },
+    "royal": {
+      "action": "CheckCall",
+      "elapsed_us": 14446,
+      "hero": 3,
+      "hero_conditioned_ess": 7.040688376884189,
+      "menu": [
+        "Fold",
+        "CheckCall"
+      ],
+      "pot": 44300,
+      "probabilities": [
+        0.0004447031145294507,
+        0.9995552968854705
+      ],
+      "public_range_ess": 1.7282952262328148,
+      "search_enabled": true,
+      "searched": true,
+      "shadow_available": true,
+      "source": "matched",
+      "street": 3,
+      "timeout": false,
+      "to_call": 36000,
+      "translated": 2,
+      "traversals": 384
+    },
+    "royal_fold_call_ticks": [
+      -4000,
+      -850
+    ],
+    "side_pot_net_ticks": [
+      -100,
+      -200,
+      2875,
+      -3500,
+      490,
+      0,
+      0,
+      0
+    ],
+    "side_pot_rake": 435,
+    "type": "engineering"
+  },
+  "independent_deal_clusters": 64,
+  "arms": {
+    "Off": {
+      "net_bb100": -78.96907552083333,
+      "cvar10_bb": -200.0,
+      "worst_hand_bb": -200.0,
+      "full_200bb_losses": 165,
+      "hands": 1536,
+      "decisions": 2192,
+      "decision_ms": {
+        "p50": 71.031,
+        "p95": 149.916,
+        "p99": 224.884,
+        "max": 438.308
+      },
+      "eligible": 0,
+      "completed": 0,
+      "deadlines": 0,
+      "eligible_ms": null,
+      "mean_public_range_ess": null,
+      "baseline_source_at_search": {},
+      "solved_by_street": {}
+    },
+    "TurnRiver": {
+      "net_bb100": -24.188802083333332,
+      "cvar10_bb": -200.0,
+      "worst_hand_bb": -200.0,
+      "full_200bb_losses": 168,
+      "hands": 1536,
+      "decisions": 2204,
+      "decision_ms": {
+        "p50": 2.601,
+        "p95": 7.168,
+        "p99": 17.518,
+        "max": 65.37
+      },
+      "eligible": 155,
+      "completed": 155,
+      "deadlines": 0,
+      "eligible_ms": {
+        "p50": 7.086,
+        "p95": 9.491,
+        "p99": 10.77,
+        "max": 11.599
+      },
+      "mean_public_range_ess": 2.5086409553531186,
+      "baseline_source_at_search": {
+        "missing_uniform": 120,
+        "matched": 35
+      },
+      "solved_by_street": {
+        "2": 108,
+        "3": 47
+      }
+    },
+    "Postflop": {
+      "net_bb100": -14.975911458333334,
+      "cvar10_bb": -200.0,
+      "worst_hand_bb": -200.0,
+      "full_200bb_losses": 171,
+      "hands": 1536,
+      "decisions": 2221,
+      "decision_ms": {
+        "p50": 2.633,
+        "p95": 9.384,
+        "p99": 16.466,
+        "max": 63.796
+      },
+      "eligible": 541,
+      "completed": 541,
+      "deadlines": 0,
+      "eligible_ms": {
+        "p50": 7.556,
+        "p95": 10.379,
+        "p99": 11.197,
+        "max": 11.946
+      },
+      "mean_public_range_ess": 2.5034266753809082,
+      "baseline_source_at_search": {
+        "missing_uniform": 349,
+        "matched": 192
+      },
+      "solved_by_street": {
+        "1": 364,
+        "2": 121,
+        "3": 56
+      }
+    }
+  },
+  "contrasts": {
+    "TurnRiver-Off": {
+      "overall": {
+        "bb100": 54.78027343749999,
+        "ci95": [
+          -71.45989339231483,
+          181.0204402673148
+        ]
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "bb100": 75.2490234375,
+          "ci95": [
+            -94.70255184617429,
+            245.2005987211743
+          ]
+        },
+        "categorical_spend_budget": {
+          "bb100": -0.009765625,
+          "ci95": [
+            -181.98018932857332,
+            181.96065807857332
+          ]
+        },
+        "synthetic_stochastic_lag": {
+          "bb100": 89.1015625,
+          "ci95": [
+            -164.29355773337116,
+            342.49668273337113
+          ]
+        }
+      },
+      "by_frozen_off_hand": {
+        "no_postflop_decision": {
+          "hands": 1191,
+          "bb100": 0.0
+        },
+        "any_empty_or_missing": {
+          "hands": 208,
+          "bb100": 358.7019230769231
+        },
+        "all_postflop_matched": {
+          "hands": 137,
+          "bb100": 69.58029197080292
+        }
+      }
+    },
+    "Postflop-Off": {
+      "overall": {
+        "bb100": 63.9931640625,
+        "ci95": [
+          -88.18510575563488,
+          216.17143388063488
+        ]
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "bb100": -17.2509765625,
+          "ci95": [
+            -219.58585388985676,
+            185.08390076485676
+          ]
+        },
+        "categorical_spend_budget": {
+          "bb100": -56.560546875,
+          "ci95": [
+            -233.94611004303295,
+            120.82501629303295
+          ]
+        },
+        "synthetic_stochastic_lag": {
+          "bb100": 265.791015625,
+          "ci95": [
+            -139.8038509338295,
+            671.3858821838295
+          ]
+        }
+      },
+      "by_frozen_off_hand": {
+        "no_postflop_decision": {
+          "hands": 1191,
+          "bb100": 0.0
+        },
+        "any_empty_or_missing": {
+          "hands": 208,
+          "bb100": 768.3341346153846
+        },
+        "all_postflop_matched": {
+          "hands": 137,
+          "bb100": -449.05109489051097
+        }
+      }
+    },
+    "Postflop-TurnRiver": {
+      "overall": {
+        "bb100": 9.212890625000004,
+        "ci95": [
+          -104.92337196434603,
+          123.34915321434603
+        ]
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "bb100": -92.5,
+          "ci95": [
+            -207.82240090168722,
+            22.822400901687203
+          ]
+        },
+        "categorical_spend_budget": {
+          "bb100": -56.55078125,
+          "ci95": [
+            -147.2535564789012,
+            34.15199397890119
+          ]
+        },
+        "synthetic_stochastic_lag": {
+          "bb100": 176.689453125,
+          "ci95": [
+            -179.41640415365498,
+            532.795310403655
+          ]
+        }
+      },
+      "by_frozen_off_hand": {
+        "no_postflop_decision": {
+          "hands": 1191,
+          "bb100": 0.0
+        },
+        "any_empty_or_missing": {
+          "hands": 208,
+          "bb100": 409.63221153846155
+        },
+        "all_postflop_matched": {
+          "hands": 137,
+          "bb100": -518.6313868613139
+        }
+      }
+    }
+  },
+  "raw_sha256": "e5ce427c33f7920f6e0f0dffa7bac6d3ab83321d0335116293f4f6b0b001fcbf",
+  "protocol_sha256": "e49fc8dde2c35a1e205dc3e1ea1bba5513788ec53fe7fa75b55f6a5bac9b2dbe"
+}

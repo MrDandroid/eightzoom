@@ -1,6 +1,7 @@
 """Score the complete frozen eight-seat search pilot. Run with HANDS.jsonl RESULT.json."""
 import argparse
 from collections import Counter, defaultdict
+import gzip
 import hashlib
 import json
 from math import ceil, sqrt
@@ -29,7 +30,8 @@ def score(path):
     config = json.loads(PROTOCOL.read_bytes())
     arms, sources, clusters = config["arms"], config["sources"], config["independent_clusters"]
     rows = defaultdict(dict)
-    with path.open(encoding="utf-8") as f:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", encoding="utf-8") as f:
         engineering = json.loads(next(f))
         if engineering.get("type") != "engineering":
             raise ValueError("engineering gate missing")
@@ -42,6 +44,11 @@ def score(path):
     keys = {(c, f, h) for c in range(clusters) for f in sources for h in range(8)}
     if set(rows) != set(arms) or any(set(rows[a]) != keys for a in arms):
         raise ValueError("incomplete frozen comparison")
+    for key in keys:
+        actions = [[d["action"] for d in rows[a][key]["decisions"] if d["street"] == 0]
+                   for a in arms]
+        if any(v != actions[0] for v in actions[1:]):
+            raise ValueError(f"arms differ before the search can run: {key}")
     summary = {}
     for arm in arms:
         hands = list(rows[arm].values())
@@ -52,7 +59,8 @@ def score(path):
         if any(x["us"] > 3_000_000 for x in d):
             raise ValueError("deadline violation")
         summary[arm] = dict(net_bb100=mean(ticks)/2, cvar10_bb=tail(ticks),
-                            worst_hand_bb=min(ticks)/200, hands=len(ticks), decisions=len(d),
+                            worst_hand_bb=min(ticks)/200, full_200bb_losses=ticks.count(-40_000),
+                            hands=len(ticks), decisions=len(d),
                             decision_ms=latency([x["us"] for x in d]),
                             eligible=len(eligible), completed=len(solved), deadlines=sum(x["timeout"] for x in d),
                             eligible_ms=latency([x["us"] for x in eligible]),
@@ -83,8 +91,10 @@ def score(path):
         contrasts[f"{a}-{b}"] = dict(overall=paired(sources),
               by_source={f: paired([f]) for f in sources},
               by_frozen_off_hand={g: dict(hands=len(v), bb100=mean(v)) for g, v in groups.items()})
+    with opener(path, "rb") as f:
+        raw_sha256 = hashlib.file_digest(f, "sha256").hexdigest()
     return dict(engineering=engineering, independent_deal_clusters=clusters, arms=summary,
-                contrasts=contrasts, raw_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                contrasts=contrasts, raw_sha256=raw_sha256,
                 protocol_sha256=hashlib.sha256(PROTOCOL.read_bytes()).hexdigest())
 
 
