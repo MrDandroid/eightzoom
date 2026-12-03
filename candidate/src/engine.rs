@@ -82,7 +82,7 @@ impl Street {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum PlayerAction {
     Fold,
     /// Check when nothing to call, otherwise call (all-in call if short).

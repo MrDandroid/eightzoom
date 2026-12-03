@@ -87,6 +87,8 @@ const TURN_MENU: [u8; 1] = [3];
 /// refresh at real-time budgets.
 const FLOP_QUERY_TURNS: usize = 16;
 
+pub mod growth;
+
 pub struct Policy {
     pub blueprint: Arc<Blueprint>,
     pub abs: Arc<Abstraction>,

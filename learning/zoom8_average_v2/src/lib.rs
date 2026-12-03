@@ -15,3 +15,4 @@ pub use capture_cache::CaptureCache;
 pub use walk::{Limits, PassReport};
 #[cfg(test)]
 mod tests;
+pub mod checkpoint_reader;

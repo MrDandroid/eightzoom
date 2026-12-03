@@ -39,7 +39,10 @@ pub struct RoundRoot {
 
 impl Table {
     pub fn new(cfg: &HandConfig, button: usize, deck: [u8; 52]) -> Table {
-        let real = Hand::new(cfg, button, deck);
+        Self::from_hand(Hand::new(cfg, button, deck))
+    }
+
+    pub fn from_hand(real: Hand) -> Table {
         Table {
             shadow: real.clone(),
             round: RoundRoot {
@@ -50,6 +53,25 @@ impl Table {
             real,
             hist: Vec::with_capacity(32),
         }
+    }
+
+    /// The training menu has already resolved this token to an exact legal amount.
+    /// Keep the same round root and history bookkeeping used by online search.
+    pub fn apply_checkpoint_action(&mut self, token: u8, action: PlayerAction) {
+        self.advance(action, action, token);
+    }
+
+    fn advance(&mut self, real: PlayerAction, shadow: PlayerAction, token: u8) {
+        let actor = self.real.to_act();
+        let street = self.shadow.street();
+        self.shadow.apply(shadow);
+        self.real.apply(real);
+        self.hist.push(token);
+        if self.shadow.street() != street && !self.shadow.is_terminal() {
+            self.hist.push(TOKEN_STREET_SEP);
+        }
+        self.resync_if_diverged();
+        self.note_round(actor, real);
     }
 
     /// Concrete action for `a` on `h`, degrading a raise to check/call when
@@ -69,17 +91,11 @@ impl Table {
     /// Apply a bot-chosen abstract action to both hands. Returns the concrete
     /// action applied to the real hand (used by AIVAT replay).
     pub fn apply_abs(&mut self, a: AbsAction, abs: &Abstraction) -> PlayerAction {
-        let street_before = self.shadow.street();
         let shadow_act = Self::concrete_or_call(&self.shadow, a, abs);
-        self.shadow.apply(shadow_act);
         // Concrete amount computed from the real pot, so real bets stay
         // sensible even if the shadow has drifted.
         let real_act = Self::concrete_or_call(&self.real, a, abs);
-        let actor = self.real.to_act();
-        self.real.apply(real_act);
-        self.push_token(a, self.shadow.street() != street_before);
-        self.resync_if_diverged();
-        self.note_round(actor, real_act);
+        self.advance(real_act, shadow_act, a.token());
         real_act
     }
 
@@ -109,14 +125,8 @@ impl Table {
     /// Apply a human's concrete action; the shadow follows the nearest
     /// abstract action.
     pub fn apply_concrete(&mut self, a: PlayerAction, abs: &Abstraction) {
-        let street_before = self.shadow.street();
         let abs_a = self.map_concrete(a, abs);
-        self.shadow.apply(abs.concrete(&self.shadow, abs_a));
-        let actor = self.real.to_act();
-        self.real.apply(a);
-        self.push_token(abs_a, self.shadow.street() != street_before);
-        self.resync_if_diverged();
-        self.note_round(actor, a);
+        self.advance(a, abs.concrete(&self.shadow, abs_a), abs_a.token());
     }
 
     /// Record `actor`'s concrete action in the current round, or start a
@@ -133,13 +143,6 @@ impl Table {
             };
         } else {
             self.round.actions.push((actor, a));
-        }
-    }
-
-    fn push_token(&mut self, a: AbsAction, street_changed: bool) {
-        self.hist.push(a.token());
-        if street_changed && !self.shadow.is_terminal() {
-            self.hist.push(TOKEN_STREET_SEP);
         }
     }
 

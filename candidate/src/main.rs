@@ -68,6 +68,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Query the trained eight-seat checkpoint at the search table (search disabled).
+    Zoom8Search(bot::growth::Args),
     /// Generate independent NFSP experience or query an exported neural policy.
     Zoom8Neural(neural_multiway::Args),
     /// Train and query the independent eight-seat self-play blueprint.
@@ -544,6 +546,12 @@ enum Cmd {
 
 fn main() {
     match Cli::parse().cmd {
+        Cmd::Zoom8Search(args) => {
+            if let Err(error) = bot::growth::run(args) {
+                eprintln!("{error}");
+                std::process::exit(2);
+            }
+        }
         Cmd::Zoom8Neural(args) => {
             if let Err(message)=neural_multiway::run(args) {eprintln!("{message}");std::process::exit(2);}
         }

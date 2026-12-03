@@ -20,6 +20,7 @@ indicatif = "0.17"
 toml = "0.8"
 ring = "0.17.14"
 zoom8_mccfr = { path = "../learning/zoom8_mccfr" }
+zoom8_average_v2 = { path = "../learning/zoom8_average_v2" }
 
 [profile.release]
 lto = true

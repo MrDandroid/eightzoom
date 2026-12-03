@@ -646,6 +646,7 @@ dependencies = [
  "serde_json",
  "toml",
  "ureq",
+ "zoom8_average_v2",
  "zoom8_mccfr",
 ]
 
@@ -1363,6 +1364,17 @@ name = "zmij"
 version = "1.0.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
+
+[[package]]
+name = "zoom8_average_v2"
+version = "0.1.0"
+dependencies = [
+ "rayon",
+ "ring",
+ "serde",
+ "serde_json",
+ "zoom8_mccfr",
+]
 
 [[package]]
 name = "zoom8_mccfr"

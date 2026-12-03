@@ -1,0 +1,34 @@
+{
+  "status": "PASS",
+  "checkpoint_sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+  "seed": 3754743137730141461,
+  "clusters": 32,
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "rows": {
+    "decision": 1127,
+    "terminal": 768
+  },
+  "policy_sources": {
+    "matched": 820,
+    "missing_uniform": 167,
+    "empty_uniform": 140
+  },
+  "decisions_by_street": {
+    "0": 835,
+    "1": 198,
+    "2": 67,
+    "3": 27
+  },
+  "sha256": {
+    "evaluate_growth.exe": "2779c70cf851dcbc437dd4a88256d357f4327b7dfa46a7964fd80df5b261ae18",
+    "pluribus.exe": "0ccbcf098f8beca0562cbf29f03da40d2701e2a238c193b177767355934f6bd8",
+    "evaluate-2009000.jsonl": "4a5437b3b45aeee754d157ffdb523ff77a4c478595d7e1c19e0706df5d1aef96",
+    "reference.jsonl": "fc013f8a4c16f7a132617cf48812e476a48493e0a34c47a95dc821a05a1beb58",
+    "requests.jsonl": "9a4ec5892ab0aab5f33e20a0d973c27bd71b11750299dc0a9129e04b48d8d69c",
+    "replies.jsonl": "b11d59f15afc387b43425c05964b2238c5ea405ad2ec1dcd1944aac5938c0916"
+  }
+}
