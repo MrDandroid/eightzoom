@@ -1,0 +1,28 @@
+{
+  "binary": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-throughput-attribution\\build\\release\\paired-core.exe",
+  "binary_sha256": "4a86d6f4cc467388596b04c284d2b39bda7972b4b8c411d0ce0f3a80f1015c57",
+  "bucket_sha256": {
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21"
+  },
+  "profiles": [
+    "up5-100-medium",
+    "up6-100-medium",
+    "up6-200-medium",
+    "up6-200-compact",
+    "z8-100-norake",
+    "z8-200-norake",
+    "z8-200-rake10"
+  ],
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "threads": 20,
+  "warm": 1000,
+  "count": 12000,
+  "scope": "empty store, disabled pruning/discount/average/snapshots; elapsed only for measured run"
+}

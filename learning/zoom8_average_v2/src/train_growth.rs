@@ -238,17 +238,34 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         if Instant::now()>=deadline{return Err("growth deadline".into());}
         let end=completed+STEP;let start=Instant::now();let mut seen=None;
         t.run(completed,end,|_,b,_|seen=Some(b));
+        #[cfg(feature="batch-profile")]
+        let traversed = Instant::now();
         if seen!=Some(end)||t.resource_halt.load(Relaxed)||t.store.is_full(){return Err("native interrupted/store guard; previous completed checkpoint retained".into());}
         let source=if let Some(cache)=capture_cache.as_mut(){cache.capture(&t,end,&origin,&profile,offset)?}
             else{FrozenPolicy::capture_resumed(&t,end,&origin,&profile,offset)?};
         let dest=run.join(format!("policy-{end}.bin"));
+        #[cfg(feature="batch-profile")]
+        let captured = Instant::now();
         let metadata=if let Some(w)=disk.as_mut(){w.push_policy(&source)?;w.last_metadata()?}else if let Some(b)=packed.as_mut(){b.push_policy(&source)?;b.last_metadata()?}else{save_snapshot_new(&dest,&source)?};
+        #[cfg(feature="batch-profile")]
+        let archived = Instant::now();
         let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;if packed.is_none()&&disk.is_none(){r["path"]=json!(path(&dest)?);}m["snapshots"].as_array_mut().unwrap().push(r);
         m["snapshot_bytes"]=json!(m["snapshot_bytes"].as_u64().ok_or("bytes")?.checked_add(metadata.file_bytes).ok_or("overflow")?);
+        #[cfg(feature="batch-profile")]
+        let fold_start = Instant::now();
         if end%10000==0{post.fold(&t.store).map_err(|e|e.to_string())?;}
+        #[cfg(feature="batch-profile")]
+        let fold_end = Instant::now();
         completed=end;
         eprintln!("{}",json!({"event":"growth-boundary","boundary":end,"seconds":start.elapsed().as_secs_f64(),"seed":seed,"infosets":t.store.infosets(),"used_slots":t.store.used_slots(),"capacity":t.store.capacity(),"index_capacity":t.store.index_capacity(),"snapshot_bytes":metadata.file_bytes,"snapshot_total":m["snapshot_bytes"],"post_snapshots":post.count(),"native_nodes_local":t.nodes.load(Relaxed),"visits":t.visits_by_street.each_ref().map(|v|v.load(Relaxed)),"updates":t.regret_updates.each_ref().map(|v|v.load(Relaxed))}));
         if let Some(cache)=capture_cache.as_mut(){cache.recycle(source)?;}else{drop(source);}
+        #[cfg(feature="batch-profile")]
+        eprintln!("{}", json!({"event":"batch-profile","boundary":end,
+            "traversal_s":(traversed-start).as_secs_f64(),
+            "capture_s":(captured-traversed).as_secs_f64(),
+            "archive_s":(archived-captured).as_secs_f64(),
+            "average_fold_s":if end%10000==0 {(fold_end-fold_start).as_secs_f64()} else {0.0},
+            "other_s":(fold_start-archived).as_secs_f64()+fold_end.elapsed().as_secs_f64()}));
         // Same native10k restart as the frozen seed11 predecessor.
         if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(capture_cache.take());drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,index).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;if live.is_some(){capture_cache=Some(CaptureCache::new(&t)?);}}
     }
