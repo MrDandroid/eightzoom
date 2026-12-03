@@ -29,6 +29,11 @@ class CapacityTests(unittest.TestCase):
         with self.assertRaises(CapacityBudgetError):
             self.plan(budget_bytes=8*GIB)
 
+    def test_disk_backed_sums_do_not_reserve_a_resident_average_arena(self):
+        p = self.plan(disk_averages=True, protection_only=True)
+        self.assertEqual(p['array_bytes'], 4*p['allocation_slots'] + 16*p['index_capacity'] + 276806192)
+        self.assertGreaterEqual(p['planned_bytes']-p['array_bytes'], 4*GIB)
+
     def test_more_workers_or_history_reduces_growth_not_system_reserve(self):
         a = self.plan(workers=1)
         b = self.plan(workers=20)

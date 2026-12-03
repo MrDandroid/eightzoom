@@ -91,7 +91,7 @@ fn read_sums(f: &File, h: &Header, lo: u64, hi: u64) -> io::Result<Vec<u16>> {
     Ok(out)
 }
 
-fn read_payload(f: &File, mut offset: u64, sums: &mut [u16]) -> io::Result<()> {
+pub(crate) fn read_payload(f: &File, mut offset: u64, sums: &mut [u16]) -> io::Result<()> {
     let mut bytes = vec![0u8; sums.len().min(IO_SLOTS) * 2];
     for chunk in sums.chunks_mut(IO_SLOTS) {
         let buffer = &mut bytes[..chunk.len() * 2];
@@ -113,7 +113,7 @@ fn write_header(w: &mut impl Write, used: &[u64], next: Option<u64>) -> io::Resu
     w.write_all(&next.or_else(|| used.last().copied()).unwrap_or(0).to_le_bytes())
 }
 
-fn write_payload(w: &mut impl Write, sums: &[u16]) -> io::Result<()> {
+pub(crate) fn write_payload(w: &mut impl Write, sums: &[u16]) -> io::Result<()> {
     let mut bytes = Vec::with_capacity(sums.len().min(IO_SLOTS) * 2);
     for chunk in sums.chunks(IO_SLOTS) {
         bytes.clear();
@@ -130,7 +130,13 @@ unsafe impl Send for Out {}
 unsafe impl Sync for Out {}
 
 fn fold_sums(store: &Store, lo: u64, sums: &mut [u16]) {
+    fold_compact::<false>(store, lo, sums);
+}
+
+/// A checked fold into scratch may be discarded and retried with wider counters.
+pub(crate) fn fold_compact<const CHECK: bool>(store: &Store, lo: u64, sums: &mut [u16]) -> bool {
     let hi = lo + sums.len() as u64;
+    let overflow = std::sync::atomic::AtomicBool::new(false);
     let out = Out(sums.as_mut_ptr());
     store.par_scan(0, store.table_len(), |_, s: Slot| {
         if s.with_avg || s.offset >= hi || s.offset + s.n_actions as u64 <= lo {
@@ -146,11 +152,14 @@ fn fold_sums(store: &Store, lo: u64, sums: &mut [u16]) {
                 // SAFETY: every slot belongs to exactly one infoset → disjoint writes.
                 unsafe {
                     let cell = out.0.add((i - lo) as usize);
-                    *cell = cell.read().saturating_add((pa * 255.0).round() as u16);
+                    let (sum, did_overflow) = cell.read().overflowing_add((pa * 255.0).round() as u16);
+                    if CHECK && did_overflow { overflow.store(true, Relaxed); }
+                    cell.write(if did_overflow { u16::MAX } else { sum });
                 }
             }
         }
     });
+    !overflow.load(Relaxed)
 }
 
 /// PLSA1 accumulator for use between quiescent training batches. The arena-sized
@@ -311,15 +320,19 @@ impl ReportShard {
 
 /// Modify only a loaded export copy. Empty averages remain zero in the pure mode.
 pub fn export_with_mode(store: &Store, sums_path: Option<&Path>, mode: ExportMode) -> io::Result<ExportReport> {
+    let file = match sums_path {
+        Some(p) if p.exists() => Some(File::open(p)?),
+        _ => None,
+    };
+    export_with_mode_file(store, file, mode)
+}
+
+pub(crate) fn export_with_mode_file(store: &Store, f: Option<File>, mode: ExportMode) -> io::Result<ExportReport> {
     // Rayon uses the caller's active pool, or the global pool outside a worker. Each
     // export invocation owns its shards; separate pools/invocations never share them.
     let counters: Vec<ReportShard> = (0..rayon::current_num_threads()).map(|_| ReportShard::new()).collect();
     let fallback = ReportShard::new();
     let used = store.used_slots();
-    let f = match sums_path {
-        Some(p) if p.exists() => Some(File::open(p)?),
-        _ => None,
-    };
     let hdr = match &f {
         Some(f) => read_header(f)?,
         None => Header { used: vec![], n: 0, data_start: 0 },

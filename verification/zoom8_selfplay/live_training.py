@@ -25,6 +25,9 @@ RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-incremental-history-v1/release/tra
 INCREMENTAL_RELEASE = REPO / 'experiments/zoom8-incremental-history-v1/release.json'
 FOLD_CHECKPOINT_EXE = REPO.parents[1] / 'build/zoom8-fold-checkpoint-v1/release/train_growth.exe'
 FOLD_CHECKPOINT_RELEASE = REPO / 'experiments/zoom8-fold-checkpoint-v1/release.json'
+SHA_AVERAGE_EXE = REPO / 'experiments/zoom8-sha-averages-v1/windows-x64/train_growth.exe'
+SHA_AVERAGE_RELEASE = REPO / 'experiments/zoom8-sha-averages-v1/release.json'
+SHA_LONG_HORIZON = 183_000_000_000
 DEFAULT_CHECKPOINT_MINUTES = 30
 # Iteration-based jobs already on disk keep their original scheduling contract.
 SAVE_INTERVAL = 50_000
@@ -76,11 +79,34 @@ def validate_checkpoint_minutes(value):
     return value
 
 
-def checkpoint_disk_reserve(manifest):
+def average_horizon(source, target):
+    """Freeze averaging cadence independently of save/restart and stopping limits."""
+    if 'postflop_schedule' in source:
+        saved = source['postflop_schedule']
+        if not isinstance(saved, dict) or saved.get('format') != 'sharingan-scaled-v1':
+            raise ValueError('无法识别检查点中的翻后累计日程。')
+        horizon = saved.get('horizon')
+    else:
+        horizon = SHA_LONG_HORIZON if target is None else target
+    if type(horizon) is not int or not 0 < horizon < 2**64:
+        raise ValueError('翻后累计的计划轮数无效。')
+    return horizon
+
+
+def checkpoint_disk_reserve(manifest, *, disk_average_plan=None):
     """Budget the next rolling save before reclaiming either recovery copy."""
     raw=manifest['raw_proofs'][str(manifest['completed_boundary'])]['path']
-    paths=[raw,manifest['post_sums']['path']]
-    return sum(Path(p).stat().st_size for p in paths)*5//4+GIB
+    sums = Path(manifest['post_sums']['path'])
+    payload = Path(raw).stat().st_size + sums.stat().st_size
+    if disk_average_plan is not None:
+        # Capacity, not the old file length, bounds the next fold. Any number
+        # of folds can precede the next time-based save, including promotion.
+        # The previous working file and replacement coexist until publication.
+        arena = disk_average_plan['allocation_slots']
+        rows = min(arena, disk_average_plan['index_capacity'])
+        raw_limit = 24 + 18*rows + 4*arena
+        payload = max(payload, raw_limit + 2*(8*arena+24))
+    return payload*5//4+GIB
 
 
 def receive_checkpoint(event, status, root, training, game, seed, parent_hash, ack):
@@ -97,6 +123,8 @@ def receive_checkpoint(event, status, root, training, game, seed, parent_hash, a
             or saved['completed_boundary'] != number or saved['last_session']['resume_from'] != previous
             or saved['parent_raw_sha256'] != parent_hash or saved['post_model'].get('storage') != ROLLING):
         raise ValueError('Resident generation is unpublished or has a different parent')
+    if status.get('postflop_horizon') is not None and saved.get('postflop_schedule', {}).get('horizon') != status['postflop_horizon']:
+        raise ValueError('检查点的翻后累计日程与本次训练设置不一致。')
     checkpoint = training/f'checkpoint-{number}'
     raw = saved['raw_proofs'][str(number)]
     for name, record in [('raw.bin', raw), ('snapshots.sum', saved['post_sums'])]:
@@ -112,7 +140,8 @@ def receive_checkpoint(event, status, root, training, game, seed, parent_hash, a
     atomic(root/'status.json', status)
     status['retired_checkpoints'] = retire_rolling(training, number)
     if event['awaiting_ack'] and not (root/'STOP').exists():
-        reserve = checkpoint_disk_reserve(saved)
+        reserve = checkpoint_disk_reserve(saved, disk_average_plan=(status['capacity_plan']
+                                          if status.get('postflop_horizon') is not None else None))
         status['next_checkpoint_reserve_bytes'] = reserve
         if psutil.virtual_memory().available < 4*GIB:
             status['stop_requested_reason'] = 'available_ram_below4GiB'
@@ -252,6 +281,9 @@ def apply_event(state, event):
         state.update(history_storage=event['format'],history_frames=event['frames'],
                      history_cache_limit_bytes=event['cache_limit_bytes'],
                      history_window_frames=event['window_frames'])
+    elif event.get('event') == 'postflop-averaging':
+        state.update(postflop_sum_bits=event['bits'], postflop_count=event['count'],
+                     next_postflop_boundary=event.get('next_boundary'))
     elif event.get('event') == 'checkpoint-clock-started':
         minutes = state.get('checkpoint_minutes')
         if minutes is None or event.get('interval_seconds') != minutes*60:
@@ -334,15 +366,20 @@ def source_manifest():
 
 
 def start_background(threads=None, memory_gib=None, *, require_new=False, continuous=False,
-                     resident_checkpoints=None, checkpoint_minutes=None, checkpoint_on_postflop_average=None):
+                     resident_checkpoints=None, checkpoint_minutes=None, checkpoint_on_postflop_average=None,
+                     target_iteration=None):
     CONTROL.mkdir(exist_ok=True)
     if checkpoint_on_postflop_average is not None and type(checkpoint_on_postflop_average) is not bool:
         raise ValueError('翻后平均策略更新时存档的设置必须为开或关。')
+    target_args = dict(target_iteration=target_iteration) if target_iteration is not None else {}
+    _, target = training_request(dict(continuous=continuous, **target_args))
     existing = active_run()
     if existing:
         if require_new:
             raise RuntimeError('已有训练任务，验证程序不能接管或停止该任务。')
-        current = read(existing/'status.json') if continuous or threads is not None or memory_gib is not None else {}
+        current = read(existing/'status.json') if continuous or threads is not None or memory_gib is not None or target_args else {}
+        if target_args and read(existing/'source.json').get('target_iteration', 100_000_000) != target:
+            raise RuntimeError('当前任务的总迭代上限与本次设置不同。')
         if threads is not None:
             if current.get('requested_workers', current.get('workers')) != resolve_workers(threads):
                 raise RuntimeError('当前任务线程数不同，请先保存后停止，再按新设置启动。')
@@ -386,24 +423,21 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     selected = source_manifest()
     initial_source = read(selected)
     validate_source(initial_source,11,read(REPO/'configs/zoom8-selfplay-current.json'))
-    capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
+    if target is not None and target < initial_source['completed_boundary']:
+        raise ValueError('本次总迭代上限低于已有存档进度。')
+    horizon = average_horizon(initial_source, target)
+    capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes,
+                                  protection_only=continuous, disk_averages=True)
     use_incremental = (continuous or initial_source.get('post_model', {}).get('storage') == ROLLING
                        or initial_source.get('storage_archive', {}).get('contains_incremental_frames') is True)
-    executable = RESIDENT_EXE if use_incremental else EXE
-    release = INCREMENTAL_RELEASE
-    if checkpoint_on_postflop_average:
-        executable = FOLD_CHECKPOINT_EXE
-        release = FOLD_CHECKPOINT_RELEASE
+    executable = SHA_AVERAGE_EXE
     if not executable.is_file():
         if resident_checkpoints:
             raise RuntimeError('未找到所选存档方式的定时训练程序：'+str(executable))
         raise RuntimeError('Native Release trainer is not built')
-    executable_pin = {}
-    if use_incremental:
-        expected = read(release)['train_growth.exe']
-        if sha(executable) != expected:
-            raise ValueError('增量记录训练程序与已验证的 Release 指纹不一致。')
-        executable_pin['executable_sha256'] = expected
+    expected = read(SHA_AVERAGE_RELEASE)['train_growth.exe']
+    if sha(executable) != expected:
+        raise ValueError('翻后累计训练程序与已验证的 Release 指纹不一致。')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
     initial = initial_source['completed_boundary']
@@ -412,7 +446,8 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     atomic(root/'source.json', dict(manifest=str(selected), workers=workers, executable=str(executable), requested_threads=threads,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    continuous=continuous,protection_only=continuous,resident_checkpoints=resident_checkpoints,
-                                   capacity_plan=capacity, rolling_history_writer=use_incremental, **cadence, **executable_pin))
+                                   capacity_plan=capacity, rolling_history_writer=use_incremental, **cadence,
+                                   executable_sha256=expected, postflop_horizon=horizon, **target_args))
     settings.update(threads=threads, memory_gib=memory_gib, **cadence)
     atomic(CONTROL/'settings.json', settings)
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
@@ -421,7 +456,7 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
                                    additional_iterations=0, workers=None, requested_workers=workers,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    continuous=continuous,protection_only=continuous,
-                                   workers_verified=False, seed=11, started=time.time(), **cadence))
+                                   workers_verified=False, seed=11, started=time.time(), postflop_horizon=horizon, **cadence))
     with (root/'controller.log').open('xb') as log:
         proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-u', '-m',
                                  'verification.zoom8_selfplay.live_training', str(root)],
@@ -487,6 +522,11 @@ def run(root):
             save_watermark = rss_limit-max(int(.35*GIB), int(rss_limit*.03))
             source = read(source_file)
             validate_source(source, seed, read(REPO/'configs/zoom8-selfplay-current.json'))
+            horizon = request.get('postflop_horizon')
+            if horizon is not None and (type(horizon) is not int or horizon != average_horizon(source, target)):
+                raise ValueError('训练请求的翻后累计日程与检查点或计划不一致。')
+            if horizon is None and 'postflop_schedule' in source:
+                raise ValueError('旧版训练任务无法恢复新版翻后累计日程。')
             training = root/'model'
             if continuous and can_reuse_rolling_store(source_file, source):
                 training = source_file.resolve().parent
@@ -504,7 +544,7 @@ def run(root):
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
                           stage='verifying_inputs', rss_peak_bytes=0, seed=seed,
                           continuous=continuous,protection_only=protection_only,checkpoint_minutes=minutes,
-                          checkpoint_on_postflop_average=save_on_average,
+                          checkpoint_on_postflop_average=save_on_average, postflop_horizon=horizon,
                           target_iteration=target,target_mode=('continuous' if continuous else
                               'fixed' if target<100000000 else 'until_stop_or_resource_limit'),
                           rss_limit_bytes=rss_limit, save_watermark_bytes=save_watermark,
@@ -512,7 +552,7 @@ def run(root):
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=seed,target_iteration=target,deadline=deadline,
                    continuous=continuous,protection_only=protection_only,resident_checkpoints=resident,
-                   checkpoint_minutes=minutes, checkpoint_on_postflop_average=save_on_average,
+                   checkpoint_minutes=minutes, checkpoint_on_postflop_average=save_on_average, postflop_horizon=horizon,
                    capacity_policy=('lossless-native-admission-host-floor-only-v1' if continuous else
                                     'lossless-independent-index-from-memory-budget-v1'),
                    initial_capacity_plan=request['capacity_plan'], rss_limit=None if protection_only else rss_limit, available_floor=4*GIB,
@@ -536,6 +576,8 @@ def run(root):
                        REPO/'learning/zoom8_mccfr/src/trainer.rs',
                        REPO/'learning/zoom8_mccfr/src/checkpoint_io.rs',
                        REPO/'learning/zoom8_mccfr/src/wide_snapshot.rs',
+                       REPO/'learning/zoom8_mccfr/src/disk_snapshot.rs',
+                       REPO/'learning/zoom8_average_v2/src/postflop_schedule.rs',
                        REPO/'learning/zoom8_mccfr/src/capture_updates.rs',
                        REPO/'learning/zoom8_mccfr/src/cpu_workers.rs',
                        REPO/'verification/zoom8_selfplay/cpu_workers.py',
@@ -552,18 +594,19 @@ def run(root):
                         status.update(state='stopped',stage='resource_stop',stop_reason='available_ram_below4GiB')
                         break
                     rss_limit=continuous_budget()
-                    disk_reserve=checkpoint_disk_reserve(current_source)
-                    status['next_checkpoint_reserve_bytes'] = disk_reserve
-                    if shutil.disk_usage(root).free-disk_reserve<50*GIB:
-                        status.update(state='stopped',stage='saved',stop_reason='disk_checkpoint_reserve50GiB',
-                                      next_checkpoint_reserve_bytes=disk_reserve)
-                        break
                 try:
-                    capacity = plan_from_manifest(current_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
+                    capacity = plan_from_manifest(current_source, workers, rss_limit, host_info().bucket_bytes,
+                                                  protection_only=continuous, disk_averages=horizon is not None)
                 except CapacityBudgetError as exc:
                     status.update(state='stopped', stage='saved', stop_reason='memory_restore_protection' if continuous else 'capacity_memory_budget',
                                   capacity_message=str(exc))
                     break
+                if continuous:
+                    disk_reserve = checkpoint_disk_reserve(current_source, disk_average_plan=capacity if horizon is not None else None)
+                    status['next_checkpoint_reserve_bytes'] = disk_reserve
+                    if shutil.disk_usage(root).free-disk_reserve < 50*GIB:
+                        status.update(state='stopped', stage='saved', stop_reason='disk_checkpoint_reserve50GiB')
+                        break
                 before = current_source['completed_boundary']
                 next_boundary=session_target(before,target) if minutes is None else None
                 # Resident workers continue until STOP, timeout or capacity replan.
@@ -576,6 +619,8 @@ def run(root):
                            '--live-memory-bytes', str(rss_limit),
                            '--seconds', str(min(36000,int(deadline-time.time())) if deadline else 36000),
                            '--live-stop', str(root/'STOP'), '--threads', str(workers)]
+                if horizon is not None:
+                    command.extend(['--postflop-horizon', str(horizon)])
                 if continuous or request.get('rolling_history_writer', False):
                     command.append('--rolling')
                 index = status.get('sessions', 0)+1
@@ -672,6 +717,9 @@ def run(root):
                 receipt = rows[-1]
                 saved = read(training/'manifest.json')
                 validate_source(saved, seed, source['game'])
+                if (horizon is not None and saved['completed_boundary'] > before
+                        and saved.get('postflop_schedule', {}).get('horizon') != horizon):
+                    raise ValueError('保存后的翻后累计日程与训练请求不一致。')
                 if saved['completed_boundary'] != receipt['boundary']:
                     raise ValueError('Receipt and durable manifest disagree')
                 last_announced = status['last_saved_iteration']

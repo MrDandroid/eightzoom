@@ -16,15 +16,19 @@ pub fn check(slots: usize, available: u64) -> Result<(), String> {
 /// Four GiB cover non-array work here; Python additionally budgets the actual
 /// archive size, workers, UI and growth. This is an admission check, not a peak proof.
 pub fn live_required_bytes(slots:usize,max_infosets:usize)->Result<u64,String>{
+    live_storage_bytes(slots,max_infosets,false)
+}
+fn live_storage_bytes(slots:usize,max_infosets:usize,disk_average:bool)->Result<u64,String>{
     let n=u64::try_from(slots).map_err(|_|"live geometry overflow")?;
     let m=u64::try_from(max_infosets).map_err(|_|"live geometry overflow")?;
     if n==0||m==0{return Err("empty live geometry".into())}
     let index=m.checked_mul(10).ok_or("live geometry overflow")?/7;
-    n.checked_mul(12).and_then(|v|index.max(16).checked_mul(16).and_then(|i|v.checked_add(i)))
+    // Disk fold buffers are bounded and covered by the fixed overhead.
+    n.checked_mul(if disk_average {4} else {12}).and_then(|v|index.max(16).checked_mul(16).and_then(|i|v.checked_add(i)))
         .and_then(|v|v.checked_add(4*1024u64.pow(3))).ok_or_else(||"live geometry overflow".into())
 }
-pub fn check_live(slots:usize,max_infosets:usize,budget:u64,available:u64)->Result<(),String>{
-    let required=live_required_bytes(slots,max_infosets)?;
+pub fn check_live(slots:usize,max_infosets:usize,budget:u64,available:u64,disk_average:bool)->Result<(),String>{
+    let required=live_storage_bytes(slots,max_infosets,disk_average)?;
     if required>budget||required.checked_add(4*1024u64.pow(3)).is_none_or(|n|n>available){
         return Err(format!("live capacity preflight: arrays+reserve {required}, budget {budget}, available {available}"))
     }Ok(())
@@ -62,8 +66,9 @@ mod tests {
         assert_eq!(live_required_bytes(1000,700).unwrap(),28_000+4*1024u64.pow(3));
         assert!(live_required_bytes(usize::MAX,usize::MAX).is_err());
         let n=live_required_bytes(1000,700).unwrap();
-        assert!(check_live(1000,700,n,n+4*1024u64.pow(3)).is_ok());
-        assert!(check_live(1000,700,n-1,n+4*1024u64.pow(3)).is_err());
-        assert!(check_live(1000,700,n,n-1).is_err());
+        assert!(check_live(1000,700,n,n+4*1024u64.pow(3),false).is_ok());
+        assert!(check_live(1000,700,n-1,n+4*1024u64.pow(3),false).is_err());
+        assert!(check_live(1000,700,n,n-1,false).is_err());
+        assert_eq!(live_storage_bytes(1000,700,true).unwrap(),n-8_000);
     }
 }

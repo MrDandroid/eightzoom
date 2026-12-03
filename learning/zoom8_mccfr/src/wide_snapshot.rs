@@ -1,4 +1,4 @@
-//! Additive, separately versioned postflop snapshots; PLSA1 is deliberately rejected.
+//! Wide postflop snapshots and the lossless disk-backed PLSA1/PLSA2 accumulator.
 //! PLSA2 layout: 8-byte magic, little-endian u64 count, count x u64 arena
 //! coverages, u64 payload length, then length x u64 quantized strategy sums.
 //! Preserves round(255*p) and legacy export semantics. Use between quiescent
@@ -15,6 +15,10 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 const MAGIC: &[u8; 8] = b"PLSA2\0\0\0";
+const COMPACT_MAGIC: &[u8; 8] = b"PLSA1\0\0\0";
+#[path = "disk_snapshot.rs"]
+mod disk;
+pub use disk::DiskSnapshots;
 /// Slots per pass; each pass is one parallel scan of the whole index.
 const CHUNK: u64 = 1 << 26;
 const SLACK: u64 = 64;
@@ -24,6 +28,7 @@ struct Header {
     used: Vec<u64>,
     n: u64,
     data_start: u64,
+    width: usize,
 }
 
 fn invalid_data(message: &'static str) -> io::Error {
@@ -35,9 +40,11 @@ fn read_header(f: &File) -> io::Result<Header> {
     let mut r = BufReader::new(f);
     let mut b = [0u8; 8];
     r.read_exact(&mut b)?;
-    if &b != MAGIC {
-        return Err(invalid_data("not a snapshot-sum file"));
-    }
+    let width = match &b {
+        m if m == MAGIC => 8,
+        m if m == COMPACT_MAGIC => 2,
+        _ => return Err(invalid_data("not a snapshot-sum file")),
+    };
     let mut u = || -> io::Result<u64> {
         r.read_exact(&mut b)?;
         Ok(u64::from_le_bytes(b))
@@ -58,14 +65,14 @@ fn read_header(f: &File) -> io::Result<Header> {
     let mut used = Vec::new();
     for _ in 0..k {
         let next = u()?;
-        if next > data_bytes / 8 || used.last().is_some_and(|&prior| next < prior) {
+        if next > data_bytes / width || used.last().is_some_and(|&prior| next < prior) {
             return Err(invalid_data("invalid snapshot coverage"));
         }
         used.try_reserve(1).map_err(io::Error::other)?;
         used.push(next);
     }
     let n = u()?;
-    if n != used.last().copied().unwrap_or(0) || n != data_bytes / 8 || data_bytes % 8 != 0 {
+    if n != used.last().copied().unwrap_or(0) || n != data_bytes / width || data_bytes % width != 0 {
         return Err(invalid_data(
             "snapshot payload does not match coverage or file size",
         ));
@@ -74,6 +81,7 @@ fn read_header(f: &File) -> io::Result<Header> {
         data_start,
         used,
         n,
+        width: width as usize,
     })
 }
 
@@ -88,17 +96,18 @@ fn read_sums(f: &File, h: &Header, lo: u64, hi: u64) -> io::Result<Vec<u64>> {
             .ok_or_else(|| invalid_data("invalid range"))?,
     )?;
     let have = h.n.saturating_sub(lo).min(hi - lo) as usize;
-    read_payload(f, h.data_start + lo.min(h.n) * 8, &mut out[..have])?;
+    read_payload(f, h.data_start + lo.min(h.n) * h.width as u64, &mut out[..have], h.width)?;
     Ok(out)
 }
 
-fn read_payload(f: &File, mut offset: u64, sums: &mut [u64]) -> io::Result<()> {
-    let mut bytes = vec![0u8; sums.len().min(IO_SLOTS) * 8];
+fn read_payload(f: &File, mut offset: u64, sums: &mut [u64], width: usize) -> io::Result<()> {
+    let mut bytes = vec![0u8; sums.len().min(IO_SLOTS) * width];
     for chunk in sums.chunks_mut(IO_SLOTS) {
-        let buffer = &mut bytes[..chunk.len() * 8];
+        let buffer = &mut bytes[..chunk.len() * width];
         f.read_exact_at(buffer, offset)?;
-        for (o, c) in chunk.iter_mut().zip(buffer.chunks_exact(8)) {
-            *o = u64::from_le_bytes(c.try_into().unwrap());
+        for (o, c) in chunk.iter_mut().zip(buffer.chunks_exact(width)) {
+            *o = if width == 2 { u16::from_le_bytes(c.try_into().unwrap()) as u64 }
+                else { u64::from_le_bytes(c.try_into().unwrap()) };
         }
         offset += buffer.len() as u64;
     }
@@ -106,7 +115,10 @@ fn read_payload(f: &File, mut offset: u64, sums: &mut [u64]) -> io::Result<()> {
 }
 
 fn write_header(w: &mut (impl Write + ?Sized), used: &[u64], next: Option<u64>) -> io::Result<()> {
-    w.write_all(MAGIC)?;
+    write_header_format(w, used, next, MAGIC)
+}
+fn write_header_format(w: &mut (impl Write + ?Sized), used: &[u64], next: Option<u64>, magic: &[u8; 8]) -> io::Result<()> {
+    w.write_all(magic)?;
     let count = (used.len() as u64)
         .checked_add(u64::from(next.is_some()))
         .ok_or_else(|| invalid_data("snapshot count overflow"))?;
@@ -146,7 +158,8 @@ unsafe impl Send for Out {}
 unsafe impl Sync for Out {}
 
 // Preflight potentially overflowing sums before writes, avoiding a second arena copy.
-fn fold_sums(store: &Store, sums: &mut [u64]) -> io::Result<()> {
+fn fold_sums(store: &Store, lo: u64, sums: &mut [u64]) -> io::Result<()> {
+    let hi = lo + sums.len() as u64;
     let needs_check = sums.iter().any(|&sum| sum > u64::MAX - 255);
     let overflow = std::sync::atomic::AtomicBool::new(false);
     let out = Out(sums.as_mut_ptr());
@@ -156,7 +169,7 @@ fn fold_sums(store: &Store, sums: &mut [u64]) -> io::Result<()> {
         &[true][..]
     } {
         store.par_scan(0, store.table_len(), |_, s: Slot| {
-            if s.with_avg {
+            if s.with_avg || s.offset >= hi || s.offset + u64::from(s.n_actions) <= lo {
                 return;
             }
             let out = out;
@@ -164,10 +177,12 @@ fn fold_sums(store: &Store, sums: &mut [u64]) -> io::Result<()> {
             let mut p = [0f32; 32];
             store.strategy(s, &mut p[..n]);
             for (a, &pa) in p.iter().enumerate().take(n) {
+                let slot = s.offset + a as u64;
+                if slot < lo || slot >= hi { continue; }
                 // SAFETY: quiescent Store assigns disjoint offsets to infosets;
-                // sums cover the complete used arena. Parallel passes join.
+                // the bounds above restrict each write to this chunk. Parallel passes join.
                 unsafe {
-                    let cell = out.0.add(s.offset as usize + a);
+                    let cell = out.0.add((slot - lo) as usize);
                     match cell.read().checked_add((pa * 255.0).round() as u64) {
                         Some(sum) if *apply => cell.write(sum),
                         Some(_) => {}
@@ -201,7 +216,7 @@ impl ResidentSnapshots {
                     ));
                 }
                 let mut sums = zeros(h.n)?;
-                read_payload(&file, h.data_start, &mut sums)?;
+                read_payload(&file, h.data_start, &mut sums, h.width)?;
                 Ok(Self { sums, used: h.used })
             }
             None => Ok(Self {
@@ -238,7 +253,7 @@ impl ResidentSnapshots {
             .map_err(io::Error::other)?;
         self.used.try_reserve(1).map_err(io::Error::other)?;
         self.sums.resize(n, 0);
-        if let Err(error) = fold_sums(store, &mut self.sums) {
+        if let Err(error) = fold_sums(store, 0, &mut self.sums) {
             self.sums.truncate(old_len);
             return Err(error);
         }
@@ -308,12 +323,21 @@ pub fn export_with_mode(
             used: vec![],
             n: 0,
             data_start: 0,
+            width: 8,
         },
     };
     if hdr.n > used {
         return Err(invalid_data(
             "snapshot covers slots outside the export arena",
         ));
+    }
+    if hdr.width == 2 {
+        // Both versions use sequential reads for header parsing. Rewind the
+        // validated file handle to avoid racing a path replacement on reopen.
+        use std::io::Seek;
+        let mut file = f.expect("a compact header is always read from a file");
+        file.rewind()?;
+        return crate::snapshot::export_with_mode_file(store, Some(file), mode);
     }
     let mut lo = 0u64;
     while lo < used {

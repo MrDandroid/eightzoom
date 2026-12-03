@@ -230,7 +230,7 @@ fn load_bound(
             manifest["post_sums"]["sha256"].as_str().ok_or("sums SHA")?,
             &mut consumed,
         )?;
-        if zoom8_mccfr::wide_snapshot::snapshot_count(sums)? as u64 != boundary / 10000 {
+        if zoom8_mccfr::wide_snapshot::snapshot_count(sums)? as u64 != crate::postflop_schedule::expected_count(&manifest)? {
             return Err("snapshot count mismatch".into());
         }
         let store = zoom8_mccfr::io::load(Path::new(raw), 0, 0)?;
@@ -252,7 +252,7 @@ fn load_bound(
             || meta["checkpoint_sha256"] != manifest["raw_proofs"][boundary.to_string()]["sha256"]
             || meta["model_sha256"] != manifest["post_model"]["sha256"]
             || meta["config_sha256"] != manifest["native_config_sha256"]
-            || meta["snapshot_count"].as_u64() != Some(boundary / 10000)
+            || meta["snapshot_count"].as_u64() != Some(crate::postflop_schedule::expected_count(&manifest)?)
             || meta["information_mode"].as_str().unwrap_or("legacy") != "legacy"
         {
             return Err("post sidecar does not bind proved legacy native boundary".into());

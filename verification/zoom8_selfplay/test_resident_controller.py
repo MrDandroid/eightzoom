@@ -56,6 +56,13 @@ class ResidentControllerTests(TestCase):
         self.assertEqual(status['next_autosave_boundary'], 1100000)
         self.assertEqual(live.read(self.ack), 1050000)
 
+    def test_disk_guard_sizes_new_folds_by_admitted_capacity_not_old_file_length(self):
+        arena = 10_000_000
+        index = 4_000_000
+        reserve = live.checkpoint_disk_reserve(self.manifest,
+                    disk_average_plan=dict(allocation_slots=arena, index_capacity=index))
+        self.assertGreaterEqual(reserve, 2*(8*arena) + (4*arena+18*index) + live.GIB)
+
     def test_insufficient_disk_or_ram_stops_at_durable_boundary(self):
         for free, available in [(50*live.GIB + 100, 8*live.GIB), (200*live.GIB, 4*live.GIB-1)]:
             with self.subTest(free=free, available=available):
@@ -89,7 +96,8 @@ class ResidentControllerTests(TestCase):
         self.assertEqual(self.status['last_saved_iteration'], 1000000)
         self.assertFalse(self.ack.exists())
 
-    def run_worker(self, ending, checkpoint_minutes=None, checkpoint_on_postflop_average=False):
+    def run_worker(self, ending, checkpoint_minutes=None, checkpoint_on_postflop_average=False,
+                   postflop_horizon=None):
         root = self.outputs/'zoom8-live-training-guest'
         root.mkdir()
         source = self.outputs/'legacy'
@@ -109,12 +117,19 @@ class ResidentControllerTests(TestCase):
             request['checkpoint_minutes'] = checkpoint_minutes
         if checkpoint_on_postflop_average:
             request['checkpoint_on_postflop_average'] = True
+        if postflop_horizon is not None:
+            request['postflop_horizon'] = postflop_horizon
         live.atomic(root/'source.json', request)
         live.atomic(root/'status.json', dict(requested_workers=1, started=1))
         model = root/'model'
 
         def fake_native(command, **files):
             self.assertIn('--rolling', command)
+            if postflop_horizon is None:
+                self.assertNotIn('--postflop-horizon', command)
+            else:
+                self.assertEqual(command[command.index('--postflop-horizon')+1], str(postflop_horizon))
+                self.assertGreater(int(command[command.index('--target')+1]), postflop_horizon)
             self.assertEqual('--checkpoint-on-postflop-average' in command, checkpoint_on_postflop_average)
             if checkpoint_minutes is None:
                 self.assertEqual(command[command.index('--resident-checkpoint-every')+1], '50000')
@@ -131,6 +146,9 @@ class ResidentControllerTests(TestCase):
                          last_session=dict(resume_from=boundary-50000, additional_iterations=50000),
                          raw_proofs={str(boundary):dict(path=str(checkpoint/'raw.bin'), sha256=str(boundary))},
                          post_model=dict(storage=live.ROLLING), post_sums=dict(path=str(checkpoint/'snapshots.sum')))
+                if postflop_horizon is not None:
+                    m['postflop_schedule'] = dict(format='sharingan-scaled-v1', origin_boundary=1000000,
+                                                  origin_count=100, horizon=postflop_horizon)
                 path = model/f'manifest-{boundary}.json'
                 live.atomic(path, m)
                 live.atomic(model/'manifest.json', m)
@@ -207,6 +225,13 @@ class ResidentControllerTests(TestCase):
             path = Path('learning/zoom8_mccfr/src')/name
             self.assertEqual(hashes[str(path)], live.sha(live.REPO/path))
 
+    def test_unlimited_cli_freezes_the_average_horizon_without_limiting_iterations(self):
+        _, state = self.run_worker('published', checkpoint_minutes=7, postflop_horizon=live.SHA_LONG_HORIZON)
+        self.assertEqual(state['state'], 'stopped', state)
+        self.assertEqual(state['last_saved_iteration'], 1100000)
+        saved = live.read(state['last_saved_manifest'])
+        self.assertEqual(live.average_horizon(saved, None), live.SHA_LONG_HORIZON)
+
     def test_reject_receipt_without_final_checkpoint_publication(self):
         _, state = self.run_worker('missing_event')
         self.assertEqual(state['state'], 'failed', state)
@@ -267,7 +292,7 @@ class ResidentControllerTests(TestCase):
         control = self.outputs/'control'
         with patch.object(live, 'OUTPUTS', self.outputs), patch.object(live, 'CONTROL', control), \
                 patch.object(live, 'active_run', return_value=None), \
-                patch.object(live, 'RESIDENT_EXE', installed), patch.object(live, 'ROLLING_EXE', rolling), \
+                patch.object(live, 'SHA_AVERAGE_EXE', installed), patch.object(live, 'ROLLING_EXE', rolling), \
                 patch.object(live, 'source_manifest', return_value=self.version), \
                 patch.object(live, 'plan_from_manifest', return_value={}), \
                 patch('verification.zoom8_selfplay.resource_estimator.host_info', return_value=SimpleNamespace(bucket_bytes=1)), \
@@ -278,7 +303,7 @@ class ResidentControllerTests(TestCase):
             installed.touch()
             release = self.outputs/'release.json'
             live.atomic(release, {'train_growth.exe': live.sha(installed)})
-            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+            with patch.object(live, 'SHA_AVERAGE_RELEASE', release, create=True):
                 EstimatorWindow.start_training(panel)
             run = panel._attach_progress.call_args.args[0]
             request = live.read(run/'source.json')
@@ -286,46 +311,46 @@ class ResidentControllerTests(TestCase):
             self.assertEqual(request.get('executable_sha256'), live.sha(installed))
             self.assertTrue(request['resident_checkpoints'])
             self.assertTrue(request['continuous'])
+            self.assertEqual(request['postflop_horizon'], live.SHA_LONG_HORIZON)
             self.assertEqual(request['requested_threads'], 0)
             self.assertEqual(request['checkpoint_minutes'], 7)
             self.assertIs(request['checkpoint_on_postflop_average'], False)
             self.assertEqual(live.read(control/'settings.json')['checkpoint_minutes'], 7)
             self.assertEqual(live.read(run/'status.json')['checkpoint_minutes'], 7)
-            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+            with patch.object(live, 'SHA_AVERAGE_RELEASE', release, create=True):
                 replay = live.start_background(continuous=True)
             self.assertEqual(live.read(replay/'source.json')['checkpoint_minutes'], 7)
             (control/'settings.json').unlink()
-            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+            with patch.object(live, 'SHA_AVERAGE_RELEASE', release, create=True):
                 first = live.start_background(continuous=True)
             self.assertEqual(live.read(first/'source.json')['checkpoint_minutes'], 30)
-            fold_exe = self.outputs/'fold.exe'
-            fold_exe.write_bytes(b'fold-worker')
-            fold_release = self.outputs/'fold-release.json'
-            live.atomic(fold_release, {'train_growth.exe': live.sha(fold_exe)})
-            with patch.object(live, 'FOLD_CHECKPOINT_EXE', fold_exe), \
-                    patch.object(live, 'FOLD_CHECKPOINT_RELEASE', fold_release), \
-                    patch.object(live, 'INCREMENTAL_RELEASE', release):
+            with patch.object(live, 'SHA_AVERAGE_RELEASE', release):
                 opted_in = live.start_background(continuous=True, checkpoint_on_postflop_average=True)
                 stored = live.read(opted_in/'source.json')
-                self.assertEqual(stored['executable'], str(fold_exe))
-                self.assertEqual(stored['executable_sha256'], live.sha(fold_exe))
+                self.assertEqual(stored['executable'], str(installed))
+                self.assertEqual(stored['executable_sha256'], live.sha(installed))
                 self.assertIs(stored['checkpoint_on_postflop_average'], True)
                 resumed = live.start_background(continuous=True)
-                self.assertEqual(live.read(resumed/'source.json')['executable'], str(fold_exe))
+                self.assertTrue(live.read(resumed/'source.json')['checkpoint_on_postflop_average'])
                 opted_out = live.start_background(continuous=True, checkpoint_on_postflop_average=False)
-                self.assertEqual(live.read(opted_out/'source.json')['executable'], str(installed))
+                self.assertEqual(live.read(opted_out/'source.json')['postflop_horizon'], live.SHA_LONG_HORIZON)
                 self.assertIs(live.read(control/'settings.json')['checkpoint_on_postflop_average'], False)
-                fold_exe.write_bytes(b'changed')
+                original_exe = installed.read_bytes()
+                installed.write_bytes(b'changed')
                 with self.assertRaises(ValueError):
                     live.start_background(continuous=True, checkpoint_on_postflop_average=True)
+                installed.write_bytes(original_exe)
             with patch.object(live, 'active_run', return_value=opted_in), self.assertRaises(RuntimeError):
                 live.start_background(continuous=True, checkpoint_on_postflop_average=False)
-            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+            with patch.object(live, 'SHA_AVERAGE_RELEASE', release, create=True):
                 for continuous in (False, True):
                     bounded_or_nonresident = live.start_background(continuous=continuous, resident_checkpoints=False)
                     chosen = live.read(bounded_or_nonresident/'source.json')
                     self.assertEqual(chosen['executable'], str(installed))
                     self.assertTrue(chosen['rolling_history_writer'])
+                    self.assertEqual(chosen['postflop_horizon'], live.SHA_LONG_HORIZON if continuous else 100_000_000)
+                bounded = live.start_background(target_iteration=1_100_000)
+                self.assertEqual(live.read(bounded/'source.json')['postflop_horizon'], 1_100_000)
             for invalid in (0, -3, 1.5, True, '30', 2**64):
                 with self.assertRaises(ValueError):
                     live.start_background(continuous=True, checkpoint_minutes=invalid)

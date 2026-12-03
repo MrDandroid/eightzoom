@@ -6,7 +6,8 @@ use serde_json::{json,Value};
 use std::{fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf},sync::atomic::Ordering::Relaxed,time::{Instant,Duration}};
 use zoom8_average_v2::{DeltaCapture, DeltaFrame, FrozenPolicy,Profile,CaptureCache,lazy_average::{save_snapshot_new,temporal::{Archive,Builder}}};
 use zoom8_average_v2::lazy_average::{disk_history,equivalence};
-use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::ResidentSnapshots};
+use zoom8_average_v2::postflop_schedule::PostflopSchedule;
+use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::{ResidentSnapshots, DiskSnapshots}};
 const SLOTS:usize=1<<26;
 const STEP:u64=1000;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -50,8 +51,34 @@ fn write(p:&Path,v:&Value)->Result<(),String>{let mut f=OpenOptions::new().write
 fn path(p:&Path)->Result<PathBuf,String>{fs::canonicalize(p).map_err(|e|e.to_string())}
 fn schedule()->Schedule{Schedule{discount_interval:1000,lcfr_until:10000,prune_after:5000,prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000}}
 fn native<'a,B:Bucketer>(game:GameConfig,sizing:BetSizing,b:&'a B,store:Store,seed:u64,deadline:Instant)->Trainer<'a,B>{let mut t=Trainer::with_store(game,sizing,schedule(),b,store,seed);t.batch_size=STEP;t.atomic_regret_updates=true;t.snapshot_after=10000;t.snapshot_every=10000;t.deadline=Some(deadline);t}
+enum PostflopSums {
+    Resident(ResidentSnapshots),
+    Disk(DiskSnapshots),
+}
+
+impl PostflopSums {
+    fn report_disk(&self, schedule: PostflopSchedule, boundary: u64) {
+        if let Self::Disk(s) = self {
+            eprintln!("{}", json!({"event":"postflop-averaging","bits":if s.is_wide(){64}else{16},
+                "count":s.count(),"boundary":boundary,"next_boundary":schedule.next_after(boundary)}));
+        }
+    }
+    fn count(&self) -> usize {
+        match self { Self::Resident(s) => s.count(), Self::Disk(s) => s.count() }
+    }
+    fn fold(&mut self, store: &Store) -> std::io::Result<()> {
+        match self { Self::Resident(s) => s.fold(store), Self::Disk(s) => s.fold(store) }
+    }
+    fn save_verified(&self, path: &Path, verify_inline: bool) -> Result<String, String> {
+        match self {
+            Self::Disk(s) => s.save_verified(path).map_err(|e|e.to_string()),
+            Self::Resident(s) if verify_inline => s.save_verified(path).map_err(|e|e.to_string()),
+            Self::Resident(s) => { s.save(path).map_err(|e|e.to_string())?; sha(path) }
+        }
+    }
+}
 fn save_payload<B: Bucketer>(
-    run: &Path, m: &mut Value, t: &Trainer<B>, post: &ResidentSnapshots, profile: &Profile,
+    run: &Path, m: &mut Value, t: &Trainer<B>, post: &PostflopSums, profile: &Profile,
     disk: Option<&mut disk_history::Writer>, packed: Option<&mut Builder>, target: u64,
     from_boundary: u64, live: bool, rolling: bool, resident: bool,
     allocation: usize, index: usize, temporal: bool,
@@ -66,12 +93,7 @@ fn save_payload<B: Bucketer>(
         sha(&raw)?
     };
     let sums = dir.join("snapshots.sum");
-    let sum_sha = if resident {
-        post.save_verified(&sums).map_err(|e| e.to_string())?
-    } else {
-        post.save(&sums).map_err(|e| e.to_string())?;
-        sha(&sums)?
-    };
+    let sum_sha = post.save_verified(&sums, resident)?;
     if rolling {
         // Each rolling manifest authenticates its own recovery generation.
         m["parent_raw_sha256"] = m["raw_proofs"][from_boundary.to_string()]["sha256"].clone();
@@ -79,6 +101,10 @@ fn save_payload<B: Bucketer>(
     }
     m["raw_proofs"][target.to_string()]=json!({"boundary":target,"path":path(&raw)?,"sha256":raw_sha});
     m["post_sums"]=json!({"path":path(&sums)?,"sha256":sum_sha});
+    if let PostflopSums::Disk(s) = post {
+        m["post_sums"]["format"] = json!(if s.is_wide() { "PLSA2" } else { "PLSA1" });
+        m["post_sums"]["snapshot_count"] = json!(s.count());
+    }
     m["completed_boundary"]=json!(target);
     m["last_session"]=json!({"resume_from":from_boundary,"additional_iterations":target-from_boundary,"allocation_slots":allocation,"temporal":temporal});
     if live{m["last_session"]["workers"]=json!(rayon::current_num_threads());m["last_session"]["index_max_infosets"]=json!(index);}
@@ -173,7 +199,7 @@ impl<'a> ResidentCycles<'a> {
     }
 }
 
-fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool,rolling:bool,cycles:Option<ResidentCycles>,mode:HistoryMode)->Result<Value,String>{
+fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool,rolling:bool,cycles:Option<ResidentCycles>,mode:HistoryMode,requested_horizon:Option<u64>)->Result<Value,String>{
     stage(live.is_some(),"verifying_inputs");
     let mut config=read(template)?;config["seed"]=json!(seed);
     let game:GameConfig=serde_json::from_value(config["game"].clone()).map_err(|e|e.to_string())?;
@@ -193,6 +219,8 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     if config["loaded_table_sha256"]!=warmup::table_digest(&tables.0)?{return Err("loaded bucket mismatch".into());}
     let mut m=if resume{read(&run.join("manifest.json"))?}else{json!({"format":"zoom8-lazy-growth-v1","seed":seed,"game":game,"sizing":sizing,"information_mode":"legacy","native_config_sha256":config_sha,"bucket_sha256":config["bucket_sha256"],"snapshot_every":STEP,"snapshots":[],"completed_boundary":0,"raw_proofs":{},"post_model":null,"snapshot_bytes":0})};
     if m["seed"]!=seed||m["native_config_sha256"]!=config_sha||m["format"]!="zoom8-lazy-growth-v1"{return Err("resume manifest identity mismatch".into());}
+    let post_schedule=PostflopSchedule::from_manifest(&m,requested_horizon)?;
+    if post_schedule != PostflopSchedule::Legacy { m["postflop_schedule"]=json!(post_schedule); }
     let mut completed=m["completed_boundary"].as_u64().ok_or("boundary")?;
     let mut from_boundary=completed;
     if completed>target{return Err("resume beyond target".into());}
@@ -207,10 +235,24 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     if live.is_some(){eprintln!("{}",json!({"event":"live-geometry","allocation_slots":store.capacity(),"index_max_infosets":index,"index_capacity":store.index_capacity(),"used_slots":store.used_slots(),"infosets":store.infosets()}));}
     let mut t=native(game,sizing,&tables,store,seed,deadline);
     stage(live.is_some(),"restoring_average");
-    let mut post=ResidentSnapshots::load(&t.store,if resume{Some(Path::new(m["post_sums"]["path"].as_str().ok_or("post sums path")?))}else{None}).map_err(|e|e.to_string())?;
-    if live.is_some()||allocation==1<<29 {post.reserve_arena(allocation).map_err(|e|e.to_string())?;}
-    if resume&&sha(Path::new(m["post_sums"]["path"].as_str().unwrap()))?!=m["post_sums"]["sha256"].as_str().ok_or("post sums SHA")?{return Err("post sums changed".into());}
-    if post.count()as u64!=completed/10000{return Err("post snapshot count mismatch".into());}
+    let source=if resume{Some(Path::new(m["post_sums"]["path"].as_str().ok_or("post sums path")?))}else{None};
+    if let Some(file) = source {
+        if sha(file)? != m["post_sums"]["sha256"].as_str().ok_or("post sums SHA")? { return Err("post sums changed".into()); }
+    }
+    let mut post=match post_schedule {
+        PostflopSchedule::Legacy => {
+            let mut s=ResidentSnapshots::load(&t.store,source).map_err(|e|e.to_string())?;
+            if live.is_some()||allocation==1<<29 {s.reserve_arena(allocation).map_err(|e|e.to_string())?;}
+            PostflopSums::Resident(s)
+        }
+        PostflopSchedule::Sharingan { .. } => {
+            let work=run.join("postflop-work");
+            fs::create_dir_all(&work).map_err(|e|e.to_string())?;
+            PostflopSums::Disk(DiskSnapshots::load(&t.store,source,&work).map_err(|e|e.to_string())?)
+        }
+    };
+    if post.count()as u64!=post_schedule.count_at(completed){return Err("post snapshot count mismatch".into());}
+    post.report_disk(post_schedule,completed);
     let origin=format!("zoom8-scale-from-empty-store/config-sha256-{origin_sha}");
     let profile=Profile::training(&t,&origin,STEP,STEP)?;
     if resume&&m["profile"]!=json!(profile){return Err("resume policy profile mismatch".into());}m["profile"]=json!(profile);
@@ -259,11 +301,28 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
             if let Some(reason)=reason{m["live_stop_reason"]=json!(reason);break;}
         }
         if Instant::now()>=deadline{return Err("growth deadline".into());}
-        let end=completed+STEP;let start=Instant::now();let mut seen=None;
-        t.run(completed,end,|_,b,_|seen=Some(b));
+        let end=completed+STEP;let start=Instant::now();
+        let mut cursor=completed;
+        #[cfg(feature="batch-profile")]
+        let mut fold_time=Duration::ZERO;
+        while cursor < end {
+            let next_fold=post_schedule.next_after(cursor);
+            let boundary=end.min(next_fold.unwrap_or(end));
+            let mut seen=None;
+            t.run(cursor,boundary,|_,b,_|seen=Some(b));
+            if seen!=Some(boundary)||t.resource_halt.load(Relaxed)||t.store.is_full(){return Err("native interrupted/store guard; previous completed checkpoint retained".into());}
+            if next_fold==Some(boundary) {
+                #[cfg(feature="batch-profile")]
+                let fold_start=Instant::now();
+                post.fold(&t.store).map_err(|e|e.to_string())?;
+                post.report_disk(post_schedule,boundary);
+                #[cfg(feature="batch-profile")]
+                { fold_time+=fold_start.elapsed(); }
+            }
+            cursor=boundary;
+        }
         #[cfg(feature="batch-profile")]
         let traversed = Instant::now();
-        if seen!=Some(end)||t.resource_halt.load(Relaxed)||t.store.is_full(){return Err("native interrupted/store guard; previous completed checkpoint retained".into());}
         let frame = if let Some(changes) = &mut changes {
             let anchor = disk.as_ref().ok_or("incremental capture needs a disk writer")?.needs_anchor();
             CapturedFrame::Incremental(changes.capture(&t, end, &origin, &profile, offset, anchor)?)
@@ -299,20 +358,15 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         }
         let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;if packed.is_none()&&disk.is_none(){r["path"]=json!(path(&dest)?);}m["snapshots"].as_array_mut().unwrap().push(r);
         m["snapshot_bytes"]=json!(m["snapshot_bytes"].as_u64().ok_or("bytes")?.checked_add(metadata.file_bytes).ok_or("overflow")?);
-        #[cfg(feature="batch-profile")]
-        let fold_start = Instant::now();
-        if end%10000==0{post.fold(&t.store).map_err(|e|e.to_string())?;}
-        #[cfg(feature="batch-profile")]
-        let fold_end = Instant::now();
         completed=end;
         eprintln!("{}",json!({"event":"growth-boundary","boundary":end,"seconds":start.elapsed().as_secs_f64(),"seed":seed,"infosets":t.store.infosets(),"used_slots":t.store.used_slots(),"capacity":t.store.capacity(),"index_capacity":t.store.index_capacity(),"snapshot_bytes":metadata.file_bytes,"snapshot_total":m["snapshot_bytes"],"post_snapshots":post.count(),"native_nodes_local":t.nodes.load(Relaxed),"visits":t.visits_by_street.each_ref().map(|v|v.load(Relaxed)),"updates":t.regret_updates.each_ref().map(|v|v.load(Relaxed))}));
         #[cfg(feature="batch-profile")]
         eprintln!("{}", json!({"event":"batch-profile","boundary":end,
-            "traversal_s":(traversed-start).as_secs_f64(),
+            "traversal_s":((traversed-start)-fold_time).as_secs_f64(),
             "capture_s":(captured-traversed).as_secs_f64(),
             "archive_s":(archived-captured).as_secs_f64(),
-            "average_fold_s":if end%10000==0 {(fold_end-fold_start).as_secs_f64()} else {0.0},
-            "other_s":(fold_start-archived).as_secs_f64()+fold_end.elapsed().as_secs_f64()}));
+            "average_fold_s":fold_time.as_secs_f64(),
+            "other_s":archived.elapsed().as_secs_f64()}));
         // Same native10k restart as the frozen seed11 predecessor.
         if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(capture_cache.take());drop(changes.take());drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,index).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;if make_full_cache{capture_cache=Some(CaptureCache::new(&t)?);}if mode!=HistoryMode::Full{changes=Some(DeltaCapture::new(&t)?);}}
     }
@@ -339,7 +393,7 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         }
     }
     if let Some(cycle) = cycles {
-        if post.count() as u64 != completed / 10000 { return Err("resident snapshot count mismatch".into()); }
+        if post.count() as u64 != post_schedule.count_at(completed) { return Err("resident snapshot count mismatch".into()); }
         rolling_model(&dir, completed, &mut m)?;
         publish(run, completed, &m)?;
         let regular = completed < target && m["live_stop_reason"] == "periodic_checkpoint";
@@ -363,8 +417,12 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
 
         // Exercise the restore readers before the controller may retire an old generation.
         let restored = zoom8_mccfr::io::load(&raw,0,0).map_err(|e|e.to_string())?;
-        let restored_sums = ResidentSnapshots::load(&restored,Some(&sums)).map_err(|e|e.to_string())?;
-        if restored_sums.count() as u64 != target/10000 {return Err("rolling restore snapshot count mismatch".into());}
+        let restored_count = if post_schedule == PostflopSchedule::Legacy {
+            ResidentSnapshots::load(&restored,Some(&sums)).map_err(|e|e.to_string())?.count()
+        } else {
+            DiskSnapshots::load(&restored,Some(&sums),&run.join("postflop-work")).map_err(|e|e.to_string())?.count()
+        };
+        if restored_count as u64 != post_schedule.count_at(target) {return Err("rolling restore snapshot count mismatch".into());}
         rolling_model(&dir, target, &mut m)?;
     } else {
         // Export only a loaded copy, preserving all live training regrets.
@@ -373,7 +431,7 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         let report=zoom8_mccfr::wide_snapshot::export_average_in_place(&copy,Some(&sums)).map_err(|e|e.to_string())?;
         let avg=dir.join("average.bin");zoom8_mccfr::io::save(&copy,&avg).map_err(|e|e.to_string())?;
         let avg_sha=sha(&avg)?;
-        write(&dir.join("average.bin.meta.json"),&json!({"format":"zoom8-growth-native-average-v1","iteration":target,"snapshot_count":target/10000,"checkpoint_sha256":m["raw_proofs"][target.to_string()]["sha256"],"model_sha256":avg_sha,"config_sha256":config_sha,"export":report,"information_mode":"legacy"}))?;
+        write(&dir.join("average.bin.meta.json"),&json!({"format":"zoom8-growth-native-average-v1","iteration":target,"snapshot_count":post_schedule.count_at(target),"checkpoint_sha256":m["raw_proofs"][target.to_string()]["sha256"],"model_sha256":avg_sha,"config_sha256":config_sha,"export":report,"information_mode":"legacy"}))?;
         m["post_model"]=json!({"path":path(&avg)?,"sha256":avg_sha,"verified_native_boundary":target,"scope":"postflop only"});
     }
     publish(run, target, &m)?;
@@ -387,12 +445,14 @@ fn cli()->Result<(),String>{
     let mut legacy_history=false;
     let mut verify_incremental=false;
     let mut on_postflop_average=false;
+    let mut postflop_horizon=None;
     let mut index=None;let mut memory=None;let mut disk_history=false;let mut rolling=false;let mut period=None;let mut period_seconds=None;let mut ack=None;
 while let Some(flag)=args.next(){
         if flag == "--checkpoint-on-postflop-average" { on_postflop_average = true; continue; }
         if flag=="--legacy-full-history"{legacy_history=true;continue;}
         if flag=="--verify-incremental-history"{verify_incremental=true;continue;}
         if flag=="--rolling"{rolling=true;continue;}if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--resident-checkpoint-every"=>period=Some(value.parse::<u64>().map_err(|_|"resident checkpoint interval")?),
+        "--postflop-horizon"=>postflop_horizon=Some(value.parse::<u64>().map_err(|_|"postflop horizon must be a positive integer")?),
         "--resident-checkpoint-seconds"=>period_seconds=Some(value.parse::<u64>().map_err(|_|"resident checkpoint seconds must be a positive integer")?),
         "--resident-ack"=>ack=Some(PathBuf::from(value)),"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
     let cycles = ResidentCycles::from_options(period, period_seconds, ack.as_deref(), rolling, on_postflop_average)?;
@@ -401,10 +461,12 @@ while let Some(flag)=args.next(){
     if disk_history&&(!temporal||live.is_none()){return Err("disk history requires explicit live temporal mode".into())}
     if !requested_target(target,live.is_some())||![11,22,33].contains(&seed)||!(1..=36000).contains(&seconds){return Err("invalid seed/target/seconds".into());}
     let b=buckets.ok_or("requires --buckets")?;let out=out.ok_or("requires --out-dir")?;
+    let existing = if resume {read(&out.join("manifest.json"))?} else {json!({"completed_boundary":0})};
+    let disk_average=PostflopSchedule::from_manifest(&existing,postflop_horizon)?!=PostflopSchedule::Legacy;
     let allocation=slots.unwrap_or(if resume{read(&out.join("manifest.json"))?["runtime_allocation_slots"].as_u64().unwrap_or(SLOTS as u64)as usize}else{SLOTS});
     let max_infosets=selected_index(allocation,index,resume,live.is_some())?;
     if index.is_some(){
-        scale_memory::check_live(allocation,max_infosets,memory.ok_or("custom live geometry requires memory budget")?,scale_memory::available_bytes()?)?;
+        scale_memory::check_live(allocation,max_infosets,memory.ok_or("custom live geometry requires memory budget")?,scale_memory::available_bytes()?,disk_average)?;
     }else{
         if memory.is_some(){return Err("live memory budget requires explicit index geometry".into())}
         scale_memory::check(allocation,scale_memory::available_bytes()?)?;
@@ -413,7 +475,7 @@ while let Some(flag)=args.next(){
     let workers=runtime_threads(requested_workers,available,live.is_some())?;
     let m=rayon::ThreadPoolBuilder::new().num_threads(workers).build().map_err(|e|e.to_string())?.install(||{
         if live.is_some(){eprintln!("{}",json!({"event":"live-runtime","workers":rayon::current_num_threads(),"requested_threads":requested_workers,"estimated_available_workers":available}));}
-        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history,rolling,cycles,mode)
+        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history,rolling,cycles,mode,postflop_horizon)
     })?;
     println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"],"live_stop_reason":m.get("live_stop_reason")}));Ok(())
 }

@@ -112,7 +112,7 @@ fn load_model(m:&Value,consumed:&mut BTreeMap<String,String>)->Result<Model,Erro
     let boundary=m["completed_boundary"].as_u64().unwrap();
     if side["iteration"]!=m["completed_boundary"]||side["checkpoint_sha256"]!=m["raw_proofs"][boundary.to_string()]["sha256"]
         ||side["model_sha256"]!=m["post_model"]["sha256"]||side["config_sha256"]!=m["native_config_sha256"]
-        ||side["snapshot_count"].as_u64()!=Some(boundary/10000)||side["information_mode"].as_str().unwrap_or("legacy")!="legacy"{return Err("post metadata binding mismatch".into());}
+        ||side["snapshot_count"].as_u64()!=Some(zoom8_average_v2::postflop_schedule::expected_count(m)?)||side["information_mode"].as_str().unwrap_or("legacy")!="legacy"{return Err("post metadata binding mismatch".into());}
     consumed.insert(sidecar.clone(),sha(Path::new(&sidecar))?);
     let post=zoom8_mccfr::io::load(post_path,0,0)?;
     Ok(Model{lazy,post})

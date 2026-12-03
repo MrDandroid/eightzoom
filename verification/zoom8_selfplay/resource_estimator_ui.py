@@ -155,20 +155,23 @@ class EstimatorWindow:
             self._sync_choices(host)
             from .live_training import continuous_budget, active_run, read
             running = active_run()
+            disk_averages = True
             if running:
                 # Owned RAM is already subtracted from MemAvailable. Reopening
                 # the console must not charge that memory a second time.
                 status=read(running/'status.json')
                 limit=status.get('allocation_budget_bytes',status['rss_limit_bytes'])
+                disk_averages = status.get('postflop_horizon') is not None
             else:
                 limit = continuous_budget(host.available_bytes)
-            result = estimate(config, host, rss_limit_bytes=limit)
+            result = estimate(config, host, rss_limit_bytes=limit, disk_averages=disk_averages)
             result['continuous']=True
             if config.models == 1 and config.slots == 1 << 29:
                 from .live_training import read, source_manifest
                 from .capacity import plan_from_manifest
                 result['live_capacity_plan'] = plan_from_manifest(
-                    read(source_manifest()), result['resolved_threads_per_model'], limit, host.bucket_bytes,protection_only=True)
+                    read(source_manifest()), result['resolved_threads_per_model'], limit, host.bucket_bytes,
+                    protection_only=True, disk_averages=disk_averages)
         except (ValueError, OSError) as exc:
             self.report = None
             self.copy_button.configure(state='disabled')

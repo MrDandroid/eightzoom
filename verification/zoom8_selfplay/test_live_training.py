@@ -190,6 +190,27 @@ class LiveTrainingTests(unittest.TestCase):
         self.assertIn('1.0 分钟', text)
         self.assertNotIn('正在等待', text)
 
+    def test_average_horizon_is_inherited_across_stops_and_target_changes(self):
+        m = self.module()
+        self.assertEqual(m.average_horizon({}, None), 183_000_000_000)
+        self.assertEqual(m.average_horizon({}, 2_500_000), 2_500_000)
+        source = {'postflop_schedule': {'format': 'sharingan-scaled-v1', 'horizon': 2_500_000}}
+        for target in [None, 12_000_000]:
+            self.assertEqual(m.average_horizon(source, target), 2_500_000)
+        for invalid in [0, True, -1, 2**64, '1']:
+            with self.assertRaises(ValueError):
+                m.average_horizon({'postflop_schedule': {'horizon': invalid}}, None)
+
+    def test_progress_shows_actual_cumulative_updates_and_next_iteration(self):
+        from .training_progress import progress_text
+        m = self.module()
+        state = {}
+        m.apply_event(state, dict(event='postflop-averaging', bits=16, count=204, next_boundary=12_708_332_800))
+        text = progress_text(state)
+        self.assertIn('204 次', text)
+        self.assertIn('12,708,332,800', text)
+        self.assertIn('16 位', text)
+
     def test_launcher_does_not_overwrite_an_existing_controller_pointer(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
@@ -203,8 +224,13 @@ class LiveTrainingTests(unittest.TestCase):
             current = control/'current.json'
             current.write_text('{"owned_by":"other_controller"}', encoding='utf-8')
             before = current.read_bytes()
+            executable = output/'trainer.exe'
+            executable.write_bytes(b'test trainer')
+            release = output/'release.json'
+            m.atomic(release, {'train_growth.exe': m.sha(executable)})
             with patch.object(m, 'OUTPUTS', output), patch.object(m, 'CONTROL', control), \
                     patch.object(m, 'CURRENT', current), patch.object(m, 'active_run', return_value=None), \
+                    patch.object(m, 'SHA_AVERAGE_EXE', executable), patch.object(m, 'SHA_AVERAGE_RELEASE', release), \
                     patch.object(m, 'source_manifest', return_value=m.SOURCE/'seed-11/manifest.json'), \
                     patch.object(m.subprocess, 'Popen'):
                 created = m.start_background(memory_gib=20)

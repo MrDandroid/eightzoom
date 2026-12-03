@@ -28,7 +28,7 @@ def checkpoint_shape(path):
 
 def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes,
                   segmented_history=False, capture_rows=0, capture_file_bytes=0,
-                  protection_only=False):
+                  protection_only=False, disk_averages=False):
     values = (infosets, used_slots, archive_bytes, bucket_bytes, workers, budget_bytes)
     if any(type(x) is not int or x <= 0 for x in values) or infosets > used_slots:
         raise ValueError('容量规划需要有效的检查点、历史归档、线程数及内存预算')
@@ -54,6 +54,10 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
     # guards decide runtime stopping, including unpredictable transient peaks.
     admission_overhead=4*GIB if protection_only else overhead
 
+    # The disk folder uses bounded chunks covered by the I/O allowance.
+    # Earlier runs keep one u64 average value per regret slot in RAM.
+    ram_per_slot = 4 if disk_averages else 12
+
     def geometry(arena, constrained_index=False):
         if constrained_index:
             # Every inserted infoset needs at least one regret slot. Even at
@@ -66,7 +70,7 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
             max_infosets = max((infosets*105*arena+100*used_slots-1)//(100*used_slots),
                                (infosets*14+10)//11)
         index = max(16, max_infosets*10//7)
-        arrays = 12*arena+16*index+bucket_bytes
+        arrays = ram_per_slot*arena+16*index+bucket_bytes
         return max_infosets, index, arrays
 
     # Require useful runway rather than repeatedly restoring a full checkpoint.
@@ -90,7 +94,7 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
         raise CapacityBudgetError(
             f'保留全部学习数据并预留继续训练空间，规划至少需要 {required/GIB:.2f}GiB；'
             f'本轮上限为 {budget_bytes/GIB:.2f}GiB。原检查点已保留，不能靠丢弃策略继续。')
-    lo, hi = minimum, (budget_bytes-admission_overhead-bucket_bytes)//12+1
+    lo, hi = minimum, (budget_bytes-admission_overhead-bucket_bytes)//ram_per_slot+1
     if protection_only:
         # Do not fill spare RAM with empty index/arena capacity. Start with a
         # useful70% occupancy target, then resize at durable recovery points.
@@ -107,7 +111,7 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
     return dict(format='zoom8-lossless-live-capacity-v1', allocation_slots=lo,
                 index_max_infosets=mi, index_capacity=ix, array_bytes=arrays,
                 index_sizing='one_new_row_per_remaining_slot' if constrained_index else 'density_headroom',
-                planned_bytes=arrays+admission_overhead, budget_bytes=budget_bytes,
+                planned_bytes=arrays+admission_overhead, budget_bytes=budget_bytes, disk_averages=disk_averages,
                 estimated_peak_bytes=arrays+overhead,
                 estimated_peak_is_stop_limit=not protection_only,
                 source_infosets=infosets, source_used_slots=used_slots,
@@ -130,7 +134,7 @@ def full_frame_size(snapshot):
     return rows*(16+24*4) + MIB + 44
 
 
-def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes, *, protection_only=False):
+def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes, *, protection_only=False, disk_averages=False):
     boundary = manifest['completed_boundary']
     raw = manifest['raw_proofs'][str(boundary)]['path']
     infosets, used = checkpoint_shape(raw)
@@ -139,5 +143,5 @@ def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes, *, protect
                          bucket_bytes=bucket_bytes, workers=workers, budget_bytes=budget_bytes,
                          capture_rows=(manifest.get('snapshots') or [{}])[-1].get('total_source_rows',0),
                          capture_file_bytes=full_frame_size((manifest.get('snapshots') or [{}])[-1]),
-                         protection_only=protection_only,
+                         protection_only=protection_only, disk_averages=disk_averages,
                          segmented_history=manifest['storage_archive'].get('format')=='zoom8-segmented-temporal-f32-v1')

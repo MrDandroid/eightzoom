@@ -54,7 +54,7 @@ def host_info(buckets=BUCKETS):
     return HostInfo(cpus, ram.total, ram.available, size, disk_free)
 
 
-def estimate(config, host, rss_limit_bytes=14*GIB):
+def estimate(config, host, rss_limit_bytes=14*GIB, *, disk_averages=False):
     bounds = {'threads': (-1, 4096), 'slots': (1 << 20, 1 << 36),
               'models': (1, 64), 'per_thread_mib': (1, 65536),
               'history_mib': (0, 1048576), 'io_mib': (1, 65536),
@@ -75,11 +75,11 @@ def estimate(config, host, rss_limit_bytes=14*GIB):
     components = {
         'index_bytes': index_slots * 16,
         'regret_bytes': config.slots * 4,
-        'post_sums_bytes': config.slots * 8,
+        'post_sums_bytes': 0 if disk_averages else config.slots * 8,
         'bucket_bytes': host.bucket_bytes,
         'worker_allowance_bytes': workers * config.per_thread_mib * MIB,
         'history_allowance_bytes': config.history_mib * MIB,
-        'io_allowance_bytes': config.io_mib * MIB,
+        'io_allowance_bytes': max(config.io_mib, 132 if disk_averages else 0) * MIB,
     }
     store = components['index_bytes'] + components['regret_bytes']
     arrays = store + components['post_sums_bytes'] + host.bucket_bytes
@@ -88,7 +88,7 @@ def estimate(config, host, rss_limit_bytes=14*GIB):
     total = peak * config.models
     # Existing admission check is a separate conservative preflight policy,
     # not an exact allocation total or a promise that all other checks pass.
-    gate = store * 2 + 4 * GIB
+    gate = store + host.bucket_bytes + 4*GIB if disk_averages else store*2 + 4*GIB
     required_available = max(total, gate * config.models) + 4 * GIB
     admitted = (workers <= host.cpus and config.models == 1
                 and config.slots in (1 << 26, 1 << 27, 1 << 28, 1 << 29))
@@ -99,6 +99,7 @@ def estimate(config, host, rss_limit_bytes=14*GIB):
         'total_worker_threads': workers * config.models,
         'cpu_oversubscribed': workers * config.models > host.cpus,
         'components_per_model': components,
+        'disk_averages': disk_averages,
         'array_capacity_per_model_bytes': arrays,
         'subtotal_per_model_bytes': subtotal,
         'planning_peak_per_model_bytes': peak,
@@ -140,7 +141,8 @@ def format_report(r):
         f"主要数组容量／模型：{gb(r['array_capacity_per_model_bytes'])}",
         f"  信息集索引：{gb(c['index_bytes'])}",
         f"  遗憾值数组：{gb(c['regret_bytes'])}",
-        f"  u64 平均策略累计：{gb(c['post_sums_bytes'])}",
+        ('  翻后累计使用磁盘分块，工作内存包含在 I/O 预留中。' if r.get('disk_averages')
+         else f"  常驻平均策略累计：{gb(c['post_sums_bytes'])}"),
         f"  三街桶表数据：{gb(c['bucket_bytes'])}",
         '',
         f"线程临时预留／模型：{gb(c['worker_allowance_bytes'])}（假设）",
@@ -196,6 +198,7 @@ def plain_summary(r, historical=None):
             '这是预算估算，不是已经消耗的内存，也不是实际最高用量的保证。', '',
             f"已有 {p['source_infosets']:,} 条策略记录，全部保留。",
             f"主要数组容量约 {g(p['array_bytes'])}，其余预留给历史记录、线程、保存及增长。",
+            *(['翻后平均策略按训练日程分次累计，磁盘分块读写。'] if p.get('disk_averages') else []),
             '容量接近上限时先保存，再在预算内自动调整；预算不足时保留进度并停止。',
             ('持续训练只设系统可用内存4GiB、磁盘剩余50GiB保护；不设固定进程内存上限或总迭代/时间上限。'
              if r.get('continuous') else '系统至少保留4GiB可用内存，实际用量会持续监测。'), '',
@@ -263,7 +266,7 @@ def main(argv=None):
         run(config, args.buckets)
     else:
         try:
-            result = estimate(config, host_info(args.buckets))
+            result = estimate(config, host_info(args.buckets), disk_averages=True)
         except ValueError as exc:
             parser.error(str(exc))
         # Child processes on Chinese Windows may otherwise emit GBK to a pipe.

@@ -40,6 +40,12 @@ def progress_text(s):
              f"训练种子：{s.get('seed', 11)}",
              '规则：八人200BB · 1/2/4活Straddle · 抽水5%封顶10BB', '']
     speed = s.get('iterations_per_second')
+    if 'postflop_count' in s:
+        next_fold = s.get('next_postflop_boundary')
+        line = f"翻后策略已累计 {s['postflop_count']:,} 次（磁盘分块，{s['postflop_sum_bits']} 位）"
+        if next_fold is not None:
+            line += f"，下次累计在第 {next_fold:,} 次迭代。"
+        lines.append(line)
     if s.get('continuous'):
         lines.insert(0,'持续训练：无总时间或迭代上限；触及保护线或手动停止时结束。')
         lines.insert(1,'保护线：系统可用内存保留4GiB；磁盘保留50GiB。')

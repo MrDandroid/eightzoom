@@ -34,6 +34,15 @@ class ResourceEstimatorTests(unittest.TestCase):
             self.assertEqual(r['resolved_threads_per_model'], 20)
             self.assertTrue(r['production_entry_compatible'])
 
+    def test_current_disk_mode_budgets_only_bounded_io_for_average_updates(self):
+        m = self.module()
+        result = m.estimate(m.Config(threads=1), self.host(m), disk_averages=True)
+        parts = result['components_per_model']
+        self.assertEqual(parts['post_sums_bytes'], 0)
+        self.assertGreaterEqual(parts['io_allowance_bytes'], 132*m.MIB)
+        self.assertEqual(result['native_preflight_per_model_bytes'], parts['index_bytes'] +
+                         parts['regret_bytes'] + parts['bucket_bytes'] + 4*m.GIB)
+
     def test_more_threads_do_not_duplicate_shared_tables(self):
         m = self.module()
         a = m.estimate(m.Config(threads=1), self.host(m))

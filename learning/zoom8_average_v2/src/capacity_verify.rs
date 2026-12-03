@@ -38,7 +38,7 @@ fn admitted(slots:usize)->bool{[1<<28,1<<29].contains(&slots)}
 /// temporarily costs 24 bytes per saved row; admit that verification overhead
 /// separately instead of pretending it is free or running two Stores together.
 fn reindex(path:&Path,slots:usize,index:usize,budget:u64)->Result<Value,Box<dyn std::error::Error>>{
-    scale_memory::check_live(slots,index,budget,scale_memory::available_bytes()?)?;
+    scale_memory::check_live(slots,index,budget,scale_memory::available_bytes()?,false)?;
     let mut header=[0u8;24];File::open(path)?.read_exact(&mut header)?;
     if &header[..8]!=b"PLBP4\0\0\0"{return Err("not PLBP4".into())}
     let n=u64::from_le_bytes(header[8..16].try_into()?);

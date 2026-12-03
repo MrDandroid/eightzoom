@@ -57,7 +57,7 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
     let boundary=manifest["completed_boundary"].as_u64().unwrap();
     if meta["iteration"]!=manifest["completed_boundary"]||meta["checkpoint_sha256"]!=manifest["raw_proofs"][boundary.to_string()]["sha256"]
         ||meta["model_sha256"]!=manifest["post_model"]["sha256"]||meta["config_sha256"]!=manifest["native_config_sha256"]
-        ||meta["snapshot_count"].as_u64()!=Some(boundary/10000)||meta["information_mode"].as_str().unwrap_or("legacy")!="legacy" {return Err("post sidecar does not bind proved legacy native boundary".into());}
+        ||meta["snapshot_count"].as_u64()!=Some(zoom8_average_v2::postflop_schedule::expected_count(&manifest)?)||meta["information_mode"].as_str().unwrap_or("legacy")!="legacy" {return Err("post sidecar does not bind proved legacy native boundary".into());}
     consumed.insert(sidecar.clone(),sha(Path::new(&sidecar))?);
     let tables=BucketTables::load(Path::new(&a[2]))?;let store=zoom8_mccfr::io::load(Path::new(post),0,0)?;
     let mut out=BufWriter::new(OpenOptions::new().write(true).create_new(true).open(&a[5])?);
