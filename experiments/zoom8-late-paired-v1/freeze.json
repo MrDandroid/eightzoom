@@ -1,0 +1,92 @@
+{
+  "deck_seed": 4752006954444339622,
+  "deck_seed_label": "eightzoom-late-paired-v1|2026-12-03|fresh|seed11|1000000-2009000",
+  "clusters": 17408,
+  "buckets": "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+  "models": [
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+      "sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "stage": 1000000,
+      "seed": 11,
+      "clusters": 17408,
+      "exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\manifest-2009000.json",
+      "sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+      "stage": 2009000,
+      "seed": 11,
+      "clusters": 17408,
+      "exe": "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\release\\evaluate_growth.exe"
+    }
+  ],
+  "control_exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate.exe",
+  "executable_hashes": {
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe": "ae1e76ffeb006e99666d8de7e5dfff3c5dd98e36b5bc0532d4667c10647e300b",
+    "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\release\\evaluate_growth.exe": "f59a6392850da14d9d9b023afb15a63ac3955a88331b78d8b99be53f5699affb",
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate.exe": "5d3381c91641d937dc334baaea7e812742a12347fd643ee43e37d06088947dd2"
+  },
+  "config": {
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    }
+  },
+  "prior_freeze_sha256": "a0c78297ce3b773aa6bd290f7b411844de1478ab13de7ea73efddb657ed97d18",
+  "prior_result_sha256": "3ad1c3e42d4f78717549c3fdb85f527743a62d18c50308fef5d6c30a1e4f7a57",
+  "design_pilot_clusters": 512,
+  "design_pilot_sd_bb100": 1168.8059492278735,
+  "needed_clusters_for_80pct_two_sided_25_vs_zero": 17156,
+  "power_scope": "Power only for a 95% lower bound above zero, not for passing all gates at true +25.",
+  "practical_bb100": 25,
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "primary": "late minus early; equal weights over 8 hero seats and 3 fields; normal paired 95% CI over deal clusters",
+  "decision": "Seek replication for point >=25, lower>0, no source with upper<0, late-minus-fold upper>=0 and old tail gate NO_OBSERVED_REGRESSION; FAIL for upper<25, any adverse field, clearly below fold, or significant tail loss; otherwise INCONCLUSIVE. Single seed alone cannot promote.",
+  "secondary": "absolute net returns, per-field paired CI, full-stack loss probability, CVaR10, by-street lookup coverage; descriptive source intervals as in original gate",
+  "integrity": "Use frozen native evaluation, or an exact read-only adapter only after reproducing the 512 prior deal clusters on every source and seat including rake and counts. Do not select policies using results.",
+  "stopping": "Fixed sample. Stop on invalid data or unavailable resources; no stopping/reseeding by return.",
+  "new_training": 0,
+  "search": false,
+  "api_cost": 0
+}

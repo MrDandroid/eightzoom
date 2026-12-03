@@ -1,0 +1,338 @@
+{
+  "decision": "FAIL",
+  "failing_gates": [
+    "adverse source: categorical_spend_budget"
+  ],
+  "single_seed_growth_gate": true,
+  "promotion": false,
+  "paired_delta": {
+    "net_bb100": 52.88499061734068,
+    "ci95": [
+      35.49500096186573,
+      70.27498027281563
+    ],
+    "se_bb100": 8.872443701772935,
+    "independent_deal_clusters": 17408
+  },
+  "independent_tick_delta": {
+    "net_bb100": 52.884990617340684,
+    "ci95": [
+      35.49500096186573,
+      70.27498027281564
+    ],
+    "independent_deal_clusters": 17408
+  },
+  "by_source": {
+    "rank_price_tree": {
+      "net_bb100": 148.71943574793198,
+      "ci95": [
+        123.69345882915424,
+        173.74541266670974
+      ],
+      "se_bb100": 12.768355570804973,
+      "independent_deal_clusters": 17408
+    },
+    "categorical_spend_budget": {
+      "net_bb100": -15.908526252297793,
+      "ci95": [
+        -28.744730682200366,
+        -3.072321822395221
+      ],
+      "se_bb100": 6.5490838928074355,
+      "independent_deal_clusters": 17408
+    },
+    "synthetic_stochastic_lag": {
+      "net_bb100": 25.844062356387866,
+      "ci95": [
+        -17.757662609031485,
+        69.44578732180722
+      ],
+      "se_bb100": 22.2457780435813,
+      "independent_deal_clusters": 17408
+    }
+  },
+  "late_minus_fold": {
+    "net_bb100": 250.71999822878374,
+    "ci95": [
+      219.1782298172853,
+      282.26176664028213
+    ],
+    "se_bb100": 16.092738985458375,
+    "independent_deal_clusters": 17408
+  },
+  "tail_difference": {
+    "delta_cvar10_bb": 10.454478903377776,
+    "ci95": [
+      8.935768298679514,
+      11.973189508076038
+    ],
+    "late_cvar10_bb": -189.53953115425855,
+    "early_cvar10_bb": -199.99401005763633,
+    "late_quantile": -57.25,
+    "early_quantile": -193.875,
+    "independent_deal_clusters": 17408,
+    "method": "paired deck-cluster asymptotic influence interval; conditional on seed 11; point masses at the tail quantile limit regularity"
+  },
+  "tail_decision": "NO_OBSERVED_REGRESSION",
+  "adverse_sources": [
+    "categorical_spend_budget"
+  ],
+  "full_stack_loss_change": {
+    "percentage_points": -1.142434512867647,
+    "ci95_pp": [
+      -1.1932937920622455,
+      -1.0915752336730484
+    ]
+  },
+  "freeze_sha256": "1522e835f520e84aa000d52e92b9143deb87d2bb5e598407c60b91624596f3bb",
+  "seed": 11,
+  "independent_deal_clusters": 17408,
+  "complete_hands_per_arm": 417792,
+  "early": {
+    "overall": {
+      "net_bb100": 161.4510258693321,
+      "ci95": [
+        128.06968506906264,
+        194.83236666960158
+      ],
+      "se_bb100": 17.03129632666809,
+      "independent_deal_clusters": 17408
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": -722.8703361960019,
+        "ci95": [
+          -767.2808957939932,
+          -678.4597765980105
+        ],
+        "se_bb100": 22.65844877448539,
+        "independent_deal_clusters": 17408
+      },
+      "categorical_spend_budget": {
+        "net_bb100": 769.881986730239,
+        "ci95": [
+          741.7212195300262,
+          798.0427539304517
+        ],
+        "se_bb100": 14.367738367455456,
+        "independent_deal_clusters": 17408
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 437.3414270737592,
+        "ci95": [
+          352.82525218493174,
+          521.8576019625866
+        ],
+        "se_bb100": 43.1204973922589,
+        "independent_deal_clusters": 17408
+      }
+    },
+    "full_stack_loss_pct": 9.981282552083332,
+    "cvar10_bb": -199.99401005763633,
+    "worst10_mean_bb": -199.99389289133555,
+    "worst_hand_bb": -200.0,
+    "coverage": {
+      "preflop": {
+        "decisions": 456801,
+        "matched": 361987,
+        "empty_uniform": 94814,
+        "missing_uniform": 0,
+        "matched_pct": 79.24391584081471
+      },
+      "flop": {
+        "decisions": 110789,
+        "matched": 43166,
+        "empty_uniform": 0,
+        "missing_uniform": 67623,
+        "matched_pct": 38.96235185803645
+      },
+      "turn": {
+        "decisions": 36327,
+        "matched": 7823,
+        "empty_uniform": 0,
+        "missing_uniform": 28504,
+        "matched_pct": 21.534946458556995
+      },
+      "river": {
+        "decisions": 14678,
+        "matched": 1894,
+        "empty_uniform": 0,
+        "missing_uniform": 12784,
+        "matched_pct": 12.903665349502656
+      }
+    }
+  },
+  "late": {
+    "overall": {
+      "net_bb100": 214.33601648667278,
+      "ci95": [
+        182.78804371700224,
+        245.8839892563433
+      ],
+      "se_bb100": 16.095904474321706,
+      "independent_deal_clusters": 17408
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": -574.1509004480698,
+        "ci95": [
+          -613.8469550290573,
+          -534.4548458670823
+        ],
+        "se_bb100": 20.253089071932372,
+        "independent_deal_clusters": 17408
+      },
+      "categorical_spend_budget": {
+        "net_bb100": 753.9734604779412,
+        "ci95": [
+          726.9065254177364,
+          781.0403955381461
+        ],
+        "se_bb100": 13.809660745002498,
+        "independent_deal_clusters": 17408
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 463.185489430147,
+        "ci95": [
+          381.60175494670347,
+          544.7692239135906
+        ],
+        "se_bb100": 41.624354328287524,
+        "independent_deal_clusters": 17408
+      }
+    },
+    "full_stack_loss_pct": 8.838848039215687,
+    "cvar10_bb": -189.53953115425855,
+    "worst10_mean_bb": -189.5369980852082,
+    "worst_hand_bb": -200.0,
+    "coverage": {
+      "preflop": {
+        "decisions": 453662,
+        "matched": 373329,
+        "empty_uniform": 80333,
+        "missing_uniform": 0,
+        "matched_pct": 82.29232335968187
+      },
+      "flop": {
+        "decisions": 103800,
+        "matched": 46159,
+        "empty_uniform": 32,
+        "missing_uniform": 57609,
+        "matched_pct": 44.469171483622354
+      },
+      "turn": {
+        "decisions": 35133,
+        "matched": 10234,
+        "empty_uniform": 10,
+        "missing_uniform": 24889,
+        "matched_pct": 29.129308627216577
+      },
+      "river": {
+        "decisions": 14485,
+        "matched": 3141,
+        "empty_uniform": 1,
+        "missing_uniform": 11343,
+        "matched_pct": 21.684501208146358
+      }
+    }
+  },
+  "fold": {
+    "overall": {
+      "net_bb100": -36.383981742110905,
+      "ci95": [
+        -36.55196254399291,
+        -36.2160009402289
+      ],
+      "se_bb100": 0.08570449075612334,
+      "independent_deal_clusters": 17408
+    },
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": -23.0951753504136,
+        "ci95": [
+          -23.54777127260365,
+          -22.642579428223552
+        ],
+        "se_bb100": 0.23091628683165724,
+        "independent_deal_clusters": 17408
+      },
+      "categorical_spend_budget": {
+        "net_bb100": -43.17153033088235,
+        "ci95": [
+          -43.32703701946337,
+          -43.01602364230133
+        ],
+        "se_bb100": 0.07934014723521622,
+        "independent_deal_clusters": 17408
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": -42.88523954503676,
+        "ci95": [
+          -42.99457821480177,
+          -42.77590087527175
+        ],
+        "se_bb100": 0.05578503559439399,
+        "independent_deal_clusters": 17408
+      }
+    },
+    "full_stack_loss_pct": 0.0,
+    "cvar10_bb": -2.0,
+    "worst10_mean_bb": -2.0,
+    "worst_hand_bb": -2.0
+  },
+  "illegal_actions": 0,
+  "conservation_errors": 0,
+  "receipts": {
+    "early": {
+      "raw_sha256": "67c5688616d1ac2940db34be902ceaf86b6fe418c3ba8b2c3b55f7c091568266",
+      "min_free_bytes": 21979693056,
+      "peak_rss_bytes": 4750987264,
+      "wall_seconds": 308.9529999999795,
+      "command": [
+        "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe",
+        "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+        "17408",
+        "4752006954444339622",
+        "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\early.jsonl"
+      ]
+    },
+    "late": {
+      "raw_sha256": "84124bd934466f8180fb3c8bb4405e53641e1374bd6fbe8187bb99a0977afdf5",
+      "min_free_bytes": 18396028928,
+      "peak_rss_bytes": 8571346944,
+      "wall_seconds": 2060.719000000041,
+      "through_historical_parity_seconds": 1296.375,
+      "historical_validation_sha256": "8973ee1412357df75995d6321661f3551cf92cf453b4a39c612c9d9cfee79dfb",
+      "executable_sha256": "5d1bf1fc78180a42e2e0b255521bad6aa3620e78a3b5a01f1d33b96a69db264b",
+      "command": [
+        "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1-build\\target\\release\\late_eval.exe",
+        "E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\manifest-2009000.json",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+        "17408",
+        "4752006954444339622",
+        "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\late.jsonl",
+        "--live-checkpoint",
+        "512",
+        "4778403065257416241",
+        "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\historical.jsonl",
+        "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\historical.pass.json"
+      ]
+    },
+    "controls": {
+      "raw_sha256": "9b3e03d5d7afbd893e536bc07355bb2320407ad5ef8b7b12d2a4a779fedf799e",
+      "min_free_bytes": 26501607424,
+      "peak_rss_bytes": 285679616,
+      "wall_seconds": 2.0310000000172295,
+      "command": [
+        "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate.exe",
+        "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\eval-config.json",
+        "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+        "17408",
+        "4752006954444339622",
+        "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\controls.jsonl"
+      ]
+    }
+  },
+  "scope": "three synthetic sources; one fixed training seed; intervals over held-out deals"
+}

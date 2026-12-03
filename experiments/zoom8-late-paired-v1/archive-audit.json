@@ -1,0 +1,22 @@
+{
+  "checkpoint_sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+  "archive_index_sha256": "90d82d66ea5620d93466e42c708fbcbb7ee0083fbe6d8fcd781d06c9330b98b3",
+  "segments": 81,
+  "counts": {
+    "pure_events": 694475339,
+    "omitted_events": 22371,
+    "mixed_events": 173849364,
+    "mixed_records": 132400730,
+    "frames": 2009,
+    "events": 868347074,
+    "bytes": 32177073138
+  },
+  "all_segment_sha256_and_body_checksums_pass": true,
+  "all_pure_codes_and_mixed_references_valid": true,
+  "all_mixed_masks_shapes_and_probabilities_valid": true,
+  "maximum_mixed_normalization_error": 5.21540641784668e-08,
+  "normalization_tolerance": 1e-06,
+  "elapsed_seconds": 83.98399999999674,
+  "sampled_peak_rss": 47292416,
+  "sampled_min_system_available": 26537250816
+}
