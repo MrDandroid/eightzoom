@@ -1,0 +1,34 @@
+{
+  "accepted": true,
+  "engineering_seed": 719,
+  "early_and_late_component_counts": [
+    16,
+    64
+  ],
+  "early_prefix_exact": true,
+  "all_component_marker_and_arena_hashes_verified": true,
+  "early_and_late_raw_component_bytes": [
+    7161598,
+    71362992
+  ],
+  "native_sha256": "9435435f500973ff2de6eb21d2960c1c11686198ae3065475078d3a5ccb8fd7f",
+  "copied_seed_job_bytes": 92080137,
+  "copied_bucket_bytes": 276806212,
+  "by_arm": {
+    "bank-early-719": {
+      "seconds": 0.3658138000173494,
+      "peak_rss_observed": 480149504,
+      "min_available_observed": 25994022912,
+      "raw_sha256": "0788fbb63df50bb3c7dd0c497680946eded38b5e71fbd549baee0c890f63986b",
+      "verified_complete_hands": 1536
+    },
+    "bank-late-719": {
+      "seconds": 0.6306986000272445,
+      "peak_rss_observed": 575610880,
+      "min_available_observed": 25783660544,
+      "raw_sha256": "ab1baa7b29fd376de755abd8fe62ca7244c5a4b1fe6f55a79c263cee3ed122d4",
+      "verified_complete_hands": 1536
+    }
+  },
+  "training_started": false
+}
