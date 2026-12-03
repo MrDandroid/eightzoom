@@ -1,0 +1,116 @@
+{
+  "experiment": "zoom8-mixed-bank-v3",
+  "native_sha256": "14da46d302a1845b856dac188cd46921420c111a02f2ef10e87f1a306ce53cfb",
+  "native_code_changes": 0,
+  "holdout_evaluated_by_this_script": false,
+  "available_ram_floor_bytes": 4294967296,
+  "free_disk_floor_bytes": 53687091200,
+  "geometry": "early 16 and late 64 equally spaced instantaneous checkpoints, stride=4096",
+  "root_portable_index_sha256": "e1fd02445f388afd00a53e70ccd362598fdfe281276c758e53e685e16b0648e1",
+  "engineering": {
+    "seed": 719,
+    "threads": 1,
+    "horizon": 512,
+    "compared_change": "four regular saves vs 64 fold saves; bank stopped and resumed at 128",
+    "common_boundaries": [
+      {
+        "iteration": 128,
+        "identical_sha256": {
+          "blueprint.bin": "243b80954d8d455d82f74945662cea483f5a5f951e684d015da7c93a63fb83a1",
+          "snapshots.sum": "06eb221ac5ae45dfa2919dc2e10768ba28ea3faa90fdb2a8f49cfb94d2cb5889"
+        }
+      },
+      {
+        "iteration": 256,
+        "identical_sha256": {
+          "blueprint.bin": "aaf042d37272df1610083335b1ac1cd714f300e4412a699c868c553ed5a96229",
+          "snapshots.sum": "acc544f6118875f63c97a0ba0f7a35ccb092b43b11611f189c961bad896fdd9d"
+        }
+      },
+      {
+        "iteration": 384,
+        "identical_sha256": {
+          "blueprint.bin": "d14c0e132c644bbaf027a54921452092aa279e31c2fcfcc7f35654b0dfab9f1e",
+          "snapshots.sum": "4dda81972f976405932ce4a3f23adf8d4b7eed9cfc3710d4a52cfad3659fc0e6"
+        }
+      },
+      {
+        "iteration": 512,
+        "identical_sha256": {
+          "blueprint.bin": "028c9a347fa79040f641127af796d61e95dc7286a78171c67e9bd5e1bfaf7159",
+          "snapshots.sum": "ecb1e781e952c0bd41eb4564ff3f84b7b84f68fcc8d8ac18f32c5ba2f75e3276"
+        }
+      }
+    ],
+    "legacy_config_sha256": "f2c10cedb5afece4d23cabc5cc0a75f30bc4a500e510914d2e16d5f936eed2bf",
+    "bank_config_sha256": "c0c434b6ae187b5fb8e722ca548945cf9de46a375adfd1a8e1866f513001cabb"
+  },
+  "procedures": [
+    {
+      "seed": 11,
+      "components": 64,
+      "early_prefix": 16,
+      "late_components": 64,
+      "seed_config_sha256": "ba7349d7aaec4962b88cf2684a50ad855f8aba26efec8d01b68fa69ce1882001",
+      "hashes": {
+        "bank-65536.json": "ff8f0816ba875728fe589085957af16f59fd96954eaedc9d0e71f6268e149981",
+        "bank-262144.json": "c1b073074a425684cadc09b6ea58d661c91217e5e7bc9c0d3aaa270d74b1fb35",
+        "policy-65536.bin": "7f569e84bdb7e1120ced4567b37343ebe94b7dd0b35580b4726485626d5a86ea",
+        "policy-262144.bin": "5add1c142935e1e6d53ac82a7678868d8b2b658edee5c0c33259beca407ced87"
+      },
+      "raw_regret_bytes": 821358678,
+      "retained_job_bytes": 1063388971,
+      "final_infosets": 404725,
+      "final_slots": 1996120,
+      "training_wall_seconds": 16.32799999997951,
+      "training_cpu_seconds": 161.0625,
+      "peak_training_rss_bytes": 3375300608,
+      "min_available_ram_bytes": 22851416064,
+      "min_free_disk_bytes": 931991846912
+    },
+    {
+      "seed": 22,
+      "components": 64,
+      "early_prefix": 16,
+      "late_components": 64,
+      "seed_config_sha256": "f430b345fa69ef0679eb089cdba21bf55fcd792d5f5df4e37382276e337ee285",
+      "hashes": {
+        "bank-65536.json": "8bf845de612a74d525fb7ec589588ae7968ea4b8713f4e673035fd604097098c",
+        "bank-262144.json": "4182a838ef8764828a9ad02ad44a080bcf71afcf55e9f07acc9381b17dd56c9d",
+        "policy-65536.bin": "e9fbdc24288f2670d90e3481594ad6a15fd6c8bc107ee4ee5e74c3d2be8d0ba1",
+        "policy-262144.bin": "8bb70a607c27447481204bc57a14ff834c1d6cd64a4c5159fc71e158eaedacb0"
+      },
+      "raw_regret_bytes": 821916040,
+      "retained_job_bytes": 1064133555,
+      "final_infosets": 404644,
+      "final_slots": 1994577,
+      "training_wall_seconds": 16.01600000000326,
+      "training_cpu_seconds": 157.96875,
+      "peak_training_rss_bytes": 3377319936,
+      "min_available_ram_bytes": 22676856832,
+      "min_free_disk_bytes": 930832371712
+    },
+    {
+      "seed": 33,
+      "components": 64,
+      "early_prefix": 16,
+      "late_components": 64,
+      "seed_config_sha256": "15311ff3824a1bf5818ce96425e9ee9c7f1d63f622cbc3a05f85c2a871640cfb",
+      "hashes": {
+        "bank-65536.json": "ea0354ab77c53dd81e139985d3e7a2277218a54b003a73c0987e29d67ac590b1",
+        "bank-262144.json": "36085ea2e6e5c3b50a15312fb076de556d8d6169fc5c7cc1cb76903c6062c17c",
+        "policy-65536.bin": "5dac34f28b0a55946c5dfa93df0428c7d2886f820b025c518a749bcd5908402c",
+        "policy-262144.bin": "e78fa0990d46a9179bc30aa6dc61a11c1693427882200cdfe5736d6ec742e12b"
+      },
+      "raw_regret_bytes": 818863554,
+      "retained_job_bytes": 1060279777,
+      "final_infosets": 403871,
+      "final_slots": 1993636,
+      "training_wall_seconds": 16.0,
+      "training_cpu_seconds": 152.109375,
+      "peak_training_rss_bytes": 3374444544,
+      "min_available_ram_bytes": 23134310400,
+      "min_free_disk_bytes": 929775452160
+    }
+  ]
+}

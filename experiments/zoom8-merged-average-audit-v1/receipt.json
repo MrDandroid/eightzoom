@@ -1,0 +1,188 @@
+{
+  "version": "zoom8-merged-average-audit-v1",
+  "native_trainer_sha256": "3ad62fe913b7135ce599c1bf46a0246a0b4696a61dc73aa295b21794d24fe689",
+  "injected_fixture_sha256": "575936b80a3ed34b0e940e89f9e29dbf3da946bd5b2585afcd3287a7ba3f36a7",
+  "new_holdem_iterations": 0,
+  "draws_per_context": 1,
+  "cases": [
+    {
+      "hero_cards": [
+        50,
+        51
+      ],
+      "hero_class": 12,
+      "hero_menu": "[Fold, CheckCall, RaiseTo(800), RaiseTo(1200), RaiseTo(40000)]",
+      "iterations": 0,
+      "keys": {
+        "fold_child": "13907410229889465881",
+        "limp_child": "2506695415292998850",
+        "opponent": "9177304898188523017",
+        "raise_child": "9552724690380024475"
+      },
+      "merge": false,
+      "name": "unmerged_control",
+      "native_fold_call_counts": [
+        1,
+        1
+      ],
+      "opponent_contexts": 2,
+      "regret_updates": 0,
+      "exact_reference": {
+        "fold_probability": {
+          "own_reach_projection": "1/2",
+          "occupancy": "1/2",
+          "native_support": "1/2"
+        },
+        "legal_villain_deals": 1,
+        "native_fold_call_counts": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "hero_cards": [
+        50,
+        51
+      ],
+      "hero_class": 12,
+      "hero_menu": "[Fold, CheckCall, RaiseTo(800), RaiseTo(1200), RaiseTo(40000)]",
+      "iterations": 0,
+      "keys": {
+        "fold_child": "17215483993695391283",
+        "limp_child": "17215483993695391283",
+        "opponent": "14957530075461818281",
+        "raise_child": "8224254026393921021"
+      },
+      "merge": true,
+      "name": "merged_support",
+      "native_fold_call_counts": [
+        1,
+        2
+      ],
+      "opponent_contexts": 2,
+      "regret_updates": 0,
+      "exact_reference": {
+        "fold_probability": {
+          "own_reach_projection": "1/2",
+          "occupancy": "1/5",
+          "native_support": "1/3"
+        },
+        "legal_villain_deals": 1,
+        "native_fold_call_counts": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "hero_cards": [
+        50,
+        51
+      ],
+      "hero_class": 12,
+      "hero_menu": "[Fold, CheckCall, RaiseTo(800), RaiseTo(1200), RaiseTo(40000)]",
+      "iterations": 0,
+      "keys": {
+        "fold_child": "17215483993695391283",
+        "limp_child": "17215483993695391283",
+        "opponent": "14957530075461818281",
+        "raise_child": "8224254026393921021"
+      },
+      "merge": true,
+      "name": "blockers_aa",
+      "native_fold_call_counts": [
+        97,
+        1225
+      ],
+      "opponent_contexts": 2450,
+      "regret_updates": 0,
+      "exact_reference": {
+        "fold_probability": {
+          "own_reach_projection": "1/2",
+          "occupancy": "97/1322",
+          "native_support": "97/1322"
+        },
+        "legal_villain_deals": 1225,
+        "native_fold_call_counts": [
+          97,
+          1225
+        ]
+      }
+    },
+    {
+      "hero_cards": [
+        22,
+        23
+      ],
+      "hero_class": 5,
+      "hero_menu": "[Fold, CheckCall, RaiseTo(800), RaiseTo(1200), RaiseTo(40000)]",
+      "iterations": 0,
+      "keys": {
+        "fold_child": "17215483993695391283",
+        "limp_child": "17215483993695391283",
+        "opponent": "14957530075461818281",
+        "raise_child": "8224254026393921021"
+      },
+      "merge": true,
+      "name": "blockers_77",
+      "native_fold_call_counts": [
+        190,
+        1225
+      ],
+      "opponent_contexts": 2450,
+      "regret_updates": 0,
+      "exact_reference": {
+        "fold_probability": {
+          "own_reach_projection": "1/2",
+          "occupancy": "38/283",
+          "native_support": "38/283"
+        },
+        "legal_villain_deals": 1225,
+        "native_fold_call_counts": [
+          190,
+          1225
+        ]
+      }
+    },
+    {
+      "hero_cards": [
+        50,
+        51
+      ],
+      "hero_class": 12,
+      "hero_menu": "[Fold, CheckCall, RaiseTo(800), RaiseTo(1200), RaiseTo(40000)]",
+      "iterations": 0,
+      "keys": {
+        "fold_child": "13907410229889465881",
+        "limp_child": "2506695415292998850",
+        "opponent": "9177304898188523017",
+        "raise_child": "9552724690380024475"
+      },
+      "merge": false,
+      "name": "opponent_zero_unmerged",
+      "native_fold_call_counts": [
+        0,
+        1
+      ],
+      "opponent_contexts": 2,
+      "regret_updates": 0,
+      "exact_reference": {
+        "fold_probability": {
+          "own_reach_projection": "1/2",
+          "occupancy": "0",
+          "native_support": "0"
+        },
+        "legal_villain_deals": 1,
+        "native_fold_call_counts": [
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "exact_own_action_history_example": {
+    "posterior_component0": "1/5",
+    "probability_fold_if_mixing_rows_independently": "1/2"
+  }
+}
