@@ -1,0 +1,137 @@
+{
+  "clusters": 17408,
+  "seed": 11,
+  "deck_seed": 4752006954444339622,
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "models": {
+    "early": {
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+      "sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "seed": 11,
+      "preflop_history": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\preflop.pack",
+        "format": "zoom8-lossless-temporal-f32-v1",
+        "sha256": "4fa63b6bf34d0d0cde523cff211ede41a14973e40701725333ab80b2943c442c"
+      },
+      "postflop_average": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\average.bin",
+        "sha256": "4c8dff653e17122fa525c10f8b72014fb8a3f490de87d56b0d79d239ce2216c6"
+      }
+    },
+    "late": {
+      "stage": 2009000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\manifest-2009000.json",
+      "sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+      "seed": 11,
+      "preflop_history": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\checkpoint-2009000\\preflop.history.json",
+        "format": "zoom8-segmented-temporal-f32-v1",
+        "sha256": "90d82d66ea5620d93466e42c708fbcbb7ee0083fbe6d8fcd781d06c9330b98b3"
+      },
+      "postflop_average": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\checkpoint-2009000\\average.bin",
+        "sha256": "9522971d33a9b30af383a993db5b62364fdd95c5e9d0dd412d3df9438eec1b27"
+      }
+    }
+  },
+  "buckets": "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+  "config": {
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    }
+  },
+  "previous_data": {
+    "early": {
+      "file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\early.jsonl",
+      "sha256": "67c5688616d1ac2940db34be902ceaf86b6fe418c3ba8b2c3b55f7c091568266"
+    },
+    "late": {
+      "file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\late.jsonl",
+      "sha256": "84124bd934466f8180fb3c8bb4405e53641e1374bd6fbe8187bb99a0977afdf5"
+    },
+    "controls": {
+      "file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\controls.jsonl",
+      "sha256": "9b3e03d5d7afbd893e536bc07355bb2320407ad5ef8b7b12d2a4a779fedf799e"
+    }
+  },
+  "previous_freeze_sha256": "1522e835f520e84aa000d52e92b9143deb87d2bb5e598407c60b91624596f3bb",
+  "previous_result_sha256": "92ee01421f5a97a84c853c3d16d7d96851a9aa53ac903008a06e22645fa810b9",
+  "stages": {
+    "early": [
+      "early",
+      "early"
+    ],
+    "late_pre": [
+      "late",
+      "early"
+    ],
+    "late_post": [
+      "early",
+      "late"
+    ],
+    "late": [
+      "late",
+      "late"
+    ]
+  },
+  "primary": "Full-hand net payoff in original BB/100, 200 ticks per BB; average equally over the eight Hero positions and three frozen synthetic opponent sources. Common deal and action uniforms, fixed seed 11, no search or training.",
+  "inference": "Two-sided paired 95% normal intervals using independently dealt clusters. Positions and fields within a cluster remain paired. Contrasts descriptive conditional on a training seed; do not claim independent confirmation on reused deals.",
+  "effects": "A early/early, B late/early, C early/late, D late/late. Report B-A, D-C, C-A, D-B, D-B-C+A. Symmetric pre=(B-A+D-C)/2, post=(C-A+D-B)/2. Attribute by rerunning the entire hand under each combination; report uncertainty of both components and their differences.",
+  "integrity": "Replay pure endpoints for technical verification against all prior integer returns and rake, decision categories and rules. Use identical missing/empty handling, no other strategy fallback. Compare preflop decision counts between arms sharing preflop. Report aggregate and per-source four-street coverage.",
+  "practical_bb100": 25,
+  "selection": "For each hybrid vs A, overall point >=25 and lower>0; rank_price_tree gain lower>0 (report vs D as well); categorical_spend_budget point >=0 vs A and lower>0 vs D; no source with upper<0 vs A; overall hybrid-minus-fold upper>=0; original CVaR10 rule NO_OBSERVED_REGRESSION. These screen for an independent test and do not establish equal performance. Choose the higher overall point if both qualify; fixed tie break late_pre.",
+  "confirmation": {
+    "deck_seed_label": "eightzoom-street-swap-v1|fixed-before-hybrids|independent-confirmation|2026-12-03",
+    "deck_seed": 17424426724338796842,
+    "clusters": 17408,
+    "stop": "If neither hybrid qualifies do not access this deck. For one preselected hybrid evaluate against A, D and fold on all fresh clusters exactly once, no tuning. Same gates plus categorical-vs-A lower >=0 for confirmed restoration; unresolved if precision insufficient. No generalization across training seeds established."
+  },
+  "stopping": "Finish all 17,408 diagnostic clusters. No stopping based on interim returns. Abort on integrity, legality or settlement failure, system available RAM below 4 GiB, or disk below 50 GiB; safe reruns retain the same protocol.",
+  "costs": {
+    "new_training": 0,
+    "search": false,
+    "paid_api_usd": 0
+  }
+}

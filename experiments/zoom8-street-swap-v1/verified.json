@@ -1,0 +1,39 @@
+{
+  "freeze_sha256": "44d876e3e71df9dde7e10eff0216486850c97ff893d9cd392f9ad78817897e33",
+  "deck_seed": 4752006954444339622,
+  "clusters": 17408,
+  "full_hands_per_arm": 417792,
+  "stage": "diagnostic",
+  "replays": {
+    "early": {
+      "net_ticks_equal": true,
+      "rake_ticks_equal": true,
+      "low_reach_equal": true,
+      "four_street_counts_equal": true,
+      "previous_sha256": "67c5688616d1ac2940db34be902ceaf86b6fe418c3ba8b2c3b55f7c091568266"
+    },
+    "late": {
+      "net_ticks_equal": true,
+      "rake_ticks_equal": true,
+      "low_reach_equal": true,
+      "four_street_counts_equal": true,
+      "previous_sha256": "84124bd934466f8180fb3c8bb4405e53641e1374bd6fbe8187bb99a0977afdf5"
+    }
+  },
+  "arm_sha256": {
+    "early": "ffeb5cd7113a025a1ad6d5429e4495339f1e7dadb6d4845b7bf682d06d1476f3",
+    "late_pre": "ae0d5648887e19eecdb7d4e85fc2c5dcb3e05a6a5d27e3d5df506305cb757107",
+    "late_post": "fb938c7e59836bbafef75cfcdd20b413b9a385d08af8984945d5068d37b291f7",
+    "late": "3f79e60277c6ad7493268b4681675851228d4a4c7ad351ab65358e7caf185288"
+  },
+  "same_preflop_checks": [
+    [
+      "late_pre",
+      "late"
+    ],
+    [
+      "late_post",
+      "early"
+    ]
+  ]
+}
