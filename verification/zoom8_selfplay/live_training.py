@@ -21,8 +21,9 @@ CURRENT = CONTROL / 'current.json'
 SOURCE = OUTPUTS / 'zoom8-growth1m-v1-r3'
 EXE = REPO.parents[1] / 'build/zoom8-coverage-storage-build/release/train_growth.exe'
 ROLLING_EXE = REPO.parents[1] / 'build/zoom8-rolling-v1/release/train_growth.exe'
-RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-resident-v1/release/train_growth.exe'
-RESIDENT_DEFAULT = True
+RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-timed-checkpoints-v1/release/train_growth.exe'
+DEFAULT_CHECKPOINT_MINUTES = 30
+# Iteration-based jobs already on disk keep their original scheduling contract.
 SAVE_INTERVAL = 50_000
 ROLLING = 'derive-from-raw-and-sums-v1'
 ACTIVE = {'starting', 'loading', 'training', 'saving', 'stopping'}
@@ -66,6 +67,12 @@ def session_target(before,target):
     return before+SAVE_INTERVAL if target is None else target
 
 
+def validate_checkpoint_minutes(value):
+    if type(value) is not int or not 0 < value <= (2**64-1)//60:
+        raise ValueError('自动存档间隔必须是可表示为秒数的正整数分钟。')
+    return value
+
+
 def checkpoint_disk_reserve(manifest):
     """Budget the next rolling save before reclaiming either recovery copy."""
     raw=manifest['raw_proofs'][str(manifest['completed_boundary'])]['path']
@@ -94,7 +101,11 @@ def receive_checkpoint(event, status, root, training, game, seed, parent_hash, a
         if not payload.is_file() or not payload.samefile(record['path']):
             raise ValueError('Resident checkpoint payload differs from published generation')
     status.update(last_saved_iteration=number, last_saved_manifest=str(version),
-                  checkpoint_saved=True, next_autosave_boundary=number+SAVE_INTERVAL)
+                  checkpoint_saved=True)
+    if status.get('checkpoint_minutes') is None:
+        status['next_autosave_boundary'] = number+SAVE_INTERVAL
+    else:
+        status.pop('next_autosave_time', None)
     atomic(root/'status.json', status)
     status['retired_checkpoints'] = retire_rolling(training, number)
     if event['awaiting_ack'] and not (root/'STOP').exists():
@@ -238,8 +249,15 @@ def apply_event(state, event):
         state.update(history_storage=event['format'],history_frames=event['frames'],
                      history_cache_limit_bytes=event['cache_limit_bytes'],
                      history_window_frames=event['window_frames'])
+    elif event.get('event') == 'checkpoint-clock-started':
+        minutes = state.get('checkpoint_minutes')
+        if minutes is None or event.get('interval_seconds') != minutes*60:
+            raise ValueError('定时存档间隔与本次训练设置不一致。')
+        state['next_autosave_time'] = time.time()+minutes*60
     elif event.get('event') == 'live-stage':
         stage = event['stage']
+        if stage != 'training':
+            state.pop('next_autosave_time', None)
         state['stage'] = stage
         state['state'] = ('training' if stage == 'training' else 'saving' if stage in
                           ('saving_checkpoint', 'exporting_average') else 'loading')
@@ -313,13 +331,13 @@ def source_manifest():
 
 
 def start_background(threads=None, memory_gib=None, *, require_new=False, continuous=False,
-                     resident_checkpoints=None):
+                     resident_checkpoints=None, checkpoint_minutes=None):
     CONTROL.mkdir(exist_ok=True)
     existing = active_run()
     if existing:
         if require_new:
             raise RuntimeError('已有训练任务，验证程序不能接管或停止该任务。')
-        current = read(existing/'status.json') if threads is not None or memory_gib is not None else {}
+        current = read(existing/'status.json') if continuous or threads is not None or memory_gib is not None else {}
         if threads is not None:
             if current.get('requested_workers', current.get('workers')) != resolve_workers(threads):
                 raise RuntimeError('当前任务线程数不同，请先保存后停止，再按新设置启动。')
@@ -340,6 +358,18 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
         threads = settings.get('threads', 0)
     if memory_gib is None:
         memory_gib = settings.get('memory_gib', 0)
+    if resident_checkpoints is None:
+        resident_checkpoints = continuous
+    if resident_checkpoints:
+        if not continuous:
+            raise ValueError('同进程检查点仅适用于持续训练')
+        if checkpoint_minutes is None:
+            checkpoint_minutes = settings.get('checkpoint_minutes', DEFAULT_CHECKPOINT_MINUTES)
+        validate_checkpoint_minutes(checkpoint_minutes)
+        if not RESIDENT_EXE.is_file():
+            raise RuntimeError('定时存档训练程序未安装：'+str(RESIDENT_EXE))
+    elif checkpoint_minutes is not None:
+        raise ValueError('按时间存档仅适用于持续驻留训练。')
     workers = resolve_workers(threads)
     rss_limit = continuous_budget() if continuous else resolve_memory_limit(memory_gib)
     from .resource_estimator import host_info
@@ -348,29 +378,27 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     validate_source(initial_source,11,read(REPO/'configs/zoom8-selfplay-current.json'))
     capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
     executable = ROLLING_EXE if continuous or initial_source.get('post_model', {}).get('storage') == ROLLING else EXE
-    if resident_checkpoints is None:
-        resident_checkpoints = continuous and RESIDENT_DEFAULT and RESIDENT_EXE.is_file()
     if resident_checkpoints:
-        if not continuous:
-            raise ValueError('同进程检查点仅适用于持续训练')
         executable = RESIDENT_EXE
     if not executable.is_file():
         raise RuntimeError('Native Release trainer is not built')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
     initial = initial_source['completed_boundary']
+    cadence = {} if checkpoint_minutes is None else {'checkpoint_minutes': checkpoint_minutes}
     atomic(root/'source.json', dict(manifest=str(selected), workers=workers, executable=str(executable), requested_threads=threads,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    continuous=continuous,protection_only=continuous,resident_checkpoints=resident_checkpoints,
-                                   capacity_plan=capacity))
-    atomic(CONTROL/'settings.json', dict(threads=threads, memory_gib=memory_gib))
+                                   capacity_plan=capacity, **cadence))
+    settings.update(threads=threads, memory_gib=memory_gib, **cadence)
+    atomic(CONTROL/'settings.json', settings)
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
                                    initial_iteration=initial, last_saved_iteration=initial,
                                    last_saved_manifest=str(selected),
                                    additional_iterations=0, workers=None, requested_workers=workers,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    continuous=continuous,protection_only=continuous,
-                                   workers_verified=False, seed=11, started=time.time()))
+                                   workers_verified=False, seed=11, started=time.time(), **cadence))
     with (root/'controller.log').open('xb') as log:
         proc = subprocess.Popen([sys.executable, '-X', 'utf8', '-u', '-m',
                                  'verification.zoom8_selfplay.live_training', str(root)],
@@ -418,6 +446,11 @@ def run(root):
             seed,target=training_request(request)
             continuous=bool(request.get('continuous'))
             resident = bool(request.get('resident_checkpoints'))
+            minutes = request.get('checkpoint_minutes')
+            if minutes is not None:
+                validate_checkpoint_minutes(minutes)
+                if not resident:
+                    raise ValueError('Timed checkpoints require a resident trainer')
             if resident and not continuous:
                 raise ValueError('Resident checkpoints require continuous training')
             protection_only=continuous
@@ -444,7 +477,7 @@ def run(root):
                           iteration=source['completed_boundary'], last_saved_iteration=source['completed_boundary'],
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
                           stage='verifying_inputs', rss_peak_bytes=0, seed=seed,
-                          continuous=continuous,protection_only=protection_only,
+                          continuous=continuous,protection_only=protection_only,checkpoint_minutes=minutes,
                           target_iteration=target,target_mode=('continuous' if continuous else
                               'fixed' if target<100000000 else 'until_stop_or_resource_limit'),
                           rss_limit_bytes=rss_limit, save_watermark_bytes=save_watermark,
@@ -452,6 +485,7 @@ def run(root):
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=seed,target_iteration=target,deadline=deadline,
                    continuous=continuous,protection_only=protection_only,resident_checkpoints=resident,
+                   checkpoint_minutes=minutes,
                    capacity_policy=('lossless-native-admission-host-floor-only-v1' if continuous else
                                     'lossless-independent-index-from-memory-budget-v1'),
                    initial_capacity_plan=request['capacity_plan'], rss_limit=None if protection_only else rss_limit, available_floor=4*GIB,
@@ -488,6 +522,7 @@ def run(root):
                         break
                     rss_limit=continuous_budget()
                     disk_reserve=checkpoint_disk_reserve(current_source)
+                    status['next_checkpoint_reserve_bytes'] = disk_reserve
                     if shutil.disk_usage(root).free-disk_reserve<50*GIB:
                         status.update(state='stopped',stage='saved',stop_reason='disk_checkpoint_reserve50GiB',
                                       next_checkpoint_reserve_bytes=disk_reserve)
@@ -499,7 +534,7 @@ def run(root):
                                   capacity_message=str(exc))
                     break
                 before = current_source['completed_boundary']
-                next_boundary=session_target(before,target)
+                next_boundary=session_target(before,target) if minutes is None else None
                 # Resident workers continue until STOP, timeout or capacity replan.
                 # The native API requires an aligned u64 target even in continuous mode.
                 native_target = (2**64-1)//1000*1000 if resident else next_boundary
@@ -516,8 +551,11 @@ def run(root):
                 ack = root/f'resident-ack-{index}.json'
                 if resident:
                     parent_hash = current_source['raw_proofs'][str(before)]['sha256']
-                    command.extend(['--resident-checkpoint-every', str(SAVE_INTERVAL),
-                                    '--resident-ack', str(ack)])
+                    if minutes is None:
+                        command.extend(['--resident-checkpoint-every', str(SAVE_INTERVAL)])
+                    else:
+                        command.extend(['--resident-checkpoint-seconds', str(minutes*60)])
+                    command.extend(['--resident-ack', str(ack)])
                 status.update(sessions=index, state='loading', stage='verifying_inputs',
                               capacity_plan=capacity, geometry_verified=False,
                               allocation_budget_bytes=rss_limit,next_autosave_boundary=next_boundary)
@@ -578,8 +616,14 @@ def run(root):
                         if time_reason=='campaign_deadline_save':
                             status['stop_requested_reason']=time_reason
                             request_stop(root)
+                        if (minutes is not None and status['state'] == 'training'
+                                and free-status['next_checkpoint_reserve_bytes'] < 50*GIB
+                                and not (root/'STOP').exists()):
+                            status['stop_requested_reason'] = 'disk_checkpoint_reserve50GiB'
+                            request_stop(root)
                         if (root/'STOP').exists():
                             status['stop_requested'] = True
+                            status.pop('next_autosave_time', None)
                         atomic(status_path, status)
                         if exited:
                             break
@@ -639,6 +683,7 @@ def run(root):
             tree.stop()
         status.update(state='failed', stage='controller_error', stop_reason=str(exc))
     finally:
+        status.pop('next_autosave_time', None)
         status.update(updated=time.time())
         atomic(status_path, status)
 

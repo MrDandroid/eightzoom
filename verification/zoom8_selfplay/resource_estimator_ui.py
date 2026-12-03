@@ -16,13 +16,18 @@ class EstimatorWindow:
         self.root, self.buckets, self.report = root, buckets, None
         self.advanced_window = None
         self.historical = historical_peak_range()
+        from .live_training import CONTROL, DEFAULT_CHECKPOINT_MINUTES, read
+        try:
+            settings = read(CONTROL/'settings.json')
+        except (OSError, ValueError):
+            settings = {}
         if memory_gib is None:
-            from .live_training import CONTROL, read
-            try:
-                memory_gib = read(CONTROL/'settings.json').get('memory_gib', 0)
-            except (OSError, ValueError):
-                memory_gib = 0
+            memory_gib = settings.get('memory_gib', 0)
         self.memory_gib = tk.StringVar(root, str(memory_gib))
+        minutes = settings.get('checkpoint_minutes')
+        if type(minutes) is not int or minutes < 1:
+            minutes = DEFAULT_CHECKPOINT_MINUTES
+        self.checkpoint_minutes = tk.StringVar(root, str(minutes))
         self.progress_panel = None
         self.variables = {f.name: tk.StringVar(root, str(getattr(config, f.name))) for f in fields(Config)}
         root.title('eightzoom · 训练控制台')
@@ -59,16 +64,18 @@ class EstimatorWindow:
         self.cpu_choice = ttk.Combobox(left, state='readonly', width=32)
         self.cpu_choice.pack(fill='x', pady=(6, 4))
         self.cpu_choice.bind('<<ComboboxSelected>>', self._choose_cpu)
-        ttk.Label(left, text='这里的线程设置同时用于\n内存估算和正式训练。', foreground='#596579').pack(anchor='w', pady=(0, 20))
+        ttk.Label(left, text='估算和训练使用相同线程数。', foreground='#596579').pack(anchor='w', pady=(0, 12))
         ttk.Label(left, text='2. 持续训练保护线').pack(anchor='w')
-        ttk.Label(left, text='系统可用内存保留 4GiB\n磁盘剩余空间保留 50GiB\n不设置固定进程内存上限。', foreground='#596579').pack(anchor='w', pady=(6, 16))
+        ttk.Label(left, text='系统可用内存保留 4GiB\n磁盘剩余空间保留 50GiB', foreground='#596579').pack(anchor='w', pady=(6, 12))
         ttk.Label(left, text='3. 同时训练几个任务？').pack(anchor='w')
         self.model_choice = ttk.Combobox(left, state='readonly', width=32)
         self.model_choice.pack(fill='x', pady=(6, 4))
         self.model_choice.bind('<<ComboboxSelected>>', self._choose_models)
-        ttk.Label(left, text='依次训练只需算 1 个任务。\n多个任务各自需要一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 20))
-        ttk.Label(left, text='存储设置由程序处理').pack(anchor='w')
-        ttk.Label(left, text='自动保留最近两代存档。\n在训练进度页可另存里程碑。\n保存后可继续训练。', foreground='#596579').pack(anchor='w', pady=(6, 20))
+        ttk.Label(left, text='每个并行任务占用一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 12))
+        ttk.Label(left, text='自动存档间隔（分钟）').pack(anchor='w')
+        self.checkpoint_entry = ttk.Entry(left, textvariable=self.checkpoint_minutes)
+        self.checkpoint_entry.pack(fill='x', pady=(6, 4))
+        ttk.Label(left, text='保留最近两代存档，保存后继续训练。\n可在进度页另存里程碑。', foreground='#596579').pack(anchor='w', pady=(0, 8))
         self.calculate_button = ttk.Button(left, text='仅估算（不启动）', command=self.calculate)
         self.calculate_button.pack(fill='x', pady=(8, 8))
         self.start_button = ttk.Button(left, text='估算并开始 / 继续训练', command=self.start_training, style='Accent.TButton')
@@ -205,7 +212,12 @@ class EstimatorWindow:
         try:
             if int(self.variables['models'].get()) != 1:
                 raise ValueError('正式训练目前一次运行一个任务，请选择“依次训练”。')
-            run = start_background(int(self.variables['threads'].get()),continuous=True)
+            value = self.checkpoint_minutes.get().strip()
+            interval = int(value) if value.isdecimal() else 0
+            if interval < 1:
+                raise ValueError('自动存档间隔请填写正整数，单位为分钟。')
+            run = start_background(int(self.variables['threads'].get()), continuous=True,
+                                   checkpoint_minutes=interval)
         except (OSError, ValueError, RuntimeError) as exc:
             self.status.set('训练未启动：'+str(exc))
             return

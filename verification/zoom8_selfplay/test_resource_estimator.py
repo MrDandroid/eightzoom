@@ -128,6 +128,8 @@ class ResourceEstimatorTests(unittest.TestCase):
 class ResourceEstimatorGuiTests(unittest.TestCase):
     def setUp(self):
         import tkinter as tk
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
         from unittest.mock import patch
         from .resource_estimator import BUCKETS, Config, HostInfo, GIB
         from .live_training import SOURCE
@@ -139,6 +141,15 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         source=patch('verification.zoom8_selfplay.live_training.source_manifest',
                      return_value=SOURCE/'seed-11/manifest-1000000.json')
         active=patch('verification.zoom8_selfplay.live_training.active_run',return_value=None)
+        control_dir = TemporaryDirectory()
+        self.addCleanup(control_dir.cleanup)
+        self.settings_path = Path(control_dir.name)/'settings.json'
+        control = patch('verification.zoom8_selfplay.live_training.CONTROL', self.settings_path.parent)
+        control.start()
+        self.addCleanup(control.stop)
+        current = patch('verification.zoom8_selfplay.live_training.CURRENT', self.settings_path.with_name('current.json'))
+        current.start()
+        self.addCleanup(current.stop)
         host.start();source.start();active.start()
         self.addCleanup(host.stop);self.addCleanup(source.stop);self.addCleanup(active.stop)
         self.root = tk.Tk()
@@ -210,7 +221,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         with patch('verification.zoom8_selfplay.live_training.start_background', return_value=Path('dummy')) as start, \
                 patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'):
             self.window.start_button.invoke()
-        start.assert_called_once_with(0,continuous=True)
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30)
         self.assertEqual(self.window.notebook.select(), str(self.window.progress_tab))
         import tkinter as tk
         self.assertFalse(any(isinstance(child,tk.Toplevel) for child in self.root.winfo_children()))
@@ -225,7 +236,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
                 patch.object(self.window, 'calculate') as calculate:
             self.window.start_button.invoke()
         calculate.assert_not_called()
-        start.assert_called_once_with(0,continuous=True)
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30)
 
     def test_old_memory_setting_does_not_limit_or_block_continuous_start(self):
         from pathlib import Path
@@ -235,8 +246,80 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
                 patch('verification.zoom8_selfplay.live_training.start_background',return_value=Path('dummy')) as start, \
                 patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'):
             self.window.start_button.invoke()
-        start.assert_called_once_with(0,continuous=True)
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30)
         self.assertEqual(self.window.report['owned_process_budget_bytes'],24*1024**3)
+
+    def test_checkpoint_interval_is_visible_editable_and_sent_as_minutes(self):
+        import time
+        from unittest.mock import patch
+        w = self.window
+        self.root.geometry('1040x740')
+        self.root.deiconify()
+        self.root.update()
+        self.assertTrue(hasattr(w, 'checkpoint_entry'), 'missing main-window autosave field')
+        for widget in (w.checkpoint_entry, w.calculate_button, w.start_button, w.copy_button):
+            self.assertTrue(widget.winfo_viewable())
+            self.assertGreaterEqual(widget.winfo_height(), widget.winfo_reqheight())
+            bottom = widget.winfo_rooty() + widget.winfo_height()
+            self.assertLessEqual(bottom, self.root.winfo_rooty() + self.root.winfo_height())
+        self.assertEqual(w.checkpoint_entry.get(), '30')
+        w.checkpoint_entry.delete(0, 'end')
+        w.checkpoint_entry.insert(0, '7')
+        run = self.settings_path.parent
+        (run/'status.json').write_text(json.dumps(dict(
+            state='training', stage='training', continuous=True,
+            checkpoint_minutes=7, next_autosave_time=time.time()+420)), encoding='utf-8')
+        with patch('verification.zoom8_selfplay.live_training.start_background', return_value=run) as start:
+            w.start_button.invoke()
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=7)
+        self.root.update()
+        self.assertTrue(w.progress_panel.output.winfo_viewable())
+        self.assertIn('距下次自动存档', w.progress_panel.output.get('1.0', 'end'))
+
+    def test_reopening_reads_saved_checkpoint_interval(self):
+        import tkinter as tk
+        from .resource_estimator import Config, BUCKETS
+        from .resource_estimator_ui import EstimatorWindow
+        self.settings_path.write_text('{"checkpoint_minutes": 13}', encoding='utf-8')
+        second = tk.Toplevel(self.root)
+        window = EstimatorWindow(second, Config(), BUCKETS)
+        self.assertTrue(hasattr(window, 'checkpoint_minutes'))
+        self.assertEqual(window.checkpoint_minutes.get(), '13')
+
+    def test_bad_interval_blocks_training_only_and_keeps_multi_model_message(self):
+        from unittest.mock import patch
+        w = self.window
+        self.assertTrue(hasattr(w, 'checkpoint_minutes'))
+        with patch('verification.zoom8_selfplay.live_training.start_background') as start:
+            for value in ('', '0', '-2', '2.5', 'abc'):
+                with self.subTest(value=value):
+                    w.checkpoint_minutes.set(value)
+                    w.calculate_button.invoke()
+                    self.assertIsNotNone(w.report)
+                    w.start_button.invoke()
+                    self.assertIn('正整数', w.status.get())
+            w.variables['models'].set('2')
+            w.start_button.invoke()
+            self.assertIn('一次运行一个任务', w.status.get())
+            start.assert_not_called()
+
+    def test_progress_displays_wall_clock_countdown_only_while_training(self):
+        from unittest.mock import patch
+        from .training_progress import progress_text
+        status = dict(continuous=True, checkpoint_minutes=7, next_autosave_time=1065,
+                      state='training', stage='training', next_autosave_boundary=90000)
+        with patch('verification.zoom8_selfplay.training_progress.time.time', return_value=1000):
+            text = progress_text(status)
+            self.assertIn('7 分钟', text)
+            self.assertIn('1 分 05 秒', text)
+            self.assertNotIn('90,000', text)
+            for state in ('starting', 'loading', 'saving', 'stopping', 'completed', 'failed'):
+                with self.subTest(state=state):
+                    self.assertNotIn('1 分 05 秒', progress_text(dict(status, state=state)))
+            self.assertNotIn('1 分 05 秒', progress_text(dict(status, stop_requested=True)))
+            self.assertIn('已到自动存档时间', progress_text(dict(status, next_autosave_time=999)))
+        legacy = dict(continuous=True, state='training', next_autosave_boundary=90000)
+        self.assertIn('90,000', progress_text(legacy))
 
     def test_continuous_estimate_uses_host_available_memory_reserving_four_gib(self):
         self.window.memory_gib.set('20')

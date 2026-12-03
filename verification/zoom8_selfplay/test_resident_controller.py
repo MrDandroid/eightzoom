@@ -89,7 +89,7 @@ class ResidentControllerTests(TestCase):
         self.assertEqual(self.status['last_saved_iteration'], 1000000)
         self.assertFalse(self.ack.exists())
 
-    def run_worker(self, ending):
+    def run_worker(self, ending, checkpoint_minutes=None):
         root = self.outputs/'zoom8-live-training-guest'
         root.mkdir()
         source = self.outputs/'legacy'
@@ -102,15 +102,22 @@ class ResidentControllerTests(TestCase):
         live.atomic(source/'manifest.json', base)
         exe = source/'train.exe'
         exe.write_bytes(b'test executable')
-        live.atomic(root/'source.json', dict(manifest=str(source/'manifest.json'),
+        request = dict(manifest=str(source/'manifest.json'),
                     executable=str(exe), workers=1, requested_threads=1,
-                    continuous=True, resident_checkpoints=True, capacity_plan={}))
+                    continuous=True, resident_checkpoints=True, capacity_plan={})
+        if checkpoint_minutes is not None:
+            request['checkpoint_minutes'] = checkpoint_minutes
+        live.atomic(root/'source.json', request)
         live.atomic(root/'status.json', dict(requested_workers=1, started=1))
         model = root/'model'
 
         def fake_native(command, **files):
             self.assertIn('--rolling', command)
-            self.assertEqual(command[command.index('--resident-checkpoint-every')+1], '50000')
+            if checkpoint_minutes is None:
+                self.assertEqual(command[command.index('--resident-checkpoint-every')+1], '50000')
+            else:
+                self.assertNotIn('--resident-checkpoint-every', command)
+                self.assertEqual(command[command.index('--resident-checkpoint-seconds')+1], str(60*checkpoint_minutes))
             ack = Path(command[command.index('--resident-ack')+1])
             def publish(previous, boundary, waiting, announce=True):
                 checkpoint = model/f'checkpoint-{boundary}'
@@ -140,9 +147,22 @@ class ResidentControllerTests(TestCase):
                 (root/'STOP').touch()
             if ending == 'no_progress':
                 finish(1000000)
+            elif ending == 'reserve_crossed':
+                files['stderr'].write(b'{"event":"live-stage","stage":"training"}\n')
+                files['stderr'].flush()
             else:
                 publish('initial', 1050000, True)
+            samples = 0
             def poll():
+                nonlocal samples
+                if ending == 'reserve_crossed':
+                    samples += 1
+                    if samples == 1:
+                        return None
+                    self.assertTrue((root/'STOP').exists(), 'Disk reserve should cause a graceful stop')
+                    publish('initial', 1050000, False)
+                    finish(1050000)
+                    return 0
                 if (root/'STOP').exists():
                     return 0
                 if not ack.exists():
@@ -157,13 +177,15 @@ class ResidentControllerTests(TestCase):
             return SimpleNamespace(pid=123, returncode=0, poll=poll)
 
         tree = SimpleNamespace(sample=lambda:dict(cpu_seconds=1, rss=1024), stop=lambda:None)
+        free = SimpleNamespace(free=200*live.GIB)
+        disk_samples = [free, SimpleNamespace(free=50*live.GIB+500), free] if ending == 'reserve_crossed' else None
         plan = dict(allocation_slots=1<<26, index_max_infosets=100, index_capacity=142)
         with patch.object(live,'OUTPUTS',self.outputs), patch.object(live,'CURRENT',self.outputs/'current.json'), \
                 patch.object(live,'controller_lock',return_value=nullcontext()), \
                 patch('verification.zoom8_selfplay.resource_estimator.host_info',return_value=SimpleNamespace(bucket_bytes=1)), \
                 patch.object(live,'plan_from_manifest',return_value=plan), \
                 patch.object(live.psutil,'virtual_memory',return_value=SimpleNamespace(available=8*live.GIB)), \
-                patch.object(live.shutil,'disk_usage',return_value=SimpleNamespace(free=200*live.GIB)), \
+                patch.object(live.shutil,'disk_usage',return_value=free,side_effect=disk_samples), \
                 patch.object(live.subprocess,'Popen',side_effect=fake_native) as native, \
                 patch.object(live,'ProcessTree',return_value=tree), patch.object(live.time,'sleep'):
             live.run(root)
@@ -187,6 +209,29 @@ class ResidentControllerTests(TestCase):
         self.assertEqual(state['state'], 'failed', state)
         self.assertEqual(state['last_saved_iteration'], 1050000)
 
+    def test_time_mode_sends_minutes_and_has_no_predicted_iteration_or_finished_clock(self):
+        root, state = self.run_worker('published', 7)
+        self.assertEqual(state['state'], 'stopped', state)
+        self.assertEqual(state['checkpoint_minutes'], 7)
+        self.assertIsNone(state.get('next_autosave_boundary'))
+        self.assertIsNone(state.get('next_autosave_time'))
+        self.assertEqual(live.read(root/'run-config.json')['checkpoint_minutes'], 7)
+
+    def test_timed_worker_saves_as_disk_approaches_reserve_during_training(self):
+        _, state = self.run_worker('reserve_crossed', 30)
+        self.assertEqual(state['last_saved_iteration'], 1050000)
+        self.assertEqual(state['stop_reason'], 'disk_checkpoint_reserve50GiB')
+
+    def test_clock_is_started_by_worker_and_cleared_for_save(self):
+        state = dict(checkpoint_minutes=30)
+        with patch.object(live.time, 'time', return_value=42):
+            live.apply_event(state, dict(event='checkpoint-clock-started', interval_seconds=1800))
+        self.assertEqual(state['next_autosave_time'], 1842)
+        live.apply_event(state, dict(event='live-stage', stage='saving_checkpoint'))
+        self.assertIsNone(state.get('next_autosave_time'))
+        with self.assertRaises(ValueError):
+            live.apply_event(state, dict(event='checkpoint-clock-started', interval_seconds=60))
+
     def test_final_event_while_exiting_cannot_bypass_parent_validation(self):
         _, state = self.run_worker('wrong_parent')
         self.assertEqual(state['state'], 'failed', state)
@@ -198,30 +243,43 @@ class ResidentControllerTests(TestCase):
         self.assertEqual(state['last_saved_iteration'], 1000000)
         self.assertEqual(state['last_saved_manifest'], str(self.outputs/'legacy'/'manifest.json'))
 
-    def test_gui_default_launch_selects_installed_resident_or_rolling_worker(self):
+    def test_gui_launch_requires_installed_time_capable_worker(self):
         from .resource_estimator_ui import EstimatorWindow
         panel = Mock()
         panel.variables = {'threads': Mock(), 'models': Mock()}
         panel.variables['threads'].get.return_value = '0'
         panel.variables['models'].get.return_value = '1'
+        panel.checkpoint_minutes.get.return_value = '7'
         installed = self.outputs/'resident.exe'
         rolling = self.outputs/'rolling.exe'
         rolling.touch()
         control = self.outputs/'control'
         with patch.object(live, 'OUTPUTS', self.outputs), patch.object(live, 'CONTROL', control), \
-                patch.object(live, 'active_run', return_value=None), patch.object(live, 'RESIDENT_DEFAULT', True), \
+                patch.object(live, 'active_run', return_value=None), \
                 patch.object(live, 'RESIDENT_EXE', installed), patch.object(live, 'ROLLING_EXE', rolling), \
                 patch.object(live, 'source_manifest', return_value=self.version), \
                 patch.object(live, 'plan_from_manifest', return_value={}), \
                 patch('verification.zoom8_selfplay.resource_estimator.host_info', return_value=SimpleNamespace(bucket_bytes=1)), \
                 patch.object(live.subprocess, 'Popen'):
-            for binary in (rolling, installed):
-                if binary == installed:
-                    installed.touch()
-                EstimatorWindow.start_training(panel)
-                run = panel._attach_progress.call_args.args[0]
-                request = live.read(run/'source.json')
-                self.assertEqual(request['executable'], str(binary))
-                self.assertEqual(request['resident_checkpoints'], binary == installed)
-                self.assertTrue(request['continuous'])
-                self.assertEqual(request['requested_threads'], 0)
+            EstimatorWindow.start_training(panel)
+            panel._attach_progress.assert_not_called()
+            self.assertIn('定时', panel.status.set.call_args.args[0])
+            installed.touch()
+            EstimatorWindow.start_training(panel)
+            run = panel._attach_progress.call_args.args[0]
+            request = live.read(run/'source.json')
+            self.assertEqual(request['executable'], str(installed))
+            self.assertTrue(request['resident_checkpoints'])
+            self.assertTrue(request['continuous'])
+            self.assertEqual(request['requested_threads'], 0)
+            self.assertEqual(request['checkpoint_minutes'], 7)
+            self.assertEqual(live.read(control/'settings.json')['checkpoint_minutes'], 7)
+            self.assertEqual(live.read(run/'status.json')['checkpoint_minutes'], 7)
+            replay = live.start_background(continuous=True)
+            self.assertEqual(live.read(replay/'source.json')['checkpoint_minutes'], 7)
+            (control/'settings.json').unlink()
+            first = live.start_background(continuous=True)
+            self.assertEqual(live.read(first/'source.json')['checkpoint_minutes'], 30)
+            for invalid in (0, -3, 1.5, True, '30', 2**64):
+                with self.assertRaises(ValueError):
+                    live.start_background(continuous=True, checkpoint_minutes=invalid)

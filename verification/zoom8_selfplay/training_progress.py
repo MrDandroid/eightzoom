@@ -1,4 +1,5 @@
 """Visible status for actual native self-play, separate from formula estimates."""
+import math
 import time
 from pathlib import Path
 import tkinter as tk
@@ -42,7 +43,17 @@ def progress_text(s):
     if s.get('continuous'):
         lines.insert(0,'持续训练：无总时间或迭代上限；触及保护线或手动停止时结束。')
         lines.insert(1,'保护线：系统可用内存保留4GiB；磁盘保留50GiB。')
-        if s.get('next_autosave_boundary'):
+        if s.get('checkpoint_minutes'):
+            lines.insert(2, f"自动存档间隔：{s['checkpoint_minutes']} 分钟")
+            deadline = s.get('next_autosave_time')
+            if s.get('state') == 'training' and deadline and not s.get('stop_requested'):
+                remaining = math.ceil(deadline - time.time())
+                if remaining > 0:
+                    minutes, seconds = divmod(remaining, 60)
+                    lines.insert(3, f'距下次自动存档：约 {minutes} 分 {seconds:02d} 秒')
+                else:
+                    lines.insert(3, '已到自动存档时间，等待当前训练批次完成。')
+        elif s.get('next_autosave_boundary') and s.get('state') in live.ACTIVE:
             lines.insert(2,f"下一自动保存点：{s['next_autosave_boundary']:,}（保存后自动续训）")
     elif s.get('target_iteration',100000000)<100000000:
         lines.insert(0,f"本段目标：{s['target_iteration']:,} 次迭代")
