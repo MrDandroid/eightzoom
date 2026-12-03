@@ -1,0 +1,123 @@
+{
+  "clusters": 17408,
+  "seed": 11,
+  "deck_seed": 4752006954444339622,
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "models": {
+    "early": {
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+      "sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "seed": 11,
+      "preflop_history": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\preflop.pack",
+        "format": "zoom8-lossless-temporal-f32-v1",
+        "sha256": "4fa63b6bf34d0d0cde523cff211ede41a14973e40701725333ab80b2943c442c"
+      },
+      "postflop_average": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\average.bin",
+        "sha256": "4c8dff653e17122fa525c10f8b72014fb8a3f490de87d56b0d79d239ce2216c6"
+      }
+    },
+    "late": {
+      "stage": 2009000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\manifest-2009000.json",
+      "sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+      "seed": 11,
+      "preflop_history": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\checkpoint-2009000\\preflop.history.json",
+        "format": "zoom8-segmented-temporal-f32-v1",
+        "sha256": "90d82d66ea5620d93466e42c708fbcbb7ee0083fbe6d8fcd781d06c9330b98b3"
+      },
+      "postflop_average": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\checkpoint-2009000\\average.bin",
+        "sha256": "9522971d33a9b30af383a993db5b62364fdd95c5e9d0dd412d3df9438eec1b27"
+      }
+    }
+  },
+  "buckets": "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+  "config": {
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    }
+  },
+  "previous_data": {
+    "early": {
+      "file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\early.jsonl",
+      "sha256": "67c5688616d1ac2940db34be902ceaf86b6fe418c3ba8b2c3b55f7c091568266"
+    },
+    "late": {
+      "file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\late.jsonl",
+      "sha256": "84124bd934466f8180fb3c8bb4405e53641e1374bd6fbe8187bb99a0977afdf5"
+    },
+    "controls": {
+      "file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-late-paired-v1\\controls.jsonl",
+      "sha256": "9b3e03d5d7afbd893e536bc07355bb2320407ad5ef8b7b12d2a4a779fedf799e"
+    }
+  },
+  "previous_freeze_sha256": "44d876e3e71df9dde7e10eff0216486850c97ff893d9cd392f9ad78817897e33",
+  "groups": [
+    "unopened",
+    "limped",
+    "single_raise",
+    "reraised"
+  ],
+  "design": "Same 8 rotations and three fields in both phases. Until first sampled Hero preflop action divergence, same state, legal menu and same native action uniform for both models. At first divergence force early or late action; use late strategy everywhere thereafter, including subsequent preflop decisions. Pair deal and native action tapes. Score late minus forced-early net of rake in original BB.",
+  "group_definition": "Count voluntary raises before the fork; 0 plus no prior voluntary paid call = unopened, 0 plus such a call = limped, 1 = single_raise, >=2 = reraised. Blinds, forced live straddle and free checks are excluded. Count each Hero hand at most once.",
+  "selection": "On old deals choose exactly one group with largest absolute equally source-weighted signed BB/100 contribution per ALL hands. Ties in frozen group order. Zero effect across all groups or integrity failure: stop. No outcome-based sample extension or intervention.",
+  "estimation": "Common-uniform first differing sampled action under late continuation. All other hands contribute zero to each group. Mean per-deal cluster across all eight positions and three fields (within a field: eight). Two-sided paired normal 95% intervals over independent deals. Conditional effects descriptive. Categories sum only within this first-decision estimand.",
+  "confirmation": {
+    "deck_seed_label": "eightzoom-preflop-first-divergence-v1|2026-12-04|single-independent-confirmation|seed11",
+    "deck_seed": 6964917085600569836,
+    "clusters": 17408,
+    "rule": "Lock selected group and discovery result hash before reading the new decks. Test that group once. Direction replicates if holdout overall 95% interval excludes zero on the discovery side. Report all three source intervals; confirm rank versus categorical tradeoff only if both exclude zero in opposite directions matching discovery. No tuning or model promotion. Positions, action/size transitions, auxiliary contrasts exploratory."
+  },
+  "integrity": "Frozen model input identities, original late lane must match all development net returns and rake for every hand; validate legal actions, no-fork equality, counts and classification. Refuse fresh phase if verification or selection fails.",
+  "safety": {
+    "system_available_gib_min": 4,
+    "free_disk_gib_min": 50,
+    "training": false,
+    "paid_api_usd": 0
+  }
+}

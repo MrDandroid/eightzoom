@@ -1,0 +1,33 @@
+{
+  "phase": "discovery",
+  "raw_sha256": "528f65b9c8fe84101b1ced9dc193b248e2b018721a39507b1d72bb63078e45c8",
+  "freeze_sha256": "0214be1059f0ed25ba22b47f1abd48561be9181fbc261d38a5a26ef9460a2927",
+  "clusters": 17408,
+  "deck_seed": 4752006954444339622,
+  "full_hands": 417792,
+  "selected_group": null,
+  "groups": {
+    "unopened": 20309,
+    "limped": 23143,
+    "single_raise": 21507,
+    "reraised": 4204
+  },
+  "applied": 69163,
+  "native_summary": {
+    "applied": 69163,
+    "clusters": 17408,
+    "conservation_failures": 0,
+    "divergences": 69163,
+    "fields": 3,
+    "hands": 417792,
+    "illegal_count": 0,
+    "replay_seconds": 3.5384758,
+    "type": "summary"
+  },
+  "prior_net_and_rake_matches": 417792,
+  "prior_late_sha256": "84124bd934466f8180fb3c8bb4405e53641e1374bd6fbe8187bb99a0977afdf5",
+  "integrity_sha256": null,
+  "selection_sha256": null,
+  "fork_checks": "public prefix, turn, amounts, legal menu, prior Hero picks, deck bucket, keys, shared draw and sampled actions",
+  "scope": "one preflop sampled action changed under late continuation; paired synthetic opponents, one model seed"
+}

@@ -1,0 +1,33 @@
+{
+  "phase": "confirmation",
+  "raw_sha256": "dace8703bd478e9233ed5b105deebe9eab67c730fe5859c2b3069921eeab913d",
+  "freeze_sha256": "0214be1059f0ed25ba22b47f1abd48561be9181fbc261d38a5a26ef9460a2927",
+  "clusters": 17408,
+  "deck_seed": 6964917085600569836,
+  "full_hands": 417792,
+  "selected_group": "limped",
+  "groups": {
+    "unopened": 20147,
+    "limped": 23159,
+    "single_raise": 21519,
+    "reraised": 4140
+  },
+  "applied": 23159,
+  "native_summary": {
+    "applied": 23159,
+    "clusters": 17408,
+    "conservation_failures": 0,
+    "divergences": 68965,
+    "fields": 3,
+    "hands": 417792,
+    "illegal_count": 0,
+    "replay_seconds": 3.4639903,
+    "type": "summary"
+  },
+  "prior_net_and_rake_matches": null,
+  "prior_late_sha256": null,
+  "integrity_sha256": "69ded074837b140cff9ecedacde16cdef1b5c873241eeaf49f26bffe2d0e1c6e",
+  "selection_sha256": "2b3251043d87a2187b080d09e468d70e1552f84f9a4a6aa66c42b52b671d1370",
+  "fork_checks": "public prefix, turn, amounts, legal menu, prior Hero picks, deck bucket, keys, shared draw and sampled actions",
+  "scope": "one preflop sampled action changed under late continuation; paired synthetic opponents, one model seed"
+}
