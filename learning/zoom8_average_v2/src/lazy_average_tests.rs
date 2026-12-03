@@ -60,6 +60,7 @@ fn own_reach_mean_is_point_two_six_and_ignores_opponent_reach() {
     let (p, hero, path, hist, n) = fixture();
     let d = dir("analytic");
     let mut paths = vec![];
+    let mut incremental = disk_history::Writer::new(&p, &d, 4, 8192).unwrap();
     let mut rootmenu = ActionList::new();
     abstract_actions(&State::new(&p.game), &p.sizing, &mut rootmenu);
     for t in 0..2 {
@@ -89,6 +90,16 @@ fn own_reach_mean_is_point_two_six_and_ignores_opponent_reach() {
         let source = FrozenPolicy::from_rows(&p, t, rows).unwrap();
         let file = d.join(format!("{t}.bin"));
         assert!(save_snapshot_new(&file, &source).is_ok());
+        // Read the old frame independently. The fixture keeps the same nonuniform keys.
+        let full = Snapshot::load(&file, 1024 * 1024).unwrap();
+        let changes = crate::DeltaFrame {
+            boundary: t,
+            total_source_rows: full.header.total_source_rows,
+            full: t == 0,
+            rows: (0..full.header.rows as usize).map(|i| full.entry(i)).collect(),
+            payload: full.bytes[full.payload_start..full.payload_start + full.header.payload_bytes as usize].to_vec(),
+        };
+        incremental.push_delta(&changes).unwrap();
         paths.push(file);
     }
     let mean = LazyAverage::load(&paths, &p, 1024 * 1024).unwrap();
@@ -98,6 +109,12 @@ fn own_reach_mean_is_point_two_six_and_ignores_opponent_reach() {
     assert_eq!(q.nonuniform_current_snapshots, 2);
     assert_eq!(q.status, "informed");
     assert!((q.probabilities.iter().sum::<f64>() - 1.).abs() < 1e-6);
+    let index = d.join("incremental.json");
+    incremental.save_new(&index).unwrap();
+    let hashes = (0..2).map(|i| incremental.frame_sha(i).unwrap().to_owned()).collect::<Vec<_>>();
+    let actual = LazyAverage::load_bound_history(&index, &disk_history::sha_file(&index).unwrap(),
+        disk_history::FORMAT, &p, &hashes, 1024 * 1024, 8192).unwrap();
+    assert_eq!(actual.query(&path, hero, 0).unwrap(), q);
     std::fs::remove_dir_all(d).unwrap();
 }
 #[test]

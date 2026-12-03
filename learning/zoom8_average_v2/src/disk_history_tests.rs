@@ -204,3 +204,30 @@ fn resume_ignores_published_but_uncommitted_segment_after_interruption(){
     let mut resumed=Writer::resume(&index,&hash,&p,&work,1,4096).unwrap();assert_eq!(resumed.frame_count(),1);resumed.push_policy(&sources[1]).unwrap();let next=d.join("next.json");resumed.save_new(&next).unwrap();
     let r=Reader::open(&next,&sha_file(&next).unwrap(),&p,4096).unwrap();assert_eq!(r.frame_count(),2);r.verify_all().unwrap();assert_eq!(sha_file(&index).unwrap(),hash);
 }
+
+#[test]
+fn incremental_frames_keep_old_rows_and_restore_after_reset() {
+    let (d,p,sources)=fixture();
+    let mut w=Writer::new(&p,&d,4,8192).unwrap();
+    let mut frame = crate::DeltaFrame { boundary:0,full:true,total_source_rows:2,
+        rows:vec![(7,2|(1<<8)|(1<<10)), (9,2|(1<<8)|(1<<10)|(1<<11))],payload:vec![] };
+    w.push_delta(&frame).unwrap();
+    frame.boundary=1; frame.full=false; frame.rows=vec![(7,0)];
+    w.push_delta(&frame).unwrap();
+    let index=d.join("incremental-index.json");
+    w.save_new(&index).unwrap();
+    let sha=sha_file(&index).unwrap();
+    let r=Reader::open(&index,&sha,&p,8192).unwrap();
+    r.verify_all().unwrap();
+    assert_eq!(r.policy(1,7,2).unwrap().sigma[..2], [0.5,0.5]);
+    assert_eq!(r.policy(1,9,2).unwrap().sigma[..2], [0.,1.]);
+    assert_eq!(r.policy(0,7,2).unwrap().sigma[..2], [1.,0.]);
+    let mut resume=Writer::resume(&index,&sha,&p,&d,4,8192).unwrap();
+    assert!(resume.needs_anchor());
+    frame.boundary=2;
+    assert!(resume.push_delta(&frame).is_err());
+    resume.push_policy(&sources[2]).unwrap();
+    let next=d.join("continued.json");
+    resume.save_new(&next).unwrap();
+    Reader::open(&next,&sha_file(&next).unwrap(),&p,8192).unwrap().verify_all().unwrap();
+}

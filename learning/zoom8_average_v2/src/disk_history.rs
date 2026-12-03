@@ -109,7 +109,7 @@ impl DiskArchive {
             if source.profile != *profile
                 || f.boundary != boundary
                 || source.boundary != boundary
-                || source.format != super::FORMAT
+                || source.format != if f.incremental {temporal::DELTA_FORMAT} else {super::FORMAT}
                 || f.sha256.len() != 64
             {
                 return Err("history source metadata mismatch".into());
@@ -488,11 +488,27 @@ impl Writer {
             .clone()
             .ok_or("no new disk history snapshot".into())
     }
+    pub fn needs_anchor(&self) -> bool {
+        self.pending == 0 || self.pending == self.window || !self.current.is_incremental()
+    }
+    pub fn push_delta(&mut self, frame: &crate::DeltaFrame) -> Result<(), String> {
+        if !frame.full && self.needs_anchor() {
+            return Err("incremental segment requires a full anchor".into());
+        }
+        if frame.full && self.pending != 0 {
+            self.seal()?;
+        }
+        self.current.push_delta(frame)?;
+        self.record_latest()
+    }
     pub fn push_policy(&mut self, source: &FrozenPolicy) -> Result<(), String> {
-        if self.pending == self.window {
+        if self.pending == self.window || self.current.is_incremental() {
             self.seal()?;
         }
         self.current.push_policy(source)?;
+        self.record_latest()
+    }
+    fn record_latest(&mut self) -> Result<(),String> {
         let meta = self.current.last_metadata()?;
         self.frame_shas.push(meta.sha256.clone());
         self.last = Some(meta);

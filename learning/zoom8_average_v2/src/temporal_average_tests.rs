@@ -158,3 +158,45 @@ fn packed_own_reach_matches_independent_point_two_six_reference(){
     let file=d.join("weighted.pack");builder.save_new(&file).unwrap();let old=LazyAverage::load(&files,&p,1024*1024).unwrap();let packed=LazyAverage::load_archive(&file,&p,1024*1024,2).unwrap();
     let a=old.query(&path,hero,0).unwrap();let b=packed.query(&path,hero,0).unwrap();assert_eq!(a,b);assert!((b.probabilities[0]-0.26).abs()<1e-7);assert!((b.probabilities[0]-0.5).abs()>0.1);
 }
+
+#[test]
+fn incremental_identity_authenticates_policy_bytes_and_supports_snapshot_export() {
+    let (d, profile, _) = fixture();
+    let mut b = Builder::new(profile.clone()).unwrap();
+    let mixture = [0.25f32.to_le_bytes(), 0.75f32.to_le_bytes()].concat();
+    let pure = 2 | (1 << 8) | (1 << 10);
+    let mixed = 2 | (2 << 8) | (1 << 10);
+    let mut frame = crate::DeltaFrame {boundary:0, total_source_rows:4, full:true,
+        rows:vec![(1,pure),(2,mixed)], payload:mixture};
+    b.push_delta(&frame).unwrap();
+    let first_id=b.last_metadata().unwrap().sha256;
+    frame.full=false;
+    frame.boundary=1;
+    frame.rows=vec![(1,pure),(2,0),(3,pure)];
+    frame.payload.clear();
+    b.push_delta(&frame).unwrap();
+    let path=d.join("delta.pack");
+    b.save_new(&path).unwrap();
+    let archive=Archive::load(&path,&profile,1_000_000).unwrap();
+    let mut bytes=Vec::new();
+    let exported=archive.restore_into(0,&mut bytes).unwrap();
+    assert_ne!(first_id,exported);
+    let snapshot=Snapshot::from_bytes(bytes,1_000_000).unwrap();
+    assert_eq!(snapshot.header.rows,2);
+    let mut rows=vec![];
+    archive.for_each_policy(0,|key,p|rows.push((key,p.to_vec()))).unwrap();
+    assert_eq!(rows,vec![(1,vec![1.,0.]),(2,vec![0.25,0.75])]);
+    rows.clear();
+    archive.for_each_policy(1,|key,p|rows.push((key,p.to_vec()))).unwrap();
+    assert_eq!(rows,vec![(1,vec![1.,0.]),(3,vec![1.,0.])]);
+    let mut bytes=fs::read(&path).unwrap();
+    let at=archive.events_start+4;
+    let code=u32_at(&bytes,at);
+    bytes[at..at+4].copy_from_slice(&(code^(1<<11)).to_le_bytes());
+    let body=bytes.len()-32;
+    let hash=ring::digest::digest(&ring::digest::SHA256,&bytes[..body]);
+    bytes[body..].copy_from_slice(hash.as_ref());
+    let bad=d.join("changed-event.pack");
+    fs::write(&bad,bytes).unwrap();
+    assert!(Archive::load(&bad,&profile,1_000_000).err().unwrap().contains("identity"));
+}

@@ -1,6 +1,9 @@
 //! Lossless temporal storage of canonical frozen policies.
 use super::*;
 use std::collections::HashMap;
+#[path = "incremental_archive.rs"]
+mod incremental;
+pub(super) use incremental::DELTA_FORMAT;
 const ARCH_MAGIC: &[u8; 8] = b"Z8TMP001";
 const ARCH_FORMAT: &str = "zoom8-lossless-temporal-f32-v1";
 const MAX_ARCH_META: usize = 16 * 1024 * 1024;
@@ -11,6 +14,8 @@ pub(super) struct Frame {
     pub(super) sha256: String,
     pub(super) file_bytes: u64,
     pub(super) header_json: String,
+    #[serde(default,skip_serializing_if="std::ops::Not::not")]
+    pub(super) incremental: bool,
 }
 #[derive(Serialize, Deserialize)]
 pub(super) struct ArchiveHeader {
@@ -36,6 +41,7 @@ pub struct Builder {
     first_frame: usize,
     frames: Vec<Frame>,
     previous: Vec<(u64, u32)>,
+    delta: Option<incremental::State>,
     events: Vec<Event>,
     mixed: Vec<Vec<u8>>,
     intern: HashMap<Vec<u8>, u32>,
@@ -103,7 +109,7 @@ pub(super) fn publish_new(
 impl Builder {
     pub fn last_metadata(&self)->Result<SnapshotMetadata,String>{
         let f=self.frames.last().ok_or("no builder frame")?;let h:Header=serde_json::from_str(&f.header_json).map_err(|e|e.to_string())?;
-        Ok(SnapshotMetadata{boundary:f.boundary,profile:h.profile,source_fingerprint:h.source_fingerprint,rows:h.rows,total_source_rows:h.total_source_rows,omitted_uniform:h.omitted_uniform,file_bytes:f.file_bytes,sha256:f.sha256.clone()})
+        Ok(SnapshotMetadata{identity_format:f.incremental.then(|| DELTA_FORMAT.into()),boundary:f.boundary,profile:h.profile,source_fingerprint:h.source_fingerprint,rows:h.rows,total_source_rows:h.total_source_rows,omitted_uniform:h.omitted_uniform,file_bytes:f.file_bytes,sha256:f.sha256.clone()})
     }
     pub fn new(profile: Profile) -> Result<Self, String> {
         Self::new_segment(profile,0)
@@ -116,6 +122,7 @@ impl Builder {
             first_frame,
             frames: vec![],
             previous: vec![],
+            delta: None,
             events: vec![],
             mixed: vec![],
             intern: HashMap::new(),
@@ -202,6 +209,7 @@ impl Builder {
             boundary,
             sha256: hex(ring::digest::digest(&ring::digest::SHA256, &s.bytes).as_ref()),
             file_bytes: s.bytes.len() as u64,
+            incremental: false,
             header_json: String::from_utf8(s.bytes[12..12 + len].to_vec())
                 .map_err(|e| e.to_string())?,
         });
@@ -209,6 +217,7 @@ impl Builder {
         Ok(())
     }
     pub fn resume(a: &Archive) -> Result<Self, String> {
+        if a.header.frames[0].incremental { return Err("resume incremental histories through their segmented writer".into()); }
         let mut b = Self::new_segment(a.header.profile.clone(),a.first_frame())?;
         b.frames = a.header.frames.clone();
         for i in 0..a.header.mixed as usize {
@@ -230,6 +239,7 @@ impl Builder {
         Ok(b)
     }
     pub fn save_new(&mut self, path: &Path) -> Result<ArchiveReport, String> {
+        if self.delta.as_ref().is_some_and(|d| d.invalid) { return Err("invalid incremental segment".into()); }
         if self.frames.is_empty() {
             return Err("empty temporal archive".into());
         }
@@ -310,7 +320,11 @@ impl Archive {
     pub(super) fn matches_profile(&self,p:&Profile)->bool{&self.header.profile==p}
     pub fn verify_prefix(&self,frames:usize)->Result<(),String>{
         if frames==0||frames>self.frame_count(){return Err("archive verification prefix bound".into());}
-        for i in 0..frames{self.restore_into(i,std::io::sink())?;}Ok(())
+        for i in 0..frames {
+            if !self.header.frames[i].incremental { self.restore_into(i,std::io::sink())?; }
+        }
+        // Incremental identities were verified in one event scan during load.
+        Ok(())
     }
     /// Validates container/checksum/encoding. Call verify_prefix before treating
     /// advertised original-snapshot hashes as verified lineage. LazyAverage's
@@ -361,10 +375,11 @@ impl Archive {
             if frame.boundary != expected_boundary
                 || source.boundary != frame.boundary
                 || source.profile != h.profile
-                || source.format != FORMAT
+                || frame.incremental != h.frames[0].incremental
+                || source.format != if frame.incremental {DELTA_FORMAT} else {FORMAT}
                 || !valid_hash(&source.source_fingerprint)
                 || !valid_hash(&frame.sha256)
-                || raw != frame.file_bytes
+                || (!frame.incremental && raw != frame.file_bytes)
                 || source.rows.checked_add(source.omitted_uniform) != Some(source.total_source_rows)
             {
                 return Err("archive source lineage/size".into());
@@ -406,6 +421,7 @@ impl Archive {
         if payload != a.header.payload_bytes {
             return Err("unused archive payload".into());
         }
+        let mut verification = incremental::Verification::new(&a.header)?;
         let mut previous = None;
         let mut event_start = 0;
         for i in 0..a.header.keys as usize {
@@ -433,6 +449,7 @@ impl Archive {
                 if code != 0 {
                     a.decode(code)?;
                 }
+                if let Some(v) = verification.as_mut() { v.event(&a, key, frame, prev.map_or(0, |(_,c)| c), code); }
                 prev = Some((frame, code));
             }
             previous = Some(key);
@@ -441,6 +458,7 @@ impl Archive {
         if event_start != a.header.events as usize {
             return Err("unused archive events".into());
         }
+        if let Some(v) = verification { v.finish(&a.header)?; }
         Ok(a)
     }
     pub fn frame_count(&self) -> usize {
@@ -582,6 +600,11 @@ impl Archive {
     pub fn restore_into(&self, frame: usize, out: impl Write) -> Result<String, String> {
         let f = self.header.frames.get(frame).ok_or("restore frame bound")?;
         let h: Header = serde_json::from_str(&f.header_json).map_err(|e| e.to_string())?;
+        let export_header = if f.incremental {
+            let mut exported: Header=serde_json::from_str(&f.header_json).map_err(|e|e.to_string())?;
+            exported.format=FORMAT.into();
+            serde_json::to_string(&exported).map_err(|e|e.to_string())?
+        } else { f.header_json.clone() };
         let mut rows = vec![];
         for i in 0..self.header.keys as usize {
             let (key, s, n) = self.key(i);
@@ -599,8 +622,8 @@ impl Archive {
         };
         let mut write = || -> io::Result<()> {
             w.write_all(MAGIC)?;
-            w.write_all(&(f.header_json.len() as u32).to_le_bytes())?;
-            w.write_all(f.header_json.as_bytes())?;
+            w.write_all(&(export_header.len() as u32).to_le_bytes())?;
+            w.write_all(export_header.as_bytes())?;
             let mut offset = 0u64;
             for &(key, code) in &rows {
                 let meta = if code & MIXED != 0 {
@@ -632,7 +655,7 @@ impl Archive {
         let footer = w.hash.clone().finish();
         w.write_all(footer.as_ref()).map_err(|e| e.to_string())?;
         let hash = hex(w.hash.finish().as_ref());
-        if hash != f.sha256 {
+        if !f.incremental && hash != f.sha256 {
             return Err("restored original SHA mismatch".into());
         }
         Ok(hash)

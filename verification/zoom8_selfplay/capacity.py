@@ -105,6 +105,18 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
                 note='保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控')
 
 
+def full_frame_size(snapshot):
+    if not snapshot.get('identity_format'):
+        return snapshot.get('file_bytes', 0)
+    # Incremental file_bytes counts only changes in this frame. A full anchor
+    # has up to 16 index bytes and MAX_ACTIONS=24 f32 weights per nonuniform
+    # row, plus the native 1 MiB metadata limit, prefix and checksum.
+    rows = snapshot['rows']
+    if type(rows) is not int or not 0 <= rows <= snapshot['total_source_rows']:
+        raise ValueError('增量快照有效记录数无效')
+    return rows*(16+24*4) + MIB + 44
+
+
 def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes, *, protection_only=False):
     boundary = manifest['completed_boundary']
     raw = manifest['raw_proofs'][str(boundary)]['path']
@@ -113,6 +125,6 @@ def plan_from_manifest(manifest, workers, budget_bytes, bucket_bytes, *, protect
     return plan_capacity(infosets=infosets, used_slots=used, archive_bytes=archive,
                          bucket_bytes=bucket_bytes, workers=workers, budget_bytes=budget_bytes,
                          capture_rows=(manifest.get('snapshots') or [{}])[-1].get('total_source_rows',0),
-                         capture_file_bytes=(manifest.get('snapshots') or [{}])[-1].get('file_bytes',0),
+                         capture_file_bytes=full_frame_size((manifest.get('snapshots') or [{}])[-1]),
                          protection_only=protection_only,
                          segmented_history=manifest['storage_archive'].get('format')=='zoom8-segmented-temporal-f32-v1')

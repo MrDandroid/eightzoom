@@ -22,6 +22,8 @@ use zoom8_mccfr::{
 pub mod temporal;
 #[path = "disk_history.rs"]
 pub mod disk_history;
+#[path = "history_equivalence.rs"]
+pub mod equivalence;
 const MAGIC: &[u8; 8] = b"Z8LZY001";
 const FORMAT: &str = "zoom8-frozen-preflop-current-f32-v1";
 const MAX_METADATA: usize = 1024 * 1024;
@@ -35,7 +37,10 @@ pub struct SnapshotMetadata {
     pub total_source_rows: u64,
     pub omitted_uniform: u64,
     pub file_bytes: u64,
-    /// SHA256 of the entire published file, including its checksum footer.
+    /// Omitted on legacy full snapshot hashes; incremental hashes identify canonical changes.
+    #[serde(default, skip_serializing_if="Option::is_none")]
+    pub identity_format: Option<String>,
+    /// Legacy snapshot file SHA256, or domain-separated incremental event identity.
     pub sha256: String,
 }
 #[derive(Debug, Serialize, PartialEq)]
@@ -140,7 +145,7 @@ impl<W: Write> Write for Hashed<W> {
         self.out.flush()
     }
 }
-fn write_snapshot(source:&FrozenPolicy,out:impl Write)->Result<(),String>{
+pub(crate) fn write_snapshot(source:&FrozenPolicy,out:impl Write)->Result<(),String>{
     if source.rows.len()<4096{write_snapshot_serial_reference(source,out)}
     else{write_snapshot_parallel(source,out)}
 }
@@ -320,6 +325,7 @@ pub fn save_snapshot_new(path: &Path, source: &FrozenPolicy) -> Result<SnapshotM
         total_source_rows: source.rows.len() as u64,
         omitted_uniform: source.rows.len() as u64 - rows,
         file_bytes: r.get_ref().metadata().map_err(|e| e.to_string())?.len(),
+        identity_format: None,
         sha256: hex(digest.finish().as_ref()),
     })
 }

@@ -158,7 +158,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// The acting player's infoset, or `None` if the store is full and it was never visited.
     #[inline]
-    fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize) -> Option<Slot> {
+    fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize, traverser: usize) -> Option<Slot> {
         // Reserve substantial headroom before the inherited Store allocator can race at capacity.
         // The entire in-flight batch is discarded when this flag is set.
         if self.resource_halt.load(Relaxed)
@@ -173,7 +173,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         let history=self.bucketer.history_key(st,hist,&self.sizing);
         let bucket=ctx.buckets[actor][street];
         let slot=self.store.try_infoset(history,bucket,n,nb,street==0)?;
-        self.capture_updates.record(history,bucket,slot);
+        self.capture_updates.observe(history,bucket,slot,actor==traverser);
         Some(slot)
     }
 
@@ -192,7 +192,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
         let mut sigma = [0f32; MAX_ACTIONS];
-        let Some(slot) = self.slot(&st, &hist, ctx, n) else {
+        let Some(slot) = self.slot(&st, &hist, ctx, n, p) else {
             // Store full and infoset never allocated: play uniformly, learn nothing here.
             let a = rng.below(n as u32) as usize;
             let mut s2 = st.clone();
@@ -348,6 +348,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             if t < self.sched.lcfr_until && t % di == 0 {
                 let k = (t / di) as f64;
                 self.store.discount(k / (k + 1.0));
+                self.capture_updates.mark_discount();
             }
             on_progress(self, t, start.elapsed().as_secs_f64());
         }
@@ -386,7 +387,7 @@ mod public_key_tests {
         let mut s=State::new(&cfg);for _ in 0..8 {s.apply(crate::game::Action::CheckCall);}
         let h=HistKey::new();let expected=history_key(InformationMode::PublicStateV1,&s,&h,&z);
         let ctx=t.sample_ctx(&mut Rng::new(11));let mut list=ActionList::new();abstract_actions(&s,&z,&mut list);
-        t.slot(&s,&h,&ctx,list.len()).unwrap();
+        t.slot(&s,&h,&ctx,list.len(),s.to_act().unwrap()).unwrap();
         assert!(t.store.lookup(expected,0).is_some(),"trainer must allocate at evaluator's shared key");
     }
 }

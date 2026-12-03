@@ -58,6 +58,14 @@ class CapacityTests(unittest.TestCase):
         self.assertGreater(c['allowances']['capture_structure_bytes'],b['allowances']['capture_structure_bytes'])
         self.assertGreater(b['allocation_slots'],c['allocation_slots'])
 
+    def test_delta_event_size_cannot_understate_full_frame_reserve(self):
+        from .capacity import full_frame_size
+        rows = 1_500_000
+        delta = dict(identity_format="zoom8-preflop-policy-delta-v1", file_bytes=4000,
+                     rows=rows, total_source_rows=4_000_000)
+        self.assertGreaterEqual(full_frame_size(delta), rows*(16+24*4))
+        self.assertEqual(full_frame_size(dict(file_bytes=4000)), 4000)
+
     def test_continuous_mode_does_not_stop_for_legacy_growth_runway(self):
         from .capacity import CapacityBudgetError
         values=dict(infosets=181300000,used_slots=513300000,archive_bytes=2*GIB,

@@ -1,0 +1,151 @@
+{
+  "binary_sha256": "46ae02f04261d556756838d8da11c906e7d0215bec9ac13a320db7f90e867270",
+  "checkpoint_sha256": "9e26af36388d229d67bc4e8bfdbded113167d75c50b82b6c4dfe9bf10e6d74bb",
+  "args": [
+    "E:\\eightzoom\\worktrees\\universal-zoom8\\candidate\\target\\release\\pluribus.exe",
+    "zoom8-search",
+    "--manifest",
+    "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-incremental-history-v1\\trial-b\\speed\\manifest-1432000.json",
+    "--buckets",
+    "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+    "--live-checkpoint"
+  ],
+  "requests": [
+    {
+      "type": "decide",
+      "hero": 3,
+      "hole": [
+        1,
+        2
+      ],
+      "board": [],
+      "history": [],
+      "draw": 0.5
+    },
+    {
+      "type": "decide",
+      "hero": 3,
+      "hole": [
+        48,
+        49
+      ],
+      "board": [],
+      "history": [],
+      "draw": 0.5
+    },
+    {
+      "type": "decide",
+      "hero": 3,
+      "hole": [
+        4,
+        23
+      ],
+      "board": [],
+      "history": [],
+      "draw": 0.5
+    }
+  ],
+  "responses": [
+    {
+      "action": "Fold",
+      "bucket": 0,
+      "hero": 3,
+      "key": 2611923443488327891,
+      "menu": [
+        "Fold",
+        "CheckCall",
+        {
+          "RaiseTo": 800
+        },
+        {
+          "RaiseTo": 1200
+        },
+        {
+          "RaiseTo": 40000
+        }
+      ],
+      "pot": 700,
+      "probabilities": [
+        0.9760574102401733,
+        0.0029521819669753313,
+        0.01864227093756199,
+        0.0021981592290103436,
+        0.0001499643549323082
+      ],
+      "search_enabled": false,
+      "source": "matched",
+      "street": 0,
+      "to_call": 400
+    },
+    {
+      "action": {
+        "RaiseTo": 1200
+      },
+      "bucket": 12,
+      "hero": 3,
+      "key": 2611923443488327891,
+      "menu": [
+        "Fold",
+        "CheckCall",
+        {
+          "RaiseTo": 800
+        },
+        {
+          "RaiseTo": 1200
+        },
+        {
+          "RaiseTo": 40000
+        }
+      ],
+      "pot": 700,
+      "probabilities": [
+        0.0,
+        0.11253099888563156,
+        0.33152198791503906,
+        0.3827626705169678,
+        0.1731843501329422
+      ],
+      "search_enabled": false,
+      "source": "matched",
+      "street": 0,
+      "to_call": 400
+    },
+    {
+      "action": "Fold",
+      "bucket": 102,
+      "hero": 3,
+      "key": 2611923443488327891,
+      "menu": [
+        "Fold",
+        "CheckCall",
+        {
+          "RaiseTo": 800
+        },
+        {
+          "RaiseTo": 1200
+        },
+        {
+          "RaiseTo": 40000
+        }
+      ],
+      "pot": 700,
+      "probabilities": [
+        0.9978238940238953,
+        0.0003329524479340762,
+        0.0011043085251003504,
+        0.0002558233099989593,
+        0.00048299587797373533
+      ],
+      "search_enabled": false,
+      "source": "matched",
+      "street": 0,
+      "to_call": 400
+    }
+  ],
+  "frames": 1432,
+  "delta_frames": 32,
+  "elapsed_wall_seconds": 135.64100000000326,
+  "peak_working_set_bytes": 6762749952,
+  "minimum_available_ram_bytes": 20288278528,
+  "exit_code": 0
+}

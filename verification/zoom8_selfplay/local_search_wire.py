@@ -5,14 +5,23 @@ import subprocess
 import sys
 from time import perf_counter
 
-from .search_off_replay import BUCKETS, FROZEN, REPO, digest
+from .search_off_replay import BUCKETS, FROZEN, REPO, ROOT, digest
+
+
+def frozen_executable():
+    expected = json.loads((REPO / "experiments/zoom8-local-search-v1/wire.json").read_bytes())["executable_sha256"]
+    archive = ROOT / "build/zoom8-local-search-v1/frozen" / f"pluribus-{expected}.exe"
+    for exe in (archive, REPO / "candidate/target/release/pluribus.exe"):
+        if exe.is_file() and digest(exe) == expected:
+            return exe
+    raise ValueError(f"Missing frozen search executable {expected}. Expected {archive}.")
 
 
 def main(out):
     checkpoint = json.loads((FROZEN / "freeze.json").read_bytes())["models"]["2009000"]
     if digest(Path(checkpoint["path"])) != checkpoint["sha256"]:
         raise ValueError("checkpoint identity mismatch")
-    exe = REPO / "candidate/target/release/pluribus.exe"
+    exe = frozen_executable()
     c, f = "CheckCall", "Fold"
     def query(history, board, draw=.5):
         return dict(type="decide", hero=3, hole=[1, 2], board=board, history=history, draw=draw)

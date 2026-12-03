@@ -1,0 +1,14 @@
+{
+  "boundary": 2009000,
+  "source_sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+  "state": "stopped",
+  "workers": 20,
+  "available_system_bytes": 27055071232,
+  "budget_after_system_reserve": 22760103936,
+  "required_free_disk_floor": 53687091200,
+  "disk_free": 922791665664,
+  "checked_at": "2026-12-03T19:46:59.095881+08:00",
+  "method": "Normal continuous-training capacity admission; no official trainer process launched.",
+  "admitted": false,
+  "reason": "按系统保留4GiB可用内存保护，完整恢复及临时分配预计至少需要 21.93GiB；当前可安全分配 21.20GiB。最近检查点已保留，不能丢弃学习数据。"
+}

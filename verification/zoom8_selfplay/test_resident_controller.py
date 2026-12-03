@@ -265,21 +265,33 @@ class ResidentControllerTests(TestCase):
             panel._attach_progress.assert_not_called()
             self.assertIn('定时', panel.status.set.call_args.args[0])
             installed.touch()
-            EstimatorWindow.start_training(panel)
+            release = self.outputs/'release.json'
+            live.atomic(release, {'train_growth.exe': live.sha(installed)})
+            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+                EstimatorWindow.start_training(panel)
             run = panel._attach_progress.call_args.args[0]
             request = live.read(run/'source.json')
             self.assertEqual(request['executable'], str(installed))
+            self.assertEqual(request.get('executable_sha256'), live.sha(installed))
             self.assertTrue(request['resident_checkpoints'])
             self.assertTrue(request['continuous'])
             self.assertEqual(request['requested_threads'], 0)
             self.assertEqual(request['checkpoint_minutes'], 7)
             self.assertEqual(live.read(control/'settings.json')['checkpoint_minutes'], 7)
             self.assertEqual(live.read(run/'status.json')['checkpoint_minutes'], 7)
-            replay = live.start_background(continuous=True)
+            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+                replay = live.start_background(continuous=True)
             self.assertEqual(live.read(replay/'source.json')['checkpoint_minutes'], 7)
             (control/'settings.json').unlink()
-            first = live.start_background(continuous=True)
+            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+                first = live.start_background(continuous=True)
             self.assertEqual(live.read(first/'source.json')['checkpoint_minutes'], 30)
+            with patch.object(live, 'INCREMENTAL_RELEASE', release, create=True):
+                for continuous in (False, True):
+                    bounded_or_nonresident = live.start_background(continuous=continuous, resident_checkpoints=False)
+                    chosen = live.read(bounded_or_nonresident/'source.json')
+                    self.assertEqual(chosen['executable'], str(installed))
+                    self.assertTrue(chosen['rolling_history_writer'])
             for invalid in (0, -3, 1.5, True, '30', 2**64):
                 with self.assertRaises(ValueError):
                     live.start_background(continuous=True, checkpoint_minutes=invalid)

@@ -1,0 +1,52 @@
+{
+  "start": 1400000,
+  "end": 1432000,
+  "workers": 20,
+  "phases": {
+    "traversal_s": 0.8273218,
+    "capture_s": 0.7637764,
+    "archive_s": 4.5941406,
+    "average_fold_s": 4.1665794,
+    "other_s": 0.0088234
+  },
+  "measured": {
+    "wall_seconds": 175.34595659998013,
+    "phases_seconds": {
+      "launch": 3.4777151999878697,
+      "verifying_inputs": 0.123119099996984,
+      "loading_buckets": 3.605300700000953,
+      "loading_checkpoint": 25.68702830001712,
+      "restoring_average": 13.585083200014196,
+      "restoring_history": 38.09980809997069,
+      "initializing_capture_cache": 0.0002316000172868371,
+      "training": 10.36757529998431,
+      "saving_checkpoint": 80.40009509999072
+    },
+    "batches": 32,
+    "min_available_ram": 10708869120,
+    "peak_working_set": 16205926400
+  },
+  "source_sha256": "de4c71a961a545235ccc7ce0120be791356534a1e1934d0d87f8cf8dc32b2a10",
+  "exe_sha256": "1982c43a3cbdc8a475d15752d3eca2dd6b0d7d091de9738baef2c88b2cd0c0a8",
+  "new_iterations": 32000,
+  "full_batch_iter_s": 3086.546185977393,
+  "pure_iterations_per_second": 38679.02429260295,
+  "nonterminal_nodes": 14306799,
+  "nodes_per_iteration": 447.08746875,
+  "nonterminal_nodes_per_traversal_second": 17292907.064699613,
+  "first_frame_bytes": 148492808,
+  "last_frame_bytes": 258708,
+  "logical_frame_bytes": 305713504,
+  "source_infosets": 175407059,
+  "end_infosets": 179222184,
+  "first_profiled_preflop_source_rows": 27211357,
+  "last_profiled_preflop_source_rows": 27548335,
+  "mode": "speed",
+  "shadow_verified_frames": 0,
+  "final_manifest_sha256": "9e26af36388d229d67bc4e8bfdbded113167d75c50b82b6c4dfe9bf10e6d74bb",
+  "anchor_frames": 2,
+  "incremental_rows": 926312,
+  "new_history_files_bytes": 768407166,
+  "private_payloads_logical_bytes": 10080215624,
+  "private_payloads_allocated_bytes": 10080215624
+}

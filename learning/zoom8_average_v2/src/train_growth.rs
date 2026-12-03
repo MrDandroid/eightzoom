@@ -4,11 +4,26 @@ mod warmup;
 mod scale_memory;
 use serde_json::{json,Value};
 use std::{fs::{self,File,OpenOptions},io::{Read,Write},path::{Path,PathBuf},sync::atomic::Ordering::Relaxed,time::{Instant,Duration}};
-use zoom8_average_v2::{FrozenPolicy,Profile,CaptureCache,lazy_average::{save_snapshot_new,temporal::{Archive,Builder}}};
-use zoom8_average_v2::lazy_average::disk_history;
+use zoom8_average_v2::{DeltaCapture, DeltaFrame, FrozenPolicy,Profile,CaptureCache,lazy_average::{save_snapshot_new,temporal::{Archive,Builder}}};
+use zoom8_average_v2::lazy_average::{disk_history,equivalence};
 use zoom8_mccfr::{game::{GameConfig,BetSizing},store::Store,trainer::{Trainer,Schedule,Bucketer},wide_snapshot::ResidentSnapshots};
 const SLOTS:usize=1<<26;
 const STEP:u64=1000;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HistoryMode { Full, Incremental, Verify }
+enum CapturedFrame { Full(FrozenPolicy), Incremental(DeltaFrame) }
+
+impl HistoryMode {
+    fn select(rolling: bool, legacy: bool, verify: bool) -> Result<Self, String> {
+        if (legacy || verify) && !rolling {
+            return Err("history mode flags require a rolling disk-history run".into());
+        }
+        if legacy && verify {
+            return Err("choose legacy full history or incremental verification".into());
+        }
+        Ok(if verify { Self::Verify } else if rolling && !legacy { Self::Incremental } else { Self::Full })
+    }
+}
 fn valid_target(n:u64)->bool{matches!(n,1000|10000|50000|100000|200000|300000|500000|1000000)}
 fn requested_target(n:u64,live:bool)->bool{valid_target(n)||(live&&n>0&&n%STEP==0)}
 fn live_reason(stop:bool,used:u64,capacity:u64)->Option<&'static str>{if stop{Some("user_stop")}else if used>=capacity*3/4{Some("capacity_save_watermark")}else{None}}
@@ -154,7 +169,7 @@ impl<'a> ResidentCycles<'a> {
     }
 }
 
-fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool,rolling:bool,cycles:Option<ResidentCycles>)->Result<Value,String>{
+fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool,rolling:bool,cycles:Option<ResidentCycles>,mode:HistoryMode)->Result<Value,String>{
     stage(live.is_some(),"verifying_inputs");
     let mut config=read(template)?;config["seed"]=json!(seed);
     let game:GameConfig=serde_json::from_value(config["game"].clone()).map_err(|e|e.to_string())?;
@@ -220,7 +235,10 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     if live.is_some(){m.as_object_mut().ok_or("manifest object")?.remove("live_stop_reason");}
     if live.is_some(){m["runtime_workers"]=json!(rayon::current_num_threads());}
     stage(live.is_some(),"initializing_capture_cache");
-    let mut capture_cache=if live.is_some(){Some(CaptureCache::new(&t)?)}else{None};
+    let make_full_cache = live.is_some() && mode == HistoryMode::Full;
+    let mut capture_cache=if make_full_cache{Some(CaptureCache::new(&t)?)}else{None};
+    let mut changes = if mode != HistoryMode::Full { Some(DeltaCapture::new(&t)?) } else { None };
+    let mut reference_frames = Vec::new();
     let interval = cycles.map_or(CheckpointInterval::Iterations(50_000), |c| c.interval);
     loop {
     stage(live.is_some(),"training");
@@ -241,14 +259,39 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         #[cfg(feature="batch-profile")]
         let traversed = Instant::now();
         if seen!=Some(end)||t.resource_halt.load(Relaxed)||t.store.is_full(){return Err("native interrupted/store guard; previous completed checkpoint retained".into());}
-        let source=if let Some(cache)=capture_cache.as_mut(){cache.capture(&t,end,&origin,&profile,offset)?}
-            else{FrozenPolicy::capture_resumed(&t,end,&origin,&profile,offset)?};
+        let frame = if let Some(changes) = &mut changes {
+            let anchor = disk.as_ref().ok_or("incremental capture needs a disk writer")?.needs_anchor();
+            CapturedFrame::Incremental(changes.capture(&t, end, &origin, &profile, offset, anchor)?)
+        } else {
+            let source=if let Some(cache)=capture_cache.as_mut(){cache.capture(&t,end,&origin,&profile,offset)?}
+                else{FrozenPolicy::capture_resumed(&t,end,&origin,&profile,offset)?};
+            CapturedFrame::Full(source)
+        };
         let dest=run.join(format!("policy-{end}.bin"));
         #[cfg(feature="batch-profile")]
         let captured = Instant::now();
-        let metadata=if let Some(w)=disk.as_mut(){w.push_policy(&source)?;w.last_metadata()?}else if let Some(b)=packed.as_mut(){b.push_policy(&source)?;b.last_metadata()?}else{save_snapshot_new(&dest,&source)?};
+        let metadata = match &frame {
+            CapturedFrame::Incremental(delta) => {
+                let writer = disk.as_mut().ok_or("missing incremental history writer")?;
+                writer.push_delta(delta)?;
+                writer.last_metadata()?
+            }
+            CapturedFrame::Full(source) => if let Some(w)=disk.as_mut(){w.push_policy(source)?;w.last_metadata()?}else if let Some(b)=packed.as_mut(){b.push_policy(source)?;b.last_metadata()?}else{save_snapshot_new(&dest,source)?},
+        };
+        match frame {
+            CapturedFrame::Full(source) => if let Some(cache)=capture_cache.as_mut(){cache.recycle(source)?;},
+            CapturedFrame::Incremental(delta) => {
+                eprintln!("{}", json!({"event":"incremental-history-frame","boundary":end,
+                    "full":delta.full, "recorded_rows":delta.rows.len(),"source_rows":delta.total_source_rows}));
+            }
+        }
         #[cfg(feature="batch-profile")]
         let archived = Instant::now();
+        if mode == HistoryMode::Verify {
+            // The original full capture and serializer observe the very same joined workers.
+            let source = FrozenPolicy::capture_resumed(&t, end, &origin, &profile, offset)?;
+            reference_frames.push(equivalence::reference(&source)?);
+        }
         let mut r=serde_json::to_value(&metadata).map_err(|e|e.to_string())?;if packed.is_none()&&disk.is_none(){r["path"]=json!(path(&dest)?);}m["snapshots"].as_array_mut().unwrap().push(r);
         m["snapshot_bytes"]=json!(m["snapshot_bytes"].as_u64().ok_or("bytes")?.checked_add(metadata.file_bytes).ok_or("overflow")?);
         #[cfg(feature="batch-profile")]
@@ -258,7 +301,6 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         let fold_end = Instant::now();
         completed=end;
         eprintln!("{}",json!({"event":"growth-boundary","boundary":end,"seconds":start.elapsed().as_secs_f64(),"seed":seed,"infosets":t.store.infosets(),"used_slots":t.store.used_slots(),"capacity":t.store.capacity(),"index_capacity":t.store.index_capacity(),"snapshot_bytes":metadata.file_bytes,"snapshot_total":m["snapshot_bytes"],"post_snapshots":post.count(),"native_nodes_local":t.nodes.load(Relaxed),"visits":t.visits_by_street.each_ref().map(|v|v.load(Relaxed)),"updates":t.regret_updates.each_ref().map(|v|v.load(Relaxed))}));
-        if let Some(cache)=capture_cache.as_mut(){cache.recycle(source)?;}else{drop(source);}
         #[cfg(feature="batch-profile")]
         eprintln!("{}", json!({"event":"batch-profile","boundary":end,
             "traversal_s":(traversed-start).as_secs_f64(),
@@ -267,14 +309,30 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
             "average_fold_s":if end%10000==0 {(fold_end-fold_start).as_secs_f64()} else {0.0},
             "other_s":(fold_start-archived).as_secs_f64()+fold_end.elapsed().as_secs_f64()}));
         // Same native10k restart as the frozen seed11 predecessor.
-        if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(capture_cache.take());drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,index).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;if live.is_some(){capture_cache=Some(CaptureCache::new(&t)?);}}
+        if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(capture_cache.take());drop(changes.take());drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,index).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;if make_full_cache{capture_cache=Some(CaptureCache::new(&t)?);}if mode!=HistoryMode::Full{changes=Some(DeltaCapture::new(&t)?);}}
     }
     if live.is_some()&&completed==from_boundary{return Ok(m);}
     if cycles.is_none() {
         drop(capture_cache.take());
+        drop(changes.take());
     }
+    let has_incremental_history = mode != HistoryMode::Full
+        || m["storage_archive"]["contains_incremental_frames"].as_bool() == Some(true);
     let dir = save_payload(run, &mut m, &t, &post, &profile, disk.as_mut(), packed.as_mut(),
         completed, from_boundary, live.is_some(), rolling, cycles.is_some(), allocation, index, temporal)?;
+    if has_incremental_history {
+        m["storage_archive"]["contains_incremental_frames"] = json!(true);
+    }
+    if mode == HistoryMode::Verify {
+        if reference_frames.len() as u64 != (completed-from_boundary)/STEP {
+            return Err("missing full-history references".into());
+        }
+        equivalence::verify_generation(&dir.join("preflop.history.json"), &profile, &reference_frames)?;
+        for proof in reference_frames.drain(..) {
+            eprintln!("{}",json!({"event":"incremental-history-verified", "boundary":proof.boundary,
+                "rows":proof.rows, "sha256":proof.sha256}));
+        }
+    }
     if let Some(cycle) = cycles {
         if post.count() as u64 != completed / 10000 { return Err("resident snapshot count mismatch".into()); }
         rolling_model(&dir, completed, &mut m)?;
@@ -321,11 +379,17 @@ fn cli()->Result<(),String>{
     if cfg!(feature="public-state")||cfg!(feature="compact-average"){return Err("growth requires unchanged default features".into());}
     let mut args=std::env::args().skip(1);let(mut buckets,mut out)=(None,None);let mut seed=11;let mut target=1000;let mut seconds=600;let mut resume=false;let mut temporal=false;let mut slots=None;
     let mut template=PathBuf::from("E:/eightzoom/outputs/zoom8-50k-growth-v1/run/config.json");let mut live=None;let mut requested_workers=1;
+    let mut legacy_history=false;
+    let mut verify_incremental=false;
     let mut index=None;let mut memory=None;let mut disk_history=false;let mut rolling=false;let mut period=None;let mut period_seconds=None;let mut ack=None;
-while let Some(flag)=args.next(){if flag=="--rolling"{rolling=true;continue;}if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--resident-checkpoint-every"=>period=Some(value.parse::<u64>().map_err(|_|"resident checkpoint interval")?),
+while let Some(flag)=args.next(){
+        if flag=="--legacy-full-history"{legacy_history=true;continue;}
+        if flag=="--verify-incremental-history"{verify_incremental=true;continue;}
+        if flag=="--rolling"{rolling=true;continue;}if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--resident-checkpoint-every"=>period=Some(value.parse::<u64>().map_err(|_|"resident checkpoint interval")?),
         "--resident-checkpoint-seconds"=>period_seconds=Some(value.parse::<u64>().map_err(|_|"resident checkpoint seconds must be a positive integer")?),
         "--resident-ack"=>ack=Some(PathBuf::from(value)),"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
     let cycles = ResidentCycles::from_options(period, period_seconds, ack.as_deref(), rolling)?;
+    let mode = HistoryMode::select(rolling, legacy_history, verify_incremental)?;
     if rolling && !(disk_history && resume && live.is_some()) {return Err("rolling requires live disk-history resume".into());}
     if disk_history&&(!temporal||live.is_none()){return Err("disk history requires explicit live temporal mode".into())}
     if !requested_target(target,live.is_some())||![11,22,33].contains(&seed)||!(1..=36000).contains(&seconds){return Err("invalid seed/target/seconds".into());}
@@ -342,13 +406,22 @@ while let Some(flag)=args.next(){if flag=="--rolling"{rolling=true;continue;}if 
     let workers=runtime_threads(requested_workers,available,live.is_some())?;
     let m=rayon::ThreadPoolBuilder::new().num_threads(workers).build().map_err(|e|e.to_string())?.install(||{
         if live.is_some(){eprintln!("{}",json!({"event":"live-runtime","workers":rayon::current_num_threads(),"requested_threads":requested_workers,"estimated_available_workers":available}));}
-        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history,rolling,cycles)
+        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history,rolling,cycles,mode)
     })?;
     println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"],"live_stop_reason":m.get("live_stop_reason")}));Ok(())
 }
 fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e}));std::process::exit(1);}}
 #[cfg(test)]mod tests {
     use super::*;
+    #[test]
+    fn incremental_history_is_the_rolling_default_and_shadow_is_explicit() {
+        assert_eq!(HistoryMode::select(true, false, false).unwrap(), HistoryMode::Incremental);
+        assert_eq!(HistoryMode::select(false, false, false).unwrap(), HistoryMode::Full);
+        assert_eq!(HistoryMode::select(true, true, false).unwrap(), HistoryMode::Full);
+        assert_eq!(HistoryMode::select(true, false, true).unwrap(), HistoryMode::Verify);
+        assert!(HistoryMode::select(true, true, true).is_err());
+        assert!(HistoryMode::select(false, false, true).is_err());
+    }
     #[test]
     fn timed_checkpoint_depends_on_training_time_and_new_work() {
         let interval = CheckpointInterval::Seconds(1800);

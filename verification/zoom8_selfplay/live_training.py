@@ -21,7 +21,8 @@ CURRENT = CONTROL / 'current.json'
 SOURCE = OUTPUTS / 'zoom8-growth1m-v1-r3'
 EXE = REPO.parents[1] / 'build/zoom8-coverage-storage-build/release/train_growth.exe'
 ROLLING_EXE = REPO.parents[1] / 'build/zoom8-rolling-v1/release/train_growth.exe'
-RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-timed-checkpoints-v1/release/train_growth.exe'
+RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-incremental-history-v1/release/train_growth.exe'
+INCREMENTAL_RELEASE = REPO / 'experiments/zoom8-incremental-history-v1/release.json'
 DEFAULT_CHECKPOINT_MINUTES = 30
 # Iteration-based jobs already on disk keep their original scheduling contract.
 SAVE_INTERVAL = 50_000
@@ -377,11 +378,17 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     initial_source = read(selected)
     validate_source(initial_source,11,read(REPO/'configs/zoom8-selfplay-current.json'))
     capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
-    executable = ROLLING_EXE if continuous or initial_source.get('post_model', {}).get('storage') == ROLLING else EXE
-    if resident_checkpoints:
-        executable = RESIDENT_EXE
+    use_incremental = (continuous or initial_source.get('post_model', {}).get('storage') == ROLLING
+                       or initial_source.get('storage_archive', {}).get('contains_incremental_frames') is True)
+    executable = RESIDENT_EXE if use_incremental else EXE
     if not executable.is_file():
         raise RuntimeError('Native Release trainer is not built')
+    executable_pin = {}
+    if use_incremental:
+        expected = read(INCREMENTAL_RELEASE)['train_growth.exe']
+        if sha(executable) != expected:
+            raise ValueError('增量记录训练程序与已验证的 Release 指纹不一致。')
+        executable_pin['executable_sha256'] = expected
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
     initial = initial_source['completed_boundary']
@@ -389,7 +396,7 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     atomic(root/'source.json', dict(manifest=str(selected), workers=workers, executable=str(executable), requested_threads=threads,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    continuous=continuous,protection_only=continuous,resident_checkpoints=resident_checkpoints,
-                                   capacity_plan=capacity, **cadence))
+                                   capacity_plan=capacity, rolling_history_writer=use_incremental, **cadence, **executable_pin))
     settings.update(threads=threads, memory_gib=memory_gib, **cadence)
     atomic(CONTROL/'settings.json', settings)
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
@@ -470,9 +477,9 @@ def run(root):
                 shutil.copy2(source_file, training/'manifest.json')
             executable = root/'train_growth.exe'
             selected_executable=Path(request.get('executable',EXE))
-            if request.get('executable_sha256') and sha(selected_executable)!=request['executable_sha256']:
-                raise ValueError('Frozen trainer executable changed')
             shutil.copy2(selected_executable, executable)
+            if request.get('executable_sha256') and sha(executable)!=request['executable_sha256']:
+                raise ValueError('Frozen trainer executable changed')
             status.update(root=str(root), initial_iteration=source['completed_boundary'],
                           iteration=source['completed_boundary'], last_saved_iteration=source['completed_boundary'],
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
@@ -495,6 +502,10 @@ def run(root):
                    sources_sha256={str(p.relative_to(REPO)):sha(p) for p in [
                        REPO/'learning/zoom8_average_v2/src/train_growth.rs',
                        REPO/'learning/zoom8_average_v2/src/capture_cache.rs',
+                       REPO/'learning/zoom8_average_v2/src/delta_capture.rs',
+                       REPO/'learning/zoom8_average_v2/src/incremental_archive.rs',
+                       REPO/'learning/zoom8_average_v2/src/history_equivalence.rs',
+                       REPO/'learning/zoom8_average_v2/src/temporal_average.rs',
                        REPO/'learning/zoom8_average_v2/src/policy.rs',
                        REPO/'learning/zoom8_average_v2/src/lazy_average.rs',
                        REPO/'verification/zoom8_selfplay/live_training.py',
@@ -545,7 +556,7 @@ def run(root):
                            '--live-memory-bytes', str(rss_limit),
                            '--seconds', str(min(36000,int(deadline-time.time())) if deadline else 36000),
                            '--live-stop', str(root/'STOP'), '--threads', str(workers)]
-                if continuous:
+                if continuous or request.get('rolling_history_writer', False):
                     command.append('--rolling')
                 index = status.get('sessions', 0)+1
                 ack = root/f'resident-ack-{index}.json'

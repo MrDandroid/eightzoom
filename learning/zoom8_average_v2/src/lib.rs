@@ -8,6 +8,8 @@ pub mod scale_hybrid;
 mod overlay;
 mod policy;
 mod capture_cache;
+mod delta_capture;
+pub use delta_capture::{DeltaCapture, DeltaFrame};
 mod walk;
 pub use overlay::{legacy_comparison, legacy_comparison_with_progress, CycleReport, Overlay};
 pub use policy::{FrozenPolicy, Profile};
