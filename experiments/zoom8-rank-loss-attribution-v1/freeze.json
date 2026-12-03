@@ -1,0 +1,172 @@
+{
+  "version": "zoom8-rank-loss-attribution-v1",
+  "models": [
+    {
+      "seed": 11,
+      "stage": 500000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-500000.json",
+      "sha256": "610ece2842fd9ab9aa7a93f614c02e4ebbd3adc3e8b1a22859378a686e6c763a",
+      "reference_file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-multiseed-payoff-v1\\raw\\seed-11-500000\\fresh.jsonl",
+      "reference_sha256": "dcb7ca358b84e13fbebfdd36cfa6e5b523635c239205397bd0b448d7895609f9"
+    },
+    {
+      "seed": 11,
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+      "sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "reference_file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-multiseed-payoff-v1\\raw\\seed-11-1000000\\fresh.jsonl",
+      "reference_sha256": "9f9c82874d7413fdeb2900a9b7619d12be3ffc315e75210d9bcbd271ecb3e619"
+    },
+    {
+      "seed": 22,
+      "stage": 500000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-500000.json",
+      "sha256": "7f1f4f812e3a5151d21abc89947969958b10e41d27079d81952dcbf412806c65",
+      "reference_file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-multiseed-payoff-v1\\raw\\seed-22-500000\\fresh.jsonl",
+      "reference_sha256": "baca0050c7275ac8d35f3f15aece7d14f8539a2ec76e29ea9e2fe694a575020e"
+    },
+    {
+      "seed": 22,
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-1000000.json",
+      "sha256": "028834e6746ccbae1487be332f92a23b1de72f434ee4b8b349852f9c3f057eb3",
+      "reference_file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-multiseed-payoff-v1\\raw\\seed-22-1000000\\fresh.jsonl",
+      "reference_sha256": "e8add34246a296bcddb98c8a304696d104a7f4bf3391b4acf29bddd13247f6fc"
+    },
+    {
+      "seed": 33,
+      "stage": 500000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-500000.json",
+      "sha256": "97f9668d23ff7699f19a90ff390187ab674272ad8072fd2b83049fbbe29021f6",
+      "reference_file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-multiseed-payoff-v1\\raw\\seed-33-500000\\fresh.jsonl",
+      "reference_sha256": "6c7a28cfe48a576b68e7a779c9d3fd8d9229d75b8331a33ccec50a01f3bcd890"
+    },
+    {
+      "seed": 33,
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-1000000.json",
+      "sha256": "a8aa6fdae4d2adf0c8351123176938bb394c46b9086064e8b39db9afd2141f7b",
+      "reference_file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-multiseed-payoff-v1\\raw\\seed-33-1000000\\fresh.jsonl",
+      "reference_sha256": "f74a60890d3401811526a75430d40bff53b37990e9a23f4eb9abff2669f02a80"
+    }
+  ],
+  "buckets": "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+  "config": {
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    }
+  },
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "field_index": 0,
+  "opponent": "rank_price_tree",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "stages": [
+    500000,
+    1000000
+  ],
+  "replay_clusters": 17408,
+  "replay_deck_seed": 15413238842335260825,
+  "fresh_clusters": 8192,
+  "fresh_deck_seed": 12404458509353258396,
+  "fresh_deck_label": "eightzoom-rank-loss-attribution-v1|2026-12-04|first-action-probes|new-common-deals",
+  "excluded_prior_schedules": {
+    "20261202": 1,
+    "87654321": 16,
+    "202611260501": 1024,
+    "202611260701": 128,
+    "202611260702": 2048,
+    "202611260703": 2048,
+    "202611260704": 16,
+    "202611261300": 256,
+    "202611261301": 8192,
+    "202611261401": 128,
+    "202611261402": 16,
+    "202611261601": 256,
+    "202611261602": 8192,
+    "202611261701": 256,
+    "202611261702": 8192,
+    "202611261801": 256,
+    "202611261802": 11264,
+    "202611262201": 256,
+    "202611262202": 8192,
+    "202611270429": 8192,
+    "3754743137730141461": 1024,
+    "4752006954444339622": 17408,
+    "4778403065257416241": 8192,
+    "5249295884322332785": 65536,
+    "6964917085600569836": 17408,
+    "17424426724338796842": 17408,
+    "15413238842335260825": 17408
+  },
+  "previous_freeze_sha256": "fffcac8e4fe4863139c9463936bd363689bdf8c62fca7130528321a5b77612d8",
+  "previous_result_sha256": "eeafe01ce2245f4acd21c2e6bb88dc6646b8331120439ad53e5a1a78ce429065",
+  "probes": [
+    "raise_to_passive",
+    "call_to_fold",
+    "fold_to_call",
+    "check_to_small_raise",
+    "allin_to_small_raise"
+  ],
+  "fallback": [
+    "unsupported_check_fold",
+    "matched_check_fold",
+    "unsupported_check_call"
+  ],
+  "family_tests": 23,
+  "baseline": "Full terminal net after rake in original BB/100. Identify street of last actual action, Hero's last action, and amount paid per street and action. Separate forced postings, returns/awards, and folding. Reproduce on original decks for both 500k and 1M for each seed; this accounting does not by itself assign decision value.",
+  "experiment": "Rank/price opponent field index 0. Use native visible state, action uniform, positions and pure frozen checkpoint. From the baseline, fork separately for the FIRST eligible Hero decision per (street,probe) and resume identical model; for check or all-in size switches choose the smallest legal non-all-in raise. Other hands have zero delta. Separate whole-hand source switches modify all applicable postflop Hero decisions, including on newly reached paths. Preserve native treatment of empty/missing before a test intervention and distinguish both from informed matches.",
+  "inference": "Mean over three fixed trained seeds and eight Hero positions per independent deal, in BB/100; also report by seed. Integer baseline+paired returns; no pooling of discovery and confirmation. 1M confirmatory family consists of 20 local single-action probes and 3 whole-postflop treatment arms; use simultaneous two-sided 95% Bonferroni intervals with divisor 23 on new deals and require matching direction on original deals. Conditional, support, size and stage details descriptive. Distinct arms can concern the same hand; do not sum their effects to explain total losses.",
+  "decision": "An exact mismatch in input identity, state/action, terminal payment, or baseline reproduction is a wiring/error lead. A robust benefit replacing otherwise legal fallback choices identifies a policy-design weakness under this opponent; a robust benefit changing an informed action is evidence about learned strategy, not a trainer arithmetic error. Compare coverage and losses from 500k to 1M; these cannot establish convergence or predict when further training will cure a defect.",
+  "limits": {
+    "training": false,
+    "search": false,
+    "paid_api_usd": 0,
+    "min_available_gib": 4,
+    "min_free_disk_gib": 50
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "phases": {
+    "replay": {
+      "hands": 417792,
+      "clusters": 17408,
+      "arms": {
+        "preflop_allin_to_small_raise": {
+          "all": {
+            "events": 46783,
+            "delta_ticks": 238924618,
+            "contribution_bb100": 285.93728218826595,
+            "delta_bb_per_trigger": 25.535410084859883
+          },
+          "by_prior_action": {
+            "forced_posts_only": {
+              "events": 12521,
+              "delta_ticks": 16378347,
+              "contribution_bb100": 19.601077809053308,
+              "delta_bb_per_trigger": 6.540351010302691
+            },
+            "limped_no_raise": {
+              "events": 25386,
+              "delta_ticks": 68973358,
+              "contribution_bb100": 82.54509181602329,
+              "delta_bb_per_trigger": 13.584920428582683
+            },
+            "facing_prior_raise": {
+              "events": 8876,
+              "delta_ticks": 153572913,
+              "contribution_bb100": 183.79111256318933,
+              "delta_bb_per_trigger": 86.51020335736818
+            },
+            "ambiguous": {
+              "events": 0,
+              "delta_ticks": 0,
+              "contribution_bb100": 0.0,
+              "delta_bb_per_trigger": null
+            }
+          },
+          "price_to_continue_in_raised_pots": {
+            "10_to_under_50BB": {
+              "events": 157,
+              "delta_ticks": 3555646,
+              "contribution_bb100": 4.255282532935049,
+              "delta_bb_per_trigger": 113.23713375796179
+            },
+            "under_10BB": {
+              "events": 8719,
+              "delta_ticks": 150017267,
+              "contribution_bb100": 179.5358300302543,
+              "delta_bb_per_trigger": 86.02894081890125
+            }
+          }
+        },
+        "preflop_call_to_fold": {
+          "all": {
+            "events": 56874,
+            "delta_ticks": 149023741,
+            "contribution_bb100": 178.3468101351869,
+            "delta_bb_per_trigger": 13.101218570875972
+          },
+          "by_prior_action": {
+            "forced_posts_only": {
+              "events": 34418,
+              "delta_ticks": 76246787,
+              "contribution_bb100": 91.24969721775429,
+              "delta_bb_per_trigger": 11.076585943401708
+            },
+            "limped_no_raise": {
+              "events": 12964,
+              "delta_ticks": 43845637,
+              "contribution_bb100": 52.473045199525124,
+              "delta_bb_per_trigger": 16.910535714285714
+            },
+            "facing_prior_raise": {
+              "events": 9492,
+              "delta_ticks": 28931317,
+              "contribution_bb100": 34.62406771790747,
+              "delta_bb_per_trigger": 15.239842498946482
+            },
+            "ambiguous": {
+              "events": 0,
+              "delta_ticks": 0,
+              "contribution_bb100": 0.0,
+              "delta_bb_per_trigger": null
+            }
+          },
+          "price_to_continue_in_raised_pots": {
+            "10_to_under_50BB": {
+              "events": 3706,
+              "delta_ticks": -4216308,
+              "contribution_bb100": -5.045941521139706,
+              "delta_bb_per_trigger": -5.688488936859147
+            },
+            "50BB_or_more": {
+              "events": 7,
+              "delta_ticks": 87400,
+              "contribution_bb100": 0.10459750306372549,
+              "delta_bb_per_trigger": 62.42857142857143
+            },
+            "under_10BB": {
+              "events": 5779,
+              "delta_ticks": 33060225,
+              "contribution_bb100": 39.56541173598345,
+              "delta_bb_per_trigger": 28.603759300917115
+            }
+          }
+        }
+      },
+      "substitute_raise_to": {
+        "forced_posts_only": {
+          "distinct": 1,
+          "top": [
+            {
+              "raise_to_bb": 4.0,
+              "events": 12521,
+              "delta_ticks": 16378347,
+              "contribution_bb100": 19.601077809053308,
+              "delta_bb_per_trigger": 6.540351010302691
+            }
+          ]
+        },
+        "limped_no_raise": {
+          "distinct": 1,
+          "top": [
+            {
+              "raise_to_bb": 4.0,
+              "events": 25386,
+              "delta_ticks": 68973358,
+              "contribution_bb100": 82.54509181602329,
+              "delta_bb_per_trigger": 13.584920428582683
+            }
+          ]
+        },
+        "facing_prior_raise": {
+          "distinct": 182,
+          "top": [
+            {
+              "raise_to_bb": 9.75,
+              "events": 1831,
+              "delta_ticks": 29274766,
+              "contribution_bb100": 35.03509641161152,
+              "delta_bb_per_trigger": 79.94201529219006
+            },
+            {
+              "raise_to_bb": 9.5,
+              "events": 677,
+              "delta_ticks": 12801818,
+              "contribution_bb100": 15.320803174785539,
+              "delta_bb_per_trigger": 94.5481388478582
+            },
+            {
+              "raise_to_bb": 9.25,
+              "events": 622,
+              "delta_ticks": 11799474,
+              "contribution_bb100": 14.121230181525736,
+              "delta_bb_per_trigger": 94.85107717041801
+            },
+            {
+              "raise_to_bb": 10.25,
+              "events": 424,
+              "delta_ticks": 9430985,
+              "contribution_bb100": 11.286698883655024,
+              "delta_bb_per_trigger": 111.21444575471698
+            },
+            {
+              "raise_to_bb": 10.75,
+              "events": 362,
+              "delta_ticks": 6263331,
+              "contribution_bb100": 7.495752671185662,
+              "delta_bb_per_trigger": 86.51009668508287
+            },
+            {
+              "raise_to_bb": 10.5,
+              "events": 353,
+              "delta_ticks": 6588276,
+              "contribution_bb100": 7.884636374080882,
+              "delta_bb_per_trigger": 93.31835694050991
+            },
+            {
+              "raise_to_bb": 8.75,
+              "events": 342,
+              "delta_ticks": 6294780,
+              "contribution_bb100": 7.533389820772059,
+              "delta_bb_per_trigger": 92.02894736842106
+            },
+            {
+              "raise_to_bb": 11.5,
+              "events": 297,
+              "delta_ticks": 7026563,
+              "contribution_bb100": 8.409164129518995,
+              "delta_bb_per_trigger": 118.29230639730639
+            }
+          ]
+        },
+        "ambiguous": {
+          "distinct": 0,
+          "top": []
+        }
+      },
+      "action_path_context_crosschecks": {
+        "forced_posts_only": 465,
+        "limped_no_raise": 201,
+        "facing_prior_raise": 132
+      },
+      "raw_sha256": {
+        "seed-11-1000000/replay.jsonl": "92cbd45b94101f4c8763f8026389ca3bc7466756199f356121901c224cc88677",
+        "seed-22-1000000/replay.jsonl": "cf1e449773e7c2c0e4bff0d4a9cc2c971e546df80459c1ae2a0b7a5d2012f515",
+        "seed-33-1000000/replay.jsonl": "639fd8eb44aaaba7d9a3a34dbc6aa753275d7ab070155db6df070af1bf40d970"
+      }
+    },
+    "fresh": {
+      "hands": 196608,
+      "clusters": 8192,
+      "arms": {
+        "preflop_allin_to_small_raise": {
+          "all": {
+            "events": 22107,
+            "delta_ticks": 114272262,
+            "contribution_bb100": 290.60939025878906,
+            "delta_bb_per_trigger": 25.84526665761976
+          },
+          "by_prior_action": {
+            "forced_posts_only": {
+              "events": 6009,
+              "delta_ticks": 4074984,
+              "contribution_bb100": 10.36322021484375,
+              "delta_bb_per_trigger": 3.390733899151273
+            },
+            "limped_no_raise": {
+              "events": 12121,
+              "delta_ticks": 45856993,
+              "contribution_bb100": 116.62036387125652,
+              "delta_bb_per_trigger": 18.916340648461347
+            },
+            "facing_prior_raise": {
+              "events": 3977,
+              "delta_ticks": 64340285,
+              "contribution_bb100": 163.6258061726888,
+              "delta_bb_per_trigger": 80.89047648981645
+            },
+            "ambiguous": {
+              "events": 0,
+              "delta_ticks": 0,
+              "contribution_bb100": 0.0,
+              "delta_bb_per_trigger": null
+            }
+          },
+          "price_to_continue_in_raised_pots": {
+            "10_to_under_50BB": {
+              "events": 43,
+              "delta_ticks": 460152,
+              "contribution_bb100": 1.17022705078125,
+              "delta_bb_per_trigger": 53.50604651162791
+            },
+            "under_10BB": {
+              "events": 3934,
+              "delta_ticks": 63880133,
+              "contribution_bb100": 162.45557912190756,
+              "delta_bb_per_trigger": 81.18979791560753
+            }
+          }
+        },
+        "preflop_call_to_fold": {
+          "all": {
+            "events": 27175,
+            "delta_ticks": 70330916,
+            "contribution_bb100": 178.86076863606772,
+            "delta_bb_per_trigger": 12.940370929162833
+          },
+          "by_prior_action": {
+            "forced_posts_only": {
+              "events": 16268,
+              "delta_ticks": 35855441,
+              "contribution_bb100": 91.18510182698567,
+              "delta_bb_per_trigger": 11.020236353577575
+            },
+            "limped_no_raise": {
+              "events": 6298,
+              "delta_ticks": 19597472,
+              "contribution_bb100": 49.838948567708336,
+              "delta_bb_per_trigger": 15.558488409018736
+            },
+            "facing_prior_raise": {
+              "events": 4609,
+              "delta_ticks": 14878003,
+              "contribution_bb100": 37.836718241373696,
+              "delta_bb_per_trigger": 16.14016380993708
+            },
+            "ambiguous": {
+              "events": 0,
+              "delta_ticks": 0,
+              "contribution_bb100": 0.0,
+              "delta_bb_per_trigger": null
+            }
+          },
+          "price_to_continue_in_raised_pots": {
+            "10_to_under_50BB": {
+              "events": 1864,
+              "delta_ticks": -661563,
+              "contribution_bb100": -1.6824417114257812,
+              "delta_bb_per_trigger": -1.7745788626609442
+            },
+            "50BB_or_more": {
+              "events": 4,
+              "delta_ticks": 144500,
+              "contribution_bb100": 0.3674825032552083,
+              "delta_bb_per_trigger": 180.625
+            },
+            "under_10BB": {
+              "events": 2741,
+              "delta_ticks": 15395066,
+              "contribution_bb100": 39.15167744954427,
+              "delta_bb_per_trigger": 28.08293688434878
+            }
+          }
+        }
+      },
+      "substitute_raise_to": {
+        "forced_posts_only": {
+          "distinct": 1,
+          "top": [
+            {
+              "raise_to_bb": 4.0,
+              "events": 6009,
+              "delta_ticks": 4074984,
+              "contribution_bb100": 10.36322021484375,
+              "delta_bb_per_trigger": 3.390733899151273
+            }
+          ]
+        },
+        "limped_no_raise": {
+          "distinct": 1,
+          "top": [
+            {
+              "raise_to_bb": 4.0,
+              "events": 12121,
+              "delta_ticks": 45856993,
+              "contribution_bb100": 116.62036387125652,
+              "delta_bb_per_trigger": 18.916340648461347
+            }
+          ]
+        },
+        "facing_prior_raise": {
+          "distinct": 141,
+          "top": [
+            {
+              "raise_to_bb": 9.75,
+              "events": 845,
+              "delta_ticks": 14479598,
+              "contribution_bb100": 36.82352193196615,
+              "delta_bb_per_trigger": 85.6780946745562
+            },
+            {
+              "raise_to_bb": 9.5,
+              "events": 371,
+              "delta_ticks": 6473565,
+              "contribution_bb100": 16.46312713623047,
+              "delta_bb_per_trigger": 87.24481132075472
+            },
+            {
+              "raise_to_bb": 9.25,
+              "events": 260,
+              "delta_ticks": 5418106,
+              "contribution_bb100": 13.778956095377604,
+              "delta_bb_per_trigger": 104.19434615384615
+            },
+            {
+              "raise_to_bb": 8.75,
+              "events": 191,
+              "delta_ticks": 4582670,
+              "contribution_bb100": 11.654332478841146,
+              "delta_bb_per_trigger": 119.9651832460733
+            },
+            {
+              "raise_to_bb": 10.25,
+              "events": 150,
+              "delta_ticks": 2905192,
+              "contribution_bb100": 7.388285319010417,
+              "delta_bb_per_trigger": 96.83973333333333
+            },
+            {
+              "raise_to_bb": 11.0,
+              "events": 140,
+              "delta_ticks": 3052660,
+              "contribution_bb100": 7.763315836588542,
+              "delta_bb_per_trigger": 109.02357142857143
+            },
+            {
+              "raise_to_bb": 10.5,
+              "events": 137,
+              "delta_ticks": 1290635,
+              "contribution_bb100": 3.2822545369466147,
+              "delta_bb_per_trigger": 47.10346715328467
+            },
+            {
+              "raise_to_bb": 11.5,
+              "events": 135,
+              "delta_ticks": 1503065,
+              "contribution_bb100": 3.8224919637044272,
+              "delta_bb_per_trigger": 55.669074074074075
+            }
+          ]
+        },
+        "ambiguous": {
+          "distinct": 0,
+          "top": []
+        }
+      },
+      "action_path_context_crosschecks": {
+        "forced_posts_only": 447,
+        "limped_no_raise": 252,
+        "facing_prior_raise": 78
+      },
+      "raw_sha256": {
+        "seed-11-1000000/fresh.jsonl": "bc9272775b47a94426d604830ed1b39d3acf89910dbf45b582e19bf3d163cfb8",
+        "seed-22-1000000/fresh.jsonl": "223f6d54cdd2efe71207ceead6383ccecb71b6d76ef62a6eb7288f71d77bbe40",
+        "seed-33-1000000/fresh.jsonl": "2053d922493942fe483c8ac62d6a5f16edfd93d6672ecebfca59aac9d6d7b0e8"
+      }
+    }
+  },
+  "freeze_sha256": "d1a12cf759313f021c887e32993858c9e356ba8e2173d0b40814b8b7e78dd1c9",
+  "score_sha256": "cfbf759da1b31061c11678a45cf551cb499f07bbb3f713eb7af584efa36def20",
+  "method": "Descriptive partitions of existing single-action forks, averaged across the same three fixed seeds and eight seats. Groups within one arm add to that arm. Facing a raise includes reraises. Price bands refer to the extra amount to continue. Raise-to sizes are total preflop commitments."
+}
