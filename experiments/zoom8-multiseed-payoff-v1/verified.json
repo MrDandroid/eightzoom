@@ -1,0 +1,66 @@
+{
+  "accepted": true,
+  "freeze_sha256": "fffcac8e4fe4863139c9463936bd363689bdf8c62fca7130528321a5b77612d8",
+  "deck_seed": 15413238842335260825,
+  "clusters": 17408,
+  "full_hands_per_arm": 417792,
+  "raw_sha256": {
+    "seed-11-500000/fresh.jsonl": "dcb7ca358b84e13fbebfdd36cfa6e5b523635c239205397bd0b448d7895609f9",
+    "seed-11-1000000/fresh.jsonl": "9f9c82874d7413fdeb2900a9b7619d12be3ffc315e75210d9bcbd271ecb3e619",
+    "seed-22-500000/fresh.jsonl": "baca0050c7275ac8d35f3f15aece7d14f8539a2ec76e29ea9e2fe694a575020e",
+    "seed-22-1000000/fresh.jsonl": "e8add34246a296bcddb98c8a304696d104a7f4bf3391b4acf29bddd13247f6fc",
+    "seed-33-500000/fresh.jsonl": "6c7a28cfe48a576b68e7a779c9d3fd8d9229d75b8331a33ccec50a01f3bcd890",
+    "seed-33-1000000/fresh.jsonl": "f74a60890d3401811526a75430d40bff53b37990e9a23f4eb9abff2669f02a80",
+    "controls.jsonl": "d0865eaa1c6d39fbc9f640529d67e6c4a5786acb8ef38faf5408527694c5cea6"
+  },
+  "arms": {
+    "seed-11-500000": {
+      "golden_hands_matched": 768,
+      "fresh_hands": 417792,
+      "bound_inputs": 9,
+      "integrity_sha256": "3accab307b05e44a6f0c99ec0e107a989b592fa844139c9d400597be4fd3cb6d",
+      "parity_sha256": "93b0685e44ebda989b203fb9aec48c6331449a16291301297b2089d85c2d2ccc"
+    },
+    "seed-11-1000000": {
+      "golden_hands_matched": 768,
+      "fresh_hands": 417792,
+      "bound_inputs": 9,
+      "integrity_sha256": "b423eaa3b426bcfdc1784dfce858944b442c4e521685aa3a0282ef71ca69bcea",
+      "parity_sha256": "fbd1626565e8af2ee23907b60ca2558bfbdd96ef8f26e03398ed2ac970a021bc"
+    },
+    "seed-22-500000": {
+      "golden_hands_matched": 768,
+      "fresh_hands": 417792,
+      "bound_inputs": 9,
+      "integrity_sha256": "43848e6b8c16e13af5f42ed49d4344f9e003cc019f1348f38eae22bab73b15ac",
+      "parity_sha256": "999eac0d1454191cae814e08184a93468be0b0b6050d4dc5e5719c6ea29d4e56"
+    },
+    "seed-22-1000000": {
+      "golden_hands_matched": 768,
+      "fresh_hands": 417792,
+      "bound_inputs": 9,
+      "integrity_sha256": "af2baa2e49dca9f66a531993b0db803ca0eee9f810d6c50d8cab0a81bd8ba34b",
+      "parity_sha256": "c4fd2a27e18c0dd0a64aea4291324d42f4cb93d91c744a39b5c568427b483485"
+    },
+    "seed-33-500000": {
+      "golden_hands_matched": 768,
+      "fresh_hands": 417792,
+      "bound_inputs": 9,
+      "integrity_sha256": "91f7e8d6e767ee78f4d9fccdab08a7fdea6fa548a874fbc9a254bc47cd8dacbe",
+      "parity_sha256": "40fa71666e44d79463ecb8de574ae601397700684bca13f9e3f5b0de50b5e881"
+    },
+    "seed-33-1000000": {
+      "golden_hands_matched": 768,
+      "fresh_hands": 417792,
+      "bound_inputs": 9,
+      "integrity_sha256": "4311bb9f47c4800fb9694ccd0e7f08b43d011aa342549d31315991555691227e",
+      "parity_sha256": "c7238c99e1448bcabab0b83b8aa124a930e445a6e08d12de3ce61de389395667"
+    }
+  },
+  "control_golden_hands_per_arm": 768,
+  "control_golden_arms": [
+    "uniform",
+    "fold_free_check"
+  ],
+  "control_parity_sha256": "2c00ceb6e2d8ea7e16e0f38800f5bc0cf2fcdcb645b4cac2ac23dcb9a978309b"
+}

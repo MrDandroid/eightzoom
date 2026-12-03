@@ -1,0 +1,169 @@
+{
+  "version": "zoom8-multiseed-payoff-v1",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "stages": [
+    500000,
+    1000000
+  ],
+  "clusters": 17408,
+  "deck_seed_label": "eightzoom-multiseed-payoff-v1|2026-12-04|new-deals|11-22-33|500k-vs-1m|full-hand",
+  "deck_seed": 15413238842335260825,
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "config": {
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    }
+  },
+  "models": [
+    {
+      "seed": 11,
+      "stage": 500000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-500000.json",
+      "sha256": "610ece2842fd9ab9aa7a93f614c02e4ebbd3adc3e8b1a22859378a686e6c763a",
+      "clusters": 17408,
+      "golden_file": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1\\11-500000.jsonl",
+      "golden_sha256": "b9312b43e46d14eae10660b5eaacb5264bda44a117cb4f26c0df4993573ddc8a"
+    },
+    {
+      "seed": 11,
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+      "sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "clusters": 17408,
+      "golden_file": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1\\11-1000000.jsonl",
+      "golden_sha256": "eaf1d78145b6fc8dda93ffdbfc8e308b9f1cf5d9f4a9e964fb053de67e3009f8"
+    },
+    {
+      "seed": 22,
+      "stage": 500000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-500000.json",
+      "sha256": "7f1f4f812e3a5151d21abc89947969958b10e41d27079d81952dcbf412806c65",
+      "clusters": 17408,
+      "golden_file": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1\\22-500000.jsonl",
+      "golden_sha256": "cc96420851ce96be4fa88df9f38fcc1759e3761cb30074887cf8628c47d64b87"
+    },
+    {
+      "seed": 22,
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-1000000.json",
+      "sha256": "028834e6746ccbae1487be332f92a23b1de72f434ee4b8b349852f9c3f057eb3",
+      "clusters": 17408,
+      "golden_file": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1\\22-1000000.jsonl",
+      "golden_sha256": "728aad548a229bafae423d0d0c49dfcd894aca5052846dd5e9adad5ebb8490fa"
+    },
+    {
+      "seed": 33,
+      "stage": 500000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-500000.json",
+      "sha256": "97f9668d23ff7699f19a90ff390187ab674272ad8072fd2b83049fbbe29021f6",
+      "clusters": 17408,
+      "golden_file": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1\\33-500000.jsonl",
+      "golden_sha256": "0c2c8971f4ae56413f9ebf2c65f663b3866473813a69c99d29e66419504d4bf6"
+    },
+    {
+      "seed": 33,
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-1000000.json",
+      "sha256": "a8aa6fdae4d2adf0c8351123176938bb394c46b9086064e8b39db9afd2141f7b",
+      "clusters": 17408,
+      "golden_file": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1\\33-1000000.jsonl",
+      "golden_sha256": "69589e8e68b056ec8c0ecccbf07000a3bf65041ee9afd4cddbd850e9b70f9b58"
+    }
+  ],
+  "golden_clusters": 32,
+  "golden_deck_seed": 4778403065257416241,
+  "buckets": "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+  "control_exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate.exe",
+  "control_config": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\eval-config.json",
+  "control_sha256": "5d3381c91641d937dc334baaea7e812742a12347fd643ee43e37d06088947dd2",
+  "golden_controls_file": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1\\controls.jsonl",
+  "golden_controls_sha256": "2e215d2a30b3e1d6222dc72cbdcdf49b8386565372ec12ad718e46c5cf142825",
+  "previous_freeze_sha256": "a0c78297ce3b773aa6bd290f7b411844de1478ab13de7ea73efddb657ed97d18",
+  "previous_result_sha256": "3ad1c3e42d4f78717549c3fdb85f527743a62d18c50308fef5d6c30a1e4f7a57",
+  "earlier_schedules": {
+    "20261202": 1,
+    "87654321": 16,
+    "202611260501": 1024,
+    "202611260701": 128,
+    "202611260702": 2048,
+    "202611260703": 2048,
+    "202611260704": 16,
+    "202611261300": 256,
+    "202611261301": 8192,
+    "202611261401": 128,
+    "202611261402": 16,
+    "202611261601": 256,
+    "202611261602": 8192,
+    "202611261701": 256,
+    "202611261702": 8192,
+    "202611261801": 256,
+    "202611261802": 11264,
+    "202611262201": 256,
+    "202611262202": 8192,
+    "202611270429": 8192,
+    "3754743137730141461": 1024,
+    "4752006954444339622": 17408,
+    "4778403065257416241": 8192,
+    "5249295884322332785": 65536,
+    "6964917085600569836": 17408,
+    "17424426724338796842": 17408
+  },
+  "practical_bb100": 25,
+  "development_cluster_sd_bb100": 689.8759614235063,
+  "design": "Same fresh deals, eight rotations, three fixed opponent mechanisms. Use each entire original model, identical native action tape, native missing-row behavior and exact net settlement. Analysis conditional on the three available trained seeds; source and seat occurrences are not independent deal clusters.",
+  "primary": "Difference of 1M minus 500k on full-hand net original BB/100, equal weights across seeds, fields and seats, paired 95% normal CI over deals. Growth requires point >=25, lower>0 and >=2 seed points positive.",
+  "decision": "Use existing scale-up gates. Require growth, no individual source overall paired CI upper<0, 1M minus fold/free-check overall upper>=0, and existing tail rule NO_OBSERVED_REGRESSION. Reject scale-up for clearly adverse source/tail, clear practical exclusion or clearly below control. Otherwise insufficient evidence if a required gate is unresolved. No interim outcome-based changes.",
+  "tail": "Each arm's own worst 10% of complete individual seat-hand net returns, fractional boundary, original BB/hand. Average pooled tournament-free results across balanced exposures; paired cluster influence CI for late minus early. Show full-stack loss frequencies/difference in percentage points, and results by fixed seed and source, to expose a tail saturated at -200BB. Positive risk difference in full-loss frequency means more stack losses.",
+  "resources": {
+    "training": false,
+    "paid_api_usd": 0,
+    "search": false,
+    "min_available_gib": 4,
+    "min_free_disk_gib": 50
+  }
+}
