@@ -115,14 +115,15 @@ fn rolling_model(dir: &Path, target: u64, manifest: &mut Value) -> Result<(), St
 #[derive(Clone, Copy)]
 enum CheckpointInterval {
     Iterations(u64),
-    Seconds(u64),
+    Seconds { seconds: u64, on_postflop_average: bool },
 }
 
 impl CheckpointInterval {
-    fn due(self, new_iterations: u64, elapsed: Duration) -> bool {
+    fn due(self, new_iterations: u64, elapsed: Duration, average_added: bool) -> bool {
         match self {
             Self::Iterations(n) => new_iterations >= n,
-            Self::Seconds(secs) => new_iterations > 0 && elapsed >= Duration::from_secs(secs),
+            Self::Seconds { seconds, on_postflop_average } => new_iterations > 0
+                && (elapsed >= Duration::from_secs(seconds) || (on_postflop_average && average_added)),
         }
     }
 }
@@ -132,7 +133,10 @@ struct ResidentCycles<'a> { interval: CheckpointInterval, ack: Option<&'a Path> 
 
 impl<'a> ResidentCycles<'a> {
     fn from_options(iterations: Option<u64>, seconds: Option<u64>, ack: Option<&'a Path>,
-                    rolling: bool) -> Result<Option<Self>, String> {
+                    rolling: bool, on_postflop_average: bool) -> Result<Option<Self>, String> {
+        if on_postflop_average && seconds.is_none() {
+            return Err("--checkpoint-on-postflop-average requires --resident-checkpoint-seconds".into());
+        }
         let interval = match (iterations, seconds) {
             (Some(_), Some(_)) => return Err("choose a checkpoint interval in seconds or iterations, not both".into()),
             (None, None) if ack.is_some() => return Err("resident ACK requires a resident checkpoint interval".into()),
@@ -140,7 +144,7 @@ impl<'a> ResidentCycles<'a> {
             (Some(n), None) if n > 0 && n <= 50_000 && n % STEP == 0 => CheckpointInterval::Iterations(n),
             (Some(_), None) => return Err("resident checkpoint iteration interval must be 1000-aligned and in 1000..=50000".into()),
             (None, Some(0)) => return Err("resident checkpoint seconds must be positive".into()),
-            (None, Some(secs)) => CheckpointInterval::Seconds(secs),
+            (None, Some(seconds)) => CheckpointInterval::Seconds { seconds, on_postflop_average },
         };
         if !rolling { return Err("resident checkpoints require rolling mode".into()); }
         Ok(Some(Self { interval, ack }))
@@ -243,14 +247,15 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     loop {
     stage(live.is_some(),"training");
     let cycle_started = Instant::now();
-    if let CheckpointInterval::Seconds(secs) = interval {
-        eprintln!("{}", json!({"event":"checkpoint-clock-started", "interval_seconds":secs}));
+    let saved_post_count = post.count();
+    if let CheckpointInterval::Seconds { seconds, .. } = interval {
+        eprintln!("{}", json!({"event":"checkpoint-clock-started", "interval_seconds":seconds}));
     }
     while completed<target{
         if let Some(stop)=live{
             let reason=capacity_reason(stop.exists(),t.store.used_slots(),t.store.capacity()as u64,t.store.infosets(),t.store.index_capacity())
                 .or_else(||(Instant::now()+Duration::from_secs(300)>=deadline).then_some("checkpoint_window"))
-                .or_else(||interval.due(completed-from_boundary, cycle_started.elapsed()).then_some("periodic_checkpoint"));
+                .or_else(||interval.due(completed-from_boundary, cycle_started.elapsed(), post.count() > saved_post_count).then_some("periodic_checkpoint"));
             if let Some(reason)=reason{m["live_stop_reason"]=json!(reason);break;}
         }
         if Instant::now()>=deadline{return Err("growth deadline".into());}
@@ -381,14 +386,16 @@ fn cli()->Result<(),String>{
     let mut template=PathBuf::from("E:/eightzoom/outputs/zoom8-50k-growth-v1/run/config.json");let mut live=None;let mut requested_workers=1;
     let mut legacy_history=false;
     let mut verify_incremental=false;
+    let mut on_postflop_average=false;
     let mut index=None;let mut memory=None;let mut disk_history=false;let mut rolling=false;let mut period=None;let mut period_seconds=None;let mut ack=None;
 while let Some(flag)=args.next(){
+        if flag == "--checkpoint-on-postflop-average" { on_postflop_average = true; continue; }
         if flag=="--legacy-full-history"{legacy_history=true;continue;}
         if flag=="--verify-incremental-history"{verify_incremental=true;continue;}
         if flag=="--rolling"{rolling=true;continue;}if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--resident-checkpoint-every"=>period=Some(value.parse::<u64>().map_err(|_|"resident checkpoint interval")?),
         "--resident-checkpoint-seconds"=>period_seconds=Some(value.parse::<u64>().map_err(|_|"resident checkpoint seconds must be a positive integer")?),
         "--resident-ack"=>ack=Some(PathBuf::from(value)),"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
-    let cycles = ResidentCycles::from_options(period, period_seconds, ack.as_deref(), rolling)?;
+    let cycles = ResidentCycles::from_options(period, period_seconds, ack.as_deref(), rolling, on_postflop_average)?;
     let mode = HistoryMode::select(rolling, legacy_history, verify_incremental)?;
     if rolling && !(disk_history && resume && live.is_some()) {return Err("rolling requires live disk-history resume".into());}
     if disk_history&&(!temporal||live.is_none()){return Err("disk history requires explicit live temporal mode".into())}
@@ -423,32 +430,49 @@ fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e
         assert!(HistoryMode::select(false, false, true).is_err());
     }
     #[test]
+    fn average_checkpoint_uses_completed_folds_and_keeps_the_timer() {
+        let interval = CheckpointInterval::Seconds { seconds: 1800, on_postflop_average: true };
+        // A restored average at 29k is already durable. The next 1k batch actually folds at 30k.
+        assert!(!interval.due(0, Duration::ZERO, false));
+        assert!(interval.due(STEP, Duration::ZERO, true));
+        // Publication resets this comparison, including after a restart from the fold itself.
+        assert!(!interval.due(STEP, Duration::ZERO, false));
+        assert!(interval.due(STEP, Duration::from_secs(1800), false));
+        assert!(!CheckpointInterval::Seconds { seconds: 1800, on_postflop_average: false }
+            .due(STEP, Duration::ZERO, true));
+    }
+
+    #[test]
     fn timed_checkpoint_depends_on_training_time_and_new_work() {
-        let interval = CheckpointInterval::Seconds(1800);
-        assert!(!interval.due(51_000, Duration::from_secs(1799)));
-        assert!(interval.due(STEP, Duration::from_secs(1800)));
-        assert!(!interval.due(0, Duration::from_secs(1802)));
+        let interval = CheckpointInterval::Seconds { seconds: 1800, on_postflop_average: false };
+        assert!(!interval.due(51_000, Duration::from_secs(1799), false));
+        assert!(interval.due(STEP, Duration::from_secs(1800), false));
+        assert!(!interval.due(0, Duration::from_secs(1802), false));
         // After publication/ACK the next interval starts with zero elapsed training time.
-        assert!(!interval.due(STEP, Duration::ZERO));
-        assert!(CheckpointInterval::Iterations(50_000).due(50_000, Duration::ZERO));
-        assert!(!CheckpointInterval::Iterations(50_000).due(STEP, Duration::from_secs(1800)));
+        assert!(!interval.due(STEP, Duration::ZERO, false));
+        assert!(CheckpointInterval::Iterations(50_000).due(50_000, Duration::ZERO, false));
+        assert!(!CheckpointInterval::Iterations(50_000).due(STEP, Duration::from_secs(1800), true));
     }
 
     #[test]
     fn timed_resident_requires_exactly_one_positive_interval_and_rolling() {
-        assert!(ResidentCycles::from_options(None, Some(1800), None, true).unwrap().is_some());
-        assert!(ResidentCycles::from_options(None, Some(0), None, true).is_err());
-        assert!(ResidentCycles::from_options(None, Some(1800), None, false).is_err());
-        assert!(ResidentCycles::from_options(Some(STEP), Some(1800), None, true).is_err());
+        for on_fold in [false, true] {
+            assert!(ResidentCycles::from_options(None, Some(1800), None, true, on_fold).unwrap().is_some());
+            assert!(ResidentCycles::from_options(None, Some(0), None, true, on_fold).is_err());
+            assert!(ResidentCycles::from_options(None, Some(1800), None, false, on_fold).is_err());
+            assert!(ResidentCycles::from_options(Some(STEP), Some(1800), None, true, on_fold).is_err());
+        }
+        assert!(ResidentCycles::from_options(None, None, None, true, true).is_err());
+        assert!(ResidentCycles::from_options(Some(STEP), None, None, true, true).is_err());
     }
 
     #[test]
     fn resident_checkpoints_require_rolling_and_batch_alignment() {
         for period in [0, 999, 1001, 51000] {
-            assert!(ResidentCycles::from_options(Some(period), None, None, true).is_err());
+            assert!(ResidentCycles::from_options(Some(period), None, None, true, false).is_err());
         }
-        assert!(ResidentCycles::from_options(Some(50000), None, None, false).is_err());
-        assert!(ResidentCycles::from_options(Some(50000), None, None, true).is_ok());
+        assert!(ResidentCycles::from_options(Some(50000), None, None, false, false).is_err());
+        assert!(ResidentCycles::from_options(Some(50000), None, None, true, false).is_ok());
     }
 
     #[test]
@@ -457,7 +481,7 @@ fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e
         std::fs::create_dir(&dir).unwrap();
         let ack = dir.join("ack");
         let stop = dir.join("stop");
-        let cycle = ResidentCycles::from_options(Some(STEP), None, Some(&ack), true).unwrap().unwrap();
+        let cycle = ResidentCycles::from_options(Some(STEP), None, Some(&ack), true, false).unwrap().unwrap();
         let deadline = Instant::now() + Duration::from_secs(600);
         fs::write(&ack, "2000\n").unwrap();
         assert!(cycle.await_controller(1000, &stop, deadline).is_err());

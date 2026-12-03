@@ -23,6 +23,8 @@ EXE = REPO.parents[1] / 'build/zoom8-coverage-storage-build/release/train_growth
 ROLLING_EXE = REPO.parents[1] / 'build/zoom8-rolling-v1/release/train_growth.exe'
 RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-incremental-history-v1/release/train_growth.exe'
 INCREMENTAL_RELEASE = REPO / 'experiments/zoom8-incremental-history-v1/release.json'
+FOLD_CHECKPOINT_EXE = REPO.parents[1] / 'build/zoom8-fold-checkpoint-v1/release/train_growth.exe'
+FOLD_CHECKPOINT_RELEASE = REPO / 'experiments/zoom8-fold-checkpoint-v1/release.json'
 DEFAULT_CHECKPOINT_MINUTES = 30
 # Iteration-based jobs already on disk keep their original scheduling contract.
 SAVE_INTERVAL = 50_000
@@ -332,8 +334,10 @@ def source_manifest():
 
 
 def start_background(threads=None, memory_gib=None, *, require_new=False, continuous=False,
-                     resident_checkpoints=None, checkpoint_minutes=None):
+                     resident_checkpoints=None, checkpoint_minutes=None, checkpoint_on_postflop_average=None):
     CONTROL.mkdir(exist_ok=True)
+    if checkpoint_on_postflop_average is not None and type(checkpoint_on_postflop_average) is not bool:
+        raise ValueError('翻后平均策略更新时存档的设置必须为开或关。')
     existing = active_run()
     if existing:
         if require_new:
@@ -344,6 +348,9 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
                 raise RuntimeError('当前任务线程数不同，请先保存后停止，再按新设置启动。')
         if continuous and not current.get('continuous'):
             raise RuntimeError('当前是旧的有限任务，请先保存后停止，再开始持续训练。')
+        if checkpoint_on_postflop_average is not None:
+            if read(existing/'source.json').get('checkpoint_on_postflop_average', False) != checkpoint_on_postflop_average:
+                raise RuntimeError('当前训练使用不同的存档方式。保存后停止，再按新设置启动。')
         if resident_checkpoints is not None:
             actual = read(existing/'source.json').get('resident_checkpoints', False)
             if actual != resident_checkpoints:
@@ -361,14 +368,16 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
         memory_gib = settings.get('memory_gib', 0)
     if resident_checkpoints is None:
         resident_checkpoints = continuous
+    if checkpoint_on_postflop_average is None:
+        checkpoint_on_postflop_average = resident_checkpoints and settings.get('checkpoint_on_postflop_average') is True
+    if checkpoint_on_postflop_average and not resident_checkpoints:
+        raise ValueError('翻后平均策略更新时存档仅适用于持续驻留训练。')
     if resident_checkpoints:
         if not continuous:
             raise ValueError('同进程检查点仅适用于持续训练')
         if checkpoint_minutes is None:
             checkpoint_minutes = settings.get('checkpoint_minutes', DEFAULT_CHECKPOINT_MINUTES)
         validate_checkpoint_minutes(checkpoint_minutes)
-        if not RESIDENT_EXE.is_file():
-            raise RuntimeError('定时存档训练程序未安装：'+str(RESIDENT_EXE))
     elif checkpoint_minutes is not None:
         raise ValueError('按时间存档仅适用于持续驻留训练。')
     workers = resolve_workers(threads)
@@ -381,18 +390,25 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     use_incremental = (continuous or initial_source.get('post_model', {}).get('storage') == ROLLING
                        or initial_source.get('storage_archive', {}).get('contains_incremental_frames') is True)
     executable = RESIDENT_EXE if use_incremental else EXE
+    release = INCREMENTAL_RELEASE
+    if checkpoint_on_postflop_average:
+        executable = FOLD_CHECKPOINT_EXE
+        release = FOLD_CHECKPOINT_RELEASE
     if not executable.is_file():
+        if resident_checkpoints:
+            raise RuntimeError('未找到所选存档方式的定时训练程序：'+str(executable))
         raise RuntimeError('Native Release trainer is not built')
     executable_pin = {}
     if use_incremental:
-        expected = read(INCREMENTAL_RELEASE)['train_growth.exe']
+        expected = read(release)['train_growth.exe']
         if sha(executable) != expected:
             raise ValueError('增量记录训练程序与已验证的 Release 指纹不一致。')
         executable_pin['executable_sha256'] = expected
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
     initial = initial_source['completed_boundary']
-    cadence = {} if checkpoint_minutes is None else {'checkpoint_minutes': checkpoint_minutes}
+    cadence = {} if checkpoint_minutes is None else dict(checkpoint_minutes=checkpoint_minutes,
+                                                       checkpoint_on_postflop_average=checkpoint_on_postflop_average)
     atomic(root/'source.json', dict(manifest=str(selected), workers=workers, executable=str(executable), requested_threads=threads,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    continuous=continuous,protection_only=continuous,resident_checkpoints=resident_checkpoints,
@@ -454,6 +470,9 @@ def run(root):
             continuous=bool(request.get('continuous'))
             resident = bool(request.get('resident_checkpoints'))
             minutes = request.get('checkpoint_minutes')
+            save_on_average = request.get('checkpoint_on_postflop_average', False)
+            if type(save_on_average) is not bool or (save_on_average and minutes is None):
+                raise ValueError('翻后平均策略更新时存档需要有效的定时存档设置。')
             if minutes is not None:
                 validate_checkpoint_minutes(minutes)
                 if not resident:
@@ -485,6 +504,7 @@ def run(root):
                           last_saved_manifest=str(source_file), source=str(source_file), state='loading',
                           stage='verifying_inputs', rss_peak_bytes=0, seed=seed,
                           continuous=continuous,protection_only=protection_only,checkpoint_minutes=minutes,
+                          checkpoint_on_postflop_average=save_on_average,
                           target_iteration=target,target_mode=('continuous' if continuous else
                               'fixed' if target<100000000 else 'until_stop_or_resource_limit'),
                           rss_limit_bytes=rss_limit, save_watermark_bytes=save_watermark,
@@ -492,7 +512,7 @@ def run(root):
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=seed,target_iteration=target,deadline=deadline,
                    continuous=continuous,protection_only=protection_only,resident_checkpoints=resident,
-                   checkpoint_minutes=minutes,
+                   checkpoint_minutes=minutes, checkpoint_on_postflop_average=save_on_average,
                    capacity_policy=('lossless-native-admission-host-floor-only-v1' if continuous else
                                     'lossless-independent-index-from-memory-budget-v1'),
                    initial_capacity_plan=request['capacity_plan'], rss_limit=None if protection_only else rss_limit, available_floor=4*GIB,
@@ -566,6 +586,8 @@ def run(root):
                         command.extend(['--resident-checkpoint-every', str(SAVE_INTERVAL)])
                     else:
                         command.extend(['--resident-checkpoint-seconds', str(minutes*60)])
+                        if save_on_average:
+                            command.append('--checkpoint-on-postflop-average')
                     command.extend(['--resident-ack', str(ack)])
                 status.update(sessions=index, state='loading', stage='verifying_inputs',
                               capacity_plan=capacity, geometry_verified=False,

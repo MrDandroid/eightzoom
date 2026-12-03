@@ -1,0 +1,16 @@
+{"wall_s": 0.08893309999257326, "estimated_available_workers": 20, "event": "live-runtime", "requested_threads": 1, "workers": 1}
+{"wall_s": 0.0889776999829337, "event": "live-stage", "stage": "verifying_inputs"}
+{"wall_s": 0.19357280002441257, "event": "live-stage", "stage": "loading_buckets"}
+{"wall_s": 0.5138461000169627, "event": "live-stage", "stage": "loading_checkpoint"}
+{"wall_s": 0.7363810000242665, "allocation_slots": 67108864, "event": "live-geometry", "index_capacity": 47934902, "index_max_infosets": 33554432, "infosets": 3668003, "used_slots": 13155015}
+{"wall_s": 0.7364286999800242, "event": "live-stage", "stage": "restoring_average"}
+{"wall_s": 0.8391839999821968, "event": "live-stage", "stage": "restoring_history"}
+{"wall_s": 0.8547703999793157, "cache_limit_bytes": 16777216, "event": "live-history", "format": "zoom8-segmented-temporal-f32-v1", "frames": 30, "window_frames": 16}
+{"wall_s": 0.8547904000151902, "event": "live-stage", "stage": "initializing_capture_cache"}
+{"wall_s": 0.8549476999905892, "event": "live-stage", "stage": "training"}
+{"wall_s": 0.8549531999742612, "event": "checkpoint-clock-started", "interval_seconds": 1800}
+{"wall_s": 1.145610100007616, "boundary": 31000, "event": "incremental-history-frame", "full": true, "recorded_rows": 377475, "source_rows": 1836679}
+{"wall_s": 1.14625160000287, "boundary": 31000, "capacity": 67108864, "event": "growth-boundary", "index_capacity": 47934902, "infosets": 3778549, "native_nodes_local": 222621, "post_snapshots": 3, "seconds": 0.2908714, "seed": 11, "snapshot_bytes": 5286844, "snapshot_total": 60883469, "updates": [48739, 23174, 10292, 5705], "used_slots": 13532501, "visits": [157741, 43858, 14137, 6885]}
+{"wall_s": 1.1462936999741942, "archive_s": 0.0115146, "average_fold_s": 0.0, "boundary": 31000, "capture_s": 0.1804887, "event": "batch-profile", "other_s": 0.0001136, "traversal_s": 0.0988586}
+{"wall_s": 1.1463063000119291, "event": "live-stage", "stage": "saving_checkpoint"}
+{"wall_s": 2.221880799974315, "awaiting_ack": false, "boundary": 31000, "event": "live-checkpoint", "manifest": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-fold-checkpoint-small-v1\\tmpmus_kbvz\\single-restart\\manifest-31000.json"}

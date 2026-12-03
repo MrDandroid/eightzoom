@@ -1,0 +1,95 @@
+{
+  "source_sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+  "exe_sha256": "4269131a8c7c8a7d2b9c819876c82a06cbed66224ec6c5d73b5f5a2e2bddc4a6",
+  "geometry": {
+    "format": "zoom8-lossless-live-capacity-v1",
+    "allocation_slots": 925566935,
+    "index_max_infosets": 300562568,
+    "index_capacity": 429375097,
+    "array_bytes": 18253610964,
+    "index_sizing": "one_new_row_per_remaining_slot",
+    "planned_bytes": 22548578260,
+    "budget_bytes": 22548578304,
+    "estimated_peak_bytes": 25176037744,
+    "estimated_peak_is_stop_limit": false,
+    "source_infosets": 244561028,
+    "source_used_slots": 681111171,
+    "arena_save_slots": 694175201,
+    "index_save_infosets": 257625058,
+    "allowances": {
+      "history_bytes": 2164260864,
+      "worker_bytes": 1342177280,
+      "io_ui_bytes": 402653184,
+      "growth_margin_bytes": 1073741824,
+      "capture_structure_bytes": 1939593628,
+      "native_minimum_extra_bytes": 0
+    },
+    "guaranteed_peak_bound": false,
+    "history_storage": "segmented",
+    "history_cache_bytes": 16777216,
+    "note": "保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控"
+  },
+  "start": 2009000,
+  "end": 2020000,
+  "seed": 11,
+  "workers": 20,
+  "fold": {
+    "timing": {
+      "wall_seconds": 496.8068565999856,
+      "phases_seconds": {
+        "launch": 4.996344899991527,
+        "verifying_inputs": 0.10178510000696406,
+        "loading_buckets": 5.137964099994861,
+        "loading_checkpoint": 35.320386000035796,
+        "restoring_average": 18.8150336999679,
+        "restoring_history": 104.91158690000884,
+        "initializing_capture_cache": 1.4299992471933365e-05,
+        "training": 7.461367999960203,
+        "saving_checkpoint": 320.06237360002706
+      },
+      "batches": 11,
+      "min_available_ram": 6534492160,
+      "peak_working_set": 20645883904
+    },
+    "saves": [
+      2010000,
+      2020000
+    ],
+    "folds": [
+      2010000,
+      2020000
+    ],
+    "checkpoint_raw_and_sum_bytes": 25214958416,
+    "new_history_segment_bytes": 958310511,
+    "verified_all_published_payloads": true
+  },
+  "timed": {
+    "timing": {
+      "wall_seconds": 333.81441130000167,
+      "phases_seconds": {
+        "launch": 4.865083800046705,
+        "verifying_inputs": 0.9125629999907687,
+        "loading_buckets": 5.005231299961451,
+        "loading_checkpoint": 35.24667370005045,
+        "restoring_average": 18.332811999949627,
+        "restoring_history": 104.32494990003761,
+        "initializing_capture_cache": 1.379998866468668e-05,
+        "training": 5.631191599997692,
+        "saving_checkpoint": 159.4958921999787
+      },
+      "batches": 11,
+      "min_available_ram": 6885003264,
+      "peak_working_set": 20387049472
+    },
+    "saves": [
+      2020000
+    ],
+    "folds": [
+      2010000,
+      2020000
+    ],
+    "checkpoint_raw_and_sum_bytes": 12634149530,
+    "new_history_segment_bytes": 481278958,
+    "verified_all_published_payloads": true
+  }
+}

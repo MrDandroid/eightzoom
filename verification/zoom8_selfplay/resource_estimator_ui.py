@@ -28,6 +28,7 @@ class EstimatorWindow:
         if type(minutes) is not int or minutes < 1:
             minutes = DEFAULT_CHECKPOINT_MINUTES
         self.checkpoint_minutes = tk.StringVar(root, str(minutes))
+        self.checkpoint_on_postflop_average = tk.BooleanVar(root, settings.get('checkpoint_on_postflop_average') is True)
         self.progress_panel = None
         self.variables = {f.name: tk.StringVar(root, str(getattr(config, f.name))) for f in fields(Config)}
         root.title('eightzoom · 训练控制台')
@@ -75,7 +76,10 @@ class EstimatorWindow:
         ttk.Label(left, text='自动存档间隔（分钟）').pack(anchor='w')
         self.checkpoint_entry = ttk.Entry(left, textvariable=self.checkpoint_minutes)
         self.checkpoint_entry.pack(fill='x', pady=(6, 4))
-        ttk.Label(left, text='保留最近两代存档，保存后继续训练。\n可在进度页另存里程碑。', foreground='#596579').pack(anchor='w', pady=(0, 8))
+        self.fold_checkpoint_button = ttk.Checkbutton(left, text='翻后平均策略更新时也存档（Sharingan）',
+                                                      variable=self.checkpoint_on_postflop_average)
+        self.fold_checkpoint_button.pack(anchor='w')
+        ttk.Label(left, text='自动保留最近两代，可在进度页另存里程碑。', foreground='#596579').pack(anchor='w', pady=(0, 4))
         self.calculate_button = ttk.Button(left, text='仅估算（不启动）', command=self.calculate)
         self.calculate_button.pack(fill='x', pady=(8, 8))
         self.start_button = ttk.Button(left, text='估算并开始 / 继续训练', command=self.start_training, style='Accent.TButton')
@@ -217,7 +221,8 @@ class EstimatorWindow:
             if interval < 1:
                 raise ValueError('自动存档间隔请填写正整数，单位为分钟。')
             run = start_background(int(self.variables['threads'].get()), continuous=True,
-                                   checkpoint_minutes=interval)
+                                   checkpoint_minutes=interval,
+                                   checkpoint_on_postflop_average=self.checkpoint_on_postflop_average.get())
         except (OSError, ValueError, RuntimeError) as exc:
             self.status.set('训练未启动：'+str(exc))
             return

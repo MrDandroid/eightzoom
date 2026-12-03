@@ -221,7 +221,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         with patch('verification.zoom8_selfplay.live_training.start_background', return_value=Path('dummy')) as start, \
                 patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'):
             self.window.start_button.invoke()
-        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30)
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30, checkpoint_on_postflop_average=False)
         self.assertEqual(self.window.notebook.select(), str(self.window.progress_tab))
         import tkinter as tk
         self.assertFalse(any(isinstance(child,tk.Toplevel) for child in self.root.winfo_children()))
@@ -236,7 +236,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
                 patch.object(self.window, 'calculate') as calculate:
             self.window.start_button.invoke()
         calculate.assert_not_called()
-        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30)
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30, checkpoint_on_postflop_average=False)
 
     def test_old_memory_setting_does_not_limit_or_block_continuous_start(self):
         from pathlib import Path
@@ -246,7 +246,7 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
                 patch('verification.zoom8_selfplay.live_training.start_background',return_value=Path('dummy')) as start, \
                 patch('verification.zoom8_selfplay.training_progress.TrainingProgressPanel'):
             self.window.start_button.invoke()
-        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30)
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=30, checkpoint_on_postflop_average=False)
         self.assertEqual(self.window.report['owned_process_budget_bytes'],24*1024**3)
 
     def test_checkpoint_interval_is_visible_editable_and_sent_as_minutes(self):
@@ -257,7 +257,8 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         self.root.deiconify()
         self.root.update()
         self.assertTrue(hasattr(w, 'checkpoint_entry'), 'missing main-window autosave field')
-        for widget in (w.checkpoint_entry, w.calculate_button, w.start_button, w.copy_button):
+        self.assertTrue(hasattr(w, 'fold_checkpoint_button'))
+        for widget in (w.checkpoint_entry, w.fold_checkpoint_button, w.calculate_button, w.start_button, w.copy_button):
             self.assertTrue(widget.winfo_viewable())
             self.assertGreaterEqual(widget.winfo_height(), widget.winfo_reqheight())
             bottom = widget.winfo_rooty() + widget.winfo_height()
@@ -265,26 +266,29 @@ class ResourceEstimatorGuiTests(unittest.TestCase):
         self.assertEqual(w.checkpoint_entry.get(), '30')
         w.checkpoint_entry.delete(0, 'end')
         w.checkpoint_entry.insert(0, '7')
+        w.fold_checkpoint_button.invoke()
         run = self.settings_path.parent
         (run/'status.json').write_text(json.dumps(dict(
             state='training', stage='training', continuous=True,
-            checkpoint_minutes=7, next_autosave_time=time.time()+420)), encoding='utf-8')
+            checkpoint_minutes=7, checkpoint_on_postflop_average=True, next_autosave_time=time.time()+420)), encoding='utf-8')
         with patch('verification.zoom8_selfplay.live_training.start_background', return_value=run) as start:
             w.start_button.invoke()
-        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=7)
+        start.assert_called_once_with(0, continuous=True, checkpoint_minutes=7, checkpoint_on_postflop_average=True)
         self.root.update()
         self.assertTrue(w.progress_panel.output.winfo_viewable())
-        self.assertIn('距下次自动存档', w.progress_panel.output.get('1.0', 'end'))
+        self.assertIn('翻后平均策略更新', w.progress_panel.output.get('1.0', 'end'))
+        self.assertIn('距定时存档', w.progress_panel.output.get('1.0', 'end'))
 
     def test_reopening_reads_saved_checkpoint_interval(self):
         import tkinter as tk
         from .resource_estimator import Config, BUCKETS
         from .resource_estimator_ui import EstimatorWindow
-        self.settings_path.write_text('{"checkpoint_minutes": 13}', encoding='utf-8')
+        self.settings_path.write_text('{"checkpoint_minutes": 13, "checkpoint_on_postflop_average": true}', encoding='utf-8')
         second = tk.Toplevel(self.root)
         window = EstimatorWindow(second, Config(), BUCKETS)
         self.assertTrue(hasattr(window, 'checkpoint_minutes'))
         self.assertEqual(window.checkpoint_minutes.get(), '13')
+        self.assertTrue(window.checkpoint_on_postflop_average.get())
 
     def test_bad_interval_blocks_training_only_and_keeps_multi_model_message(self):
         from unittest.mock import patch

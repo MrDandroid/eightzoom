@@ -44,13 +44,17 @@ def progress_text(s):
         lines.insert(0,'持续训练：无总时间或迭代上限；触及保护线或手动停止时结束。')
         lines.insert(1,'保护线：系统可用内存保留4GiB；磁盘保留50GiB。')
         if s.get('checkpoint_minutes'):
-            lines.insert(2, f"自动存档间隔：{s['checkpoint_minutes']} 分钟")
+            on_average = s.get('checkpoint_on_postflop_average', False)
+            policy = (f"翻后平均策略更新时存档，最长训练间隔 {s['checkpoint_minutes']} 分钟"
+                      if on_average else f"自动存档间隔：{s['checkpoint_minutes']} 分钟")
+            lines.insert(2, policy)
             deadline = s.get('next_autosave_time')
             if s.get('state') == 'training' and deadline and not s.get('stop_requested'):
                 remaining = math.ceil(deadline - time.time())
                 if remaining > 0:
                     minutes, seconds = divmod(remaining, 60)
-                    lines.insert(3, f'距下次自动存档：约 {minutes} 分 {seconds:02d} 秒')
+                    countdown = '距定时存档' if on_average else '距下次自动存档'
+                    lines.insert(3, f'{countdown}：约 {minutes} 分 {seconds:02d} 秒')
                 else:
                     lines.insert(3, '已到自动存档时间，等待当前训练批次完成。')
         elif s.get('next_autosave_boundary') and s.get('state') in live.ACTIVE:
