@@ -1,0 +1,37 @@
+{
+  "source": "E:\\eightzoom\\outputs\\zoom8-live-training-campaign-zoom8-live-training-campaign-1796225237368916200-11-1400000\\model\\manifest-1400000.json",
+  "manifest_sha256": "de4c71a961a545235ccc7ce0120be791356534a1e1934d0d87f8cf8dc32b2a10",
+  "source_iteration": 1400000,
+  "workers": 20,
+  "capacity": {
+    "format": "zoom8-lossless-live-capacity-v1",
+    "allocation_slots": 710530083,
+    "index_max_infosets": 263110589,
+    "index_capacity": 375872270,
+    "array_bytes": 14817123508,
+    "planned_bytes": 19112090804,
+    "budget_bytes": 22531960832,
+    "estimated_peak_bytes": 21400075424,
+    "estimated_peak_is_stop_limit": false,
+    "source_infosets": 175407059,
+    "source_used_slots": 497371058,
+    "arena_save_slots": 532897562,
+    "index_save_infosets": 225523362,
+    "allowances": {
+      "history_bytes": 2164260864,
+      "worker_bytes": 1342177280,
+      "io_ui_bytes": 402653184,
+      "growth_margin_bytes": 1073741824,
+      "capture_structure_bytes": 1600118764,
+      "native_minimum_extra_bytes": 0
+    },
+    "guaranteed_peak_bound": false,
+    "history_storage": "segmented",
+    "history_cache_bytes": 16777216,
+    "note": "保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控"
+  },
+  "cycle": 50000,
+  "cycles": 2,
+  "ram_floor": 4294967296,
+  "disk_floor": 53687091200
+}

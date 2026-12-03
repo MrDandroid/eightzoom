@@ -1,0 +1,25 @@
+{
+  "iterations": 100000,
+  "exe_sha256": "08147d1a81063680d4dd4ddb3190ccc9055997c9aea4f648601445776853d446",
+  "wall_seconds": 507.16438189998735,
+  "durable_iterations_per_hour": 709829.0275262112,
+  "calls": [
+    {
+      "wall_seconds": 507.16438189998735,
+      "phases_seconds": {
+        "launch": 3.790547600015998,
+        "verifying_inputs": 0.5982762000057846,
+        "loading_buckets": 3.56584950000979,
+        "loading_checkpoint": 24.077410899975803,
+        "restoring_average": 13.608755499997642,
+        "restoring_history": 37.63742980000097,
+        "initializing_capture_cache": 1.68831689999206,
+        "training": 246.91517589997966,
+        "saving_checkpoint": 175.28261960000964
+      },
+      "batches": 100,
+      "min_available_ram": 10394079232,
+      "peak_working_set": 16494772224
+    }
+  ]
+}

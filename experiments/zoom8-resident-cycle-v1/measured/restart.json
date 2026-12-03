@@ -1,0 +1,42 @@
+{
+  "iterations": 100000,
+  "exe_sha256": "4b87df1d9bc9d14889d0b8815ce81fbfa43b26518198e616b0c53bbc8be0a8d8",
+  "wall_seconds": 642.7505052999477,
+  "durable_iterations_per_hour": 560092.9085726683,
+  "calls": [
+    {
+      "wall_seconds": 327.2386942000012,
+      "phases_seconds": {
+        "launch": 3.7814033000031486,
+        "verifying_inputs": 0.5937473999802023,
+        "loading_buckets": 3.651304099999834,
+        "loading_checkpoint": 25.702708000026178,
+        "restoring_average": 14.166048899991438,
+        "restoring_history": 42.78435259999242,
+        "initializing_capture_cache": 1.8203984000138007,
+        "training": 120.4679163999972,
+        "saving_checkpoint": 114.27081509999698
+      },
+      "batches": 50,
+      "min_available_ram": 10659164160,
+      "peak_working_set": 16120684544
+    },
+    {
+      "wall_seconds": 315.5118110999465,
+      "phases_seconds": {
+        "launch": 3.8122999999905005,
+        "verifying_inputs": 0.5208133999840356,
+        "loading_buckets": 3.8038686999934725,
+        "loading_checkpoint": 11.52183949999744,
+        "restoring_average": 4.534628599998541,
+        "restoring_history": 43.13414989999728,
+        "initializing_capture_cache": 1.7740372000262141,
+        "training": 122.71199149999302,
+        "saving_checkpoint": 123.69818229996599
+      },
+      "batches": 50,
+      "min_available_ram": 10491199488,
+      "peak_working_set": 16361136128
+    }
+  ]
+}

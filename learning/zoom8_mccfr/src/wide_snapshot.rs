@@ -105,7 +105,7 @@ fn read_payload(f: &File, mut offset: u64, sums: &mut [u64]) -> io::Result<()> {
     Ok(())
 }
 
-fn write_header(w: &mut impl Write, used: &[u64], next: Option<u64>) -> io::Result<()> {
+fn write_header(w: &mut (impl Write + ?Sized), used: &[u64], next: Option<u64>) -> io::Result<()> {
     w.write_all(MAGIC)?;
     let count = (used.len() as u64)
         .checked_add(u64::from(next.is_some()))
@@ -122,7 +122,7 @@ fn write_header(w: &mut impl Write, used: &[u64], next: Option<u64>) -> io::Resu
     )
 }
 
-fn write_payload(w: &mut impl Write, sums: &[u64]) -> io::Result<()> {
+fn write_payload(w: &mut (impl Write + ?Sized), sums: &[u64]) -> io::Result<()> {
     let mut bytes = Vec::with_capacity(sums.len().min(IO_SLOTS) * 8);
     for chunk in sums.chunks(IO_SLOTS) {
         bytes.clear();
@@ -247,6 +247,12 @@ impl ResidentSnapshots {
     }
     pub fn save(&self, path: &Path) -> io::Result<()> {
         write_snapshot(path, |w| {
+            write_header(w, &self.used, None)?;
+            write_payload(w, &self.sums)
+        })
+    }
+    pub fn save_verified(&self, path: &Path) -> io::Result<String> {
+        crate::io::verified_file(path, |w| {
             write_header(w, &self.used, None)?;
             write_payload(w, &self.sums)
         })

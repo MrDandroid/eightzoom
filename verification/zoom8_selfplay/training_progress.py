@@ -25,6 +25,7 @@ REASONS = dict(user_stop='按你的要求停止', capacity_save_watermark='当�
                owned_rss_above14GiB='触及14GiB进程内存保护线', available_ram_below4GiB='系统可用内存不足4GiB',
                disk_below80GiB='磁盘剩余空间不足80GiB', target_reached='达到本次迭代上限')
 REASONS.update(disk_below50GiB='磁盘剩余空间触及50GiB保护线',
+               resident_ack_timeout='检查点已保存，等待控制器确认超时',
                memory_restore_protection='按系统4GiB可用内存保护，下一段无法安全恢复和扩容；最近完整进度已保留',
                disk_checkpoint_reserve50GiB='下一份检查点可能挤占50GiB磁盘安全余量，已保留最近完整进度')
 

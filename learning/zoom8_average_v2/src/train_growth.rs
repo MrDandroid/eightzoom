@@ -35,7 +35,103 @@ fn write(p:&Path,v:&Value)->Result<(),String>{let mut f=OpenOptions::new().write
 fn path(p:&Path)->Result<PathBuf,String>{fs::canonicalize(p).map_err(|e|e.to_string())}
 fn schedule()->Schedule{Schedule{discount_interval:1000,lcfr_until:10000,prune_after:5000,prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000}}
 fn native<'a,B:Bucketer>(game:GameConfig,sizing:BetSizing,b:&'a B,store:Store,seed:u64,deadline:Instant)->Trainer<'a,B>{let mut t=Trainer::with_store(game,sizing,schedule(),b,store,seed);t.batch_size=STEP;t.atomic_regret_updates=true;t.snapshot_after=10000;t.snapshot_every=10000;t.deadline=Some(deadline);t}
-fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool,rolling:bool)->Result<Value,String>{
+fn save_payload<B: Bucketer>(
+    run: &Path, m: &mut Value, t: &Trainer<B>, post: &ResidentSnapshots, profile: &Profile,
+    disk: Option<&mut disk_history::Writer>, packed: Option<&mut Builder>, target: u64,
+    from_boundary: u64, live: bool, rolling: bool, resident: bool,
+    allocation: usize, index: usize, temporal: bool,
+) -> Result<PathBuf, String> {
+    stage(live,"saving_checkpoint");
+    let dir=run.join(format!("checkpoint-{target}"));fs::create_dir(&dir).map_err(|e|e.to_string())?;
+    let raw = dir.join("raw.bin");
+    let raw_sha = if resident {
+        zoom8_mccfr::io::save_verified(&t.store, &raw).map_err(|e| e.to_string())?
+    } else {
+        zoom8_mccfr::io::save(&t.store, &raw).map_err(|e| e.to_string())?;
+        sha(&raw)?
+    };
+    let sums = dir.join("snapshots.sum");
+    let sum_sha = if resident {
+        post.save_verified(&sums).map_err(|e| e.to_string())?
+    } else {
+        post.save(&sums).map_err(|e| e.to_string())?;
+        sha(&sums)?
+    };
+    if rolling {
+        // Each rolling manifest authenticates its own recovery generation.
+        m["parent_raw_sha256"] = m["raw_proofs"][from_boundary.to_string()]["sha256"].clone();
+        m["raw_proofs"] = json!({});
+    }
+    m["raw_proofs"][target.to_string()]=json!({"boundary":target,"path":path(&raw)?,"sha256":raw_sha});
+    m["post_sums"]=json!({"path":path(&sums)?,"sha256":sum_sha});
+    m["completed_boundary"]=json!(target);
+    m["last_session"]=json!({"resume_from":from_boundary,"additional_iterations":target-from_boundary,"allocation_slots":allocation,"temporal":temporal});
+    if live{m["last_session"]["workers"]=json!(rayon::current_num_threads());m["last_session"]["index_max_infosets"]=json!(index);}
+    if let Some(b)=packed{
+        let file=dir.join("preflop.pack");let stats=b.save_new(&file)?;
+        let verified=Archive::load(&file,&profile,4*1024*1024*1024)?;
+        for(i,s)in m["snapshots"].as_array().ok_or("snapshots")?.iter().enumerate(){if verified.frame_sha(i)!=s["sha256"].as_str(){return Err("saved archive source differs".into());}}
+        verified.verify_prefix(verified.frame_count())?;
+        m["storage_archive"]=json!({"path":path(&file)?,"sha256":sha(&file)?,"format":"zoom8-lossless-temporal-f32-v1","verified_snapshots":target/STEP,"physical_bytes":stats.bytes});
+    }
+    if let Some(w)=disk{
+        let file=dir.join("preflop.history.json");let stats=w.save_new(&file)?;let digest=sha(&file)?;
+        let r=disk_history::Reader::open(&file,&digest,&profile,disk_history::CACHE_BYTES)?;
+        for(i,s)in m["snapshots"].as_array().ok_or("snapshots")?.iter().enumerate(){if r.frame_sha(i)!=s["sha256"].as_str(){return Err("disk history source lineage differs".into())}}
+        m["storage_archive"]=json!({"path":path(&file)?,"sha256":digest,"format":disk_history::FORMAT,"verified_snapshots":target/STEP,"physical_bytes":stats.physical_bytes,"segments":stats.segments,"cache_limit_bytes":disk_history::CACHE_BYTES,"window_frames":disk_history::WINDOW});
+    }
+    Ok(dir)
+}
+
+fn publish(run: &Path, boundary: u64, manifest: &Value) -> Result<(), String> {
+    write(&run.join(format!("manifest-{boundary}.json")), manifest)?;
+    let next = run.join("manifest.next.json");
+    write(&next, manifest)?;
+    fs::rename(next, run.join("manifest.json")).map_err(|e| e.to_string())
+}
+
+fn rolling_model(dir: &Path, target: u64, manifest: &mut Value) -> Result<(), String> {
+    let mut lock = File::create_new(dir.join("retention.lock")).map_err(|e| e.to_string())?;
+    lock.write_all(b"1").and_then(|_| lock.sync_all()).map_err(|e| e.to_string())?;
+    manifest["post_model"] = json!({"storage":"derive-from-raw-and-sums-v1","verified_native_boundary":target,"scope":"postflop only"});
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+struct ResidentCycles<'a> { period: u64, ack: Option<&'a Path> }
+
+impl ResidentCycles<'_> {
+    fn check(self, rolling: bool) -> Result<(), String> {
+        if !rolling || self.period == 0 || self.period % STEP != 0 || self.period > 50_000 {
+            return Err("resident checkpoints require rolling mode and a 1000-aligned interval up to 50000".into());
+        }
+        Ok(())
+    }
+
+    fn await_controller(&self, boundary: u64, stop: &Path, deadline: Instant) -> Result<Option<&'static str>, String> {
+        let Some(ack) = self.ack else { return Ok(None) };
+        let start = Instant::now();
+        loop {
+            if stop.exists() { return Ok(Some("user_stop")); }
+            if Instant::now() + Duration::from_secs(300) >= deadline { return Ok(Some("checkpoint_window")); }
+            if start.elapsed() >= Duration::from_secs(60) { return Ok(Some("resident_ack_timeout")); }
+            match File::open(ack) {
+                Ok(f) => {
+                    let mut bytes = Vec::new();
+                    f.take(128).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+                    let confirmed: u64 = serde_json::from_slice(&bytes).map_err(|e| format!("invalid checkpoint ACK: {e}"))?;
+                    if confirmed == boundary { return Ok(None); }
+                    if confirmed > boundary { return Err("future checkpoint ACK".into()); }
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e.to_string()),
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    }
+}
+
+fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool,rolling:bool,cycles:Option<ResidentCycles>)->Result<Value,String>{
     stage(live.is_some(),"verifying_inputs");
     let mut config=read(template)?;config["seed"]=json!(seed);
     let game:GameConfig=serde_json::from_value(config["game"].clone()).map_err(|e|e.to_string())?;
@@ -56,7 +152,7 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     let mut m=if resume{read(&run.join("manifest.json"))?}else{json!({"format":"zoom8-lazy-growth-v1","seed":seed,"game":game,"sizing":sizing,"information_mode":"legacy","native_config_sha256":config_sha,"bucket_sha256":config["bucket_sha256"],"snapshot_every":STEP,"snapshots":[],"completed_boundary":0,"raw_proofs":{},"post_model":null,"snapshot_bytes":0})};
     if m["seed"]!=seed||m["native_config_sha256"]!=config_sha||m["format"]!="zoom8-lazy-growth-v1"{return Err("resume manifest identity mismatch".into());}
     let mut completed=m["completed_boundary"].as_u64().ok_or("boundary")?;
-    let from_boundary=completed;
+    let mut from_boundary=completed;
     if completed>target{return Err("resume beyond target".into());}
     if m.get("storage_archive").is_some()&&!temporal{return Err("packed checkpoint requires explicit --temporal".into());}
     if !temporal{for s in m["snapshots"].as_array().ok_or("snapshot list")?{if sha(Path::new(s["path"].as_str().ok_or("snapshot path")?))?!=s["sha256"].as_str().ok_or("snapshot SHA")?{return Err("snapshot changed".into());}}}
@@ -103,11 +199,12 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     stage(live.is_some(),"initializing_capture_cache");
     let mut capture_cache=if live.is_some(){Some(CaptureCache::new(&t)?)}else{None};
     stage(live.is_some(),"training");
+    loop {
     while completed<target{
         if let Some(stop)=live{
             let reason=capacity_reason(stop.exists(),t.store.used_slots(),t.store.capacity()as u64,t.store.infosets(),t.store.index_capacity())
                 .or_else(||(Instant::now()+Duration::from_secs(300)>=deadline).then_some("checkpoint_window"))
-                .or_else(||(completed-from_boundary>=50_000).then_some("periodic_checkpoint"));
+                .or_else(||(completed-from_boundary >= cycles.map_or(50_000, |c| c.period)).then_some("periodic_checkpoint"));
             if let Some(reason)=reason{m["live_stop_reason"]=json!(reason);break;}
         }
         if Instant::now()>=deadline{return Err("growth deadline".into());}
@@ -127,46 +224,41 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         // Same native10k restart as the frozen seed11 predecessor.
         if end==10000&&end<target{let tmp=run.join("restart-10000.bin");zoom8_mccfr::io::save(&t.store,&tmp).map_err(|e|e.to_string())?;drop(capture_cache.take());drop(t);let s=zoom8_mccfr::io::load_with_fixed_geometry(&tmp,allocation,index).map_err(|e|e.to_string())?;t=native(serde_json::from_value(m["game"].clone()).map_err(|e|e.to_string())?,serde_json::from_value(m["sizing"].clone()).map_err(|e|e.to_string())?,&tables,s,seed,deadline);offset=10000;if live.is_some(){capture_cache=Some(CaptureCache::new(&t)?);}}
     }
-    drop(capture_cache);
     if live.is_some()&&completed==from_boundary{return Ok(m);}
-    let target=completed;
-    stage(live.is_some(),"saving_checkpoint");
-    let dir=run.join(format!("checkpoint-{target}"));fs::create_dir(&dir).map_err(|e|e.to_string())?;
-    let raw=dir.join("raw.bin");zoom8_mccfr::io::save(&t.store,&raw).map_err(|e|e.to_string())?;
-    let sums=dir.join("snapshots.sum");post.save(&sums).map_err(|e|e.to_string())?;
-    let raw_sha=sha(&raw)?;
-    if rolling {
-        // Each rolling manifest authenticates its own recovery generation.
-        m["parent_raw_sha256"] = m["raw_proofs"][from_boundary.to_string()]["sha256"].clone();
-        m["raw_proofs"] = json!({});
+    if cycles.is_none() {
+        drop(capture_cache.take());
     }
-    m["raw_proofs"][target.to_string()]=json!({"boundary":target,"path":path(&raw)?,"sha256":raw_sha});
-    m["post_sums"]=json!({"path":path(&sums)?,"sha256":sha(&sums)?});
-    m["completed_boundary"]=json!(target);
-    m["last_session"]=json!({"resume_from":from_boundary,"additional_iterations":target-from_boundary,"allocation_slots":allocation,"temporal":temporal});
-    if live.is_some(){m["last_session"]["workers"]=json!(rayon::current_num_threads());m["last_session"]["index_max_infosets"]=json!(index);}
-    if let Some(b)=packed.as_mut(){
-        let file=dir.join("preflop.pack");let stats=b.save_new(&file)?;
-        let verified=Archive::load(&file,&profile,4*1024*1024*1024)?;
-        for(i,s)in m["snapshots"].as_array().ok_or("snapshots")?.iter().enumerate(){if verified.frame_sha(i)!=s["sha256"].as_str(){return Err("saved archive source differs".into());}}
-        verified.verify_prefix(verified.frame_count())?;
-        m["storage_archive"]=json!({"path":path(&file)?,"sha256":sha(&file)?,"format":"zoom8-lossless-temporal-f32-v1","verified_snapshots":target/STEP,"physical_bytes":stats.bytes});
+    let dir = save_payload(run, &mut m, &t, &post, &profile, disk.as_mut(), packed.as_mut(),
+        completed, from_boundary, live.is_some(), rolling, cycles.is_some(), allocation, index, temporal)?;
+    if let Some(cycle) = cycles {
+        if post.count() as u64 != completed / 10000 { return Err("resident snapshot count mismatch".into()); }
+        rolling_model(&dir, completed, &mut m)?;
+        publish(run, completed, &m)?;
+        let regular = completed < target && m["live_stop_reason"] == "periodic_checkpoint";
+        eprintln!("{}", json!({"event":"live-checkpoint", "boundary":completed,
+            "manifest":run.join(format!("manifest-{completed}.json")), "awaiting_ack":regular && cycle.ack.is_some()}));
+        if !regular { return Ok(m); }
+        if let Some(reason) = cycle.await_controller(completed, live.expect("validated live mode"), deadline)? {
+            m["live_stop_reason"] = json!(reason);
+            return Ok(m);
+        }
+        from_boundary = completed;
+        m.as_object_mut().unwrap().remove("live_stop_reason");
+        stage(true, "training");
+        continue;
     }
-    if let Some(w)=disk.as_mut(){
-        let file=dir.join("preflop.history.json");let stats=w.save_new(&file)?;let digest=sha(&file)?;
-        let r=disk_history::Reader::open(&file,&digest,&profile,disk_history::CACHE_BYTES)?;
-        for(i,s)in m["snapshots"].as_array().ok_or("snapshots")?.iter().enumerate(){if r.frame_sha(i)!=s["sha256"].as_str(){return Err("disk history source lineage differs".into())}}
-        m["storage_archive"]=json!({"path":path(&file)?,"sha256":digest,"format":disk_history::FORMAT,"verified_snapshots":target/STEP,"physical_bytes":stats.physical_bytes,"segments":stats.segments,"cache_limit_bytes":disk_history::CACHE_BYTES,"window_frames":disk_history::WINDOW});
-    }
+    let target = completed;
+    let raw = dir.join("raw.bin");
+    let sums = dir.join("snapshots.sum");
     drop(disk);drop(packed);
     drop(t);drop(post);drop(tables);
     if rolling {
-        File::create_new(dir.join("retention.lock")).and_then(|mut f|f.write_all(b"1")).map_err(|e|e.to_string())?;
+
         // Exercise the restore readers before the controller may retire an old generation.
         let restored = zoom8_mccfr::io::load(&raw,0,0).map_err(|e|e.to_string())?;
         let restored_sums = ResidentSnapshots::load(&restored,Some(&sums)).map_err(|e|e.to_string())?;
         if restored_sums.count() as u64 != target/10000 {return Err("rolling restore snapshot count mismatch".into());}
-        m["post_model"] = json!({"storage":"derive-from-raw-and-sums-v1","verified_native_boundary":target,"scope":"postflop only"});
+        rolling_model(&dir, target, &mut m)?;
     } else {
         // Export only a loaded copy, preserving all live training regrets.
         stage(live.is_some(),"exporting_average");
@@ -174,19 +266,22 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
         let report=zoom8_mccfr::wide_snapshot::export_average_in_place(&copy,Some(&sums)).map_err(|e|e.to_string())?;
         let avg=dir.join("average.bin");zoom8_mccfr::io::save(&copy,&avg).map_err(|e|e.to_string())?;
         let avg_sha=sha(&avg)?;
-        write(&dir.join("average.bin.meta.json"),&json!({"format":"zoom8-growth-native-average-v1","iteration":target,"snapshot_count":target/10000,"checkpoint_sha256":raw_sha,"model_sha256":avg_sha,"config_sha256":config_sha,"export":report,"information_mode":"legacy"}))?;
+        write(&dir.join("average.bin.meta.json"),&json!({"format":"zoom8-growth-native-average-v1","iteration":target,"snapshot_count":target/10000,"checkpoint_sha256":m["raw_proofs"][target.to_string()]["sha256"],"model_sha256":avg_sha,"config_sha256":config_sha,"export":report,"information_mode":"legacy"}))?;
         m["post_model"]=json!({"path":path(&avg)?,"sha256":avg_sha,"verified_native_boundary":target,"scope":"postflop only"});
     }
-    write(&run.join(format!("manifest-{target}.json")),&m)?;
-    let temp=run.join("manifest.next.json");write(&temp,&m)?;fs::rename(temp,run.join("manifest.json")).map_err(|e|e.to_string())?;
-    Ok(m)
+    publish(run, target, &m)?;
+    return Ok(m);
+    }
 }
 fn cli()->Result<(),String>{
     if cfg!(feature="public-state")||cfg!(feature="compact-average"){return Err("growth requires unchanged default features".into());}
     let mut args=std::env::args().skip(1);let(mut buckets,mut out)=(None,None);let mut seed=11;let mut target=1000;let mut seconds=600;let mut resume=false;let mut temporal=false;let mut slots=None;
     let mut template=PathBuf::from("E:/eightzoom/outputs/zoom8-50k-growth-v1/run/config.json");let mut live=None;let mut requested_workers=1;
-    let mut index=None;let mut memory=None;let mut disk_history=false;let mut rolling=false;
-    while let Some(flag)=args.next(){if flag=="--rolling"{rolling=true;continue;}if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
+    let mut index=None;let mut memory=None;let mut disk_history=false;let mut rolling=false;let mut period=None;let mut ack=None;
+    while let Some(flag)=args.next(){if flag=="--rolling"{rolling=true;continue;}if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--resident-checkpoint-every"=>period=Some(value.parse::<u64>().map_err(|_|"resident checkpoint interval")?),"--resident-ack"=>ack=Some(PathBuf::from(value)),"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
+    let cycles = period.map(|period| ResidentCycles { period, ack: ack.as_deref() });
+    if let Some(c) = cycles { c.check(rolling)?; }
+    else if ack.is_some() { return Err("resident ACK requires a resident checkpoint interval".into()); }
     if rolling && !(disk_history && resume && live.is_some()) {return Err("rolling requires live disk-history resume".into());}
     if disk_history&&(!temporal||live.is_none()){return Err("disk history requires explicit live temporal mode".into())}
     if !requested_target(target,live.is_some())||![11,22,33].contains(&seed)||!(1..=36000).contains(&seconds){return Err("invalid seed/target/seconds".into());}
@@ -203,13 +298,41 @@ fn cli()->Result<(),String>{
     let workers=runtime_threads(requested_workers,available,live.is_some())?;
     let m=rayon::ThreadPoolBuilder::new().num_threads(workers).build().map_err(|e|e.to_string())?.install(||{
         if live.is_some(){eprintln!("{}",json!({"event":"live-runtime","workers":rayon::current_num_threads(),"requested_threads":requested_workers,"estimated_available_workers":available}));}
-        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history,rolling)
+        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history,rolling,cycles)
     })?;
     println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"],"live_stop_reason":m.get("live_stop_reason")}));Ok(())
 }
 fn main(){if let Err(e)=cli(){eprintln!("{}",json!({"status":"halted","reason":e}));std::process::exit(1);}}
 #[cfg(test)]mod tests {
     use super::*;
+    #[test]
+    fn resident_checkpoints_require_rolling_and_batch_alignment() {
+        for period in [0, 999, 1001, 51000] {
+            assert!(ResidentCycles { period, ack: None }.check(true).is_err());
+        }
+        let cycles = ResidentCycles { period: 50000, ack: None };
+        assert!(cycles.check(false).is_err());
+        assert!(cycles.check(true).is_ok());
+    }
+
+    #[test]
+    fn resident_checkpoint_ack_is_bound_to_the_committed_generation() {
+        let dir = std::env::temp_dir().join(format!("zoom8-cycle-ack-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let ack = dir.join("ack");
+        let stop = dir.join("stop");
+        let cycle = ResidentCycles { period: STEP, ack: Some(&ack) };
+        let deadline = Instant::now() + Duration::from_secs(600);
+        fs::write(&ack, "2000\n").unwrap();
+        assert!(cycle.await_controller(1000, &stop, deadline).is_err());
+        assert_eq!(cycle.await_controller(2000, &stop, deadline).unwrap(), None);
+        assert_eq!(cycle.await_controller(3000, &stop, Instant::now()).unwrap(), Some("checkpoint_window"));
+        fs::write(&stop, "").unwrap();
+        assert_eq!(cycle.await_controller(3000, &stop, deadline).unwrap(), Some("user_stop"));
+        fs::remove_file(ack).unwrap();
+        fs::remove_file(stop).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
     #[test]fn only_frozen_growth_boundaries_are_allowed(){
         for n in [1000,10000,50000,100000,200000,300000,500000,1000000]{assert!(valid_target(n));}
         for n in [0,999,1001,1000001]{assert!(!valid_target(n));}

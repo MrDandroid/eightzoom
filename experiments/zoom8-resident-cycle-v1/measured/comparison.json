@@ -1,0 +1,27 @@
+{
+  "restart": {
+    "wall_seconds": 642.7505052999477,
+    "iterations": 100000,
+    "durable_iterations_per_hour": 560092.9085726683,
+    "startup_and_restore_seconds": 161.6015999999945,
+    "training_and_batch_snapshots_seconds": 243.1799078999902,
+    "save_verify_and_publish_seconds": 237.96899739996297,
+    "peak_process_working_set_bytes": 16361136128,
+    "minimum_system_available_bytes": 10491199488,
+    "executable_sha256": "4b87df1d9bc9d14889d0b8815ce81fbfa43b26518198e616b0c53bbc8be0a8d8"
+  },
+  "resident": {
+    "wall_seconds": 507.16438189998735,
+    "iterations": 100000,
+    "durable_iterations_per_hour": 709829.0275262112,
+    "startup_and_restore_seconds": 84.96658639999805,
+    "training_and_batch_snapshots_seconds": 246.91517589997966,
+    "save_verify_and_publish_seconds": 175.28261960000964,
+    "peak_process_working_set_bytes": 16494772224,
+    "minimum_system_available_bytes": 10394079232,
+    "executable_sha256": "08147d1a81063680d4dd4ddb3190ccc9055997c9aea4f648601445776853d446"
+  },
+  "seconds_saved": 135.58612339996034,
+  "throughput_ratio": 1.2673415725528967,
+  "scope": "Same immutable starting checkpoint and Store capacities. One Windows run per arm. OS file cache not reset. Timing includes native launch, durable saves and controller acknowledgement in resident mode. Separate intermediate restore is excluded. No evaluation of playing strength."
+}

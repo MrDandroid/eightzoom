@@ -21,6 +21,9 @@ CURRENT = CONTROL / 'current.json'
 SOURCE = OUTPUTS / 'zoom8-growth1m-v1-r3'
 EXE = REPO.parents[1] / 'build/zoom8-coverage-storage-build/release/train_growth.exe'
 ROLLING_EXE = REPO.parents[1] / 'build/zoom8-rolling-v1/release/train_growth.exe'
+RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-resident-v1/release/train_growth.exe'
+RESIDENT_DEFAULT = True
+SAVE_INTERVAL = 50_000
 ROLLING = 'derive-from-raw-and-sums-v1'
 ACTIVE = {'starting', 'loading', 'training', 'saving', 'stopping'}
 
@@ -60,7 +63,7 @@ def continuous_budget(available=None):
 
 def session_target(before,target):
     # A durable recovery boundary, not an overall experiment endpoint.
-    return before+50000 if target is None else target
+    return before+SAVE_INTERVAL if target is None else target
 
 
 def checkpoint_disk_reserve(manifest):
@@ -68,6 +71,44 @@ def checkpoint_disk_reserve(manifest):
     raw=manifest['raw_proofs'][str(manifest['completed_boundary'])]['path']
     paths=[raw,manifest['post_sums']['path']]
     return sum(Path(p).stat().st_size for p in paths)*5//4+GIB
+
+
+def receive_checkpoint(event, status, root, training, game, seed, parent_hash, ack):
+    """Publish only durable generations and admit each following in-process cycle."""
+    number = event['boundary']
+    previous = status['last_saved_iteration']
+    if (type(number) is not int or number <= previous or number != status['iteration']
+            or type(event.get('awaiting_ack')) is not bool):
+        raise ValueError('Resident checkpoint is not the latest completed batch')
+    version = training/f'manifest-{number}.json'
+    saved = read(version)
+    validate_source(saved, seed, game)
+    if (not version.samefile(event['manifest']) or saved != read(training/'manifest.json')
+            or saved['completed_boundary'] != number or saved['last_session']['resume_from'] != previous
+            or saved['parent_raw_sha256'] != parent_hash or saved['post_model'].get('storage') != ROLLING):
+        raise ValueError('Resident generation is unpublished or has a different parent')
+    checkpoint = training/f'checkpoint-{number}'
+    raw = saved['raw_proofs'][str(number)]
+    for name, record in [('raw.bin', raw), ('snapshots.sum', saved['post_sums'])]:
+        payload = checkpoint/name
+        if not payload.is_file() or not payload.samefile(record['path']):
+            raise ValueError('Resident checkpoint payload differs from published generation')
+    status.update(last_saved_iteration=number, last_saved_manifest=str(version),
+                  checkpoint_saved=True, next_autosave_boundary=number+SAVE_INTERVAL)
+    atomic(root/'status.json', status)
+    status['retired_checkpoints'] = retire_rolling(training, number)
+    if event['awaiting_ack'] and not (root/'STOP').exists():
+        reserve = checkpoint_disk_reserve(saved)
+        status['next_checkpoint_reserve_bytes'] = reserve
+        if psutil.virtual_memory().available < 4*GIB:
+            status['stop_requested_reason'] = 'available_ram_below4GiB'
+            request_stop(root)
+        elif shutil.disk_usage(root).free - reserve < 50*GIB:
+            status['stop_requested_reason'] = 'disk_checkpoint_reserve50GiB'
+            request_stop(root)
+        else:
+            atomic(ack, number)
+    return raw['sha256']
 
 
 def owned_store(directory):
@@ -271,7 +312,8 @@ def source_manifest():
     return SOURCE/'seed-11/manifest.json'
 
 
-def start_background(threads=None, memory_gib=None, *, require_new=False, continuous=False):
+def start_background(threads=None, memory_gib=None, *, require_new=False, continuous=False,
+                     resident_checkpoints=None):
     CONTROL.mkdir(exist_ok=True)
     existing = active_run()
     if existing:
@@ -283,6 +325,10 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
                 raise RuntimeError('当前任务线程数不同，请先保存后停止，再按新设置启动。')
         if continuous and not current.get('continuous'):
             raise RuntimeError('当前是旧的有限任务，请先保存后停止，再开始持续训练。')
+        if resident_checkpoints is not None:
+            actual = read(existing/'source.json').get('resident_checkpoints', False)
+            if actual != resident_checkpoints:
+                raise RuntimeError('当前任务使用不同的检查点模式。')
         if not continuous and memory_gib is not None and memory_gib != current.get('requested_memory_gib', 14):
             raise RuntimeError('当前任务的内存设置不同，请先保存后停止，再按新设置启动。')
         return existing
@@ -302,6 +348,12 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     validate_source(initial_source,11,read(REPO/'configs/zoom8-selfplay-current.json'))
     capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
     executable = ROLLING_EXE if continuous or initial_source.get('post_model', {}).get('storage') == ROLLING else EXE
+    if resident_checkpoints is None:
+        resident_checkpoints = continuous and RESIDENT_DEFAULT and RESIDENT_EXE.is_file()
+    if resident_checkpoints:
+        if not continuous:
+            raise ValueError('同进程检查点仅适用于持续训练')
+        executable = RESIDENT_EXE
     if not executable.is_file():
         raise RuntimeError('Native Release trainer is not built')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
@@ -309,7 +361,7 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     initial = initial_source['completed_boundary']
     atomic(root/'source.json', dict(manifest=str(selected), workers=workers, executable=str(executable), requested_threads=threads,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
-                                   continuous=continuous,protection_only=continuous,
+                                   continuous=continuous,protection_only=continuous,resident_checkpoints=resident_checkpoints,
                                    capacity_plan=capacity))
     atomic(CONTROL/'settings.json', dict(threads=threads, memory_gib=memory_gib))
     atomic(root/'status.json', dict(state='starting', stage='starting', iteration=initial,
@@ -365,6 +417,9 @@ def run(root):
             request = read(root/'source.json')
             seed,target=training_request(request)
             continuous=bool(request.get('continuous'))
+            resident = bool(request.get('resident_checkpoints'))
+            if resident and not continuous:
+                raise ValueError('Resident checkpoints require continuous training')
             protection_only=continuous
             deadline=request.get('deadline')
             source_file = Path(request['manifest'])
@@ -396,7 +451,7 @@ def run(root):
                           requested_memory_gib=request.get('requested_memory_gib', 14))
             atomic(root/'run-config.json', dict(source=str(source_file), workers=workers,
                    requested_threads=request['requested_threads'], seed=seed,target_iteration=target,deadline=deadline,
-                   continuous=continuous,protection_only=protection_only,
+                   continuous=continuous,protection_only=protection_only,resident_checkpoints=resident,
                    capacity_policy=('lossless-native-admission-host-floor-only-v1' if continuous else
                                     'lossless-independent-index-from-memory-budget-v1'),
                    initial_capacity_plan=request['capacity_plan'], rss_limit=None if protection_only else rss_limit, available_floor=4*GIB,
@@ -414,6 +469,8 @@ def run(root):
                        REPO/'learning/zoom8_average_v2/src/history_pages.rs',
                        REPO/'learning/zoom8_average_v2/src/scale_memory.rs',
                        REPO/'learning/zoom8_mccfr/src/trainer.rs',
+                       REPO/'learning/zoom8_mccfr/src/checkpoint_io.rs',
+                       REPO/'learning/zoom8_mccfr/src/wide_snapshot.rs',
                        REPO/'learning/zoom8_mccfr/src/capture_updates.rs',
                        REPO/'learning/zoom8_mccfr/src/cpu_workers.rs',
                        REPO/'verification/zoom8_selfplay/cpu_workers.py',
@@ -443,7 +500,10 @@ def run(root):
                     break
                 before = current_source['completed_boundary']
                 next_boundary=session_target(before,target)
-                command = [str(executable), '--seed', str(seed), '--target', str(next_boundary), '--buckets', str(BUCKETS),
+                # Resident workers continue until STOP, timeout or capacity replan.
+                # The native API requires an aligned u64 target even in continuous mode.
+                native_target = (2**64-1)//1000*1000 if resident else next_boundary
+                command = [str(executable), '--seed', str(seed), '--target', str(native_target), '--buckets', str(BUCKETS),
                            '--out-dir', str(training), '--resume', '--temporal', '--disk-history',
                            '--allocation-slots', str(capacity['allocation_slots']),
                            '--index-infosets', str(capacity['index_max_infosets']),
@@ -453,6 +513,11 @@ def run(root):
                 if continuous:
                     command.append('--rolling')
                 index = status.get('sessions', 0)+1
+                ack = root/f'resident-ack-{index}.json'
+                if resident:
+                    parent_hash = current_source['raw_proofs'][str(before)]['sha256']
+                    command.extend(['--resident-checkpoint-every', str(SAVE_INTERVAL),
+                                    '--resident-ack', str(ack)])
                 status.update(sessions=index, state='loading', stage='verifying_inputs',
                               capacity_plan=capacity, geometry_verified=False,
                               allocation_budget_bytes=rss_limit,next_autosave_boundary=next_boundary)
@@ -468,6 +533,8 @@ def run(root):
                     tree = ProcessTree(proc)
                     previous_cpu, previous_clock = 0., time.monotonic()
                     while True:
+                        # Once exit is observed, the subsequent log read includes all native writes.
+                        exited = proc.poll() is not None
                         sample = tree.sample()
                         clock = time.monotonic()
                         cores = max(0., sample['cpu_seconds']-previous_cpu)/max(.001, clock-previous_clock)
@@ -493,6 +560,9 @@ def run(root):
                                 except (ValueError, UnicodeError):
                                     continue
                                 apply_event(status, event)
+                                if resident and event.get('event') == 'live-checkpoint':
+                                    parent_hash = receive_checkpoint(event, status, root, training,
+                                                                     source['game'], seed, parent_hash, ack)
                                 if event.get('status') == 'halted':
                                     status['native_error'] = event.get('reason')
                         reason = resource_stop(charge, available, free, rss_limit=rss_limit,protection_only=protection_only)
@@ -511,7 +581,7 @@ def run(root):
                         if (root/'STOP').exists():
                             status['stop_requested'] = True
                         atomic(status_path, status)
-                        if proc.poll() is not None:
+                        if exited:
                             break
                         time.sleep(2)
                 if reason or proc.returncode != 0:
@@ -527,11 +597,24 @@ def run(root):
                 validate_source(saved, seed, source['game'])
                 if saved['completed_boundary'] != receipt['boundary']:
                     raise ValueError('Receipt and durable manifest disagree')
-                status.update(last_saved_iteration=saved['completed_boundary'],
-                              iteration=max(status['iteration'], saved['completed_boundary']),
-                              additional_iterations=max(status['iteration'], saved['completed_boundary'])-status['initial_iteration'],
-                              last_saved_manifest=str(training/'manifest.json'),
-                              checkpoint_saved=True)
+                last_announced = status['last_saved_iteration']
+                if resident:
+                    number = receipt['boundary']
+                    if (type(number) is not int or number != last_announced or number != status['iteration']
+                            or receipt.get('seed') != seed or not (training/'manifest.json').samefile(receipt['manifest'])
+                            or receipt.get('last_session') != saved.get('last_session')
+                            or saved['raw_proofs'][str(number)]['sha256'] != parent_hash):
+                        raise ValueError('Resident receipt differs from the last confirmed checkpoint')
+                    # A worker stopped before its first update keeps the previous recovery pointer.
+                    confirmed = current_source if number == before else read(status['last_saved_manifest'])
+                    if saved != confirmed:
+                        raise ValueError('Resident manifest differs from the confirmed generation')
+                else:
+                    status.update(last_saved_iteration=saved['completed_boundary'],
+                                  iteration=max(status['iteration'], saved['completed_boundary']),
+                                  additional_iterations=max(status['iteration'], saved['completed_boundary'])-status['initial_iteration'],
+                                  last_saved_manifest=str(training/'manifest.json'),
+                                  checkpoint_saved=True)
                 if (status.get('campaign') and seed==11
                         and saved['completed_boundary']>status.get('resume_seed11_iteration',0)):
                     status.update(resume_seed11_manifest=str(training/'manifest.json'),
@@ -540,7 +623,8 @@ def run(root):
                 if continuous and saved['completed_boundary'] > before:
                     status['last_saved_manifest'] = str(training/f"manifest-{saved['completed_boundary']}.json")
                     atomic(status_path, status)
-                    status['retired_checkpoints'] = retire_rolling(training, saved['completed_boundary'])
+                    if saved['completed_boundary'] > last_announced:
+                        status['retired_checkpoints'] = retire_rolling(training, saved['completed_boundary'])
                 if not continue_session(native_reason, before, saved['completed_boundary'],continuous=continuous):
                     status.update(state='stopped' if native_reason else 'completed', stage='saved',
                                   stop_reason=status.get('stop_requested_reason') or (

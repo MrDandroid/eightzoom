@@ -21,6 +21,64 @@ const SLOTS: usize = 1 << 22;
 pub fn save(store: &Store, path: &Path) -> io::Result<()> {
     let tmp = path.with_extension("tmp");
     let mut w = BufWriter::with_capacity(1 << 24, File::create(&tmp)?);
+    write_store(store, &mut w)?;
+    w.flush()?;
+    drop(w);
+    std::fs::rename(tmp, path)
+}
+
+/// Checkpoint a quiescent resident store without allocating a second store to verify it.
+pub fn save_verified(store: &Store, path: &Path) -> io::Result<String> {
+    verified_file(path, |w| write_store(store, w))
+}
+
+struct DigestWriter {
+    file: BufWriter<File>,
+    hash: ring::digest::Context,
+}
+impl Write for DigestWriter {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        let n = self.file.write(data)?;
+        self.hash.update(&data[..n]);
+        Ok(n)
+    }
+    fn flush(&mut self) -> io::Result<()> { self.file.flush() }
+}
+
+/// Bind an immutable checkpoint to the bytes supplied by its live encoder, including EOF.
+/// A second sequential pass checks the flushed file with bounded scratch memory.
+pub(crate) fn verified_file(path: &Path, emit: impl FnOnce(&mut dyn Write) -> io::Result<()>) -> io::Result<String> {
+    let tmp = path.with_extension("tmp");
+    let mut w = DigestWriter {
+        file: BufWriter::with_capacity(1 << 20, File::create_new(&tmp)?),
+        hash: ring::digest::Context::new(&ring::digest::SHA256),
+    };
+    emit(&mut w)?;
+    w.flush()?;
+    w.file.get_ref().sync_all()?;
+    let expected = w.hash.finish();
+    drop(w.file);
+    verify_bytes(&tmp, expected.as_ref())?;
+    std::fs::rename(tmp, path)?;
+    Ok(expected.as_ref().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn verify_bytes(path: &Path, expected: &[u8]) -> io::Result<()> {
+    let mut file = File::open(path)?;
+    let mut hash = ring::digest::Context::new(&ring::digest::SHA256);
+    let mut buf = vec![0; 1 << 20];
+    loop {
+        let n = file.read(&mut buf)?;
+        if n == 0 { break; }
+        hash.update(&buf[..n]);
+    }
+    if hash.finish().as_ref() != expected {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "saved checkpoint differs from resident serialization"));
+    }
+    Ok(())
+}
+
+fn write_store(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
     let used = store.used_slots();
     w.write_all(MAGIC)?;
     w.write_all(&(store.infosets() as u64).to_le_bytes())?;
@@ -61,9 +119,7 @@ pub fn save(store: &Store, path: &Path) -> io::Result<()> {
         w.write_all(&bytes)?;
         lo = hi;
     }
-    w.flush()?;
-    drop(w);
-    std::fs::rename(tmp, path)
+    Ok(())
 }
 
 /// Load a checkpoint into a store with room for `capacity` slots and `max_infosets` index
@@ -131,6 +187,42 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resident_checkpoint_matches_native_raw_and_sums_and_rejects_extra_bytes() {
+        use crate::wide_snapshot::ResidentSnapshots;
+        let st = Store::new(1000);
+        let slot = st.infoset(7, 0, 2, 1, false);
+        st.add_regret(slot, 0, 30.);
+        let mut sums = ResidentSnapshots::load(&st, None).unwrap();
+        sums.fold(&st).unwrap();
+        let root = std::env::temp_dir().join(format!("zoom8-resident-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        let raw = root.join("raw.bin");
+        let sum = root.join("snapshots.sum");
+        let raw_digest = save_verified(&st, &raw).unwrap();
+        let sum_digest = sums.save_verified(&sum).unwrap();
+        let prev_raw = root.join("reference.bin");
+        let prev_sum = root.join("reference.sum");
+        save(&st, &prev_raw).unwrap();
+        sums.save(&prev_sum).unwrap();
+        for (p, reference, digest) in [(&raw, &prev_raw, raw_digest), (&sum, &prev_sum, sum_digest)] {
+            let bytes = std::fs::read(reference).unwrap();
+            assert_eq!(std::fs::read(p).unwrap(), bytes);
+            let expected = ring::digest::digest(&ring::digest::SHA256, &bytes);
+            assert_eq!(digest, expected.as_ref().iter().map(|x| format!("{x:02x}")).collect::<String>());
+        }
+        let restored = load_with_fixed_geometry(&raw, 1000, 500).unwrap();
+        assert_eq!(restored.regrets(restored.lookup(7, 0).unwrap())[0].load(Relaxed), 30);
+        assert_eq!(ResidentSnapshots::load(&restored, Some(&sum)).unwrap().count(), 1);
+        let raw_hash = ring::digest::digest(&ring::digest::SHA256, &std::fs::read(&raw).unwrap());
+        let mut damaged = File::options().append(true).open(&raw).unwrap();
+        damaged.write_all(&[0]).unwrap();
+        drop(damaged);
+        assert_eq!(verify_bytes(&raw, raw_hash.as_ref()).unwrap_err().kind(), io::ErrorKind::InvalidData);
+        for f in [raw, sum, prev_raw, prev_sum] { std::fs::remove_file(f).unwrap(); }
+        std::fs::remove_dir(root).unwrap();
+    }
 
     #[test]
     fn roundtrip() {
