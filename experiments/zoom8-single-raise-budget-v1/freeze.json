@@ -1,0 +1,152 @@
+{
+  "seed": 11,
+  "models": {
+    "early": {
+      "stage": 1000000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+      "sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "seed": 11,
+      "preflop_history": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\preflop.pack",
+        "format": "zoom8-lossless-temporal-f32-v1",
+        "sha256": "4fa63b6bf34d0d0cde523cff211ede41a14973e40701725333ab80b2943c442c"
+      },
+      "postflop_average": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\checkpoint-1000000\\average.bin",
+        "sha256": "4c8dff653e17122fa525c10f8b72014fb8a3f490de87d56b0d79d239ce2216c6"
+      }
+    },
+    "late": {
+      "stage": 2009000,
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\manifest-2009000.json",
+      "sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+      "seed": 11,
+      "preflop_history": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\checkpoint-2009000\\preflop.history.json",
+        "format": "zoom8-segmented-temporal-f32-v1",
+        "sha256": "90d82d66ea5620d93466e42c708fbcbb7ee0083fbe6d8fcd781d06c9330b98b3"
+      },
+      "postflop_average": {
+        "path": "\\\\?\\E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\checkpoint-2009000\\average.bin",
+        "sha256": "9522971d33a9b30af383a993db5b62364fdd95c5e9d0dd412d3df9438eec1b27"
+      }
+    }
+  },
+  "buckets": "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+  "config": {
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    }
+  },
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "groups": [
+    "unopened",
+    "limped",
+    "single_raise",
+    "reraised"
+  ],
+  "version": "zoom8-single-raise-budget-v1",
+  "clusters": 65536,
+  "deck_seed": 5249295884322332785,
+  "deck_seed_label": "eightzoom-single-raise-budget-v1|fresh-only|2026-12-04|seed11|one-preflop-fork",
+  "field_index": 1,
+  "selected_group": "single_raise",
+  "family_tests": 25,
+  "rotations": 8,
+  "baseline": {
+    "clusters": 17408,
+    "deck_seed": 4752006954444339622,
+    "statistic": {
+      "hands": 139264,
+      "forks": 10970,
+      "forks_per_100": 7.877125459558823,
+      "bb100": -10.706575281479779,
+      "ci95": [
+        -20.310208723600795,
+        -1.102941839358765
+      ]
+    },
+    "old_freeze_sha256": "0214be1059f0ed25ba22b47f1abd48561be9181fbc261d38a5a26ef9460a2927",
+    "result_sha256": "0c642f3ba512e73b677caacd58af8b706de88ef463167bff46d78fdb9b421149",
+    "raw_file": "E:\\eightzoom\\worktrees\\universal-zoom8\\experiments\\generated\\zoom8-preflop-divergence-v1\\raw\\discovery.jsonl",
+    "raw_sha256": "528f65b9c8fe84101b1ced9dc193b248e2b018721a39507b1d72bb63078e45c8"
+  },
+  "earlier_schedules": [
+    {
+      "deck_seed": 4778403065257416241,
+      "clusters": 8192,
+      "overlapping_roots": 0
+    },
+    {
+      "deck_seed": 4752006954444339622,
+      "clusters": 17408,
+      "overlapping_roots": 0
+    },
+    {
+      "deck_seed": 17424426724338796842,
+      "clusters": 17408,
+      "overlapping_roots": 0
+    },
+    {
+      "deck_seed": 6964917085600569836,
+      "clusters": 17408,
+      "overlapping_roots": 0
+    }
+  ],
+  "estimand": "Same early and late seed-11 checkpoints. Pair the first divergent sampled Hero preflop action on a shared prefix using one uniform. Only intervene if exactly one voluntary raise precedes that fork. Else contribute zero. Both branches continue with the late model through settlement, same deals and per-actor/street/ordinal random tapes, with native missing policy handling. Use original field ID 1 for opponents and RNG.",
+  "inference": "Positive = late minus forced-early. Measure full-hand net ticks after rake, 200 ticks per original BB. Divide by ALL 8 seat-rotations per independent deal including zeros. Two-sided 95% paired normal CI over 65,536 independent deals. Confirm prior loss only if fresh CI upper <0. If crossing zero report inconclusive; if lower >0 report opposite effect. Do not pool old and new, extend, select a new group or replace the deck.",
+  "actions": "Signed elementary action transitions partition the total exactly. Primary attribution families ordered early->late among fold, check, call, non-all-in raise, all-in raise, with same-family different raise sizes retained. For claims about particular families use simultaneous two-sided Bonferroni intervals with fixed divisor 25. Also report plain point estimates, incremental prices/raise-to amounts in original BB, frequency, per-occurrence EV, each lane's returns and observable continuations. Sizes, positions, showdowns and response rates are descriptive.",
+  "interpretation": "The budget opponent has frozen rules depending on its own hand and public actions. Native realized response and settlement are evidence about this one synthetic source. Subsequent streets, contributions and decisions may differ between branches. No estimates for other training seeds, humans or the total early-vs-late strategy difference.",
+  "planning": {
+    "old_cluster_based_se_projected": 2.52530580813642,
+    "expected_halfwidth_bb100": 4.949599383947383,
+    "approx_80pct_detectable_bb100": 7.074950373340002
+  },
+  "safety": {
+    "system_available_gib_min": 4,
+    "free_disk_gib_min": 50,
+    "training": false,
+    "paid_api_usd": 0
+  }
+}

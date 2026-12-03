@@ -1,0 +1,73 @@
+{
+  "phase": "fresh",
+  "raw_sha256": "18606972939081d04857a7f55cb4ba23aa857aee94fdd5fb8d174bac662bc286",
+  "clusters": 65536,
+  "deck_seed": 5249295884322332785,
+  "full_hands": 524288,
+  "groups": {
+    "unopened": 7278,
+    "limped": 21109,
+    "single_raise": 41207,
+    "reraised": 4077
+  },
+  "applied": 41207,
+  "field_index": 1,
+  "selected_group": "single_raise",
+  "native_summary": {
+    "applied": 41207,
+    "clusters": 65536,
+    "conservation_failures": 0,
+    "divergences": 73671,
+    "fields": 1,
+    "hands": 524288,
+    "illegal_count": 0,
+    "replay_seconds": 5.3700745,
+    "type": "summary"
+  },
+  "historical_golden_hands_matched": 0,
+  "independently_settled_preflop_terminal_branches": 35379,
+  "independently_checked_opponent_preflop_actions_at_treated_hands": 602622,
+  "freeze_sha256": "79a7ff6438d9a8b72fba63ae2b8486c7fc0514b5e205c09afe0a0c895a701bdc",
+  "model_inputs": 94,
+  "integrity_sha256": "69ded074837b140cff9ecedacde16cdef1b5c873241eeaf49f26bffe2d0e1c6e",
+  "parity": {
+    "phase": "parity",
+    "raw_sha256": "73ce562ab59b2041d14dfcd3c797453ac7039bb856d2d9bc384fa93337026655",
+    "clusters": 16,
+    "deck_seed": 4752006954444339622,
+    "full_hands": 128,
+    "groups": {
+      "unopened": 2,
+      "limped": 7,
+      "single_raise": 8,
+      "reraised": 0
+    },
+    "applied": 8,
+    "field_index": 1,
+    "selected_group": "single_raise",
+    "native_summary": {
+      "applied": 8,
+      "clusters": 16,
+      "conservation_failures": 0,
+      "divergences": 17,
+      "fields": 1,
+      "hands": 128,
+      "illegal_count": 0,
+      "replay_seconds": 0.0017534,
+      "type": "summary"
+    },
+    "historical_golden_hands_matched": 128,
+    "independently_settled_preflop_terminal_branches": 7,
+    "independently_checked_opponent_preflop_actions_at_treated_hands": 126
+  },
+  "baseline_reconstructed": {
+    "hands": 139264,
+    "forks": 10970,
+    "signed_ticks": -2982081,
+    "bb100": -10.706575281479779,
+    "ci95": [
+      -20.310208723600795,
+      -1.1029418393587633
+    ]
+  }
+}
