@@ -35,7 +35,7 @@ fn write(p:&Path,v:&Value)->Result<(),String>{let mut f=OpenOptions::new().write
 fn path(p:&Path)->Result<PathBuf,String>{fs::canonicalize(p).map_err(|e|e.to_string())}
 fn schedule()->Schedule{Schedule{discount_interval:1000,lcfr_until:10000,prune_after:5000,prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000}}
 fn native<'a,B:Bucketer>(game:GameConfig,sizing:BetSizing,b:&'a B,store:Store,seed:u64,deadline:Instant)->Trainer<'a,B>{let mut t=Trainer::with_store(game,sizing,schedule(),b,store,seed);t.batch_size=STEP;t.atomic_regret_updates=true;t.snapshot_after=10000;t.snapshot_every=10000;t.deadline=Some(deadline);t}
-fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool)->Result<Value,String>{
+fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:bool,deadline:Instant,temporal:bool,allocation:usize,index:usize,live:Option<&Path>,disk_history:bool,rolling:bool)->Result<Value,String>{
     stage(live.is_some(),"verifying_inputs");
     let mut config=read(template)?;config["seed"]=json!(seed);
     let game:GameConfig=serde_json::from_value(config["game"].clone()).map_err(|e|e.to_string())?;
@@ -135,6 +135,11 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     let raw=dir.join("raw.bin");zoom8_mccfr::io::save(&t.store,&raw).map_err(|e|e.to_string())?;
     let sums=dir.join("snapshots.sum");post.save(&sums).map_err(|e|e.to_string())?;
     let raw_sha=sha(&raw)?;
+    if rolling {
+        // Each rolling manifest authenticates its own recovery generation.
+        m["parent_raw_sha256"] = m["raw_proofs"][from_boundary.to_string()]["sha256"].clone();
+        m["raw_proofs"] = json!({});
+    }
     m["raw_proofs"][target.to_string()]=json!({"boundary":target,"path":path(&raw)?,"sha256":raw_sha});
     m["post_sums"]=json!({"path":path(&sums)?,"sha256":sha(&sums)?});
     m["completed_boundary"]=json!(target);
@@ -155,14 +160,23 @@ fn execute(buckets:&Path,run:&Path,template:&Path,seed:u64,target:u64,resume:boo
     }
     drop(disk);drop(packed);
     drop(t);drop(post);drop(tables);
-    // Export only a loaded copy, preserving all live training regrets.
-    stage(live.is_some(),"exporting_average");
-    let copy=zoom8_mccfr::io::load(&raw,0,0).map_err(|e|e.to_string())?;
-    let report=zoom8_mccfr::wide_snapshot::export_average_in_place(&copy,Some(&sums)).map_err(|e|e.to_string())?;
-    let avg=dir.join("average.bin");zoom8_mccfr::io::save(&copy,&avg).map_err(|e|e.to_string())?;
-    let avg_sha=sha(&avg)?;
-    write(&dir.join("average.bin.meta.json"),&json!({"format":"zoom8-growth-native-average-v1","iteration":target,"snapshot_count":target/10000,"checkpoint_sha256":raw_sha,"model_sha256":avg_sha,"config_sha256":config_sha,"export":report,"information_mode":"legacy"}))?;
-    m["post_model"]=json!({"path":path(&avg)?,"sha256":avg_sha,"verified_native_boundary":target,"scope":"postflop only"});
+    if rolling {
+        File::create_new(dir.join("retention.lock")).and_then(|mut f|f.write_all(b"1")).map_err(|e|e.to_string())?;
+        // Exercise the restore readers before the controller may retire an old generation.
+        let restored = zoom8_mccfr::io::load(&raw,0,0).map_err(|e|e.to_string())?;
+        let restored_sums = ResidentSnapshots::load(&restored,Some(&sums)).map_err(|e|e.to_string())?;
+        if restored_sums.count() as u64 != target/10000 {return Err("rolling restore snapshot count mismatch".into());}
+        m["post_model"] = json!({"storage":"derive-from-raw-and-sums-v1","verified_native_boundary":target,"scope":"postflop only"});
+    } else {
+        // Export only a loaded copy, preserving all live training regrets.
+        stage(live.is_some(),"exporting_average");
+        let copy=zoom8_mccfr::io::load(&raw,0,0).map_err(|e|e.to_string())?;
+        let report=zoom8_mccfr::wide_snapshot::export_average_in_place(&copy,Some(&sums)).map_err(|e|e.to_string())?;
+        let avg=dir.join("average.bin");zoom8_mccfr::io::save(&copy,&avg).map_err(|e|e.to_string())?;
+        let avg_sha=sha(&avg)?;
+        write(&dir.join("average.bin.meta.json"),&json!({"format":"zoom8-growth-native-average-v1","iteration":target,"snapshot_count":target/10000,"checkpoint_sha256":raw_sha,"model_sha256":avg_sha,"config_sha256":config_sha,"export":report,"information_mode":"legacy"}))?;
+        m["post_model"]=json!({"path":path(&avg)?,"sha256":avg_sha,"verified_native_boundary":target,"scope":"postflop only"});
+    }
     write(&run.join(format!("manifest-{target}.json")),&m)?;
     let temp=run.join("manifest.next.json");write(&temp,&m)?;fs::rename(temp,run.join("manifest.json")).map_err(|e|e.to_string())?;
     Ok(m)
@@ -171,8 +185,9 @@ fn cli()->Result<(),String>{
     if cfg!(feature="public-state")||cfg!(feature="compact-average"){return Err("growth requires unchanged default features".into());}
     let mut args=std::env::args().skip(1);let(mut buckets,mut out)=(None,None);let mut seed=11;let mut target=1000;let mut seconds=600;let mut resume=false;let mut temporal=false;let mut slots=None;
     let mut template=PathBuf::from("E:/eightzoom/outputs/zoom8-50k-growth-v1/run/config.json");let mut live=None;let mut requested_workers=1;
-    let mut index=None;let mut memory=None;let mut disk_history=false;
-    while let Some(flag)=args.next(){if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
+    let mut index=None;let mut memory=None;let mut disk_history=false;let mut rolling=false;
+    while let Some(flag)=args.next(){if flag=="--rolling"{rolling=true;continue;}if flag=="--resume"{resume=true;continue;}if flag=="--temporal"{temporal=true;continue;}if flag=="--disk-history"{disk_history=true;continue;}let value=args.next().ok_or("missing argument")?;match flag.as_str(){"--buckets"=>buckets=Some(PathBuf::from(value)),"--out-dir"=>out=Some(PathBuf::from(value)),"--seed"=>seed=value.parse().map_err(|_|"seed")?,"--target"=>target=value.parse().map_err(|_|"target")?,"--seconds"=>seconds=value.parse().map_err(|_|"seconds")?,"--allocation-slots"=>slots=Some(value.parse::<usize>().map_err(|_|"allocation slots")?),"--index-infosets"=>index=Some(value.parse::<usize>().map_err(|_|"index infosets")?),"--live-memory-bytes"=>memory=Some(value.parse::<u64>().map_err(|_|"memory bytes")?),"--template"=>template=PathBuf::from(value),"--live-stop"=>live=Some(PathBuf::from(value)),"--threads"=>requested_workers=value.parse().map_err(|_|"threads")?,_=>return Err(format!("unknown flag {flag}"))}}
+    if rolling && !(disk_history && resume && live.is_some()) {return Err("rolling requires live disk-history resume".into());}
     if disk_history&&(!temporal||live.is_none()){return Err("disk history requires explicit live temporal mode".into())}
     if !requested_target(target,live.is_some())||![11,22,33].contains(&seed)||!(1..=36000).contains(&seconds){return Err("invalid seed/target/seconds".into());}
     let b=buckets.ok_or("requires --buckets")?;let out=out.ok_or("requires --out-dir")?;
@@ -188,7 +203,7 @@ fn cli()->Result<(),String>{
     let workers=runtime_threads(requested_workers,available,live.is_some())?;
     let m=rayon::ThreadPoolBuilder::new().num_threads(workers).build().map_err(|e|e.to_string())?.install(||{
         if live.is_some(){eprintln!("{}",json!({"event":"live-runtime","workers":rayon::current_num_threads(),"requested_threads":requested_workers,"estimated_available_workers":available}));}
-        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history)
+        execute(&b,&out,&template,seed,target,resume,Instant::now()+Duration::from_secs(seconds),temporal,allocation,max_infosets,live.as_deref(),disk_history,rolling)
     })?;
     println!("{}",json!({"status":"completed","boundary":m["completed_boundary"],"seed":seed,"manifest":out.join("manifest.json"),"last_session":m["last_session"],"live_stop_reason":m.get("live_stop_reason")}));Ok(())
 }

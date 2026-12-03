@@ -13,7 +13,7 @@ fn validate_manifest_mode(m:&Value,live:bool)->Result<(),String>{
     let boundary=m["completed_boundary"].as_u64().ok_or("manifest boundary")?;
     let snapshots=m["snapshots"].as_array().ok_or("snapshots")?;
     if m["format"]!="zoom8-lazy-growth-v1"||m["information_mode"]!="legacy"||m["snapshot_every"]!=1000
-        ||!([10000,50000,100000,200000,300000,500000,1000000].contains(&boundary)||(live&&boundary>0&&boundary<=100_000_000&&boundary%1000==0))||snapshots.len()as u64*1000!=boundary
+        ||!([10000,50000,100000,200000,300000,500000,1000000].contains(&boundary)||(live&&boundary>0&&boundary%1000==0))||snapshots.len()as u64*1000!=boundary
         ||snapshots.iter().enumerate().any(|(i,s)|s["boundary"].as_u64()!=Some((i as u64+1)*1000))
         ||m["post_model"]["verified_native_boundary"].as_u64()!=Some(boundary)||m["post_model"]["scope"]!="postflop only"
         ||m["profile"]["seed"]!=m["seed"] {return Err("growth manifest lineage invalid".into());}
@@ -33,16 +33,26 @@ fn post_choice(store:&Store,h:u64,b:u32,n:usize,u:f64)->Result<(usize,&'static s
     }
 }
 fn main()->Result<(),Box<dyn std::error::Error>>{
-    let a:Vec<String>=std::env::args().collect();if a.len()<6{return Err("evaluate_growth MANIFEST BUCKETS CLUSTERS SEED OUT [--passthrough|--roots-only]".into());}
+    let a:Vec<String>=std::env::args().collect();if a.len()<6{return Err("evaluate_growth MANIFEST BUCKETS CLUSTERS SEED OUT [--passthrough|--roots-only|--export-post-average] [--live-checkpoint]".into());}
     let passthrough=a.iter().skip(6).any(|s|s=="--passthrough");let roots=a.iter().skip(6).any(|s|s=="--roots-only");
     let live=a.iter().skip(6).any(|s|s=="--live-checkpoint");
-    if a.iter().skip(6).any(|s|s!="--passthrough"&&s!="--roots-only"&&s!="--live-checkpoint"){return Err("unknown option".into());}
+    let export = a.iter().skip(6).any(|s|s=="--export-post-average");
+    if export && (roots || passthrough) {return Err("conflicting evaluation modes".into());}
+    if a.iter().skip(6).any(|s|s!="--passthrough"&&s!="--roots-only"&&s!="--live-checkpoint"&&s!="--export-post-average"){return Err("unknown option".into());}
     let manifest_path=Path::new(&a[1]);let manifest:Value=serde_json::from_reader(File::open(manifest_path)?)?;
     if live{validate_manifest_mode(&manifest,true)?}else{validate_manifest(&manifest)?;}
     let game:GameConfig=serde_json::from_value(manifest["game"].clone())?;game.validate()?;
     let sizing:BetSizing=serde_json::from_value(manifest["sizing"].clone())?;let profile:Profile=serde_json::from_value(manifest["profile"].clone())?;
     if game!=profile.game||sizing!=profile.sizing||game.bb!=200||game.cap_bb!=10{return Err("manifest profile/rules mismatch".into());}
     let paths:Vec<PathBuf>=if manifest.get("storage_archive").is_some(){vec![]}else{manifest["snapshots"].as_array().ok_or("snapshot list")?.iter().map(|r|r["path"].as_str().map(PathBuf::from).ok_or("snapshot path")).collect::<Result<_,_>>()?};
+    // Keep this generation readable through the final hash check while live training rotates.
+    let _generation_lease = if manifest["post_model"]["storage"]=="derive-from-raw-and-sums-v1" {
+        let key=manifest["completed_boundary"].to_string();
+        let raw=Path::new(manifest["raw_proofs"][key]["path"].as_str().ok_or("raw path")?);
+        let lease=File::open(raw.with_file_name("retention.lock"))?;
+        lease.lock_shared()?;
+        Some(lease)
+    } else { None };
     let mut consumed=BTreeMap::from([(a[1].clone(),sha(manifest_path)?)]);
     for name in ["meta.txt","flop.u16","turn.u16","river.u16"]{
         bind(&Path::new(&a[2]).join(name),manifest["bucket_sha256"][name].as_str().ok_or("bucket hash missing")?,&mut consumed)?;
@@ -63,15 +73,34 @@ fn main()->Result<(),Box<dyn std::error::Error>>{
         LazyAverage::load_bound_history(path,a["sha256"].as_str().ok_or("history SHA")?,a["format"].as_str().ok_or("history format")?,&profile,&hashes,6*1024*1024*1024,zoom8_average_v2::lazy_average::disk_history::CACHE_BYTES)?
     }else{LazyAverage::load(&paths,&profile,6*1024*1024*1024)?};
     for(path,digest)in lazy.history_dependencies(){consumed.insert(path.to_string_lossy().into_owned(),digest);}
-    let post=manifest["post_model"]["path"].as_str().ok_or("proved post-model path required")?;
-    let digest=sha(Path::new(post))?;if Some(digest.as_str())!=manifest["post_model"]["sha256"].as_str(){return Err("post model hash mismatch".into());}consumed.insert(post.into(),digest);
-    let sidecar=format!("{post}.meta.json");let meta:Value=serde_json::from_reader(File::open(&sidecar)?)?;
-    let boundary=manifest["completed_boundary"].as_u64().unwrap();
-    if meta["iteration"]!=manifest["completed_boundary"]||meta["checkpoint_sha256"]!=manifest["raw_proofs"][boundary.to_string()]["sha256"]
-        ||meta["model_sha256"]!=manifest["post_model"]["sha256"]||meta["config_sha256"]!=manifest["native_config_sha256"]
-        ||meta["snapshot_count"].as_u64()!=Some(boundary/10000)||meta["information_mode"].as_str().unwrap_or("legacy")!="legacy" {return Err("post sidecar does not bind proved legacy native boundary".into());}
-    consumed.insert(sidecar.clone(),sha(Path::new(&sidecar))?);
-    let tables=BucketTables::load(Path::new(&a[2]))?;let store=zoom8_mccfr::io::load(Path::new(post),0,0)?;
+    let tables=BucketTables::load(Path::new(&a[2]))?;
+    let store = if manifest["post_model"]["storage"]=="derive-from-raw-and-sums-v1" {
+        let boundary=manifest["completed_boundary"].as_u64().ok_or("boundary")?;
+        let raw=manifest["raw_proofs"][boundary.to_string()]["path"].as_str().ok_or("raw path")?;
+        let sums=Path::new(manifest["post_sums"]["path"].as_str().ok_or("sums path")?);
+        bind(sums,manifest["post_sums"]["sha256"].as_str().ok_or("sums SHA")?,&mut consumed)?;
+        if zoom8_mccfr::wide_snapshot::snapshot_count(sums)? as u64 != boundary/10000 {return Err("snapshot count mismatch".into());}
+        let store=zoom8_mccfr::io::load(Path::new(raw),0,0)?;
+        zoom8_mccfr::wide_snapshot::export_average_in_place(&store,Some(sums))?;
+        store
+    } else {
+        let post=manifest["post_model"]["path"].as_str().ok_or("proved post-model path required")?;
+        let digest=sha(Path::new(post))?;if Some(digest.as_str())!=manifest["post_model"]["sha256"].as_str(){return Err("post model hash mismatch".into());}consumed.insert(post.into(),digest);
+        let sidecar=format!("{post}.meta.json");let meta:Value=serde_json::from_reader(File::open(&sidecar)?)?;
+        let boundary=manifest["completed_boundary"].as_u64().unwrap();
+        if meta["iteration"]!=manifest["completed_boundary"]||meta["checkpoint_sha256"]!=manifest["raw_proofs"][boundary.to_string()]["sha256"]
+            ||meta["model_sha256"]!=manifest["post_model"]["sha256"]||meta["config_sha256"]!=manifest["native_config_sha256"]
+            ||meta["snapshot_count"].as_u64()!=Some(boundary/10000)||meta["information_mode"].as_str().unwrap_or("legacy")!="legacy" {return Err("post sidecar does not bind proved legacy native boundary".into());}
+        consumed.insert(sidecar.clone(),sha(Path::new(&sidecar))?);
+        zoom8_mccfr::io::load(Path::new(post),0,0)?
+    };
+    if export {
+        // A new directory keeps both the binary and the writer's .tmp away from existing files.
+        let dest = Path::new(&a[5]);
+        std::fs::create_dir(dest)?;
+        zoom8_mccfr::io::save(&store,&dest.join("average.bin"))?;
+        return Ok(());
+    }
     let mut out=BufWriter::new(OpenOptions::new().write(true).create_new(true).open(&a[5])?);
     if roots{
         let actor=State::new(&game).to_act().unwrap();

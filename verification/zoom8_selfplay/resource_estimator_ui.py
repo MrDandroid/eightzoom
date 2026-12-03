@@ -68,7 +68,7 @@ class EstimatorWindow:
         self.model_choice.bind('<<ComboboxSelected>>', self._choose_models)
         ttk.Label(left, text='依次训练只需算 1 个任务。\n多个任务各自需要一份内存。', foreground='#596579').pack(anchor='w', pady=(0, 20))
         ttk.Label(left, text='存储设置由程序处理').pack(anchor='w')
-        ttk.Label(left, text='按当前可用内存规划存储。\n保存后自动继续，手动停止可恢复。\n已有学习数据全部保留。', foreground='#596579').pack(anchor='w', pady=(6, 20))
+        ttk.Label(left, text='自动保留最近两代存档。\n在训练进度页可另存里程碑。\n保存后可继续训练。', foreground='#596579').pack(anchor='w', pady=(6, 20))
         self.calculate_button = ttk.Button(left, text='仅估算（不启动）', command=self.calculate)
         self.calculate_button.pack(fill='x', pady=(8, 8))
         self.start_button = ttk.Button(left, text='估算并开始 / 继续训练', command=self.start_training, style='Accent.TButton')

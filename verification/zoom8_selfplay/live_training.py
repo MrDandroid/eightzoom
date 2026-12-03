@@ -20,6 +20,8 @@ CONTROL = OUTPUTS / 'zoom8-live-training-control'
 CURRENT = CONTROL / 'current.json'
 SOURCE = OUTPUTS / 'zoom8-growth1m-v1-r3'
 EXE = REPO.parents[1] / 'build/zoom8-coverage-storage-build/release/train_growth.exe'
+ROLLING_EXE = REPO.parents[1] / 'build/zoom8-rolling-v1/release/train_growth.exe'
+ROLLING = 'derive-from-raw-and-sums-v1'
 ACTIVE = {'starting', 'loading', 'training', 'saving', 'stopping'}
 
 
@@ -62,14 +64,83 @@ def session_target(before,target):
 
 
 def checkpoint_disk_reserve(manifest):
-    """Reserve the next immutable checkpoint without spending the50GiB floor.
-
-    These files coexist with all old checkpoints. Include growth headroom and
-    a segment-writing allowance; the hard free-space guard remains active.
-    """
+    """Budget the next rolling save before reclaiming either recovery copy."""
     raw=manifest['raw_proofs'][str(manifest['completed_boundary'])]['path']
-    paths=[raw,manifest['post_model']['path'],manifest['post_sums']['path']]
+    paths=[raw,manifest['post_sums']['path']]
     return sum(Path(p).stat().st_size for p in paths)*5//4+GIB
+
+
+def owned_store(directory):
+    return (directory.resolve() == directory and directory.name == 'model'
+            and directory.parent.parent == OUTPUTS.resolve()
+            and directory.parent.name.startswith('zoom8-live-training-'))
+
+
+def can_reuse_rolling_store(source_file, source):
+    if source.get('post_model', {}).get('storage') != ROLLING:
+        return False
+    directory = source_file.resolve().parent
+    if not owned_store(directory) or read(directory/'manifest.json') != source:
+        return False
+    # If a save was interrupted, resume the published generation in a fresh store.
+    return not (directory/'manifest.next.json').exists() and not any(
+        path.name.removeprefix('checkpoint-').isdigit()
+        and int(path.name.removeprefix('checkpoint-')) > source['completed_boundary']
+        for path in directory.glob('checkpoint-*'))
+
+
+def pin_saved_checkpoint(manifest_path):
+    """Pin exactly the published generation selected in the progress panel."""
+    import msvcrt
+    manifest = read(manifest_path)
+    number = manifest['completed_boundary']
+    directory = Path(manifest_path).resolve().parent
+    if manifest.get('post_model', {}).get('storage') != ROLLING:
+        return number  # legacy checkpoints never participate in rotation
+    checkpoint = directory/f'checkpoint-{number}'
+    if not owned_store(directory) or checkpoint.resolve() != checkpoint:
+        raise ValueError('无法确认检查点目录')
+    with (checkpoint/'retention.lock').open('r+b') as lease:
+        msvcrt.locking(lease.fileno(), msvcrt.LK_NBLCK, 1)
+        if not all((checkpoint/name).is_file() for name in ('raw.bin','snapshots.sum')):
+            raise ValueError('该检查点已轮换')
+        (checkpoint/'KEEP').touch()
+    return number
+
+
+def retire_rolling(directory, boundary):
+    """Retire only local, committed rolling payloads. History chunks are shared."""
+    import msvcrt
+    if not owned_store(directory):
+        raise ValueError('Not an owned live model directory')
+    generations = []
+    for checkpoint in directory.glob('checkpoint-*'):
+        number = checkpoint.name.removeprefix('checkpoint-')
+        if not number.isdigit() or int(number) > boundary or checkpoint.resolve() != checkpoint:
+            continue
+        if (checkpoint/'retention.lock').is_file():
+            generations.append((int(number), checkpoint))
+    retired = []
+    for number, checkpoint in sorted(generations)[:-2]:
+        payloads = [checkpoint/'raw.bin', checkpoint/'snapshots.sum']
+        if (checkpoint/'KEEP').exists() or not any(p.exists() for p in payloads):
+            continue
+        meta = read(directory/f'manifest-{number}.json')
+        records = [meta['raw_proofs'][str(number)], meta['post_sums']]
+        if (meta['completed_boundary'] != number or meta['post_model'].get('storage') != ROLLING
+                or any(p.resolve() != p or Path(os.path.realpath(r['path']).removeprefix('\\\\?\\')) != p
+                       for p, r in zip(payloads, records))):
+            raise ValueError('Refusing to retire an unverified checkpoint path')
+        with (checkpoint/'retention.lock').open('r+b') as lease:
+            try:
+                msvcrt.locking(lease.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                continue  # active evaluation; try again after the next save
+            if not (checkpoint/'KEEP').exists():
+                for p in payloads:
+                    p.unlink(missing_ok=True)
+                retired.append(number)
+    return retired
 
 
 def resolve_memory_limit(value, total=None, available=None):
@@ -230,12 +301,13 @@ def start_background(threads=None, memory_gib=None, *, require_new=False, contin
     initial_source = read(selected)
     validate_source(initial_source,11,read(REPO/'configs/zoom8-selfplay-current.json'))
     capacity = plan_from_manifest(initial_source, workers, rss_limit, host_info().bucket_bytes,protection_only=continuous)
-    if not EXE.is_file():
+    executable = ROLLING_EXE if continuous or initial_source.get('post_model', {}).get('storage') == ROLLING else EXE
+    if not executable.is_file():
         raise RuntimeError('Native Release trainer is not built')
     root = OUTPUTS / f'zoom8-live-training-{time.time_ns()}'
     root.mkdir()
     initial = initial_source['completed_boundary']
-    atomic(root/'source.json', dict(manifest=str(selected), workers=workers, requested_threads=threads,
+    atomic(root/'source.json', dict(manifest=str(selected), workers=workers, executable=str(executable), requested_threads=threads,
                                    requested_memory_gib=memory_gib, rss_limit_bytes=rss_limit,
                                    continuous=continuous,protection_only=continuous,
                                    capacity_plan=capacity))
@@ -302,9 +374,12 @@ def run(root):
             source = read(source_file)
             validate_source(source, seed, read(REPO/'configs/zoom8-selfplay-current.json'))
             training = root/'model'
-            training.mkdir()
-            shutil.copy2(source_file.parent/'config.json', training/'config.json')
-            shutil.copy2(source_file, training/'manifest.json')
+            if continuous and can_reuse_rolling_store(source_file, source):
+                training = source_file.resolve().parent
+            else:
+                training.mkdir()
+                shutil.copy2(source_file.parent/'config.json', training/'config.json')
+                shutil.copy2(source_file, training/'manifest.json')
             executable = root/'train_growth.exe'
             selected_executable=Path(request.get('executable',EXE))
             if request.get('executable_sha256') and sha(selected_executable)!=request['executable_sha256']:
@@ -375,6 +450,8 @@ def run(root):
                            '--live-memory-bytes', str(rss_limit),
                            '--seconds', str(min(36000,int(deadline-time.time())) if deadline else 36000),
                            '--live-stop', str(root/'STOP'), '--threads', str(workers)]
+                if continuous:
+                    command.append('--rolling')
                 index = status.get('sessions', 0)+1
                 status.update(sessions=index, state='loading', stage='verifying_inputs',
                               capacity_plan=capacity, geometry_verified=False,
@@ -460,6 +537,10 @@ def run(root):
                     status.update(resume_seed11_manifest=str(training/'manifest.json'),
                                   resume_seed11_iteration=saved['completed_boundary'])
                 native_reason = receipt.get('live_stop_reason')
+                if continuous and saved['completed_boundary'] > before:
+                    status['last_saved_manifest'] = str(training/f"manifest-{saved['completed_boundary']}.json")
+                    atomic(status_path, status)
+                    status['retired_checkpoints'] = retire_rolling(training, saved['completed_boundary'])
                 if not continue_session(native_reason, before, saved['completed_boundary'],continuous=continuous):
                     status.update(state='stopped' if native_reason else 'completed', stage='saved',
                                   stop_reason=status.get('stop_requested_reason') or (

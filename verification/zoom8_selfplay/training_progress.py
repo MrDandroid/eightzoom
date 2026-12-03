@@ -108,6 +108,8 @@ class TrainingProgressPanel:
         self.output.pack(fill='both', expand=True)
         self.stop = ttk.Button(panel, text='保存后停止', command=self.request_stop)
         self.stop.pack(anchor='e', pady=(12, 0))
+        self.pin = ttk.Button(panel, text='保留最近存档为里程碑', command=self.pin_saved)
+        self.pin.pack(anchor='e')
         self.timer = self.frame.after(0, self.refresh)
         self.frame.bind('<Destroy>', self._destroyed)
 
@@ -122,6 +124,15 @@ class TrainingProgressPanel:
     def request_stop(self):
         live.request_stop(self.root)
         self.stop.configure(state='disabled', text='已请求保存，请等待…')
+
+    def pin_saved(self):
+        try:
+            path = live.read(self.root/'status.json')['last_saved_manifest']
+            number = live.pin_saved_checkpoint(path)
+            self.pin.configure(text=f'已保留 {number:,} 次迭代存档')
+        except (KeyError, OSError, ValueError) as exc:
+            from tkinter import messagebox
+            messagebox.showerror('无法保留存档', str(exc), parent=self.frame)
 
     def refresh(self):
         if not self.frame.winfo_exists():

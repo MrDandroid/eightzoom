@@ -58,11 +58,11 @@ class ContinuousControllerTests(TestCase):
             self.assertIsNone(config['target_iteration']);self.assertIsNone(config['deadline'])
             self.assertIsNone(config['rss_limit']);self.assertEqual(config['disk_floor'],50*live.GIB)
 
-    def test_next_checkpoint_disk_reservation_counts_all_new_immutable_files(self):
+    def test_next_checkpoint_reserves_raw_and_sums_even_on_first_legacy_resume(self):
         with TemporaryDirectory(dir=live.OUTPUTS/'zoom8-validation-tmp') as tmp:
             files=[]
             for name,n in [('raw',16),('average',16),('sums',8)]:
                 p=Path(tmp)/name;p.write_bytes(bytes(n));files.append(str(p))
             m=dict(completed_boundary=1000,raw_proofs={'1000':dict(path=files[0])},
                    post_model=dict(path=files[1]),post_sums=dict(path=files[2]))
-            self.assertEqual(live.checkpoint_disk_reserve(m),50+live.GIB)
+            self.assertEqual(live.checkpoint_disk_reserve(m),30+live.GIB)
