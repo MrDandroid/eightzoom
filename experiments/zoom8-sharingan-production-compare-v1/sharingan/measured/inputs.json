@@ -1,0 +1,35 @@
+{
+  "upstream_revision": "6a11d9b4e44e4819ed5eacb53552118ed1374f1b",
+  "instrumentation": "clock and JSON output in CLI main",
+  "buckets": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "source_files": {
+    "verification\\sharingan_training\\native\\src\\main.rs": "62ab54d54be84d9f10725961b1fbfd5c41c8ff8da6e79832306d348680126397",
+    "experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\pluribus\\src\\main.rs": "2f253db7b7d12aa89fc8ff29e5e65862db8999454db43b8a66a56c38e2960781",
+    "experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\pluribus\\src\\lib.rs": "95a2ed8c601d04e9b9a2b65b9ee382c42bf47d1c9974fb7f7a119d72298a6c08",
+    "experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\blueprint\\src\\trainer.rs": "6bac78483f7a64a8f689045ad5cda31d4553c26cb43a5ac4a8f1d1f4186267ae",
+    "experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\blueprint\\src\\io.rs": "eb031f3d550835b4471f111c71edbf73de95abe37e47407d25b3bd03afb7c6a3",
+    "experiments\\generated\\sharingan-runtime-v1\\upstream\\sharingan-1\\blueprint\\src\\snapshot.rs": "c731732449e1409e5ea4d8f7389c2b1a6b6f5cb2fedb5ff1438f268d2b3e4da5"
+  },
+  "config": {
+    "from": 20000,
+    "to_exclusive": 52000,
+    "workers": 20,
+    "mem_gb": 6,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "players": 6,
+    "stack_chips": 10000,
+    "bb_chips": 100,
+    "sizing": "medium",
+    "eval_min": 0,
+    "checkpoint_min": 30
+  }
+}

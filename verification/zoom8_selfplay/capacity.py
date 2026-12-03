@@ -54,11 +54,17 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
     # guards decide runtime stopping, including unpredictable transient peaks.
     admission_overhead=4*GIB if protection_only else overhead
 
-    def geometry(arena):
-        # At 75% arena use, project current row density plus 20% headroom,
-        # keeping the index below its 60% save watermark. Integer ceil only.
-        max_infosets = max((infosets*105*arena+100*used_slots-1)//(100*used_slots),
-                          (infosets*14+10)//11)
+    def geometry(arena, constrained_index=False):
+        if constrained_index:
+            # Every inserted infoset needs at least one regret slot. Even at
+            # one new row per slot, the index won't save before the arena does.
+            remaining_slots = arena*3//4 - used_slots
+            rows_at_save = infosets + remaining_slots
+            min_entries = (5*rows_at_save + 2)//3      # floor(entries*3/5) >= rows_at_save
+            max_infosets = (7*min_entries + 9)//10     # floor(max_infosets*10/7) >= min_entries
+        else:
+            max_infosets = max((infosets*105*arena+100*used_slots-1)//(100*used_slots),
+                               (infosets*14+10)//11)
         index = max(16, max_infosets*10//7)
         arrays = 12*arena+16*index+bucket_bytes
         return max_infosets, index, arrays
@@ -69,6 +75,12 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
     # short sessions can save and resize again without dropping learning data.
     minimum = max(1 << 26, (used_slots*100+73)//74 if protection_only else (used_slots*10+6)//7)
     mi, ix, arrays = geometry(minimum)
+    constrained_index = False
+    if protection_only and arrays + admission_overhead > budget_bytes:
+        compact = geometry(minimum, constrained_index=True)
+        if compact[2] < arrays:
+            mi, ix, arrays = compact
+            constrained_index = True
     required = arrays+admission_overhead
     if required > budget_bytes:
         if protection_only:
@@ -87,13 +99,14 @@ def plan_capacity(*, infosets, used_slots, archive_bytes, bucket_bytes, workers,
         hi=min(hi,desired+1)
     while lo+1 < hi:
         mid = (lo+hi)//2
-        if geometry(mid)[2]+admission_overhead <= budget_bytes:
+        if geometry(mid, constrained_index)[2]+admission_overhead <= budget_bytes:
             lo = mid
         else:
             hi = mid
-    mi, ix, arrays = geometry(lo)
+    mi, ix, arrays = geometry(lo, constrained_index)
     return dict(format='zoom8-lossless-live-capacity-v1', allocation_slots=lo,
                 index_max_infosets=mi, index_capacity=ix, array_bytes=arrays,
+                index_sizing='one_new_row_per_remaining_slot' if constrained_index else 'density_headroom',
                 planned_bytes=arrays+admission_overhead, budget_bytes=budget_bytes,
                 estimated_peak_bytes=arrays+overhead,
                 estimated_peak_is_stop_limit=not protection_only,

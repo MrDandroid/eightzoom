@@ -1,0 +1,119 @@
+[
+  {
+    "seed": 11,
+    "stage_iterations": 32000,
+    "stage_nodes": 9471127,
+    "before": {
+      "phi_mass": 128,
+      "infosets": 3543932,
+      "action_slots": 15498610,
+      "postflop_folds": 5
+    },
+    "after": {
+      "phi_mass": 1814,
+      "infosets": 8737688,
+      "action_slots": 36156277,
+      "postflop_folds": 13
+    },
+    "times": {
+      "core_seconds": 0.7110566999999988,
+      "fold_seconds": 2.2920636,
+      "checkpoint_seconds": 6.284169,
+      "training_through_final_save": 9.291922,
+      "before_final_checkpoint": 8.3027915,
+      "excluding_all_full_checkpoints": 3.0077529999999992
+    },
+    "wall_seconds": 10.602555399993435,
+    "setup_seconds": 1.1464268,
+    "end_files_bytes": {
+      "blueprint.bin": 301903516,
+      "config.txt": 226,
+      "progress.txt": 5,
+      "snapshots.sum": 72312682
+    },
+    "schedule": "schedule Schedule { discount_interval: 40, lcfr_until: 1600, prune_after: 800, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 10000, avg_after: 3200 }",
+    "source_manifest_sha256": "fe10605a46942de6ab86dde4fb5aa721b6f0a0ba5f8ced6e160db09f0417d229",
+    "executable_sha256": "19af3f4b9acafe9e0640d73ba5a2d82fb9306dece11485d9495e517ec890a3cc",
+    "peak_working_set": 4828995584,
+    "min_available_ram": 21910687744,
+    "process_write_bytes_sampled": 2257052625
+  },
+  {
+    "seed": 22,
+    "stage_iterations": 32000,
+    "stage_nodes": 9397798,
+    "before": {
+      "phi_mass": 430,
+      "infosets": 3593114,
+      "action_slots": 15611136,
+      "postflop_folds": 5
+    },
+    "after": {
+      "phi_mass": 3331,
+      "infosets": 8724002,
+      "action_slots": 35958094,
+      "postflop_folds": 13
+    },
+    "times": {
+      "core_seconds": 0.6270381000000006,
+      "fold_seconds": 2.2955891999999998,
+      "checkpoint_seconds": 6.404593,
+      "training_through_final_save": 9.334099,
+      "before_final_checkpoint": 8.1780528,
+      "excluding_all_full_checkpoints": 2.929506
+    },
+    "wall_seconds": 10.026549000001978,
+    "setup_seconds": 0.531702,
+    "end_files_bytes": {
+      "blueprint.bin": 300864436,
+      "config.txt": 226,
+      "progress.txt": 5,
+      "snapshots.sum": 71916316
+    },
+    "schedule": "schedule Schedule { discount_interval: 40, lcfr_until: 1600, prune_after: 800, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 10000, avg_after: 3200 }",
+    "source_manifest_sha256": "78aca5d212840f4cd824e44384e3093e2a09b9c09234f6c61625673a8ac65156",
+    "executable_sha256": "19af3f4b9acafe9e0640d73ba5a2d82fb9306dece11485d9495e517ec890a3cc",
+    "peak_working_set": 4821598208,
+    "min_available_ram": 21955051520,
+    "process_write_bytes_sampled": 2253347444
+  },
+  {
+    "seed": 33,
+    "stage_iterations": 32000,
+    "stage_nodes": 9409133,
+    "before": {
+      "phi_mass": 525,
+      "infosets": 3541885,
+      "action_slots": 15463466,
+      "postflop_folds": 5
+    },
+    "after": {
+      "phi_mass": 2805,
+      "infosets": 8687753,
+      "action_slots": 35911222,
+      "postflop_folds": 13
+    },
+    "times": {
+      "core_seconds": 0.682917800000001,
+      "fold_seconds": 2.103952,
+      "checkpoint_seconds": 6.4649794,
+      "training_through_final_save": 9.2560676,
+      "before_final_checkpoint": 8.2621621,
+      "excluding_all_full_checkpoints": 2.7910882
+    },
+    "wall_seconds": 9.881760399963241,
+    "setup_seconds": 0.4647212,
+    "end_files_bytes": {
+      "blueprint.bin": 300024466,
+      "progress.txt": 5,
+      "config.txt": 226,
+      "snapshots.sum": 71822572
+    },
+    "schedule": "schedule Schedule { discount_interval: 40, lcfr_until: 1600, prune_after: 800, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 10000, avg_after: 3200 }",
+    "source_manifest_sha256": "36df9dfd86c628383a62bd3600b4d9b646af1a01d4f9c91a96e83be1ff03b6c7",
+    "executable_sha256": "19af3f4b9acafe9e0640d73ba5a2d82fb9306dece11485d9495e517ec890a3cc",
+    "peak_working_set": 4826271744,
+    "min_available_ram": 21900513280,
+    "process_write_bytes_sampled": 2245852665
+  }
+]

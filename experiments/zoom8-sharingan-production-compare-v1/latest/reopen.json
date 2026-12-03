@@ -1,0 +1,48 @@
+{
+  "boundary": 2041000,
+  "geometry": {
+    "format": "zoom8-lossless-live-capacity-v1",
+    "allocation_slots": 942621102,
+    "index_max_infosets": 308908383,
+    "index_capacity": 441297690,
+    "array_bytes": 18649022456,
+    "index_sizing": "one_new_row_per_remaining_slot",
+    "planned_bytes": 22943989752,
+    "budget_bytes": 22943989760,
+    "estimated_peak_bytes": 30375031776,
+    "estimated_peak_is_stop_limit": false,
+    "source_infosets": 247996921,
+    "source_used_slots": 690184133,
+    "arena_save_slots": 706965826,
+    "index_save_infosets": 264778614,
+    "allowances": {
+      "history_bytes": 2164260864,
+      "worker_bytes": 1342177280,
+      "io_ui_bytes": 402653184,
+      "growth_margin_bytes": 1073741824,
+      "capture_structure_bytes": 6743176168,
+      "native_minimum_extra_bytes": 0
+    },
+    "guaranteed_peak_bound": false,
+    "history_storage": "segmented",
+    "history_cache_bytes": 16777216,
+    "note": "保留完整学习数据；历史增长与分配器峰值仍由实测保护线监控"
+  },
+  "measured": {
+    "wall_seconds": 155.19437959999777,
+    "phases_seconds": {
+      "launch": 5.3365318000433035,
+      "verifying_inputs": 0.5538245000061579,
+      "loading_buckets": 5.16828419995727,
+      "loading_checkpoint": 16.1300537000061,
+      "restoring_average": 19.29767020000145,
+      "restoring_history": 107.3854470999795,
+      "initializing_capture_cache": 8.600007276982069e-06,
+      "training": 1.3225594999967143
+    },
+    "batches": 0,
+    "min_available_ram": 6641242112,
+    "peak_working_set": 20648345600
+  },
+  "manifest_sha256": "2e52bc9e41ab3f39c77af581e6055b3c70e1df0f99b612661c40f23459e3768f"
+}

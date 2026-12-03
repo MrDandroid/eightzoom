@@ -1,0 +1,80 @@
+{
+  "start": 20000,
+  "end": 52000,
+  "workers": 20,
+  "phases": {
+    "traversal_s": 0.4997756,
+    "capture_s": 0.1163579,
+    "archive_s": 0.26005670000000003,
+    "average_fold_s": 0.1229362,
+    "other_s": 0.0043865
+  },
+  "measured": {
+    "wall_seconds": 4.051695700036362,
+    "phases_seconds": {
+      "launch": 0.06493019999470562,
+      "verifying_inputs": 0.09671780001372099,
+      "loading_buckets": 0.27677870000479743,
+      "loading_checkpoint": 0.42540020000888035,
+      "restoring_average": 0.237669599999208,
+      "restoring_history": 0.06483250000746921,
+      "initializing_capture_cache": 0.0010449999826960266,
+      "training": 1.0056829000241123,
+      "saving_checkpoint": 1.8786388000007719
+    },
+    "batches": 32,
+    "min_available_ram": 25763647488,
+    "peak_working_set": 1361727488
+  },
+  "source_sha256": "a650ff754fe99e8c4174a38085a084c1693e7b4f80f1a12d9fbfad6317868570",
+  "exe_sha256": "1982c43a3cbdc8a475d15752d3eca2dd6b0d7d091de9738baef2c88b2cd0c0a8",
+  "new_iterations": 32000,
+  "full_batch_iter_s": 31819.17481070103,
+  "pure_iterations_per_second": 64028.73609676023,
+  "nonterminal_nodes": 7045113,
+  "nodes_per_iteration": 220.15978125,
+  "nonterminal_nodes_per_traversal_second": 14096552.53277671,
+  "first_frame_bytes": 3715672,
+  "last_frame_bytes": 211204,
+  "logical_frame_bytes": 16219132,
+  "source_infosets": 2563190,
+  "end_infosets": 5960057,
+  "first_profiled_preflop_source_rows": 1363179,
+  "last_profiled_preflop_source_rows": 2695825,
+  "source_path": "E:\\eightzoom\\outputs\\zoom8-history-validation-1796221423564348500\\deterministic-wide-disk\\manifest-20000.json",
+  "seed": 11,
+  "game": {
+    "bb": 200,
+    "cap_bb": 10,
+    "players": 8,
+    "rake_bps": 500,
+    "rake_preflop": false,
+    "sb": 100,
+    "stacks": [
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000,
+      40000
+    ]
+  },
+  "native_arena_slots": 67108864,
+  "native_index_max_infosets": 33554432,
+  "start_used_slots": 9347823,
+  "end_used_slots": 20862370,
+  "preflop_frames": 32,
+  "full_anchors": 2,
+  "postflop_fold_boundaries": [
+    30000,
+    40000,
+    50000
+  ],
+  "new_player_traversals": 256000,
+  "checkpoint_sha256": "199d45546b96048ce323961c4b400573a57e668b27cfbab8731ae546cd777747",
+  "raw_sha256": "6bfb7016ef82cebbec550eb8ba88f518f867dff0ecf1b6aa8d1a2ebd4927a67a",
+  "sums_sha256": "c314d98bfd5604124afbd04a425dc1f7586c63036b2198af3ad4f397c5c06e24",
+  "history_sha256": "8729a37d1884d52344bfb63e09468f39b9e56d7395039c674607c10032097082"
+}

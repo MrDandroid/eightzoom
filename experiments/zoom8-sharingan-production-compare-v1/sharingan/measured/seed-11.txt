@@ -1,0 +1,37 @@
+loading bucket tables
+resumed at iteration 20000 (3543932 infosets)
+snapshot sums: 5 snapshots, 0 capped to the checkpoint's 15498610 slots
+schedule Schedule { discount_interval: 40, lcfr_until: 1600, prune_after: 800, prune_prob: 0.95, prune_threshold: -300000000, strategy_interval: 10000, avg_after: 3200 }
+{"collisions":0,"event":"training_progress","full":false,"infosets":4218034,"slots":18257848,"stage_iterations":4096,"stage_nodes":1167698,"stage_seconds":0.0912592,"t":24096}
+  snapshot folded at it 24096 (0s)
+  checkpoint at it 24096 (1s)
+{"checkpoint_seconds":0.5402188,"core_seconds":0.0912597,"event":"phase","fold_seconds":0.3213269,"setup_seconds":1.1464268,"since_train_ready":0.9529704,"t":24096,"workers":20}
+{"collisions":0,"event":"training_progress","full":false,"infosets":4884514,"slots":20968037,"stage_iterations":8192,"stage_nodes":2347904,"stage_seconds":1.0456742,"t":28192}
+  snapshot folded at it 28192 (0s)
+  checkpoint at it 28192 (1s)
+{"checkpoint_seconds":0.6178663,"core_seconds":0.09255780000000002,"event":"phase","fold_seconds":0.2052085,"setup_seconds":1.1464268,"since_train_ready":1.8688861,"t":28192,"workers":20}
+{"collisions":0,"event":"training_progress","full":false,"infosets":5551150,"slots":23644264,"stage_iterations":12288,"stage_nodes":3544515,"stage_seconds":1.9599250000000001,"t":32288}
+  snapshot folded at it 32288 (0s)
+  checkpoint at it 32288 (1s)
+{"checkpoint_seconds":0.6798678,"core_seconds":0.09102169999999998,"event":"phase","fold_seconds":0.2278782,"setup_seconds":1.1464268,"since_train_ready":2.8683229,"t":32288,"workers":20}
+{"collisions":0,"event":"training_progress","full":false,"infosets":6204275,"slots":26243262,"stage_iterations":16384,"stage_nodes":4742742,"stage_seconds":2.9568401,"t":36384}
+  snapshot folded at it 36384 (0s)
+  checkpoint at it 36384 (1s)
+{"checkpoint_seconds":0.7614622,"core_seconds":0.08844379999999985,"event":"phase","fold_seconds":0.2544067,"setup_seconds":1.1464268,"since_train_ready":3.9730791,"t":36384,"workers":20}
+{"collisions":0,"event":"training_progress","full":false,"infosets":6867516,"slots":28859656,"stage_iterations":20480,"stage_nodes":5963946,"stage_seconds":4.0624511,"t":40480}
+  snapshot folded at it 40480 (0s)
+  checkpoint at it 40480 (1s)
+{"checkpoint_seconds":0.8539678,"core_seconds":0.08929710000000002,"event":"phase","fold_seconds":0.2862045,"setup_seconds":1.1464268,"since_train_ready":5.2030015,"t":40480,"workers":20}
+{"collisions":0,"event":"training_progress","full":false,"infosets":7525946,"slots":31447520,"stage_iterations":24576,"stage_nodes":7192857,"stage_seconds":5.2939563,"t":44576}
+  snapshot folded at it 44576 (0s)
+  checkpoint at it 44576 (1s)
+{"checkpoint_seconds":0.8717858,"core_seconds":0.09088049999999992,"event":"phase","fold_seconds":0.3447802,"setup_seconds":1.1464268,"since_train_ready":6.5106534,"t":44576,"workers":20}
+{"collisions":0,"event":"training_progress","full":false,"infosets":8193240,"slots":34050625,"stage_iterations":28672,"stage_nodes":8443154,"stage_seconds":6.6029751,"t":48672}
+  snapshot folded at it 48672 (0s)
+  checkpoint at it 48672 (1s)
+{"checkpoint_seconds":0.9698698,"core_seconds":0.0923102999999994,"event":"phase","fold_seconds":0.3145158,"setup_seconds":1.1464268,"since_train_ready":7.8876131,"t":48672,"workers":20}
+{"collisions":0,"event":"training_progress","full":false,"infosets":8737688,"slots":36156277,"stage_iterations":32000,"stage_nodes":9471127,"stage_seconds":7.9629067,"t":52000}
+[    0.1 min] it 52000 (100.0%) 4019 it/s 1.2M nodes/s | infosets 8737688 slots 0.04G (7% cap) rss 0.0 GB
+  snapshot folded at it 52000 (0s)
+  checkpoint at it 52000 (1s)
+{"checkpoint_seconds":0.9891305,"core_seconds":0.07528579999999963,"event":"phase","fold_seconds":0.3377428,"setup_seconds":1.1464268,"since_train_ready":9.291922,"t":52000,"workers":20}

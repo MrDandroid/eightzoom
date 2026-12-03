@@ -86,6 +86,30 @@ class CapacityTests(unittest.TestCase):
         self.assertEqual(p['allocation_slots'],(402973154*10+6)//7)
         self.assertLess(p['planned_bytes'],24*GIB)
 
+    def test_tight_continuous_restore_can_hold_one_new_row_per_free_slot(self):
+        source = dict(infosets=244561028, used_slots=681111171, segmented_history=True,
+                      protection_only=True, budget_bytes=int(21.20*GIB))
+        p = self.plan(**source)
+        self.assertLessEqual(p['planned_bytes'], source['budget_bytes'])
+        self.assertEqual(p['planned_bytes'], p['array_bytes'] + 4*GIB)
+        self.assertEqual(p['index_capacity'], p['index_max_infosets']*10//7)
+        self.assertEqual(p['index_save_infosets'], p['index_capacity']*3//5)
+        self.assertEqual(p['arena_save_slots'], p['allocation_slots']*3//4)
+        arena_room = p['arena_save_slots'] - source['used_slots']
+        self.assertGreaterEqual(arena_room, 9_000_000)
+        self.assertGreaterEqual(p['index_save_infosets'] - source['infosets'], arena_room)
+        self.assertEqual(p['index_sizing'], 'one_new_row_per_remaining_slot')
+
+    def test_fallback_respects_both_original_admission_modes(self):
+        from .capacity import CapacityBudgetError
+        source = dict(infosets=244561028, used_slots=681111171, segmented_history=True)
+        with self.assertRaises(CapacityBudgetError):
+            self.plan(**source, protection_only=True, budget_bytes=int(20.80*GIB))
+        with self.assertRaises(CapacityBudgetError):
+            self.plan(**source, protection_only=False, budget_bytes=int(21.20*GIB))
+        p = self.plan(**source, protection_only=True, budget_bytes=24*GIB)
+        self.assertEqual(p['index_sizing'], 'density_headroom')
+
     def test_index_remains_admitted_for_different_action_density(self):
         for n, used in [(100000000, 410000000), (180000000, 410000000)]:
             with self.subTest(n=n):
