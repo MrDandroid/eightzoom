@@ -1,0 +1,674 @@
+{
+  "primary": {
+    "conclusion": "FAIL",
+    "growth_evidence_pass": true,
+    "quality_promotion_pass": false,
+    "delta": {
+      "net_bb100": 59.332114325629334,
+      "ci95": [
+        42.52100843126888,
+        76.14322021998979
+      ],
+      "se_bb100": 8.577094844061456,
+      "independent_deal_clusters": 8192,
+      "clusters": 8192,
+      "bb_per_100": 59.332114325629334
+    },
+    "late_minus_fold": {
+      "net_bb100": 173.33164469401044,
+      "ci95": [
+        132.45815396832484,
+        214.20513541969603
+      ],
+      "se_bb100": 20.853821798819183,
+      "independent_deal_clusters": 8192,
+      "clusters": 8192,
+      "bb_per_100": 173.33164469401044
+    },
+    "positive_seeds": 3,
+    "by_source": {
+      "rank_price_tree": {
+        "net_bb100": 148.63965098063153,
+        "ci95": [
+          124.0098472371423,
+          173.26945472412078
+        ],
+        "se_bb100": 12.566226399739406,
+        "independent_deal_clusters": 8192
+      },
+      "categorical_spend_budget": {
+        "net_bb100": -19.26055908203125,
+        "ci95": [
+          -30.803294873785603,
+          -7.717823290276895
+        ],
+        "se_bb100": 5.8891509141603855,
+        "independent_deal_clusters": 8192
+      },
+      "synthetic_stochastic_lag": {
+        "net_bb100": 48.617251078287765,
+        "ci95": [
+          6.8566611594998434,
+          90.37784099707568
+        ],
+        "se_bb100": 21.30642342795302,
+        "independent_deal_clusters": 8192
+      }
+    },
+    "by_seed": {
+      "11": {
+        "net_bb100": 63.202023824056,
+        "ci95": [
+          36.890651693746676,
+          89.51339595436532
+        ],
+        "se_bb100": 13.424169454239449,
+        "independent_deal_clusters": 8192
+      },
+      "22": {
+        "net_bb100": 48.44645436604817,
+        "ci95": [
+          21.90786504600723,
+          74.98504368608911
+        ],
+        "se_bb100": 13.540096591857623,
+        "independent_deal_clusters": 8192
+      },
+      "33": {
+        "net_bb100": 66.34786478678384,
+        "ci95": [
+          39.49638607920667,
+          93.19934349436102
+        ],
+        "se_bb100": 13.69973403447815,
+        "independent_deal_clusters": 8192
+      }
+    },
+    "tail_difference": {
+      "delta_cvar10_bb": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "left_cvar10_bb": -200.0,
+      "right_cvar10_bb": -200.0,
+      "left_quantile": -200.0,
+      "right_quantile": -200.0,
+      "deck_clusters": 8192,
+      "method": "paired deck-cluster asymptotic lower-tail influence interval; conditional on fixed3seeds; atoms at quantile limit regularity"
+    },
+    "tail_decision": "NO_OBSERVED_REGRESSION",
+    "adverse_source": true
+  },
+  "full_loss_change_pp": {
+    "net_bb100": -1.1628892686631944,
+    "ci95": [
+      -1.2112534775189758,
+      -1.114525059807413
+    ],
+    "se_bb100": 0.02467561676315383,
+    "independent_deal_clusters": 8192
+  },
+  "models": {
+    "11-500000": {
+      "bb100": 53.43169403076175,
+      "by_source_bb100": {
+        "rank_price_tree": -962.0661163330078,
+        "categorical_spend_budget": 808.6974563598633,
+        "synthetic_stochastic_lag": 313.6637420654297
+      },
+      "full_loss_pct": 11.274210611979168,
+      "by_street": {
+        "preflop": {
+          "decisions": 216758,
+          "matched": 163818,
+          "empty": 52940,
+          "missing": 0,
+          "matched_pct": 75.57644931213612
+        },
+        "flop": {
+          "decisions": 54888,
+          "matched": 16537,
+          "empty": 0,
+          "missing": 38351,
+          "matched_pct": 30.128625564786475
+        },
+        "turn": {
+          "decisions": 17909,
+          "matched": 2308,
+          "empty": 0,
+          "missing": 15601,
+          "matched_pct": 12.887375062817577
+        },
+        "river": {
+          "decisions": 7120,
+          "matched": 359,
+          "empty": 0,
+          "missing": 6761,
+          "matched_pct": 5.042134831460674
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    },
+    "11-1000000": {
+      "bb100": 116.63371785481766,
+      "by_source_bb100": {
+        "rank_price_tree": -794.0855407714844,
+        "categorical_spend_budget": 789.5748748779297,
+        "synthetic_stochastic_lag": 354.4118194580078
+      },
+      "full_loss_pct": 10.094706217447918,
+      "by_street": {
+        "preflop": {
+          "decisions": 215357,
+          "matched": 170348,
+          "empty": 45009,
+          "missing": 0,
+          "matched_pct": 79.10028464363823
+        },
+        "flop": {
+          "decisions": 52240,
+          "matched": 20211,
+          "empty": 0,
+          "missing": 32029,
+          "matched_pct": 38.68874425727412
+        },
+        "turn": {
+          "decisions": 17274,
+          "matched": 3670,
+          "empty": 0,
+          "missing": 13604,
+          "matched_pct": 21.24580294083594
+        },
+        "river": {
+          "decisions": 6941,
+          "matched": 900,
+          "empty": 0,
+          "missing": 6041,
+          "matched_pct": 12.966431349949575
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    },
+    "22-500000": {
+      "bb100": 104.8753255208333,
+      "by_source_bb100": {
+        "rank_price_tree": -893.0539474487306,
+        "categorical_spend_budget": 825.1578674316406,
+        "synthetic_stochastic_lag": 382.52205657958984
+      },
+      "full_loss_pct": 11.276753743489582,
+      "by_street": {
+        "preflop": {
+          "decisions": 216589,
+          "matched": 163285,
+          "empty": 53304,
+          "missing": 0,
+          "matched_pct": 75.38933186819276
+        },
+        "flop": {
+          "decisions": 54708,
+          "matched": 16285,
+          "empty": 0,
+          "missing": 38423,
+          "matched_pct": 29.767127293997223
+        },
+        "turn": {
+          "decisions": 17802,
+          "matched": 2279,
+          "empty": 0,
+          "missing": 15523,
+          "matched_pct": 12.801932367149758
+        },
+        "river": {
+          "decisions": 7090,
+          "matched": 413,
+          "empty": 0,
+          "missing": 6677,
+          "matched_pct": 5.825105782792666
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    },
+    "22-1000000": {
+      "bb100": 153.3217798868815,
+      "by_source_bb100": {
+        "rank_price_tree": -759.3009643554688,
+        "categorical_spend_budget": 803.0205764770509,
+        "synthetic_stochastic_lag": 416.24572753906256
+      },
+      "full_loss_pct": 10.11810302734375,
+      "by_street": {
+        "preflop": {
+          "decisions": 215132,
+          "matched": 170172,
+          "empty": 44960,
+          "missing": 0,
+          "matched_pct": 79.10120298235502
+        },
+        "flop": {
+          "decisions": 52298,
+          "matched": 20057,
+          "empty": 0,
+          "missing": 32241,
+          "matched_pct": 38.35137098933038
+        },
+        "turn": {
+          "decisions": 17278,
+          "matched": 3616,
+          "empty": 0,
+          "missing": 13662,
+          "matched_pct": 20.928348188447735
+        },
+        "river": {
+          "decisions": 6858,
+          "matched": 904,
+          "empty": 0,
+          "missing": 5954,
+          "matched_pct": 13.181685622630505
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    },
+    "33-500000": {
+      "bb100": 73.94994862874347,
+      "by_source_bb100": {
+        "rank_price_tree": -919.9102935791014,
+        "categorical_spend_budget": 822.7449645996094,
+        "synthetic_stochastic_lag": 319.0151748657226
+      },
+      "full_loss_pct": 11.264546712239582,
+      "by_street": {
+        "preflop": {
+          "decisions": 216780,
+          "matched": 163693,
+          "empty": 53087,
+          "missing": 0,
+          "matched_pct": 75.51111726174001
+        },
+        "flop": {
+          "decisions": 54997,
+          "matched": 16526,
+          "empty": 0,
+          "missing": 38471,
+          "matched_pct": 30.04891175882321
+        },
+        "turn": {
+          "decisions": 17970,
+          "matched": 2370,
+          "empty": 0,
+          "missing": 15600,
+          "matched_pct": 13.18864774624374
+        },
+        "river": {
+          "decisions": 7191,
+          "matched": 440,
+          "empty": 0,
+          "missing": 6751,
+          "matched_pct": 6.118759560561814
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    },
+    "33-1000000": {
+      "bb100": 140.29781341552734,
+      "by_source_bb100": {
+        "rank_price_tree": -775.7248992919922,
+        "categorical_spend_budget": 806.223159790039,
+        "synthetic_stochastic_lag": 390.3951797485351
+      },
+      "full_loss_pct": 10.114034016927082,
+      "by_street": {
+        "preflop": {
+          "decisions": 215076,
+          "matched": 170386,
+          "empty": 44690,
+          "missing": 0,
+          "matched_pct": 79.22129851773326
+        },
+        "flop": {
+          "decisions": 52230,
+          "matched": 19998,
+          "empty": 0,
+          "missing": 32232,
+          "matched_pct": 38.288340034462955
+        },
+        "turn": {
+          "decisions": 17237,
+          "matched": 3694,
+          "empty": 0,
+          "missing": 13543,
+          "matched_pct": 21.430643383419387
+        },
+        "river": {
+          "decisions": 6968,
+          "matched": 931,
+          "empty": 0,
+          "missing": 6037,
+          "matched_pct": 13.361079219288175
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    },
+    "11-2009000": {
+      "bb100": 175.51672363281253,
+      "by_source_bb100": {
+        "rank_price_tree": -720.1859130859375,
+        "categorical_spend_budget": 745.7755126953125,
+        "synthetic_stochastic_lag": 500.9605712890625
+      },
+      "full_loss_pct": 9.130859375,
+      "by_street": {
+        "preflop": {
+          "decisions": 13398,
+          "matched": 10968,
+          "empty": 2430,
+          "missing": 0,
+          "matched_pct": 81.8629646215853
+        },
+        "flop": {
+          "decisions": 3127,
+          "matched": 1359,
+          "empty": 1,
+          "missing": 1767,
+          "matched_pct": 43.46018548129197
+        },
+        "turn": {
+          "decisions": 1056,
+          "matched": 316,
+          "empty": 0,
+          "missing": 740,
+          "matched_pct": 29.924242424242426
+        },
+        "river": {
+          "decisions": 434,
+          "matched": 102,
+          "empty": 0,
+          "missing": 332,
+          "matched_pct": 23.502304147465438
+        }
+      },
+      "cvar10_bb": -193.01099039713537,
+      "worst10_mean_bb": -192.99089096826688,
+      "worst_hand_bb": -200.0
+    },
+    "22-1127000": {
+      "bb100": 136.40714518229169,
+      "by_source_bb100": {
+        "rank_price_tree": -863.1507568359375,
+        "categorical_spend_budget": 874.6706542968749,
+        "synthetic_stochastic_lag": 397.70153808593756
+      },
+      "full_loss_pct": 10.148111979166668,
+      "by_street": {
+        "preflop": {
+          "decisions": 13472,
+          "matched": 10681,
+          "empty": 2791,
+          "missing": 0,
+          "matched_pct": 79.28295724465558
+        },
+        "flop": {
+          "decisions": 3401,
+          "matched": 1361,
+          "empty": 1,
+          "missing": 2039,
+          "matched_pct": 40.017641870038226
+        },
+        "turn": {
+          "decisions": 1132,
+          "matched": 258,
+          "empty": 0,
+          "missing": 874,
+          "matched_pct": 22.791519434628974
+        },
+        "river": {
+          "decisions": 412,
+          "matched": 56,
+          "empty": 0,
+          "missing": 356,
+          "matched_pct": 13.592233009708737
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    }
+  },
+  "common": {
+    "500000": {
+      "bb100": 77.41898939344618,
+      "by_source_bb100": {
+        "rank_price_tree": -925.01011912028,
+        "categorical_spend_budget": 818.8667627970377,
+        "synthetic_stochastic_lag": 338.4003245035807
+      },
+      "full_loss_pct": 11.271837022569445,
+      "by_street": {
+        "preflop": {
+          "decisions": 650127,
+          "matched": 490796,
+          "empty": 159331,
+          "missing": 0,
+          "matched_pct": 75.49232688382423
+        },
+        "flop": {
+          "decisions": 164593,
+          "matched": 49348,
+          "empty": 0,
+          "missing": 115245,
+          "matched_pct": 29.98183397835874
+        },
+        "turn": {
+          "decisions": 53681,
+          "matched": 6957,
+          "empty": 0,
+          "missing": 46724,
+          "matched_pct": 12.95989269946536
+        },
+        "river": {
+          "decisions": 21401,
+          "matched": 1212,
+          "empty": 0,
+          "missing": 20189,
+          "matched_pct": 5.663286762300827
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    },
+    "1000000": {
+      "bb100": 136.75110371907553,
+      "by_source_bb100": {
+        "rank_price_tree": -776.3704681396486,
+        "categorical_spend_budget": 799.6062037150066,
+        "synthetic_stochastic_lag": 387.0175755818684
+      },
+      "full_loss_pct": 10.10894775390625,
+      "by_street": {
+        "preflop": {
+          "decisions": 645565,
+          "matched": 510906,
+          "empty": 134659,
+          "missing": 0,
+          "matched_pct": 79.14090757708364
+        },
+        "flop": {
+          "decisions": 156768,
+          "matched": 60266,
+          "empty": 0,
+          "missing": 96502,
+          "matched_pct": 38.4427944478465
+        },
+        "turn": {
+          "decisions": 51789,
+          "matched": 10980,
+          "empty": 0,
+          "missing": 40809,
+          "matched_pct": 21.20141342756184
+        },
+        "river": {
+          "decisions": 20767,
+          "matched": 2735,
+          "empty": 0,
+          "missing": 18032,
+          "matched_pct": 13.169933066884962
+        }
+      },
+      "cvar10_bb": -200.0,
+      "worst10_mean_bb": -200.0,
+      "worst_hand_bb": -200.0
+    }
+  },
+  "later": {
+    "11-2009000": {
+      "delta": {
+        "net_bb100": 63.39152018229166,
+        "ci95": [
+          -37.851129860008925,
+          164.63417022459225
+        ],
+        "se_bb100": 51.65441328688805,
+        "independent_deal_clusters": 512
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 253.3680419921875,
+          "ci95": [
+            101.76253210261072,
+            404.97355188176425
+          ],
+          "se_bb100": 77.34974994366162,
+          "independent_deal_clusters": 512
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -76.08276367187499,
+          "ci95": [
+            -153.69972655599412,
+            1.5341992122441326
+          ],
+          "se_bb100": 39.60049126740771,
+          "independent_deal_clusters": 512
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": 12.889282226562472,
+          "ci95": [
+            -238.35206660588432,
+            264.13063105900926
+          ],
+          "se_bb100": 128.18436164920755,
+          "independent_deal_clusters": 512
+        }
+      },
+      "full_loss_change_pp": {
+        "net_bb100": -1.2288411458333333,
+        "ci95": [
+          -1.5234438856872436,
+          -0.9342384059794229
+        ],
+        "se_bb100": 0.15030752033362774,
+        "independent_deal_clusters": 512
+      },
+      "early_bb100": 112.12520345052084,
+      "late_bb100": 175.51672363281253
+    },
+    "22-1127000": {
+      "delta": {
+        "net_bb100": -27.5472412109375,
+        "ci95": [
+          -82.1520590338393,
+          27.057576611964286
+        ],
+        "se_bb100": 27.859600930051933,
+        "independent_deal_clusters": 512
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100": 16.715942382812504,
+          "ci95": [
+            -52.54220799763847,
+            85.97409276326347
+          ],
+          "se_bb100": 35.33579101043417,
+          "independent_deal_clusters": 512
+        },
+        "categorical_spend_budget": {
+          "net_bb100": -11.22216796875,
+          "ci95": [
+            -44.22018198290375,
+            21.775846045403753
+          ],
+          "se_bb100": 16.83572143579273,
+          "independent_deal_clusters": 512
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100": -88.135498046875,
+          "ci95": [
+            -233.3465490860851,
+            57.075552992335105
+          ],
+          "se_bb100": 74.0872709383725,
+          "independent_deal_clusters": 512
+        }
+      },
+      "full_loss_change_pp": {
+        "net_bb100": -0.17089843750000003,
+        "ci95": [
+          -0.3065058627794048,
+          -0.035291012220595275
+        ],
+        "se_bb100": 0.06918746187724732,
+        "independent_deal_clusters": 512
+      },
+      "early_bb100": 163.95438639322916,
+      "late_bb100": 136.40714518229169
+    }
+  },
+  "evaluation_wall_seconds": {
+    "11-500000": 92.06999719998566,
+    "11-1000000": 301.201743899961,
+    "22-500000": 135.0876743000117,
+    "22-1000000": 353.225852100004,
+    "33-500000": 111.17148720001569,
+    "33-1000000": 315.27988899999764,
+    "11-2009000": 2450.3564804999623,
+    "22-1127000": 348.2281840000069
+  },
+  "verified_raw_sha256": {
+    "11-1000000.jsonl": "eaf1d78145b6fc8dda93ffdbfc8e308b9f1cf5d9f4a9e964fb053de67e3009f8",
+    "11-2009000.jsonl": "ea8a959ae7b19a0343bc4e64daabee204d3af881054e5f3d6af4e072b13ce2fc",
+    "11-500000.jsonl": "b9312b43e46d14eae10660b5eaacb5264bda44a117cb4f26c0df4993573ddc8a",
+    "22-1000000.jsonl": "728aad548a229bafae423d0d0c49dfcd894aca5052846dd5e9adad5ebb8490fa",
+    "22-1127000.jsonl": "cd93d854c8dce4c9ffc0d5d601c77aafb43f954fc10b06af216f37a2c6e5f789",
+    "22-500000.jsonl": "cc96420851ce96be4fa88df9f38fcc1759e3761cb30074887cf8628c47d64b87",
+    "33-1000000.jsonl": "69589e8e68b056ec8c0ecccbf07000a3bf65041ee9afd4cddbd850e9b70f9b58",
+    "33-500000.jsonl": "0c2c8971f4ae56413f9ebf2c65f663b3866473813a69c99d29e66419504d4bf6",
+    "controls.jsonl": "2e215d2a30b3e1d6222dc72cbdcdf49b8386565372ec12ad718e46c5cf142825"
+  },
+  "raw_directory": "E:\\eightzoom\\outputs\\zoom8-blueprint-learning-recheck-v1",
+  "independent_integer_tick_verification": {
+    "net_bb100": 59.33211432562934,
+    "ci95": [
+      42.52100843126889,
+      76.14322021998979
+    ],
+    "seeds": {
+      "11": 63.20202382405599,
+      "22": 48.44645436604818,
+      "33": 66.34786478678386
+    }
+  }
+}

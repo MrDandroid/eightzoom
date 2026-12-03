@@ -1,0 +1,126 @@
+{
+  "deck_seed": 4778403065257416241,
+  "clusters": 8192,
+  "buckets": "E:\\eightzoom\\data\\eightzoom-real-v1-20261124\\buckets-200",
+  "models": [
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-500000.json",
+      "sha256": "610ece2842fd9ab9aa7a93f614c02e4ebbd3adc3e8b1a22859378a686e6c763a",
+      "stage": 500000,
+      "seed": 11,
+      "clusters": 8192,
+      "exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-11\\manifest-1000000.json",
+      "sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "stage": 1000000,
+      "seed": 11,
+      "clusters": 8192,
+      "exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-500000.json",
+      "sha256": "7f1f4f812e3a5151d21abc89947969958b10e41d27079d81952dcbf412806c65",
+      "stage": 500000,
+      "seed": 22,
+      "clusters": 8192,
+      "exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-22\\manifest-1000000.json",
+      "sha256": "028834e6746ccbae1487be332f92a23b1de72f434ee4b8b349852f9c3f057eb3",
+      "stage": 1000000,
+      "seed": 22,
+      "clusters": 8192,
+      "exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-500000.json",
+      "sha256": "97f9668d23ff7699f19a90ff390187ab674272ad8072fd2b83049fbbe29021f6",
+      "stage": 500000,
+      "seed": 33,
+      "clusters": 8192,
+      "exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\seed-33\\manifest-1000000.json",
+      "sha256": "a8aa6fdae4d2adf0c8351123176938bb394c46b9086064e8b39db9afd2141f7b",
+      "stage": 1000000,
+      "seed": 33,
+      "clusters": 8192,
+      "exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-1796240467098705200\\model\\manifest-2009000.json",
+      "sha256": "d5eaebdb84f7b00c2d5c3bb1a57ecd77ed3eea1e3066c149f4757aa216b89436",
+      "stage": 2009000,
+      "seed": 11,
+      "clusters": 512,
+      "exe": "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\release\\evaluate_growth.exe"
+    },
+    {
+      "manifest": "E:\\eightzoom\\outputs\\zoom8-live-training-campaign-zoom8-live-training-campaign-1796234222877644300-22-1200000\\model\\manifest-1127000.json",
+      "sha256": "26cc9037452d7fd6d10a6308ed08e9255bed392d4b9cf7d35e5104957c9f3865",
+      "stage": 1127000,
+      "seed": 22,
+      "clusters": 512,
+      "exe": "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\release\\evaluate_growth.exe"
+    }
+  ],
+  "control_exe": "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate.exe",
+  "executable_hashes": {
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate_growth.exe": "ae1e76ffeb006e99666d8de7e5dfff3c5dd98e36b5bc0532d4667c10647e300b",
+    "E:\\eightzoom\\build\\zoom8-coverage-storage-build\\release\\evaluate_growth.exe": "f59a6392850da14d9d9b023afb15a63ac3955a88331b78d8b99be53f5699affb",
+    "E:\\eightzoom\\outputs\\zoom8-growth1m-v1-r3\\release\\evaluate.exe": "5d3381c91641d937dc334baaea7e812742a12347fd643ee43e37d06088947dd2"
+  },
+  "config": {
+    "game": {
+      "bb": 200,
+      "cap_bb": 10,
+      "players": 8,
+      "rake_bps": 500,
+      "rake_preflop": false,
+      "sb": 100,
+      "stacks": [
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000,
+        40000
+      ]
+    },
+    "sizing": {
+      "fractions": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "max_raises": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "preflop_open_bb": [
+        4,
+        6
+      ]
+    }
+  },
+  "development_cluster_sd_bb100": 689.8759614235063,
+  "clusters_needed_for_80pct_at_true_25_vs_zero": 5977,
+  "primary": "equal-weight three fixed training seeds, paired full deal cluster average over all three sources and eight seats; normal 95% CI; same original 500k to 1M stage gates: point >=25, lower>0, >=2 positive seeds, no significantly adverse field, not clearly below fold/free check, non-adverse lower tail",
+  "secondary": "latest available per seed vs own 1M on first 512 same deals, descriptive only; no stopping by return; 33 has no later checkpoint",
+  "new_training": 0,
+  "search": false,
+  "api_cost": 0
+}
