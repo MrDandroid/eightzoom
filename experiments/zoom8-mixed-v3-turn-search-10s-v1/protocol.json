@@ -1,0 +1,25 @@
+{
+  "baseline": "de607dd, three mixed-depth V3 average exports (seeds 11,22,33, each 16711680 iterations) plus the registered actionable heads-up river search",
+  "hold_fixed": "Identical weighted three synthetic fields, deck, eight IID integer 50-300 BB stacks, seat rotations, action coins, trained policy per seed and legal abstract menu. Eight seats, blinds 100/200 ticks, live UTG 400 ticks, no ante, rake 5% capped at 2000 ticks (10 original BB), no flop no drop.",
+  "A": "All focal-player turn actions directly use V3; natural actionable heads-up river decisions use the previously frozen 5-second search.",
+  "B": "Same as A except at natural actionable heads-up focal-player turn decisions. Both live players must have chips to bet and Hero has a legal choice. Count each hand once, including zero delta for all untriggered hands.",
+  "candidate": {
+    "deadline_ms":10000,
+    "scope":"Visible turn (four community cards), focal hole cards and public betting history; hypothetical opponent holes/rivers sampled without replacement within each simulated world. The actual opponent identity, cards and actual river are excluded from the decision.",
+    "range":"Enumerate the 1,035 opponent pairs after visible blockers. Nominal prior from V3 public action likelihoods with smoothing, plus a broader sensitivity prior.",
+    "paired_rollout":"For each response model, 16 independent blocks of 8 conditional worlds, use paired cards and response coins across legal root actions; simulated turn and river continuations use V3, with an alternative opponent strength/price response. Both actually played arms use identical frozen river search.",
+    "switch":"Require the paired gain over the sampled direct action, less three block standard errors, to exceed max(0.05 original BB,1% of pot) under both models. Uniform direct action from V3 for missing/empty export; direct on timeout/insufficient effective range.",
+    "deadline_scope":"Current public state through the return of a legal action, including V3 lookup, range reconstruction, rollouts and action mapping."
+  },
+  "evaluation":{
+    "development_clusters":256,
+    "sources":["rank_price_tree","categorical_spend_budget","synthetic_stochastic_lag"],
+    "independent_unit":"One deck and one 8-seat stack vector, averaging all 3 model seeds x 3 fields x 8 rotating focal seats (72 matched hands). Formal deals disjoint from development and previous revenue holdouts.",
+    "primary":"Paired search minus direct entire-hand post-rake focal-seat BB/100 over independent clusters, two-sided 95% normal interval.",
+    "tail":"Marginal expected return in the worst 10% of all complete hands of each arm; signed difference in BB/hand with paired cluster influence interval. Record worst single hand.",
+    "power":"Estimate SD in development and inflate by 25%. Choose N=max(1024, 80% two-sided power for true +3 against zero, 80% main composite pass at true +6, 80% LAG lower bound above -15 at true 0). Freeze N before one formal run.",
+    "promote_all":{"minimum_gain_bb100":3,"gain_lower95_strictly_above":0,"lag_lower95_minimum_bb100":-15,"maximum_cvar10_drop_bb":2,"maximum_worst_hand_drop_bb":25,"turn_max_ms":10000,"river_max_ms_both_arms":5000,"illegal_actions":0,"settlement_errors":0},
+    "decision":"PASS supports adding the turn search for the evaluated synthetic environment. FAIL if the 95% interval excludes the practical gain, or verified material harm/engineering failure. Otherwise INCONCLUSIVE; retain river-only baseline."
+  },
+  "resources":{"minimum_available_ram_gib":4,"minimum_free_disk_gib":50,"training":false,"paid_services":false}
+}
