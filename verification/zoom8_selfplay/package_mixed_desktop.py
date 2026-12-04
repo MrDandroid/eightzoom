@@ -1,4 +1,4 @@
-"""Package a mixed V3 continuation console or a fresh formal V4 Windows training console."""
+"""Package a mixed V3 continuation console or a fresh formal V5 Windows training console."""
 import argparse
 from hashlib import file_digest
 from importlib.metadata import distribution
@@ -16,6 +16,7 @@ RESEARCH = Path('experiments/zoom8-mixed-local-migration-v1')
 GENERATED = Path('experiments/generated/zoom8-mixed-local-migration-v1')
 SELECTION = Path('experiments/zoom8-mixed-checkpoint-choice-v1/baseline.json')
 MANIFEST = 'windows-bundle.json'
+FORMAL_PROFILE = 'zoom8-mixed-depth-v5'
 APP_MODULES = (
     '__init__', 'capacity', 'cpu_workers', 'fixed_campaign', 'fixed_campaign_ui', 'jobs',
     'live_training', 'mixed_campaign', 'mixed_continuation', 'mixed_run', 'readiness_calibration',
@@ -130,10 +131,10 @@ def formal_assets(trainer, buckets, evaluator=None):
     hashes = json_file(ROOT / RESEARCH / 'training.json')['identities']['buckets_sha256']
     with tempfile.TemporaryDirectory(dir=trainer.parent) as tmp:
         setup = Path(tmp) / 'setup.json'
-        subprocess.run([trainer,'init-mixed-v4',setup,buckets,'11','23041','1','0.1'],check=True)
+        subprocess.run([trainer,'init-mixed-v5',setup,buckets,'11','23041','1','0.1'],check=True)
         configuration = json_file(setup)
-        if configuration['format'] != 'zoom8-mixed-depth-v4' or configuration['bucket_hashes'] != hashes:
-            raise ValueError('The formal V4 trainer or bucket tables have the wrong identity')
+        if configuration['format'] != FORMAL_PROFILE or configuration['bucket_hashes'] != hashes:
+            raise ValueError('The formal V5 trainer or bucket tables have the wrong identity')
     yield Path('bin/zoom8_mccfr.exe'), trainer
     if evaluator is not None:
         yield Path('bin/evaluate.exe'), evaluator
@@ -159,7 +160,7 @@ def pack(output, *, formal_trainer=None, formal_evaluator=None, buckets=None):
             for name, source in sorted(entries.items()):
                 hashes[name] = digest(source)
                 archive.write(source, name)
-            profile = 'zoom8-mixed-depth-v4' if formal else 'zoom8-mixed-depth-v3'
+            profile = FORMAL_PROFILE if formal else 'zoom8-mixed-depth-v3'
             archive.writestr(MANIFEST, json.dumps(dict(profile=profile,
                 runtime=sys.version.split()[0], sha256=hashes), indent=2) + '\n')
         pending.rename(output)
@@ -185,8 +186,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--extract-new', type=Path, help='Extract and verify in a new directory')
-    parser.add_argument('--formal-trainer', type=Path, help='Package formal V4 with a native Windows release executable')
-    parser.add_argument('--formal-evaluator', type=Path, help='Include the V4-compatible Windows strategy evaluator')
+    parser.add_argument('--formal-trainer', type=Path, help='Package formal V5 with a native Windows release executable')
+    parser.add_argument('--formal-evaluator', type=Path, help='Include the V5-compatible Windows strategy evaluator')
     parser.add_argument('--buckets',type=Path,default=ROOT.parent.parent/'data/eightzoom-real-v1-20261124/buckets-200')
     args = parser.parse_args()
     pack(args.archive, formal_trainer=args.formal_trainer, formal_evaluator=args.formal_evaluator, buckets=args.buckets)

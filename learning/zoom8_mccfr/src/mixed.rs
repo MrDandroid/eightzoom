@@ -9,11 +9,28 @@ pub const REPRESENTATION:&str="public-position-short-mask-active-stakes-menu-v1"
 pub const FORMAT_V2:&str="zoom8-mixed-depth-v2";
 pub const FORMAT_V3:&str="zoom8-mixed-depth-v3";
 pub const FORMAT_V4:&str="zoom8-mixed-depth-v4";
+pub const FORMAT_V5:&str="zoom8-mixed-depth-v5";
 pub const FORMAT_FIXED200:&str="zoom8-fixed-200bb-compact-v2";
 pub const REPRESENTATION_V2:&str="coarse-position-price-effective-spr-menu-v2";
 pub const REPRESENTATION_V3:&str="coarse-v2-postflop-eligible-call-price-5pct-v3";
 pub const REPRESENTATION_V4:&str="coarse-eligible-call-price-5pct-formal-menu-v4";
-pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2|FORMAT_V3|FORMAT_V4) }
+pub const REPRESENTATION_V5:&str="coarse-eligible-call-price-5pct-pot-open-menu-v5";
+pub fn formal_representation(format: &str) -> Option<&'static str> {
+    match format {
+        FORMAT_V4 => Some(REPRESENTATION_V4),
+        FORMAT_V5 => Some(REPRESENTATION_V5),
+        _ => None,
+    }
+}
+pub fn formal(format: &str) -> bool { formal_representation(format).is_some() }
+pub fn formal_sizing(format: &str) -> Option<BetSizing> {
+    match format {
+        FORMAT_V4 => Some(BetSizing::formal_v4()),
+        FORMAT_V5 => Some(BetSizing::formal_v5()),
+        _ => None,
+    }
+}
+pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2|FORMAT_V3) || formal(format) }
 pub const MIN_TICKS:u32=10_000;
 pub const MAX_TICKS:u32=60_000;
 
@@ -157,8 +174,17 @@ pub fn price_history_key(state:&State,hist:&HistKey,sizing:&BetSizing)->u64 {
 /// V4 retains the V3 price and stack abstraction. The additional raise depth
 /// and full (including clipped) action identities distinguish the wider menu.
 pub fn history_key_v4(state: &State, _hist: &HistKey, sizing: &BetSizing) -> u64 {
-    let menu = sizing.formal_menu.as_ref().expect("V4 key requires its formal menu");
-    let mut key = 0x475ba5e8fc23a5d9u64;
+    formal_history_key(state, sizing, 0x475ba5e8fc23a5d9)
+}
+
+/// The opening action slots use pot-relative amounts. Separate the frozen key
+/// domains even when a V4 and V5 menu happen to have equal arity or roles.
+pub fn history_key_v5(state: &State, _hist: &HistKey, sizing: &BetSizing) -> u64 {
+    formal_history_key(state, sizing, 0x8b7c1641c2ef395b)
+}
+
+fn formal_history_key(state: &State, sizing: &BetSizing, mut key: u64) -> u64 {
+    let menu = sizing.formal_menu.as_ref().expect("formal key requires its betting menu");
     let mut add = |byte: u8| key = (key ^ u64::from(byte)).wrapping_mul(0x100000001b3);
     for byte in coarse_features(state) { add(byte); }
     add(state.hand().n_raises().min(sizing.max_raises[state.street().idx()]));

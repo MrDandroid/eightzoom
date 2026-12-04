@@ -21,6 +21,7 @@ GIB = 1024**3
 MIN_RAM, MIN_DISK = 4*GIB, 50*GIB
 PROFILE = 'zoom8-mixed-depth-v1'
 PROFILES = {'v1': PROFILE, 'v2':'zoom8-mixed-depth-v2', 'v3':'zoom8-mixed-depth-v3', 'v4':'zoom8-mixed-depth-v4',
+            'v5':'zoom8-mixed-depth-v5',
             'fixed200':'zoom8-fixed-200bb-compact-v2'}
 # The older standalone CLI is distributed as tool/mixed_run.py.
 BUNDLE = Path(__file__).resolve().parents[2 if __package__ else 1]
@@ -114,7 +115,7 @@ def train(a):
     profile=PROFILES[a.profile]
     if not setup.exists():
         initializer={'v1':'init-mixed','v2':'init-mixed-v2','v3':'init-mixed-v3','v4':'init-mixed-v4',
-                     'fixed200':'init-fixed200-v2'}[a.profile]
+                     'v5':'init-mixed-v5', 'fixed200':'init-fixed200-v2'}[a.profile]
         subprocess.run([a.trainer,initializer,setup,a.buckets,str(a.seed),str(a.planned),
                         str(plan['threads']),str(plan['store_gb'])],check=True)
     config = validated_config(setup,profile)

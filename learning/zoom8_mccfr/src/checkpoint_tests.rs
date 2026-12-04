@@ -125,12 +125,19 @@ fn formal_averaging_uses_the_published_integer_schedule() {
 
 #[test]
 fn formal_time_and_fold_commits_survive_split_and_only_retain_two_anchors() {
+    for format in [mixed::FORMAT_V4, mixed::FORMAT_V5] {
+        check_formal_split_save(format);
+    }
+}
+
+fn check_formal_split_save(format: &str) {
     rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
-        let base = temp_root("v4-commits");
+        let base = temp_root(format);
         let uninterrupted = base.join("uninterrupted");
         let split = base.join("split");
         let mut profile = config(false, 0);
-        profile.format = "zoom8-mixed-depth-v4".into();
+        profile.format = format.into();
+        profile.sizing = mixed::formal_sizing(format).unwrap();
         profile.checkpoint_seconds = 6 * 3600;
         // Reduce only the fixture boundaries so every transition executes quickly.
         profile.schedule.avg_after = 16;

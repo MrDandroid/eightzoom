@@ -10,13 +10,13 @@ from . import fixed_campaign as desktop
 from . import mixed_run
 from .fixed_campaign_ui import ACTIVE, FixedCampaignPane
 
-DEFAULT_ROOT = desktop.GENERATED / "zoom8-mixed-v4-desktop"
-PROFILE = "zoom8-mixed-depth-v4"
+DEFAULT_ROOT = desktop.GENERATED / "zoom8-mixed-v5-desktop"
+PROFILE = mixed_run.PROFILES["v5"]
 
 
 class Campaign(desktop.Campaign):
     module = "verification.zoom8_selfplay.formal_campaign"
-    profile_name = "v4"
+    profile_name = "v5"
 
     def __init__(self, root, planned, seeds=(11,), store_gb=6.0):
         super().__init__(root, planned, seeds, store_gb)
@@ -37,7 +37,7 @@ class Campaign(desktop.Campaign):
         if self.manifest.is_file():
             bundle = desktop._json(self.manifest)
             if bundle["profile"] != PROFILE:
-                raise ValueError("请使用 V4 训练程序和对应发布包")
+                raise ValueError("请使用 V5 训练程序和对应发布包")
             files = bundle["sha256"]
             trainer = files["bin/zoom8_mccfr.exe"]
             buckets = {name: files["buckets/"+name] for name in ("meta.txt","flop.u16","turn.u16","river.u16")}
@@ -126,7 +126,7 @@ class FormalPane(FixedCampaignPane):
         self.horizon_input = None
         self.run_name = tk.StringVar(parent, selected.name)
         self.new_button = None
-        super().__init__(parent, Session(selected, self.workspace), title="50–300BB 混合筹码自我对弈训练 · V4")
+        super().__init__(parent, Session(selected, self.workspace), title="50–300BB 混合筹码自我对弈训练 · V5")
         jobs = ttk.Frame(self)
         jobs.pack(anchor="w", before=self.target_label, pady=(0, 5))
         ttk.Label(jobs, text="训练任务").pack(side="left")
@@ -141,7 +141,7 @@ class FormalPane(FixedCampaignPane):
         ttk.Label(row, text="本次总迭代数").pack(side="left")
         self.horizon_input = ttk.Entry(row, textvariable=self.horizon, width=18)
         self.horizon_input.pack(side="left", padx=8)
-        self.menu_label = ttk.Label(self, text="翻前跟到 2BB，开池加到 4、4.5、5、6、8BB 或全下。\n"
+        self.menu_label = ttk.Label(self, text="翻前无人加注时，跟到 2BB，最小加到 4BB。也可在 2BB 上加跟注后底池的 50%、75%、100%、150%，或全下。\n"
                                     "翻后三街首注 33%、50%、75%、120% 底池或全下。再加注用跟注后底池的 50%、100% 或全下。")
         self.menu_label.pack(anchor="w", before=self.target_label, pady=(0, 4))
         ttk.Label(self, textvariable=self.schedule_text).pack(anchor="w", before=self.target_label)

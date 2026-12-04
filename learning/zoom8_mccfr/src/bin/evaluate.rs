@@ -85,19 +85,19 @@ struct Config {
 
 impl Config {
     fn formal(&self) -> bool {
-        self.format == mixed::FORMAT_V4
+        mixed::formal(&self.format)
     }
 
     fn key(&self, state: &State, hist: &HistKey) -> u64 {
-        if self.formal() {
-            mixed::history_key_v4(state, hist, &self.sizing)
-        } else {
-            history_key(self.information_mode, state, hist, &self.sizing)
+        match self.format.as_str() {
+            mixed::FORMAT_V4 => mixed::history_key_v4(state, hist, &self.sizing),
+            mixed::FORMAT_V5 => mixed::history_key_v5(state, hist, &self.sizing),
+            _ => history_key(self.information_mode, state, hist, &self.sizing),
         }
     }
 
     fn key_name(&self) -> &str {
-        if self.formal() { mixed::REPRESENTATION_V4 } else { self.information_mode.name() }
+        mixed::formal_representation(&self.format).unwrap_or(self.information_mode.name())
     }
 
     fn game_for_cluster(&self, seed: u64, cluster: u64) -> GameConfig {
@@ -109,19 +109,20 @@ impl Config {
     }
 
     fn check_inputs(&self, directory: &Path) -> Result<(), Box<dyn std::error::Error>> {
-        if self.formal() != self.sizing.formal_menu.is_some()
-            || (self.formal() && self.sizing != BetSizing::formal_v4()) {
+        let expected = mixed::formal_sizing(&self.format);
+        if expected.is_some() != self.sizing.formal_menu.is_some()
+            || expected.is_some_and(|sizing| sizing != self.sizing) {
             return Err("training profile and action menu disagree".into());
         }
         if self.formal() {
             self.game.validate()?;
             if self.information_mode != InformationMode::Legacy || self.game.rake_bps != 500
                 || self.game.cap_bb != 10 || self.game.rake_preflop || self.bucket_hashes.len() != 4 {
-                return Err("invalid V4 mixed-stack rules or bucket manifest".into());
+                return Err("invalid formal mixed-stack rules or bucket manifest".into());
             }
             for name in ["meta.txt", "flop.u16", "turn.u16", "river.u16"] {
                 if self.bucket_hashes.get(name) != Some(&file_hash(&directory.join(name))?) {
-                    return Err(format!("V4 card abstraction hash mismatch for {name}").into());
+                    return Err(format!("formal card abstraction hash mismatch for {name}").into());
                 }
             }
         }
@@ -137,14 +138,14 @@ impl Config {
             Err(e) => return Err(e.into()),
         };
         if self.formal() {
-            if meta["rules"] != mixed::FORMAT_V4 || meta["mode"] != "average_or_uniform"
+            if meta["rules"].as_str() != Some(self.format.as_str()) || meta["mode"] != "average_or_uniform"
                 || meta["policy_sha256"] != hash || meta["bucket_hashes"] != json!(self.bucket_hashes)
-                || meta["mixed_depth"]["representation"] != mixed::REPRESENTATION_V4 {
-                return Err("export does not match the V4 training profile and verified buckets".into());
+                || meta["mixed_depth"]["representation"] != self.key_name() {
+                return Err(format!("export does not match {} and its verified buckets", self.format).into());
             }
         } else {
-            if meta["rules"] == mixed::FORMAT_V4 {
-                return Err("use the formal V4 configuration for this export".into());
+            if meta["rules"].as_str().is_some_and(mixed::formal) {
+                return Err("use the matching formal training configuration for this export".into());
             }
             verify_information_mode(path, self.information_mode, hash)?;
         }
@@ -699,7 +700,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &mut out,
         json!({"type":"protocol","version":"zoom8-independent-synthetic-v1","deck_seed":seed,"clusters_per_field":clusters,
         "fields":3,"hero_rotations":8,"models":&args[6..],"model_sha256":model_sha256,"configuration":serde_json::from_reader::<_,Value>(File::open(&args[1])?)?,
-        "information_mode":config.key_name(),"public_state_scope":if config.formal() { "V4 mixed-stack training key and action slots, with an independent stack sample per deal" } else { "public_state_v1 discards cumulative postflop history and coarsens public money; imperfect recall; no CFR convergence guarantee" },
+        "information_mode":config.key_name(),"public_state_scope":if config.formal() { "formal mixed-stack training key and action slots, with an independent stack sample per deal" } else { "public_state_v1 discards cumulative postflop history and coarsens public money; imperfect recall; no CFR convergence guarantee" },
         "bucket_directory":args[2],"original_bb_ticks":200,"menu_scope":"all actors restricted to training abstract menu; no off-menu claim",
         "opponent_scope":"three frozen synthetic mechanisms; uncalibrated; own hole, visible board and public betting only",
         "probability_source":"frozen PLBP4 probability export read from regret slots; average/current provenance unavailable in cleared export",
@@ -965,9 +966,17 @@ mod information_mode_tests {
     use super::*;
     #[test]
     fn formal_policy_uses_trained_key_and_mixed_stacks_on_held_out_deals() {
-        let sizing = BetSizing::formal_v4();
+        for (format, sizing, expected_raise) in [
+            (mixed::FORMAT_V4, BetSizing::formal_v4(), 900),
+            (mixed::FORMAT_V5, BetSizing::formal_v5(), 950),
+        ] {
+            check_formal_policy(format, sizing, expected_raise);
+        }
+    }
+
+    fn check_formal_policy(format: &str, sizing: BetSizing, expected_raise: u32) {
         let cfg: Config = serde_json::from_value(json!({
-            "format": zoom8_mccfr::mixed::FORMAT_V4, "game": GameConfig::default(), "sizing": sizing,
+            "format": format, "game": GameConfig::default(), "sizing": sizing,
         })).unwrap();
         let game = cfg.game_for_cluster(101, 7);
         assert_ne!(game.stacks, cfg.game.stacks);
@@ -977,13 +986,40 @@ mod information_mode_tests {
         let hist = HistKey::new();
         let mut menu = ActionList::new();
         abstract_actions(&state, &cfg.sizing, &mut menu);
-        let trained_key = zoom8_mccfr::mixed::history_key_v4(&state, &hist, &cfg.sizing);
+        let trained_key = match format {
+            mixed::FORMAT_V4 => mixed::history_key_v4(&state, &hist, &cfg.sizing),
+            mixed::FORMAT_V5 => mixed::history_key_v5(&state, &hist, &cfg.sizing),
+            _ => unreachable!(),
+        };
         let store = Store::new(64);
         let slot = store.infoset(trained_key, 7, menu.len(), 169, true);
         store.add_regret(slot, 3, 10.);
         let choice = state_model_choice(&store, &state, &hist, &cfg, 7, menu.as_slice(), 0.25, UnknownPolicy::Uniform);
         assert_eq!((choice.source, choice.index), (Source::Matched, 3));
-        assert_eq!(menu.get(choice.index), Action::RaiseTo(900));
+        assert_eq!(menu.get(choice.index), Action::RaiseTo(expected_raise));
+    }
+
+    #[test]
+    fn formal_export_cannot_cross_between_opening_menus_even_with_identical_action_counts() {
+        let model = std::env::temp_dir().join(format!("zoom8-formal-export-{}", std::process::id()));
+        let sidecar = std::path::PathBuf::from(format!("{}.export.json", model.display()));
+        let profiles = [
+            (mixed::FORMAT_V4, BetSizing::formal_v4(), mixed::REPRESENTATION_V4),
+            (mixed::FORMAT_V5, BetSizing::formal_v5(), mixed::REPRESENTATION_V5),
+        ];
+        for (format, _, repr) in &profiles {
+            std::fs::write(&sidecar, json!({
+                "rules": format, "mode": "average_or_uniform", "policy_sha256": "test-hash",
+                "bucket_hashes": {}, "mixed_depth": {"representation": repr}
+            }).to_string()).unwrap();
+            for (cfg_format, sizing, _) in &profiles {
+                let cfg: Config = serde_json::from_value(json!({
+                    "format": cfg_format, "game": GameConfig::default(), "sizing": sizing
+                })).unwrap();
+                assert_eq!(cfg.check_export(&model, "test-hash").is_ok(), format == cfg_format);
+            }
+        }
+        std::fs::remove_file(sidecar).unwrap();
     }
     #[test]
     fn evaluator_reads_compact_training_key_and_legacy_keeps_old_lookup() {

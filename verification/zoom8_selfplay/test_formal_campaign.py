@@ -19,12 +19,13 @@ class FormalCampaignTests(unittest.TestCase):
 
     def test_fresh_candidate_has_own_profile_and_accepts_odd_finite_horizons(self):
         job = self.formal.Campaign(self.folder, 23_041, (11,), .1)
-        self.assertEqual(mixed_run.PROFILES[job.profile_name], 'zoom8-mixed-depth-v4')
+        self.assertEqual(mixed_run.PROFILES[job.profile_name], 'zoom8-mixed-depth-v5')
+        self.assertEqual(self.formal.DEFAULT_ROOT.name, 'zoom8-mixed-v5-desktop')
         self.assertEqual(job._targets(), (23_041,))
         self.assertEqual(job.status()['iteration'], 0)
         self.assertFalse(self.folder.exists())
 
-    def test_gui_requires_explicit_budget_and_never_starts_from_a_v3_checkpoint(self):
+    def test_gui_shows_open_sizes_and_waits_for_explicit_budget(self):
         root = tk.Tk()
         root.withdraw()
         self.addCleanup(root.destroy)
@@ -32,9 +33,10 @@ class FormalCampaignTests(unittest.TestCase):
         with patch.object(self.formal.Campaign, 'launch') as run:
             panel = self.formal.FormalPane(root, self.folder)
             self.addCleanup(panel.destroy)
-            self.assertIn('V4', panel.title_label.cget('text'))
+            self.assertIn('V5', panel.title_label.cget('text'))
             self.assertIn('总迭代数', panel.target_text.get())
-            self.assertIn('4、4.5、5、6、8BB', panel.menu_label.cget('text'))
+            self.assertIn('最小加到 4BB', panel.menu_label.cget('text'))
+            self.assertIn('跟注后底池的 50%、75%、100%、150%', panel.menu_label.cget('text'))
             self.assertIn('120%', panel.menu_label.cget('text'))
             self.assertIn('6 小时', panel.schedule_text.get())
             self.assertFalse(panel.horizon.get())
@@ -61,9 +63,11 @@ class FormalCampaignTests(unittest.TestCase):
     def test_wrong_profile_cannot_resume(self):
         marker = self.folder/'seed-11/checkpoints/checkpoint-30'
         marker.mkdir(parents=True)
-        (marker/'complete.json').write_text(json.dumps(dict(iteration=30, rules='zoom8-mixed-depth-v3')))
-        with self.assertRaisesRegex(ValueError, '存档'):
-            self.formal.Campaign(self.folder, 23_041, (11,), .1).status()
+        for profile in ('v3', 'v4'):
+            with self.subTest(profile=profile):
+                (marker/'complete.json').write_text(json.dumps(dict(iteration=30, rules=mixed_run.PROFILES[profile])))
+                with self.assertRaisesRegex(ValueError, '存档'):
+                    self.formal.Campaign(self.folder, 23_041, (11,), .1).status()
 
     def test_separate_windows_cannot_launch_a_second_run_while_one_is_active(self):
         old = self.folder/'run-1'
@@ -80,6 +84,7 @@ class FormalCampaignTests(unittest.TestCase):
 
     def test_formal_release_uses_its_own_entry_points_and_no_v3_weights(self):
         from . import package_mixed_desktop as packer
+        self.assertEqual(packer.FORMAL_PROFILE, self.formal.PROFILE)
         apps = dict(packer.application_files(formal=True))
         self.assertEqual(apps[Path('Start-Training.cmd')].name, 'Start-Formal-Training.cmd')
         self.assertTrue(apps[Path('Start-Formal-Training.cmd')].is_file())

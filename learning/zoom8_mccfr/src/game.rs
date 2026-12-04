@@ -167,20 +167,36 @@ fn no_legacy_opens(opens: &[u32; 2]) -> bool {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FormalMenu {
-    pub preflop_open_to_half_bb: [u16; 5],
+    #[serde(flatten)]
+    pub open: FormalOpen,
     pub preflop_three_bet_pct: [u16; 3],
     pub postflop_first_bet_pct: [u16; 4],
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum FormalOpen {
+    #[serde(rename = "preflop_open_to_half_bb")]
+    FixedHalfBb([u16; 5]),
+    /// Always also offers the engine's legal minimum raise.
+    #[serde(rename = "preflop_open_pot_after_call_pct")]
+    MinAndPotPercent([u16; 4]),
+}
+
 impl BetSizing {
     pub fn formal_v4() -> Self {
+        Self::formal(FormalOpen::FixedHalfBb([8, 9, 10, 12, 16]))
+    }
+    pub fn formal_v5() -> Self {
+        Self::formal(FormalOpen::MinAndPotPercent([50, 75, 100, 150]))
+    }
+    fn formal(open: FormalOpen) -> Self {
         Self {
             preflop_open_bb: [0; 2],
             // Three ordinary preflop raise levels; postflop has no menu limit.
             max_raises: [3, u8::MAX, u8::MAX, u8::MAX],
             fractions: [[1, 2], [1, 1]],
             formal_menu: Some(FormalMenu {
-                preflop_open_to_half_bb: [8, 9, 10, 12, 16],
+                open,
                 preflop_three_bet_pct: [50, 100, 150],
                 postflop_first_bet_pct: [33, 50, 75, 120],
             }),
@@ -316,8 +332,18 @@ pub(crate) fn formal_actions(
     let depth = hand.n_raises();
     if street != Street::Preflop || depth < sizing.max_raises[Street::Preflop.idx()] {
         if street == Street::Preflop && depth == 0 {
-            for (i, &half_bb) in menu.preflop_open_to_half_bb.iter().enumerate() {
-                proposal((u64::from(hand.big_blind()) * u64::from(half_bb) + 1) / 2, 32 << i);
+            match &menu.open {
+                FormalOpen::FixedHalfBb(sizes) => {
+                    for (i, &half_bb) in sizes.iter().enumerate() {
+                        proposal((u64::from(hand.big_blind()) * u64::from(half_bb) + 1) / 2, 32 << i);
+                    }
+                }
+                FormalOpen::MinAndPotPercent(sizes) => {
+                    proposal(u64::from(min), 32);
+                    for (i, &percent) in sizes.iter().enumerate() {
+                        proposal(raise_to(u64::from(percent), 100), 64 << i);
+                    }
+                }
             }
         } else if depth == 0 || (street == Street::Preflop && depth == 1) {
             let fractions: &[u16] = if depth == 0 { &menu.postflop_first_bet_pct }
@@ -339,6 +365,77 @@ pub(crate) fn formal_actions(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn v5_menu(s: &State) -> Vec<Action> {
+        let mut list = ActionList::new();
+        abstract_actions(s, &BetSizing::formal_v5(), &mut list);
+        list.as_slice().to_vec()
+    }
+
+    #[test]
+    fn formal_v5_first_raise_updates_after_limpers_and_uses_only_the_blinds_call_difference() {
+        use crate::engine::PlayerAction::{CheckCall, Fold, RaiseTo};
+        let mut s = State::new(&GameConfig::default());
+        assert_eq!(s.hand().to_call(), 400);
+        assert_eq!(v5_menu(&s), [Fold, CheckCall, RaiseTo(800), RaiseTo(950), RaiseTo(1225),
+            RaiseTo(1500), RaiseTo(2050), RaiseTo(40_000)]);
+        for _ in 0..3 { s.apply(CheckCall); }
+        assert_eq!(v5_menu(&s), [Fold, CheckCall, RaiseTo(800), RaiseTo(1550), RaiseTo(2125),
+            RaiseTo(2700), RaiseTo(3850), RaiseTo(40_000)]);
+        s.apply(Fold);
+        s.apply(Fold);
+        // Three limpers left 1900 ticks in the pot. The small blind owes only 300.
+        assert_eq!(s.hand().pot(), 1900);
+        assert_eq!(s.hand().to_call(), 300);
+        assert_eq!(v5_menu(&s), [Fold, CheckCall, RaiseTo(800), RaiseTo(1500), RaiseTo(2050),
+            RaiseTo(2600), RaiseTo(3700), RaiseTo(40_000)]);
+        s.apply(CheckCall);
+        assert_eq!(s.hand().to_call(), 200);
+        assert_eq!(v5_menu(&s), [Fold, CheckCall, RaiseTo(800), RaiseTo(1600), RaiseTo(2200),
+            RaiseTo(2800), RaiseTo(4000), RaiseTo(40_000)]);
+        s.apply(CheckCall);
+        assert_eq!(s.hand().to_call(), 0);
+        assert_eq!(v5_menu(&s), [CheckCall, RaiseTo(800), RaiseTo(1600), RaiseTo(2200),
+            RaiseTo(2800), RaiseTo(4000), RaiseTo(40_000)]);
+    }
+
+    #[test]
+    fn formal_v5_open_clips_at_all_in_and_rounds_half_ticks_once() {
+        use crate::engine::PlayerAction::{CheckCall, Fold, RaiseTo};
+        let mut cfg = GameConfig::default();
+        cfg.stacks[3] = 950;
+        assert_eq!(v5_menu(&State::new(&cfg)), [Fold, CheckCall, RaiseTo(800), RaiseTo(950)]);
+        cfg.stacks[3] = 650;
+        assert_eq!(v5_menu(&State::new(&cfg)), [Fold, CheckCall, RaiseTo(650)]);
+        cfg.stacks[3] = 300;
+        assert_eq!(v5_menu(&State::new(&cfg)), [Fold, CheckCall]);
+        cfg.stacks[3] = 40_000;
+        cfg.stacks[0] = 99;
+        // Pot after call is 1099 ticks. A 0.5-tick result rounds up.
+        assert_eq!(v5_menu(&State::new(&cfg)), [Fold, CheckCall, RaiseTo(800), RaiseTo(950),
+            RaiseTo(1224), RaiseTo(1499), RaiseTo(2049), RaiseTo(40_000)]);
+    }
+
+    #[test]
+    fn formal_v5_reraises_and_postflop_match_v4_on_the_same_state() {
+        let mut root = State::new(&GameConfig::default());
+        while !root.is_terminal() {
+            let mut paid = root.clone();
+            let mut v4 = ActionList::new();
+            // Check each street through several levels of aggression.
+            while !paid.is_terminal() && paid.street() == root.street() {
+                abstract_actions(&paid, &BetSizing::formal_v4(), &mut v4);
+                if paid.street() != Street::Preflop || paid.hand().n_raises() > 0 {
+                    assert_eq!(v5_menu(&paid), v4.as_slice());
+                }
+                if let Some(&action) = v4.as_slice().iter().find(|a| matches!(a, Action::RaiseTo(_))) {
+                    paid.apply(action);
+                } else { break; }
+            }
+            let street = root.street();
+            while !root.is_terminal() && root.street() == street { root.apply(Action::CheckCall); }
+        }
+    }
 
     fn formal_raises(s: &State) -> Vec<u32> {
         let mut list = ActionList::new();
@@ -409,7 +506,14 @@ mod tests {
         assert_eq!(serde_json::from_str::<BetSizing>(legacy).unwrap(), BetSizing::default());
         let sizing = BetSizing::formal_v4();
         let encoded = serde_json::to_string(&sizing).unwrap();
+        assert_eq!(encoded, r#"{"max_raises":[3,255,255,255],"fractions":[[1,2],[1,1]],"formal_menu":{"preflop_open_to_half_bb":[8,9,10,12,16],"preflop_three_bet_pct":[50,100,150],"postflop_first_bet_pct":[33,50,75,120]}}"#);
         assert_eq!(serde_json::from_str::<BetSizing>(&encoded).unwrap(), sizing);
+        let pot_sizing = BetSizing::formal_v5();
+        let encoded = serde_json::to_value(&pot_sizing).unwrap();
+        let open_menu = &encoded["formal_menu"];
+        assert!(open_menu.get("preflop_open_to_half_bb").is_none());
+        assert_eq!(open_menu["preflop_open_pot_after_call_pct"], serde_json::json!([50,75,100,150]));
+        assert_eq!(serde_json::from_value::<BetSizing>(encoded).unwrap(), pot_sizing);
     }
     #[test]
     fn production_straddle_actor_is_seat_three() {
@@ -559,6 +663,11 @@ mod tests {
     #[test]
     fn formal_v4_random_legal_menus_and_external_ranks_match_production_settlement() {
         check_random_menu(&BetSizing::formal_v4());
+    }
+
+    #[test]
+    fn formal_v5_random_legal_menus_and_external_ranks_match_production_settlement() {
+        check_random_menu(&BetSizing::formal_v5());
     }
 
     fn check_random_menu(sizing: &BetSizing) {

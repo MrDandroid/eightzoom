@@ -78,15 +78,15 @@ fn formal_averaging(horizon: u64) -> (u64, u64) {
 impl Config {
     fn validate_training_profile(&self) -> Result<(), String> {
         self.game.validate()?;
-        let formal = self.format == mixed::FORMAT_V4;
+        let formal = mixed::formal(&self.format);
         if !formal && self.sizing.formal_menu.is_some() {
-            return Err("formal betting menu requires its V4 infoset profile".into());
+            return Err("formal betting menu requires its matching infoset profile".into());
         }
         if !formal && self.checkpoint_seconds != 0 {
-            return Err("wall-clock checkpoint schedule requires the formal V4 profile".into());
+            return Err("wall-clock checkpoint schedule requires a formal profile".into());
         }
         if versioned_profile(&self.format) {
-            let expected_menu = if formal { BetSizing::formal_v4() } else { BetSizing::default() };
+            let expected_menu = mixed::formal_sizing(&self.format).unwrap_or_default();
             let valid_schedule = if formal {
                 (2..=u64::MAX / 16).contains(&self.planned_iterations)
                     && (self.schedule.avg_after, self.snapshot_every) == formal_averaging(self.planned_iterations)
@@ -255,7 +255,7 @@ fn profile_for(format:&str)->serde_json::Value {
     let mut profile=mixed_profile();
     if compact_v2(format) {profile["representation"]=json!(mixed::REPRESENTATION_V2);}
     if format==mixed::FORMAT_V3 {profile["representation"]=json!(mixed::REPRESENTATION_V3);}
-    if format==mixed::FORMAT_V4 {profile["representation"]=json!(mixed::REPRESENTATION_V4);}
+    if let Some(representation) = mixed::formal_representation(format) { profile["representation"]=json!(representation); }
     if format==mixed::FORMAT_FIXED200 {
         profile["sampler"]=json!("fixed-200bb-eight-seats-v1");
         profile["min_ticks"]=json!(40000);
@@ -272,6 +272,7 @@ struct PublicProfile {
 impl PublicProfile {
     fn new(format:&str)->Self {
         let public_key = match format {
+            mixed::FORMAT_V5 => mixed::history_key_v5,
             mixed::FORMAT_V4 => mixed::history_key_v4,
             mixed::FORMAT_V3 => mixed::price_history_key,
             mixed::FORMAT_V2 | mixed::FORMAT_FIXED200 => mixed::coarse_history_key,
@@ -350,7 +351,7 @@ fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()
 }
 
 fn verify_formal_average(config: &Config, checkpoint: &Path, marker: &serde_json::Value) {
-    let iteration = marker["iteration"].as_u64().expect("missing V4 iteration");
+    let iteration = marker["iteration"].as_u64().expect("missing formal checkpoint iteration");
     let first = config.schedule.avg_after;
     let step = config.snapshot_every;
     let count = if iteration < first { 0 } else { 1 + (iteration - first) / step };
@@ -363,12 +364,12 @@ fn verify_formal_average(config: &Config, checkpoint: &Path, marker: &serde_json
     assert_eq!(marker["snapshot_count"].as_u64(), Some(count), "incomplete formal snapshot schedule");
     assert_eq!(actual, count, "missing or extra formal strategy sums");
 }
-/// Only the native V4 writer (under its job lock) rotates its own complete bundles.
+/// Only the native formal writer (under its job lock) rotates its own complete bundles.
 /// Keep the latest two generations. Never recursively delete or follow links, and
 /// leave directories containing user files, archived models or unrelated metadata alone.
 fn prune_formal_checkpoints(run: &Path, committed: &serde_json::Value) {
     if let Err(error) = rotate_formal_checkpoints(run, committed) {
-        eprintln!("V4 checkpoint saved, but old generations could not be rotated: {error}");
+        eprintln!("Formal checkpoint saved, but old generations could not be rotated: {error}");
     }
 }
 
@@ -385,6 +386,9 @@ fn plain_entry(path: &Path, directory: bool) -> bool {
 }
 
 fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::io::Result<()> {
+    if !committed["rules"].as_str().is_some_and(mixed::formal) {
+        return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "formal checkpoint rules required"));
+    }
     let run = fs::canonicalize(run)?;
     let rotation = OpenOptions::new().read(true).write(true).create(true).truncate(false)
         .open(run.join(ROTATION_LOCK))?;
@@ -408,7 +412,7 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         let marker: serde_json::Value = match serde_json::from_reader(File::open(path.join("complete.json"))?) {
             Ok(m) => m, Err(_) => continue,
         };
-        if marker["rules"] != mixed::FORMAT_V4 || marker["config_sha256"] != committed["config_sha256"]
+        if marker["rules"] != committed["rules"] || marker["config_sha256"] != committed["config_sha256"]
             || marker["seed"] != committed["seed"] || marker["iteration"].as_u64() != Some(iteration)
             || iteration > committed["iteration"].as_u64().unwrap() { continue; }
         if pending { expired.push(path); } else { complete.push((iteration, path, marker)); }
@@ -489,7 +493,7 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
         let saved:Config=serde_json::from_reader(File::open(&config_path).unwrap()).unwrap();
         saved.validate_training_profile().unwrap();
         assert_eq!(saved.format,marker["rules"].as_str().unwrap());
-        if saved.format == mixed::FORMAT_V4 { verify_formal_average(&saved, &checkpoint, &marker); }
+        if mixed::formal(&saved.format) { verify_formal_average(&saved, &checkpoint, &marker); }
     }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
     let store = io::load(&checkpoint.join("blueprint.bin"), 0, 0).unwrap();
@@ -564,9 +568,9 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
         lock.try_lock().expect("another trainer is writing this run");
         Some(lock)
     }else{None};
-    if config.format == mixed::FORMAT_V4 {
+    if mixed::formal(&config.format) {
         OpenOptions::new().create(true).truncate(false).write(true)
-            .open(run.join(ROTATION_LOCK)).expect("cannot initialize V4 checkpoint rotation lock");
+            .open(run.join(ROTATION_LOCK)).expect("cannot initialize formal checkpoint rotation lock");
     }
     let saved_config = run.join("config.json");
     if saved_config.exists() {
@@ -587,7 +591,7 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
             assert_eq!(marker["mixed_depth"],profile_for(&config.format));
             assert_eq!(marker["config_sha256"].as_str(),Some(hash(&saved_config).as_str()));
             assert_eq!(marker["iteration"].as_u64(),committed.as_ref().map(|(i,_)|*i));
-            if config.format == mixed::FORMAT_V4 { verify_formal_average(&config, path, &marker); }
+            if mixed::formal(&config.format) { verify_formal_average(&config, path, &marker); }
         }
     }
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
@@ -693,7 +697,7 @@ impl<'a> TrainingCheckpoints<'a> {
         });
         // A deadline can expire between callbacks and the next batch. Only publish
         // an observed batch if the trainer did not then run a discarded partial batch.
-        if (self.sparse() || self.config.format == mixed::FORMAT_V4) && last_observed > self.last_committed
+        if (self.sparse() || mixed::formal(&self.config.format)) && last_observed > self.last_committed
             && trainer.iterations.load(Relaxed) == last_observed - start
         {
             self.save(trainer, last_observed, false);
@@ -716,7 +720,7 @@ impl<'a> TrainingCheckpoints<'a> {
     fn observe(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, target: u64) {
         let config = self.config;
         let sparse = self.sparse();
-        let formal = config.format == mixed::FORMAT_V4;
+        let formal = mixed::formal(&config.format);
         let fold = iteration >= config.schedule.avg_after && if sparse || formal {
             // Trainer::run lands exactly on these boundaries even when a resume
             // shifts ordinary callbacks. A full save may be many folds behind.
@@ -835,7 +839,7 @@ impl<'a> TrainingCheckpoints<'a> {
         self.last_committed = iteration;
         self.committed_snapshot_count = self.snapshot_count;
         self.last_save_at = Instant::now();
-        if config.format == mixed::FORMAT_V4 {
+        if mixed::formal(&config.format) {
             prune_formal_checkpoints(run, &progress);
         }
     }
@@ -849,7 +853,7 @@ fn main() {
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
-                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4],
+                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
         Some("init") => {
@@ -865,10 +869,11 @@ fn main() {
             };
             write_new(Path::new(&args[1]), &config);
         }
-        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-fixed200-v2")=>{
+        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-mixed-v5")|Some("init-fixed200-v2")=>{
             let format=match args[0].as_str(){
                 "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,
-                "init-mixed-v3"=>mixed::FORMAT_V3,"init-mixed-v4"=>mixed::FORMAT_V4,_=>mixed::FORMAT
+                "init-mixed-v3"=>mixed::FORMAT_V3,"init-mixed-v4"=>mixed::FORMAT_V4,
+                "init-mixed-v5"=>mixed::FORMAT_V5,_=>mixed::FORMAT
             };
             assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
             // Reading a known file does not require directory-handle privileges on Windows.
@@ -876,9 +881,9 @@ fn main() {
             let buckets=std::path::absolute(&args[2]).unwrap();
             let horizon=args[4].parse::<u64>().unwrap();
             assert!((2..=u64::MAX/16).contains(&horizon),"invalid mixed horizon");
-            let formal = format == mixed::FORMAT_V4;
+            let formal = mixed::formal(format);
             let (avg_after, fold) = if formal {formal_averaging(horizon)} else {(horizon.div_ceil(64), horizon.div_ceil(64))};
-            let sizing = if formal {BetSizing::formal_v4()} else {BetSizing::default()};
+            let sizing = mixed::formal_sizing(format).unwrap_or_default();
             let config=Config {format:format.into(),game:profile_game(format),sizing,
                 seed:args[3].parse().unwrap(),planned_iterations:horizon,threads:args[5].parse().unwrap(),
                 memory_gb:args[6].parse().unwrap(),
@@ -967,6 +972,20 @@ mod profile_tests {
         cfg.checkpoint_every = 0;
         cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
         assert!(cfg.validate_training_profile().is_ok());
+        let mut v5 = cfg.clone();
+        v5.format = mixed::FORMAT_V5.to_owned();
+        v5.mixed_depth = Some(profile_for(&v5.format));
+        assert!(v5.validate_training_profile().is_err(), "V5 cannot resume the fixed-open profile");
+        v5.sizing = BetSizing::formal_v5();
+        assert!(v5.validate_training_profile().is_ok(), "the original schedule must validate unchanged");
+        let public = PublicProfile::new(&v5.format);
+        let state = public.root(&v5.game, v5.seed, 0);
+        let hist = zoom8_mccfr::game::HistKey::new();
+        assert_eq!(public.key(&state, &hist, &v5.sizing), mixed::history_key_v5(&state, &hist, &v5.sizing));
+        assert_ne!(public.key(&state, &hist, &v5.sizing), PublicProfile::new(&cfg.format).key(&state, &hist, &cfg.sizing));
+        v5.format = cfg.format.clone();
+        v5.mixed_depth = cfg.mixed_depth.clone();
+        assert!(v5.validate_training_profile().is_err(), "V4 cannot load the pot-relative opening menu");
         let original = cfg.clone();
         cfg.snapshot_every += 1;
         assert!(cfg.validate_training_profile().is_err());

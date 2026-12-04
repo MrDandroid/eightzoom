@@ -1,4 +1,4 @@
-"""Compare continuous and resumed V4 Release training using real bucket tables."""
+"""Compare continuous and resumed formal-profile Release training using real bucket tables."""
 import argparse
 import hashlib
 import json
@@ -33,7 +33,7 @@ def canonical_policy(path):
     return signature.hexdigest()
 
 
-def run(trainer, evaluator, buckets, dest):
+def run(trainer, evaluator, buckets, dest, profile='v4'):
     trainer, evaluator, buckets = (p.resolve(strict=True) for p in (trainer, evaluator, buckets))
     dest = dest.resolve()
     dest.mkdir(parents=True, exist_ok=False)
@@ -47,7 +47,7 @@ def run(trainer, evaluator, buckets, dest):
 
     # The frozen horizon gives an 8,000 first fold, then one every 2,000.
     # End after the 10,000 preflop average update as well as a non-fold save.
-    execute("init", trainer, "init-mixed-v4", cfg, buckets, "11", "115200", "1", "0.30")
+    execute("init", trainer, "init-mixed-" + profile, cfg, buckets, "11", "115200", "1", "0.30")
     for stage, target, label in [
         ("continuous", 10500, "continuous"), ("resumed", 8511, "first"),
         ("resumed", 10500, "resume"),
@@ -92,4 +92,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("trainer", "evaluator", "buckets", "dest"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--profile", choices=("v4", "v5"), default="v4")
     run(**vars(parser.parse_args()))
