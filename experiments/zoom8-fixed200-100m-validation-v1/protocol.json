@@ -1,0 +1,36 @@
+{
+  "id": "zoom8-fixed200-100m-validation-v1",
+  "scope": "Fixed 200 original BB. Decide whether further training under this configuration warrants promotion to mixed-depth research, conditional on these three seeds and synthetic fields.",
+  "rules": {"players":8,"stack_ticks":40000,"sb_ticks":100,"bb_ticks":200,"live_utg_ticks":400,"ante_ticks":0,"rake_bps":500,"rake_cap_bb":10,"rake_preflop":false},
+  "evaluation": {
+    "deck_seed_label": "eightzoom/fixed200/compact-v2/100m-holdout/2026-12-04/v1",
+    "seed_derivation": "First eight bytes of SHA256 of the UTF-8 label as an unsigned little-endian integer",
+    "deck_seed": 5611890322637105466, "clusters": 17408, "rotations": 8,
+    "fields": ["rank_price_tree","categorical_spend_budget","synthetic_stochastic_lag"],
+    "weights": "Equal seed, field and seat weights, same deal and action coins in all arms. Unit for paired two-sided 95% normal intervals is an independent deal cluster."
+  },
+  "training_seeds": [11,22,33],
+  "stages": [1000000,25000000,50000000,100000000],
+  "judge_sha256":"db45c822a0d541599ea54e46d2d940c97d008c756506a6d556701130c3087f41",
+  "historical_payoff_gate": "experiments/zoom8-multiseed-payoff-v1/score.py::compare",
+  "primary": "100M minus 25M from the same training horizon. Apply the historical payoff gate with minimum practical gain +25 net BB/100, lower paired 95% bound above zero, positive point difference in at least two seeds, no field whose delta upper95 < 0, 100M minus fold/check upper95 >= 0, and nonnegative observed pooled CVaR10 difference. Significant tail loss, significant source loss, a clearly inferior passive comparison or upper95 below +25 fails. An unresolved required gate is inconclusive.",
+  "external": "100M minus prior compact 1M from the previous short training schedule, applying the same payoff gate. This measures two complete artifacts including their training schedules; only 25M/50M/100M are snapshots of the same run.",
+  "coverage": "Each 100M flop, turn and river learned lookup rate must be at least 80% (ratio of total hits to decisions). A street upper95 below 80% fails. Empty and absent are counted as fallback. Compare coverage descriptively to other stages.",
+  "secondary": "Report each stage/source's absolute payoff, 100M minus 50M, per-seed results, full stack loss rates, per-hand worst 10% mean in original BB, and preflop optional shove frequency including rank_price_tree. The unmodified judge computes rank-only action replacement EV at 1M only. No late shove causal claim.",
+  "decision": "All three tests (primary, external, coverage) must pass to support expansion on these synthetic fields. A failed gate yields FAIL. Otherwise an unresolved gate yields INCONCLUSIVE. All checkpoints must have correct identities; game accounting and policy legality checks must pass. Exactly one holdout, no optional extension, no model selection or retraining on results.",
+  "resources": {"system_available_min_gib":4,"disk_free_min_gib":50,"paid_services":false},
+  "models": {
+    "compact-1000000-11":"d8e81c4ac234ed8989e35cc838a551c3c01019dfe4612124985af1cc98ae8251",
+    "compact-25000000-11":"a66adf6f470990e66c23d146b107b2acc5c2c4cc46b7b72b12360268737ac9e9",
+    "compact-50000000-11":"59997da3b90fcc4f3758ba14badd24ad18b9b0574e21b4ec97a06a80b3ed9408",
+    "compact-100000000-11":"a6107eca0ea5b273b94f88fa18aac3212bad6ad0a7f018dd3187b619f147af33",
+    "compact-1000000-22":"c6dfcd80c7dd4eb2feac7e3d8699dc534e4556b871797934b4d4cc1f5c64f7c2",
+    "compact-25000000-22":"fd37fed020b719514f0d946e63091a11d0f87ab9d37a9c71e5e3879a9135a57f",
+    "compact-50000000-22":"f7c1fa361ed72207167c49057a621508b36cd56d81509bc4057d0c5b680ecfe0",
+    "compact-100000000-22":"6a0a95247f7d9b745fb377e0dbb8df0f347c0ee6c752a6b08dbb275dd364ec0c",
+    "compact-1000000-33":"e21cdeea2703b53efecefbfe2069e5e797ab848aa3476e4f7d9ce6f3b80a42eb",
+    "compact-25000000-33":"c2a5bb340c9fc63f9ddc14674ae3535faade33bb4306873f76e2b37ba57bb6a2",
+    "compact-50000000-33":"214e95fe28e9fc6d3178c5fe5f47cef92aed22acee94ccbb239425cf5a369aa3",
+    "compact-100000000-33":"6d1be2eb99a17b313757a5d4d369971f4fe2453b42d149001bd0679093516b8d"
+  }
+}
