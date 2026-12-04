@@ -1,0 +1,32 @@
+{
+  "question": "Does adding a decision-time heads-up river search to the released mixed-depth V3 improve complete eight-seat post-rake focal-seat returns enough to study the turn?",
+  "reference": "experiments/zoom8-mixed-desktop-16m-local-baseline-v1/baseline.json",
+  "iterations_per_seed": 16711680,
+  "seeds": [11,22,33],
+  "game": {"players":8,"stack_ticks_iid_inclusive":[10000,60000],"small_blind_ticks":100,"bb_ticks":200,"live_utg_ticks":400,"ante_ticks":0,"rake_bps":500,"rake_cap_ticks":2000,"preflop_rake":false},
+  "arms": {
+    "direct": "The archived judge's native V3 export lookup and action coin including uniform only for a missing/empty exported row.",
+    "search": "Same V3 seed, sample and policy outside a natural actionable HU river. Only the focal player's eligible decisions can change. Other seven seats retain the same frozen evaluation policy. Include all eight-seat hands in both denominators."
+  },
+  "search_configuration": {
+    "method": "Enumerate blocked opponent hole-card pairs and evaluate legal root actions through the finite river menu. Full-hand chip utility after engine settlement, including fold, tie, uncalled return and rake. Continuations model-dependent.",
+    "models": ["same frozen V3 with smoothed public-history action likelihood", "broader range and V3 mixed with public-board strength/price-sensitive responses"],
+    "decision_change": "A common action must improve the original sampled V3 action under both models by at least max(0.05 original BB, 1% of pot). Preserve original V3 when evidence is insufficient.",
+    "min_effective_combos":16,
+    "deadline_ms_end_to_end":5000,
+    "fallback_on_timeout":"original V3 action",
+    "natural_eligibility":"Two players retain pot rights, both have betting space and the focal player has a choice on the river. Once a terminal call/fold versus an already all-in opponent is reached, no new search triggers there."
+  },
+  "evaluation": {
+    "sources":["rank_price_tree","categorical_spend_budget","synthetic_stochastic_lag"],
+    "block":"One fresh shuffled deck with one vector of eight independently drawn stack depths. Within each block, rotate the focal seat through all eight seats under each source and V3 seed; pair action coins by actor/street/ordinal; equal weight to all 72 hands.",
+    "holdout":"Fresh deterministic domains for development and final, SHA-256 labels in schedule.py. Check training roots and 50,135,040 training-layout permutations, and exclude prior evaluation deck roots/layout orbits.",
+    "primary":"Mean of paired cluster post-rake focal-seat differences, multiplied by 100/200 ticks; two-sided 95% normal interval using sample SD of independent clusters.",
+    "development_clusters":256,
+    "final_size":"Set before final generation using paired development SD with 25% SD allowance: 80% marginal power to detect true +3 vs zero; 80% marginal power for joint point/CI rule at true +6; 80% marginal power to exclude -15 for LAG at true zero. Minimum 1,024 clusters. Single final look.",
+    "nominal_subgroups":"Group complete-hand outcomes by opponent and fixed training seed. Separately identify natural first-trigger V3 hit, empty and missing. Conditional subgroup averages are descriptive only.",
+    "advance_if_all":{"primary_gain_bb100_at_least":3,"primary_lower95_strictly_above":0,"synthetic_lag_gain_lower95_at_least":-15,"cvar10_deterioration_max_bb_per_hand":2,"worst_hand_deterioration_max_bb":25,"illegal_actions":0,"settlement_errors":0,"max_end_to_end_ms":5000},
+    "decision":"PASS supports a separate turn experiment. If practical gain excluded (primary upper95 below +3) or reproducible material harm/engineering error, FAIL for this candidate. Otherwise INCONCLUSIVE and do not expand to the turn."
+  },
+  "resource_protection":{"min_system_available_gib":4,"min_free_disk_gib":50,"training":false,"server":false}
+}
