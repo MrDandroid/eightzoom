@@ -1,0 +1,78 @@
+{
+  "accepted": true,
+  "profile": "zoom8-mixed-depth-v3",
+  "iteration": 4194304,
+  "seed_exports": {
+    "11": {
+      "model_sha256": "329e214501765aba071711c2f6dfee127f8be25191c4cb926f4706b9698a5a2d",
+      "ledger_sha256": "1770eb3194a037d0a69e0ff25fcd3e625a9ba245bfaa4512b126ab545613b819"
+    },
+    "22": {
+      "model_sha256": "92694b1100da3ea6e1eb977c0255beced09aa32c06cbfb466034f00ed7a2c966",
+      "ledger_sha256": "6d09467b08ffa796ceccab53e3cefe24366fab7ed26f3fadaa5aa72d1f28827c"
+    },
+    "33": {
+      "model_sha256": "2711f250a5e55dec87763040a642aef9158a62c67944b27d973b73d166c30666",
+      "ledger_sha256": "79b73e55256f6ded9af31898f9142f9d0ccfac6774a18977671c2b357adc7a6d"
+    }
+  },
+  "counts": {
+    "river_decision": 146,
+    "turn_decision": 217,
+    "flop_decision": 370,
+    "preflop_decision": 768,
+    "hands": 768,
+    "decisions": 8354,
+    "player_terminal_utilities": 6144,
+    "cap_hit": 141,
+    "refund": 603,
+    "two_or_more_sidepots": 44,
+    "different_pot_winners": 54,
+    "split_pot": 13,
+    "odd_split": 7,
+    "preflop_foldout_untaxed": 263,
+    "live_allin_with_two_actors": 224,
+    "short_allin_call": 122,
+    "short_allin_raise": 33
+  },
+  "decisions_per_seat": [
+    1030,
+    1156,
+    1530,
+    861,
+    874,
+    874,
+    875,
+    1154
+  ],
+  "support_columns": [
+    "learned_average",
+    "zero_weight_uniform",
+    "missing_key_uniform"
+  ],
+  "support_by_street": [
+    [
+      6159,
+      347,
+      0
+    ],
+    [
+      989,
+      0,
+      0
+    ],
+    [
+      527,
+      0,
+      0
+    ],
+    [
+      332,
+      0,
+      0
+    ]
+  ],
+  "source_program_sha256": "b0481ddf6cd5d0947d342bcaf94a3475977a11c45d5de98c88f49ac9c4d760c8",
+  "native_sha256": "f7a4cae5c6bdb93e05f26a53acbd91f6ec91c10b32091aca9bc004bab204b11b",
+  "use": "256 separate development deals x three final policies. All seats play the same given export independently. Engineering round trip only; no payoff assessment, training or model selection."
+}

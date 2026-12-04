@@ -1,0 +1,726 @@
+{
+  "bind_sha256": "05766be09c50b17a6156082ab84d0ba2ad1fc4e7ed504b2412e17123d9973190",
+  "identities": {
+    "protocol_sha256": "80554d3c31ea5297660ac6823a46c92a074f0e29ea663b8f87f8f8ebb326fa80",
+    "profile": "zoom8-mixed-depth-v3",
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "stages": [
+      262144,
+      1048576,
+      4194304
+    ],
+    "planned": 4194304,
+    "threads": 20,
+    "store_gb_decimal": 6,
+    "trainer_sha256": "9ec9443f41139dcdb2738f8e7fc8d3c6e626c9f7a7677260726a67746aa80a39",
+    "operator_sha256": "5e616246c47d70474ddd35eba993c71999ea8ecbc3fc9f2ac7ec92b5edced975",
+    "trainer_driver_sha256": "03ede7f3046c932c8f1927494ace54f01e1d85ebe9404b031c2594ec5856bb11",
+    "buckets_sha256": {
+      "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+      "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+      "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+      "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+    }
+  },
+  "seeds": {
+    "11": {
+      "262144": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 11,
+          "planned": 4194304,
+          "requested": 262144,
+          "initial": 0,
+          "iteration": 262144,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 5.75,
+          "cpu_seconds": 92.390625,
+          "peak_rss_bytes": 3641954304,
+          "min_available_ram_bytes": 22018056192,
+          "min_free_disk_bytes": 924501504000,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-51ec147c1d9b.log",
+          "finished_utc": "2026-12-04T10:09:07.080040+00:00"
+        },
+        "start_iteration": 0,
+        "end_iteration": 262144,
+        "player_traversals_during_stage": 2097152,
+        "decision_node_visits": 105831838,
+        "street_visits": [
+          50841864,
+          23285649,
+          16950167,
+          14754158
+        ],
+        "regret_updates_per_street": [
+          18629812,
+          15458656,
+          14172792,
+          13061778
+        ],
+        "infosets_at_end": 633743,
+        "action_slots_at_end": 2636837,
+        "snapshots_at_end": 4,
+        "average_trigger_calls": 3752,
+        "checkpoint_bytes": 27228476,
+        "export_bytes": 21954746,
+        "policy_sha256": "1ee92dddcdeab89151432f67bba7f2f1ccd2343ec4d9fe90b02f53c2b9c5aacf",
+        "marker_sha256": "2fdf90c1226306b477a705e1793bba8e8f78798b3a99d6ea6e84beaf907dac0e",
+        "config_sha256": "2613524683bd725724b674776a03e27b582df3655b00024e82a7746699ac8c9c",
+        "last_layout_ticks": [
+          26658,
+          14495,
+          27855,
+          18400,
+          27317,
+          39235,
+          35213,
+          11685
+        ],
+        "next_layout_ticks": [
+          20261,
+          22360,
+          29542,
+          22449,
+          12306,
+          11449,
+          58177,
+          56176
+        ]
+      },
+      "1048576": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 11,
+          "planned": 4194304,
+          "requested": 1048576,
+          "initial": 262144,
+          "iteration": 1048576,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 36.70299999997951,
+          "cpu_seconds": 430.359375,
+          "peak_rss_bytes": 3753406464,
+          "min_available_ram_bytes": 19624701952,
+          "min_free_disk_bytes": 924227981312,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-b7824c1bdfd2.log",
+          "finished_utc": "2026-12-04T10:09:44.103078+00:00"
+        },
+        "start_iteration": 262144,
+        "end_iteration": 1048576,
+        "player_traversals_during_stage": 6291456,
+        "decision_node_visits": 539817372,
+        "street_visits": [
+          154264993,
+          98839194,
+          123600646,
+          163112539
+        ],
+        "regret_updates_per_street": [
+          62325288,
+          78475004,
+          108463424,
+          145457809
+        ],
+        "infosets_at_end": 747137,
+        "action_slots_at_end": 3075687,
+        "snapshots_at_end": 16,
+        "average_trigger_calls": 15016,
+        "checkpoint_bytes": 31902764,
+        "export_bytes": 25751238,
+        "policy_sha256": "2efb58d4d74c9d397c5fe1972f4e869bee94824655ff32140fc24b48ad29bd73",
+        "marker_sha256": "77eae3d689e8a6c0749da666687389849e810e12c80d4409a282e39f565e695a",
+        "config_sha256": "2613524683bd725724b674776a03e27b582df3655b00024e82a7746699ac8c9c",
+        "last_layout_ticks": [
+          55487,
+          16604,
+          59737,
+          27514,
+          17743,
+          34906,
+          22815,
+          36478
+        ],
+        "next_layout_ticks": [
+          23143,
+          10949,
+          46055,
+          39361,
+          35878,
+          39849,
+          40389,
+          51509
+        ]
+      },
+      "4194304": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 11,
+          "planned": 4194304,
+          "requested": 4194304,
+          "initial": 1048576,
+          "iteration": 4194304,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 116.09299999999348,
+          "cpu_seconds": 2078.03125,
+          "peak_rss_bytes": 3842285568,
+          "min_available_ram_bytes": 21003943936,
+          "min_free_disk_bytes": 923952869376,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-d6885f039be5.log",
+          "finished_utc": "2026-12-04T10:11:40.547046+00:00"
+        },
+        "start_iteration": 1048576,
+        "end_iteration": 4194304,
+        "player_traversals_during_stage": 25165824,
+        "decision_node_visits": 2601118769,
+        "street_visits": [
+          570851265,
+          409123923,
+          635052532,
+          986091049
+        ],
+        "regret_updates_per_street": [
+          209408403,
+          337002415,
+          554378971,
+          881918931
+        ],
+        "infosets_at_end": 811215,
+        "action_slots_at_end": 3325303,
+        "snapshots_at_end": 64,
+        "average_trigger_calls": 60064,
+        "checkpoint_bytes": 34554248,
+        "export_bytes": 27903106,
+        "policy_sha256": "329e214501765aba071711c2f6dfee127f8be25191c4cb926f4706b9698a5a2d",
+        "marker_sha256": "6850f57b8b610d87b6d3e8acc69b30b518066563c87c0b1127f9608ed5438c8c",
+        "config_sha256": "2613524683bd725724b674776a03e27b582df3655b00024e82a7746699ac8c9c",
+        "last_layout_ticks": [
+          26998,
+          23601,
+          34665,
+          31386,
+          47561,
+          28504,
+          59085,
+          19281
+        ],
+        "next_layout_ticks": [
+          11580,
+          27113,
+          36863,
+          50837,
+          56036,
+          46332,
+          49407,
+          29724
+        ]
+      }
+    },
+    "22": {
+      "262144": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 22,
+          "planned": 4194304,
+          "requested": 262144,
+          "initial": 0,
+          "iteration": 262144,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 6.35899999999674,
+          "cpu_seconds": 106.28125,
+          "peak_rss_bytes": 3651940352,
+          "min_available_ram_bytes": 21873995776,
+          "min_free_disk_bytes": 923891888128,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-689cb7d71281.log",
+          "finished_utc": "2026-12-04T10:11:47.364451+00:00"
+        },
+        "start_iteration": 0,
+        "end_iteration": 262144,
+        "player_traversals_during_stage": 2097152,
+        "decision_node_visits": 106270871,
+        "street_visits": [
+          50956277,
+          23545306,
+          17048922,
+          14720366
+        ],
+        "regret_updates_per_street": [
+          18630504,
+          15451385,
+          14098046,
+          12970425
+        ],
+        "infosets_at_end": 638974,
+        "action_slots_at_end": 2653536,
+        "snapshots_at_end": 4,
+        "average_trigger_calls": 3752,
+        "checkpoint_bytes": 27422828,
+        "export_bytes": 22115700,
+        "policy_sha256": "c0b47fb54e3d9bce39ad525cdfa14ed6d11d9530cbc29d874dc3ecc9c656129c",
+        "marker_sha256": "f95c5154bf5997b216e9646be037a9b0d0bd6c6f0fe9280c04acb348e751f8e1",
+        "config_sha256": "0c399de0a954501a5034022e56bf97da092ec5877402525f0702ab34b44e82b5",
+        "last_layout_ticks": [
+          20006,
+          28427,
+          28999,
+          17473,
+          22075,
+          40709,
+          45504,
+          47366
+        ],
+        "next_layout_ticks": [
+          24288,
+          16583,
+          41011,
+          44223,
+          22997,
+          13693,
+          19646,
+          58391
+        ]
+      },
+      "1048576": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 22,
+          "planned": 4194304,
+          "requested": 1048576,
+          "initial": 262144,
+          "iteration": 1048576,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 29.29700000002049,
+          "cpu_seconds": 503.109375,
+          "peak_rss_bytes": 3756658688,
+          "min_available_ram_bytes": 21129359360,
+          "min_free_disk_bytes": 923715198976,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-85b3e0416102.log",
+          "finished_utc": "2026-12-04T10:12:16.987659+00:00"
+        },
+        "start_iteration": 262144,
+        "end_iteration": 1048576,
+        "player_traversals_during_stage": 6291456,
+        "decision_node_visits": 550708688,
+        "street_visits": [
+          154568690,
+          100844013,
+          126245074,
+          169050911
+        ],
+        "regret_updates_per_street": [
+          62379972,
+          80041725,
+          110089553,
+          150523610
+        ],
+        "infosets_at_end": 750236,
+        "action_slots_at_end": 3084892,
+        "snapshots_at_end": 16,
+        "average_trigger_calls": 15016,
+        "checkpoint_bytes": 32013776,
+        "export_bytes": 25843840,
+        "policy_sha256": "06d35df018175ba6aecb327f4f6d9bc80efe1164163084ef6d1a724931717d13",
+        "marker_sha256": "00cd3d7b9013b979982f4365c852d8ab5e74c2fc9272d68a03b51daba35f1a96",
+        "config_sha256": "0c399de0a954501a5034022e56bf97da092ec5877402525f0702ab34b44e82b5",
+        "last_layout_ticks": [
+          43847,
+          28849,
+          56327,
+          44334,
+          55136,
+          41890,
+          28310,
+          58122
+        ],
+        "next_layout_ticks": [
+          56700,
+          19506,
+          52317,
+          13411,
+          50938,
+          42801,
+          38103,
+          13201
+        ]
+      },
+      "4194304": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 22,
+          "planned": 4194304,
+          "requested": 4194304,
+          "initial": 1048576,
+          "iteration": 4194304,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 118.26500000001397,
+          "cpu_seconds": 2168.171875,
+          "peak_rss_bytes": 3819864064,
+          "min_available_ram_bytes": 21174788096,
+          "min_free_disk_bytes": 923563737088,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-fb91d15fa724.log",
+          "finished_utc": "2026-12-04T10:14:15.594736+00:00"
+        },
+        "start_iteration": 1048576,
+        "end_iteration": 4194304,
+        "player_traversals_during_stage": 25165824,
+        "decision_node_visits": 2609688853,
+        "street_visits": [
+          571517371,
+          414567332,
+          639598798,
+          984005352
+        ],
+        "regret_updates_per_street": [
+          209576835,
+          343581399,
+          561762525,
+          880430950
+        ],
+        "infosets_at_end": 809648,
+        "action_slots_at_end": 3319998,
+        "snapshots_at_end": 64,
+        "average_trigger_calls": 60064,
+        "checkpoint_bytes": 34494212,
+        "export_bytes": 27853680,
+        "policy_sha256": "92694b1100da3ea6e1eb977c0255beced09aa32c06cbfb466034f00ed7a2c966",
+        "marker_sha256": "d46b8747ea26bf8405f3841ae8add463d4d06d9ef38492280a8d1e78ed73e14e",
+        "config_sha256": "0c399de0a954501a5034022e56bf97da092ec5877402525f0702ab34b44e82b5",
+        "last_layout_ticks": [
+          17702,
+          19177,
+          35397,
+          48047,
+          16714,
+          33716,
+          17565,
+          54291
+        ],
+        "next_layout_ticks": [
+          22332,
+          39948,
+          44164,
+          17567,
+          10500,
+          47941,
+          58995,
+          54873
+        ]
+      }
+    },
+    "33": {
+      "262144": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 33,
+          "planned": 4194304,
+          "requested": 262144,
+          "initial": 0,
+          "iteration": 262144,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 6.686999999976251,
+          "cpu_seconds": 105.5625,
+          "peak_rss_bytes": 3655041024,
+          "min_available_ram_bytes": 21668827136,
+          "min_free_disk_bytes": 923509059584,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-2b1144b7f9d0.log",
+          "finished_utc": "2026-12-04T10:14:22.729587+00:00"
+        },
+        "start_iteration": 0,
+        "end_iteration": 262144,
+        "player_traversals_during_stage": 2097152,
+        "decision_node_visits": 108162756,
+        "street_visits": [
+          51255334,
+          23942990,
+          17527354,
+          15437078
+        ],
+        "regret_updates_per_street": [
+          18777761,
+          15800963,
+          14578853,
+          13638088
+        ],
+        "infosets_at_end": 640708,
+        "action_slots_at_end": 2659755,
+        "snapshots_at_end": 4,
+        "average_trigger_calls": 3752,
+        "checkpoint_bytes": 27491354,
+        "export_bytes": 22171788,
+        "policy_sha256": "e037ea50d6f2ca8916edfd35f1c3c4b56fddb95cbb2729a771390ae0a72113e7",
+        "marker_sha256": "85bc3429f1ab77568d033f8e331a54e05b6e5ba8bd2a936404e6033c16848c71",
+        "config_sha256": "8ff1097ed7b0b390eb74546a0a27b4ecc4ebf1dc33029479884da2963d44aa2e",
+        "last_layout_ticks": [
+          34415,
+          11319,
+          13452,
+          26416,
+          30592,
+          41724,
+          45410,
+          25680
+        ],
+        "next_layout_ticks": [
+          33559,
+          34706,
+          25286,
+          58292,
+          17747,
+          15489,
+          14504,
+          44566
+        ]
+      },
+      "1048576": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 33,
+          "planned": 4194304,
+          "requested": 1048576,
+          "initial": 262144,
+          "iteration": 1048576,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 25.20299999997951,
+          "cpu_seconds": 456.296875,
+          "peak_rss_bytes": 3761979392,
+          "min_available_ram_bytes": 21665558528,
+          "min_free_disk_bytes": 923454083072,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-f81e4800f8ef.log",
+          "finished_utc": "2026-12-04T10:14:48.240599+00:00"
+        },
+        "start_iteration": 262144,
+        "end_iteration": 1048576,
+        "player_traversals_during_stage": 6291456,
+        "decision_node_visits": 543029943,
+        "street_visits": [
+          153547894,
+          99122606,
+          124681066,
+          165678377
+        ],
+        "regret_updates_per_street": [
+          62053571,
+          78878681,
+          108890961,
+          147288133
+        ],
+        "infosets_at_end": 749245,
+        "action_slots_at_end": 3081566,
+        "snapshots_at_end": 16,
+        "average_trigger_calls": 15016,
+        "checkpoint_bytes": 31975982,
+        "export_bytes": 25812698,
+        "policy_sha256": "097deb3f9ebfe264c72dfc64d09fbe1195608c04d0ff4d1a657f1dbd5b244005",
+        "marker_sha256": "f64b94dd8b7186023312a83942c45e9631878f8385661095aceb7f86199779da",
+        "config_sha256": "8ff1097ed7b0b390eb74546a0a27b4ecc4ebf1dc33029479884da2963d44aa2e",
+        "last_layout_ticks": [
+          32700,
+          12587,
+          42170,
+          30211,
+          58296,
+          32310,
+          37458,
+          59136
+        ],
+        "next_layout_ticks": [
+          12662,
+          38557,
+          21436,
+          43441,
+          27422,
+          18146,
+          35840,
+          50796
+        ]
+      },
+      "4194304": {
+        "session": {
+          "profile": "zoom8-mixed-depth-v3",
+          "seed": 33,
+          "planned": 4194304,
+          "requested": 4194304,
+          "initial": 1048576,
+          "iteration": 4194304,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 106.81300000002375,
+          "cpu_seconds": 1979.1875,
+          "peak_rss_bytes": 3822395392,
+          "min_available_ram_bytes": 21771386880,
+          "min_free_disk_bytes": 923322589184,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-7714ab079587.log",
+          "finished_utc": "2026-12-04T10:16:35.381062+00:00"
+        },
+        "start_iteration": 1048576,
+        "end_iteration": 4194304,
+        "player_traversals_during_stage": 25165824,
+        "decision_node_visits": 2612323093,
+        "street_visits": [
+          572447582,
+          416132997,
+          641056420,
+          982686094
+        ],
+        "regret_updates_per_street": [
+          209313014,
+          343998273,
+          562817994,
+          877810804
+        ],
+        "infosets_at_end": 813424,
+        "action_slots_at_end": 3331527,
+        "snapshots_at_end": 64,
+        "average_trigger_calls": 60064,
+        "checkpoint_bytes": 34631354,
+        "export_bytes": 27967764,
+        "policy_sha256": "2711f250a5e55dec87763040a642aef9158a62c67944b27d973b73d166c30666",
+        "marker_sha256": "edf87dd1dec911fbeb1d788af58ec31ec48d72bd890cab8dcab67d32fb7728e7",
+        "config_sha256": "8ff1097ed7b0b390eb74546a0a27b4ecc4ebf1dc33029479884da2963d44aa2e",
+        "last_layout_ticks": [
+          42806,
+          22484,
+          52130,
+          48113,
+          52983,
+          34840,
+          10542,
+          32156
+        ],
+        "next_layout_ticks": [
+          26666,
+          52814,
+          47885,
+          12428,
+          54290,
+          50628,
+          45579,
+          50616
+        ]
+      }
+    }
+  },
+  "resume_verification": {
+    "seed": 722,
+    "profile": "zoom8-mixed-depth-v3",
+    "threads": 1,
+    "iterations": 256,
+    "stopped_at": 68,
+    "reason": "stop_file",
+    "interrupted_generation_ignored": true,
+    "raw_sha256": "2ddb4bdc71a11f730b981bb263f5d7f5057f503cb8ad5de9b7683d4480acacf4",
+    "average_sums_sha256": "f8a32b1dea503dfcd3d8406c27731c8384a95ee4cd1e6ab638da99ebb96b98db",
+    "policy_sha256": "53d115d97702a96d21a22fc7a68c18eaa742e532c64e110dce0e85f97fdab571",
+    "config_sha256": "c4c316e9246f24154809a817e1f459cb5ee4c1ece3a44145d3af8ce5a3a4d627",
+    "buckets": {
+      "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+      "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+      "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+      "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+    },
+    "native_sha256": "9ec9443f41139dcdb2738f8e7fc8d3c6e626c9f7a7677260726a67746aa80a39",
+    "snapshot_count": 64,
+    "export": {
+      "preflop": {
+        "average_empty": 16394,
+        "average_nonempty": 4910,
+        "current_positive_fallback": 0,
+        "infosets": 21304,
+        "phi_nonempty": 4910,
+        "snapshot_nonempty": 0,
+        "uniform_empty": 16394
+      },
+      "postflop": {
+        "average_empty": 0,
+        "average_nonempty": 15324,
+        "current_positive_fallback": 0,
+        "infosets": 15324,
+        "phi_nonempty": 0,
+        "snapshot_nonempty": 15324,
+        "uniform_empty": 0
+      }
+    },
+    "last_layout_ticks": [
+      21441,
+      45715,
+      54244,
+      50131,
+      48903,
+      43655,
+      15544,
+      57959
+    ],
+    "next_layout_ticks": [
+      23083,
+      37475,
+      30153,
+      24432,
+      16587,
+      13418,
+      22577,
+      30686
+    ],
+    "matched_continuous_and_resumed": [
+      "raw",
+      "sums",
+      "policy"
+    ],
+    "seconds": 2.1410000000032596,
+    "collisions": 0,
+    "logs": {
+      "capabilities": "c6aabde72fee3a95194a3efd50d9833038423eed2373f22126b8e621af901232",
+      "init": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "continuous": "14b04f72038e10b8732255eefd55086b0a98f6aed12aa0e1e680617b26e88c98",
+      "interrupt": "5e26c5095b0595f4682e495726187d02fc34588d677c7f964a75330a4ee25566",
+      "resume": "4165b4f1e8fc5abdae8de0dda4b718545e8255f51be312f3df478be3db9c4478",
+      "full-export": "52cde1e08340d617b4b7ce5fe3aaada0aa698a76ff27540b0da6bfc017c51397",
+      "resumed-export": "781f13f9375062f59dca9bd253690013df879982c93ebc11b07bc3451f3eb479"
+    }
+  },
+  "seed_directory_footprints": {
+    "11": {
+      "files": 33,
+      "logical_bytes": 241072831,
+      "allocated_file_bytes": 241124872
+    },
+    "22": {
+      "files": 33,
+      "logical_bytes": 241473173,
+      "allocated_file_bytes": 241526296
+    },
+    "33": {
+      "files": 33,
+      "logical_bytes": 242076172,
+      "allocated_file_bytes": 242128400
+    }
+  },
+  "notes": "Native process CPU time / RSS sampled every 0.3s, CPU time can slightly undercount. Training iteration has eight player traversals with branched decision nodes; complete terminal hand count is not recorded by the native training process. Footprints are final retained per-seed file allocations, excluding buckets, build, engineering fixture and evaluation."
+}
