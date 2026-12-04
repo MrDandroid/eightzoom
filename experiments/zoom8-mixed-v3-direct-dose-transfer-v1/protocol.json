@@ -1,0 +1,16 @@
+{
+  "question": "Does increasing frozen, search-free mixed-depth V3 training from 4,194,304 to 16,711,680 iterations per seed transfer to the three previously implemented synthetic fields on fresh deals?",
+  "seeds": [11, 22, 33],
+  "iterations": {"early":4194304,"late":16711680},
+  "rules": {"players":8,"starting_stack_ticks_iid_inclusive":[10000,60000],"bb_ticks":200,"sb_ticks":100,"live_utg_ticks":400,"ante_ticks":0,"rake_bps":500,"rake_cap_bb":10,"rake_preflop":false},
+  "sources": ["sampled_equity_utility","draw_potential_ladder","initiative_pressure_mix"],
+  "opponent_sha256": "d118d11b83ffc95317cf7005b55310da78601c2c945b96a08f8e861e264ea727",
+  "exposure": "One focal seat from each seed and checkpoint. Seven opponent seats use the same registered field in each hand. Equal weights for sources, seats and seeds. Identical deck, per-seat chips and keyed action uniforms across the two arms; all eight seat rotations. No training, search, Teacher, or model selection. The original legal fallback on missing or empty policy keys is part of each frozen deployed blueprint.",
+  "sample": {"dev":64,"confirm":65536,"audit_clusters":32,"opponent_replay_clusters":4,"repeats":1},
+  "size_basis": "Fixed in advance to the size of the previous same-checkpoint self-match. The previous 32768-cluster external paired SE was 2.706 BB/100. With comparable variance the 65536-cluster two-sided 95% half-width would be about 3.75. Report actual uncertainty for these new opponents. The old +25 BB/100 investment criterion is retained; the +3 search criterion does not apply.",
+  "primary": "Complete-hand after-rake focal net BB/100, late minus early, including all hands. Inference on paired independent deck/stack clusters. Report marginal worst-decile mean in BB/hand for each arm, paired difference and interval, worst hand, all sources, all seeds. Each source and seed comparison is descriptive with a pointwise two-sided 95% interval. Assess insurance against a single source driving the result via equal-weight leave-one-source-out results.",
+  "interpretation": "Positive overall improvement requires a lower 95% paired bound above zero. A cross-seed repeat requires at least two positive seed estimates. Report whether the upper bound excludes a practically valuable +25 BB/100 and whether worst-decile loss is credibly larger. An ambiguous outcome remains inconclusive without a second blind.",
+  "server_decision": "Apply the existing mixed-depth hardware eligibility rules, including previous external, depth/stress, tail, cross-source and engineering results, plus a measured unmet local resource need. Do not erase a previous failed gate on the basis of a new positive population. A positive transfer result strengthens a claim only for these specified synthetic opponents. No human profitability claim and no paid rental.",
+  "evidence": "Bind bytes of all six registered exports and game/size/bucket manifests. Reject repeated schedules, intersecting training stack multisets or known old deal roots. Reconstruct the first 32 clusters' visible state, direct action, legal transitions and terminal utilities; independently recompute opponent choices for the first 4. Record any verification failure. No post-look tuning, resizing or substituting sources.",
+  "resources": {"minimum_available_ram_gib":4,"minimum_free_disk_gib":50}
+}
