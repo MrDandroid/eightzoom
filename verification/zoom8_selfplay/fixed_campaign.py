@@ -336,6 +336,8 @@ class Campaign:
             mark = _json(checkpoint/"complete.json")
             if (side["rules"]!=mixed_run.PROFILES[self.profile_name] or side["mode"]!="average_or_uniform"
                 or side["iteration"]!=target or side["seed"]!=mark["seed"]
+                or mark.get("preflop_fill_sha256")!=side.get("preflop_fill_sha256")
+                or (mark.get("mixed_depth") or {}).get("preflop_fill") and not mark.get("preflop_fill_sha256")
                 or side["checkpoint_sha256"]!=mark["checkpoint_sha256"] or side["policy_sha256"]!=_sha(path)):
                 raise ValueError("导出策略与该完整训练存档不匹配")
         if final.exists():

@@ -19,6 +19,9 @@ use crate::game::{Deal, GameConfig, State, Step, Street, MAX_PLAYERS};
 use rayon::prelude::*;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::time::Instant;
+#[path = "pl_recording.rs"]
+mod pl_recording;
+pub use pl_recording::PlRecorder;
 
 /// Add one rounded regret delta without losing concurrent updates to this cell.
 /// Uses the inherited floor and i32 cap. Relaxed ordering preserves the trainer's
@@ -115,6 +118,7 @@ pub struct Trainer<'a, B: Bucketer> {
     pub snapshot_every: u64,
     pub snapshot_after: u64,
     pub capture_updates: std::sync::Arc<crate::capture_updates::CaptureUpdates>,
+    pub pl_recording: Option<PlRecorder>,
 }
 
 thread_local! {
@@ -151,7 +155,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()) }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()),pl_recording:None }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -163,6 +167,20 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             }
         }
         Ctx { deal, buckets }
+    }
+
+    /// Apply the same base counter update in normal and supplemented recording.
+    fn record_base_action(&self, slot: Slot, action: usize) -> bool {
+        if !self.guard_average_count {
+            self.store.bump_avg(slot, action);
+            return true;
+        }
+        if self.store.avg(slot)[action].try_update(Relaxed, Relaxed, |n| n.checked_add(1)).is_err() {
+            self.average_full.store(true, Relaxed);
+            self.resource_halt.store(true, Relaxed);
+            return false;
+        }
+        true
     }
 
     /// The acting player's infoset, or `None` if the store is full and it was never visited.
@@ -272,14 +290,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         self.store.strategy(slot, &mut sigma[..n]);
         if actor == p {
             let a = rng.sample_weighted(&sigma[..n]);
-            if self.guard_average_count {
-                let cell=&self.store.avg(slot)[a];
-                if cell.fetch_update(Relaxed,Relaxed,|n| n.checked_add(1)).is_err() {
-                    self.average_full.store(true,Relaxed);
-                    self.resource_halt.store(true,Relaxed);
-                    return;
-                }
-            }else{self.store.bump_avg(slot, a);}
+            if !self.record_base_action(slot, a) {return;}
             let mut s2 = st.clone();
             s2.apply(list.get(a));
             self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
@@ -304,7 +315,11 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 self.average_triggers.fetch_add(1, Relaxed);
                 self.base_average_triggers.fetch_add(1, Relaxed);
                 let ctx = self.sample_ctx(rng);
-                self.update_strategy(root.clone(), HistKey::new(), &ctx, p, rng);
+                if self.pl_recording.is_some() {
+                    self.paired_average(root.clone(), HistKey::new(), &ctx, p, rng, t);
+                } else {
+                    self.update_strategy(root.clone(), HistKey::new(), &ctx, p, rng);
+                }
             }
             if !base_average && t >= self.sched.avg_after {
                 if let Some(interval) = self.extra_average_interval {
@@ -364,6 +379,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             if t < self.sched.lcfr_until && t % di == 0 {
                 let k = (t / di) as f64;
                 self.store.discount(k / (k + 1.0));
+                if let Some(recorder) = &self.pl_recording {recorder.discount_formal(k / (k + 1.0));}
                 self.capture_updates.mark_discount();
             }
             on_progress(self, t, start.elapsed().as_secs_f64());
@@ -391,6 +407,137 @@ mod public_key_tests {
         }
     }
     struct Compact;
+    #[test]
+    fn paired_preflop_recording_keeps_the_original_overflow_guard() {
+        let g = GameConfig { stacks: [450; 8], ..GameConfig::default() };
+        let mut t = Trainer::new(g.clone(), BetSizing::default(), Schedule::paper(1), &Legacy, 65536, 11);
+        t.guard_average_count = true;
+        t.pl_recording = Some(PlRecorder::new(50_000));
+        let state = State::new(&g);
+        let hist = HistKey::new();
+        let player = state.to_act().unwrap();
+        let mut menu = ActionList::new();
+        abstract_actions(&state, &t.sizing, &mut menu);
+        let slot = t.store.infoset(hist.key(), 0, menu.len(), 1, true);
+        for cell in t.store.avg(slot) { cell.store(i32::MAX, Relaxed); }
+        let ctx = t.sample_ctx(&mut Rng::new(17));
+        t.paired_average(state, hist, &ctx, player, &mut Rng::new(1), 10_000);
+        assert!(t.resource_halt.load(Relaxed) && t.average_full.load(Relaxed));
+        assert!(t.store.avg(slot).iter().all(|v| v.load(Relaxed) == i32::MAX));
+    }
+    #[test]
+    fn paired_recording_counts_only_the_new_opponent_branches() {
+        let g=GameConfig { stacks:[450;8], ..GameConfig::default() };
+        let mut trainer=Trainer::new(g.clone(),BetSizing::default(),Schedule::paper(1),&Legacy,65536,11);
+        let root=State::new(&g);
+        let hist=HistKey::new();
+        let mut menu=ActionList::new(); abstract_actions(&root,&trainer.sizing,&mut menu);
+        let fold=menu.as_slice().iter().position(|&a|a==crate::game::Action::Fold).unwrap();
+        let call=menu.as_slice().iter().position(|&a|a==crate::game::Action::CheckCall).unwrap();
+        let root_slot=trainer.store.infoset(hist.key(),0,menu.len(),1,true);
+        trainer.store.regrets(root_slot)[call].store(9,Relaxed);
+        let mut child=root.clone();child.apply(menu.get(fold));
+        let player=child.to_act().unwrap();
+        let mut second=ActionList::new();abstract_actions(&child,&trainer.sizing,&mut second);
+        let slot=trainer.store.infoset(hist.pushed(fold).key(),0,second.len(),1,true);
+        let child_fold=second.as_slice().iter().position(|&a|a==crate::game::Action::Fold).unwrap();
+        trainer.store.regrets(slot)[child_fold].store(5,Relaxed);
+        let mut ordinary=root.clone(); ordinary.apply(menu.get(call));
+        assert_eq!(ordinary.to_act(),Some(player));
+        let mut ordinary_menu=ActionList::new();abstract_actions(&ordinary,&trainer.sizing,&mut ordinary_menu);
+        let common_slot=trainer.store.infoset(hist.pushed(call).key(),0,ordinary_menu.len(),1,true);
+        let before=trainer.store.infosets();
+        let ctx=trainer.sample_ctx(&mut Rng::new(11));
+        let mut old_rng=Rng::new(43);
+        trainer.update_strategy(root.clone(),hist,&ctx,player,&mut old_rng);
+        assert_eq!(trainer.store.avg(slot)[child_fold].load(Relaxed),0);
+        let canonical:Vec<_>=trainer.store.avg(common_slot).iter().map(|v|v.swap(0,Relaxed)).collect();
+        assert_eq!(canonical.iter().sum::<i32>(),1);
+        trainer.pl_recording=Some(PlRecorder::new(5_000_000));
+        let mut paired_rng=Rng::new(43);
+        trainer.paired_average(root,hist,&ctx,player,&mut paired_rng,12_000);
+        assert_eq!(paired_rng.next_u64(),old_rng.next_u64());
+        assert_eq!(trainer.store.infosets(),before);
+        assert_eq!(trainer.store.avg(slot)[child_fold].load(Relaxed),0);
+        assert_eq!(trainer.store.avg(common_slot).iter().map(|v|v.load(Relaxed)).collect::<Vec<_>>(),canonical);
+        let recorder=trainer.pl_recording.as_ref().unwrap();
+        assert_eq!(recorder.extra_at(slot.offset+child_fold as u64),1);
+        assert_eq!(trainer.store.regrets(slot)[child_fold].load(Relaxed),5);
+        assert!(!trainer.resource_halt.load(Relaxed));
+    }
+    #[test]
+    fn paired_recording_crosses_absent_opponents_without_allocating_absent_own_rows() {
+        let g=GameConfig { stacks:[450;8], ..GameConfig::default() };
+        let mut t=Trainer::new(g.clone(),BetSizing::default(),Schedule::paper(1),&Legacy,65536,11);
+        let state=State::new(&g); let history=HistKey::new();
+        let mut menu=ActionList::new(); abstract_actions(&state,&t.sizing,&mut menu);
+        let fold=menu.as_slice().iter().position(|&a|a==crate::game::Action::Fold).unwrap();
+        let mut reached=state.clone(); reached.apply(menu.get(fold));
+        let player=reached.to_act().unwrap();
+        let mut latest=ActionList::new();abstract_actions(&reached,&t.sizing,&mut latest);
+        let slot=t.store.infoset(history.pushed(fold).key(),0,latest.len(),1,true);
+        // Only the Hero row after Fold exists. It has no positive regrets.
+        assert!(t.store.lookup(history.key(),0).is_none());
+        t.pl_recording=Some(PlRecorder::new(5_000_000));
+        let ctx=t.sample_ctx(&mut Rng::new(1)); let mut main=Rng::new(154);
+        let mut untouched=main.clone();
+        t.paired_average(state,history,&ctx,player,&mut main,10_000);
+        assert_eq!(main.next_u64(),untouched.next_u64());
+        assert_eq!(t.store.infosets(),1);
+        assert_eq!(t.store.avg(slot).iter().map(|v|v.load(Relaxed)).sum::<i32>(),0);
+        let recorder=t.pl_recording.as_ref().unwrap();
+        assert_eq!((0..latest.len()).map(|a|recorder.extra_at(slot.offset+a as u64)).sum::<u64>(),1);
+        recorder.apply_to(&t.store);
+        assert_eq!(t.store.avg(slot).iter().map(|v|v.load(Relaxed)).sum::<i32>(),1);
+    }
+    #[test]
+    fn all_actions_ledger_matches_separate_exact_enumeration_on_small_stack_tree() {
+        use std::collections::BTreeMap;
+        let g=GameConfig { stacks:[450;8], ..GameConfig::default() };
+        let mut trainer=Trainer::new(g.clone(),BetSizing::default(),Schedule::paper(1),&Legacy,1<<20,11);
+        let player=7;
+        let root=State::new(&g);
+        let mut pending=vec![(root.clone(),HistKey::new())];
+        let mut expected=BTreeMap::new();
+        // Every policy is pure check/call. Enumerate each counterfactual opponent action
+        // with an independent stack walk; only one's own check/call path gets sampled.
+        while let Some((st,hist))=pending.pop() {
+            if st.is_terminal() || st.street()!=Street::Preflop || st.is_folded(player) || st.hand().stack(player)==0 {continue;}
+            let mut list=ActionList::new();abstract_actions(&st,&trainer.sizing,&mut list);
+            let take=list.as_slice().iter().position(|&a|a==crate::game::Action::CheckCall).unwrap();
+            let slot=trainer.store.infoset(hist.key(),0,list.len(),1,true);
+            trainer.store.regrets(slot)[take].store(7,Relaxed);
+            let own=st.to_act()==Some(player);
+            if own {*expected.entry(slot.offset+take as u64).or_insert(0i64)+=1;}
+            for i in 0..list.len() {
+                if own && i!=take {continue;}
+                let mut child=st.clone();child.apply(list.get(i));pending.push((child,hist.pushed(i)));
+            }
+        }
+        assert!(expected.len()>10);
+        let ctx=trainer.sample_ctx(&mut Rng::new(67));
+        trainer.pl_recording=Some(PlRecorder::formal());
+        trainer.paired_average(root.clone(),HistKey::new(),&ctx,player,&mut Rng::new(23),10_000);
+        trainer.pl_recording.as_ref().unwrap().with_fill_counts(|supplement| {
+            assert!(!supplement.is_empty());
+            trainer.store.par_scan(0,trainer.store.table_len(),|_,slot| {
+                for (action,base) in trainer.store.avg(slot).iter().enumerate() {
+                    let offset=slot.offset+action as u64;
+                    let total=base.swap(0,Relaxed) as u64 + supplement.get(&offset).copied().unwrap_or(0);
+                    assert_eq!(total,expected.get(&offset).copied().unwrap_or(0) as u64);
+                }
+            });
+        });
+        trainer.pl_recording=Some(PlRecorder::new(10_000_000));
+        trainer.paired_average(root,HistKey::new(),&ctx,player,&mut Rng::new(23),10_000);
+        assert!(!trainer.resource_halt.load(Relaxed));
+        trainer.pl_recording.as_ref().unwrap().apply_to(&trainer.store);
+        trainer.store.par_scan(0,trainer.store.table_len(),|_,s|{
+            for (a,value) in trainer.store.avg(s).iter().enumerate(){
+                assert_eq!(i64::from(value.load(Relaxed)),*expected.get(&(s.offset+a as u64)).unwrap_or(&0));
+            }
+        });
+    }
     impl Bucketer for Compact {
         fn bucket(&self,_:Street,_:[Card;2],_:&[Card])->u32 {0}
         fn n_buckets(&self,_:Street)->u32 {1}

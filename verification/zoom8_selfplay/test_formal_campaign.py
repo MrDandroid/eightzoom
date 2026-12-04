@@ -25,6 +25,27 @@ class FormalCampaignTests(unittest.TestCase):
         self.assertEqual(job.status()['iteration'], 0)
         self.assertFalse(self.folder.exists())
 
+    def test_existing_export_must_belong_to_the_same_supplement(self):
+        job = self.formal.Campaign(self.folder, 23_041, (11,), .1)
+        checkpoint = self.folder / "checkpoint-10000"
+        final = self.folder / "exports" / "10000"
+        checkpoint.mkdir(parents=True)
+        final.mkdir(parents=True)
+        policy = final / "policy.bin"
+        policy.write_bytes(b"export")
+        marker = dict(seed=11, checkpoint_sha256="a"*64, preflop_fill_sha256="b"*64,
+                      mixed_depth={"preflop_fill": "sampled-empty-only-v1"})
+        (checkpoint / "complete.json").write_text(json.dumps(marker))
+        side = dict(rules=self.formal.PROFILE, iteration=10000, mode="average_or_uniform",
+                    seed=11, checkpoint_sha256="a"*64, policy_sha256=desktop._sha(policy))
+        meta = final / "policy.bin.export.json"
+        for missing_or_stale in ({}, {"preflop_fill_sha256": "c"*64}):
+            meta.write_text(json.dumps(side | missing_or_stale))
+            with self.assertRaises(ValueError):
+                job._export(self.folder, checkpoint, 10000)
+        meta.write_text(json.dumps(side | {"preflop_fill_sha256": "b"*64}))
+        job._export(self.folder, checkpoint, 10000)
+
     def test_gui_shows_open_sizes_and_waits_for_explicit_budget(self):
         root = tk.Tk()
         root.withdraw()

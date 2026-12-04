@@ -19,6 +19,7 @@
 //! (`Store::strategy`) reproduces the blueprint and every consumer reads it unchanged.
 
 use crate::store::{Slot, Store};
+use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{self, BufReader, BufWriter, Read, Write};
 #[cfg(unix)]
@@ -297,6 +298,7 @@ pub struct AverageCounts {
     pub average_nonempty: u64,
     pub average_empty: u64,
     pub phi_nonempty: u64,
+    pub supplement_filled: u64,
     pub snapshot_nonempty: u64,
     pub current_positive_fallback: u64,
     pub uniform_empty: u64,
@@ -310,7 +312,7 @@ pub struct ExportReport {
 // Each worker updates a separate cache-line-aligned shard. Keep atomics even though the
 // normal par_scan path owns a worker index: unexpected pool/index reuse remains race-free.
 #[repr(align(128))]
-struct ReportShard([[AtomicU64; 7]; 2]);
+struct ReportShard([[AtomicU64; 8]; 2]);
 
 impl ReportShard {
     fn new() -> Self {
@@ -320,14 +322,37 @@ impl ReportShard {
 
 /// Modify only a loaded export copy. Empty averages remain zero in the pure mode.
 pub fn export_with_mode(store: &Store, sums_path: Option<&Path>, mode: ExportMode) -> io::Result<ExportReport> {
-    let file = match sums_path {
-        Some(p) if p.exists() => Some(File::open(p)?),
-        _ => None,
-    };
+    let file = open_optional_sums(sums_path)?;
     export_with_mode_file(store, file, mode)
 }
 
+// Checkpoints before the first postflop average have no snapshot payload yet.
+fn open_optional_sums(path: Option<&Path>) -> io::Result<Option<File>> {
+    match path.map(File::open).transpose() {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        other => other,
+    }
+}
+
 pub(crate) fn export_with_mode_file(store: &Store, f: Option<File>, mode: ExportMode) -> io::Result<ExportReport> {
+    export_rows(store, f, mode, None)
+}
+
+/// Extra own-action samples use the base export's f32 normalization and quantization.
+/// Each action count fits in u64; their sum across a legal action menu may exceed u64.
+fn supplemental_probabilities(counts: &BTreeMap<u64, u64>, slot: Slot, out: &mut [f32]) -> bool {
+    let actions = counts.range(slot.offset..slot.offset + u64::from(slot.n_actions));
+    let total: u128 = actions.clone().map(|(_, &count)| u128::from(count)).sum();
+    if total == 0 {
+        return false;
+    }
+    for (&offset, &count) in actions {
+        out[(offset - slot.offset) as usize] = count as f32 / total as f32;
+    }
+    true
+}
+
+fn export_rows(store: &Store, f: Option<File>, mode: ExportMode, fill: Option<&BTreeMap<u64, u64>>) -> io::Result<ExportReport> {
     // Rayon uses the caller's active pool, or the global pool outside a worker. Each
     // export invocation owns its shards; separate pools/invocations never share them.
     let counters: Vec<ReportShard> = (0..rayon::current_num_threads()).map(|_| ReportShard::new()).collect();
@@ -354,15 +379,19 @@ pub(crate) fn export_with_mode_file(store: &Store, f: Option<File>, mode: Export
             let mut p = [0f32; 32];
             let covered = !s.with_avg && hdr.used.iter().any(|&u| u > s.offset) && (0..n).any(|a| sums[base + a] > 0);
             let phi_nonempty = s.with_avg && store.avg(s).iter().map(|v| i64::from(v.load(Relaxed))).sum::<i64>() > 0;
+            let filled = s.with_avg && !phi_nonempty
+                && fill.is_some_and(|counts| supplemental_probabilities(counts, s, &mut p[..n]));
             // Checked lookup also supports a non-worker callback or a foreign pool with
             // a larger index. Such callbacks share the safe atomic fallback shard.
             let shard = rayon::current_thread_index().and_then(|i| counters.get(i)).unwrap_or(&fallback);
             let group = &shard.0[usize::from(!s.with_avg)];
             group[0].fetch_add(1, Relaxed);
-            group[if covered || phi_nonempty { 1 } else { 2 }].fetch_add(1, Relaxed);
+            let has_average = covered || phi_nonempty || filled;
+            group[if has_average { 1 } else { 2 }].fetch_add(1, Relaxed);
             if phi_nonempty { group[3].fetch_add(1, Relaxed); }
             if covered { group[4].fetch_add(1, Relaxed); }
-            if !covered && !phi_nonempty {
+            if filled { group[7].fetch_add(1, Relaxed); }
+            if !has_average {
                 let current_positive = store.regrets(s).iter().any(|v| v.load(Relaxed) > 0);
                 let fallback = mode == ExportMode::UpstreamAverageOrCurrent && current_positive;
                 group[if fallback { 5 } else { 6 }].fetch_add(1, Relaxed);
@@ -388,13 +417,13 @@ pub(crate) fn export_with_mode_file(store: &Store, f: Option<File>, mode: Export
     }
     let read_counts = |row: usize| {
         // Every par_scan has joined before reduction, so all callbacks are complete.
-        let c: [u64; 7] = std::array::from_fn(|column| counters.iter().chain(std::iter::once(&fallback))
+        let c: [u64; 8] = std::array::from_fn(|column| counters.iter().chain(std::iter::once(&fallback))
             .map(|shard| shard.0[row][column].load(Relaxed)).sum());
         AverageCounts {
             infosets: c[0], average_nonempty: c[1],
             average_empty: c[2], phi_nonempty: c[3],
             snapshot_nonempty: c[4], current_positive_fallback: c[5],
-            uniform_empty: c[6],
+            uniform_empty: c[6], supplement_filled: c[7],
         }
     };
     Ok(ExportReport { preflop: read_counts(0), postflop_unknown_street: read_counts(1) })
@@ -405,9 +434,68 @@ pub fn export_average_in_place(store: &Store, sums_path: Option<&Path>) -> io::R
     export_with_mode(store, sums_path, ExportMode::AverageOrUniform)
 }
 
+/// Like the pure export, with extra sampled actions available for empty preflop rows.
+pub fn export_average_with_preflop_fill(
+    store: &Store,
+    sums_path: Option<&Path>,
+    counts: &BTreeMap<u64, u64>,
+) -> io::Result<ExportReport> {
+    export_rows(store, open_optional_sums(sums_path)?, ExportMode::AverageOrUniform, Some(counts))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fill_export_changes_only_sampled_empty_preflop_rows() {
+        let st = Store::new(128);
+        let known = st.infoset(11, 0, 2, 1, true);
+        let sampled = st.infoset(12, 0, 3, 1, true);
+        let empty = st.infoset(13, 0, 2, 1, true);
+        let post = st.infoset(14, 0, 2, 1, false);
+        st.bump_avg(known, 0);
+        st.add_regret(sampled, 2, 33.);
+        st.add_regret(empty, 1, 42.);
+        st.add_regret(post, 1, 42.);
+        let path = std::env::temp_dir().join(format!("zoom8-fill-export-{}.sum", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        accumulate(&st, &path).unwrap();
+        let late_post = st.infoset(15, 0, 2, 1, false);
+        st.add_regret(late_post, 0, 66.);
+        let counts = std::collections::BTreeMap::from([
+            (known.offset + 1, 100), (sampled.offset, 1), (sampled.offset + 1, 3),
+        ]);
+        let report = export_average_with_preflop_fill(&st, Some(&path), &counts).unwrap();
+        std::fs::remove_file(path).unwrap();
+        let weights = |slot| st.regrets(slot).iter().map(|cell| cell.load(Relaxed)).collect::<Vec<_>>();
+        assert_eq!(weights(known), [1_000_000, 0]);
+        assert_eq!(weights(sampled), [250_000, 750_000, 0]);
+        assert_eq!(weights(empty), [0, 0]);
+        assert_eq!(weights(post), [0, 1_000_000]);
+        assert_eq!(weights(late_post), [0, 0]);
+        assert_eq!(st.infosets(), 5);
+        assert_eq!(report.preflop.phi_nonempty, 1);
+        assert_eq!(report.preflop.supplement_filled, 1);
+        assert_eq!(report.preflop.average_nonempty, 2);
+        assert_eq!(report.preflop.average_empty, 1);
+        assert_eq!(report.preflop.uniform_empty, 1);
+        assert_eq!(report.postflop_unknown_street.snapshot_nonempty, 1);
+        assert_eq!(report.postflop_unknown_street.supplement_filled, 0);
+        assert_eq!(report.postflop_unknown_street.uniform_empty, 1);
+    }
+
+    #[test]
+    fn fill_export_normalizes_full_width_counts_without_overflow() {
+        let st = Store::new(16);
+        let sampled = st.infoset(17, 0, 2, 1, true);
+        let counts = std::collections::BTreeMap::from([
+            (sampled.offset, u64::MAX), (sampled.offset + 1, u64::MAX),
+        ]);
+        export_average_with_preflop_fill(&st, None, &counts).unwrap();
+        assert_eq!(st.regrets(sampled)[0].load(Relaxed), 500_000);
+        assert_eq!(st.regrets(sampled)[1].load(Relaxed), 500_000);
+    }
 
     #[test]
     fn resident_sums_match_streamed_bytes_through_growth_and_reload() {

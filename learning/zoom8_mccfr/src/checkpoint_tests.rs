@@ -104,6 +104,28 @@ fn metadata(checkpoint: &Path) -> serde_json::Value {
     serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap()
 }
 
+#[test]
+fn authenticated_fill_bundle_rejects_missing_unclaimed_or_corrupted_evidence() {
+    let dir = temp_root("fill-auth");
+    fs::create_dir(&dir).unwrap();
+    fs::write(dir.join("blueprint.bin"), b"raw").unwrap();
+    let mut marker = json!({"rules":mixed::FORMAT_V6, "checkpoint_sha256":hash(&dir.join("blueprint.bin")),
+        "mixed_depth":{"preflop_fill":"sampled-empty-only-v1"}});
+    assert!(verify_payload(&dir, &marker).is_err(), "new V6 checkpoints require a fill ledger even before the first sample");
+    let fill = dir.join("preflop-fill.bin");
+    fs::write(&fill, b"samples").unwrap();
+    marker["preflop_fill_sha256"] = json!(hash(&fill));
+    assert!(verify_payload(&dir, &marker).is_ok());
+    fs::write(&fill, b"altered").unwrap();
+    assert!(verify_payload(&dir, &marker).is_err());
+    marker["mixed_depth"].as_object_mut().unwrap().remove("preflop_fill");
+    marker.as_object_mut().unwrap().remove("preflop_fill_sha256");
+    assert!(verify_payload(&dir, &marker).is_err(), "old bundles cannot claim stray evidence");
+    fs::remove_file(fill).unwrap();
+    assert!(verify_payload(&dir, &marker).is_ok(), "original V6 remains readable");
+    fs::remove_dir_all(dir).unwrap();
+}
+
 fn temp_root(label: &str) -> PathBuf {
     let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
     std::env::temp_dir().join(format!("zoom8-{label}-{}-{nonce}", std::process::id()))

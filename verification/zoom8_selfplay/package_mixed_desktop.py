@@ -139,6 +139,8 @@ def formal_assets(trainer, buckets, evaluator=None):
         configuration = validated_config(setup, FORMAL_PROFILE)
         if configuration['bucket_hashes'] != hashes:
             raise ValueError('The formal V6 trainer or bucket tables have the wrong identity')
+        if configuration['mixed_depth'].get('preflop_fill') != 'sampled-empty-only-v1':
+            raise ValueError('The formal V6 trainer must support sampled empty preflop rows')
     yield Path('bin/zoom8_mccfr.exe'), trainer
     if evaluator is not None:
         yield Path('bin/evaluate.exe'), evaluator

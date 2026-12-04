@@ -417,6 +417,7 @@ pub fn export_with_mode(
             average_empty: c[2],
             phi_nonempty: c[3],
             snapshot_nonempty: c[4],
+            supplement_filled: 0,
             current_positive_fallback: c[5],
             uniform_empty: c[6],
         }

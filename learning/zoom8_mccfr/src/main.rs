@@ -67,6 +67,8 @@ struct Config {
 }
 
 const FORMAL_CHECKPOINT_SECONDS: u64 = 6 * 3600;
+const PREFLOP_FILL: &str = "sampled-empty-only-v1";
+const FILL_FILE: &str = "preflop-fill.bin";
 fn zero_interval(value: &u64) -> bool { *value == 0 }
 
 /// SHARINGAN-2 maps an eight-day run to 11,520 paper minutes using integer division.
@@ -98,8 +100,12 @@ impl Config {
                     && self.schedule.avg_after == self.snapshot_every
                     && self.planned_iterations / self.snapshot_every <= 255
             };
+            let valid_profile = self.mixed_depth.as_ref().is_some_and(|profile| {
+                *profile == profile_for(&self.format)
+                    || (self.format == mixed::FORMAT_V6 && *profile == initial_profile(&self.format))
+            });
             if self.game != profile_game(&self.format) || self.sizing != expected_menu
-                || self.mixed_depth!=Some(profile_for(&self.format)) || !valid_schedule
+                || !valid_profile || !valid_schedule
                 || self.extra_average_interval.is_some() || self.resident_snapshots
                 || self.threads==0 || self.memory_gb<=0. || !self.memory_gb.is_finite() {
                 return Err("invalid mixed-depth rule, sampler, key, schedule or runtime profile".into());
@@ -265,6 +271,20 @@ fn profile_for(format:&str)->serde_json::Value {
     }
     profile
 }
+
+// Existing V6 jobs keep the averaging semantics authenticated by their config hash.
+fn initial_profile(format: &str) -> serde_json::Value {
+    let mut profile = profile_for(format);
+    if format == mixed::FORMAT_V6 {
+        profile["preflop_fill"] = json!(PREFLOP_FILL);
+        profile["averaging"] = json!("base preflop sampled own-action counts take priority; where all base counts are zero use sampled all-opponent-action supplementary counts on existing rows; otherwise export zero; postflop fold schedule unchanged");
+    }
+    profile
+}
+
+fn uses_preflop_fill(format: &str, profile: Option<&serde_json::Value>) -> bool {
+    format == mixed::FORMAT_V6 && profile.is_some_and(|p| p["preflop_fill"] == PREFLOP_FILL)
+}
 struct PublicProfile {
     varying: bool,
     public_key: fn(&zoom8_mccfr::game::State,&zoom8_mccfr::game::HistKey,&BetSizing)->u64,
@@ -341,6 +361,16 @@ fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()
         || marker["checkpoint_sha256"].as_str() != Some(&hash_file(&blueprint)?) {
         return Err(Error::new(InvalidData, "checkpoint checksum mismatch"));
     }
+    let ledger = path.join(FILL_FILE);
+    if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
+        let expected = marker["preflop_fill_sha256"].as_str()
+            .ok_or_else(|| Error::new(InvalidData, "missing preflop fill checksum"))?;
+        if !plain_entry(&ledger, false) || expected != hash_file(&ledger)? {
+            return Err(Error::new(InvalidData, "preflop fill checksum mismatch"));
+        }
+    } else if marker.get("preflop_fill_sha256").is_some() || fs::symlink_metadata(&ledger).is_ok() {
+        return Err(Error::new(InvalidData, "unexpected preflop fill data in legacy checkpoint"));
+    }
     match marker["snapshot_sha256"].as_str() {
         Some(expected) if !plain_entry(&sums, false) || expected != hash_file(&sums)? =>
             Err(Error::new(InvalidData, "snapshot checksum mismatch")),
@@ -415,7 +445,7 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         if marker["rules"] != committed["rules"] || marker["config_sha256"] != committed["config_sha256"]
             || marker["seed"] != committed["seed"] || marker["iteration"].as_u64() != Some(iteration)
             || iteration > committed["iteration"].as_u64().unwrap() { continue; }
-        if pending { expired.push(path); } else { complete.push((iteration, path, marker)); }
+        if pending { expired.push((path, marker)); } else { complete.push((iteration, path, marker)); }
     }
     complete.sort_unstable_by_key(|(iteration, _, _)| *iteration);
     let remove = complete.len().saturating_sub(2);
@@ -423,21 +453,26 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         let (_, previous, marker) = &complete[remove]; // The older of the two retained restore points.
         verify_payload(previous, marker)?;
     }
-    for (iteration, path, _) in complete.into_iter().take(remove) {
+    for (iteration, path, marker) in complete.into_iter().take(remove) {
         let mut owned = true;
         for entry in fs::read_dir(&path)? {
             let file = entry?;
-            if !plain_entry(&file.path(), false) || !matches!(file.file_name().to_str(),
-                Some("complete.json" | "blueprint.bin" | "snapshots.sum")) { owned = false; break; }
+            let name = file.file_name();
+            let fill_owned = name == FILL_FILE && marker["preflop_fill_sha256"].is_string()
+                && uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth"));
+            if !plain_entry(&file.path(), false) || !(fill_owned || matches!(name.to_str(),
+                Some("complete.json" | "blueprint.bin" | "snapshots.sum"))) { owned = false; break; }
         }
         if !owned { continue; }
         let pending = run.join(format!(".expired-checkpoint-{iteration}"));
         if pending.exists() { continue; }
         fs::rename(path, &pending)?;
-        expired.push(pending);
+        expired.push((pending, marker));
     }
-    for path in expired {
-        for file in ["blueprint.bin", "snapshots.sum", "complete.json"] {
+    for (path, marker) in expired {
+        for file in ["blueprint.bin", "snapshots.sum", FILL_FILE, "complete.json"] {
+            if file == FILL_FILE && !(marker["preflop_fill_sha256"].is_string()
+                && uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth"))) { continue; }
             let target = path.join(file);
             if plain_entry(&target, false) { fs::remove_file(target)?; }
         }
@@ -487,17 +522,23 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
     let marker: serde_json::Value = serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap();
     if marker["rules"].as_str().is_some_and(versioned_profile) {
         assert_eq!(mode,snapshot::ExportMode::AverageOrUniform,"mixed candidates require pure average export");
-        assert_eq!(marker["mixed_depth"],profile_for(marker["rules"].as_str().unwrap()),"mixed checkpoint profile mismatch");
         let config_path=checkpoint.parent().unwrap().join("config.json");
         assert_eq!(marker["config_sha256"].as_str(),Some(hash(&config_path).as_str()));
         let saved:Config=serde_json::from_reader(File::open(&config_path).unwrap()).unwrap();
         saved.validate_training_profile().unwrap();
         assert_eq!(saved.format,marker["rules"].as_str().unwrap());
+        assert_eq!(Some(&marker["mixed_depth"]), saved.mixed_depth.as_ref(), "mixed checkpoint profile mismatch");
         if mixed::formal(&saved.format) { verify_formal_average(&saved, &checkpoint, &marker); }
     }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
     let store = io::load(&checkpoint.join("blueprint.bin"), 0, 0).unwrap();
-    let report = snapshot::export_with_mode(&store, Some(&checkpoint.join("snapshots.sum")), mode).unwrap();
+    let sums = checkpoint.join("snapshots.sum");
+    let report = if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
+        let ledger = zoom8_mccfr::trainer::PlRecorder::load_formal(&checkpoint.join(FILL_FILE), &store).unwrap();
+        ledger.with_fill_counts(|counts| snapshot::export_average_with_preflop_fill(&store, Some(&sums), counts)).unwrap()
+    } else {
+        snapshot::export_with_mode(&store, Some(&sums), mode).unwrap()
+    };
     fs::create_dir(&staging).unwrap();
     let staged_policy = staging.join("policy.bin");
     let staged_sidecar = staging.join("export.json");
@@ -521,6 +562,12 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
         for field in ["rules","mixed_depth","config_sha256","bucket_hashes","seed"] {
             provenance[field]=marker[field].clone();
         }
+    }
+    if let Some(experiment)=marker.get("experimental_pl_recording") {
+        provenance["experimental_pl_recording"]=experiment.clone();
+    }
+    if let Some(sha) = marker.get("preflop_fill_sha256") {
+        provenance["preflop_fill_sha256"] = sha.clone();
     }
     write_new(&staged_sidecar, &provenance);
     // Hard-link publication fails if either destination already exists; never replaces a file.
@@ -549,6 +596,10 @@ fn publish_export_file(source:&Path,dest:&Path)->std::io::Result<()> {
 }
 
 fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
+    train_inner(config_path,run,target,seconds,None);
+}
+
+fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, comparison:Option<(&Path,u64)>) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
@@ -588,7 +639,8 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
         if versioned {
             let marker:serde_json::Value=serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
             assert_eq!(marker["rules"],config.format);
-            assert_eq!(marker["mixed_depth"],profile_for(&config.format));
+            assert!(marker.get("experimental_pl_recording").is_none(),"an experimental B ledger is for evaluation only");
+            assert_eq!(Some(&marker["mixed_depth"]), config.mixed_depth.as_ref());
             assert_eq!(marker["config_sha256"].as_str(),Some(hash(&saved_config).as_str()));
             assert_eq!(marker["iteration"].as_u64(),committed.as_ref().map(|(i,_)|*i));
             if mixed::formal(&config.format) { verify_formal_average(&config, path, &marker); }
@@ -607,8 +659,78 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.deadline = Some(Instant::now() + Duration::from_secs(seconds));
     trainer.extra_average_interval = config.extra_average_interval;
+    if uses_preflop_fill(&config.format, config.mixed_depth.as_ref()) {
+        trainer.pl_recording = Some(match &committed {
+            Some((_, checkpoint)) => zoom8_mccfr::trainer::PlRecorder::load_formal(&checkpoint.join(FILL_FILE), &trainer.store).unwrap(),
+            None => zoom8_mccfr::trainer::PlRecorder::formal(),
+        });
+    }
+    if let Some((_,limit))=comparison {
+        assert_eq!(config.format,mixed::FORMAT_V5);
+        assert!(config.extra_average_interval.is_none() && config.schedule.avg_after > config.schedule.lcfr_until);
+        trainer.pl_recording=Some(zoom8_mccfr::trainer::PlRecorder::new(limit));
+    }
     TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime)
         .run(&trainer, target);
+    if let Some((output,_))=comparison {
+        let recording=trainer.pl_recording.take().unwrap();
+        let mut report=recording.write_evidence(output).unwrap();
+        let last=latest(run).map(|x|x.0).unwrap_or(0);
+        report["from_iteration"]=json!(start);
+        report["target_iteration"]=json!(target);
+        report["last_checkpoint"]=json!(last);
+        report["profile"]=json!(config.format);
+        report["complete"]=json!(last==target && !trainer.resource_halt.load(Relaxed));
+        write_new(&output.join("recording.json"),&report);
+        assert_eq!(report["complete"],true,"comparison incomplete; cost diagnostics only");
+        let trigger_count=(start..target).filter(|i|*i>=config.schedule.avg_after && *i%config.schedule.strategy_interval==0).count();
+        assert_eq!(report["complete_contexts"],(trigger_count*config.game.players) as u64);
+        drop(trainer);
+        let (_,checkpoint)=latest(run).unwrap();
+        let positive=output.join("positive"); fs::create_dir(&positive).unwrap();
+        export_with_mode(&checkpoint,&positive.join("policy.bin"),snapshot::ExportMode::AverageOrUniform);
+        let all=output.join("all-actions"); fs::create_dir(&all).unwrap();
+        fs::copy(run.join("config.json"),all.join("config.json")).unwrap();
+        let counterfactual=all.join(checkpoint.file_name().unwrap()); fs::create_dir(&counterfactual).unwrap();
+        let store=io::load(&checkpoint.join("blueprint.bin"),0,0).unwrap();
+        recording.apply_to(&store);
+        let sha=io::save_verified(&store,&counterfactual.join("blueprint.bin")).unwrap();
+        drop(store);
+        let mut marker: serde_json::Value=serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap();
+        if marker["snapshot_sha256"].is_string() {
+            fs::copy(checkpoint.join("snapshots.sum"),counterfactual.join("snapshots.sum")).unwrap();
+        }
+        marker["experimental_pl_recording"]=json!({"version":1,"scope":"V5 counterfactual average-play ledger, evaluation only",
+            "from_iteration":start,"through_iteration_exclusive":target,"parent_positive_checkpoint_sha256":marker["checkpoint_sha256"],
+            "extra_samples_sha256":hash(&output.join("extra-actions.bin")),
+            "opponents":"all legal abstract actions; no read/allocation needed for an unknown opponent",
+            "own_actions":"only existing own rows; common path uses V5 sample; extra paths sample current strategy using separate path-specific variates"});
+        marker["checkpoint_sha256"]=json!(sha);
+        write_new(&counterfactual.join("complete.json"),&marker);
+        export_with_mode(&counterfactual,&all.join("policy.bin"),snapshot::ExportMode::AverageOrUniform);
+    }
+}
+
+fn compare_preflop(config_path:&Path, base:&str, output:&Path, target:u64, seconds:u64, limit:u64) {
+    let config:Config=serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
+    assert_eq!(config.format,mixed::FORMAT_V5,"comparison restricted to frozen V5");
+    assert!(limit>0 && target>0 && target<=config.planned_iterations && seconds>0);
+    fs::create_dir(output).expect("comparison output must be a new directory");
+    let run=output.join("common"); fs::create_dir(&run).unwrap();
+    if base!="-" {
+        let base=Path::new(base);
+        verify_checkpoint(base);
+        let base_config=base.parent().unwrap().join("config.json");
+        let frozen:Config=serde_json::from_reader(File::open(&base_config).unwrap()).unwrap();
+        assert_eq!(config,frozen);
+        fs::copy(base_config,run.join("config.json")).unwrap();
+        let copied=run.join(base.file_name().unwrap());
+        fs::create_dir(&copied).unwrap();
+        for name in ["blueprint.bin","snapshots.sum","complete.json"] {
+            if base.join(name).exists() {fs::copy(base.join(name),copied.join(name)).unwrap();}
+        }
+    }
+    train_inner(config_path,&run,target,seconds,Some((output,limit)));
 }
 
 struct TrainingCheckpoints<'a> {
@@ -823,7 +945,11 @@ impl<'a> TrainingCheckpoints<'a> {
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
             progress["rules"]=json!(config.format);
-            progress["mixed_depth"]=profile_for(&config.format);
+            progress["mixed_depth"]=config.mixed_depth.clone().unwrap_or_else(||profile_for(&config.format));
+            if uses_preflop_fill(&config.format, config.mixed_depth.as_ref()) {
+                let recorder = trainer.pl_recording.as_ref().expect("formal preflop fill was not enabled");
+                progress["preflop_fill_sha256"] = json!(recorder.save_formal(&checkpoint.join(FILL_FILE)).unwrap());
+            }
             progress["config_sha256"]=json!(hash(&run.join("config.json")));
             progress["bucket_hashes"]=json!(config.bucket_hashes);
             let varying=mixed::supported(&config.format);
@@ -853,6 +979,7 @@ fn main() {
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
+                "v6_preflop_fill":PREFLOP_FILL,
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
@@ -893,13 +1020,18 @@ fn main() {
                 snapshot_every:fold,batch_size:fold.min(256),bucket_hashes:bucket_hashes(&buckets),buckets,
                 checkpoint_every:if formal {0}else{fold*16},checkpoint_seconds:if formal {FORMAL_CHECKPOINT_SECONDS}else{0},
                 extra_average_interval:None,resident_snapshots:false,
-                streamed_sparse_snapshots:!formal,mixed_depth:Some(profile_for(format))};
+                streamed_sparse_snapshots:!formal,mixed_depth:Some(initial_profile(format))};
             config.validate_training_profile().unwrap();
             publish_marker(Path::new(&args[1]),&config);
         }
         Some("train") => {
             assert_eq!(args.len(), 5, "train CONFIG RUN TARGET SECONDS");
             train(Path::new(&args[1]), Path::new(&args[2]), args[3].parse().unwrap(), args[4].parse().unwrap());
+        }
+        Some("v5-compare-preflop") => {
+            assert_eq!(args.len(),7,"v5-compare-preflop CONFIG BASE_CHECKPOINT_OR_- FRESH_OUTPUT TARGET SECONDS EXTRA_NODE_LIMIT");
+            compare_preflop(Path::new(&args[1]),&args[2],Path::new(&args[3]),args[4].parse().unwrap(),
+                args[5].parse().unwrap(),args[6].parse().unwrap());
         }
         Some("export") => {
             assert_eq!(args.len(), 3, "export RUN_OR_CHECKPOINT NEW_POLICY");
