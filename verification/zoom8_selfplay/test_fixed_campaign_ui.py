@@ -66,6 +66,19 @@ class FixedConsoleTests(unittest.TestCase):
         pane.start_button.invoke()
         self.backend.launch.assert_called_once_with(threads=5)
 
+    def test_waiting_for_progress_and_saving_do_not_display_a_rate(self):
+        self.data.update(state='training', active=True, speed=15000.)
+        pane = self.console().fixed
+        self.assertIn('15,000.0 次/秒', pane.speed_text.get())
+        self.data.update(speed=None, progress_wait_seconds=20)
+        pane.refresh()
+        self.assertIn('20 秒', pane.speed_text.get())
+        self.assertNotIn('次/秒', pane.speed_text.get())
+        self.data.update(state='saving', speed=15000., progress_wait_seconds=None)
+        pane.refresh()
+        self.assertNotIn('次/秒', pane.speed_text.get())
+        self.assertIn('保存', pane.speed_text.get())
+
     def test_explicit_legacy_page_preserves_old_console_and_blocks_concurrent_start(self):
         with patch('verification.zoom8_selfplay.resource_estimator_ui.EstimatorWindow') as legacy_ui:
             app = self.console()

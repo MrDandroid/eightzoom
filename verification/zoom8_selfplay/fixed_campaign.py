@@ -1,5 +1,6 @@
 """Desktop controller for three serial fixed-200BB compact self-play trajectories."""
 import argparse
+from collections import deque
 from contextlib import contextmanager
 from hashlib import file_digest
 import json
@@ -26,6 +27,8 @@ PROFILE = mixed_run.PROFILES["fixed200"]
 MODULE = "verification.zoom8_selfplay.fixed_campaign"
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 CHILDREN = {}
+SPEED_WINDOW_SECONDS = 12
+PROGRESS_STALE_SECONDS = 15
 
 
 def _json(path):
@@ -150,7 +153,8 @@ class Campaign:
             raise ValueError("训练目录、总迭代数或随机种子设置无效")
         self.state_file = self.root/"controller.json"
         self._disk = None
-        self._clock = None
+        self._speed_stage = None
+        self._speed_samples = deque()
 
     def _plan(self, threads):
         return mixed_run.host_plan(SimpleNamespace(run=self.root, threads=threads, store_gb=self.store))
@@ -203,6 +207,37 @@ class Campaign:
                 return True
         return False
 
+    def _training_speed(self, data, active, now, iteration):
+        samples = self._speed_samples
+        if not active or data["state"] != "training":
+            self._speed_stage = None
+            samples.clear()
+            return None, None
+
+        stage = (data.get("pid"), data.get("created"), data["seed"], data.get("stage_start_ns"))
+        if stage != self._speed_stage or (samples and iteration < samples[-1][1]):
+            samples.clear()
+            self._speed_stage = stage
+
+        if not samples or iteration > samples[-1][1]:
+            if samples and now - samples[-1][0] >= PROGRESS_STALE_SECONDS:
+                samples.clear()
+            samples.append((now, iteration))
+            # Keep the sample at or just before the start of the rolling window.
+            while len(samples) > 1 and samples[1][0] <= now - SPEED_WINDOW_SECONDS:
+                samples.popleft()
+
+        last_time, last_iteration = samples[-1]
+        age = now - last_time
+        if age >= PROGRESS_STALE_SECONDS:
+            return None, int(age)
+        first_time, first_iteration = samples[0]
+        elapsed = last_time - first_time
+        # At attachment the first poll may be just before a progress message.
+        if elapsed < 3:
+            return None, None
+        return (last_iteration - first_iteration) / elapsed, None
+
     def status(self):
         for pid, process in list(CHILDREN.items()):
             if process.poll() is not None:
@@ -221,17 +256,13 @@ class Campaign:
             if (self.root/"STOP").exists():
                 data.update(state="saving", message="已请求停止，正在等待完整存档")
         now = time.monotonic()
-        identity = (data.get("pid"),data["seed"])
-        speed = None
-        if active and self._clock and self._clock[0]==identity and now>self._clock[1] and iteration>=self._clock[2]:
-            speed=(iteration-self._clock[2])/(now-self._clock[1])
-        self._clock = (identity,now,iteration)
+        speed, wait_seconds = self._training_speed(data, active, now, iteration)
         if not self._disk or now-self._disk[0]>=4 or not active:
             self._disk=(now,_disk_usage(self.root))
         disk_root = GENERATED if GENERATED.exists() else ROOT
         return dict(**data, active=active, iteration=iteration, saved_iteration=saved,
                     disk_bytes=self._disk[1], disk_free_bytes=shutil.disk_usage(disk_root).free,
-                    speed=speed) | {"planned":self.planned, "seeds":list(self.seeds)}
+                    speed=speed, progress_wait_seconds=wait_seconds) | {"planned":self.planned, "seeds":list(self.seeds)}
 
     def launch(self, threads=0):
         if live_training.active_run():

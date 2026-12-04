@@ -43,6 +43,44 @@ class FixedTrainingWindow(unittest.TestCase):
                           side_effect=[PermissionError("temporarily locked"), (23, {})]):
             self.assertEqual(self.job.status()["saved_iteration"], 23)
 
+    def test_speed_tracks_published_progress_across_duplicate_polls_and_stalls(self):
+        status = dict(state="training", pid=4, created=1, seed=711, stage_start_ns=3)
+        with patch.object(self.job, "_read", return_value=status), \
+             patch.object(self.job, "_saved", return_value=0), \
+             patch.object(campaign, "_alive", return_value=True), \
+             patch.object(campaign, "_native_iteration") as counter, \
+             patch.object(campaign.time, "monotonic") as clock:
+            def at(t, iteration):
+                counter.return_value, clock.return_value = iteration, t
+                return self.job.status()
+
+            self.assertIsNone(at(0, 100)["speed"])
+            self.assertIsNone(at(1.5, 100)["speed"])
+            self.assertEqual(at(3, 130)["speed"], 10.)
+            self.assertEqual(at(4.5, 130)["speed"], 10.)
+            self.assertEqual(at(6, 190)["speed"], 15.)
+            self.assertEqual(at(7.5, 190)["speed"], 15.)
+            for t in (9, 12, 15, 18, 21):
+                result = at(t, 190 + (t-6)*30)
+            self.assertEqual(result["speed"], 30.)
+            stalled = at(42, 640)
+            self.assertIsNone(stalled["speed"])
+            self.assertEqual(stalled["progress_wait_seconds"], 21)
+            self.assertIsNone(at(43, 670)["speed"])
+            self.assertEqual(at(46, 700)["speed"], 10.)
+            t = 49
+            for key, value in (("stage_start_ns", 6), ("seed", 712), ("pid", 5)):
+                status[key] = value
+                self.assertIsNone(at(t, 1000)["speed"])
+                self.assertEqual(at(t + 3, 1030)["speed"], 10.)
+                t += 6
+            self.assertIsNone(at(t, 990)["speed"])
+            self.assertEqual(at(t + 3, 1020)["speed"], 10.)
+            status["state"] = "saving"
+            self.assertIsNone(at(t + 6, 1050)["speed"])
+            status["state"] = "training"
+            self.assertIsNone(at(t + 9, 1080)["speed"])
+
     def test_never_adopts_an_existing_experiment_directory(self):
         self.job.root.mkdir()
         old=self.job.root/"seed-711"

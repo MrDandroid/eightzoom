@@ -83,6 +83,7 @@ class FixedCampaignPane(ttk.Frame):
         except (OSError, ValueError, KeyError, RuntimeError) as exc:
             self.last_status = {}
             self.state_text.set(f'无法读取任务状态 · {exc}')
+            self.speed_text.set('训练速度  状态暂不可读')
             self.start_button.state(['disabled'])
             self.stop_button.state(['disabled'])
             return
@@ -110,7 +111,14 @@ class FixedCampaignPane(ttk.Frame):
         self.iterations_text.set(f'本种子迭代  {current:,} / {planned:,}  （{pct:.2f}%）')
         self.progress.configure(value=pct)
         self.saved_text.set(f"最近完整存档  {(data.get('saved_iteration') or 0):,} 次")
-        speed_text = '等待实测' if speed is None else f'{speed:,.1f} 次/秒'
+        if state == 'saving':
+            speed_text = '正在保存'
+        elif state != 'training' or not active:
+            speed_text = '—'
+        elif data.get('progress_wait_seconds') is not None:
+            speed_text = f"等待进度更新（已 {data['progress_wait_seconds']} 秒）"
+        else:
+            speed_text = '等待实测' if speed is None else f'{speed:,.1f} 次/秒（近期平均）'
         self.speed_text.set(f'训练速度  {speed_text}    ·    本任务线程  {threads or "—"}')
         self.disk_text.set(f"本任务已占磁盘  {gib(data.get('disk_bytes'))}    ·    磁盘可用  {gib(data.get('disk_free_bytes'))}")
         self.memory_text.set(f'系统可用内存  {gib(psutil.virtual_memory().available)}')
