@@ -1,0 +1,20 @@
+{
+  "version": "zoom8-mixed-rank-training-dose-v1",
+  "trainer_sha256": "14da46d302a1845b856dac188cd46921420c111a02f2ef10e87f1a306ce53cfb",
+  "profile": "zoom8-mixed-depth-v2",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "threads": 20,
+  "store_gb": 6,
+  "stages": [
+    262144,
+    1048576,
+    4194304
+  ],
+  "original_trial_sha256": "dd6f2f420d3aa45df9ea6a0c14181a40147bdb49556b654b14c79606e1c4239e",
+  "schedule": "one fixed native 4194304 horizon",
+  "training_inputs": "self-play only; no access to independent evaluator or opponent rewards"
+}

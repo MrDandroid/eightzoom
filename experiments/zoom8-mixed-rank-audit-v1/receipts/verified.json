@@ -1,0 +1,337 @@
+{
+  "original_confirm_rank": {
+    "fold": {
+      "bb100": -23.251778218283583,
+      "ci95": [
+        -24.16763510065224,
+        -22.335921335914925
+      ],
+      "clusters": 4288
+    },
+    "uniform": {
+      "bb100": -971.6829232742538,
+      "ci95": [
+        -1064.9498116180973,
+        -878.4160349304102
+      ],
+      "clusters": 4288
+    },
+    "early-11": {
+      "bb100": -680.1459159281717,
+      "ci95": [
+        -761.2878341444023,
+        -599.0039977119411
+      ],
+      "clusters": 4288
+    },
+    "early-22": {
+      "bb100": -710.2218837453358,
+      "ci95": [
+        -789.1414341117998,
+        -631.3023333788719
+      ],
+      "clusters": 4288
+    },
+    "early-33": {
+      "bb100": -739.9233762826492,
+      "ci95": [
+        -822.2534172021519,
+        -657.5933353631465
+      ],
+      "clusters": 4288
+    },
+    "late-11": {
+      "bb100": -401.15387418376866,
+      "ci95": [
+        -464.6331387011707,
+        -337.6746096663666
+      ],
+      "clusters": 4288
+    },
+    "late-22": {
+      "bb100": -394.9637505830224,
+      "ci95": [
+        -456.45705455223407,
+        -333.4704466138107
+      ],
+      "clusters": 4288
+    },
+    "late-33": {
+      "bb100": -386.4062208488806,
+      "ci95": [
+        -448.69528433930975,
+        -324.11715735845144
+      ],
+      "clusters": 4288
+    },
+    "early": {
+      "bb100": -710.0970586520523,
+      "ci95": [
+        -779.4489033778477,
+        -640.7452139262568
+      ],
+      "clusters": 4288
+    },
+    "late": {
+      "bb100": -394.17461520522386,
+      "ci95": [
+        -446.1430334298964,
+        -342.20619698055134
+      ],
+      "clusters": 4288
+    },
+    "late_minus_fold": {
+      "bb100": -370.9228369869403,
+      "ci95": [
+        -422.7397348450765,
+        -319.1059391288041
+      ],
+      "clusters": 4288
+    },
+    "gain": {
+      "bb100": 315.92244344682837,
+      "ci95": [
+        274.67229570567525,
+        357.1725911879815
+      ],
+      "clusters": 4288
+    },
+    "late_support_by_street_matched_empty_missing": [
+      [
+        105012,
+        717,
+        2
+      ],
+      [
+        35732,
+        0,
+        70
+      ],
+      [
+        17154,
+        0,
+        464
+      ],
+      [
+        9949,
+        0,
+        287
+      ]
+    ]
+  },
+  "rank_mirror": {
+    "mirror_bb100": {
+      "bb100": -7.260494402985074,
+      "ci95": [
+        -7.6864620669176915,
+        -6.834526739052457
+      ],
+      "clusters": 4288
+    },
+    "seat_payoffs_checked": 34304,
+    "decisions_by_street": {
+      "0": 34240,
+      "1": 10793,
+      "2": 10757,
+      "3": 10537
+    },
+    "rank_categories_checked": {
+      "1": 14517,
+      "2": 4923,
+      "4": 575,
+      "0": 9633,
+      "5": 402,
+      "3": 1497,
+      "6": 498,
+      "7": 37,
+      "8": 5
+    },
+    "mirror_short_calls": {
+      "facing_price": 33680,
+      "above_remaining_stack": 27
+    },
+    "two_equivalent_flop_price_inputs": {
+      "actor": 4,
+      "board": [
+        0,
+        22,
+        30
+      ],
+      "bucket": 188,
+      "call": 31050,
+      "category": 1,
+      "hole": [
+        48,
+        49
+      ],
+      "key": 12238222155808172714,
+      "live": 2,
+      "menu": [
+        "Fold",
+        "CheckCall"
+      ],
+      "net_committed": 8950,
+      "path": [
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        3
+      ],
+      "pot": 49650,
+      "rank_choice": 0,
+      "stack": 1050,
+      "street": 1
+    },
+    "gross_to_call_price": 0.3847583643122677,
+    "cap_only_price": 0.020710059171597635,
+    "eligible_price": 0.050724637681159424,
+    "capped_opponent_action": "call",
+    "unchanged_rank_action": "fold",
+    "exact_pair_fixtures": 13
+  },
+  "fresh_price": {
+    "fresh_deals": 4096,
+    "population": "independent uniform 50\u2013300BB ticks, paid blind unchanged",
+    "frozen_baseline_exact_net_and_rake_seat_hands": 98304,
+    "native_three_arm_hands": 294912,
+    "net_bb100": [
+      {
+        "bb100": -365.3959706624349,
+        "ci95": [
+          -417.52895067261005,
+          -313.2629906522597
+        ],
+        "clusters": 4096
+      },
+      {
+        "bb100": -384.98826090494794,
+        "ci95": [
+          -439.4037099463967,
+          -330.57281186349917
+        ],
+        "clusters": 4096
+      },
+      {
+        "bb100": -376.14544169108075,
+        "ci95": [
+          -428.0202138326306,
+          -324.2706695495309
+        ],
+        "clusters": 4096
+      }
+    ],
+    "cap_only_gain": {
+      "bb100": -19.59229024251302,
+      "ci95": [
+        -37.830131302363924,
+        -1.3544491826621154
+      ],
+      "clusters": 4096
+    },
+    "cap_and_eligible_gain": {
+      "bb100": -10.749471028645834,
+      "ci95": [
+        -17.446773276808536,
+        -4.052168780483134
+      ],
+      "clusters": 4096
+    },
+    "eligible_vs_cap_only": {
+      "bb100": 8.842819213867188,
+      "ci95": [
+        -8.156483508525017,
+        25.842121936259392
+      ],
+      "clusters": 4096
+    },
+    "joint_change_by_seed": {
+      "11": {
+        "bb100": -9.155853271484375,
+        "ci95": [
+          -16.968773023510284,
+          -1.342933519458466
+        ],
+        "clusters": 4096
+      },
+      "22": {
+        "bb100": -6.698028564453125,
+        "ci95": [
+          -15.536142785719681,
+          2.140085656813431
+        ],
+        "clusters": 4096
+      },
+      "33": {
+        "bb100": -16.39453125,
+        "ci95": [
+          -26.313687032275165,
+          -6.4753754677248345
+        ],
+        "clusters": 4096
+      }
+    },
+    "net_changed_vs_baseline": [
+      0,
+      2446,
+      297
+    ],
+    "counts_by_arm": {
+      "gross": [
+        1183984,
+        775099,
+        33429,
+        3726,
+        497,
+        0,
+        3229
+      ],
+      "cap_only": [
+        1184057,
+        775108,
+        33434,
+        3688,
+        628,
+        0,
+        3060
+      ],
+      "cap_and_eligible": [
+        1183989,
+        775100,
+        33428,
+        3727,
+        506,
+        0,
+        3221
+      ]
+    },
+    "counter_labels": [
+      "opponent_decisions",
+      "facing_price",
+      "uncapped_price_exceeds_stack",
+      "gross_vs_cap_only_action_change",
+      "gross_fold_to_eligible_call",
+      "gross_call_to_eligible_fold",
+      "cap_only_vs_cap_and_eligible_action_change"
+    ]
+  },
+  "source_sha256": {
+    "mirror-config.json": "37b2701b783aad8b00d0e74ea0428f3fd14d2510efbb0d4e6832a57883c47fb8",
+    "dev.json": "660bae01cd36afde6367e51db7380c08fb9a0faf46ecb887bc2a52eaa44603ed",
+    "fresh-freeze.json": "7ff48715f22807178dac93860ecd86498f063cca0a17d45713a4747e6997a34a",
+    "fixtures.json": "e7af01ced975fa50d51fe5b24867d1e2ab8287748c7782f02f9fdd5d72123906",
+    "mirror.jsonl": "6db957dd6c3a08c1372e749cc696da76c65f8cd0d2e27f59368671f11b30c906",
+    "gold-11.jsonl": "bf93502dc3442af8e364e6a16f15309041fd259539a45b0672966622a1c53c63",
+    "gold-22.jsonl": "dab1c0746c8078a81a5be480e9114ee86df973b493cb4271cf4ec57c44092a4d",
+    "gold-33.jsonl": "ae559e70be41b8ad210b27714b0bd97011f29d01db1d6299ed900d26d2896c6e",
+    "price-11.jsonl": "32d7957e0a424fb869183d832f2f62dbb47ce0e68f6cebc2639cc3bb644d4926",
+    "price-22.jsonl": "e0a372f1f16d130b36d94f5c6178b31862fb699ed20b09f90cebb584574c3104",
+    "price-33.jsonl": "d29dd5985f9205d655de5a532e0af703ca651691f91261bf266d0141b85fd4b2"
+  }
+}

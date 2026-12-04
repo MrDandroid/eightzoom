@@ -1,0 +1,277 @@
+{
+  "models": {
+    "11": {
+      "original_262144": {
+        "rows": 403701,
+        "postflop_sums_max": 16320,
+        "folded_snapshots": 64,
+        "regret": {
+          "action_slots": 1273971,
+          "at_floor": 13,
+          "at_or_below_prune": 13,
+          "at_positive_cap": 0,
+          "max_positive": 1937389,
+          "maximum_preflop_action_count": 3621
+        },
+        "preflop": {
+          "rows": 222623,
+          "zero": 62467,
+          "at_most_five_counts": 110430,
+          "total_weight": 10931134,
+          "median_count": 6.0,
+          "q90_count": 132.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "262144": {
+        "rows": 405212,
+        "postflop_sums_max": 1020,
+        "folded_snapshots": 4,
+        "regret": {
+          "action_slots": 1280267,
+          "at_floor": 6,
+          "at_or_below_prune": 8,
+          "at_positive_cap": 0,
+          "max_positive": 1464284,
+          "maximum_preflop_action_count": 238
+        },
+        "preflop": {
+          "rows": 223392,
+          "zero": 198274,
+          "at_most_five_counts": 217105,
+          "total_weight": 146937,
+          "median_count": 0.0,
+          "q90_count": 1.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "1048576": {
+        "rows": 443547,
+        "postflop_sums_max": 4080,
+        "folded_snapshots": 16,
+        "regret": {
+          "action_slots": 1413360,
+          "at_floor": 96,
+          "at_or_below_prune": 143,
+          "at_positive_cap": 0,
+          "max_positive": 2732992,
+          "maximum_preflop_action_count": 238
+        },
+        "preflop": {
+          "rows": 240230,
+          "zero": 187436,
+          "at_most_five_counts": 226165,
+          "total_weight": 303267,
+          "median_count": 0.0,
+          "q90_count": 3.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "4194304": {
+        "rows": 468013,
+        "postflop_sums_max": 16320,
+        "folded_snapshots": 64,
+        "regret": {
+          "action_slots": 1498085,
+          "at_floor": 709,
+          "at_or_below_prune": 1780,
+          "at_positive_cap": 0,
+          "max_positive": 4457177,
+          "maximum_preflop_action_count": 238
+        },
+        "preflop": {
+          "rows": 249579,
+          "zero": 183348,
+          "at_most_five_counts": 228619,
+          "total_weight": 471481,
+          "median_count": 0.0,
+          "q90_count": 4.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      }
+    },
+    "22": {
+      "original_262144": {
+        "rows": 403097,
+        "postflop_sums_max": 16320,
+        "folded_snapshots": 64,
+        "regret": {
+          "action_slots": 1272909,
+          "at_floor": 11,
+          "at_or_below_prune": 13,
+          "at_positive_cap": 0,
+          "max_positive": 1860126,
+          "maximum_preflop_action_count": 4784
+        },
+        "preflop": {
+          "rows": 222711,
+          "zero": 61300,
+          "at_most_five_counts": 108182,
+          "total_weight": 11691755,
+          "median_count": 6.0,
+          "q90_count": 142.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "262144": {
+        "rows": 403879,
+        "postflop_sums_max": 1020,
+        "folded_snapshots": 4,
+        "regret": {
+          "action_slots": 1275309,
+          "at_floor": 7,
+          "at_or_below_prune": 8,
+          "at_positive_cap": 0,
+          "max_positive": 1538899,
+          "maximum_preflop_action_count": 329
+        },
+        "preflop": {
+          "rows": 222923,
+          "zero": 196906,
+          "at_most_five_counts": 215984,
+          "total_weight": 163295,
+          "median_count": 0.0,
+          "q90_count": 1.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "1048576": {
+        "rows": 442072,
+        "postflop_sums_max": 4080,
+        "folded_snapshots": 16,
+        "regret": {
+          "action_slots": 1408088,
+          "at_floor": 94,
+          "at_or_below_prune": 143,
+          "at_positive_cap": 0,
+          "max_positive": 2850142,
+          "maximum_preflop_action_count": 333
+        },
+        "preflop": {
+          "rows": 240301,
+          "zero": 186792,
+          "at_most_five_counts": 225461,
+          "total_weight": 324087,
+          "median_count": 0.0,
+          "q90_count": 3.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "4194304": {
+        "rows": 465249,
+        "postflop_sums_max": 16320,
+        "folded_snapshots": 64,
+        "regret": {
+          "action_slots": 1488238,
+          "at_floor": 735,
+          "at_or_below_prune": 1708,
+          "at_positive_cap": 0,
+          "max_positive": 4591547,
+          "maximum_preflop_action_count": 338
+        },
+        "preflop": {
+          "rows": 249479,
+          "zero": 182721,
+          "at_most_five_counts": 227611,
+          "total_weight": 497532,
+          "median_count": 0.0,
+          "q90_count": 5.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      }
+    },
+    "33": {
+      "original_262144": {
+        "rows": 404715,
+        "postflop_sums_max": 16320,
+        "folded_snapshots": 64,
+        "regret": {
+          "action_slots": 1278155,
+          "at_floor": 6,
+          "at_or_below_prune": 13,
+          "at_positive_cap": 0,
+          "max_positive": 1731446,
+          "maximum_preflop_action_count": 3979
+        },
+        "preflop": {
+          "rows": 223285,
+          "zero": 60925,
+          "at_most_five_counts": 107759,
+          "total_weight": 11870794,
+          "median_count": 6.0,
+          "q90_count": 144.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "262144": {
+        "rows": 404263,
+        "postflop_sums_max": 1020,
+        "folded_snapshots": 4,
+        "regret": {
+          "action_slots": 1276489,
+          "at_floor": 6,
+          "at_or_below_prune": 8,
+          "at_positive_cap": 0,
+          "max_positive": 1701395,
+          "maximum_preflop_action_count": 312
+        },
+        "preflop": {
+          "rows": 222832,
+          "zero": 197838,
+          "at_most_five_counts": 216479,
+          "total_weight": 153845,
+          "median_count": 0.0,
+          "q90_count": 1.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "1048576": {
+        "rows": 442462,
+        "postflop_sums_max": 4080,
+        "folded_snapshots": 16,
+        "regret": {
+          "action_slots": 1409442,
+          "at_floor": 96,
+          "at_or_below_prune": 144,
+          "at_positive_cap": 0,
+          "max_positive": 2328525,
+          "maximum_preflop_action_count": 518
+        },
+        "preflop": {
+          "rows": 239690,
+          "zero": 187278,
+          "at_most_five_counts": 225733,
+          "total_weight": 308825,
+          "median_count": 0.0,
+          "q90_count": 3.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      },
+      "4194304": {
+        "rows": 468251,
+        "postflop_sums_max": 16320,
+        "folded_snapshots": 64,
+        "regret": {
+          "action_slots": 1498112,
+          "at_floor": 768,
+          "at_or_below_prune": 1789,
+          "at_positive_cap": 0,
+          "max_positive": 4087418,
+          "maximum_preflop_action_count": 518
+        },
+        "preflop": {
+          "rows": 249197,
+          "zero": 182370,
+          "at_most_five_counts": 227887,
+          "total_weight": 487141,
+          "median_count": 0.0,
+          "q90_count": 4.0
+        },
+        "interpretation": "Counts refer to table rows present at saving; an optimizer iteration and a preflop averaging observation are different units."
+      }
+    }
+  },
+  "native_positive_cap": 2147483647,
+  "floor": -310000000,
+  "snapshot_sum_type": "uint16"
+}

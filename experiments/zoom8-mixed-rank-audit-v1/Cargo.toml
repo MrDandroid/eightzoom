@@ -1,0 +1,18 @@
+[package]
+name = "mixed_rank_semantics_audit"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[[bin]]
+name = "mixed_rank_semantics_audit"
+path = "audit.rs"
+
+[[bin]]
+name = "mixed_rank_price_counterfactual"
+path = "price.rs"
+
+[dependencies]
+serde_json = "1"
+zoom8_mccfr = { path = "../../learning/zoom8_mccfr" }
