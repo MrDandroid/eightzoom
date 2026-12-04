@@ -1,4 +1,4 @@
-"""Windows Tk console for the fixed-stack, three-seed training campaign."""
+"""Windows training console shared by the fixed and mixed-stack campaigns."""
 import time
 import tkinter as tk
 from tkinter import ttk
@@ -20,9 +20,11 @@ def gib(value):
 
 
 class FixedCampaignPane(ttk.Frame):
-    def __init__(self, parent, campaign, threads=0):
+    def __init__(self, parent, campaign, threads=0, *, title='固定 200BB 自我对弈训练',
+                 start_block_reason=None):
         super().__init__(parent,padding=24)
         self.campaign = campaign
+        self.start_block_reason = start_block_reason
         self.last_status = {}
         self.threads = tk.StringVar(self,str(max(0,threads)))
         self.state_text = tk.StringVar(self)
@@ -39,7 +41,8 @@ class FixedCampaignPane(ttk.Frame):
         self.start_pending_until = 0
         self.timer = None
 
-        ttk.Label(self,text='固定 200BB 自我对弈训练',style='Title.TLabel').pack(anchor='w')
+        self.title_label = ttk.Label(self,text=title,style='Title.TLabel')
+        self.title_label.pack(anchor='w')
         ttk.Label(self,text='8 人桌  ·  1/2/4 活 Straddle  ·  无 Ante  ·  抽水 5%，封顶 10BB').pack(anchor='w',pady=(2,16))
         ttk.Label(self,textvariable=self.target_text).pack(anchor='w')
         controls = ttk.Frame(self)
@@ -111,7 +114,7 @@ class FixedCampaignPane(ttk.Frame):
         self.disk_text.set(f"本任务已占磁盘  {gib(data.get('disk_bytes'))}    ·    磁盘可用  {gib(data.get('disk_free_bytes'))}")
         self.memory_text.set(f'系统可用内存  {gib(psutil.virtual_memory().available)}')
         can_start = not active and state in ('idle','stopped','error') and not waiting
-        label = '继续训练' if state in ('stopped','error') else '开始训练'
+        label = '继续训练' if state in ('stopped','error') or data.get('saved_iteration') else '开始训练'
         self.start_button.configure(text='训练已完成' if state=='complete' else label)
         self.start_button.state(['!disabled'] if can_start else ['disabled'])
         self.thread_entry.state(['!disabled'] if can_start else ['disabled'])
@@ -134,6 +137,11 @@ class FixedCampaignPane(ttk.Frame):
             threads = int(self.threads.get().strip())
             if threads < -1:
                 raise ValueError('线程数请填写 0 或正整数。')
+            if self.start_block_reason:
+                reason = self.start_block_reason(self)
+                if reason:
+                    self.feedback.set(reason)
+                    return
             self.campaign.launch(threads=max(0,threads))
         except (ValueError, RuntimeError, OSError) as exc:
             self.feedback.set(f'启动失败 · {exc}')
@@ -156,18 +164,33 @@ class FixedCampaignPane(ttk.Frame):
 
 
 class TrainingConsole:
-    def __init__(self,root,config,buckets,memory_gib=None,*,campaign=None):
-        from .live_training import active_run
+    def __init__(self,root,config,buckets,memory_gib=None,*,campaign=None,
+                 mixed_campaign=None,mixed_only=False):
         from .resource_estimator_ui import EstimatorWindow, configure_window
-        if campaign is None:
-            from . import fixed_campaign as campaign
         configure_window(root)
         self.pages = ttk.Notebook(root)
         self.pages.pack(fill='both',expand=True,padx=10,pady=10)
-        self.fixed = FixedCampaignPane(self.pages,campaign,config.threads)
-        self.legacy_tab = ttk.Frame(self.pages)
+        self.campaign_panes = []
+        self.mixed = self.fixed = self.legacy_tab = None
         self.legacy = None
+        if mixed_campaign is not None:
+            name = '混合 50–300BB 训练'
+            self.mixed = FixedCampaignPane(self.pages,mixed_campaign,config.threads,
+                                            title='50–300BB 混合筹码自我对弈训练 · V3',
+                                            start_block_reason=self._other_job)
+            self.pages.add(self.mixed,text=name)
+            self.campaign_panes.append((name,self.mixed))
+        if mixed_only:
+            if self.mixed is None:
+                raise ValueError('需要提供 V3 混合筹码训练任务')
+            return
+        from .live_training import active_run
+        if campaign is None:
+            from . import fixed_campaign as campaign
+        self.fixed = FixedCampaignPane(self.pages,campaign,config.threads,start_block_reason=self._other_job)
+        self.campaign_panes.append(('固定 200BB 训练',self.fixed))
         self.pages.add(self.fixed,text='固定 200BB 训练')
+        self.legacy_tab = ttk.Frame(self.pages)
         self.pages.add(self.legacy_tab,text='旧版持续训练')
 
         def setup_legacy(event=None):
@@ -176,15 +199,33 @@ class TrainingConsole:
                                               launch_allowed=self.legacy_start_allowed)
 
         self.pages.bind('<<NotebookTabChanged>>',setup_legacy)
-        status = self.fixed.last_status
-        if status and not (status.get('active') or status.get('state') in ACTIVE) and active_run():
+        for _,pane in self.campaign_panes:
+            status = pane.last_status
+            if status.get('active') or status.get('state') in ACTIVE:
+                self.pages.select(pane)
+                return
+        if active_run():
             self.pages.select(self.legacy_tab)
             setup_legacy()
 
+    def _other_job(self, starting):
+        for name,pane in self.campaign_panes:
+            if pane is starting:
+                continue
+            pane.refresh()
+            status = pane.last_status
+            if not status:
+                return f'无法核对{name}的状态，请先查看该页。'
+            if status.get('active') or status.get('state') in ACTIVE or time.monotonic() < pane.start_pending_until:
+                return f'请先在“{name}”页保存并停止当前任务。'
+        if starting is not None and self.legacy_tab is not None:
+            from .live_training import active_run
+            if active_run():
+                return '请先在“旧版持续训练”页保存并停止当前任务。'
+        return ''
+
     def legacy_start_allowed(self):
-        self.fixed.refresh()
-        status = self.fixed.last_status
-        allowed = bool(status and not (status.get('active') or status.get('state') in ACTIVE))
-        if not allowed and self.legacy is not None:
-            self.legacy.status.set('请先在固定 200BB 页确认任务已停止，再启动旧版训练。')
-        return allowed
+        reason = self._other_job(None)
+        if reason and self.legacy is not None:
+            self.legacy.status.set(reason)
+        return not reason

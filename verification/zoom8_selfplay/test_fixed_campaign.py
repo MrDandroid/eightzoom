@@ -38,6 +38,11 @@ class FixedTrainingWindow(unittest.TestCase):
                 self.job.launch(1)
         self.assertFalse(self.job.status()["active"])
 
+    def test_status_retries_a_temporarily_locked_checkpoint_marker(self):
+        with patch.object(campaign.mixed_run, "latest",
+                          side_effect=[PermissionError("temporarily locked"), (23, {})]):
+            self.assertEqual(self.job.status()["saved_iteration"], 23)
+
     def test_never_adopts_an_existing_experiment_directory(self):
         self.job.root.mkdir()
         old=self.job.root/"seed-711"

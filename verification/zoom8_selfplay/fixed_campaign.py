@@ -131,6 +131,11 @@ def _reason(session):
 
 
 class Campaign:
+    module = MODULE
+    profile_name = "fixed200"
+    trainer = EXE
+    buckets = BUCKETS
+
     def __init__(self, root, planned=100_000_000, seeds=(11,22,33), store_gb=6.0):
         self.root = Path(root).resolve()
         self.seeds = tuple(seeds)
@@ -146,6 +151,31 @@ class Campaign:
 
     def _plan(self, threads):
         return mixed_run.host_plan(SimpleNamespace(run=self.root, threads=threads, store_gb=self.store))
+
+    def _targets(self):
+        return (self.planned//4, self.planned//2, self.planned)
+
+    def _training_horizon(self):
+        return self.planned
+
+    def _prepare_job(self, job, seed):
+        job.mkdir(exist_ok=True)
+
+    def _inputs(self):
+        manifest = _json(INPUTS)
+        return manifest["trainer_sha256"], manifest["bucket_hashes"]
+
+    def _saved(self, job, seed):
+        # Windows can briefly deny reads when the trainer publishes a marker.
+        # Keep checksum/format errors visible and only retry temporary file locks.
+        for attempt in range(5):
+            try:
+                saved, _ = mixed_run.latest(job/"checkpoints", mixed_run.PROFILES[self.profile_name])
+                return saved
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(.025)
 
     def _read(self):
         if not self.state_file.exists():
@@ -163,8 +193,8 @@ class Campaign:
         for proc in psutil.process_iter(["cmdline"]):
             args = proc.info["cmdline"] or []
             argset={str(x).casefold() for x in args}
-            native=bool(args and Path(args[0]).name.lower()==EXE.name.lower())
-            if (MODULE in args and data.get("token") in args and str(self.root) in args
+            native=bool(args and Path(args[0]).name.lower()==self.trainer.name.lower())
+            if (self.module in args and data.get("token") in args and str(self.root) in args
                 or "verification.zoom8_selfplay.mixed_run" in args and paths & argset
                 or native and "train" in args and any(str(Path(p)/"checkpoints").casefold() in argset for p in paths)):
                 return True
@@ -181,7 +211,7 @@ class Campaign:
             data.update(state="saving" if active else "stopped",
                         message="后台训练仍在运行" if active else "上一次进程已结束，可从完整存档继续")
         job = self.root / f"seed-{data['seed']}"
-        saved, _ = mixed_run.latest(job/"checkpoints", PROFILE)
+        saved = self._saved(job, data["seed"])
         iteration = saved
         if active and data["state"] in ("training","saving"):
             iteration = max(saved, _native_iteration(job, data.get("stage_start_ns", 0)))
@@ -197,14 +227,14 @@ class Campaign:
             self._disk=(now,_disk_usage(self.root))
         return dict(**data, active=active, iteration=iteration, saved_iteration=saved,
                     disk_bytes=self._disk[1], disk_free_bytes=shutil.disk_usage(GENERATED).free,
-                    speed=speed) | {"planned":self.planned}
+                    speed=speed) | {"planned":self.planned, "seeds":list(self.seeds)}
 
     def launch(self, threads=0):
         if live_training.active_run():
-            raise ValueError("旧版训练正在运行。请先停止旧任务，再开始固定 200BB 训练。")
+            raise ValueError("旧版训练正在运行。请先保存并停止旧任务。")
         if self.root.exists() and not self.state_file.exists() and any(
                 path.name not in ("controller.lock","controller.log") for path in self.root.iterdir()):
-            raise ValueError("该目录已有其他实验文件，必须使用独立的固定训练目录")
+            raise ValueError("该目录已有其他实验文件，必须使用独立的训练目录")
         self.root.mkdir(parents=True, exist_ok=True)
         with _commands(self.root):
             current = self.status()
@@ -215,7 +245,7 @@ class Campaign:
             for seed in self.seeds:
                 (self.root/f"seed-{seed}"/"STOP").unlink(missing_ok=True)
             token = uuid.uuid4().hex
-            args = [sys.executable,"-u","-m",MODULE,"--worker",str(self.root),"--token",token,"--planned",str(self.planned),
+            args = [sys.executable,"-u","-m",self.module,"--worker",str(self.root),"--token",token,"--planned",str(self.planned),
                     "--seeds",",".join(map(str,self.seeds)),"--store",str(self.store)]
             with (self.root/"controller.log").open("ab") as log:
                 p=subprocess.Popen(args,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,
@@ -234,14 +264,14 @@ class Campaign:
             (self.root/"STOP").touch()
             for seed in self.seeds:
                 job=self.root/f"seed-{seed}"
-                job.mkdir(exist_ok=True)
-                (job/"STOP").touch()
+                if job.is_dir():
+                    (job/"STOP").touch()
 
     def _train(self, data, job, seed, target):
         self._plan(data["threads"])
         args=[sys.executable,"-u","-m","verification.zoom8_selfplay.mixed_run","train","--run",str(job),
-              "--profile","fixed200","--trainer",str(EXE),"--buckets",str(BUCKETS),"--seed",str(seed),
-              "--planned",str(self.planned),"--target",str(target),"--threads",str(data["threads"]),
+              "--profile",self.profile_name,"--trainer",str(self.trainer),"--buckets",str(self.buckets),"--seed",str(seed),
+              "--planned",str(self._training_horizon()),"--target",str(target),"--threads",str(data["threads"]),
               "--store-gb",str(self.store)]
         data.update(state="training",stage_start_ns=time.time_ns(),message="")
         _save(self.state_file,data)
@@ -269,7 +299,7 @@ class Campaign:
         def validate(path):
             side = _json(Path(str(path)+".export.json"))
             mark = _json(checkpoint/"complete.json")
-            if (side["rules"]!=PROFILE or side["mode"]!="average_or_uniform"
+            if (side["rules"]!=mixed_run.PROFILES[self.profile_name] or side["mode"]!="average_or_uniform"
                 or side["iteration"]!=target or side["seed"]!=mark["seed"]
                 or side["checkpoint_sha256"]!=mark["checkpoint_sha256"] or side["policy_sha256"]!=_sha(path)):
                 raise ValueError("导出策略与该完整训练存档不匹配")
@@ -284,7 +314,7 @@ class Campaign:
             stage=Path(tmp)/"publish"
             stage.mkdir()
             output=stage/"policy.bin"
-            with subprocess.Popen([EXE,"export-average",checkpoint,output],creationflags=HIDDEN) as p:
+            with subprocess.Popen([self.trainer,"export-average",checkpoint,output],creationflags=HIDDEN) as p:
                 while p.poll() is None:
                     if mixed_run.pressure(psutil.virtual_memory().available,shutil.disk_usage(directory).free)=="hard_stop":
                         p.kill()
@@ -303,24 +333,24 @@ class Campaign:
             if data.get("token")!=token:
                 return
         try:
-            inputs=_json(INPUTS)
-            if _sha(EXE)!=inputs["trainer_sha256"] or any(_sha(BUCKETS/name)!=value
-                        for name,value in inputs["bucket_hashes"].items()):
+            trainer_sha, buckets_sha = self._inputs()
+            if _sha(self.trainer)!=trainer_sha or any(_sha(self.buckets/name)!=value
+                        for name,value in buckets_sha.items()):
                 raise ValueError("训练器或真实桶表校验失败")
             stop=self.root/"STOP"
             for index,seed in enumerate(self.seeds):
                 if stop.exists():
                     break
                 job=self.root/f"seed-{seed}"
-                job.mkdir(exist_ok=True)
                 if index < data["completed_seeds"]:
-                    for target in (self.planned//4,self.planned//2,self.planned):
+                    for target in self._targets():
                         if not (job/"exports"/str(target)/"policy.bin.export.json").is_file():
                             raise ValueError("已完成种子的平均策略导出缺失")
                     continue
                 data.update(seed=seed, completed_seeds=index, state="starting",message="")
                 _save(self.state_file,data)
-                for target in (self.planned//4,self.planned//2,self.planned):
+                self._prepare_job(job, seed)
+                for target in self._targets():
                     if stop.exists():
                         break
                     ck=job/"checkpoints"/f"checkpoint-{target}"
@@ -356,7 +386,7 @@ def status():
     return DEFAULT.status()
 
 
-if __name__=="__main__":
+def run_worker(campaign_class):
     parser=argparse.ArgumentParser()
     parser.add_argument("--worker",required=True,type=Path)
     parser.add_argument("--token",required=True)
@@ -364,4 +394,8 @@ if __name__=="__main__":
     parser.add_argument("--seeds",required=True)
     parser.add_argument("--store",required=True,type=float)
     args=parser.parse_args()
-    Campaign(args.worker,args.planned,tuple(map(int,args.seeds.split(","))),args.store).worker(args.token)
+    campaign_class(args.worker,args.planned,tuple(map(int,args.seeds.split(","))),args.store).worker(args.token)
+
+
+if __name__=="__main__":
+    run_worker(Campaign)

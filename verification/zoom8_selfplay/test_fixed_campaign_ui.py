@@ -108,6 +108,61 @@ class FixedConsoleTests(unittest.TestCase):
         self.backend.launch.assert_not_called()
         self.assertIn('无法读取',pane.state_text.get())
 
+    def mixed_console(self, **kwargs):
+        self.mixed = Mock()
+        self.mixed_data = dict(self.data, planned=16_711_680, iteration=4_194_304,
+                               saved_iteration=4_194_304, seeds=[11,22,33])
+        self.mixed.status.side_effect = lambda: dict(self.mixed_data)
+        return TrainingConsole(self.root, Config(), BUCKETS, campaign=self.backend,
+                               mixed_campaign=self.mixed, **kwargs)
+
+    def test_mixed_default_reuses_original_controls_and_continues_only_on_click(self):
+        app = self.mixed_console()
+        self.assertEqual(app.pages.select(), str(app.mixed))
+        self.assertEqual(type(app.fixed), type(app.mixed))
+        self.assertIn('50–300BB', app.pages.tab(app.mixed, 'text'))
+        self.assertIn('V3', app.mixed.title_label.cget('text'))
+        self.assertIn('4,194,304', app.mixed.saved_text.get())
+        self.assertIn('16,711,680', app.mixed.target_text.get())
+        self.assertEqual(app.mixed.start_button.cget('text'), '继续训练')
+        self.assertFalse(self.mixed.launch.called)
+        app.mixed.threads.set('5')
+        app.mixed.start_button.invoke()
+        self.mixed.launch.assert_called_once_with(threads=5)
+        app.fixed.start_button.invoke()
+        self.backend.launch.assert_not_called()
+        self.mixed_data.update(state='training',active=True,iteration=4_500_000)
+        app.mixed.refresh()
+        self.assertIn('4,500,000',app.mixed.iterations_text.get())
+        app.mixed.stop_button.invoke()
+        self.mixed.request_stop.assert_called_once()
+        self.backend.request_stop.assert_not_called()
+
+    def test_fixed_or_legacy_job_prevents_mixed_launch(self):
+        self.data.update(state='training',active=True)
+        app = self.mixed_console()
+        self.mixed_data.update(state='idle',active=False)
+        app.mixed.refresh()
+        app.mixed.start_button.invoke()
+        self.mixed.launch.assert_not_called()
+        self.assertIn('固定 200BB',app.mixed.feedback.get())
+        self.data.update(state='idle',active=False)
+        self.legacy.return_value = 'existing legacy job'
+        app.mixed.start_button.invoke()
+        self.mixed.launch.assert_not_called()
+        self.assertIn('旧版',app.mixed.feedback.get())
+
+    def test_packaged_console_uses_only_mixed_and_never_accesses_other_backends(self):
+        with patch('verification.zoom8_selfplay.resource_estimator_ui.EstimatorWindow') as old:
+            app = self.mixed_console(mixed_only=True)
+            self.root.update()
+            self.assertEqual(app.pages.tabs(), (str(app.mixed),))
+            app.mixed.start_button.invoke()
+            self.mixed.launch.assert_called_once_with(threads=0)
+            self.backend.status.assert_not_called()
+            self.legacy.assert_not_called()
+            old.assert_not_called()
+
 
 if __name__=='__main__':
     unittest.main()

@@ -311,7 +311,10 @@ class EstimatorWindow:
 
 
 def run(config, buckets, memory_gib=None):
+    import os
+    from . import mixed_campaign
     from .fixed_campaign_ui import TrainingConsole
     root = tk.Tk()
-    TrainingConsole(root, config, buckets, memory_gib)
+    TrainingConsole(root, config, buckets, memory_gib, mixed_campaign=mixed_campaign,
+                    mixed_only=os.environ.get('EIGHTZOOM_MIXED_ONLY') == '1')
     root.mainloop()
