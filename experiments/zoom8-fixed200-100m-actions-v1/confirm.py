@@ -1,6 +1,5 @@
 """Test one sealed action replacement per synthetic field using fresh deck clusters."""
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -158,7 +157,7 @@ def score(selection):
             switched_bb100=float(m.mean()),recovery_bb100=point,simultaneous_ci=[point-half,point+half],
             by_seed_bb100={str(s):float(np.mean(net[k,i,2]-net[k,i,1]))*.5/8 for k,s in enumerate(SEEDS)},
             changed_hands=changed,changed_hands_per100=100*changed/(n*3*8),positive_lower_bound=bool(point-half>0))
-    publish(HERE/"confirmation.json",dict(selection_sha256=sha(SELECTED),clusters=n,seeds=SEEDS,
+    publish(HERE/"confirmation.json",dict(selection_sha256=sha(SELECTED),clusters=n,seeds=list(SEEDS),
             pure_seat_outcomes_cross_checked=2*3*2*n*8,raw_sha256=raw,fields=fields))
 
 
