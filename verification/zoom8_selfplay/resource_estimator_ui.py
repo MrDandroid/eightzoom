@@ -11,9 +11,26 @@ LABELS = dict(threads='线程数', slots='策略存储容量', models='同时训
               io_mib='保存恢复预留', margin_percent='安全余量')
 
 
+def configure_window(root):
+    root.title('eightzoom · 训练控制台')
+    root.geometry('1210x840')
+    root.minsize(1040, 740)
+    root.configure(background='#f3f5f8')
+    style = ttk.Style(root)
+    style.theme_use('clam')
+    style.configure('.', font=('Microsoft YaHei UI', 10))
+    style.configure('TFrame', background='#f3f5f8')
+    style.configure('TLabel', background='#f3f5f8')
+    style.configure('Title.TLabel', font=('Microsoft YaHei UI', 20, 'bold'))
+    style.configure('Number.TLabel', font=('Microsoft YaHei UI', 24, 'bold'), foreground='#2456b8')
+    style.configure('Accent.TButton', foreground='white', background='#2456b8', padding=(14, 10))
+    style.map('Accent.TButton', background=[('active', '#1e499e')])
+
+
 class EstimatorWindow:
-    def __init__(self, root, config, buckets, memory_gib=None):
+    def __init__(self, root, config, buckets, memory_gib=None, *, parent=None, launch_allowed=None):
         self.root, self.buckets, self.report = root, buckets, None
+        self.launch_allowed = launch_allowed
         self.advanced_window = None
         self.historical = historical_peak_range()
         from .live_training import CONTROL, DEFAULT_CHECKPOINT_MINUTES, read
@@ -31,22 +48,11 @@ class EstimatorWindow:
         self.checkpoint_on_postflop_average = tk.BooleanVar(root, settings.get('checkpoint_on_postflop_average') is True)
         self.progress_panel = None
         self.variables = {f.name: tk.StringVar(root, str(getattr(config, f.name))) for f in fields(Config)}
-        root.title('eightzoom · 训练控制台')
-        root.geometry('1210x840')
-        root.minsize(1040, 740)
-        root.configure(background='#f3f5f8')
-        style = ttk.Style(root)
-        style.theme_use('clam')
-        style.configure('.', font=('Microsoft YaHei UI', 10))
-        style.configure('TFrame', background='#f3f5f8')
-        style.configure('TLabel', background='#f3f5f8')
-        style.configure('Title.TLabel', font=('Microsoft YaHei UI', 20, 'bold'))
-        style.configure('Number.TLabel', font=('Microsoft YaHei UI', 24, 'bold'), foreground='#2456b8')
-        style.configure('Accent.TButton', foreground='white', background='#2456b8', padding=(14, 10))
-        style.map('Accent.TButton', background=[('active', '#1e499e')])
-        container = ttk.Frame(root, padding=24)
+        if parent is None:
+            configure_window(root)
+        container = ttk.Frame(parent or root, padding=24)
         container.pack(fill='both', expand=True)
-        ttk.Label(container, text='设置资源，开始训练，在这里看进度', style='Title.TLabel').pack(anchor='w')
+        ttk.Label(container, text='旧版持续训练', style='Title.TLabel').pack(anchor='w')
         ttk.Label(container, text='接着最近检查点持续续训；保留原模型，不设总时间或迭代上限。').pack(anchor='w', pady=(6, 12))
         self.host_label = ttk.Label(container, text='正在读取本机信息…')
         self.host_label.pack(anchor='w', pady=(0, 18))
@@ -82,7 +88,7 @@ class EstimatorWindow:
         ttk.Label(left, text='自动保留最近两代，可在进度页另存里程碑。', foreground='#596579').pack(anchor='w', pady=(0, 4))
         self.calculate_button = ttk.Button(left, text='仅估算（不启动）', command=self.calculate)
         self.calculate_button.pack(fill='x', pady=(8, 8))
-        self.start_button = ttk.Button(left, text='估算并开始 / 继续训练', command=self.start_training, style='Accent.TButton')
+        self.start_button = ttk.Button(left, text='开始 / 继续旧版持续训练', command=self.start_training, style='Accent.TButton')
         self.start_button.pack(fill='x', pady=(0, 8))
         ttk.Button(left, text='高级设置（通常不用改）', command=self.show_advanced).pack(fill='x')
         self.copy_button = ttk.Button(left, text='复制中文结果', command=self.copy, state='disabled')
@@ -103,7 +109,8 @@ class EstimatorWindow:
         scrollbar.pack(side='right', fill='y')
         self.output.pack(fill='both', expand=True)
         ttk.Button(right, text='查看技术明细', command=self.show_details).pack(anchor='e', pady=(8, 0))
-        root.bind('<Return>', lambda event: self.calculate())
+        if parent is None:
+            root.bind('<Return>', lambda event: self.calculate())
         self.calculate()
         self._attach_latest()
 
@@ -212,6 +219,8 @@ class EstimatorWindow:
 
     def start_training(self):
         from .live_training import start_background, active_run
+        if self.launch_allowed is not None and not self.launch_allowed():
+            return
         if not active_run():
             self.calculate()
             if self.report is None:
@@ -302,6 +311,7 @@ class EstimatorWindow:
 
 
 def run(config, buckets, memory_gib=None):
+    from .fixed_campaign_ui import TrainingConsole
     root = tk.Tk()
-    EstimatorWindow(root, config, buckets, memory_gib)
+    TrainingConsole(root, config, buckets, memory_gib)
     root.mainloop()
