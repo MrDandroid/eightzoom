@@ -1,0 +1,38 @@
+{
+  "scope": "Local mixed-stack self-play research reference for future comparisons",
+  "version": "zoom8-mixed-depth-v3",
+  "iterations_per_seed": 16711680,
+  "previous_local_reference": "experiments/zoom8-mixed-checkpoint-choice-v1/baseline.json",
+  "rules": {"seats": 8, "stack_bb": [50, 300], "blinds_and_live_utg_chips": [1, 2, 4], "bb_ticks": 200, "rake_percent": 5, "rake_cap_bb": 10, "no_flop_no_drop": true},
+  "local_run_root": "E:/eightzoom/releases/mixed-50-300bb-v3/训练控制台/experiments/generated/zoom8-mixed-v3-desktop",
+  "policies": {
+    "11": {"path": "seed-11/exports/16711680/policy.bin", "sha256": "f67899507cafb1c26c7a09bbd0b2d7464349c721f53da10e0980864ccac3ca27"},
+    "22": {"path": "seed-22/exports/16711680/policy.bin", "sha256": "41f7a97c825ad1ca4547f02e9e29f83a9fe87413f8cf24aa6dcda9d82ab18745"},
+    "33": {"path": "seed-33/exports/16711680/policy.bin", "sha256": "fbd95d40c2ad70c34f4c3e14e46c45f1a850d42ce14fe0050a99add47691ef09"}
+  },
+  "comparison": {
+    "early_iterations": 4194304,
+    "metric": "post-rake focal-seat change in BB/100, paired by deal",
+    "selfplay_clusters": 65536,
+    "selfplay_supplement_uses_same_deals": true,
+    "vs_early_other_seed": {"gain": 27.013612, "ci95": [22.780710, 31.246513]},
+    "vs_late_other_seed": {"gain": 28.709791, "ci95": [24.896769, 32.522813]},
+    "external_clusters": 32768,
+    "vs_three_synthetic_sources_equal_weight": {"gain": -42.894400, "ci95": [-48.198184, -37.590616]}
+  },
+  "external_server_gate_passed": false,
+  "human_pool_validation": "unmeasured",
+  "evidence_root": "experiments/generated/mixed-v3-desktop-16m-review-v1",
+  "evidence_sha256": {
+    "integrity/receipt.json": "17d3fd0d383b8c5ce8b36e5aec330b47eb64a930f138ec7455052d7c14195d5e",
+    "holdout-check/result.json": "7a78913f87b141dcfca77638c845d5597e50b208016d5c2cd87f064fff32a202",
+    "external/result.json": "608bb82f250e1672b4eb2f85efb2c3c763079afb78766e8af2bc132997e223ab",
+    "selfmatch/result.json": "03743cd5b30096a8ef4882d032e46df1dee084118f73bead398c7ddef77af567",
+    "selfmatch/replay.json": "762352a03dacd4399b2b484829f474ffa5a289daaf0088e48044d8b402960432",
+    "selfmatch-late/protocol.json": "450361ffb1ce62f6e093384d8d6e14a058113193c557f1a78a018fe09fc8570b",
+    "selfmatch-late/result.json": "f0db3034294a482bdd257ac018ec72ddc418347d72dea0a0e85207690b2a7649",
+    "selfmatch-late/replay.json": "7d28e03b57d934a11fcae553e6987f3c4c8ab5de211408b88791507611d3d017",
+    "street-attribution/protocol.json": "537e8847a8c869d1cb0fce2324bba94321ea6025d7ebcd9cc13dee654a77e288",
+    "street-attribution/crosscheck.json": "aeb2c258653d22318f540e8473d25b158c9b1c71b31fb22c8646ee46c9be0939"
+  }
+}
