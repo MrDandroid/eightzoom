@@ -91,7 +91,7 @@ impl Config {
     fn key(&self, state: &State, hist: &HistKey) -> u64 {
         match self.format.as_str() {
             mixed::FORMAT_V4 => mixed::history_key_v4(state, hist, &self.sizing),
-            mixed::FORMAT_V5 => mixed::history_key_v5(state, hist, &self.sizing),
+            mixed::FORMAT_V5 | mixed::FORMAT_V6 => mixed::history_key_v5(state, hist, &self.sizing),
             _ => history_key(self.information_mode, state, hist, &self.sizing),
         }
     }
@@ -117,7 +117,8 @@ impl Config {
         if self.formal() {
             self.game.validate()?;
             if self.information_mode != InformationMode::Legacy || self.game.rake_bps != 500
-                || self.game.cap_bb != 10 || self.game.rake_preflop || self.bucket_hashes.len() != 4 {
+                || self.game.cap_bb != mixed::profile_rake_cap_bb(&self.format)
+                || self.game.rake_preflop || self.bucket_hashes.len() != 4 {
                 return Err("invalid formal mixed-stack rules or bucket manifest".into());
             }
             for name in ["meta.txt", "flop.u16", "turn.u16", "river.u16"] {
@@ -140,7 +141,10 @@ impl Config {
         if self.formal() {
             if meta["rules"].as_str() != Some(self.format.as_str()) || meta["mode"] != "average_or_uniform"
                 || meta["policy_sha256"] != hash || meta["bucket_hashes"] != json!(self.bucket_hashes)
-                || meta["mixed_depth"]["representation"] != self.key_name() {
+                || meta["mixed_depth"]["representation"] != self.key_name()
+                || meta["mixed_depth"]["rake_bps"] != self.game.rake_bps
+                || meta["mixed_depth"]["rake_cap_bb"] != self.game.cap_bb
+                || meta["mixed_depth"]["rake_preflop"] != self.game.rake_preflop {
                 return Err(format!("export does not match {} and its verified buckets", self.format).into());
             }
         } else {
@@ -965,10 +969,35 @@ mod tests {
 mod information_mode_tests {
     use super::*;
     #[test]
+    fn evaluator_requires_the_rake_cap_of_the_selected_rules() {
+        let buckets = std::env::temp_dir().join(format!("zoom8-eval-rake-{}", std::process::id()));
+        std::fs::create_dir(&buckets).unwrap();
+        let mut hashes = BTreeMap::new();
+        for name in ["meta.txt", "flop.u16", "turn.u16", "river.u16"] {
+            let path = buckets.join(name);
+            std::fs::write(&path, name).unwrap();
+            hashes.insert(name, file_hash(&path).unwrap());
+        }
+        for (format, expected, other) in [(mixed::FORMAT_V6, 5, 10), (mixed::FORMAT_V5, 10, 5)] {
+            let game = GameConfig {cap_bb: expected, ..GameConfig::default()};
+            let mut cfg: Config = serde_json::from_value(json!({
+                "format": format, "sizing": BetSizing::formal_v5(), "game":game, "bucket_hashes":hashes,
+            })).unwrap();
+            assert!(cfg.check_inputs(&buckets).is_ok());
+            cfg.game.cap_bb = other;
+            assert!(cfg.check_inputs(&buckets).is_err());
+            cfg.game.cap_bb = expected;
+            cfg.game.rake_preflop = true;
+            assert!(cfg.check_inputs(&buckets).is_err());
+        }
+        std::fs::remove_dir_all(buckets).unwrap();
+    }
+    #[test]
     fn formal_policy_uses_trained_key_and_mixed_stacks_on_held_out_deals() {
         for (format, sizing, expected_raise) in [
             (mixed::FORMAT_V4, BetSizing::formal_v4(), 900),
             (mixed::FORMAT_V5, BetSizing::formal_v5(), 950),
+            (mixed::FORMAT_V6, BetSizing::formal_v5(), 950),
         ] {
             check_formal_policy(format, sizing, expected_raise);
         }
@@ -988,7 +1017,7 @@ mod information_mode_tests {
         abstract_actions(&state, &cfg.sizing, &mut menu);
         let trained_key = match format {
             mixed::FORMAT_V4 => mixed::history_key_v4(&state, &hist, &cfg.sizing),
-            mixed::FORMAT_V5 => mixed::history_key_v5(&state, &hist, &cfg.sizing),
+            mixed::FORMAT_V5 | mixed::FORMAT_V6 => mixed::history_key_v5(&state, &hist, &cfg.sizing),
             _ => unreachable!(),
         };
         let store = Store::new(64);
@@ -1000,23 +1029,28 @@ mod information_mode_tests {
     }
 
     #[test]
-    fn formal_export_cannot_cross_between_opening_menus_even_with_identical_action_counts() {
+    fn formal_export_cannot_cross_between_menus_or_rake_rules() {
         let model = std::env::temp_dir().join(format!("zoom8-formal-export-{}", std::process::id()));
         let sidecar = std::path::PathBuf::from(format!("{}.export.json", model.display()));
         let profiles = [
             (mixed::FORMAT_V4, BetSizing::formal_v4(), mixed::REPRESENTATION_V4),
             (mixed::FORMAT_V5, BetSizing::formal_v5(), mixed::REPRESENTATION_V5),
+            (mixed::FORMAT_V6, BetSizing::formal_v5(), mixed::REPRESENTATION_V5),
         ];
         for (format, _, repr) in &profiles {
             std::fs::write(&sidecar, json!({
                 "rules": format, "mode": "average_or_uniform", "policy_sha256": "test-hash",
-                "bucket_hashes": {}, "mixed_depth": {"representation": repr}
+                "bucket_hashes": {}, "mixed_depth": {"representation": repr, "rake_bps":500,
+                    "rake_cap_bb":mixed::profile_rake_cap_bb(format), "rake_preflop":false}
             }).to_string()).unwrap();
             for (cfg_format, sizing, _) in &profiles {
-                let cfg: Config = serde_json::from_value(json!({
-                    "format": cfg_format, "game": GameConfig::default(), "sizing": sizing
+                let game = GameConfig {cap_bb: mixed::profile_rake_cap_bb(cfg_format), ..GameConfig::default()};
+                let mut cfg: Config = serde_json::from_value(json!({
+                    "format": cfg_format, "game": game, "sizing": sizing
                 })).unwrap();
                 assert_eq!(cfg.check_export(&model, "test-hash").is_ok(), format == cfg_format);
+                cfg.game.cap_bb += 1;
+                assert!(cfg.check_export(&model, "test-hash").is_err());
             }
         }
         std::fs::remove_file(sidecar).unwrap();

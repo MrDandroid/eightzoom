@@ -19,8 +19,8 @@ class FormalCampaignTests(unittest.TestCase):
 
     def test_fresh_candidate_has_own_profile_and_accepts_odd_finite_horizons(self):
         job = self.formal.Campaign(self.folder, 23_041, (11,), .1)
-        self.assertEqual(mixed_run.PROFILES[job.profile_name], 'zoom8-mixed-depth-v5')
-        self.assertEqual(self.formal.DEFAULT_ROOT.name, 'zoom8-mixed-v5-desktop')
+        self.assertEqual(mixed_run.PROFILES[job.profile_name], 'zoom8-mixed-depth-v6')
+        self.assertEqual(self.formal.DEFAULT_ROOT.name, 'zoom8-mixed-v6-desktop')
         self.assertEqual(job._targets(), (23_041,))
         self.assertEqual(job.status()['iteration'], 0)
         self.assertFalse(self.folder.exists())
@@ -33,11 +33,21 @@ class FormalCampaignTests(unittest.TestCase):
         with patch.object(self.formal.Campaign, 'launch') as run:
             panel = self.formal.FormalPane(root, self.folder)
             self.addCleanup(panel.destroy)
-            self.assertIn('V5', panel.title_label.cget('text'))
+            self.assertIn('V6', panel.title_label.cget('text'))
             self.assertIn('总迭代数', panel.target_text.get())
             self.assertIn('最小加到 4BB', panel.menu_label.cget('text'))
             self.assertIn('跟注后底池的 50%、75%、100%、150%', panel.menu_label.cget('text'))
             self.assertIn('120%', panel.menu_label.cget('text'))
+            labels = []
+            widgets = [panel]
+            while widgets:
+                widget = widgets.pop()
+                widgets.extend(widget.winfo_children())
+                if widget.winfo_class() in ('TLabel', 'Label'):
+                    labels.append(str(widget.cget('text')))
+            self.assertNotIn('10BB', ''.join(labels).replace(' ', ''))
+            self.assertEqual(sum('翻前结束免抽水。发出翻牌后抽 5%，整手最多 5BB（10 筹码）' in text for text in labels), 1)
+            self.assertNotIn('抽水', panel.menu_label.cget('text'))
             self.assertIn('6 小时', panel.schedule_text.get())
             self.assertFalse(panel.horizon.get())
             panel.start_button.invoke()
@@ -63,7 +73,7 @@ class FormalCampaignTests(unittest.TestCase):
     def test_wrong_profile_cannot_resume(self):
         marker = self.folder/'seed-11/checkpoints/checkpoint-30'
         marker.mkdir(parents=True)
-        for profile in ('v3', 'v4'):
+        for profile in ('v3', 'v4', 'v5'):
             with self.subTest(profile=profile):
                 (marker/'complete.json').write_text(json.dumps(dict(iteration=30, rules=mixed_run.PROFILES[profile])))
                 with self.assertRaisesRegex(ValueError, '存档'):

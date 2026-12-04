@@ -92,5 +92,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("trainer", "evaluator", "buckets", "dest"):
         parser.add_argument("--" + key, type=Path, required=True)
-    parser.add_argument("--profile", choices=("v4", "v5"), default="v4")
+    parser.add_argument("--profile", choices=("v4", "v5", "v6"), default="v4")
     run(**vars(parser.parse_args()))

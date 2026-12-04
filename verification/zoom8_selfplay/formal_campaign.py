@@ -10,13 +10,13 @@ from . import fixed_campaign as desktop
 from . import mixed_run
 from .fixed_campaign_ui import ACTIVE, FixedCampaignPane
 
-DEFAULT_ROOT = desktop.GENERATED / "zoom8-mixed-v5-desktop"
-PROFILE = mixed_run.PROFILES["v5"]
+DEFAULT_ROOT = desktop.GENERATED / "zoom8-mixed-v6-desktop"
+PROFILE = mixed_run.PROFILES["v6"]
 
 
 class Campaign(desktop.Campaign):
     module = "verification.zoom8_selfplay.formal_campaign"
-    profile_name = "v5"
+    profile_name = "v6"
 
     def __init__(self, root, planned, seeds=(11,), store_gb=6.0):
         super().__init__(root, planned, seeds, store_gb)
@@ -37,7 +37,7 @@ class Campaign(desktop.Campaign):
         if self.manifest.is_file():
             bundle = desktop._json(self.manifest)
             if bundle["profile"] != PROFILE:
-                raise ValueError("请使用 V5 训练程序和对应发布包")
+                raise ValueError("请使用 V6 训练程序和对应发布包")
             files = bundle["sha256"]
             trainer = files["bin/zoom8_mccfr.exe"]
             buckets = {name: files["buckets/"+name] for name in ("meta.txt","flop.u16","turn.u16","river.u16")}
@@ -126,7 +126,8 @@ class FormalPane(FixedCampaignPane):
         self.horizon_input = None
         self.run_name = tk.StringVar(parent, selected.name)
         self.new_button = None
-        super().__init__(parent, Session(selected, self.workspace), title="50–300BB 混合筹码自我对弈训练 · V5")
+        super().__init__(parent, Session(selected, self.workspace), title="50–300BB 混合筹码自我对弈训练 · V6",
+                         rake_text="翻前结束免抽水。发出翻牌后抽 5%，整手最多 5BB（10 筹码）。")
         jobs = ttk.Frame(self)
         jobs.pack(anchor="w", before=self.target_label, pady=(0, 5))
         ttk.Label(jobs, text="训练任务").pack(side="left")

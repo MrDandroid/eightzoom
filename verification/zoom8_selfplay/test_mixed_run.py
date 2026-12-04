@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,27 @@ from verification.zoom8_selfplay import mixed_run as runner
 
 
 class MixedOperatorTests(unittest.TestCase):
+    def test_versioned_rake_cap_and_public_profile_must_agree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'setup.json'
+            for version, cap in (('v5', 10), ('v6', 5)):
+                profile = 'zoom8-mixed-depth-' + version
+                config = dict(format=profile, game=dict(players=8, sb=100, bb=200, rake_bps=500,
+                              cap_bb=cap, rake_preflop=False), mixed_depth=dict(min_ticks=10000,
+                              max_ticks=60000, rake_bps=500, rake_cap_bb=cap, rake_preflop=False))
+                path.write_text(json.dumps(config))
+                self.assertEqual(runner.validated_config(path, profile), config)
+                wrong_cap = 10 if cap == 5 else 5
+                for field, value in (('cap_bb', wrong_cap), ('rake_preflop', True), ('rake_bps', 400)):
+                    path.write_text(json.dumps(config | {'game': config['game'] | {field: value}}))
+                    with self.assertRaises(ValueError):
+                        runner.validated_config(path, profile)
+                if version == 'v6':
+                    for field, value in (('rake_cap_bb', wrong_cap), ('rake_preflop', True), ('rake_bps', 400)):
+                        path.write_text(json.dumps(config | {'mixed_depth': config['mixed_depth'] | {field: value}}))
+                        with self.assertRaises(ValueError):
+                            runner.validated_config(path, profile)
+
     def test_auto_respects_affinity_and_host_reserve(self):
         spec = runner.capacity(20*runner.GIB, 900*runner.GIB, 12, 0, None)
         self.assertEqual(spec['threads'], 12)

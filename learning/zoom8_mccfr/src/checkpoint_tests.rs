@@ -125,7 +125,7 @@ fn formal_averaging_uses_the_published_integer_schedule() {
 
 #[test]
 fn formal_time_and_fold_commits_survive_split_and_only_retain_two_anchors() {
-    for format in [mixed::FORMAT_V4, mixed::FORMAT_V5] {
+    for format in [mixed::FORMAT_V4, mixed::FORMAT_V5, mixed::FORMAT_V6] {
         check_formal_split_save(format);
     }
 }
@@ -137,6 +137,8 @@ fn check_formal_split_save(format: &str) {
         let split = base.join("split");
         let mut profile = config(false, 0);
         profile.format = format.into();
+        profile.game.cap_bb = mixed::profile_rake_cap_bb(format);
+        profile.mixed_depth = Some(profile_for(format));
         profile.sizing = mixed::formal_sizing(format).unwrap();
         profile.checkpoint_seconds = 6 * 3600;
         // Reduce only the fixture boundaries so every transition executes quickly.

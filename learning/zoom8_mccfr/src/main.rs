@@ -233,18 +233,18 @@ fn compact_v2(format:&str)->bool {
 
 fn profile_game(format:&str)->GameConfig {
     let ticks=if format==mixed::FORMAT_FIXED200 {40000} else {mixed::MIN_TICKS};
-    GameConfig{stacks:[ticks;8],cap_bb:10,..GameConfig::default()}
+    GameConfig{stacks:[ticks;8],cap_bb:mixed::profile_rake_cap_bb(format),..GameConfig::default()}
 }
 
 fn profile_stacks(game:&GameConfig,independent_depths:bool,seed:u64,iteration:u64)->[u32;8] {
     if independent_depths {mixed::sample_stacks(seed,iteration)} else {game.stacks}
 }
 
-fn mixed_profile()->serde_json::Value {
+fn mixed_profile(format:&str)->serde_json::Value {
     json!({"sampler":mixed::SAMPLER,"representation":mixed::REPRESENTATION,
         "min_ticks":mixed::MIN_TICKS,"max_ticks":mixed::MAX_TICKS,"tick_chip":0.01,
         "sb_ticks":100,"bb_ticks":200,"live_utg_straddle_ticks":400,"ante_ticks":0,
-        "rake_bps":500,"rake_cap_bb":10,"rake_preflop":false,
+        "rake_bps":500,"rake_cap_bb":mixed::profile_rake_cap_bb(format),"rake_preflop":false,
         "root":"one sampled eight-seat layout per absolute iteration, shared by every traversal and preflop averaging pass in that iteration",
         "game_stacks":"placeholder lower endpoints; iteration_root always supplies all eight realized stacks",
         "averaging":"preflop sampled own-action counts from UPDATE-STRATEGY with positive-reach opponents on previously allocated rows; postflop mean of quantized current strategies at scheduled boundaries since row allocation; pure export marks empty rows as zero",
@@ -252,7 +252,7 @@ fn mixed_profile()->serde_json::Value {
 }
 
 fn profile_for(format:&str)->serde_json::Value {
-    let mut profile=mixed_profile();
+    let mut profile=mixed_profile(format);
     if compact_v2(format) {profile["representation"]=json!(mixed::REPRESENTATION_V2);}
     if format==mixed::FORMAT_V3 {profile["representation"]=json!(mixed::REPRESENTATION_V3);}
     if let Some(representation) = mixed::formal_representation(format) { profile["representation"]=json!(representation); }
@@ -272,7 +272,7 @@ struct PublicProfile {
 impl PublicProfile {
     fn new(format:&str)->Self {
         let public_key = match format {
-            mixed::FORMAT_V5 => mixed::history_key_v5,
+            mixed::FORMAT_V5 | mixed::FORMAT_V6 => mixed::history_key_v5,
             mixed::FORMAT_V4 => mixed::history_key_v4,
             mixed::FORMAT_V3 => mixed::price_history_key,
             mixed::FORMAT_V2 | mixed::FORMAT_FIXED200 => mixed::coarse_history_key,
@@ -853,7 +853,7 @@ fn main() {
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
-                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5],
+                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
         Some("init") => {
@@ -869,11 +869,11 @@ fn main() {
             };
             write_new(Path::new(&args[1]), &config);
         }
-        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-mixed-v5")|Some("init-fixed200-v2")=>{
+        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-mixed-v5")|Some("init-mixed-v6")|Some("init-fixed200-v2")=>{
             let format=match args[0].as_str(){
                 "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,
                 "init-mixed-v3"=>mixed::FORMAT_V3,"init-mixed-v4"=>mixed::FORMAT_V4,
-                "init-mixed-v5"=>mixed::FORMAT_V5,_=>mixed::FORMAT
+                "init-mixed-v5"=>mixed::FORMAT_V5,"init-mixed-v6"=>mixed::FORMAT_V6,_=>mixed::FORMAT
             };
             assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
             // Reading a known file does not require directory-handle privileges on Windows.
@@ -978,6 +978,16 @@ mod profile_tests {
         assert!(v5.validate_training_profile().is_err(), "V5 cannot resume the fixed-open profile");
         v5.sizing = BetSizing::formal_v5();
         assert!(v5.validate_training_profile().is_ok(), "the original schedule must validate unchanged");
+        let mut v6 = v5.clone();
+        v6.format = mixed::FORMAT_V6.to_owned();
+        v6.mixed_depth = Some(profile_for(&v6.format));
+        assert!(v6.validate_training_profile().is_err(), "the new rules must reject the old 10BB cap");
+        v6.game = profile_game(&v6.format);
+        assert_eq!((v6.game.cap_bb, v6.game.rake_bps, v6.game.rake_preflop), (5, 500, false));
+        assert_eq!(v6.mixed_depth.as_ref().unwrap()["rake_cap_bb"], 5);
+        assert!(v6.validate_training_profile().is_ok());
+        v6.mixed_depth = v5.mixed_depth.clone();
+        assert!(v6.validate_training_profile().is_err(), "old training metadata must be rejected");
         let public = PublicProfile::new(&v5.format);
         let state = public.root(&v5.game, v5.seed, 0);
         let hist = zoom8_mccfr::game::HistKey::new();

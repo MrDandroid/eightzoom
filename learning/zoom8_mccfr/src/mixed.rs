@@ -10,6 +10,7 @@ pub const FORMAT_V2:&str="zoom8-mixed-depth-v2";
 pub const FORMAT_V3:&str="zoom8-mixed-depth-v3";
 pub const FORMAT_V4:&str="zoom8-mixed-depth-v4";
 pub const FORMAT_V5:&str="zoom8-mixed-depth-v5";
+pub const FORMAT_V6:&str="zoom8-mixed-depth-v6";
 pub const FORMAT_FIXED200:&str="zoom8-fixed-200bb-compact-v2";
 pub const REPRESENTATION_V2:&str="coarse-position-price-effective-spr-menu-v2";
 pub const REPRESENTATION_V3:&str="coarse-v2-postflop-eligible-call-price-5pct-v3";
@@ -18,15 +19,20 @@ pub const REPRESENTATION_V5:&str="coarse-eligible-call-price-5pct-pot-open-menu-
 pub fn formal_representation(format: &str) -> Option<&'static str> {
     match format {
         FORMAT_V4 => Some(REPRESENTATION_V4),
-        FORMAT_V5 => Some(REPRESENTATION_V5),
+        FORMAT_V5 | FORMAT_V6 => Some(REPRESENTATION_V5),
         _ => None,
     }
 }
 pub fn formal(format: &str) -> bool { formal_representation(format).is_some() }
+/// All earlier mixed/fixed200 profiles used a 10-original-BB cap. V6 changes
+/// only settlement; its V5 action slots and public information keys stay valid.
+pub fn profile_rake_cap_bb(format: &str) -> u32 {
+    if format == FORMAT_V6 { 5 } else { 10 }
+}
 pub fn formal_sizing(format: &str) -> Option<BetSizing> {
     match format {
         FORMAT_V4 => Some(BetSizing::formal_v4()),
-        FORMAT_V5 => Some(BetSizing::formal_v5()),
+        FORMAT_V5 | FORMAT_V6 => Some(BetSizing::formal_v5()),
         _ => None,
     }
 }

@@ -565,6 +565,77 @@ mod tests {
     }
 
     #[test]
+    fn formal_v6_rakes_only_after_board_is_dealt_and_refunds_unmatched_flop_bet() {
+        use crate::engine::PlayerAction::{CheckCall, Fold, RaiseTo};
+        let cfg = GameConfig {
+            cap_bb: crate::mixed::profile_rake_cap_bb(crate::mixed::FORMAT_V6),
+            ..GameConfig::default()
+        };
+        let deal = Deal::random(&mut sha_cards::Rng::new(70));
+        let mut open = State::from_deal(&cfg, &deal);
+        open.apply(RaiseTo(1225)); // 6.125 BB, legal V6 opening size.
+        let mut foldout = open.clone();
+        while !foldout.is_terminal() { foldout.apply(Fold); }
+        assert!(foldout.hand().board().is_empty());
+        assert_eq!(foldout.hand().rake_chips(), 0);
+        check_settlement(&foldout, &deal);
+
+        open.apply(CheckCall);
+        while open.street() == Street::Preflop { open.apply(Fold); }
+        assert_eq!(open.hand().board().len(), 3);
+        assert_eq!(open.hand().pot(), 3150); // 1225 from each active seat, plus dead forced bets
+        let mut showdown = open.clone();
+        finish_calling(&mut showdown);
+        assert_eq!(showdown.hand().rake_chips(), 157); // 157.5 rounded down to whole ticks
+        check_settlement(&showdown, &deal);
+
+        open.apply(RaiseTo(1040)); // 33% pot, rounded to one tick.
+        open.apply(Fold);
+        assert_eq!(open.hand().rake_chips(), 157);
+        assert_eq!(open.payoffs(&deal), [-100, -200, -400, 1768, -1225, 0, 0, 0]);
+        check_settlement(&open, &deal);
+    }
+
+    #[test]
+    fn formal_rake_cap_once_across_main_and_side_pot_after_preflop_allins() {
+        use crate::engine::PlayerAction::{Fold, RaiseTo};
+        // Seats 3, 4 and 5 hold AA, KK and QQ. Neither the main nor side pot ties.
+        let mut cards = crate::cards::parse_cards(
+            "2d 3d 4d 5d 6d 7d As Ah Ks Kh Qs Qh 8d 9d Td Jd 2c 4h 7s 9c Jh",
+        )
+        .unwrap();
+        let tail: Vec<_> = (0..52).filter(|card| !cards.contains(card)).collect();
+        cards.extend(tail);
+        let deck: [u8; 52] = cards.try_into().unwrap();
+        let deal = Deal {
+            holes: std::array::from_fn(|p| [deck[p * 2], deck[p * 2 + 1]]),
+            board: deck[16..21].try_into().unwrap(),
+            deck,
+        };
+        for (profile, expected_rake, expected_aa, expected_kk) in [
+            (crate::mixed::FORMAT_V6, 1000, 20095, -395),
+            (crate::mixed::FORMAT_V5, 2000, 19489, -789),
+        ] {
+            let cfg = GameConfig {
+                stacks: [40000, 40000, 40000, 10000, 20000, 30000, 40000, 40000],
+                cap_bb: crate::mixed::profile_rake_cap_bb(profile),
+                ..GameConfig::default()
+            };
+            let mut state = State::from_deal(&cfg, &deal);
+            state.apply(RaiseTo(10000));
+            state.apply(RaiseTo(20000));
+            state.apply(RaiseTo(30000));
+            while !state.is_terminal() { state.apply(Fold); }
+            assert_eq!(state.hand().board().len(), 5);
+            assert_eq!(state.hand().pot(), 60700);
+            // 30700-tick main pot, 20000-tick side pot, 10000-tick untaxed refund to QQ.
+            assert_eq!(state.hand().rake_chips(), expected_rake);
+            assert_eq!(state.payoffs(&deal), [-100, -200, -400, expected_aa, expected_kk, -20000, 0, 0]);
+            check_settlement(&state, &deal);
+        }
+    }
+
+    #[test]
     fn calls_checks_reveal_streets_and_charge_one_hand_fee() {
         let deal = Deal::random(&mut sha_cards::Rng::new(200));
         let mut s = State::from_deal(&GameConfig::default(), &deal);

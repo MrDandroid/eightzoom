@@ -21,7 +21,7 @@ def gib(value):
 
 class FixedCampaignPane(ttk.Frame):
     def __init__(self, parent, campaign, threads=0, *, title='固定 200BB 自我对弈训练',
-                 start_block_reason=None):
+                 start_block_reason=None, rake_text='抽水 5%，封顶 10BB'):
         super().__init__(parent,padding=24)
         self.campaign = campaign
         self.start_block_reason = start_block_reason
@@ -43,7 +43,7 @@ class FixedCampaignPane(ttk.Frame):
 
         self.title_label = ttk.Label(self,text=title,style='Title.TLabel')
         self.title_label.pack(anchor='w')
-        ttk.Label(self,text='8 人桌  ·  1/2/4 活 Straddle  ·  无 Ante  ·  抽水 5%，封顶 10BB').pack(anchor='w',pady=(2,16))
+        ttk.Label(self,text=f'8 人桌  ·  1/2/4 活 Straddle  ·  无 Ante  ·  {rake_text}').pack(anchor='w',pady=(2,16))
         self.target_label = ttk.Label(self,textvariable=self.target_text)
         self.target_label.pack(anchor='w')
         controls = ttk.Frame(self)
