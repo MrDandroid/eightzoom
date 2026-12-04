@@ -7,9 +7,11 @@ pub const FORMAT:&str="zoom8-mixed-depth-v1";
 pub const SAMPLER:&str="iid-seat-uniform-ticks-10000-60000-splitmix64-v1";
 pub const REPRESENTATION:&str="public-position-short-mask-active-stakes-menu-v1";
 pub const FORMAT_V2:&str="zoom8-mixed-depth-v2";
+pub const FORMAT_V3:&str="zoom8-mixed-depth-v3";
 pub const FORMAT_FIXED200:&str="zoom8-fixed-200bb-compact-v2";
 pub const REPRESENTATION_V2:&str="coarse-position-price-effective-spr-menu-v2";
-pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2) }
+pub const REPRESENTATION_V3:&str="coarse-v2-postflop-eligible-call-price-5pct-v3";
+pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2|FORMAT_V3) }
 pub const MIN_TICKS:u32=10_000;
 pub const MAX_TICKS:u32=60_000;
 
@@ -137,6 +139,24 @@ pub fn coarse_history_key(state:&State,_hist:&HistKey,sizing:&BetSizing)->u64 {
     let public=[state.street().idx() as u8,live,position,depth,spr,price,u8::from(any_allin),pressure];
     public.into_iter().chain(menu_schema(state,sizing)).fold(0x4190365d589cf037,
         |key,byte|(key^u64::from(byte)).wrapping_mul(0x100000001b3))
+}
+
+/// Refine postflop paid decisions by the gross pot odds a call buys at this instant.
+/// Include folded players' contributions, but exclude chips beyond the caller's
+/// maximum eligibility. Future betting and rake are handled by the rollout/settlement.
+pub fn price_history_key(state:&State,hist:&HistKey,sizing:&BetSizing)->u64 {
+    let base = coarse_history_key(state, hist, sizing);
+    let hand = state.hand();
+    let actor = hand.to_act();
+    let cost = hand.to_call().min(hand.stack(actor));
+    if state.street() == Street::Preflop || cost == 0 { return base; }
+    let ceiling = hand.hand_commit(actor) + cost;
+    let prior_eligible: u64 = (0..8)
+        .map(|seat| u64::from(hand.hand_commit(seat).min(ceiling)))
+        .sum();
+    let cost = u64::from(cost);
+    let price_band = 20 * cost / (prior_eligible + cost);
+    (base ^ price_band).wrapping_mul(0x100000001b3)
 }
 
 #[cfg(test)]

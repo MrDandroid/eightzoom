@@ -20,7 +20,8 @@ else:
 GIB = 1024**3
 MIN_RAM, MIN_DISK = 4*GIB, 50*GIB
 PROFILE = 'zoom8-mixed-depth-v1'
-PROFILES = {'v1': PROFILE, 'v2':'zoom8-mixed-depth-v2','fixed200':'zoom8-fixed-200bb-compact-v2'}
+PROFILES = {'v1': PROFILE, 'v2':'zoom8-mixed-depth-v2', 'v3':'zoom8-mixed-depth-v3',
+            'fixed200':'zoom8-fixed-200bb-compact-v2'}
 BUNDLE = Path(__file__).resolve().parent.parent
 SUFFIX = '.exe' if os.name == 'nt' else ''
 
@@ -111,7 +112,8 @@ def train(a):
         raise ValueError('本任务的 STOP 标记已设置')
     profile=PROFILES[a.profile]
     if not setup.exists():
-        initializer={'v1':'init-mixed','v2':'init-mixed-v2','fixed200':'init-fixed200-v2'}[a.profile]
+        initializer={'v1':'init-mixed','v2':'init-mixed-v2','v3':'init-mixed-v3',
+                     'fixed200':'init-fixed200-v2'}[a.profile]
         subprocess.run([a.trainer,initializer,setup,a.buckets,str(a.seed),str(a.planned),
                         str(plan['threads']),str(plan['store_gb'])],check=True)
     config = validated_config(setup,profile)

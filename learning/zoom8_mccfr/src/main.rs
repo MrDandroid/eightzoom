@@ -222,6 +222,7 @@ fn mixed_profile()->serde_json::Value {
 fn profile_for(format:&str)->serde_json::Value {
     let mut profile=mixed_profile();
     if compact_v2(format) {profile["representation"]=json!(mixed::REPRESENTATION_V2);}
+    if format==mixed::FORMAT_V3 {profile["representation"]=json!(mixed::REPRESENTATION_V3);}
     if format==mixed::FORMAT_FIXED200 {
         profile["sampler"]=json!("fixed-200bb-eight-seats-v1");
         profile["min_ticks"]=json!(40000);
@@ -231,15 +232,25 @@ fn profile_for(format:&str)->serde_json::Value {
     }
     profile
 }
-struct PublicProfile { varying:bool, compact:bool }
+struct PublicProfile {
+    varying: bool,
+    public_key: fn(&zoom8_mccfr::game::State,&zoom8_mccfr::game::HistKey,&BetSizing)->u64,
+}
 impl PublicProfile {
-    fn new(format:&str)->Self {Self{varying:mixed::supported(format),compact:compact_v2(format)}}
+    fn new(format:&str)->Self {
+        let public_key = match format {
+            mixed::FORMAT_V3 => mixed::price_history_key,
+            mixed::FORMAT_V2 | mixed::FORMAT_FIXED200 => mixed::coarse_history_key,
+            mixed::FORMAT => mixed::history_key,
+            _ => |_: &zoom8_mccfr::game::State, h: &zoom8_mccfr::game::HistKey, _: &BetSizing| h.key(),
+        };
+        Self {varying:mixed::supported(format), public_key}
+    }
     fn root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {
         zoom8_mccfr::game::State::new(&GameConfig{stacks:profile_stacks(game,self.varying,seed,t),..game.clone()})
     }
     fn key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {
-        if self.compact {mixed::coarse_history_key(s,h,z)}
-        else if self.varying {mixed::history_key(s,h,z)}else{h.key()}
+        (self.public_key)(s,h,z)
     }
 }
 struct Tables {cards:BucketTables,public:PublicProfile,stop_file:Option<PathBuf>}
@@ -670,7 +681,7 @@ fn main() {
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
-                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2],
+                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
         Some("init") => {
@@ -686,9 +697,10 @@ fn main() {
             };
             write_new(Path::new(&args[1]), &config);
         }
-        Some("init-mixed")|Some("init-mixed-v2")|Some("init-fixed200-v2")=>{
+        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-fixed200-v2")=>{
             let format=match args[0].as_str(){
-                "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,_=>mixed::FORMAT
+                "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,
+                "init-mixed-v3"=>mixed::FORMAT_V3,_=>mixed::FORMAT
             };
             assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
             // Reading a known file does not require directory-handle privileges on Windows.

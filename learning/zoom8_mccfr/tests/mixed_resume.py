@@ -71,13 +71,14 @@ def run(exe, buckets, dest,variant):
     cap=invoke("capabilities",["capabilities"])
     assert cap["mixed_depth_format"]=="zoom8-mixed-depth-v1"
     horizon=256
-    seed={1:719,2:720,3:721}[variant]
-    profile="zoom8-fixed-200bb-compact-v2" if variant==3 else f"zoom8-mixed-depth-v{variant}"
-    if variant==2:
+    seed={1:719,2:720,3:721,4:722}[variant]
+    profile={1:"zoom8-mixed-depth-v1",2:"zoom8-mixed-depth-v2",3:"zoom8-fixed-200bb-compact-v2",
+             4:"zoom8-mixed-depth-v3"}[variant]
+    if variant in (2,4):
         assert profile in cap["mixed_depth_formats"]
     if variant==3:
         assert profile in cap["fixed_depth_formats"]
-    cmd={1:"init-mixed",2:"init-mixed-v2",3:"init-fixed200-v2"}[variant]
+    cmd={1:"init-mixed",2:"init-mixed-v2",3:"init-fixed200-v2",4:"init-mixed-v3"}[variant]
     invoke("init",[cmd,config,buckets,seed,horizon,1,0.08])
     if variant==3:
         assert read(config)["game"]["stacks"]==[40000]*8
@@ -140,6 +141,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ["exe","buckets","new_output"]:
         parser.add_argument(name,type=Path)
-    parser.add_argument("--variant",type=int,choices=[1,2,3],default=1)
+    parser.add_argument("--variant",type=int,choices=[1,2,3,4],default=1)
     args=parser.parse_args()
     run(args.exe.resolve(),args.buckets.resolve(),args.new_output.resolve(),args.variant)
