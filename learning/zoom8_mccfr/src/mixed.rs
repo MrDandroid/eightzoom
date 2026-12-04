@@ -7,6 +7,7 @@ pub const FORMAT:&str="zoom8-mixed-depth-v1";
 pub const SAMPLER:&str="iid-seat-uniform-ticks-10000-60000-splitmix64-v1";
 pub const REPRESENTATION:&str="public-position-short-mask-active-stakes-menu-v1";
 pub const FORMAT_V2:&str="zoom8-mixed-depth-v2";
+pub const FORMAT_FIXED200:&str="zoom8-fixed-200bb-compact-v2";
 pub const REPRESENTATION_V2:&str="coarse-position-price-effective-spr-menu-v2";
 pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2) }
 pub const MIN_TICKS:u32=10_000;

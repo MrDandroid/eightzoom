@@ -71,12 +71,16 @@ def run(exe, buckets, dest,variant):
     cap=invoke("capabilities",["capabilities"])
     assert cap["mixed_depth_format"]=="zoom8-mixed-depth-v1"
     horizon=256
-    seed=719 if variant==1 else 720
-    profile=f"zoom8-mixed-depth-v{variant}"
+    seed={1:719,2:720,3:721}[variant]
+    profile="zoom8-fixed-200bb-compact-v2" if variant==3 else f"zoom8-mixed-depth-v{variant}"
     if variant==2:
         assert profile in cap["mixed_depth_formats"]
-    cmd="init-mixed" if variant==1 else "init-mixed-v2"
+    if variant==3:
+        assert profile in cap["fixed_depth_formats"]
+    cmd={1:"init-mixed",2:"init-mixed-v2",3:"init-fixed200-v2"}[variant]
     invoke("init",[cmd,config,buckets,seed,horizon,1,0.08])
+    if variant==3:
+        assert read(config)["game"]["stacks"]==[40000]*8
     full=dest/"continuous"
     partial=dest/"stopped"
     moved=dest/"copied-and-resumed"
@@ -100,6 +104,12 @@ def run(exe, buckets, dest,variant):
     moved_marker=read(moved/check/"complete.json")
     assert full_marker["last_layout_ticks"]==moved_marker["last_layout_ticks"]
     assert full_marker["next_layout_ticks"]==moved_marker["next_layout_ticks"]
+    if variant==3:
+        for run_dir in (full,moved,partial):
+            for proof in run_dir.glob("checkpoint-*/complete.json"):
+                m=read(proof)
+                assert m["last_layout_ticks"]==m["next_layout_ticks"]==[40000]*8
+                assert m["mixed_depth"]["sampler"]=="fixed-200bb-eight-seats-v1"
     for f in ["blueprint.bin","snapshots.sum"]:
         assert sha(full/check/f)==sha(moved/check/f), f
     for name,src in [("full",full),("resumed",moved)]:
@@ -130,6 +140,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ["exe","buckets","new_output"]:
         parser.add_argument(name,type=Path)
-    parser.add_argument("--variant",type=int,choices=[1,2],default=1)
+    parser.add_argument("--variant",type=int,choices=[1,2,3],default=1)
     args=parser.parse_args()
     run(args.exe.resolve(),args.buckets.resolve(),args.new_output.resolve(),args.variant)

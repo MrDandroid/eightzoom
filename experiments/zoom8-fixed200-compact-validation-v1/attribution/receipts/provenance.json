@@ -1,0 +1,82 @@
+{
+  "protocol_sha256": "2cb3051dd14a27c35f80082b8ecbc6d50facbe2ab7227f1cf5eb42acdf028c48",
+  "deck_seed": 1182754814960962566,
+  "unique_new_deal_rng_inputs": 17408,
+  "archived_fixed_schedules": {
+    "20261202": 1,
+    "87654321": 16,
+    "202611260501": 1024,
+    "202611260701": 128,
+    "202611260702": 2048,
+    "202611260703": 2048,
+    "202611260704": 16,
+    "202611261300": 256,
+    "202611261301": 8192,
+    "202611261401": 128,
+    "202611261402": 16,
+    "202611261601": 256,
+    "202611261602": 8192,
+    "202611261701": 256,
+    "202611261702": 8192,
+    "202611261801": 256,
+    "202611261802": 11264,
+    "202611262201": 256,
+    "202611262202": 8192,
+    "202611270429": 8192,
+    "3754743137730141461": 1024,
+    "4752006954444339622": 17408,
+    "4778403065257416241": 8192,
+    "5249295884322332785": 65536,
+    "6964917085600569836": 17408,
+    "17424426724338796842": 17408,
+    "15413238842335260825": 17408,
+    "12404458509353258396": 8192
+  },
+  "archived_clusters_checked": 211505,
+  "common_shuffle_rng_inputs": 0,
+  "scope": "Every deal RNG input on the enumerated archived fixed-stack evaluation schedules. Training did not retain an exhaustive list of generated card permutations.",
+  "legacy_models": {
+    "old-500000-11": {
+      "manifest_sha256": "610ece2842fd9ab9aa7a93f614c02e4ebbd3adc3e8b1a22859378a686e6c763a",
+      "verified_temporal_archive_sha256": "6aa17602d64ed238ad325d4118b79ca2935cf1d64be21f3247d864fcf6d5b9f7",
+      "preflop_frames": 500,
+      "post_sha256_bound_to_native_reader": "be30047f23c58f4f55a4ba3b60c5072c3c8891430a129c18807012125f3db83f",
+      "sidecar_sha256": "b2a104e6b0f1ef2360e645f30b2ee07c17099918cc1f91a44335a880c9b332aa"
+    },
+    "old-1000000-11": {
+      "manifest_sha256": "52d7520cde83379525300f2f8ca73693df34d25cc0608aece20ceb50af8ca920",
+      "verified_temporal_archive_sha256": "4fa63b6bf34d0d0cde523cff211ede41a14973e40701725333ab80b2943c442c",
+      "preflop_frames": 1000,
+      "post_sha256_bound_to_native_reader": "4c8dff653e17122fa525c10f8b72014fb8a3f490de87d56b0d79d239ce2216c6",
+      "sidecar_sha256": "506f73bf66e071987d4e74c4a65971bb3ed94befc6a62cecdffb812d4d572b5f"
+    },
+    "old-500000-22": {
+      "manifest_sha256": "7f1f4f812e3a5151d21abc89947969958b10e41d27079d81952dcbf412806c65",
+      "verified_temporal_archive_sha256": "ecd99987687bd6ac313f333eec93314e0863955ed8b6fefc511133be404c4aa1",
+      "preflop_frames": 500,
+      "post_sha256_bound_to_native_reader": "6fceca6c810924443d1ffb846460e8a4eaeb8f8447ec00927bb7c1cfa9c896b7",
+      "sidecar_sha256": "a293302487270cba25cca03420acd22c19c05caf202ce23861ad5c614acb4722"
+    },
+    "old-1000000-22": {
+      "manifest_sha256": "028834e6746ccbae1487be332f92a23b1de72f434ee4b8b349852f9c3f057eb3",
+      "verified_temporal_archive_sha256": "598e1cc29b5fd324f50b1309e3aa7a7d9c84d70250377ee61c432de9eff69d01",
+      "preflop_frames": 1000,
+      "post_sha256_bound_to_native_reader": "0490e3458375aa28a8a18661fd169a0bab434f3e8b0fdc46918ed6f6991e61bd",
+      "sidecar_sha256": "a3439e80462c85d90b8691f16f33eba0ce49d92bd46c2781fd2ffea5e7fadd22"
+    },
+    "old-500000-33": {
+      "manifest_sha256": "97f9668d23ff7699f19a90ff390187ab674272ad8072fd2b83049fbbe29021f6",
+      "verified_temporal_archive_sha256": "8895abc813720f1c2712c99f144c4f0eb33c19afda84eb3bf574dc1ade66e400",
+      "preflop_frames": 500,
+      "post_sha256_bound_to_native_reader": "b92e65e36959d440b5d89a5fb736860f2f1d1321679cc3f9f1d0c13662dc9578",
+      "sidecar_sha256": "667441e030292dce545bfae65ff567eed2f6ab82ea27188fa41eb850e6c92629"
+    },
+    "old-1000000-33": {
+      "manifest_sha256": "a8aa6fdae4d2adf0c8351123176938bb394c46b9086064e8b39db9afd2141f7b",
+      "verified_temporal_archive_sha256": "b3b5ba054f6432c0ccec401fa646dc50224f07860341b84e1ea6144b11553eb1",
+      "preflop_frames": 1000,
+      "post_sha256_bound_to_native_reader": "39b458946c195fe44cd7e8531b04d352d6963dc8c72c3567db8d388504a030b2",
+      "sidecar_sha256": "9876b11ee92dbe3faa5bcc38f3be8762a1b614935e22e35a51cd97ef70f33fca"
+    }
+  }
+}

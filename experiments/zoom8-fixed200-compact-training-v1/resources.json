@@ -1,0 +1,379 @@
+{
+  "inputs": {
+    "profile": "zoom8-fixed-200bb-compact-v2",
+    "protocol_sha256": "2cb3051dd14a27c35f80082b8ecbc6d50facbe2ab7227f1cf5eb42acdf028c48",
+    "training": {
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "average_checkpoints": [
+        500000,
+        1000000
+      ],
+      "horizon": 1000000,
+      "threads": 20,
+      "store_gb": 6
+    },
+    "trainer_sha256": "5ae6de8cb884ad4c9bdb35dbd2f0d9bfbd8a76b53d1d518b95c44da0b825540a",
+    "bucket_hashes": {
+      "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+      "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+      "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+      "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+    },
+    "engineering_sha256": "aa87799328914948b2a5622fec270094f69a117afc4dcf807a46275dc00611e0"
+  },
+  "bind_sha256": "981334ff5accaef00616c95cdb5c980cfdfdc3a893a4ecb776192b885ae7ee93",
+  "seeds": {
+    "11": {
+      "early": {
+        "session": {
+          "profile": "zoom8-fixed-200bb-compact-v2",
+          "seed": 11,
+          "planned": 1000000,
+          "requested": 500000,
+          "initial": 0,
+          "iteration": 500000,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 22.875,
+          "cpu_seconds": 410.109375,
+          "peak_rss_bytes": 2675265536,
+          "min_available_ram_bytes": 22686830592,
+          "min_free_disk_bytes": 927987773440,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-bab928656bd9.log",
+          "finished_utc": "2026-12-04T05:04:13.740099+00:00"
+        },
+        "nodes": 459212743,
+        "visits": [
+          105353747,
+          85137204,
+          114989563,
+          153732229
+        ],
+        "rows": 129126,
+        "slots": 502390,
+        "average_counts": {
+          "preflop": {
+            "average_empty": 8274,
+            "average_nonempty": 24075,
+            "current_positive_fallback": 0,
+            "infosets": 32349,
+            "phi_nonempty": 24075,
+            "snapshot_nonempty": 0,
+            "uniform_empty": 8274
+          },
+          "postflop": {
+            "average_empty": 0,
+            "average_nonempty": 96777,
+            "current_positive_fallback": 0,
+            "infosets": 96777,
+            "phi_nonempty": 0,
+            "snapshot_nonempty": 96777,
+            "uniform_empty": 0
+          }
+        },
+        "policy_bytes": 4333852,
+        "policy_sha256": "d6d877acc2a9ec85d757cac4b0ab910490684707076721bced6454415515dad5",
+        "checkpoint_sha256": "9ab8f02d163cd65bad081ede80862689a40ed84ee7ab75b86e0c0ad3ec5445d8",
+        "snapshot_count": 32,
+        "average_trigger_calls_stage": 38744,
+        "config_sha256": "36983a3c655facce73386849d7d4c8aefdd883e5618849becd49396d5bde5380",
+        "marker_sha256": "2751055b953e6b059e39c4ff0c9b4a5c31558b1eaa52228ed6427c30d039d605"
+      },
+      "late": {
+        "session": {
+          "profile": "zoom8-fixed-200bb-compact-v2",
+          "seed": 11,
+          "planned": 1000000,
+          "requested": 1000000,
+          "initial": 500000,
+          "iteration": 1000000,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 24.125,
+          "cpu_seconds": 439.125,
+          "peak_rss_bytes": 2683719680,
+          "min_available_ram_bytes": 22891741184,
+          "min_free_disk_bytes": 927972057088,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-f90462c64e11.log",
+          "finished_utc": "2026-12-04T05:04:38.144862+00:00"
+        },
+        "nodes": 535442118,
+        "visits": [
+          98267653,
+          83860732,
+          138981080,
+          214332653
+        ],
+        "rows": 132123,
+        "slots": 512953,
+        "average_counts": {
+          "preflop": {
+            "average_empty": 7990,
+            "average_nonempty": 24640,
+            "current_positive_fallback": 0,
+            "infosets": 32630,
+            "phi_nonempty": 24640,
+            "snapshot_nonempty": 0,
+            "uniform_empty": 7990
+          },
+          "postflop": {
+            "average_empty": 0,
+            "average_nonempty": 99493,
+            "current_positive_fallback": 0,
+            "infosets": 99493,
+            "phi_nonempty": 0,
+            "snapshot_nonempty": 99493,
+            "uniform_empty": 0
+          }
+        },
+        "policy_bytes": 4430050,
+        "policy_sha256": "d8e81c4ac234ed8989e35cc838a551c3c01019dfe4612124985af1cc98ae8251",
+        "checkpoint_sha256": "1b259cdb7f5c608bca74cf7c49899a9a297af23c57ad8beb7a5af46e5c83000a",
+        "snapshot_count": 64,
+        "average_trigger_calls_stage": 40000,
+        "config_sha256": "36983a3c655facce73386849d7d4c8aefdd883e5618849becd49396d5bde5380",
+        "marker_sha256": "afe0fe12e8cce5a2bda907fecbac7bbb119189495bf8c1514c4ae582b720aa26"
+      }
+    },
+    "22": {
+      "early": {
+        "session": {
+          "profile": "zoom8-fixed-200bb-compact-v2",
+          "seed": 22,
+          "planned": 1000000,
+          "requested": 500000,
+          "initial": 0,
+          "iteration": 500000,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 24.68700000003446,
+          "cpu_seconds": 445.546875,
+          "peak_rss_bytes": 2673180672,
+          "min_available_ram_bytes": 22660444160,
+          "min_free_disk_bytes": 927941480448,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-3f890eca1d54.log",
+          "finished_utc": "2026-12-04T05:05:03.261444+00:00"
+        },
+        "nodes": 461854531,
+        "visits": [
+          105666111,
+          85175026,
+          116368138,
+          154645256
+        ],
+        "rows": 129149,
+        "slots": 502301,
+        "average_counts": {
+          "preflop": {
+            "average_empty": 8289,
+            "average_nonempty": 23996,
+            "current_positive_fallback": 0,
+            "infosets": 32285,
+            "phi_nonempty": 23996,
+            "snapshot_nonempty": 0,
+            "uniform_empty": 8289
+          },
+          "postflop": {
+            "average_empty": 0,
+            "average_nonempty": 96864,
+            "current_positive_fallback": 0,
+            "infosets": 96864,
+            "phi_nonempty": 0,
+            "snapshot_nonempty": 96864,
+            "uniform_empty": 0
+          }
+        },
+        "policy_bytes": 4333910,
+        "policy_sha256": "a89a4967f4d923f4c82af5b2e687a4d2ccdadea8c8216ae4626258de0cb6e224",
+        "checkpoint_sha256": "85227ef3b3de053fadeab511912508322d2813ea10183a54a1ab4ac749ce8cfc",
+        "snapshot_count": 32,
+        "average_trigger_calls_stage": 38744,
+        "config_sha256": "adf52ebf974c1d996c2c18fb6ddb7f89dd36c4cc7bfac7cbb200fcf6cef5b9e9",
+        "marker_sha256": "ea15341ee272a1da46f67b6144c4f81cff8ed6a3a232d24adfdd1842756b74e4"
+      },
+      "late": {
+        "session": {
+          "profile": "zoom8-fixed-200bb-compact-v2",
+          "seed": 22,
+          "planned": 1000000,
+          "requested": 1000000,
+          "initial": 500000,
+          "iteration": 1000000,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 24.76600000000326,
+          "cpu_seconds": 442.0,
+          "peak_rss_bytes": 2685063168,
+          "min_available_ram_bytes": 22523998208,
+          "min_free_disk_bytes": 927925694464,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-7f041ff5112c.log",
+          "finished_utc": "2026-12-04T05:05:28.312939+00:00"
+        },
+        "nodes": 554146485,
+        "visits": [
+          99408615,
+          87492302,
+          143588918,
+          223656650
+        ],
+        "rows": 132239,
+        "slots": 513274,
+        "average_counts": {
+          "preflop": {
+            "average_empty": 7903,
+            "average_nonempty": 24659,
+            "current_positive_fallback": 0,
+            "infosets": 32562,
+            "phi_nonempty": 24659,
+            "snapshot_nonempty": 0,
+            "uniform_empty": 7903
+          },
+          "postflop": {
+            "average_empty": 0,
+            "average_nonempty": 99677,
+            "current_positive_fallback": 0,
+            "infosets": 99677,
+            "phi_nonempty": 0,
+            "snapshot_nonempty": 99677,
+            "uniform_empty": 0
+          }
+        },
+        "policy_bytes": 4433422,
+        "policy_sha256": "c6dfcd80c7dd4eb2feac7e3d8699dc534e4556b871797934b4d4cc1f5c64f7c2",
+        "checkpoint_sha256": "5a72b5453dbc8e726ca1176d7c7cc53d85eb664f429680b14eef2a52c5d24f50",
+        "snapshot_count": 64,
+        "average_trigger_calls_stage": 40000,
+        "config_sha256": "adf52ebf974c1d996c2c18fb6ddb7f89dd36c4cc7bfac7cbb200fcf6cef5b9e9",
+        "marker_sha256": "94457ce94b5acc1c7057223cd177cbbc46890326e6ebb40a916611aaea92988c"
+      }
+    },
+    "33": {
+      "early": {
+        "session": {
+          "profile": "zoom8-fixed-200bb-compact-v2",
+          "seed": 33,
+          "planned": 1000000,
+          "requested": 500000,
+          "initial": 0,
+          "iteration": 500000,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 20.15700000000652,
+          "cpu_seconds": 346.65625,
+          "peak_rss_bytes": 2671058944,
+          "min_available_ram_bytes": 22417362944,
+          "min_free_disk_bytes": 927910174720,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-cbb878b59074.log",
+          "finished_utc": "2026-12-04T05:05:48.880548+00:00"
+        },
+        "nodes": 452877035,
+        "visits": [
+          104753939,
+          83554627,
+          113249233,
+          151319236
+        ],
+        "rows": 128365,
+        "slots": 498887,
+        "average_counts": {
+          "preflop": {
+            "average_empty": 8451,
+            "average_nonempty": 23657,
+            "current_positive_fallback": 0,
+            "infosets": 32108,
+            "phi_nonempty": 23657,
+            "snapshot_nonempty": 0,
+            "uniform_empty": 8451
+          },
+          "postflop": {
+            "average_empty": 0,
+            "average_nonempty": 96257,
+            "current_positive_fallback": 0,
+            "infosets": 96257,
+            "phi_nonempty": 0,
+            "snapshot_nonempty": 96257,
+            "uniform_empty": 0
+          }
+        },
+        "policy_bytes": 4306142,
+        "policy_sha256": "6dd0a9d864d7ac340b3d437b453099d680394c72cc4051b25c1caaef58c3a56e",
+        "checkpoint_sha256": "e9c036fd1b379a4c85e1d0680ecb86dd01a2ad5e2b718d65c023bd1a24d3c680",
+        "snapshot_count": 32,
+        "average_trigger_calls_stage": 38744,
+        "config_sha256": "241886a4566e94fd319585441cd6c3b191a87ed3d18a68e34e43512f0cd22cbf",
+        "marker_sha256": "a39fcbf48bd6ab6ab85aa8dd0a5e2629a77df469031872f5d03a86320b9ef4d8"
+      },
+      "late": {
+        "session": {
+          "profile": "zoom8-fixed-200bb-compact-v2",
+          "seed": 33,
+          "planned": 1000000,
+          "requested": 1000000,
+          "initial": 500000,
+          "iteration": 1000000,
+          "stop_reason": "target",
+          "exitcode": 0,
+          "wall_seconds": 26.625,
+          "cpu_seconds": 475.25,
+          "peak_rss_bytes": 2680516608,
+          "min_available_ram_bytes": 22453977088,
+          "min_free_disk_bytes": 927894503424,
+          "threads": 20,
+          "store_gb": 6.0,
+          "native_log": "native-6b1d560d7c7f.log",
+          "finished_utc": "2026-12-04T05:06:15.798882+00:00"
+        },
+        "nodes": 554172669,
+        "visits": [
+          98901967,
+          88865536,
+          144305389,
+          222099777
+        ],
+        "rows": 131185,
+        "slots": 508943,
+        "average_counts": {
+          "preflop": {
+            "average_empty": 8064,
+            "average_nonempty": 24314,
+            "current_positive_fallback": 0,
+            "infosets": 32378,
+            "phi_nonempty": 24314,
+            "snapshot_nonempty": 0,
+            "uniform_empty": 8064
+          },
+          "postflop": {
+            "average_empty": 0,
+            "average_nonempty": 98807,
+            "current_positive_fallback": 0,
+            "infosets": 98807,
+            "phi_nonempty": 0,
+            "snapshot_nonempty": 98807,
+            "uniform_empty": 0
+          }
+        },
+        "policy_bytes": 4397126,
+        "policy_sha256": "e21cdeea2703b53efecefbfe2069e5e797ab848aa3476e4f7d9ce6f3b80a42eb",
+        "checkpoint_sha256": "49d1c3261205ffad953f98d3079f0baed93864724603d286f5dd600081f06b75",
+        "snapshot_count": 64,
+        "average_trigger_calls_stage": 40000,
+        "config_sha256": "241886a4566e94fd319585441cd6c3b191a87ed3d18a68e34e43512f0cd22cbf",
+        "marker_sha256": "02842bc52fe46e25bd43043dac83ef54eb0cd105c9b6b9e5fec4d73e739ae3a0"
+      }
+    }
+  }
+}

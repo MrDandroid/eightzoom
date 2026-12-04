@@ -20,7 +20,7 @@ else:
 GIB = 1024**3
 MIN_RAM, MIN_DISK = 4*GIB, 50*GIB
 PROFILE = 'zoom8-mixed-depth-v1'
-PROFILES = {'v1': PROFILE, 'v2':'zoom8-mixed-depth-v2'}
+PROFILES = {'v1': PROFILE, 'v2':'zoom8-mixed-depth-v2','fixed200':'zoom8-fixed-200bb-compact-v2'}
 BUNDLE = Path(__file__).resolve().parent.parent
 SUFFIX = '.exe' if os.name == 'nt' else ''
 
@@ -87,10 +87,13 @@ def report(value):
 def validated_config(path, expected=None):
     c = json.loads(path.read_bytes())
     g, model = c['game'], c['mixed_depth']
+    fixed = c['format']==PROFILES['fixed200']
+    bounds=[40000,40000] if fixed else [10000,60000]
     if (c['format'] not in PROFILES.values() or (expected and c['format']!=expected)
         or [g['players'],g['sb'],g['bb'],g['rake_bps'],g['cap_bb'],g['rake_preflop']]
-        !=[8,100,200,500,10,False] or [model['min_ticks'],model['max_ticks']]!=[10000,60000]):
-        raise ValueError('训练配置与八席独立 50–300BB 规则不一致')
+        !=[8,100,200,500,10,False] or [model['min_ticks'],model['max_ticks']]!=bounds
+        or fixed and (g['stacks']!=[40000]*8 or model['sampler']!='fixed-200bb-eight-seats-v1')):
+        raise ValueError('训练配置与所选八人桌筹码规则不一致')
     return c
 
 
@@ -108,7 +111,7 @@ def train(a):
         raise ValueError('本任务的 STOP 标记已设置')
     profile=PROFILES[a.profile]
     if not setup.exists():
-        initializer='init-mixed' if a.profile=='v1' else 'init-mixed-v2'
+        initializer={'v1':'init-mixed','v2':'init-mixed-v2','fixed200':'init-fixed200-v2'}[a.profile]
         subprocess.run([a.trainer,initializer,setup,a.buckets,str(a.seed),str(a.planned),
                         str(plan['threads']),str(plan['store_gb'])],check=True)
     config = validated_config(setup,profile)

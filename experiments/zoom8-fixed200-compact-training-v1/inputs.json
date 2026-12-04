@@ -1,0 +1,26 @@
+{
+  "profile": "zoom8-fixed-200bb-compact-v2",
+  "protocol_sha256": "2cb3051dd14a27c35f80082b8ecbc6d50facbe2ab7227f1cf5eb42acdf028c48",
+  "training": {
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "average_checkpoints": [
+      500000,
+      1000000
+    ],
+    "horizon": 1000000,
+    "threads": 20,
+    "store_gb": 6
+  },
+  "trainer_sha256": "5ae6de8cb884ad4c9bdb35dbd2f0d9bfbd8a76b53d1d518b95c44da0b825540a",
+  "bucket_hashes": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "engineering_sha256": "aa87799328914948b2a5622fec270094f69a117afc4dcf807a46275dc00611e0"
+}

@@ -67,8 +67,8 @@ struct Config {
 impl Config {
     fn validate_training_profile(&self) -> Result<(), String> {
         self.game.validate()?;
-        if mixed::supported(&self.format) {
-            if self.game != mixed_game() || self.sizing!=BetSizing::default()
+        if versioned_profile(&self.format) {
+            if self.game != profile_game(&self.format) || self.sizing!=BetSizing::default()
                 || self.mixed_depth!=Some(profile_for(&self.format)) || !self.streamed_sparse_snapshots
                 || self.extra_average_interval.is_some() || self.resident_snapshots
                 || self.snapshot_every==0 || self.schedule.avg_after!=self.snapshot_every
@@ -126,10 +126,10 @@ impl RuntimeStore {
         config: &Config, threads: usize, budget_gb: f64,
         index_gb: Option<f64>, arena_gb: Option<f64>, index_guard_pct: usize,
     ) -> Result<Self, String> {
-        if threads == 0 || (!mixed::supported(&config.format) && threads > config.threads) {
+        if threads == 0 || (!versioned_profile(&config.format) && threads > config.threads) {
             return Err("ZOOM8_THREADS must be positive and at most the configured threads".into());
         }
-        if !budget_gb.is_finite() || budget_gb <= 0. || (!mixed::supported(&config.format) && budget_gb > config.memory_gb)
+        if !budget_gb.is_finite() || budget_gb <= 0. || (!versioned_profile(&config.format) && budget_gb > config.memory_gb)
             || budget_gb > isize::MAX as f64 / 1e9
         {
             return Err("ZOOM8_STORE_GB must be finite, positive, addressable, and at most configured memory_gb".into());
@@ -191,8 +191,21 @@ fn sync_data(path: &Path) {
     OpenOptions::new().read(true).write(true).open(path).unwrap().sync_all().unwrap();
 }
 
-fn mixed_game()->GameConfig {
-    GameConfig{stacks:[mixed::MIN_TICKS;8],cap_bb:10,..GameConfig::default()}
+fn versioned_profile(format:&str)->bool {
+    mixed::supported(format) || format==mixed::FORMAT_FIXED200
+}
+
+fn compact_v2(format:&str)->bool {
+    matches!(format,mixed::FORMAT_V2|mixed::FORMAT_FIXED200)
+}
+
+fn profile_game(format:&str)->GameConfig {
+    let ticks=if format==mixed::FORMAT_FIXED200 {40000} else {mixed::MIN_TICKS};
+    GameConfig{stacks:[ticks;8],cap_bb:10,..GameConfig::default()}
+}
+
+fn profile_stacks(game:&GameConfig,independent_depths:bool,seed:u64,iteration:u64)->[u32;8] {
+    if independent_depths {mixed::sample_stacks(seed,iteration)} else {game.stacks}
 }
 
 fn mixed_profile()->serde_json::Value {
@@ -208,19 +221,32 @@ fn mixed_profile()->serde_json::Value {
 
 fn profile_for(format:&str)->serde_json::Value {
     let mut profile=mixed_profile();
-    if format==mixed::FORMAT_V2 {profile["representation"]=json!(mixed::REPRESENTATION_V2);}
+    if compact_v2(format) {profile["representation"]=json!(mixed::REPRESENTATION_V2);}
+    if format==mixed::FORMAT_FIXED200 {
+        profile["sampler"]=json!("fixed-200bb-eight-seats-v1");
+        profile["min_ticks"]=json!(40000);
+        profile["max_ticks"]=json!(40000);
+        profile["root"]=json!("eight seats at 200 original BB for every traversal and preflop averaging pass");
+        profile["game_stacks"]=json!("eight configured starting stacks, each 40000 ticks");
+    }
     profile
 }
-struct Tables {cards:BucketTables,mixed:bool,coarse:bool,stop_file:Option<PathBuf>}
+struct PublicProfile { varying:bool, compact:bool }
+impl PublicProfile {
+    fn new(format:&str)->Self {Self{varying:mixed::supported(format),compact:compact_v2(format)}}
+    fn root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {
+        zoom8_mccfr::game::State::new(&GameConfig{stacks:profile_stacks(game,self.varying,seed,t),..game.clone()})
+    }
+    fn key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {
+        if self.compact {mixed::coarse_history_key(s,h,z)}
+        else if self.varying {mixed::history_key(s,h,z)}else{h.key()}
+    }
+}
+struct Tables {cards:BucketTables,public:PublicProfile,stop_file:Option<PathBuf>}
 impl Bucketer for Tables {
     fn stop_before_batch(&self)->bool {self.stop_file.as_ref().is_some_and(|p|p.exists())}
-    fn iteration_root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {
-        if self.mixed {mixed::root(game,seed,t)}else{zoom8_mccfr::game::State::new(game)}
-    }
-    fn history_key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {
-        if self.coarse {mixed::coarse_history_key(s,h,z)}
-        else if self.mixed {mixed::history_key(s,h,z)}else{h.key()}
-    }
+    fn iteration_root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {self.public.root(game,seed,t)}
+    fn history_key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {self.public.key(s,h,z)}
     fn bucket(&self, _street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
         self.cards.bucket(hole, board)
     }
@@ -297,7 +323,7 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
     verify_checkpoint(&checkpoint);
     let checkpoint = fs::canonicalize(&checkpoint).or_else(|_|std::path::absolute(&checkpoint)).unwrap();
     let marker: serde_json::Value = serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap();
-    if marker["rules"].as_str().is_some_and(mixed::supported) {
+    if marker["rules"].as_str().is_some_and(versioned_profile) {
         assert_eq!(mode,snapshot::ExportMode::AverageOrUniform,"mixed candidates require pure average export");
         assert_eq!(marker["mixed_depth"],profile_for(marker["rules"].as_str().unwrap()),"mixed checkpoint profile mismatch");
         let config_path=checkpoint.parent().unwrap().join("config.json");
@@ -328,7 +354,7 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
         },
         "counts_unit":"allocated infosets, not evaluation visits"
     });
-    if marker["rules"].as_str().is_some_and(mixed::supported) {
+    if marker["rules"].as_str().is_some_and(versioned_profile) {
         for field in ["rules","mixed_depth","config_sha256","bucket_hashes","seed"] {
             provenance[field]=marker[field].clone();
         }
@@ -363,8 +389,8 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
-    let is_mixed=mixed::supported(&config.format);
-    let buckets=if is_mixed {
+    let versioned=versioned_profile(&config.format);
+    let buckets=if versioned {
         std::env::var_os("ZOOM8_BUCKETS").map(PathBuf::from).unwrap_or_else(||config.buckets.clone())
     }else{config.buckets.clone()};
     assert_eq!(config.bucket_hashes, bucket_hashes(&buckets), "bucket artifacts changed");
@@ -372,7 +398,7 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
     assert!(config.snapshot_every > 0 && config.checkpoint_every > 0 && config.memory_gb > 0.);
     fs::create_dir_all(run).unwrap();
-    let _writer=if is_mixed {
+    let _writer=if versioned {
         let lock=OpenOptions::new().read(true).write(true).create(true).truncate(false)
             .open(run.join("mixed-train.lock")).unwrap();
         lock.try_lock().expect("another trainer is writing this run");
@@ -383,15 +409,15 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
         let original: Config = serde_json::from_reader(File::open(&saved_config).unwrap()).unwrap();
         assert_eq!(config, original, "resume profile/schedule must stay identical");
     } else {
-        if is_mixed {publish_marker(&saved_config,&config);}else{write_new(&saved_config, &config);}
+        if versioned {publish_marker(&saved_config,&config);}else{write_new(&saved_config, &config);}
     }
     rayon::ThreadPoolBuilder::new().num_threads(runtime.threads).build_global().unwrap();
-    let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),mixed:is_mixed,coarse:config.format==mixed::FORMAT_V2,
-        stop_file:if is_mixed {std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from)}else{None}};
+    let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),public:PublicProfile::new(&config.format),
+        stop_file:if versioned {std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from)}else{None}};
     let committed = latest(run);
     if let Some((_, path)) = &committed {
         verify_checkpoint(path);
-        if is_mixed {
+        if versioned {
             let marker:serde_json::Value=serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
             assert_eq!(marker["rules"],config.format);
             assert_eq!(marker["mixed_depth"],profile_for(&config.format));
@@ -404,8 +430,8 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     let blueprint_path = committed.as_ref().map(|(_, path)| path.join("blueprint.bin"));
     let store = runtime.load(blueprint_path.as_deref()).unwrap();
     let mut trainer = Trainer::with_store(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, store, config.seed);
-    trainer.atomic_regret_updates=is_mixed;
-    trainer.guard_average_count=is_mixed;
+    trainer.atomic_regret_updates=versioned;
+    trainer.guard_average_count=versioned;
     trainer.index_guard_pct = runtime.index_guard_pct;
     trainer.batch_size = config.batch_size;
     trainer.snapshot_every = config.snapshot_every;
@@ -616,13 +642,14 @@ impl<'a> TrainingCheckpoints<'a> {
             "runtime_index_guard_pct":runtime.index_guard_pct,
             "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
-        if mixed::supported(&config.format) {
+        if versioned_profile(&config.format) {
             progress["rules"]=json!(config.format);
             progress["mixed_depth"]=profile_for(&config.format);
             progress["config_sha256"]=json!(hash(&run.join("config.json")));
             progress["bucket_hashes"]=json!(config.bucket_hashes);
-            progress["last_layout_ticks"]=json!(mixed::sample_stacks(config.seed,iteration-1));
-            progress["next_layout_ticks"]=json!(mixed::sample_stacks(config.seed,iteration));
+            let varying=mixed::supported(&config.format);
+            progress["last_layout_ticks"]=json!(profile_stacks(&config.game,varying,config.seed,iteration-1));
+            progress["next_layout_ticks"]=json!(profile_stacks(&config.game,varying,config.seed,iteration));
             publish_marker(&checkpoint.join("complete.json"),&progress);
             #[cfg(unix)]
             File::open(run).unwrap().sync_all().unwrap();
@@ -643,7 +670,8 @@ fn main() {
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
-                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2]}));
+                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2],
+                "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
         Some("init") => {
             assert_eq!(args.len(), 3, "init CONFIG SEED");
@@ -658,8 +686,10 @@ fn main() {
             };
             write_new(Path::new(&args[1]), &config);
         }
-        Some("init-mixed")|Some("init-mixed-v2")=>{
-            let format=if args[0]=="init-mixed-v2" {mixed::FORMAT_V2}else{mixed::FORMAT};
+        Some("init-mixed")|Some("init-mixed-v2")|Some("init-fixed200-v2")=>{
+            let format=match args[0].as_str(){
+                "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,_=>mixed::FORMAT
+            };
             assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
             // Reading a known file does not require directory-handle privileges on Windows.
             // Its SHA256 supplies identity; only a cwd-independent path is needed here.
@@ -667,7 +697,7 @@ fn main() {
             let horizon=args[4].parse::<u64>().unwrap();
             assert!((2..=u64::MAX/16).contains(&horizon),"invalid mixed horizon");
             let fold=horizon.div_ceil(64);
-            let config=Config {format:format.into(),game:mixed_game(),sizing:BetSizing::default(),
+            let config=Config {format:format.into(),game:profile_game(format),sizing:BetSizing::default(),
                 seed:args[3].parse().unwrap(),planned_iterations:horizon,threads:args[5].parse().unwrap(),
                 memory_gb:args[6].parse().unwrap(),
                 schedule:ScheduleConfig{discount_interval:(horizon/1200).max(1),lcfr_until:horizon/28,
@@ -698,6 +728,38 @@ fn main() {
 #[cfg(test)]
 mod profile_tests {
     use super::*;
+    #[test]
+    fn fixed200_uses_all_configured_stacks_and_preserves_v2_public_keys() {
+        let format="zoom8-fixed-200bb-compact-v2";
+        let g=profile_game(format);
+        assert_eq!(g.stacks,[40000;8]);
+        assert_eq!(g.cap_bb,10);
+        let profile=profile_for(format);
+        assert_eq!(profile["sampler"],"fixed-200bb-eight-seats-v1");
+        assert_eq!(profile["representation"],mixed::REPRESENTATION_V2);
+        assert_eq!(profile["min_ticks"],40000);
+        assert_eq!(profile["max_ticks"],40000);
+        for seed in [0,11,22,33,u64::MAX] {
+            for it in [0,1,15625,500000,1000000] {
+                assert_eq!(profile_stacks(&g,false,seed,it),[40000;8]);
+                assert_eq!(profile_stacks(&g,true,seed,it),mixed::sample_stacks(seed,it));
+                let public=PublicProfile::new(format);
+                let state=public.root(&g,seed,it);
+                for seat in 0..8 {assert_eq!(state.hand().stack(seat)+state.hand().hand_commit(seat),40000);}
+                let hist=zoom8_mccfr::game::HistKey::new();
+                assert_eq!(public.key(&state,&hist,&BetSizing::default()),
+                           PublicProfile::new(mixed::FORMAT_V2).key(&state,&hist,&BetSizing::default()));
+            }
+        }
+        let mut cfg=legacy_config();
+        cfg.format=format.into();cfg.game=g;cfg.mixed_depth=Some(profile);
+        cfg.streamed_sparse_snapshots=true;cfg.snapshot_every=cfg.schedule.avg_after;
+        assert!(cfg.validate_training_profile().is_ok());
+        cfg.game.stacks[7]-=1;
+        assert!(cfg.validate_training_profile().is_err());
+        cfg.game.stacks[7]+=1;cfg.format=mixed::FORMAT_V2.into();
+        assert!(cfg.validate_training_profile().is_err());
+    }
     fn legacy_config() -> Config {
         serde_json::from_value(json!({
             "format":"zoom8-selfplay-config-v2","game":GameConfig::default(),"sizing":BetSizing::default(),
