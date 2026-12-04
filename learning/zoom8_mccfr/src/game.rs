@@ -153,9 +153,39 @@ impl State {
 /// Finite action abstraction; caps describe the abstract game, not production rules.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BetSizing {
+    #[serde(default, skip_serializing_if = "no_legacy_opens")]
     pub preflop_open_bb: [u32; 2],
     pub max_raises: [u8; 4],
     pub fractions: [[u32; 2]; 2],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub formal_menu: Option<FormalMenu>,
+}
+
+fn no_legacy_opens(opens: &[u32; 2]) -> bool {
+    *opens == [0, 0]
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FormalMenu {
+    pub preflop_open_to_half_bb: [u16; 5],
+    pub preflop_three_bet_pct: [u16; 3],
+    pub postflop_first_bet_pct: [u16; 4],
+}
+
+impl BetSizing {
+    pub fn formal_v4() -> Self {
+        Self {
+            preflop_open_bb: [0; 2],
+            // Three ordinary preflop raise levels; postflop has no menu limit.
+            max_raises: [3, u8::MAX, u8::MAX, u8::MAX],
+            fractions: [[1, 2], [1, 1]],
+            formal_menu: Some(FormalMenu {
+                preflop_open_to_half_bb: [8, 9, 10, 12, 16],
+                preflop_three_bet_pct: [50, 100, 150],
+                postflop_first_bet_pct: [33, 50, 75, 120],
+            }),
+        }
+    }
 }
 impl Default for BetSizing {
     fn default() -> Self {
@@ -163,6 +193,7 @@ impl Default for BetSizing {
             preflop_open_bb: [4, 6],
             max_raises: [3, 2, 2, 2],
             fractions: [[1, 2], [1, 1]],
+            formal_menu: None,
         }
     }
 }
@@ -210,6 +241,10 @@ pub fn abstract_actions(state: &State, sizing: &BetSizing, out: &mut ActionList)
     if state.is_terminal() {
         return;
     }
+    if let Some(menu) = &sizing.formal_menu {
+        formal_actions(state, sizing, menu, |action, _role| out.push(action));
+        return;
+    }
     let h = state.hand();
     if !h.can_check() {
         out.push(Action::Fold);
@@ -245,9 +280,137 @@ pub fn abstract_actions(state: &State, sizing: &BetSizing, out: &mut ActionList)
     }
 }
 
+/// Emit the play menu and its information-set labels from the same calculation.
+/// The label retains all proposals merged by a minimum-raise or stack clamp.
+pub(crate) fn formal_actions(
+    state: &State,
+    sizing: &BetSizing,
+    menu: &FormalMenu,
+    mut emit: impl FnMut(Action, u16),
+) {
+    let hand = state.hand();
+    if !hand.can_check() { emit(Action::Fold, 1); }
+    let call_role = if hand.can_check() { 2 }
+        else if hand.to_call() >= hand.stack(hand.to_act()) { 5 } else { 3 };
+    emit(Action::CheckCall, call_role);
+    let Some((min, max)) = hand.raise_bounds() else { return; };
+    let pot_after_call = u64::from(hand.pot()) + u64::from(hand.to_call().min(hand.stack(hand.to_act())));
+    let highest = u64::from(hand.current_bet());
+    let raise_to = |num: u64, den: u64| highest + (pot_after_call * num + den / 2) / den;
+
+    // Every frozen series is ascending. Distinct proposals resolving to the
+    // same chip amount occupy one action slot with all of their origin bits.
+    let mut last: Option<(u32, u16)> = None;
+    let mut proposal = |raw: u64, origin: u16| {
+        let amount = raw.clamp(u64::from(min), u64::from(max)) as u32;
+        let role = 4 | if amount == min { 8 } else { 0 }
+            | if amount == max { 16 } else { 0 } | origin;
+        if let Some((previous, flags)) = last.as_mut() {
+            if *previous == amount { *flags |= role; return; }
+            debug_assert!(*previous < amount);
+            emit(Action::RaiseTo(*previous), *flags);
+        }
+        last = Some((amount, role));
+    };
+    let street = state.street();
+    let depth = hand.n_raises();
+    if street != Street::Preflop || depth < sizing.max_raises[Street::Preflop.idx()] {
+        if street == Street::Preflop && depth == 0 {
+            for (i, &half_bb) in menu.preflop_open_to_half_bb.iter().enumerate() {
+                proposal((u64::from(hand.big_blind()) * u64::from(half_bb) + 1) / 2, 32 << i);
+            }
+        } else if depth == 0 || (street == Street::Preflop && depth == 1) {
+            let fractions: &[u16] = if depth == 0 { &menu.postflop_first_bet_pct }
+                else { &menu.preflop_three_bet_pct };
+            for (i, &percent) in fractions.iter().enumerate() {
+                proposal(raise_to(u64::from(percent), 100), 32 << i);
+            }
+        } else {
+            for (i, &[num, den]) in sizing.fractions.iter().enumerate() {
+                proposal(raise_to(u64::from(num), u64::from(den)), 32 << i);
+            }
+        }
+    }
+    // All-in remains available whenever the engine allows raising.
+    proposal(u64::from(max), 0);
+    if let Some((amount, flags)) = last { emit(Action::RaiseTo(amount), flags); }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn formal_raises(s: &State) -> Vec<u32> {
+        let mut list = ActionList::new();
+        abstract_actions(s, &BetSizing::formal_v4(), &mut list);
+        list.as_slice().iter().filter_map(|a| match a {
+            Action::RaiseTo(amount) => Some(*amount),
+            _ => None,
+        }).collect()
+    }
+
+    #[test]
+    fn formal_v4_preflop_opens_reraises_and_allin_only_depth() {
+        let mut s = State::new(&GameConfig::default());
+        assert_eq!(formal_raises(&s), [800, 900, 1000, 1200, 1600, 40_000]);
+        let mut limped = s.clone();
+        limped.apply(Action::CheckCall);
+        assert_eq!(formal_raises(&limped), formal_raises(&s));
+        s.apply(Action::RaiseTo(1200));
+        assert_eq!(formal_raises(&s), [2750, 4300, 5850, 40_000]);
+        s.apply(Action::RaiseTo(2750));
+        assert_eq!(formal_raises(&s), [6450, 10_150, 40_000]);
+        s.apply(Action::RaiseTo(6450));
+        assert_eq!(formal_raises(&s), [40_000]);
+    }
+
+    #[test]
+    fn formal_v4_three_streets_share_exact_percentages_and_price_basis() {
+        let cfg = GameConfig { stacks: [60_000; 8], ..GameConfig::default() };
+        let mut s = State::new(&cfg);
+        while s.street() == Street::Preflop { s.apply(Action::CheckCall); }
+        for street in [Street::Flop, Street::Turn, Street::River] {
+            assert_eq!(s.street(), street);
+            assert_eq!(s.hand().pot(), 3200);
+            assert_eq!(formal_raises(&s), [1056, 1600, 2400, 3840, 59_600]);
+            let mut paid = s.clone();
+            paid.apply(Action::RaiseTo(1056));
+            assert_eq!(formal_raises(&paid), [3712, 6368, 59_600]);
+            paid.apply(Action::RaiseTo(3712));
+            assert_eq!(formal_raises(&paid), [9552, 15392, 59_600]);
+            paid.apply(Action::RaiseTo(9552));
+            // Fourth aggression still has both ordinary raises and a separate jam.
+            assert_eq!(formal_raises(&paid), [23_088, 36_624, 59_600]);
+            paid.apply(Action::RaiseTo(23_088));
+            // On the fifth aggression the pot-sized raise exceeds the actor's stack.
+            assert_eq!(formal_raises(&paid), [54_936, 59_600]);
+            while !s.is_terminal() && s.street() == street { s.apply(Action::CheckCall); }
+        }
+    }
+
+    #[test]
+    fn formal_v4_rounds_half_ticks_and_merges_stack_clamps() {
+        // One short blind brings an extra odd number of ticks into the flop.
+        let mut cfg = GameConfig::default();
+        cfg.stacks[0] = 51;
+        let mut s = State::new(&cfg);
+        while s.street() == Street::Preflop { s.apply(Action::CheckCall); }
+        assert_eq!(s.hand().pot(), 2851);
+        assert_eq!(formal_raises(&s), [941, 1426, 2138, 3421, 39_600]);
+        cfg.stacks[3] = 950;
+        s = State::new(&cfg);
+        assert_eq!(formal_raises(&s), [800, 900, 950]);
+    }
+
+    #[test]
+    fn formal_v4_config_roundtrip_keeps_legacy_wire_shape() {
+        let legacy = r#"{"preflop_open_bb":[4,6],"max_raises":[3,2,2,2],"fractions":[[1,2],[1,1]]}"#;
+        assert_eq!(serde_json::to_string(&BetSizing::default()).unwrap(), legacy);
+        assert_eq!(serde_json::from_str::<BetSizing>(legacy).unwrap(), BetSizing::default());
+        let sizing = BetSizing::formal_v4();
+        let encoded = serde_json::to_string(&sizing).unwrap();
+        assert_eq!(serde_json::from_str::<BetSizing>(&encoded).unwrap(), sizing);
+    }
     #[test]
     fn production_straddle_actor_is_seat_three() {
         let s = State::new(&GameConfig::default());
@@ -390,7 +553,15 @@ mod tests {
 
     #[test]
     fn random_legal_menus_and_external_ranks_match_production_settlement() {
-        let sizing = BetSizing::default();
+        check_random_menu(&BetSizing::default());
+    }
+
+    #[test]
+    fn formal_v4_random_legal_menus_and_external_ranks_match_production_settlement() {
+        check_random_menu(&BetSizing::formal_v4());
+    }
+
+    fn check_random_menu(sizing: &BetSizing) {
         let mut rng = sha_cards::Rng::new(0x8324);
         for trial in 0..500 {
             let mut cfg = GameConfig::default();
@@ -403,7 +574,7 @@ mod tests {
             let mut steps = 0;
             while !real.is_terminal() {
                 let mut list = ActionList::new();
-                abstract_actions(&real, &sizing, &mut list);
+                abstract_actions(&real, sizing, &mut list);
                 assert!(!list.is_empty());
                 assert_eq!(
                     list.as_slice()

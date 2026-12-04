@@ -54,6 +54,8 @@ struct Config {
     buckets: PathBuf,
     bucket_hashes: std::collections::BTreeMap<String, String>,
     checkpoint_every: u64,
+    #[serde(default, skip_serializing_if = "zero_interval")]
+    checkpoint_seconds: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     extra_average_interval: Option<u64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -64,15 +66,41 @@ struct Config {
     mixed_depth:Option<serde_json::Value>,
 }
 
+const FORMAL_CHECKPOINT_SECONDS: u64 = 6 * 3600;
+fn zero_interval(value: &u64) -> bool { *value == 0 }
+
+/// SHARINGAN-2 maps an eight-day run to 11,520 paper minutes using integer division.
+fn formal_averaging(horizon: u64) -> (u64, u64) {
+    let iterations_per_minute = (horizon / 11_520).max(1);
+    (800 * iterations_per_minute, 200 * iterations_per_minute)
+}
+
 impl Config {
     fn validate_training_profile(&self) -> Result<(), String> {
         self.game.validate()?;
+        let formal = self.format == mixed::FORMAT_V4;
+        if !formal && self.sizing.formal_menu.is_some() {
+            return Err("formal betting menu requires its V4 infoset profile".into());
+        }
+        if !formal && self.checkpoint_seconds != 0 {
+            return Err("wall-clock checkpoint schedule requires the formal V4 profile".into());
+        }
         if versioned_profile(&self.format) {
-            if self.game != profile_game(&self.format) || self.sizing!=BetSizing::default()
-                || self.mixed_depth!=Some(profile_for(&self.format)) || !self.streamed_sparse_snapshots
+            let expected_menu = if formal { BetSizing::formal_v4() } else { BetSizing::default() };
+            let valid_schedule = if formal {
+                (2..=u64::MAX / 16).contains(&self.planned_iterations)
+                    && (self.schedule.avg_after, self.snapshot_every) == formal_averaging(self.planned_iterations)
+                    && self.schedule.strategy_interval == 10_000
+                    && self.checkpoint_every == 0 && self.checkpoint_seconds == FORMAL_CHECKPOINT_SECONDS
+                    && !self.streamed_sparse_snapshots
+            } else {
+                self.streamed_sparse_snapshots && self.snapshot_every > 0
+                    && self.schedule.avg_after == self.snapshot_every
+                    && self.planned_iterations / self.snapshot_every <= 255
+            };
+            if self.game != profile_game(&self.format) || self.sizing != expected_menu
+                || self.mixed_depth!=Some(profile_for(&self.format)) || !valid_schedule
                 || self.extra_average_interval.is_some() || self.resident_snapshots
-                || self.snapshot_every==0 || self.schedule.avg_after!=self.snapshot_every
-                || self.planned_iterations / self.snapshot_every>255
                 || self.threads==0 || self.memory_gb<=0. || !self.memory_gb.is_finite() {
                 return Err("invalid mixed-depth rule, sampler, key, schedule or runtime profile".into());
             }
@@ -171,15 +199,19 @@ impl RuntimeStore {
 }
 
 fn hash(path: &Path) -> String {
+    hash_file(path).unwrap()
+}
+
+fn hash_file(path: &Path) -> std::io::Result<String> {
     let mut context = ring::digest::Context::new(&ring::digest::SHA256);
-    let mut file = File::open(path).unwrap();
+    let mut file = File::open(path)?;
     let mut buffer = vec![0; 1 << 20];
     loop {
-        let count = file.read(&mut buffer).unwrap();
+        let count = file.read(&mut buffer)?;
         if count == 0 { break; }
         context.update(&buffer[..count]);
     }
-    context.finish().as_ref().iter().map(|b|format!("{b:02x}")).collect()
+    Ok(context.finish().as_ref().iter().map(|b|format!("{b:02x}")).collect())
 }
 
 fn bucket_hashes(directory: &Path) -> std::collections::BTreeMap<String, String> {
@@ -223,6 +255,7 @@ fn profile_for(format:&str)->serde_json::Value {
     let mut profile=mixed_profile();
     if compact_v2(format) {profile["representation"]=json!(mixed::REPRESENTATION_V2);}
     if format==mixed::FORMAT_V3 {profile["representation"]=json!(mixed::REPRESENTATION_V3);}
+    if format==mixed::FORMAT_V4 {profile["representation"]=json!(mixed::REPRESENTATION_V4);}
     if format==mixed::FORMAT_FIXED200 {
         profile["sampler"]=json!("fixed-200bb-eight-seats-v1");
         profile["min_ticks"]=json!(40000);
@@ -239,6 +272,7 @@ struct PublicProfile {
 impl PublicProfile {
     fn new(format:&str)->Self {
         let public_key = match format {
+            mixed::FORMAT_V4 => mixed::history_key_v4,
             mixed::FORMAT_V3 => mixed::price_history_key,
             mixed::FORMAT_V2 | mixed::FORMAT_FIXED200 => mixed::coarse_history_key,
             mixed::FORMAT => mixed::history_key,
@@ -295,11 +329,117 @@ fn latest(run: &Path) -> Option<(u64, PathBuf)> {
 
 fn verify_checkpoint(path: &Path) {
     let marker: serde_json::Value = serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
-    assert_eq!(marker["checkpoint_sha256"].as_str().unwrap(), hash(&path.join("blueprint.bin")), "checkpoint checksum mismatch");
-    match marker["snapshot_sha256"].as_str() {
-        Some(expected) => assert_eq!(expected, hash(&path.join("snapshots.sum")), "snapshot checksum mismatch"),
-        None => assert!(!path.join("snapshots.sum").exists(), "unexpected snapshot in committed bundle"),
+    verify_payload(path, &marker).unwrap();
+}
+
+fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()> {
+    use std::io::{Error, ErrorKind::InvalidData};
+    let blueprint = path.join("blueprint.bin");
+    let sums = path.join("snapshots.sum");
+    if !plain_entry(&blueprint, false)
+        || marker["checkpoint_sha256"].as_str() != Some(&hash_file(&blueprint)?) {
+        return Err(Error::new(InvalidData, "checkpoint checksum mismatch"));
     }
+    match marker["snapshot_sha256"].as_str() {
+        Some(expected) if !plain_entry(&sums, false) || expected != hash_file(&sums)? =>
+            Err(Error::new(InvalidData, "snapshot checksum mismatch")),
+        None if fs::symlink_metadata(sums).is_ok() =>
+            Err(Error::new(InvalidData, "unexpected snapshot in committed bundle")),
+        _ => Ok(()),
+    }
+}
+
+fn verify_formal_average(config: &Config, checkpoint: &Path, marker: &serde_json::Value) {
+    let iteration = marker["iteration"].as_u64().expect("missing V4 iteration");
+    let first = config.schedule.avg_after;
+    let step = config.snapshot_every;
+    let count = if iteration < first { 0 } else { 1 + (iteration - first) / step };
+    let last_fold = (count > 0).then(|| first + (count - 1) * step);
+    let sums = checkpoint.join("snapshots.sum");
+    let actual = if sums.exists() { snapshot::snapshot_count(&sums).unwrap() as u64 } else { 0 };
+    assert_eq!(marker["seed"].as_u64(), Some(config.seed), "incorrect formal seed");
+    assert_eq!(marker["bucket_hashes"], json!(config.bucket_hashes), "incorrect formal buckets");
+    assert_eq!(marker["last_snapshot_iteration"], json!(last_fold), "incorrect formal snapshot boundary");
+    assert_eq!(marker["snapshot_count"].as_u64(), Some(count), "incomplete formal snapshot schedule");
+    assert_eq!(actual, count, "missing or extra formal strategy sums");
+}
+/// Only the native V4 writer (under its job lock) rotates its own complete bundles.
+/// Keep the latest two generations. Never recursively delete or follow links, and
+/// leave directories containing user files, archived models or unrelated metadata alone.
+fn prune_formal_checkpoints(run: &Path, committed: &serde_json::Value) {
+    if let Err(error) = rotate_formal_checkpoints(run, committed) {
+        eprintln!("V4 checkpoint saved, but old generations could not be rotated: {error}");
+    }
+}
+
+const ROTATION_LOCK: &str = ".v4-checkpoint-rotation.lock";
+
+fn plain_entry(path: &Path, directory: bool) -> bool {
+    let Ok(meta) = fs::symlink_metadata(path) else { return false; };
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if meta.file_attributes() & 0x400 != 0 { return false; }
+    }
+    if directory { meta.file_type().is_dir() } else { meta.file_type().is_file() }
+}
+
+fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::io::Result<()> {
+    let run = fs::canonicalize(run)?;
+    let rotation = OpenOptions::new().read(true).write(true).create(true).truncate(false)
+        .open(run.join(ROTATION_LOCK))?;
+    match rotation.try_lock() {
+        Ok(()) => {}
+        Err(std::fs::TryLockError::WouldBlock) => return Ok(()), // A concurrent export has pinned the bundles.
+        Err(std::fs::TryLockError::Error(error)) => return Err(error),
+    }
+    let mut complete = Vec::new();
+    let mut expired = Vec::new();
+    for entry in fs::read_dir(&run)? {
+        let entry = entry?;
+        let path = entry.path();
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue; };
+        let (pending, suffix) = if let Some(s) = name.strip_prefix("checkpoint-") { (false, s) }
+            else if let Some(s) = name.strip_prefix(".expired-checkpoint-") { (true, s) }
+            else { continue; };
+        let Ok(iteration) = suffix.parse::<u64>() else { continue; };
+        if suffix != iteration.to_string() || !plain_entry(&path, true)
+            || !plain_entry(&path.join("complete.json"), false) { continue; }
+        let marker: serde_json::Value = match serde_json::from_reader(File::open(path.join("complete.json"))?) {
+            Ok(m) => m, Err(_) => continue,
+        };
+        if marker["rules"] != mixed::FORMAT_V4 || marker["config_sha256"] != committed["config_sha256"]
+            || marker["seed"] != committed["seed"] || marker["iteration"].as_u64() != Some(iteration)
+            || iteration > committed["iteration"].as_u64().unwrap() { continue; }
+        if pending { expired.push(path); } else { complete.push((iteration, path, marker)); }
+    }
+    complete.sort_unstable_by_key(|(iteration, _, _)| *iteration);
+    let remove = complete.len().saturating_sub(2);
+    if remove > 0 {
+        let (_, previous, marker) = &complete[remove]; // The older of the two retained restore points.
+        verify_payload(previous, marker)?;
+    }
+    for (iteration, path, _) in complete.into_iter().take(remove) {
+        let mut owned = true;
+        for entry in fs::read_dir(&path)? {
+            let file = entry?;
+            if !plain_entry(&file.path(), false) || !matches!(file.file_name().to_str(),
+                Some("complete.json" | "blueprint.bin" | "snapshots.sum")) { owned = false; break; }
+        }
+        if !owned { continue; }
+        let pending = run.join(format!(".expired-checkpoint-{iteration}"));
+        if pending.exists() { continue; }
+        fs::rename(path, &pending)?;
+        expired.push(pending);
+    }
+    for path in expired {
+        for file in ["blueprint.bin", "snapshots.sum", "complete.json"] {
+            let target = path.join(file);
+            if plain_entry(&target, false) { fs::remove_file(target)?; }
+        }
+        fs::remove_dir(path)?;
+    }
+    Ok(())
 }
 
 fn export(run: &Path, output: &Path) {
@@ -330,6 +470,13 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
     assert!(fs::symlink_metadata(output).is_err(), "export output must be new");
     assert!(fs::symlink_metadata(&sidecar).is_err(), "export sidecar must be new");
     assert!(fs::symlink_metadata(&staging).is_err(), "export staging directory must be new");
+    let directory = if run.file_name().and_then(|n|n.to_str()).is_some_and(|s|s.starts_with("checkpoint-"))
+        { run.parent().unwrap() } else { run };
+    let _rotation_guard = match File::open(directory.join(ROTATION_LOCK)) {
+        Ok(lock) => { lock.lock_shared().expect("cannot pin checkpoints for export"); Some(lock) }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
+        Err(error) => panic!("cannot pin checkpoints for export: {error}"),
+    };
     let (iteration, checkpoint) = select_export_checkpoint(run);
     verify_checkpoint(&checkpoint);
     let checkpoint = fs::canonicalize(&checkpoint).or_else(|_|std::path::absolute(&checkpoint)).unwrap();
@@ -342,6 +489,7 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
         let saved:Config=serde_json::from_reader(File::open(&config_path).unwrap()).unwrap();
         saved.validate_training_profile().unwrap();
         assert_eq!(saved.format,marker["rules"].as_str().unwrap());
+        if saved.format == mixed::FORMAT_V4 { verify_formal_average(&saved, &checkpoint, &marker); }
     }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
     let store = io::load(&checkpoint.join("blueprint.bin"), 0, 0).unwrap();
@@ -407,7 +555,8 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
     assert_eq!(config.bucket_hashes, bucket_hashes(&buckets), "bucket artifacts changed");
     assert!(target <= config.planned_iterations && seconds > 0);
     assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
-    assert!(config.snapshot_every > 0 && config.checkpoint_every > 0 && config.memory_gb > 0.);
+    assert!(config.snapshot_every > 0 && (config.checkpoint_every > 0 || config.checkpoint_seconds > 0)
+            && config.memory_gb > 0.);
     fs::create_dir_all(run).unwrap();
     let _writer=if versioned {
         let lock=OpenOptions::new().read(true).write(true).create(true).truncate(false)
@@ -415,6 +564,10 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
         lock.try_lock().expect("another trainer is writing this run");
         Some(lock)
     }else{None};
+    if config.format == mixed::FORMAT_V4 {
+        OpenOptions::new().create(true).truncate(false).write(true)
+            .open(run.join(ROTATION_LOCK)).expect("cannot initialize V4 checkpoint rotation lock");
+    }
     let saved_config = run.join("config.json");
     if saved_config.exists() {
         let original: Config = serde_json::from_reader(File::open(&saved_config).unwrap()).unwrap();
@@ -434,6 +587,7 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
             assert_eq!(marker["mixed_depth"],profile_for(&config.format));
             assert_eq!(marker["config_sha256"].as_str(),Some(hash(&saved_config).as_str()));
             assert_eq!(marker["iteration"].as_u64(),committed.as_ref().map(|(i,_)|*i));
+            if config.format == mixed::FORMAT_V4 { verify_formal_average(&config, path, &marker); }
         }
     }
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
@@ -465,6 +619,8 @@ struct TrainingCheckpoints<'a> {
     committed_snapshot_count: usize,
     runtime: RuntimeStore,
     started: Instant,
+    last_save_at: Instant,
+    last_progress_at: Option<Instant>,
 }
 
 impl<'a> TrainingCheckpoints<'a> {
@@ -506,9 +662,11 @@ impl<'a> TrainingCheckpoints<'a> {
             }
             working
         });
+        let now = Instant::now();
         Self {
             config, run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
-            committed_snapshot_count: snapshot_count, runtime, started: Instant::now(),
+            committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
+            last_progress_at: None,
         }
     }
 
@@ -535,7 +693,7 @@ impl<'a> TrainingCheckpoints<'a> {
         });
         // A deadline can expire between callbacks and the next batch. Only publish
         // an observed batch if the trainer did not then run a discarded partial batch.
-        if self.sparse() && last_observed > self.last_committed
+        if (self.sparse() || self.config.format == mixed::FORMAT_V4) && last_observed > self.last_committed
             && trainer.iterations.load(Relaxed) == last_observed - start
         {
             self.save(trainer, last_observed, false);
@@ -558,7 +716,8 @@ impl<'a> TrainingCheckpoints<'a> {
     fn observe(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, target: u64) {
         let config = self.config;
         let sparse = self.sparse();
-        let fold = iteration >= config.schedule.avg_after && if sparse {
+        let formal = config.format == mixed::FORMAT_V4;
+        let fold = iteration >= config.schedule.avg_after && if sparse || formal {
             // Trainer::run lands exactly on these boundaries even when a resume
             // shifts ordinary callbacks. A full save may be many folds behind.
             (iteration == config.schedule.avg_after || iteration % config.snapshot_every == 0)
@@ -577,14 +736,19 @@ impl<'a> TrainingCheckpoints<'a> {
             self.last_fold = Some(iteration);
             self.snapshot_count += 1;
         }
-        let stopping = sparse && (trainer.store.is_full()
+        let stopping = (sparse || formal) && (trainer.store.is_full()
             || trainer.resource_halt.load(Relaxed)
+            || (formal && trainer.bucketer.stop_before_batch())
             || trainer.deadline.is_some_and(|deadline| Instant::now() >= deadline));
-        if (fold && !sparse) || iteration == target || stopping
-            || iteration / config.checkpoint_every != self.last_committed / config.checkpoint_every
-        {
-            self.save(trainer, iteration, fold && !sparse);
+        let regular_save = if formal {
+            self.last_save_at.elapsed() >= Duration::from_secs(config.checkpoint_seconds)
         } else {
+            iteration / config.checkpoint_every != self.last_committed / config.checkpoint_every
+        };
+        if (fold && !sparse) || iteration == target || stopping || regular_save {
+            self.save(trainer, iteration, fold && !sparse);
+        } else if !formal || self.last_progress_at.is_none_or(|last| last.elapsed() >= Duration::from_secs(2)) {
+            if formal { self.last_progress_at = Some(Instant::now()); }
             println!("{}", json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false,
                 "resident_snapshots":config.resident_snapshots,"streamed_sparse_snapshots":config.streamed_sparse_snapshots,
                 "snapshot_storage_mode":self.snapshot_storage_mode(),"snapshot_count":self.snapshot_count,
@@ -670,6 +834,10 @@ impl<'a> TrainingCheckpoints<'a> {
         self.previous = Some(checkpoint);
         self.last_committed = iteration;
         self.committed_snapshot_count = self.snapshot_count;
+        self.last_save_at = Instant::now();
+        if config.format == mixed::FORMAT_V4 {
+            prune_formal_checkpoints(run, &progress);
+        }
     }
 }
 
@@ -681,7 +849,7 @@ fn main() {
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
-                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3],
+                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
         Some("init") => {
@@ -692,15 +860,15 @@ fn main() {
                 schedule: ScheduleConfig {discount_interval:1000,lcfr_until:10000,prune_after:5000,
                     prune_prob:0.95,prune_threshold:-300_000_000,strategy_interval:1000,avg_after:10000},
                 snapshot_every:10000,batch_size:1000,buckets:PathBuf::from("E:/eightzoom-real-v1-20261124/buckets-200"),
-                bucket_hashes:bucket_hashes(Path::new("E:/eightzoom-real-v1-20261124/buckets-200")),checkpoint_every:10000,
+                bucket_hashes:bucket_hashes(Path::new("E:/eightzoom-real-v1-20261124/buckets-200")),checkpoint_every:10000,checkpoint_seconds:0,
                 extra_average_interval:None,resident_snapshots:false,streamed_sparse_snapshots:false,mixed_depth:None,
             };
             write_new(Path::new(&args[1]), &config);
         }
-        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-fixed200-v2")=>{
+        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-fixed200-v2")=>{
             let format=match args[0].as_str(){
                 "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,
-                "init-mixed-v3"=>mixed::FORMAT_V3,_=>mixed::FORMAT
+                "init-mixed-v3"=>mixed::FORMAT_V3,"init-mixed-v4"=>mixed::FORMAT_V4,_=>mixed::FORMAT
             };
             assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
             // Reading a known file does not require directory-handle privileges on Windows.
@@ -708,16 +876,19 @@ fn main() {
             let buckets=std::path::absolute(&args[2]).unwrap();
             let horizon=args[4].parse::<u64>().unwrap();
             assert!((2..=u64::MAX/16).contains(&horizon),"invalid mixed horizon");
-            let fold=horizon.div_ceil(64);
-            let config=Config {format:format.into(),game:profile_game(format),sizing:BetSizing::default(),
+            let formal = format == mixed::FORMAT_V4;
+            let (avg_after, fold) = if formal {formal_averaging(horizon)} else {(horizon.div_ceil(64), horizon.div_ceil(64))};
+            let sizing = if formal {BetSizing::formal_v4()} else {BetSizing::default()};
+            let config=Config {format:format.into(),game:profile_game(format),sizing,
                 seed:args[3].parse().unwrap(),planned_iterations:horizon,threads:args[5].parse().unwrap(),
                 memory_gb:args[6].parse().unwrap(),
                 schedule:ScheduleConfig{discount_interval:(horizon/1200).max(1),lcfr_until:horizon/28,
                     prune_after:horizon/58,prune_prob:0.95,prune_threshold:-300_000_000,
-                    strategy_interval:(horizon/10000).clamp(1,1000),avg_after:fold},
+                    strategy_interval:if formal {10_000}else{(horizon/10000).clamp(1,1000)},avg_after},
                 snapshot_every:fold,batch_size:fold.min(256),bucket_hashes:bucket_hashes(&buckets),buckets,
-                checkpoint_every:fold*16,extra_average_interval:None,resident_snapshots:false,
-                streamed_sparse_snapshots:true,mixed_depth:Some(profile_for(format))};
+                checkpoint_every:if formal {0}else{fold*16},checkpoint_seconds:if formal {FORMAL_CHECKPOINT_SECONDS}else{0},
+                extra_average_interval:None,resident_snapshots:false,
+                streamed_sparse_snapshots:!formal,mixed_depth:Some(profile_for(format))};
             config.validate_training_profile().unwrap();
             publish_marker(Path::new(&args[1]),&config);
         }
@@ -781,6 +952,36 @@ mod profile_tests {
             "snapshot_every":50000,"checkpoint_every":50000,"batch_size":1000,
             "buckets":"unused-test-path","bucket_hashes":{}
         })).unwrap()
+    }
+    #[test]
+    fn formal_profile_freezes_the_menu_fold_schedule_and_wall_clock_timer() {
+        let mut cfg = legacy_config();
+        cfg.sizing = BetSizing::formal_v4();
+        assert!(cfg.validate_training_profile().is_err());
+        cfg.format = mixed::FORMAT_V4.to_owned();
+        cfg.mixed_depth = Some(profile_for(&cfg.format));
+        cfg.game = profile_game(&cfg.format);
+        cfg.sizing = BetSizing::formal_v4();
+        (cfg.schedule.avg_after, cfg.snapshot_every) = formal_averaging(cfg.planned_iterations);
+        cfg.schedule.strategy_interval = 10_000;
+        cfg.checkpoint_every = 0;
+        cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
+        assert!(cfg.validate_training_profile().is_ok());
+        let original = cfg.clone();
+        cfg.snapshot_every += 1;
+        assert!(cfg.validate_training_profile().is_err());
+        cfg = original.clone();
+        cfg.schedule.strategy_interval = 1000;
+        assert!(cfg.validate_training_profile().is_err());
+        cfg = original.clone();
+        cfg.sizing = BetSizing::default();
+        assert!(cfg.validate_training_profile().is_err());
+        cfg = original.clone();
+        cfg.checkpoint_seconds = 0;
+        assert!(cfg.validate_training_profile().is_err());
+        cfg = original;
+        cfg.checkpoint_every = 1;
+        assert!(cfg.validate_training_profile().is_err());
     }
     #[test]
     fn resident_snapshots_are_an_opt_in_for_both_profiles() {

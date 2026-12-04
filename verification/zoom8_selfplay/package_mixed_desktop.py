@@ -1,10 +1,11 @@
-"""Build and optionally unpack the Windows x64 mixed V3 training console with its frozen weights."""
+"""Package a mixed V3 continuation console or a fresh formal V4 Windows training console."""
 import argparse
 from hashlib import file_digest
 from importlib.metadata import distribution
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -109,10 +110,15 @@ def runtime_files():
     yield Path('licenses/psutil-LICENSE'), Path(package.locate_file(lic))
 
 
-def application_files():
-    for file in ('Start-Training.cmd', 'Start-Eightzoom.cmd'):
-        yield Path(file), ROOT / file
-    for name in APP_MODULES:
+def application_files(formal=False):
+    launchers = ['Start-Training.cmd','Start-Eightzoom.cmd']
+    modules = APP_MODULES
+    if formal:
+        launchers.append('Start-Formal-Training.cmd')
+        modules = tuple(m for m in APP_MODULES if m not in ('mixed_campaign','mixed_continuation')) + ('formal_campaign',)
+    for file in launchers:
+        yield Path(file), ROOT / ('Start-Formal-Training.cmd' if formal else file)
+    for name in modules:
         relative = Path('verification/zoom8_selfplay') / (name + '.py')
         yield relative, ROOT / relative
     for name in ('LICENSE','UPSTREAM-LICENSE','UPSTREAM-NOTICE'):
@@ -120,12 +126,31 @@ def application_files():
         yield Path('licenses') / name, source
 
 
-def pack(output):
+def formal_assets(trainer, buckets, evaluator=None):
+    hashes = json_file(ROOT / RESEARCH / 'training.json')['identities']['buckets_sha256']
+    with tempfile.TemporaryDirectory(dir=trainer.parent) as tmp:
+        setup = Path(tmp) / 'setup.json'
+        subprocess.run([trainer,'init-mixed-v4',setup,buckets,'11','23041','1','0.1'],check=True)
+        configuration = json_file(setup)
+        if configuration['format'] != 'zoom8-mixed-depth-v4' or configuration['bucket_hashes'] != hashes:
+            raise ValueError('The formal V4 trainer or bucket tables have the wrong identity')
+    yield Path('bin/zoom8_mccfr.exe'), trainer
+    if evaluator is not None:
+        yield Path('bin/evaluate.exe'), evaluator
+    for name, value in hashes.items():
+        yield Path('buckets') / name, checked(buckets / name, value)
+
+
+def pack(output, *, formal_trainer=None, formal_evaluator=None, buckets=None):
     if output.exists():
         raise FileExistsError(output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    formal = formal_trainer is not None
+    if formal_evaluator is not None and not formal:
+        raise ValueError('--formal-evaluator requires --formal-trainer')
+    assets = formal_assets(formal_trainer.resolve(), buckets.resolve(), formal_evaluator) if formal else frozen_assets()
     entries = {name.as_posix(): source for name, source in
-               (*frozen_assets(), *application_files(), *runtime_files())}
+               (*assets, *application_files(formal), *runtime_files())}
     with tempfile.NamedTemporaryFile(suffix='.tmp', dir=output.parent, delete=False) as tmp:
         pending = Path(tmp.name)
     try:
@@ -134,7 +159,8 @@ def pack(output):
             for name, source in sorted(entries.items()):
                 hashes[name] = digest(source)
                 archive.write(source, name)
-            archive.writestr(MANIFEST, json.dumps(dict(profile='zoom8-mixed-depth-v3',
+            profile = 'zoom8-mixed-depth-v4' if formal else 'zoom8-mixed-depth-v3'
+            archive.writestr(MANIFEST, json.dumps(dict(profile=profile,
                 runtime=sys.version.split()[0], sha256=hashes), indent=2) + '\n')
         pending.rename(output)
     finally:
@@ -159,8 +185,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--extract-new', type=Path, help='Extract and verify in a new directory')
+    parser.add_argument('--formal-trainer', type=Path, help='Package formal V4 with a native Windows release executable')
+    parser.add_argument('--formal-evaluator', type=Path, help='Include the V4-compatible Windows strategy evaluator')
+    parser.add_argument('--buckets',type=Path,default=ROOT.parent.parent/'data/eightzoom-real-v1-20261124/buckets-200')
     args = parser.parse_args()
-    pack(args.archive)
+    pack(args.archive, formal_trainer=args.formal_trainer, formal_evaluator=args.formal_evaluator, buckets=args.buckets)
     if args.extract_new:
         install_fresh(args.archive, args.extract_new)
     print(json.dumps(dict(zip=str(args.archive), bytes=args.archive.stat().st_size,

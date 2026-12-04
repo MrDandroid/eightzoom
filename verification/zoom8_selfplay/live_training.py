@@ -15,15 +15,15 @@ from .resource_estimator import REPO, BUCKETS, GIB, MIB
 from .readiness_calibration import sha
 from .capacity import CapacityBudgetError, plan_from_manifest
 
-OUTPUTS = REPO.parents[1] / 'outputs'
+OUTPUTS = REPO.parent.parent / 'outputs'
 CONTROL = OUTPUTS / 'zoom8-live-training-control'
 CURRENT = CONTROL / 'current.json'
 SOURCE = OUTPUTS / 'zoom8-growth1m-v1-r3'
-EXE = REPO.parents[1] / 'build/zoom8-coverage-storage-build/release/train_growth.exe'
-ROLLING_EXE = REPO.parents[1] / 'build/zoom8-rolling-v1/release/train_growth.exe'
-RESIDENT_EXE = REPO.parents[1] / 'build/zoom8-incremental-history-v1/release/train_growth.exe'
+EXE = REPO.parent.parent / 'build/zoom8-coverage-storage-build/release/train_growth.exe'
+ROLLING_EXE = REPO.parent.parent / 'build/zoom8-rolling-v1/release/train_growth.exe'
+RESIDENT_EXE = REPO.parent.parent / 'build/zoom8-incremental-history-v1/release/train_growth.exe'
 INCREMENTAL_RELEASE = REPO / 'experiments/zoom8-incremental-history-v1/release.json'
-FOLD_CHECKPOINT_EXE = REPO.parents[1] / 'build/zoom8-fold-checkpoint-v1/release/train_growth.exe'
+FOLD_CHECKPOINT_EXE = REPO.parent.parent / 'build/zoom8-fold-checkpoint-v1/release/train_growth.exe'
 FOLD_CHECKPOINT_RELEASE = REPO / 'experiments/zoom8-fold-checkpoint-v1/release.json'
 SHA_AVERAGE_EXE = REPO / 'experiments/zoom8-sha-averages-v1/windows-x64/train_growth.exe'
 SHA_AVERAGE_RELEASE = REPO / 'experiments/zoom8-sha-averages-v1/release.json'

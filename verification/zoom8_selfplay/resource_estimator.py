@@ -14,7 +14,7 @@ import sys
 GIB = 1024**3
 MIB = 1024**2
 REPO = Path(__file__).resolve().parents[2]
-BUCKETS = REPO.parents[1] / 'data/eightzoom-real-v1-20261124/buckets-200'
+BUCKETS = REPO.parent.parent / 'data/eightzoom-real-v1-20261124/buckets-200'
 
 
 @dataclass(frozen=True)

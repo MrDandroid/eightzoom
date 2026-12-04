@@ -15,6 +15,7 @@ use zoom8_mccfr::checkpoint_io as model_io;
 use zoom8_mccfr::game::{
     abstract_actions, Action, ActionList, BetSizing, Deal, GameConfig, HistKey, State,
 };
+use zoom8_mccfr::mixed;
 use zoom8_mccfr::public_state::{history_key, InformationMode};
 use zoom8_mccfr::synthetic::{action_uniform, fold_or_check, mix, opponent_index, sample};
 
@@ -73,9 +74,82 @@ fn verify_information_mode(path: &Path, mode: InformationMode, model_hash: &str)
 #[derive(Deserialize)]
 struct Config {
     #[serde(default)]
+    format: String,
+    #[serde(default)]
+    bucket_hashes: BTreeMap<String, String>,
+    #[serde(default)]
     information_mode: InformationMode,
     game: GameConfig,
     sizing: BetSizing,
+}
+
+impl Config {
+    fn formal(&self) -> bool {
+        self.format == mixed::FORMAT_V4
+    }
+
+    fn key(&self, state: &State, hist: &HistKey) -> u64 {
+        if self.formal() {
+            mixed::history_key_v4(state, hist, &self.sizing)
+        } else {
+            history_key(self.information_mode, state, hist, &self.sizing)
+        }
+    }
+
+    fn key_name(&self) -> &str {
+        if self.formal() { mixed::REPRESENTATION_V4 } else { self.information_mode.name() }
+    }
+
+    fn game_for_cluster(&self, seed: u64, cluster: u64) -> GameConfig {
+        let mut game = self.game.clone();
+        if self.formal() {
+            game.stacks = mixed::sample_stacks(seed ^ 0x5354_414b_4553, cluster);
+        }
+        game
+    }
+
+    fn check_inputs(&self, directory: &Path) -> Result<(), Box<dyn std::error::Error>> {
+        if self.formal() != self.sizing.formal_menu.is_some()
+            || (self.formal() && self.sizing != BetSizing::formal_v4()) {
+            return Err("training profile and action menu disagree".into());
+        }
+        if self.formal() {
+            self.game.validate()?;
+            if self.information_mode != InformationMode::Legacy || self.game.rake_bps != 500
+                || self.game.cap_bb != 10 || self.game.rake_preflop || self.bucket_hashes.len() != 4 {
+                return Err("invalid V4 mixed-stack rules or bucket manifest".into());
+            }
+            for name in ["meta.txt", "flop.u16", "turn.u16", "river.u16"] {
+                if self.bucket_hashes.get(name) != Some(&file_hash(&directory.join(name))?) {
+                    return Err(format!("V4 card abstraction hash mismatch for {name}").into());
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn check_export(&self, path: &Path, hash: &str) -> Result<(), Box<dyn std::error::Error>> {
+        let mut sidecar = path.as_os_str().to_owned();
+        sidecar.push(".export.json");
+        let meta = match File::open(Path::new(&sidecar)) {
+            Ok(file) => serde_json::from_reader::<_, Value>(file)?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound && !self.formal() => Value::Null,
+            Err(e) => return Err(e.into()),
+        };
+        if self.formal() {
+            if meta["rules"] != mixed::FORMAT_V4 || meta["mode"] != "average_or_uniform"
+                || meta["policy_sha256"] != hash || meta["bucket_hashes"] != json!(self.bucket_hashes)
+                || meta["mixed_depth"]["representation"] != mixed::REPRESENTATION_V4 {
+                return Err("export does not match the V4 training profile and verified buckets".into());
+            }
+        } else {
+            if meta["rules"] == mixed::FORMAT_V4 {
+                return Err("use the formal V4 configuration for this export".into());
+            }
+            verify_information_mode(path, self.information_mode, hash)?;
+        }
+        Ok(())
+    }
 }
 
 #[derive(Default)]
@@ -256,7 +330,7 @@ fn baseline_choice(arm: &Arm<'_>, menu: &[Action], u: f64) -> Option<Choice> {
 }
 /// Same key boundary as Trainer's Bucketer hook, with the unchanged card bucket supplied separately.
 fn state_model_choice(store: &Store, state: &State, hist: &HistKey, config: &Config, bucket: u32, menu: &[Action], u: f64, unknown: UnknownPolicy) -> Choice {
-    model_choice(store, history_key(config.information_mode, state, hist, &config.sizing), bucket, menu, u, unknown)
+    model_choice(store, config.key(state, hist), bucket, menu, u, unknown)
 }
 fn hero_action(
     arm: &Arm<'_>,
@@ -277,7 +351,7 @@ fn hero_action(
         Arm::Model(store) => {
             let actor = state.to_act().unwrap();
             let bucket = tables.bucket(state.hand().hole(actor), state.hand().board());
-            let query_key = history_key(config.information_mode, state, hist, &config.sizing);
+            let query_key = config.key(state, hist);
             let result = state_model_choice(store, state, hist, config, bucket, menu, u, unknown);
             *d.queries
                 .entry((
@@ -435,6 +509,7 @@ fn run_arm(
         d.current_field = field;
         for cluster in 0..clusters {
             let deal = Deal::random(&mut Rng::new(mix(seed ^ mix(cluster))));
+            let game = config.game_for_cluster(seed, cluster);
             let mut returns_ticks = [0i64; 8];
             let mut rakes = [0u64; 8];
             let before_decisions = d.decisions;
@@ -443,7 +518,7 @@ fn run_arm(
             let before_shape = d.shape_mismatch;
             let before_empty = d.empty_weights;
             for hero in 0..8 {
-                let mut state = State::from_deal(&config.game, &deal);
+                let mut state = State::from_deal(&game, &deal);
                 let mut hist = HistKey::new();
                 let mut ordinals = [[0u64; 4]; 8];
                 let mut steps = 0usize;
@@ -500,8 +575,8 @@ fn run_arm(
                     if cluster < options.trace_clusters {
                         if let Some(trace) = &mut options.trace {
                             let mut event = visible_decision(&state, hero, &hist, menu, &choice, u);
-                            event["query_history"] = json!(history_key(config.information_mode, &state, &hist, &config.sizing));
-                            event["information_mode"] = json!(config.information_mode);
+                            event["query_history"] = json!(config.key(&state, &hist));
+                            event["information_mode"] = json!(config.key_name());
                             if config.information_mode == InformationMode::PublicStateV1 && state.street() != zoom8_mccfr::game::Street::Preflop {
                                 event["public_state_witness"] = json!(zoom8_mccfr::public_state::witness(&state, &config.sizing));
                             }
@@ -607,12 +682,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err("CLUSTERS must be positive".into());
     }
     let seed: u64 = args[4].parse()?;
+    config.check_inputs(Path::new(&args[2]))?;
     let tables = BucketTables::load(Path::new(&args[2]))?;
     let model_sha256: BTreeMap<String, String> = args[6..]
         .iter()
         .map(|path| Ok((path.clone(), file_hash(Path::new(path))?)))
         .collect::<std::io::Result<_>>()?;
-    for (path,hash) in &model_sha256 {verify_information_mode(Path::new(path),config.information_mode,hash)?;}
+    for (path, hash) in &model_sha256 { config.check_export(Path::new(path), hash)?; }
     let mut out = BufWriter::new(
         OpenOptions::new()
             .write(true)
@@ -623,7 +699,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &mut out,
         json!({"type":"protocol","version":"zoom8-independent-synthetic-v1","deck_seed":seed,"clusters_per_field":clusters,
         "fields":3,"hero_rotations":8,"models":&args[6..],"model_sha256":model_sha256,"configuration":serde_json::from_reader::<_,Value>(File::open(&args[1])?)?,
-        "information_mode":config.information_mode,"public_state_scope":"public_state_v1 discards cumulative postflop history and coarsens public money; imperfect recall; no CFR convergence guarantee",
+        "information_mode":config.key_name(),"public_state_scope":if config.formal() { "V4 mixed-stack training key and action slots, with an independent stack sample per deal" } else { "public_state_v1 discards cumulative postflop history and coarsens public money; imperfect recall; no CFR convergence guarantee" },
         "bucket_directory":args[2],"original_bb_ticks":200,"menu_scope":"all actors restricted to training abstract menu; no off-menu claim",
         "opponent_scope":"three frozen synthetic mechanisms; uncalibrated; own hole, visible board and public betting only",
         "probability_source":"frozen PLBP4 probability export read from regret slots; average/current provenance unavailable in cleared export",
@@ -888,8 +964,30 @@ mod tests {
 mod information_mode_tests {
     use super::*;
     #[test]
+    fn formal_policy_uses_trained_key_and_mixed_stacks_on_held_out_deals() {
+        let sizing = BetSizing::formal_v4();
+        let cfg: Config = serde_json::from_value(json!({
+            "format": zoom8_mccfr::mixed::FORMAT_V4, "game": GameConfig::default(), "sizing": sizing,
+        })).unwrap();
+        let game = cfg.game_for_cluster(101, 7);
+        assert_ne!(game.stacks, cfg.game.stacks);
+        assert_eq!(game.stacks, cfg.game_for_cluster(101, 7).stacks);
+        assert_ne!(game.stacks, cfg.game_for_cluster(101, 8).stacks);
+        let state = State::new(&game);
+        let hist = HistKey::new();
+        let mut menu = ActionList::new();
+        abstract_actions(&state, &cfg.sizing, &mut menu);
+        let trained_key = zoom8_mccfr::mixed::history_key_v4(&state, &hist, &cfg.sizing);
+        let store = Store::new(64);
+        let slot = store.infoset(trained_key, 7, menu.len(), 169, true);
+        store.add_regret(slot, 3, 10.);
+        let choice = state_model_choice(&store, &state, &hist, &cfg, 7, menu.as_slice(), 0.25, UnknownPolicy::Uniform);
+        assert_eq!((choice.source, choice.index), (Source::Matched, 3));
+        assert_eq!(menu.get(choice.index), Action::RaiseTo(900));
+    }
+    #[test]
     fn evaluator_reads_compact_training_key_and_legacy_keeps_old_lookup() {
-        let cfg=Config {game:GameConfig::default(), sizing:BetSizing::default(), information_mode:InformationMode::PublicStateV1};
+        let cfg=Config {game:GameConfig::default(), sizing:BetSizing::default(), information_mode:InformationMode::PublicStateV1, format:String::new(), bucket_hashes:BTreeMap::new()};
         let mut s=State::new(&cfg.game);for _ in 0..8{s.apply(Action::CheckCall);}
         let mut list=ActionList::new();abstract_actions(&s,&cfg.sizing,&mut list);let h=HistKey::new();
         let store=Store::new(64);let key=history_key(cfg.information_mode,&s,&h,&cfg.sizing);

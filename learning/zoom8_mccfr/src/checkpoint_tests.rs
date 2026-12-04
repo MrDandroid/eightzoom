@@ -45,6 +45,7 @@ fn config(resident_snapshots: bool, checkpoint_every: u64) -> Config {
         buckets: PathBuf::new(),
         bucket_hashes: Default::default(),
         checkpoint_every,
+        checkpoint_seconds: 0,
         extra_average_interval: Some(10),
         resident_snapshots,
         streamed_sparse_snapshots: false,
@@ -112,6 +113,139 @@ fn checkpoint_state(path: &Path) -> (Vec<(u64, u64, u8, bool, Vec<i32>)>, Vec<u8
     verify_checkpoint(path);
     let raw = io::load(&path.join("blueprint.bin"), 0, 0).unwrap();
     (checkpoint_rows(&raw), fs::read(path.join("snapshots.sum")).unwrap())
+}
+
+#[test]
+fn formal_averaging_uses_the_published_integer_schedule() {
+    assert_eq!(formal_averaging(183_000_000_000), (12_708_332_800, 3_177_083_200));
+    assert_eq!(formal_averaging(11_519), (800, 200));
+    assert_eq!(formal_averaging(23_039), (800, 200));
+    assert_eq!(formal_averaging(23_040), (1600, 400));
+}
+
+#[test]
+fn formal_time_and_fold_commits_survive_split_and_only_retain_two_anchors() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let base = temp_root("v4-commits");
+        let uninterrupted = base.join("uninterrupted");
+        let split = base.join("split");
+        let mut profile = config(false, 0);
+        profile.format = "zoom8-mixed-depth-v4".into();
+        profile.checkpoint_seconds = 6 * 3600;
+        // Reduce only the fixture boundaries so every transition executes quickly.
+        profile.schedule.avg_after = 16;
+        profile.snapshot_every = 8;
+        profile.extra_average_interval = None;
+        for run in [&uninterrupted, &split] {
+            fs::create_dir_all(run).unwrap();
+            write_new(&run.join("config.json"), &profile);
+        }
+        stage(&uninterrupted, &profile, 37);
+        stage(&split, &profile, 17);
+        assert_eq!(metadata(&split.join("checkpoint-16"))["snapshot_count"], 1);
+        let anchor = split.join("checkpoint-17");
+        let runtime = default_runtime(&profile);
+        let trainer = fixture_trainer(&profile, runtime, Some(&anchor), &VisibleCards);
+        let mut manager = TrainingCheckpoints::new(&profile, &split, &trainer.store, latest(&split), runtime);
+        manager.last_save_at = Instant::now() - Duration::from_secs(21_601);
+        trainer.run(17, 22, |t, n, _| manager.observe(t, n, 37));
+        assert_eq!(latest(&split).unwrap().0, 22, "time checkpoint between folds");
+        let check = metadata(&split.join("checkpoint-22"));
+        assert_eq!(check["snapshot_count"], 1);
+        assert_eq!(check["last_snapshot_iteration"], 16);
+        drop(manager);
+        drop(trainer);
+        stage(&split, &profile, 37);
+        for run in [&uninterrupted, &split] {
+            let mut retained: Vec<_> = fs::read_dir(run).unwrap().flatten()
+                .map(|f| f.file_name().to_string_lossy().into_owned())
+                .filter(|name| name.starts_with("checkpoint-")).collect();
+            retained.sort();
+            assert_eq!(retained, ["checkpoint-32", "checkpoint-37"]);
+            let last = metadata(&run.join("checkpoint-37"));
+            assert_eq!(last["snapshot_count"], 3);
+            assert_eq!(last["last_snapshot_iteration"], 32);
+        }
+        assert_eq!(checkpoint_state(&uninterrupted.join("checkpoint-37")),
+                   checkpoint_state(&split.join("checkpoint-37")));
+        fs::remove_dir_all(base).unwrap();
+    });
+}
+
+struct StopDuringFirstBatch(std::sync::atomic::AtomicBool);
+
+impl Bucketer for StopDuringFirstBatch {
+    fn stop_before_batch(&self) -> bool { self.0.load(Relaxed) }
+    fn bucket(&self, street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
+        self.0.store(true, Relaxed);
+        VisibleCards.bucket(street, hole, board)
+    }
+    fn n_buckets(&self, street: Street) -> u32 { VisibleCards.n_buckets(street) }
+}
+
+#[test]
+fn formal_manual_stop_saves_only_the_completed_batch_without_creating_a_fold() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let base = temp_root("v4-manual-stop");
+        let uninterrupted = base.join("uninterrupted");
+        let stopped = base.join("stopped");
+        let mut profile = config(false, 0);
+        profile.format = mixed::FORMAT_V4.to_owned();
+        profile.schedule.avg_after = 16;
+        profile.snapshot_every = 8;
+        profile.extra_average_interval = None;
+        profile.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
+        for run in [&uninterrupted, &stopped] {
+            fs::create_dir_all(run).unwrap();
+            write_new(&run.join("config.json"), &profile);
+        }
+        let runtime = default_runtime(&profile);
+        let bucketer = StopDuringFirstBatch(false.into());
+        let trainer = fixture_trainer(&profile, runtime, None, &bucketer);
+        TrainingCheckpoints::new(&profile, &stopped, &trainer.store, None, runtime).run(&trainer, 33);
+        let (iteration, anchor) = latest(&stopped).unwrap();
+        assert_eq!(iteration, profile.batch_size);
+        let marker = metadata(&anchor);
+        verify_formal_average(&profile, &anchor, &marker);
+        assert!(!anchor.join("snapshots.sum").exists());
+        stage(&stopped, &profile, 33);
+        stage(&uninterrupted, &profile, 33);
+        assert_eq!(checkpoint_state(&stopped.join("checkpoint-33")),
+                   checkpoint_state(&uninterrupted.join("checkpoint-33")));
+        fs::remove_dir_all(base).unwrap();
+    });
+}
+
+#[test]
+fn formal_rotation_keeps_older_restorable_anchor_if_backup_is_corrupt_or_readers_are_active() {
+    let root = temp_root("v4-retention");
+    fs::create_dir_all(&root).unwrap();
+    let make = |iteration: u64| {
+        let p = root.join(format!("checkpoint-{iteration}"));
+        fs::create_dir(&p).unwrap();
+        fs::write(p.join("blueprint.bin"), iteration.to_le_bytes()).unwrap();
+        let marker = json!({"rules": mixed::FORMAT_V4, "seed": 11, "config_sha256": "same",
+            "iteration": iteration, "checkpoint_sha256": hash(&p.join("blueprint.bin")), "snapshot_sha256": null});
+        write_new(&p.join("complete.json"), &marker);
+        marker
+    };
+    make(1);
+    make(2);
+    let newest = make(3);
+    fs::write(root.join("checkpoint-2/blueprint.bin"), b"bad").unwrap();
+    assert!(rotate_formal_checkpoints(&root, &newest).is_err());
+    assert!(root.join("checkpoint-1/complete.json").is_file());
+    fs::write(root.join("checkpoint-2/blueprint.bin"), 2u64.to_le_bytes()).unwrap();
+    let export = File::open(root.join(ROTATION_LOCK)).unwrap();
+    export.lock_shared().unwrap();
+    rotate_formal_checkpoints(&root, &newest).unwrap();
+    assert!(root.join("checkpoint-1/complete.json").is_file());
+    drop(export);
+    rotate_formal_checkpoints(&root, &newest).unwrap();
+    assert!(!root.join("checkpoint-1").exists());
+    assert!(root.join("checkpoint-2/complete.json").is_file());
+    assert!(root.join("checkpoint-3/complete.json").is_file());
+    fs::remove_dir_all(root).unwrap();
 }
 
 #[test]

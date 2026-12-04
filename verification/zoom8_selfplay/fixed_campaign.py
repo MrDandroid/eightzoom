@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GENERATED = ROOT / "experiments/generated"
 EXE = GENERATED / "zoom8-fixed200-compact-build-v1/release/zoom8_mccfr.exe"
 INPUTS = ROOT / "experiments/zoom8-fixed200-compact-training-v1/inputs.json"
-BUCKETS = ROOT.parents[1] / "data/eightzoom-real-v1-20261124/buckets-200"
+BUCKETS = ROOT.parent.parent / "data/eightzoom-real-v1-20261124/buckets-200"
 PROFILE = mixed_run.PROFILES["fixed200"]
 MODULE = "verification.zoom8_selfplay.fixed_campaign"
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -136,13 +136,16 @@ class Campaign:
     trainer = EXE
     buckets = BUCKETS
 
+    def _valid_budget(self, planned):
+        return planned >= 64 and planned % 4 == 0
+
     def __init__(self, root, planned=100_000_000, seeds=(11,22,33), store_gb=6.0):
         self.root = Path(root).resolve()
         self.seeds = tuple(seeds)
         self.planned = planned
         self.store = store_gb
         if (not self.root.is_relative_to(GENERATED.resolve()) or self.root == GENERATED.resolve()
-            or planned < 64 or planned % 4 or not self.seeds or len(set(seeds)) != len(seeds)
+            or not self._valid_budget(planned) or not self.seeds or len(set(seeds)) != len(seeds)
             or any(not 0 <= seed < 2**64 for seed in seeds)):
             raise ValueError("训练目录、总迭代数或随机种子设置无效")
         self.state_file = self.root/"controller.json"
@@ -225,8 +228,9 @@ class Campaign:
         self._clock = (identity,now,iteration)
         if not self._disk or now-self._disk[0]>=4 or not active:
             self._disk=(now,_disk_usage(self.root))
+        disk_root = GENERATED if GENERATED.exists() else ROOT
         return dict(**data, active=active, iteration=iteration, saved_iteration=saved,
-                    disk_bytes=self._disk[1], disk_free_bytes=shutil.disk_usage(GENERATED).free,
+                    disk_bytes=self._disk[1], disk_free_bytes=shutil.disk_usage(disk_root).free,
                     speed=speed) | {"planned":self.planned, "seeds":list(self.seeds)}
 
     def launch(self, threads=0):

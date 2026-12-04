@@ -8,10 +8,12 @@ pub const SAMPLER:&str="iid-seat-uniform-ticks-10000-60000-splitmix64-v1";
 pub const REPRESENTATION:&str="public-position-short-mask-active-stakes-menu-v1";
 pub const FORMAT_V2:&str="zoom8-mixed-depth-v2";
 pub const FORMAT_V3:&str="zoom8-mixed-depth-v3";
+pub const FORMAT_V4:&str="zoom8-mixed-depth-v4";
 pub const FORMAT_FIXED200:&str="zoom8-fixed-200bb-compact-v2";
 pub const REPRESENTATION_V2:&str="coarse-position-price-effective-spr-menu-v2";
 pub const REPRESENTATION_V3:&str="coarse-v2-postflop-eligible-call-price-5pct-v3";
-pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2|FORMAT_V3) }
+pub const REPRESENTATION_V4:&str="coarse-eligible-call-price-5pct-formal-menu-v4";
+pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2|FORMAT_V3|FORMAT_V4) }
 pub const MIN_TICKS:u32=10_000;
 pub const MAX_TICKS:u32=60_000;
 
@@ -109,6 +111,11 @@ pub fn history_key(state:&State,_hist:&HistKey,sizing:&BetSizing)->u64 {
 /// sequences, exact money and opponent stack permutations. All eight real stacks still
 /// determine betting, eligibility, side pots, legal menu and the sampled terminal value.
 pub fn coarse_history_key(state:&State,_hist:&HistKey,sizing:&BetSizing)->u64 {
+    coarse_features(state).into_iter().chain(menu_schema(state,sizing)).fold(0x4190365d589cf037,
+        |key,byte|(key^u64::from(byte)).wrapping_mul(0x100000001b3))
+}
+
+fn coarse_features(state: &State) -> [u8; 8] {
     let hand=state.hand();
     let hero=hand.to_act();
     let pre=state.street()==Street::Preflop;
@@ -136,9 +143,7 @@ pub fn coarse_history_key(state:&State,_hist:&HistKey,sizing:&BetSizing)->u64 {
     let cost=u64::from(hand.to_call().min(stack));
     let price=if cost==0 {0}else if 5*cost<=pot+cost {1}else if 3*cost<=pot+cost {2}else{3};
     let pressure=if pre {hand.n_raises().min(2)}else{0};
-    let public=[state.street().idx() as u8,live,position,depth,spr,price,u8::from(any_allin),pressure];
-    public.into_iter().chain(menu_schema(state,sizing)).fold(0x4190365d589cf037,
-        |key,byte|(key^u64::from(byte)).wrapping_mul(0x100000001b3))
+    [state.street().idx() as u8,live,position,depth,spr,price,u8::from(any_allin),pressure]
 }
 
 /// Refine postflop paid decisions by the gross pot odds a call buys at this instant.
@@ -146,6 +151,24 @@ pub fn coarse_history_key(state:&State,_hist:&HistKey,sizing:&BetSizing)->u64 {
 /// maximum eligibility. Future betting and rake are handled by the rollout/settlement.
 pub fn price_history_key(state:&State,hist:&HistKey,sizing:&BetSizing)->u64 {
     let base = coarse_history_key(state, hist, sizing);
+    with_eligible_price(state, base)
+}
+
+/// V4 retains the V3 price and stack abstraction. The additional raise depth
+/// and full (including clipped) action identities distinguish the wider menu.
+pub fn history_key_v4(state: &State, _hist: &HistKey, sizing: &BetSizing) -> u64 {
+    let menu = sizing.formal_menu.as_ref().expect("V4 key requires its formal menu");
+    let mut key = 0x475ba5e8fc23a5d9u64;
+    let mut add = |byte: u8| key = (key ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+    for byte in coarse_features(state) { add(byte); }
+    add(state.hand().n_raises().min(sizing.max_raises[state.street().idx()]));
+    crate::game::formal_actions(state, sizing, menu, |_action, role| {
+        for byte in role.to_le_bytes() { add(byte); }
+    });
+    with_eligible_price(state, key)
+}
+
+fn with_eligible_price(state: &State, base: u64) -> u64 {
     let hand = state.hand();
     let actor = hand.to_act();
     let cost = hand.to_call().min(hand.stack(actor));
@@ -167,6 +190,28 @@ mod tests {
 
     fn state(depths:[u32;8])->State {
         State::new(&GameConfig {stacks:depths,cap_bb:10,..GameConfig::default()})
+    }
+
+    #[test]
+    fn formal_v4_key_separates_equal_arity_menus_with_different_merged_proposals() {
+        let cfg = BetSizing::formal_v4();
+        let mut s = state([10_000;8]);
+        s.apply(Action::RaiseTo(1200));
+        // Both menus produce identical legal amounts with different merged origins.
+        s.apply(Action::CheckCall);
+        let mut m1 = cfg.clone();
+        m1.formal_menu.as_mut().unwrap().preflop_three_bet_pct = [1, 2, 50];
+        let mut m2 = cfg.clone();
+        m2.formal_menu.as_mut().unwrap().preflop_three_bet_pct = [1, 50, 50];
+        let mut a = ActionList::new();
+        let mut b = ActionList::new();
+        abstract_actions(&s, &m1, &mut a);
+        abstract_actions(&s, &m2, &mut b);
+        assert_eq!(a.as_slice(), b.as_slice());
+        let hist = HistKey::new();
+        assert_ne!(history_key_v4(&s, &hist, &m1), history_key_v4(&s, &hist, &m2));
+        assert!(supported(FORMAT_V4));
+        assert_ne!(history_key_v4(&s, &hist, &cfg), price_history_key(&s, &hist, &BetSizing::default()));
     }
 
     #[test]
