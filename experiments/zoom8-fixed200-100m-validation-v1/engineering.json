@@ -1,0 +1,258 @@
+{
+  "artifact_audit": "PASS",
+  "profile": "zoom8-fixed-200bb-compact-v2",
+  "trainer_sha256": "5ae6de8cb884ad4c9bdb35dbd2f0d9bfbd8a76b53d1d518b95c44da0b825540a",
+  "bucket_hashes": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "schedule": {
+    "discount_interval": 83333,
+    "lcfr_until": 3571428,
+    "prune_after": 1724137,
+    "prune_prob": 0.95,
+    "prune_threshold": -300000000,
+    "strategy_interval": 1000,
+    "avg_after": 1562500
+  },
+  "seeds": [
+    {
+      "seed": 11,
+      "config_sha256": "3502bb405d3506386b68e9000e1be1749291ae1e0aa84676d8f3db0bf21e5fc8",
+      "checkpoints": [
+        {
+          "iteration": 25000000,
+          "infosets": 150411,
+          "slots": 577465,
+          "snapshot_count": 16,
+          "checkpoint_sha256": "335ee5d2e3ecbad912f30a0375a0f614ae31c627b0dd4f664483f121efba797d",
+          "snapshot_sha256": "410ad8a42b3c4e780e30d5496106ec0071b75c9ad1545cc19aef320b4d0d6588",
+          "policy_sha256": "a66adf6f470990e66c23d146b107b2acc5c2c4cc46b7b72b12360268737ac9e9",
+          "policy_bytes": 5017282
+        },
+        {
+          "iteration": 50000000,
+          "infosets": 151779,
+          "slots": 582291,
+          "snapshot_count": 32,
+          "checkpoint_sha256": "8aaf9f400451df8e0f939f14153eb33d9639b2967f8080611d947b0948b30619",
+          "snapshot_sha256": "cf3676923f5158f2e5227a201de2944fa9d1c7b99f1a82ee9ac2b9f722312a2b",
+          "policy_sha256": "59997da3b90fcc4f3758ba14badd24ad18b9b0574e21b4ec97a06a80b3ed9408",
+          "policy_bytes": 5061210
+        },
+        {
+          "iteration": 75000000,
+          "infosets": 152194,
+          "slots": 583846,
+          "snapshot_count": 48,
+          "checkpoint_sha256": "ecc7d720bd7b17549fe0a706a4b96f1615f7559f6fac3e8c7637bfd3e72de36b",
+          "snapshot_sha256": "125f9e152bc4235920363ccdf9d13c90ef2ab783e90a3d7647c84eab3b97476e"
+        },
+        {
+          "iteration": 100000000,
+          "infosets": 152390,
+          "slots": 584628,
+          "snapshot_count": 64,
+          "checkpoint_sha256": "0d10f48ef4980761c37a73248654f772054e8dec6d61a8ae0ff331f842c0fff5",
+          "snapshot_sha256": "79a0d6d6f360009950f9b40694029f7c20cb77f89a1a14403c1f57dee1a68520",
+          "policy_sha256": "a6107eca0ea5b273b94f88fa18aac3212bad6ad0a7f018dd3187b619f147af33",
+          "policy_bytes": 5081556
+        }
+      ],
+      "sessions": [
+        {
+          "initial": 0,
+          "iteration": 25000000,
+          "wall_seconds": 886.140000000014,
+          "cpu_seconds": 17035.53125,
+          "peak_rss_bytes": 2740793344,
+          "min_available_ram_bytes": 23165894656,
+          "min_free_disk_bytes": 927627829248,
+          "finished_utc": "2026-12-04T06:53:30.492078+00:00"
+        },
+        {
+          "initial": 25000000,
+          "iteration": 50000000,
+          "wall_seconds": 578.234999999986,
+          "cpu_seconds": 11001.531249999998,
+          "peak_rss_bytes": 2747695104,
+          "min_available_ram_bytes": 22529028096,
+          "min_free_disk_bytes": 927584608256,
+          "finished_utc": "2026-12-04T07:03:08.997445+00:00"
+        },
+        {
+          "initial": 50000000,
+          "iteration": 100000000,
+          "wall_seconds": 888.4839999999967,
+          "cpu_seconds": 16774.03125,
+          "peak_rss_bytes": 2746851328,
+          "min_available_ram_bytes": 22364717056,
+          "min_free_disk_bytes": 927514423296,
+          "finished_utc": "2026-12-04T07:17:57.756410+00:00"
+        }
+      ]
+    },
+    {
+      "seed": 22,
+      "config_sha256": "ea52ff61ddae567901e158dec719a568dd7a56292d60e10118573a68cca582eb",
+      "checkpoints": [
+        {
+          "iteration": 25000000,
+          "infosets": 150028,
+          "slots": 576478,
+          "snapshot_count": 16,
+          "checkpoint_sha256": "4feb16d202b60588f429de0ad03b60c03f29cb854ea18b18aac775176effa801",
+          "snapshot_sha256": "5a77b72f701e35230793f7e3adec3bf1162a2a23a22588aa06bf5c534415d177",
+          "policy_sha256": "fd37fed020b719514f0d946e63091a11d0f87ab9d37a9c71e5e3879a9135a57f",
+          "policy_bytes": 5006440
+        },
+        {
+          "iteration": 50000000,
+          "infosets": 151731,
+          "slots": 581982,
+          "snapshot_count": 32,
+          "checkpoint_sha256": "23d734ccc7c2dfe047118ce92af3c4ce227dd70e19f8261f4f93e181b998743a",
+          "snapshot_sha256": "c8850d22e7d074c7bda6db41bf18b475c052a468f7a30e2bdc9be5f7fddbc947",
+          "policy_sha256": "f7c1fa361ed72207167c49057a621508b36cd56d81509bc4057d0c5b680ecfe0",
+          "policy_bytes": 5059110
+        },
+        {
+          "iteration": 75000000,
+          "infosets": 152175,
+          "slots": 583598,
+          "snapshot_count": 48,
+          "checkpoint_sha256": "01bd82e6cb62f6c656773ad6e8ca4b1d31ef3daed2cb3c23ca231061f6628711",
+          "snapshot_sha256": "2453ae249cb988cd20b1cf5e644554d82526d617eaa175de6bd4cfa3a8497b59"
+        },
+        {
+          "iteration": 100000000,
+          "infosets": 152387,
+          "slots": 584450,
+          "snapshot_count": 64,
+          "checkpoint_sha256": "cae12e4d431bc99d130cae250cf45d7d12a39f4c4c3f199c2bd079690e31ba01",
+          "snapshot_sha256": "fe3ff05d977a09b990a8685f45caa0cc84f5ee37646cec350705697556489ee9",
+          "policy_sha256": "6a0a95247f7d9b745fb377e0dbb8df0f347c0ee6c752a6b08dbb275dd364ec0c",
+          "policy_bytes": 5080790
+        }
+      ],
+      "sessions": [
+        {
+          "initial": 0,
+          "iteration": 25000000,
+          "wall_seconds": 960.1410000000033,
+          "cpu_seconds": 18458.921875,
+          "peak_rss_bytes": 2735075328,
+          "min_available_ram_bytes": 23002312704,
+          "min_free_disk_bytes": 927476428800,
+          "finished_utc": "2026-12-04T07:33:58.510420+00:00"
+        },
+        {
+          "initial": 25000000,
+          "iteration": 50000000,
+          "wall_seconds": 584.0620000000345,
+          "cpu_seconds": 11162.499999999998,
+          "peak_rss_bytes": 2741014528,
+          "min_available_ram_bytes": 23081193472,
+          "min_free_disk_bytes": 927438241792,
+          "finished_utc": "2026-12-04T07:43:42.835002+00:00"
+        },
+        {
+          "initial": 50000000,
+          "iteration": 100000000,
+          "wall_seconds": 898.5160000000033,
+          "cpu_seconds": 17154.578125,
+          "peak_rss_bytes": 2745638912,
+          "min_available_ram_bytes": 23078526976,
+          "min_free_disk_bytes": 927366893568,
+          "finished_utc": "2026-12-04T07:58:41.627892+00:00"
+        }
+      ]
+    },
+    {
+      "seed": 33,
+      "config_sha256": "947cde70c0eb809ace73dbd32287089e4e21ea9dc452d82400c50f53f9d431f1",
+      "checkpoints": [
+        {
+          "iteration": 25000000,
+          "infosets": 149790,
+          "slots": 575827,
+          "snapshot_count": 16,
+          "checkpoint_sha256": "9c3e08072b0413e1f5dfdafb17b2e3abccc8a9461e9719273bfa72a93f222d5b",
+          "snapshot_sha256": "957e9a34e39498cef78fb04185c92dfcc0cadd8d9978dcb4bcf04b1e1135f52f",
+          "policy_sha256": "c2a5bb340c9fc63f9ddc14674ae3535faade33bb4306873f76e2b37ba57bb6a2",
+          "policy_bytes": 4999552
+        },
+        {
+          "iteration": 50000000,
+          "infosets": 151373,
+          "slots": 580854,
+          "snapshot_count": 32,
+          "checkpoint_sha256": "4b476c3cfd23f716230db87f0a4b1fa74f5dc56a2a03cc8b2f36b8f18a5ee8bb",
+          "snapshot_sha256": "2a0062a59c8b5d00c7d125c6963b9d6c52481d795ae55ac5c8e02262a003c5f9",
+          "policy_sha256": "214e95fe28e9fc6d3178c5fe5f47cef92aed22acee94ccbb239425cf5a369aa3",
+          "policy_bytes": 5048154
+        },
+        {
+          "iteration": 75000000,
+          "infosets": 151880,
+          "slots": 582661,
+          "snapshot_count": 48,
+          "checkpoint_sha256": "7427a6deb6df3468bb9771ce6900387654c4e5a1c45413fcc83fce7dca5eb8a6",
+          "snapshot_sha256": "91c27ee2ea51a1f4fa52d0882af492e6f9e621c96b855dbbc1e3f089f025a254"
+        },
+        {
+          "iteration": 100000000,
+          "infosets": 152242,
+          "slots": 584008,
+          "snapshot_count": 64,
+          "checkpoint_sha256": "4c4904cb8acb92cb0cde2507e019bc619aa47715311791b83a3dcfeb885ab2e0",
+          "snapshot_sha256": "854e3be00ca6300291c92b29435a9b216d65f650a3d993f5debb467c661349e7",
+          "policy_sha256": "6d1be2eb99a17b313757a5d4d369971f4fe2453b42d149001bd0679093516b8d",
+          "policy_bytes": 5076412
+        }
+      ],
+      "sessions": [
+        {
+          "initial": 0,
+          "iteration": 25000000,
+          "wall_seconds": 831.0470000000205,
+          "cpu_seconds": 15901.375,
+          "peak_rss_bytes": 2734227456,
+          "min_available_ram_bytes": 23050878976,
+          "min_free_disk_bytes": 927328645120,
+          "finished_utc": "2026-12-04T08:12:33.266104+00:00"
+        },
+        {
+          "initial": 25000000,
+          "iteration": 50000000,
+          "wall_seconds": 609.7029999999795,
+          "cpu_seconds": 11627.468749999998,
+          "peak_rss_bytes": 2746851328,
+          "min_available_ram_bytes": 22747406336,
+          "min_free_disk_bytes": 927289323520,
+          "finished_utc": "2026-12-04T08:22:43.243471+00:00"
+        },
+        {
+          "initial": 50000000,
+          "iteration": 100000000,
+          "wall_seconds": 926.7030000000377,
+          "cpu_seconds": 17662.21875,
+          "peak_rss_bytes": 2744074240,
+          "min_available_ram_bytes": 23065960448,
+          "min_free_disk_bytes": 927219163136,
+          "finished_utc": "2026-12-04T08:38:10.211318+00:00"
+        }
+      ]
+    }
+  ],
+  "completed_iterations": 300000000,
+  "player_traversals": 2400000000,
+  "total_native_session_wall_seconds": 7163.031000000075,
+  "total_native_cpu_seconds": 136778.15625,
+  "peak_rss_bytes": 2747695104,
+  "min_available_ram_bytes": 22364717056,
+  "min_free_disk_bytes": 927219163136,
+  "campaign_logical_disk_bytes": 442397410
+}
