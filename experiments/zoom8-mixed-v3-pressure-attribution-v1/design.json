@@ -1,0 +1,19 @@
+{
+  "purpose": "Attribute the already observed late-minus-early -12.114749590555826 BB/100 for initiative_pressure_mix. Post-hoc diagnosis on the original data, not a new holdout or a promotion test.",
+  "original_experiment": "zoom8-mixed-v3-direct-dose-transfer-v1",
+  "original_commit": "92787c2",
+  "original_freeze_sha256": "300252712b3d417ab86f9a7de7e655ea90892a5ad6780e24dc1f042184644c83",
+  "schedule_sha256": "fc9eafc0262fdd9f7cb371813dbde4cf8f4f20f15875dc68e2030006e2626d37",
+  "opponent_sha256": "d118d11b83ffc95317cf7005b55310da78601c2c945b96a08f8e861e264ea727",
+  "source_index": 2,
+  "seeds": [11,22,33],
+  "clusters": 65536,
+  "seats": 8,
+  "bb_ticks": 200,
+  "rules": "Original eight-seat 50-300 BB IID stacks, 1/2/4 live UTG straddle, 5% rake capped at 10BB, no flop no drop, original menu and same action coins. Search disabled throughout.",
+  "street": "Compute after-rake focal payoff under all sixteen combinations of early/late street policies on every original hand. Four-street attribution is the marginal late-minus-early effect averaged over all 24 possible street replacement orders (Shapley). Report interactions as order-dependence when relevant. Independent unit for uncertainty is the deal, with all eight rotations and three seeds paired within each of 65,536 clusters.",
+  "actions": "Replay two progressive swaps at consecutive focal decisions with the remaining deal and response uniforms held fixed. Along the late path, convert one more early action at a time and complete under early; along the early path, undo one more late action at a time and complete under late. Record all differing exact decisions, including zero-return switches. Each order telescopes exactly to the entire late-minus-early result; report both and average them for the action breakdown. Summarize by street and action pair, distinguishing smaller/larger bets and raises when the two verb labels match. Report number of altered decisions per 100 dealt hands. Supplemental preflop breakdown uses zero/one/two-or-more previous voluntary raises. Never add the street-mask and prefix-action decompositions together; they allocate interactions differently.",
+  "uncertainty": "For the four-street and fine action analyses use paired deal-cluster 95% intervals. Also report conservative simultaneous intervals on the action-family breakdown over a predeclared bound of 4*7*8 directional action categories. Positive-only and negative-only realized hand net contributions use the entire sample, include folded hands, and add to the original difference. First divergence is descriptive only.",
+  "validation": "All 1,572,864 pure late/early pairs and rakes must match the original file at the same field/seed/seat/cluster. Exact same-path/no-change checks. Independently verify 32 archived clusters for first divergence, and 16 hybrid policy masks on the first 4 clusters; all 16 allocations average back to the whole-hand difference. Reuse six original policy and bucket bindings. No retraining, new decks, policy edits, real-player claims or rental.",
+  "server_decision": "Keep actual absolute performance, worst 10%, previous external results and preregistered investment criteria separate. A credible source-specific decline is a synthetic robustness regression and alone is insufficient to diagnose a bug or refute target-population profitability."
+}
