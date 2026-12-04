@@ -1,0 +1,25 @@
+{
+  "purpose": "Mixed-stack local self-play research baseline",
+  "selected": "V3",
+  "version": "zoom8-mixed-depth-v3",
+  "iterations_per_seed": 4194304,
+  "policies": {
+    "11": {
+      "file": "experiments/generated/zoom8-mixed-local-migration-v1/train/seed-11/policy-4194304.bin",
+      "sha256": "329e214501765aba071711c2f6dfee127f8be25191c4cb926f4706b9698a5a2d"
+    },
+    "22": {
+      "file": "experiments/generated/zoom8-mixed-local-migration-v1/train/seed-22/policy-4194304.bin",
+      "sha256": "92694b1100da3ea6e1eb977c0255beced09aa32c06cbfb466034f00ed7a2c966"
+    },
+    "33": {
+      "file": "experiments/generated/zoom8-mixed-local-migration-v1/train/seed-33/policy-4194304.bin",
+      "sha256": "2711f250a5e55dec87763040a642aef9158a62c67944b27d973b73d166c30666"
+    }
+  },
+  "criteria_sha256": "90c768456dc8359d592cfebb5d305646594c67d4a3e6faffe20701e8a6b463f9",
+  "scores_sha256": "f6a21eefc02522fb9cd2ab32014b9305461a5afa5a98154826a062d35b6fd82c",
+  "verified_sha256": "df4de8197d2b3a015acfd7ca04356f5b1a3204c66bf1bd0237ca951413d68bfb",
+  "historical_external_gate": "FAIL",
+  "paid_training_authorized": false
+}
