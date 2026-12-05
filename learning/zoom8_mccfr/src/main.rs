@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
 use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT, SERIAL_INDEX_GUARD_MAX_PCT};
+mod extension;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -504,6 +505,10 @@ fn select_export_checkpoint(source: &Path) -> (u64, PathBuf) {
 }
 
 fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
+    export_with_layout(run,output,mode,None)
+}
+
+fn export_with_layout(run: &Path, output: &Path, mode: snapshot::ExportMode, reference: Option<&Path>) {
     let sidecar = appended_path(output, ".export.json");
     let staging = appended_path(output, ".export-staging");
     assert!(fs::symlink_metadata(output).is_err(), "export output must be new");
@@ -542,9 +547,21 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
     fs::create_dir(&staging).unwrap();
     let staged_policy = staging.join("policy.bin");
     let staged_sidecar = staging.join("export.json");
-    io::save(&store, &staged_policy).unwrap();
+    let reference_hash = reference.map(|path| {
+        let meta:serde_json::Value=serde_json::from_reader(File::open(appended_path(path,".export.json")).unwrap()).unwrap();
+        for field in ["iteration","seed","rules","checkpoint_sha256","snapshot_sha256","preflop_fill_sha256","config_sha256","bucket_hashes"] {
+            assert_eq!(meta[field],marker[field],"reference export has different {field}");
+        }
+        assert_eq!(meta["mode"],"average_or_uniform");
+        let digest=hash(path);
+        assert_eq!(meta["policy_sha256"],digest);
+        io::save_in_reference_order(&store,path,&staged_policy).unwrap();
+        digest
+    });
+    if reference.is_none() { io::save(&store, &staged_policy).unwrap(); }
     sync_data(&staged_policy);
     let policy_sha256 = hash(&staged_policy);
+    if let Some(expected)=reference_hash { assert_eq!(policy_sha256,expected,"zero-step regenerated policy differs"); }
     let mut provenance = json!({
         "format":"zoom8-export-provenance-v1","mode":mode,"source":checkpoint,"iteration":iteration,
         "checkpoint_sha256":marker["checkpoint_sha256"],"snapshot_sha256":marker["snapshot_sha256"],
@@ -562,6 +579,9 @@ fn export_with_mode(run: &Path, output: &Path, mode: snapshot::ExportMode) {
         for field in ["rules","mixed_depth","config_sha256","bucket_hashes","seed"] {
             provenance[field]=marker[field].clone();
         }
+    }
+    if let Some(lineage)=marker.get("extension_sha256") {
+        provenance["extension_sha256"]=lineage.clone();
     }
     if let Some(experiment)=marker.get("experimental_pl_recording") {
         provenance["experimental_pl_recording"]=experiment.clone();
@@ -596,10 +616,10 @@ fn publish_export_file(source:&Path,dest:&Path)->std::io::Result<()> {
 }
 
 fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
-    train_inner(config_path,run,target,seconds,None);
+    train_inner(config_path,run,target,seconds,None,false);
 }
 
-fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, comparison:Option<(&Path,u64)>) {
+fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, comparison:Option<(&Path,u64)>, extension:bool) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
@@ -608,7 +628,7 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
         std::env::var_os("ZOOM8_BUCKETS").map(PathBuf::from).unwrap_or_else(||config.buckets.clone())
     }else{config.buckets.clone()};
     assert_eq!(config.bucket_hashes, bucket_hashes(&buckets), "bucket artifacts changed");
-    assert!(target <= config.planned_iterations && seconds > 0);
+    assert!((extension || target <= config.planned_iterations) && seconds > 0);
     assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
     assert!(config.snapshot_every > 0 && (config.checkpoint_every > 0 || config.checkpoint_seconds > 0)
             && config.memory_gb > 0.);
@@ -634,6 +654,7 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),public:PublicProfile::new(&config.format),
         stop_file:if versioned {std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from)}else{None}};
     let committed = latest(run);
+    let extension_sha256 = extension.then(|| extension::check(run,&config,target,committed.as_ref().expect("extension requires restore point")));
     if let Some((_, path)) = &committed {
         verify_checkpoint(path);
         if versioned {
@@ -670,8 +691,9 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
         assert!(config.extra_average_interval.is_none() && config.schedule.avg_after > config.schedule.lcfr_until);
         trainer.pl_recording=Some(zoom8_mccfr::trainer::PlRecorder::new(limit));
     }
-    TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime)
-        .run(&trainer, target);
+    let mut checkpoints=TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime);
+    checkpoints.extension_sha256=extension_sha256;
+    checkpoints.run(&trainer, target);
     if let Some((output,_))=comparison {
         let recording=trainer.pl_recording.take().unwrap();
         let mut report=recording.write_evidence(output).unwrap();
@@ -730,11 +752,12 @@ fn compare_preflop(config_path:&Path, base:&str, output:&Path, target:u64, secon
             if base.join(name).exists() {fs::copy(base.join(name),copied.join(name)).unwrap();}
         }
     }
-    train_inner(config_path,&run,target,seconds,Some((output,limit)));
+    train_inner(config_path,&run,target,seconds,Some((output,limit)),false);
 }
 
 struct TrainingCheckpoints<'a> {
     config: &'a Config,
+    extension_sha256: Option<String>,
     run: &'a Path,
     last_committed: u64,
     previous: Option<PathBuf>,
@@ -790,7 +813,7 @@ impl<'a> TrainingCheckpoints<'a> {
         });
         let now = Instant::now();
         Self {
-            config, run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
+            config, extension_sha256:None,run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
             last_progress_at: None,
         }
@@ -945,6 +968,7 @@ impl<'a> TrainingCheckpoints<'a> {
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
             progress["rules"]=json!(config.format);
+            if let Some(digest)=&self.extension_sha256 {progress["extension_sha256"]=json!(digest);}
             progress["mixed_depth"]=config.mixed_depth.clone().unwrap_or_else(||profile_for(&config.format));
             if uses_preflop_fill(&config.format, config.mixed_depth.as_ref()) {
                 let recorder = trainer.pl_recording.as_ref().expect("formal preflop fill was not enabled");
@@ -979,7 +1003,7 @@ fn main() {
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
-                "v6_preflop_fill":PREFLOP_FILL,
+                "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
@@ -1027,6 +1051,19 @@ fn main() {
         Some("train") => {
             assert_eq!(args.len(), 5, "train CONFIG RUN TARGET SECONDS");
             train(Path::new(&args[1]), Path::new(&args[2]), args[3].parse().unwrap(), args[4].parse().unwrap());
+        }
+        Some("prepare-extension") => {
+            assert_eq!(args.len(),4,"prepare-extension PARENT_CHECKPOINT NEW_RUN END");
+            extension::prepare(Path::new(&args[1]),Path::new(&args[2]),args[3].parse().unwrap());
+        }
+        Some("verify-extension-zero") => {
+            assert_eq!(args.len(),4,"verify-extension-zero RUN FROZEN_POLICY NEW_POLICY");
+            extension::verify_zero(Path::new(&args[1]),Path::new(&args[2]),Path::new(&args[3]));
+        }
+        Some("train-extension") => {
+            assert_eq!(args.len(),4,"train-extension RUN TARGET SECONDS");
+            let run=Path::new(&args[1]);
+            train_inner(&run.join("config.json"),run,args[2].parse().unwrap(),args[3].parse().unwrap(),None,true);
         }
         Some("v5-compare-preflop") => {
             assert_eq!(args.len(),7,"v5-compare-preflop CONFIG BASE_CHECKPOINT_OR_- FRESH_OUTPUT TARGET SECONDS EXTRA_NODE_LIMIT");

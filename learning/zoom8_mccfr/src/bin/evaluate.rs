@@ -13,7 +13,7 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::time::Instant;
 use zoom8_mccfr::checkpoint_io as model_io;
 use zoom8_mccfr::game::{
-    abstract_actions, Action, ActionList, BetSizing, Deal, GameConfig, HistKey, State,
+    abstract_actions, Action, ActionList, BetSizing, Deal, GameConfig, HistKey, State, Street,
 };
 use zoom8_mccfr::mixed;
 use zoom8_mccfr::public_state::{history_key, InformationMode};
@@ -170,6 +170,7 @@ struct Diagnostics {
     current_field: usize,
     queries: BTreeMap<(usize, u64, u32, usize, usize, Source), u64>,
     source_actions: BTreeMap<(usize, usize, Source), [u64; 4]>,
+    checkpoint_preflop_used: [u64; 3],
 }
 impl Diagnostics {
     fn latency(&mut self, ns: u64) {
@@ -211,19 +212,21 @@ enum UnknownPolicy {
     #[default]
     Uniform,
     FoldFreeCheck,
+    PositiveRegret,
 }
 impl UnknownPolicy {
     fn parse(value: &str) -> Result<Self, String> {
         match value {
             "uniform" => Ok(Self::Uniform),
             "fold_free_check" => Ok(Self::FoldFreeCheck),
-            _ => Err("ZOOM8_UNKNOWN_POLICY must be uniform or fold_free_check".into()),
+            _ => Err(format!("unsupported fallback {value:?}, expected uniform or fold_free_check")),
         }
     }
     fn name(self) -> &'static str {
         match self {
             Self::Uniform => "uniform",
             Self::FoldFreeCheck => "fold_free_check",
+            Self::PositiveRegret => "positive_regret",
         }
     }
 }
@@ -257,6 +260,7 @@ struct Choice {
     source: Source,
     bucket: Option<u32>,
     weights: Option<Vec<f32>>,
+    used_checkpoint_regrets: bool,
 }
 fn model_choice(
     store: &Store,
@@ -299,6 +303,7 @@ fn model_choice(
         source,
         bucket: Some(bucket),
         weights,
+        used_checkpoint_regrets: false,
     };
     if unknown == UnknownPolicy::FoldFreeCheck && matches!(source, Source::Missing | Source::Empty)
     {
@@ -310,6 +315,27 @@ fn model_choice(
         );
     }
     result
+}
+
+fn use_positive_preflop_regrets(
+    choice: &mut Choice, checkpoint: &Store, key: u64, bucket: u32, actions: usize, u: f64,
+) -> Result<(), String> {
+    if !matches!(choice.source, Source::Empty | Source::Missing) {
+        return Ok(());
+    }
+    if let Some(slot) = checkpoint.lookup(key, bucket) {
+        if !slot.with_avg || usize::from(slot.n_actions) != actions {
+            return Err(format!("preflop checkpoint/menu mismatch for key {key}, bucket {bucket}"));
+        }
+        if checkpoint.regrets(slot).iter().any(|w| w.load(Relaxed) > 0) {
+            let mut weights = vec![0.; actions];
+            checkpoint.strategy(slot, &mut weights);
+            choice.index = sample(&weights, u);
+            choice.weights = Some(weights);
+            choice.used_checkpoint_regrets = true;
+        }
+    }
+    Ok(())
 }
 enum Arm<'a> {
     Model(&'a Store),
@@ -323,12 +349,14 @@ fn baseline_choice(arm: &Arm<'_>, menu: &[Action], u: f64) -> Option<Choice> {
             source: Source::Uniform,
             bucket: None,
             weights: None,
+            used_checkpoint_regrets: false,
         }),
         Arm::FoldFreeCheck => Some(Choice {
             index: fold_or_check(menu),
             source: Source::Fold,
             bucket: None,
             weights: None,
+            used_checkpoint_regrets: false,
         }),
         Arm::Model(_) => None,
     }
@@ -346,8 +374,9 @@ fn hero_action(
     u: f64,
     d: &mut Diagnostics,
     unknown: UnknownPolicy,
+    checkpoint: Option<&Store>,
     config: &Config,
-) -> Choice {
+) -> Result<Choice, String> {
     let start = Instant::now();
     let street = state.street().idx();
     d.decisions[street] += 1;
@@ -357,7 +386,11 @@ fn hero_action(
             let actor = state.to_act().unwrap();
             let bucket = tables.bucket(state.hand().hole(actor), state.hand().board());
             let query_key = config.key(state, hist);
-            let result = state_model_choice(store, state, hist, config, bucket, menu, u, unknown);
+            let mut result = state_model_choice(store, state, hist, config, bucket, menu, u, unknown);
+            if unknown == UnknownPolicy::PositiveRegret {
+                use_positive_preflop_regrets(&mut result, checkpoint.ok_or("missing regret checkpoint")?, query_key, bucket, menu.len(), u)?;
+                d.checkpoint_preflop_used[d.current_field] += u64::from(result.used_checkpoint_regrets);
+            }
             *d.queries
                 .entry((
                     d.current_field,
@@ -382,7 +415,7 @@ fn hero_action(
         }
     };
     d.latency(start.elapsed().as_nanos().min(u64::MAX as u128) as u64);
-    choice
+    Ok(choice)
 }
 
 const FIELD_NAMES: [&str; 3] = [
@@ -392,11 +425,18 @@ const FIELD_NAMES: [&str; 3] = [
 ];
 struct Options {
     unknown: UnknownPolicy,
+    preflop_unknown: UnknownPolicy,
+    regret_checkpoint: Option<Store>,
+    regret_sha256: Option<String>,
     trace_clusters: u64,
     trace_path: Option<String>,
     trace: Option<BufWriter<File>>,
 }
 impl Options {
+    fn unknown_for_street(&self, street: Street) -> UnknownPolicy {
+        if street == Street::Preflop { self.preflop_unknown } else { self.unknown }
+    }
+
     fn from_env() -> Result<Self, Box<dyn std::error::Error>> {
         let env = |name| match std::env::var(name) {
             Ok(value) => Ok(Some(value)),
@@ -404,7 +444,24 @@ impl Options {
             Err(error) => Err(error),
         };
         let unknown =
-            UnknownPolicy::parse(env("ZOOM8_UNKNOWN_POLICY")?.as_deref().unwrap_or("uniform"))?;
+            UnknownPolicy::parse(env("ZOOM8_UNKNOWN_POLICY")?.as_deref().unwrap_or("uniform"))
+                .map_err(|e| format!("ZOOM8_UNKNOWN_POLICY: {e}"))?;
+        let preflop_unknown = match env("ZOOM8_PREFLOP_UNKNOWN_POLICY")?.as_deref() {
+            Some("positive_regret") => UnknownPolicy::PositiveRegret,
+            Some(value) => UnknownPolicy::parse(value).map_err(|e| format!("ZOOM8_PREFLOP_UNKNOWN_POLICY: {e}; positive_regret is also valid preflop"))?,
+            None => unknown,
+        };
+        let path = env("ZOOM8_PREFLOP_REGRET_CHECKPOINT")?;
+        if path.is_some() != (preflop_unknown == UnknownPolicy::PositiveRegret) {
+            return Err("positive_regret requires ZOOM8_PREFLOP_REGRET_CHECKPOINT and other modes do not use it".into());
+        }
+        let (regret_checkpoint, regret_sha256) = match path {
+            Some(path) => {
+                let path = Path::new(&path);
+                (Some(model_io::load(path, 0, 0)?), Some(file_hash(path)?))
+            }
+            None => (None, None),
+        };
         let trace_clusters = env("ZOOM8_TRACE_CLUSTERS")?
             .map(|v| v.parse::<u64>())
             .transpose()?
@@ -425,6 +482,9 @@ impl Options {
             .transpose()?;
         Ok(Self {
             unknown,
+            preflop_unknown,
+            regret_checkpoint,
+            regret_sha256,
             trace_clusters,
             trace_path: path,
             trace,
@@ -486,7 +546,7 @@ fn visible_decision(
         "hand_commitments":(0..8).map(|p|h.hand_commit(p)).collect::<Vec<_>>(),"folded":(0..8).map(|p|h.folded(p)).collect::<Vec<_>>(),
         "pot":h.pot(),"current_bet":h.current_bet(),"price_ticks":h.to_call(),"legal_raise_bounds":h.raise_bounds(),
         "menu":menu,"history":hist.key(),"bucket":choice.bucket,"query_source":choice.source.name(),
-        "sampling_u":u,"selection_probabilities":selection_probabilities(choice,menu.len()),"selection_weights_f32":choice.weights,
+        "used_checkpoint_regrets":choice.used_checkpoint_regrets,"sampling_u":u,"selection_probabilities":selection_probabilities(choice,menu.len()),"selection_weights_f32":choice.weights,
         "action_index":choice.index,"action":menu[choice.index]})
 }
 
@@ -559,15 +619,17 @@ fn run_arm(
                             menu,
                             u,
                             &mut d,
-                            options.unknown,
+                            options.unknown_for_street(state.street()),
+                            options.regret_checkpoint.as_ref(),
                             config,
-                        )
+                        )?
                     } else {
                         Choice {
                             index: opponent_index(field, &state, menu, u),
                             source: Source::Opponent,
                             bucket: None,
                             weights: None,
+                            used_checkpoint_regrets: false,
                         }
                     };
                     let index = choice.index;
@@ -658,7 +720,8 @@ fn run_arm(
         "illegal_count":0,"conservation_failures":0,"seconds":started.elapsed().as_secs_f64(),"latency":latency,
         "hero_decisions_by_street":d.decisions,"matched_by_street":d.matched,"missing_by_street":d.missing,
         "shape_mismatch_by_street":d.shape_mismatch,"empty_export_weights_by_street":d.empty_weights,
-        "unknown_policy":options.unknown.name(),"unknown_policy_applies":matches!(arm,Arm::Model(_)),
+        "unknown_policy":options.unknown.name(),"preflop_unknown_policy":options.preflop_unknown.name(),"unknown_policy_applies":matches!(arm,Arm::Model(_)),
+        "preflop_positive_regret_used_by_field":d.checkpoint_preflop_used,
         "source_actions":source_actions(&d),"action_count_categories":["fold","checkcall","raise","allin"],
         "allin_category":"disjoint; includes all-in calls and all-in raises",
         "shape_mismatch_is_fatal":true,"accepted":d.shape_mismatch.iter().sum::<u64>()==0}),
@@ -693,20 +756,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .iter()
         .map(|path| Ok((path.clone(), file_hash(Path::new(path))?)))
         .collect::<std::io::Result<_>>()?;
-    for (path, hash) in &model_sha256 { config.check_export(Path::new(path), hash)?; }
+    for (path, hash) in &model_sha256 {
+        config.check_export(Path::new(path), hash)?;
+        if let Some(checkpoint_hash) = &options.regret_sha256 {
+            let sidecar: Value = serde_json::from_reader(File::open(format!("{path}.export.json"))?)?;
+            if sidecar["checkpoint_sha256"].as_str() != Some(checkpoint_hash.as_str()) {
+                return Err("positive-regret checkpoint SHA256 does not match the frozen export's source".into());
+            }
+        }
+    }
     let mut out = BufWriter::new(
         OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&args[5])?,
     );
-    write_row(
-        &mut out,
-        json!({"type":"protocol","version":"zoom8-independent-synthetic-v1","deck_seed":seed,"clusters_per_field":clusters,
+    let mut protocol = json!({"type":"protocol","version":"zoom8-independent-synthetic-v1","deck_seed":seed,"clusters_per_field":clusters,
         "fields":3,"hero_rotations":8,"models":&args[6..],"model_sha256":model_sha256,"configuration":serde_json::from_reader::<_,Value>(File::open(&args[1])?)?,
         "information_mode":config.key_name(),"public_state_scope":if config.formal() { "formal mixed-stack training key and action slots, with an independent stack sample per deal" } else { "public_state_v1 discards cumulative postflop history and coarsens public money; imperfect recall; no CFR convergence guarantee" },
         "bucket_directory":args[2],"original_bb_ticks":200,"menu_scope":"all actors restricted to training abstract menu; no off-menu claim",
         "opponent_scope":"three frozen synthetic mechanisms; uncalibrated; own hole, visible board and public betting only",
+        "opponent_price":zoom8_mccfr::synthetic::PRICE_VERSION,
         "probability_source":"frozen PLBP4 probability export read from regret slots; average/current provenance unavailable in cleared export",
         "missing_policy":if options.unknown==UnknownPolicy::Uniform {"uniform legal menu; never Teacher"}else{"fold if priced, otherwise check; only missing/empty export weights; never Teacher"},
         "unknown_policy":options.unknown.name(),"unknown_policy_sources":["KEY_MISSING","EMPTY_EXPORT_WEIGHT"],
@@ -714,14 +784,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "trace_clusters":options.trace_clusters,"trace_output":options.trace_path,"trace_sampling":"all fields/arms/seats with cluster < preselected limit; no outcome filtering",
         "trace_visibility":"decision rows contain Hero hole and current public board only; previous step rows encode public action history; synthetic opponent probability vectors are unavailable (null)",
         "shape_mismatch_is_fatal":true,"pairing":"same full deck and keyed action variates across arms; hero seats 0..7",
-        "ci_unit":"full deal cluster, eight hero rotations; do not treat rotations as independent"}),
-    )?;
+        "ci_unit":"full deal cluster, eight hero rotations; do not treat rotations as independent"});
+    if options.preflop_unknown != options.unknown {
+        protocol["preflop_unknown_policy"] = json!(options.preflop_unknown.name());
+        protocol["missing_policy"] = json!("apply preflop_unknown_policy before the flop, unknown_policy on other streets, to missing keys or all-zero weights only");
+    }
+    if let Some(hash) = &options.regret_sha256 {
+        protocol["preflop_regret_checkpoint_sha256"] = json!(hash);
+    }
+    write_row(&mut out, protocol)?;
     out.flush()?;
     if let Some(trace) = &mut options.trace {
         write_row(
             trace,
             json!({"type":"trace_protocol","version":"zoom8-coverage-visible-trace-v1","evaluation_output":args[5],"deck_seed":seed,
-            "clusters_per_field":clusters,"trace_cluster_limit":options.trace_clusters,"unknown_policy":options.unknown.name(),"models":&args[6..],"model_sha256":model_sha256,
+            "clusters_per_field":clusters,"trace_cluster_limit":options.trace_clusters,"unknown_policy":options.unknown.name(),"preflop_unknown_policy":options.preflop_unknown.name(),"models":&args[6..],"model_sha256":model_sha256,
             "scope":"preselected prefix of every field/arm/Hero rotation, never selected by outcome; prior step rows encode public action history",
             "visibility":"Hero hole and currently visible board; no opponent private cards or future board in decision rows",
             "synthetic_probabilities":"null; shared mechanism exposes keyed decisions, not an explicit probability vector"}),
@@ -776,6 +853,80 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn current_regret_rescue_uses_only_positive_evidence_for_the_original_unknown_rows() {
+        let average = Store::new(128);
+        let raw = Store::new(128);
+        let menu = [Action::Fold, Action::CheckCall, Action::RaiseTo(800)];
+        let known = average.infoset(1, 1, 3, 1, true);
+        average.add_regret(known, 2, 10.);
+        average.infoset(2, 1, 3, 1, true);
+        for key in 1..=3 {
+            let slot = raw.infoset(key, 1, 3, 1, true);
+            raw.add_regret(slot, 0, 3.);
+            raw.add_regret(slot, 1, 1.);
+            raw.add_regret(slot, 2, -4.);
+        }
+        let negative = raw.infoset(4, 1, 3, 1, true);
+        raw.add_regret(negative, 2, -5.);
+        raw.infoset(6, 1, 2, 1, true);
+        for key in 1..=6 {
+            let mut choice = model_choice(&average, key, 1, &menu, 0.99, UnknownPolicy::Uniform);
+            let result = use_positive_preflop_regrets(&mut choice, &raw, key, 1, menu.len(), 0.99);
+            if key == 6 {
+                assert!(result.is_err());
+                continue;
+            }
+            result.unwrap();
+            if key == 2 || key == 3 {
+                assert!(choice.used_checkpoint_regrets);
+                assert_eq!(choice.index, 1);
+                assert_eq!(choice.weights.as_deref(), Some(&[0.75, 0.25, 0.0][..]));
+            } else {
+                assert!(!choice.used_checkpoint_regrets);
+                assert_eq!(choice.index, 2);
+            }
+        }
+    }
+
+    #[test]
+    fn preflop_override_changes_only_empty_or_missing_priced_and_free_decisions() {
+        let options = Options {
+            unknown: UnknownPolicy::Uniform,
+            preflop_unknown: UnknownPolicy::FoldFreeCheck,
+            regret_checkpoint: None,
+            regret_sha256: None,
+            trace_clusters: 0,
+            trace_path: None,
+            trace: None,
+        };
+        let store = Store::new(64);
+        let known = store.infoset(1, 0, 2, 1, true);
+        store.add_regret(known, 1, 10.);
+        store.infoset(2, 0, 2, 1, true);
+        let menus = [
+            [Action::Fold, Action::CheckCall],
+            [Action::CheckCall, Action::RaiseTo(800)],
+        ];
+        for street in [Street::Preflop, Street::Flop, Street::Turn, Street::River] {
+            for menu in &menus {
+                for (key, source) in [(1, Source::Matched), (2, Source::Empty), (3, Source::Missing)] {
+                    let base = model_choice(&store, key, 0, menu, 0.99, options.unknown);
+                    let actual = model_choice(&store, key, 0, menu, 0.99, options.unknown_for_street(street));
+                    assert_eq!(actual.source, source);
+                    assert_eq!(base.index, 1);
+                    if street == Street::Preflop && source != Source::Matched {
+                        assert_eq!(actual.index, 0);
+                        assert_eq!(actual.weights.as_deref(), Some(&[1.0, 0.0][..]));
+                    } else {
+                        assert_eq!(actual.index, base.index);
+                        assert_eq!(actual.weights, base.weights);
+                    }
+                }
+            }
+        }
+    }
+
     #[test]
     fn unknown_fold_affects_missing_and_empty_but_never_real_weights_or_shape_errors() {
         let store = Store::new(64);

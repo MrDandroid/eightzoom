@@ -112,6 +112,11 @@ fn write_store(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
         a = b;
     }
     assert_eq!(written, store.infosets() as u64, "store changed during save");
+    write_arena(store,w)
+}
+
+fn write_arena(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
+    let used = store.used_slots();
     let mut lo = 0usize;
     while lo < used as usize {
         let hi = (lo + SLOTS).min(used as usize);
@@ -120,6 +125,42 @@ fn write_store(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
         lo = hi;
     }
     Ok(())
+}
+
+/// The in-memory hash table is restored in parallel, so its physical row order can
+/// change without a policy change. For zero-step verification, reproduce only the
+/// published key order; infer every slot and value from the freshly exported store.
+pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -> io::Result<()> {
+    let invalid = || io::Error::new(io::ErrorKind::InvalidData, "reference index differs from exported store");
+    let rows = store.infosets();
+    let mut header = [0u8; 24];
+    header[..8].copy_from_slice(MAGIC);
+    header[8..16].copy_from_slice(&(rows as u64).to_le_bytes());
+    header[16..].copy_from_slice(&store.used_slots().to_le_bytes());
+    let mut template = BufReader::new(File::open(reference)?);
+    let mut expected = [0; 24];
+    template.read_exact(&mut expected)?;
+    if header != expected { return Err(invalid()); }
+    let mut entries = std::collections::HashMap::with_capacity(rows);
+    for i in 0..store.table_len() {
+        if let Some((key, slot)) = store.entry_at(i) { entries.insert(key, slot); }
+    }
+    let mut writer = BufWriter::with_capacity(1 << 20, File::create_new(output)?);
+    writer.write_all(&header)?;
+    for _ in 0..rows {
+        let mut record = [0u8; REC];
+        template.read_exact(&mut record)?;
+        let key = u64::from_le_bytes(record[..8].try_into().unwrap());
+        let slot = entries.remove(&key).ok_or_else(invalid)?;
+        let flags = [slot.n_actions, u8::from(slot.with_avg)];
+        if record[8..16] != slot.offset.to_le_bytes() || record[16..] != flags { return Err(invalid()); }
+        writer.write_all(&key.to_le_bytes())?;
+        writer.write_all(&slot.offset.to_le_bytes())?;
+        writer.write_all(&flags)?;
+    }
+    if !entries.is_empty() {return Err(invalid());}
+    write_arena(store, &mut writer)?;
+    writer.flush()
 }
 
 /// Load a checkpoint into a store with room for `capacity` slots and `max_infosets` index
