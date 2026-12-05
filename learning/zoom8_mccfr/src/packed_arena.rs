@@ -1,6 +1,6 @@
 //! Lossless, independently writable pages of signed training counters.
-//! The first byte is dense within a touched page. Masks index the extra bytes
-//! of values that need i16 or i32. Offsets and masks never escape a page lock.
+//! Two bit planes encode the signed width of each logical cell: zero, i8, i16 or i32.
+//! Only nonzero values occupy payload bytes. Offsets never escape a page lock.
 use std::mem::size_of;
 use std::sync::{Mutex, OnceLock};
 
@@ -12,98 +12,89 @@ const CHUNK_PAGES: usize = 64;
 #[derive(Default)]
 struct Page {
     bytes: Vec<u8>,
-    middle: [u64; GROUPS],
+    low: [u64; GROUPS],
     high: [u64; GROUPS],
+    // Byte offset of the first payload in each 64-cell group.
     start: [u16; GROUPS],
 }
 
 impl Page {
-    fn positions(&self, group: usize, bit: u64) -> (usize, usize) {
-        let before = bit - 1;
-        let base = PAGE_CELLS + usize::from(self.start[group]);
-        let mid = base + (self.middle[group] & before).count_ones() as usize;
-        let hi = base
-            + self.middle[group].count_ones() as usize
-            + 2 * (self.high[group] & before).count_ones() as usize;
-        (mid, hi)
+    // The two-bit codes 00, 01, 10, 11 represent 0, 1, 2, 4 bytes.
+    fn width(&self, group: usize, bit: u64) -> usize {
+        let low = usize::from(self.low[group] & bit != 0);
+        let high = usize::from(self.high[group] & bit != 0);
+        low + 2 * high + (low & high)
+    }
+
+    fn position(&self, group: usize, bit: u64) -> usize {
+        let earlier = bit - 1;
+        let low = self.low[group] & earlier;
+        let high = self.high[group] & earlier;
+        let bytes_before = low.count_ones() + 2 * high.count_ones() + (low & high).count_ones();
+        usize::from(self.start[group]) + bytes_before as usize
     }
 
     fn load(&self, i: usize) -> i32 {
-        if self.bytes.is_empty() {
-            return 0;
-        }
-        let lo = self.bytes[i];
         let group = i / GROUP_CELLS;
         let bit = 1u64 << (i % GROUP_CELLS);
-        if self.middle[group] & bit == 0 {
-            return i32::from(lo as i8);
+        let width = self.width(group, bit);
+        if width == 0 {
+            return 0;
         }
-        let (mid, hi) = self.positions(group, bit);
-        if self.high[group] & bit == 0 {
-            return i32::from(i16::from_le_bytes([lo, self.bytes[mid]]));
+        let pos = self.position(group, bit);
+        match width {
+            1 => i32::from(self.bytes[pos] as i8),
+            2 => i32::from(i16::from_le_bytes(
+                self.bytes[pos..pos + 2].try_into().unwrap(),
+            )),
+            4 => i32::from_le_bytes(self.bytes[pos..pos + 4].try_into().unwrap()),
+            _ => unreachable!(),
         }
-        i32::from_le_bytes([lo, self.bytes[mid], self.bytes[hi], self.bytes[hi + 1]])
     }
 
     fn store(&mut self, i: usize, value: i32) {
-        if self.bytes.is_empty() {
-            if value == 0 {
-                return;
-            }
-            self.bytes.resize(PAGE_CELLS, 0);
-        }
-        let raw = value.to_le_bytes();
-        self.bytes[i] = raw[0];
         let group = i / GROUP_CELLS;
         let bit = 1u64 << (i % GROUP_CELLS);
-        let old_mid = self.middle[group] & bit != 0;
-        let old_hi = self.high[group] & bit != 0;
-        let new_mid = i8::try_from(value).is_err();
-        let new_hi = i16::try_from(value).is_err();
-        if !old_mid && !new_mid {
+        let old = self.width(group, bit);
+        let new = if value == 0 {
+            0
+        } else if i8::try_from(value).is_ok() {
+            1
+        } else if i16::try_from(value).is_ok() {
+            2
+        } else {
+            4
+        };
+        if old == 0 && new == 0 {
             return;
         }
-        let (mid, hi) = self.positions(group, bit);
-        let mid_change = new_mid as isize - old_mid as isize;
-        let change = mid_change + 2 * (new_hi as isize - old_hi as isize);
-        let len = self.bytes.len();
-        if change > 0 && len + change as usize > self.bytes.capacity() {
-            // A bounded amount of spare capacity avoids reallocating on every promotion.
-            let next = (len + change as usize).next_multiple_of(64);
-            self.bytes.reserve_exact(next - len);
-        }
-        if old_hi && !new_hi {
-            self.bytes.drain(hi..hi + 2);
-        }
-        if old_mid && !new_mid {
-            self.bytes.remove(mid);
-        }
-        if new_mid {
-            if old_mid {
-                self.bytes[mid] = raw[1];
+        let pos = self.position(group, bit);
+        if new != old {
+            let len = self.bytes.len();
+            let new_len = len - old + new;
+            if new > old {
+                // Bounded spare capacity avoids reallocating on each first write.
+                if new_len > self.bytes.capacity() {
+                    self.bytes.reserve_exact(new_len.next_multiple_of(32) - len);
+                }
+                self.bytes.resize(new_len, 0);
+                self.bytes.copy_within(pos + old..len, pos + new);
             } else {
-                self.bytes.insert(mid, raw[1]);
+                self.bytes.copy_within(pos + old..len, pos + new);
+                self.bytes.truncate(new_len);
+                if new_len == 0 {
+                    self.bytes = Vec::new();
+                } else if self.bytes.capacity() - new_len >= 128 {
+                    self.bytes.shrink_to(new_len.next_multiple_of(32));
+                }
             }
-        }
-        if new_hi {
-            let hi = hi.checked_add_signed(mid_change).unwrap();
-            if !old_hi {
-                let end = self.bytes.len();
-                self.bytes.resize(end + 2, 0);
-                self.bytes.copy_within(hi..end, hi + 2);
-            }
-            self.bytes[hi..hi + 2].copy_from_slice(&raw[2..]);
-        }
-        if change != 0 {
-            self.middle[group] = (self.middle[group] & !bit) | (bit * u64::from(new_mid));
-            self.high[group] = (self.high[group] & !bit) | (bit * u64::from(new_hi));
+            self.low[group] = (self.low[group] & !bit) | (bit * u64::from(new == 1 || new == 4));
+            self.high[group] = (self.high[group] & !bit) | (bit * u64::from(new >= 2));
             for start in &mut self.start[group + 1..] {
-                *start = (*start as isize + change) as u16;
-            }
-            if self.bytes.capacity() - self.bytes.len() >= 256 {
-                self.bytes.shrink_to(self.bytes.len().next_multiple_of(64));
+                *start = (*start as usize - old + new) as u16;
             }
         }
+        self.bytes[pos..pos + new].copy_from_slice(&value.to_le_bytes()[..new]);
     }
 }
 
@@ -245,6 +236,40 @@ impl PackedArena {
 mod tests {
     use super::PackedArena;
     use std::sync::Barrier;
+
+    #[test]
+    fn an_occupied_page_only_stores_nonzero_action_values() {
+        let mut page = super::Page::default();
+        for (index, value) in [(511, -127), (0, 128), (64, -32_769)] {
+            page.store(index, value);
+        }
+        assert_eq!(
+            page.bytes.len(),
+            7,
+            "only the i8, i16 and i32 payloads use bytes"
+        );
+        for (index, value) in [(64, 0), (1, 1), (511, 32_768), (0, -128)] {
+            page.store(index, value);
+        }
+        assert_eq!(page.bytes.len(), 6);
+        for i in 0..super::PAGE_CELLS {
+            let expected = match i {
+                0 => -128,
+                1 => 1,
+                511 => 32_768,
+                _ => 0,
+            };
+            assert_eq!(page.load(i), expected);
+        }
+        for index in [0, 511, 1] {
+            page.store(index, 0);
+        }
+        assert_eq!(
+            page.bytes.capacity(),
+            0,
+            "release the payload of an all-zero page"
+        );
+    }
 
     #[test]
     fn try_update_keeps_absent_zero_sparse_and_runs_the_closure_once() {
