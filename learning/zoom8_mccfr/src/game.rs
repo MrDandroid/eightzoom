@@ -216,12 +216,14 @@ impl Default for BetSizing {
 #[derive(Clone, Debug)]
 pub struct ActionList {
     actions: [Action; MAX_ACTIONS],
+    roles: [u16; MAX_ACTIONS],
     len: usize,
 }
 impl Default for ActionList {
     fn default() -> Self {
         Self {
             actions: [Action::Fold; MAX_ACTIONS],
+            roles: [0; MAX_ACTIONS],
             len: 0,
         }
     }
@@ -243,9 +245,16 @@ impl ActionList {
         self.as_slice()[i]
     }
     pub fn push(&mut self, action: Action) {
+        self.push_with_role(action, 0);
+    }
+    fn push_with_role(&mut self, action: Action, role: u16) {
         assert!(self.len() < MAX_ACTIONS);
         self.actions[self.len] = action;
+        self.roles[self.len] = role;
         self.len += 1;
+    }
+    pub(crate) fn role(&self, index: usize) -> u16 {
+        self.roles[..self.len][index]
     }
     pub fn as_slice(&self) -> &[Action] {
         &self.actions[..self.len]
@@ -258,7 +267,7 @@ pub fn abstract_actions(state: &State, sizing: &BetSizing, out: &mut ActionList)
         return;
     }
     if let Some(menu) = &sizing.formal_menu {
-        formal_actions(state, sizing, menu, |action, _role| out.push(action));
+        formal_actions(state, sizing, menu, |action, role| out.push_with_role(action, role));
         return;
     }
     let h = state.hand();

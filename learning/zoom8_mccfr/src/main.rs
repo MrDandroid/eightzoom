@@ -102,8 +102,8 @@ impl Config {
                     && self.planned_iterations / self.snapshot_every <= 255
             };
             let valid_profile = self.mixed_depth.as_ref().is_some_and(|profile| {
-                *profile == profile_for(&self.format)
-                    || (self.format == mixed::FORMAT_V6 && *profile == initial_profile(&self.format))
+                *profile == initial_profile(&self.format)
+                    || (self.format == mixed::FORMAT_V6 && *profile == profile_for(&self.format))
             });
             if self.game != profile_game(&self.format) || self.sizing != expected_menu
                 || !valid_profile || !valid_schedule
@@ -123,6 +123,16 @@ impl Config {
                 if self.game == GameConfig::default() && self.schedule.strategy_interval == 1000 => Ok(()),
             _ => Err("expected v2 with no extra averaging, or v3 target 200BB profile with extra_average_interval=10 and unchanged base strategy_interval=1000".into()),
         }
+    }
+
+    fn check_checkpoint_profile(&self, marker: &serde_json::Value) -> Result<(), &'static str> {
+        if marker["rules"].as_str() != Some(self.format.as_str()) {
+            return Err("checkpoint format differs from run configuration");
+        }
+        if Some(&marker["mixed_depth"]) != self.mixed_depth.as_ref() {
+            return Err("checkpoint representation or averaging profile differs from run configuration");
+        }
+        Ok(())
     }
 }
 
@@ -276,7 +286,7 @@ fn profile_for(format:&str)->serde_json::Value {
 // Existing V6 jobs keep the averaging semantics authenticated by their config hash.
 fn initial_profile(format: &str) -> serde_json::Value {
     let mut profile = profile_for(format);
-    if format == mixed::FORMAT_V6 {
+    if matches!(format, mixed::FORMAT_V6 | mixed::FORMAT_V7) {
         profile["preflop_fill"] = json!(PREFLOP_FILL);
         profile["averaging"] = json!("base preflop sampled own-action counts take priority; where all base counts are zero use sampled all-opponent-action supplementary counts on existing rows; otherwise export zero; postflop fold schedule unchanged");
     }
@@ -284,15 +294,17 @@ fn initial_profile(format: &str) -> serde_json::Value {
 }
 
 fn uses_preflop_fill(format: &str, profile: Option<&serde_json::Value>) -> bool {
-    format == mixed::FORMAT_V6 && profile.is_some_and(|p| p["preflop_fill"] == PREFLOP_FILL)
+    matches!(format, mixed::FORMAT_V6 | mixed::FORMAT_V7) && profile.is_some_and(|p| p["preflop_fill"] == PREFLOP_FILL)
 }
 struct PublicProfile {
     varying: bool,
+    full_history: bool,
     public_key: fn(&zoom8_mccfr::game::State,&zoom8_mccfr::game::HistKey,&BetSizing)->u64,
 }
 impl PublicProfile {
     fn new(format:&str)->Self {
         let public_key = match format {
+            mixed::FORMAT_V7 => mixed::history_key_v7,
             mixed::FORMAT_V5 | mixed::FORMAT_V6 => mixed::history_key_v5,
             mixed::FORMAT_V4 => mixed::history_key_v4,
             mixed::FORMAT_V3 => mixed::price_history_key,
@@ -300,7 +312,7 @@ impl PublicProfile {
             mixed::FORMAT => mixed::history_key,
             _ => |_: &zoom8_mccfr::game::State, h: &zoom8_mccfr::game::HistKey, _: &BetSizing| h.key(),
         };
-        Self {varying:mixed::supported(format), public_key}
+        Self {varying:mixed::supported(format), full_history:format==mixed::FORMAT_V7, public_key}
     }
     fn root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {
         zoom8_mccfr::game::State::new(&GameConfig{stacks:profile_stacks(game,self.varying,seed,t),..game.clone()})
@@ -314,6 +326,14 @@ impl Bucketer for Tables {
     fn stop_before_batch(&self)->bool {self.stop_file.as_ref().is_some_and(|p|p.exists())}
     fn iteration_root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {self.public.root(game,seed,t)}
     fn history_key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {self.public.key(s,h,z)}
+    fn advance_history(&self,state:&zoom8_mccfr::game::State,hist:zoom8_mccfr::game::HistKey,
+                       menu:&zoom8_mccfr::game::ActionList,index:usize)->zoom8_mccfr::game::HistKey {
+        if self.public.full_history {
+            mixed::advance_menu_history(mixed::FORMAT_V7,state,hist,menu,index)
+        } else {
+            hist.pushed(index)
+        }
+    }
     fn bucket(&self, _street: Street, hole: [u8; 2], board: &[u8]) -> u32 {
         self.cards.bucket(hole, board)
     }
@@ -531,8 +551,7 @@ fn export_with_layout(run: &Path, output: &Path, mode: snapshot::ExportMode, ref
         assert_eq!(marker["config_sha256"].as_str(),Some(hash(&config_path).as_str()));
         let saved:Config=serde_json::from_reader(File::open(&config_path).unwrap()).unwrap();
         saved.validate_training_profile().unwrap();
-        assert_eq!(saved.format,marker["rules"].as_str().unwrap());
-        assert_eq!(Some(&marker["mixed_depth"]), saved.mixed_depth.as_ref(), "mixed checkpoint profile mismatch");
+        saved.check_checkpoint_profile(&marker).unwrap();
         if mixed::formal(&saved.format) { verify_formal_average(&saved, &checkpoint, &marker); }
     }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
@@ -659,9 +678,8 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
         verify_checkpoint(path);
         if versioned {
             let marker:serde_json::Value=serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
-            assert_eq!(marker["rules"],config.format);
+            config.check_checkpoint_profile(&marker).unwrap();
             assert!(marker.get("experimental_pl_recording").is_none(),"an experimental B ledger is for evaluation only");
-            assert_eq!(Some(&marker["mixed_depth"]), config.mixed_depth.as_ref());
             assert_eq!(marker["config_sha256"].as_str(),Some(hash(&saved_config).as_str()));
             assert_eq!(marker["iteration"].as_u64(),committed.as_ref().map(|(i,_)|*i));
             if mixed::formal(&config.format) { verify_formal_average(&config, path, &marker); }
@@ -1004,7 +1022,8 @@ fn main() {
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
-                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6],
+                "v7_full_betting_history":true,"v7_horizon_extension":true,
+                "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }
         Some("init") => {
@@ -1020,11 +1039,12 @@ fn main() {
             };
             write_new(Path::new(&args[1]), &config);
         }
-        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-mixed-v5")|Some("init-mixed-v6")|Some("init-fixed200-v2")=>{
+        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-mixed-v5")|Some("init-mixed-v6")|Some("init-mixed-v7")|Some("init-fixed200-v2")=>{
             let format=match args[0].as_str(){
                 "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,
                 "init-mixed-v3"=>mixed::FORMAT_V3,"init-mixed-v4"=>mixed::FORMAT_V4,
-                "init-mixed-v5"=>mixed::FORMAT_V5,"init-mixed-v6"=>mixed::FORMAT_V6,_=>mixed::FORMAT
+                "init-mixed-v5"=>mixed::FORMAT_V5,"init-mixed-v6"=>mixed::FORMAT_V6,
+                "init-mixed-v7"=>mixed::FORMAT_V7,_=>mixed::FORMAT
             };
             assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
             // Reading a known file does not require directory-handle privileges on Windows.
@@ -1085,6 +1105,73 @@ fn main() {
 #[cfg(test)]
 mod profile_tests {
     use super::*;
+
+    fn v7_config_fixture() -> Config {
+        let mut cfg = legacy_config();
+        cfg.format = mixed::FORMAT_V7.into();
+        cfg.game = profile_game(&cfg.format);
+        cfg.sizing = mixed::formal_sizing(&cfg.format).unwrap();
+        cfg.mixed_depth = Some(initial_profile(&cfg.format));
+        (cfg.schedule.avg_after, cfg.snapshot_every) = formal_averaging(cfg.planned_iterations);
+        cfg.schedule.strategy_interval = 10_000;
+        cfg.checkpoint_every = 0;
+        cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
+        cfg.validate_training_profile().unwrap();
+        cfg
+    }
+
+    #[test]
+    fn v7_authenticates_full_history_and_preserves_v6_game_and_fill() {
+        let mut cfg = v7_config_fixture();
+        assert_eq!(cfg.game, profile_game(mixed::FORMAT_V6));
+        assert_eq!(cfg.sizing, mixed::formal_sizing(mixed::FORMAT_V6).unwrap());
+        assert!(uses_preflop_fill(&cfg.format, cfg.mixed_depth.as_ref()));
+        let v7 = cfg.mixed_depth.as_ref().unwrap();
+        let mut v6 = initial_profile(mixed::FORMAT_V6);
+        assert_eq!(v7["representation"], mixed::REPRESENTATION_V7);
+        v6["representation"] = v7["representation"].clone();
+        assert_eq!(v6, *v7, "the public history key is the single changed strategy feature");
+        assert!(PublicProfile::new(&cfg.format).full_history);
+        assert!(!PublicProfile::new(mixed::FORMAT_V6).full_history);
+        let current = json!({"rules": cfg.format, "mixed_depth": v7});
+        cfg.check_checkpoint_profile(&current).unwrap();
+        let old = json!({"rules": mixed::FORMAT_V6, "mixed_depth": initial_profile(mixed::FORMAT_V6)});
+        assert!(cfg.check_checkpoint_profile(&old).is_err());
+        let mut forged = old.clone();
+        forged["rules"] = json!(mixed::FORMAT_V7);
+        assert!(cfg.check_checkpoint_profile(&forged).is_err());
+        cfg.mixed_depth = Some(profile_for(mixed::FORMAT_V7));
+        assert!(cfg.validate_training_profile().is_err(), "V7 never permits an unfilled averaging profile");
+        cfg.mixed_depth = Some(initial_profile(mixed::FORMAT_V6));
+        assert!(cfg.validate_training_profile().is_err(), "V7 rejects a compact-key config");
+        cfg.format = mixed::FORMAT_V6.into();
+        cfg.validate_training_profile().unwrap();
+        assert!(cfg.check_checkpoint_profile(&current).is_err());
+    }
+
+    #[test]
+    fn v7_rejects_v6_extension_identity_without_traversals() {
+        let dir=std::env::temp_dir().join(format!("zoom8-v7-extension-{}-{}",std::process::id(),
+                std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        fs::create_dir(&dir).unwrap();
+        let cfg=v7_config_fixture();
+        let start=cfg.planned_iterations;
+        let head=dir.join(format!("checkpoint-{start}"));
+        fs::create_dir(&head).unwrap();
+        write_new(&dir.join("config.json"),&cfg);
+        let marker=head.join("complete.json");
+        write_new(&marker,&json!({"rules":cfg.format,"mixed_depth":cfg.mixed_depth}));
+        let manifest=dir.join("extension.json");
+        let mut data=json!({"format":"zoom8-v6-horizon-extension-v1","from_iteration":start,
+            "target_iteration":start+1,"seed":cfg.seed,"config_sha256":hash(&dir.join("config.json")),
+            "parent_marker_sha256":hash(&marker)});
+        write_new(&manifest,&data);
+        assert!(std::panic::catch_unwind(|| extension::check(&dir,&cfg,start,&(start,head.clone()))).is_err());
+        data["format"]=json!("zoom8-v7-horizon-extension-v1");
+        fs::write(&manifest,serde_json::to_vec(&data).unwrap()).unwrap();
+        assert_eq!(extension::check(&dir,&cfg,start,&(start,head)),hash(&manifest));
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn fixed200_uses_all_configured_stacks_and_preserves_v2_public_keys() {
         let format="zoom8-fixed-200bb-compact-v2";
@@ -1246,6 +1333,9 @@ mod profile_tests {
 
 #[cfg(test)]
 mod checkpoint_tests;
+
+#[cfg(test)]
+mod v7_zero_step_training;
 
 #[cfg(test)]
 mod export_tests {

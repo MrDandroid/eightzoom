@@ -51,6 +51,9 @@ pub trait Bucketer: Sync {
     }
     /// Legacy by default; experiments may replace only postflop public history.
     fn history_key(&self, _state: &State, hist: &HistKey, _sizing: &BetSizing) -> u64 { hist.key() }
+    fn advance_history(&self, _state: &State, hist: HistKey, _menu: &ActionList, index: usize) -> HistKey {
+        hist.pushed(index)
+    }
     /// `board` holds exactly the cards visible on `street` (0, 3, 4 or 5).
     fn bucket(&self, street: Street, hole: [Card; 2], board: &[Card]) -> u32;
     /// Number of buckets on `street` (bucket ids are `< n_buckets`).
@@ -186,6 +189,13 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     /// The acting player's infoset, or `None` if the store is full and it was never visited.
     #[inline]
     fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize, traverser: usize) -> Option<Slot> {
+        let bucket = ctx.buckets[st.to_act().unwrap()][st.street().idx()];
+        self.slot_for_bucket(st, hist, bucket, n, traverser)
+    }
+
+    /// Resolve a strategy row using the actor's current visible-card bucket.
+    #[inline]
+    pub fn slot_for_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize) -> Option<Slot> {
         // Reserve substantial headroom before the inherited Store allocator can race at capacity.
         // The entire in-flight batch is discarded when this flag is set.
         if self.resource_halt.load(Relaxed)
@@ -198,7 +208,6 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         let street = st.street().idx();
         let nb = self.bucketer.n_buckets(st.street()) as usize;
         let history=self.bucketer.history_key(st,hist,&self.sizing);
-        let bucket=ctx.buckets[actor][street];
         let slot=self.store.try_infoset(history,bucket,n,nb,street==0)?;
         self.capture_updates.observe(history,bucket,slot,actor==traverser);
         Some(slot)
@@ -224,7 +233,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             let a = rng.below(n as u32) as usize;
             let mut s2 = st.clone();
             s2.apply(list.get(a));
-            let h2 = hist.pushed(a);
+            let h2 = self.bucketer.advance_history(&st, hist, &list, a);
             return self.traverse(s2, h2, ctx, p, prune, rng);
         };
         self.store.strategy(slot, &mut sigma[..n]);
@@ -241,7 +250,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 if prune && !river && step != Step::Terminal && !s2.is_folded(p) && regrets[a].load(Relaxed) <= self.sched.prune_threshold {
                     continue;
                 }
-                let h2 = hist.pushed(a);
+                let h2 = self.bucketer.advance_history(&st, hist, &list, a);
                 va[a] = self.traverse(s2, h2, ctx, p, prune, rng);
                 explored[a] = true;
                 v += sigma[a] * va[a];
@@ -261,7 +270,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             let a = rng.sample_weighted(&sigma[..n]);
             let mut s2 = st.clone();
             s2.apply(list.get(a));
-            let h2 = hist.pushed(a);
+            let h2 = self.bucketer.advance_history(&st, hist, &list, a);
             self.traverse(s2, h2, ctx, p, prune, rng)
         }
     }
@@ -293,7 +302,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             if !self.record_base_action(slot, a) {return;}
             let mut s2 = st.clone();
             s2.apply(list.get(a));
-            self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
+            self.update_strategy(s2, self.bucketer.advance_history(&st, hist, &list, a), ctx, p, rng);
         } else {
             for a in 0..n {
                 if sigma[a] == 0.0 {
@@ -301,7 +310,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 }
                 let mut s2 = st.clone();
                 s2.apply(list.get(a));
-                self.update_strategy(s2, hist.pushed(a), ctx, p, rng);
+                self.update_strategy(s2, self.bucketer.advance_history(&st, hist, &list, a), ctx, p, rng);
             }
         }
     }

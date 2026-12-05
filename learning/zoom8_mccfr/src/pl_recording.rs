@@ -7,7 +7,22 @@ use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
 use std::sync::{Mutex, RwLock};
 
-type Node = (State, HistKey);
+// The supplementary sampler has its own deterministic stream keyed by action
+// slots. Keep that stream unchanged even when strategy lookup uses richer tokens.
+#[derive(Clone, Copy)]
+struct Prefix {
+    strategy: HistKey,
+    sampling: HistKey,
+}
+impl Prefix {
+    fn child<B: Bucketer>(self, bucketer: &B, state: &State, menu: &ActionList, index: usize) -> Self {
+        Self {
+            strategy: bucketer.advance_history(state, self.strategy, menu, index),
+            sampling: self.sampling.pushed(index),
+        }
+    }
+}
+type Node = (State, Prefix);
 type Increments = HashMap<u64, [u64;2]>; // [all B-only own samples, samples with positive regret]
 const BLOCK:u64 = 4096;
 
@@ -192,13 +207,13 @@ impl<B:Bucketer> Trainer<'_,B> {
     /// On every common history use exactly V5's original random stream. Collect disjoint
     /// roots beyond zero-probability opponent actions and absent opponent rows, without
     /// reading any additional training RNG or changing regrets.
-    fn paired_common(&self,st:State,hist:HistKey,pass:&Pass<'_>,rng:&mut Rng,extra:&mut impl FnMut(Node)) {
+    fn paired_common(&self,st:State,hist:Prefix,pass:&Pass<'_>,rng:&mut Rng,extra:&mut impl FnMut(Node)) {
         let p=pass.player;
         if st.is_terminal() || st.is_folded(p) || st.street()!=Street::Preflop {return;}
         let actor=st.to_act().unwrap();
         let mut list=ActionList::new(); abstract_actions(&st,&self.sizing,&mut list);
         let n=list.len();
-        let key=self.bucketer.history_key(&st,&hist,&self.sizing);
+        let key=self.bucketer.history_key(&st,&hist.strategy,&self.sizing);
         let Some(slot)=self.store.lookup(key,pass.ctx.buckets[actor][0])
             .filter(|s| s.with_avg && usize::from(s.n_actions) == n) else {
             if actor!=p {extra((st,hist));}
@@ -209,16 +224,18 @@ impl<B:Bucketer> Trainer<'_,B> {
         if actor==p {
             let a=rng.sample_weighted(&weights[..n]);
             if !self.record_base_action(slot,a) {return;}
+            let next=hist.child(self.bucketer,&st,&list,a);
             let mut child=st;
             child.apply(list.get(a));
-            self.paired_common(child,hist.pushed(a),pass,rng,extra);
+            self.paired_common(child,next,pass,rng,extra);
         } else {
             for (a,w) in weights[..n].iter().enumerate() {
+                let next=hist.child(self.bucketer,&st,&list,a);
                 let mut child=st.clone(); child.apply(list.get(a));
                 if *w==0. {
-                    extra((child,hist.pushed(a)));
+                    extra((child,next));
                 }else{
-                    self.paired_common(child,hist.pushed(a),pass,rng,extra);
+                    self.paired_common(child,next,pass,rng,extra);
                 }
             }
         }
@@ -226,7 +243,7 @@ impl<B:Bucketer> Trainer<'_,B> {
 
     /// Expand all opponent actions. Missing own records are not allocated or credited.
     /// Own actions after divergence have a deterministic stream per full action history.
-    fn extra_children(&self,st:State,hist:HistKey,pass:&Pass<'_>,local:&mut Local,mut push:impl FnMut(Node)) {
+    fn extra_children(&self,st:State,hist:Prefix,pass:&Pass<'_>,local:&mut Local,mut push:impl FnMut(Node)) {
         local.nodes+=1;
         if pass.recorder.formal_counts.is_none() && local.nodes % BLOCK==0 {
             let visited=pass.recorder.nodes.fetch_add(BLOCK,Relaxed)+BLOCK;
@@ -239,7 +256,7 @@ impl<B:Bucketer> Trainer<'_,B> {
         let mut list=ActionList::new(); abstract_actions(&st,&self.sizing,&mut list);
         let n=list.len();
         if st.to_act().unwrap()==p {
-            let key=self.bucketer.history_key(&st,&hist,&self.sizing);
+            let key=self.bucketer.history_key(&st,&hist.strategy,&self.sizing);
             let Some(slot)=self.store.lookup(key,pass.ctx.buckets[p][0])
                 .filter(|s| s.with_avg && usize::from(s.n_actions) == n) else {return};
             // Use one coherent read of all live regrets for both the weights and the
@@ -248,7 +265,7 @@ impl<B:Bucketer> Trainer<'_,B> {
             for (w,r) in weights.iter_mut().zip(self.store.regrets(slot)) {*w=r.load(Relaxed).max(0) as f32;}
             let sum=weights[..n].iter().sum::<f32>();
             for w in &mut weights[..n] {*w=if sum>0. {*w/sum} else {1./n as f32};}
-            let mut rng=Rng::new(pass.salt ^ hist.key());
+            let mut rng=Rng::new(pass.salt ^ hist.sampling.key());
             let a=rng.sample_weighted(&weights[..n]);
             let record=local.counts.entry(slot.offset+a as u64).or_default();
             record[0]+=1;record[1]+=u64::from(sum>0.);
@@ -257,11 +274,13 @@ impl<B:Bucketer> Trainer<'_,B> {
                     self.merge_formal(formal, &mut local.counts);
                 }
             }
+            let next=hist.child(self.bucketer,&st,&list,a);
             let mut child=st; child.apply(list.get(a));
-            push((child,hist.pushed(a)));
+            push((child,next));
         } else {
             for a in 0..n {
-                let mut child=st.clone();child.apply(list.get(a));push((child,hist.pushed(a)));
+                let next=hist.child(self.bucketer,&st,&list,a);
+                let mut child=st.clone();child.apply(list.get(a));push((child,next));
             }
         }
     }
@@ -321,7 +340,7 @@ impl<B:Bucketer> Trainer<'_,B> {
         let mut frontier=VecDeque::new();
         let mut visited=0;
         let queue_limit = (rayon::current_num_threads()*8).max(128);
-        self.paired_common(root,hist,&pass,rng,&mut |node| {
+        self.paired_common(root,Prefix { strategy: hist, sampling: hist },&pass,rng,&mut |node| {
             frontier.push_back(node);
             // A mature base can expose many divergence roots. Walk bounded batches
             // while the original traversal keeps its own, untouched random stream.

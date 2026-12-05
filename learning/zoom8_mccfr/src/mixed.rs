@@ -1,6 +1,6 @@
 //! Mixed-depth public chance + imperfect-recall strategy key. Money is always in 0.01-chip ticks.
 //! A separate chance stream leaves the native deal and traversal streams untouched.
-use crate::game::{abstract_actions,Action,ActionList,BetSizing,GameConfig,HistKey,State,Street,MAX_ACTIONS};
+use crate::game::{abstract_actions,Action,ActionList,BetSizing,GameConfig,HistKey,State,Street,MAX_ACTIONS,MAX_PLAYERS};
 use crate::synthetic::mix;
 
 pub const FORMAT:&str="zoom8-mixed-depth-v1";
@@ -11,15 +11,18 @@ pub const FORMAT_V3:&str="zoom8-mixed-depth-v3";
 pub const FORMAT_V4:&str="zoom8-mixed-depth-v4";
 pub const FORMAT_V5:&str="zoom8-mixed-depth-v5";
 pub const FORMAT_V6:&str="zoom8-mixed-depth-v6";
+pub const FORMAT_V7:&str="zoom8-mixed-depth-v7";
 pub const FORMAT_FIXED200:&str="zoom8-fixed-200bb-compact-v2";
 pub const REPRESENTATION_V2:&str="coarse-position-price-effective-spr-menu-v2";
 pub const REPRESENTATION_V3:&str="coarse-v2-postflop-eligible-call-price-5pct-v3";
 pub const REPRESENTATION_V4:&str="coarse-eligible-call-price-5pct-formal-menu-v4";
 pub const REPRESENTATION_V5:&str="coarse-eligible-call-price-5pct-pot-open-menu-v5";
+pub const REPRESENTATION_V7:&str="v6-public-state-and-ordered-abstract-actions-v7";
 pub fn formal_representation(format: &str) -> Option<&'static str> {
     match format {
         FORMAT_V4 => Some(REPRESENTATION_V4),
         FORMAT_V5 | FORMAT_V6 => Some(REPRESENTATION_V5),
+        FORMAT_V7 => Some(REPRESENTATION_V7),
         _ => None,
     }
 }
@@ -27,12 +30,12 @@ pub fn formal(format: &str) -> bool { formal_representation(format).is_some() }
 /// All earlier mixed/fixed200 profiles used a 10-original-BB cap. V6 changes
 /// only settlement; its V5 action slots and public information keys stay valid.
 pub fn profile_rake_cap_bb(format: &str) -> u32 {
-    if format == FORMAT_V6 { 5 } else { 10 }
+    if matches!(format, FORMAT_V6 | FORMAT_V7) { 5 } else { 10 }
 }
 pub fn formal_sizing(format: &str) -> Option<BetSizing> {
     match format {
         FORMAT_V4 => Some(BetSizing::formal_v4()),
-        FORMAT_V5 | FORMAT_V6 => Some(BetSizing::formal_v5()),
+        FORMAT_V5 | FORMAT_V6 | FORMAT_V7 => Some(BetSizing::formal_v5()),
         _ => None,
     }
 }
@@ -187,6 +190,43 @@ pub fn history_key_v4(state: &State, _hist: &HistKey, sizing: &BetSizing) -> u64
 /// domains even when a V4 and V5 menu happen to have equal arity or roles.
 pub fn history_key_v5(state: &State, _hist: &HistKey, sizing: &BetSizing) -> u64 {
     formal_history_key(state, sizing, 0x8b7c1641c2ef395b)
+}
+
+/// Keep the V6 public-state abstraction, and distinguish ordered public paths
+/// within it. The private card bucket is still a separate native store index.
+pub fn history_key_v7(state: &State, history: &HistKey, sizing: &BetSizing) -> u64 {
+    let public = history_key_v5(state, history, sizing);
+    mix(public ^ history.key().rotate_left(17) ^ 0x3a66_2644_ea8d_77b1)
+}
+
+/// Advance once, before applying the action, using the very menu the actor saw.
+/// Different stacks can make the same slot mean a check, a call or a capped raise.
+/// Only the abstract public action is retained; exact chip amounts are not added.
+#[inline]
+pub fn advance_menu_history(
+    format: &str, state: &State, history: HistKey, menu: &ActionList, index: usize,
+) -> HistKey {
+    if format != FORMAT_V7 {
+        return history.pushed(index);
+    }
+    let hand = state.hand();
+    let position = (hand.to_act() + MAX_PLAYERS - hand.button()) % MAX_PLAYERS;
+    let role = menu.role(index);
+    assert!(role != 0, "V7 history requires the formal action menu");
+    let token = (state.street().idx() << 27) | (position << 24) | (index << 16) | usize::from(role);
+    history.pushed(token)
+}
+
+/// Replay a public action when the caller has its menu slot but no cached menu.
+pub fn advance_history(
+    format: &str, state: &State, history: HistKey, sizing: &BetSizing, index: usize,
+) -> HistKey {
+    if format != FORMAT_V7 {
+        return history.pushed(index);
+    }
+    let mut menu = ActionList::new();
+    abstract_actions(state, sizing, &mut menu);
+    advance_menu_history(format, state, history, &menu, index)
 }
 
 fn formal_history_key(state: &State, sizing: &BetSizing, mut key: u64) -> u64 {
@@ -376,3 +416,7 @@ mod tests {
         assert_ne!(coarse_history_key(&flop,&h,&alt),check);
     }
 }
+
+#[cfg(test)]
+#[path = "mixed_history_tests.rs"]
+mod history_tests;

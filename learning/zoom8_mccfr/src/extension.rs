@@ -1,11 +1,17 @@
-//! An opt-in child of a completed formal V6 run. Keep the original config bytes
+//! An opt-in child of a completed formal run. Keep the original config bytes
 //! and absolute training schedule; only the authenticated child has a later end.
 use super::*;
 
 const FILE: &str = "extension.json";
-const CHAIN: &str = "zoom8-v6-chained-horizon-v2";
 const PARENT: &str = "parent-extension.json";
-const FORMAT: &str = "zoom8-v6-horizon-extension-v1";
+
+fn extension_formats(rules: &str) -> (&'static str, &'static str) {
+    match rules {
+        mixed::FORMAT_V6 => ("zoom8-v6-horizon-extension-v1", "zoom8-v6-chained-horizon-v2"),
+        mixed::FORMAT_V7 => ("zoom8-v7-horizon-extension-v1", "zoom8-v7-chained-horizon-v2"),
+        _ => panic!("unsupported horizon-extension rules"),
+    }
+}
 
 #[derive(Serialize, Deserialize)]
 struct Manifest {
@@ -20,7 +26,7 @@ struct Manifest {
 }
 
 fn validate_end(config: &Config, end: u64) {
-    assert!(uses_preflop_fill(&config.format, config.mixed_depth.as_ref()), "requires a V6 fill checkpoint");
+    assert!(uses_preflop_fill(&config.format, config.mixed_depth.as_ref()), "requires an authenticated preflop-fill checkpoint");
     assert!(end > config.planned_iterations && end <= u64::MAX / 16, "invalid extension horizon");
     // The formal PLSA1 accumulator stores round(255*p) per snapshot in u16 cells.
     let snapshots = end.checked_sub(config.schedule.avg_after).map_or(0, |n| 1 + n / config.snapshot_every);
@@ -42,7 +48,8 @@ pub(super) fn prepare(parent: &Path, child: &Path, end: u64) {
     validate_end(&config, end);
     let marker_file = parent.join("complete.json");
     let marker: serde_json::Value = serde_json::from_reader(File::open(&marker_file).unwrap()).unwrap();
-    assert_eq!(marker["rules"], config.format);
+    config.check_checkpoint_profile(&marker).unwrap();
+    let (first_format, chained_format) = extension_formats(&config.format);
     let start = marker["iteration"].as_u64().expect("missing parent iteration");
     let ck_name = format!("checkpoint-{start}");
     assert_eq!(parent.file_name().unwrap(), ck_name.as_str());
@@ -56,13 +63,12 @@ pub(super) fn prepare(parent: &Path, child: &Path, end: u64) {
     } else {
         // This pilot extends the completed original horizon extension, never an intermediate save.
         let prev = read_manifest(&origin.join(FILE));
-        assert_eq!(prev.format,FORMAT);
+        assert_eq!(prev.format,first_format);
         assert_eq!(prev.target_iteration,start);
         let digest=check(origin,&config,start,&(start,parent.clone()));
         assert_eq!(marker["extension_sha256"],digest);
         Some(digest)
     };
-    assert_eq!(marker["mixed_depth"], config.mixed_depth.as_ref().unwrap().clone());
     assert!(marker.get("experimental_pl_recording").is_none());
     let config_sha256 = hash(&source_config);
     assert_eq!(marker["config_sha256"], config_sha256);
@@ -95,7 +101,7 @@ pub(super) fn prepare(parent: &Path, child: &Path, end: u64) {
         sync_data(&archive);
         assert_eq!(&hash(&archive),parent_hash);
     }
-    let manifest = Manifest {format:if previous.is_some(){CHAIN.into()}else{FORMAT.into()},
+    let manifest = Manifest {format:if previous.is_some(){chained_format.into()}else{first_format.into()},
         seed:config.seed, from_iteration:start, parent_extension_sha256:previous,
         target_iteration:end, config_sha256, parent_marker_sha256};
     write_new(&stage.join(FILE),&manifest);
@@ -114,16 +120,17 @@ pub(super) fn check(run: &Path, config: &Config, target: u64, head: &(u64,PathBu
     validate_end(config,manifest.target_iteration);
     assert_eq!(manifest.seed,config.seed);
     assert_eq!(manifest.config_sha256,hash(&run.join("config.json")));
+    let (first_format, chained_format) = extension_formats(&config.format);
     match manifest.format.as_str() {
-        FORMAT => {
+        format if format == first_format => {
             assert!(manifest.parent_extension_sha256.is_none());
             assert_eq!(manifest.from_iteration,config.planned_iterations);
         }
-        CHAIN => {
+        format if format == chained_format => {
             let archive=run.join(PARENT);
             assert_eq!(Some(hash(&archive)),manifest.parent_extension_sha256);
             let prev=read_manifest(&archive);
-            assert_eq!(prev.format,FORMAT);
+            assert_eq!(prev.format,first_format);
             assert!(prev.parent_extension_sha256.is_none());
             assert_eq!(prev.seed,config.seed);
             assert_eq!(prev.config_sha256,manifest.config_sha256);
@@ -138,12 +145,12 @@ pub(super) fn check(run: &Path, config: &Config, target: u64, head: &(u64,PathBu
     assert!((head.0..=manifest.target_iteration).contains(&target),"requested target exceeds the child manifest");
     let digest = hash(&file);
     let marker = head.1.join("complete.json");
+    let m: serde_json::Value = serde_json::from_reader(File::open(&marker).unwrap()).unwrap();
+    config.check_checkpoint_profile(&m).unwrap();
     if head.0 == manifest.from_iteration {
         assert_eq!(hash(&marker),manifest.parent_marker_sha256,"initial checkpoint differs from parent");
-        let src:serde_json::Value=serde_json::from_reader(File::open(marker).unwrap()).unwrap();
-        assert_eq!(src["extension_sha256"].as_str(),manifest.parent_extension_sha256.as_deref());
+        assert_eq!(m["extension_sha256"].as_str(),manifest.parent_extension_sha256.as_deref());
     } else {
-        let m: serde_json::Value = serde_json::from_reader(File::open(marker).unwrap()).unwrap();
         assert_eq!(m["extension_sha256"],digest,"checkpoint belongs to a different extension");
     }
     digest

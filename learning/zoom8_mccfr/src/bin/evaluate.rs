@@ -19,6 +19,10 @@ use zoom8_mccfr::mixed;
 use zoom8_mccfr::public_state::{history_key, InformationMode};
 use zoom8_mccfr::synthetic::{action_uniform, fold_or_check, mix, opponent_index, sample};
 
+#[cfg(test)]
+#[path = "support/v7_zero_step_inference.rs"]
+mod v7_zero_step_inference;
+
 fn file_hash(path: &Path) -> std::io::Result<String> {
     let mut file = File::open(path)?;
     let mut digest = ring::digest::Context::new(&ring::digest::SHA256);
@@ -92,6 +96,7 @@ impl Config {
         match self.format.as_str() {
             mixed::FORMAT_V4 => mixed::history_key_v4(state, hist, &self.sizing),
             mixed::FORMAT_V5 | mixed::FORMAT_V6 => mixed::history_key_v5(state, hist, &self.sizing),
+            mixed::FORMAT_V7 => mixed::history_key_v7(state, hist, &self.sizing),
             _ => history_key(self.information_mode, state, hist, &self.sizing),
         }
     }
@@ -667,8 +672,8 @@ fn run_arm(
                             format!("illegal action {action:?} at cluster {cluster}").into()
                         );
                     }
+                    hist = mixed::advance_menu_history(&config.format, &state, hist, &list, index);
                     state.apply(action);
-                    hist = hist.pushed(index);
                 }
                 let payoffs = state.payoffs(&deal);
                 let rake = state.hand().rake_chips();
