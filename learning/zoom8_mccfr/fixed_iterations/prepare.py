@@ -146,8 +146,8 @@ def package(root, release):
         shutil.copy2(src, root/"code"/dst)
     native = root/"bin/zoom8_mccfr.exe"
     caps = json.loads(subprocess.check_output([native,"capabilities"]))
-    require(caps.get("v7_horizon_extension") and caps.get("v7_full_betting_history"),
-            "trainer lacks V7 history or authenticated horizon extension")
+    require(caps.get("v7_horizon_extension") and caps.get("v7_full_betting_history") and caps.get("v7_capacity_checkpoint"),
+            "trainer lacks V7 history, authenticated horizon extension or batch-boundary capacity checkpoints")
     clean_env = {k:v for k,v in os.environ.items() if not k.upper().startswith("ZOOM8_")}
     for s in SEEDS:
         dst = root/"profiles"/f"v7-{s}.json"

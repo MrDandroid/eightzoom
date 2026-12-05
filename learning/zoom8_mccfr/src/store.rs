@@ -65,10 +65,16 @@ impl Store {
         buckets: usize,
         avg: bool,
     ) -> Option<Slot> {
-        let s = match &self.0 {
-            Backend::Native(s) => return s.try_infoset(history, bucket, n, buckets, avg),
-            Backend::Packed(s) => s,
-        };
+        match &self.0 {
+            Backend::Native(s) => s.try_infoset(history, bucket, n, buckets, avg),
+            Backend::Packed(_) => self.try_packed_infoset_status(history, bucket, n, avg).map(|r| r.0),
+        }
+    }
+
+    /// Only the thread holding the packed-index reservation can allocate the row.
+    pub(crate) fn try_packed_infoset_status(&self, history: u64, bucket: u32, n: usize, avg: bool) -> Option<(Slot, bool)> {
+        let Backend::Packed(s) = &self.0 else { panic!("V7 row statistics require a packed store") };
+        let mut inserted = false;
         assert!((1..=8).contains(&n), "outside the frozen V7 menu");
         let len = (n * (1 + usize::from(avg))) as u64;
         let row = s
@@ -84,6 +90,7 @@ impl Store {
                     })
                     .ok()?;
                 s.rows.fetch_add(1, Relaxed);
+                inserted = true;
                 Some(Slot {
                     offset,
                     n_actions: n as u8,
@@ -99,7 +106,7 @@ impl Store {
                 s.full.store(true, Relaxed);
                 None
             }
-            _ => row,
+            Some(slot) => Some((slot, inserted)),
         }
     }
     pub fn raw(&self, offset: u64, len: usize) -> Cells<'_> {

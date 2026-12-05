@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use abstraction::tables::BucketTables;
 use zoom8_mccfr::store::Store;
+use zoom8_mccfr::street_stats::{StreetStats, FILE_NAME as STREET_FILE};
 use zoom8_mccfr::{checkpoint_io as io, snapshot};
 use zoom8_mccfr::mixed;
 use serde::{Deserialize, Serialize};
@@ -210,7 +211,9 @@ impl RuntimeStore {
 
     fn load(&self, committed: Option<&Path>) -> std::io::Result<Store> {
         match committed {
-            Some(path) if self.packed => io::load_packed(path, self.arena_slots, self.max_infosets, self.custom_geometry),
+            // Training must respect the operator's selection, even on restart. A read-only
+            // policy export can still size its store from the saved payload.
+            Some(path) if self.packed => io::load_packed(path, self.arena_slots, self.max_infosets, true),
             Some(path) if self.custom_geometry => io::load_with_fixed_geometry(path, self.arena_slots, self.max_infosets),
             Some(path) => io::load(path, self.arena_slots, self.max_infosets),
             None if self.packed => Ok(Store::with_packed_index(self.arena_slots, self.max_infosets)),
@@ -399,6 +402,25 @@ fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()
     } else if marker.get("preflop_fill_sha256").is_some() || fs::symlink_metadata(&ledger).is_ok() {
         return Err(Error::new(InvalidData, "unexpected preflop fill data in legacy checkpoint"));
     }
+    let street_file = path.join(STREET_FILE);
+    let declares_stats = ["v7_checkpoint_schema", "street_stats_sha256", "street_stats", "capacity_guard"]
+        .iter().any(|field| marker.get(*field).is_some());
+    if declares_stats {
+        if marker["rules"] != mixed::FORMAT_V7 || marker["v7_checkpoint_schema"] != 1
+            || !marker["street_stats"].is_object() || !marker["capacity_guard"].is_object()
+            || !plain_entry(&street_file, false) {
+            return Err(Error::new(InvalidData, "incomplete V7 street statistics manifest"));
+        }
+        let guard: BatchCapacity = serde_json::from_value(marker["capacity_guard"].clone())?;
+        if Some(guard.rows) != marker["infosets"].as_u64() || Some(guard.slots) != marker["slots"].as_u64() {
+            return Err(Error::new(InvalidData, "V7 capacity history does not match the committed store"));
+        }
+        if marker["street_stats_sha256"].as_str() != Some(&hash_file(&street_file)?) {
+            return Err(Error::new(InvalidData, "V7 street statistics checksum mismatch"));
+        }
+    } else if fs::symlink_metadata(&street_file).is_ok() {
+        return Err(Error::new(InvalidData, "unclaimed V7 street statistics"));
+    }
     match marker["snapshot_sha256"].as_str() {
         Some(expected) if !plain_entry(&sums, false) || expected != hash_file(&sums)? =>
             Err(Error::new(InvalidData, "snapshot checksum mismatch")),
@@ -488,7 +510,9 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
             let name = file.file_name();
             let fill_owned = name == FILL_FILE && marker["preflop_fill_sha256"].is_string()
                 && uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth"));
-            if !plain_entry(&file.path(), false) || !(fill_owned || matches!(name.to_str(),
+            let stats_owned = name == STREET_FILE && marker["rules"] == mixed::FORMAT_V7
+                && marker["v7_checkpoint_schema"] == 1 && marker["street_stats_sha256"].is_string();
+            if !plain_entry(&file.path(), false) || !(fill_owned || stats_owned || matches!(name.to_str(),
                 Some("complete.json" | "blueprint.bin" | "snapshots.sum"))) { owned = false; break; }
         }
         if !owned { continue; }
@@ -498,7 +522,9 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         expired.push((pending, marker));
     }
     for (path, marker) in expired {
-        for file in ["blueprint.bin", "snapshots.sum", FILL_FILE, "complete.json"] {
+        for file in ["blueprint.bin", "snapshots.sum", FILL_FILE, STREET_FILE, "complete.json"] {
+            if file == STREET_FILE && !(marker["rules"] == mixed::FORMAT_V7 && marker["v7_checkpoint_schema"] == 1
+                && marker["street_stats_sha256"].is_string()) { continue; }
             if file == FILL_FILE && !(marker["preflop_fill_sha256"].is_string()
                 && uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth"))) { continue; }
             let target = path.join(file);
@@ -711,6 +737,7 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.deadline = Some(Instant::now() + Duration::from_secs(seconds));
     trainer.extra_average_interval = config.extra_average_interval;
+    restore_street_stats(&mut trainer, &config, committed.as_ref().map(|(_, path)| path.as_path()), start);
     if uses_preflop_fill(&config.format, config.mixed_depth.as_ref()) {
         trainer.pl_recording = Some(match &committed {
             Some((_, checkpoint)) => zoom8_mccfr::trainer::PlRecorder::load_formal(&checkpoint.join(FILL_FILE), &trainer.store).unwrap(),
@@ -786,6 +813,78 @@ fn compare_preflop(config_path:&Path, base:&str, output:&Path, target:u64, secon
     train_inner(config_path,&run,target,seconds,Some((output,limit)),false);
 }
 
+fn restore_street_stats(trainer: &mut Trainer<'_, impl Bucketer>, config: &Config, committed: Option<&Path>, start: u64) {
+    if config.format != mixed::FORMAT_V7 { return; }
+    if let Some(path) = committed {
+        // verify_checkpoint has already authenticated the complete bundle at the training entry point.
+        let marker: serde_json::Value = serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
+        if marker["v7_checkpoint_schema"] == 1 {
+            let stats = StreetStats::load(&path.join(STREET_FILE), &trainer.store, start).unwrap();
+            assert_eq!(stats.report(), marker["street_stats"], "V7 street totals differ from the saved checkpoint");
+            trainer.street_stats = Some(stats);
+            return;
+        }
+    }
+    trainer.street_stats = Some(StreetStats::new(trainer.store.capacity(), start, trainer.store.infosets() as u64));
+}
+
+/// Capacity is checked while all workers are joined. Persist the observed worst batch
+/// so relaunching a blocked checkpoint with the same geometry cannot erase its reserve.
+#[derive(Serialize, Deserialize, Debug)]
+struct BatchCapacity {
+    rows: u64,
+    slots: u64,
+    max_batch_new_rows: u64,
+    max_batch_new_slots: u64,
+}
+
+impl BatchCapacity {
+    fn new(store: &Store, previous: Option<&Path>) -> Self {
+        if let Some(path) = previous {
+            let marker: serde_json::Value = serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
+            if let Some(saved) = marker.get("capacity_guard") {
+                let history: Self = serde_json::from_value(saved.clone()).unwrap();
+                assert_eq!((history.rows, history.slots), (store.infosets() as u64, store.used_slots()));
+                return history;
+            }
+        }
+        Self { rows: store.infosets() as u64, slots: store.used_slots(), max_batch_new_rows: 0, max_batch_new_slots: 0 }
+    }
+
+    fn completed_batch(&mut self, store: &Store) {
+        let rows = store.infosets() as u64;
+        let slots = store.used_slots();
+        self.max_batch_new_rows = self.max_batch_new_rows.max(rows - self.rows);
+        self.max_batch_new_slots = self.max_batch_new_slots.max(slots - self.slots);
+        self.rows = rows;
+        self.slots = slots;
+    }
+
+    fn soft_limit(hard: u64, largest_growth: u64) -> u64 {
+        hard.saturating_sub(hard.div_ceil(10).max(largest_growth.saturating_mul(2)))
+    }
+
+    fn limits(&self, store: &Store, index_pct: usize) -> (u64, u64) {
+        let hard_rows = (store.index_capacity() * index_pct / 100) as u64;
+        let hard_slots = store.capacity() as u64 * 4 / 5;
+        (Self::soft_limit(hard_rows, self.max_batch_new_rows), Self::soft_limit(hard_slots, self.max_batch_new_slots))
+    }
+
+    fn reached(&self, store: &Store, index_pct: usize) -> bool {
+        let (rows, slots) = self.limits(store, index_pct);
+        self.rows >= rows || self.slots >= slots
+    }
+
+    fn report(&self, store: &Store, index_pct: usize, stopped: bool) -> serde_json::Value {
+        let (rows, slots) = self.limits(store, index_pct);
+        let mut report = json!(self);
+        report["soft_index_rows"] = json!(rows);
+        report["soft_arena_slots"] = json!(slots);
+        report["stop_before_next_batch"] = json!(stopped);
+        report
+    }
+}
+
 struct TrainingCheckpoints<'a> {
     config: &'a Config,
     extension_sha256: Option<String>,
@@ -801,6 +900,8 @@ struct TrainingCheckpoints<'a> {
     started: Instant,
     last_save_at: Instant,
     last_progress_at: Option<Instant>,
+    capacity: Option<BatchCapacity>,
+    capacity_stopped: bool,
 }
 
 impl<'a> TrainingCheckpoints<'a> {
@@ -843,10 +944,11 @@ impl<'a> TrainingCheckpoints<'a> {
             working
         });
         let now = Instant::now();
+        let capacity = (config.format == mixed::FORMAT_V7).then(|| BatchCapacity::new(store, previous.as_deref()));
         Self {
             config, extension_sha256:None,run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
-            last_progress_at: None,
+            last_progress_at: None, capacity, capacity_stopped: false,
         }
     }
 
@@ -869,18 +971,28 @@ impl<'a> TrainingCheckpoints<'a> {
         self.run_metered(trainer, target, None, None);
     }
 
+    fn preflight(&mut self, trainer: &Trainer<'_, impl Bucketer>) -> bool {
+        self.capacity_stopped = self.capacity.as_ref().is_some_and(|capacity|
+            capacity.reached(&trainer.store, trainer.index_guard_pct));
+        !self.capacity_stopped
+    }
+
     fn run_metered(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64,
                    budget: Option<&cpu_budget::CpuBudget>, stop_file: Option<&Path>) {
         let start = self.last_committed;
         let mut last_observed = start;
-        trainer.run(start, target, |trainer, iteration, _| {
-            last_observed = iteration;
-            self.observe(trainer, iteration, target);
-        });
+        let admitted = self.preflight(trainer);
+        if admitted {
+            trainer.run_while(start, target, |trainer, iteration, _| {
+                last_observed = iteration;
+                self.observe(trainer, iteration, target)
+            });
+        }
         // A deadline can expire between callbacks and the next batch. Only publish
         // an observed batch if the trainer did not then run a discarded partial batch.
         if (self.sparse() || mixed::formal(&self.config.format)) && last_observed > self.last_committed
             && trainer.iterations.load(Relaxed) == last_observed - start
+            && !trainer.resource_halt.load(Relaxed) && !trainer.store.is_full()
         {
             self.save(trainer, last_observed, false);
         }
@@ -893,16 +1005,26 @@ impl<'a> TrainingCheckpoints<'a> {
         }
         let boundary = budget.and_then(|budget|budget.boundary_seconds());
         let reason=if last==target {"target"}else if trainer.average_full.load(Relaxed) {"average_count_capacity"}
+            else if self.capacity_stopped {"capacity_checkpoint"}
             else if stop_file.is_some_and(Path::exists) || (budget.is_none() && trainer.bucketer.stop_before_batch()) {"stop_file"}
             else if trainer.resource_halt.load(Relaxed) || trainer.store.is_full() {"store_capacity"}
             else if boundary.is_some() {"cpu_budget"}
             else {"deadline"};
         println!("{}", json!({"finished_at":last,"target":target,"reason":reason,"store_full":trainer.store.is_full(),
             "cpu_budget_seconds":budget.map(|budget|budget.limit_seconds()),"cpu_at_boundary_seconds":boundary,
+            "resumable":self.previous.is_some(),"checkpoint_written_this_run":last>start,
+            "capacity_stop_at":self.capacity_stopped.then_some(if admitted {"batch_boundary"} else {"preflight"}),
+            "capacity_guard":self.capacity.as_ref().filter(|_| self.capacity_stopped)
+                .map(|capacity| capacity.report(&trainer.store, trainer.index_guard_pct, true)),
             "resource_halt":trainer.resource_halt.load(Relaxed),"elapsed":self.started.elapsed().as_secs_f64()}));
     }
 
-    fn observe(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, target: u64) {
+    fn observe(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, target: u64) -> bool {
+        if trainer.resource_halt.load(Relaxed) || trainer.store.is_full() { return false; }
+        if let Some(capacity) = &mut self.capacity {
+            capacity.completed_batch(&trainer.store);
+            self.capacity_stopped = iteration < target && capacity.reached(&trainer.store, trainer.index_guard_pct);
+        }
         let config = self.config;
         let sparse = self.sparse();
         let formal = mixed::formal(&config.format);
@@ -925,7 +1047,7 @@ impl<'a> TrainingCheckpoints<'a> {
             self.last_fold = Some(iteration);
             self.snapshot_count += 1;
         }
-        let stopping = (sparse || formal) && (trainer.store.is_full()
+        let stopping = (sparse || formal) && (self.capacity_stopped || trainer.store.is_full()
             || trainer.resource_halt.load(Relaxed)
             || (formal && trainer.bucketer.stop_before_batch())
             || trainer.deadline.is_some_and(|deadline| Instant::now() >= deadline));
@@ -938,15 +1060,19 @@ impl<'a> TrainingCheckpoints<'a> {
             self.save(trainer, iteration, fold && !sparse);
         } else if !formal || self.last_progress_at.is_none_or(|last| last.elapsed() >= Duration::from_secs(2)) {
             if formal { self.last_progress_at = Some(Instant::now()); }
-            println!("{}", json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false,
+            let mut progress = json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false,
                 "resident_snapshots":config.resident_snapshots,"streamed_sparse_snapshots":config.streamed_sparse_snapshots,
                 "snapshot_storage_mode":self.snapshot_storage_mode(),"snapshot_count":self.snapshot_count,
                 "last_snapshot_iteration":self.last_fold,"new_snapshot":fold,
-                "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count}));
+                "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count});
+            if let Some(stats) = &trainer.street_stats { progress["street_stats"] = stats.report(); }
+            println!("{progress}");
         }
+        !self.capacity_stopped
     }
 
     fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool) {
+        assert!(!trainer.resource_halt.load(Relaxed) && !trainer.store.is_full(), "cannot commit a partial batch");
         let config = self.config;
         let run = self.run;
         let checkpoint = run.join(format!("checkpoint-{iteration}"));
@@ -1009,6 +1135,16 @@ impl<'a> TrainingCheckpoints<'a> {
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
             progress["rules"]=json!(config.format);
+            if let Some(capacity) = &self.capacity {
+                let stats = trainer.street_stats.as_ref().expect("V7 checkpoint requires street statistics");
+                let path = checkpoint.join(STREET_FILE);
+                stats.save(&path, &trainer.store, iteration).unwrap();
+                progress["v7_checkpoint_schema"] = json!(1);
+                progress["street_stats_sha256"] = json!(hash(&path));
+                progress["street_stats"] = stats.report();
+                progress["capacity_guard"] = capacity.report(&trainer.store, trainer.index_guard_pct, self.capacity_stopped);
+                if self.capacity_stopped { progress["checkpoint_reason"] = json!("capacity_checkpoint"); }
+            }
             if let Some(digest)=&self.extension_sha256 {progress["extension_sha256"]=json!(digest);}
             progress["mixed_depth"]=config.mixed_depth.clone().unwrap_or_else(||profile_for(&config.format));
             if uses_preflop_fill(&config.format, config.mixed_depth.as_ref()) {
@@ -1046,7 +1182,7 @@ fn main() {
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,
-                "v7_storage_layout":"v7-lossless-packed",
+                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
@@ -1358,6 +1494,8 @@ mod profile_tests {
 
 #[cfg(test)]
 mod checkpoint_tests;
+#[cfg(test)]
+mod v7_capacity_replay;
 
 #[cfg(test)]
 mod v7_zero_step_training;

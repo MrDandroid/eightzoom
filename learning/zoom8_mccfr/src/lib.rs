@@ -8,6 +8,7 @@ pub mod game;
 mod packed_arena;
 mod packed_index;
 pub mod store;
+pub mod street_stats;
 pub mod trainer;
 pub mod capture_updates;
 pub mod cpu_workers;

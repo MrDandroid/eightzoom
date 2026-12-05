@@ -110,6 +110,7 @@ class ProgressLog:
         self.iteration = 0
         self.snapshots = 0
         self.final = {}
+        self.street_stats = None
 
     def read(self):
         with self.path.open("rb") as f:
@@ -123,6 +124,8 @@ class ProgressLog:
             row = json.loads(line)
             self.iteration = max(self.iteration, row.get("iteration", 0), row.get("progress", 0))
             self.snapshots = max(self.snapshots, row.get("snapshot_count", 0))
+            if isinstance(row.get("street_stats"), dict):
+                self.street_stats = row["street_stats"]
             if "finished_at" in row:
                 self.final = row
 

@@ -39,7 +39,8 @@ class Campaign(shared.Campaign):
         return iteration / self.target, f"本种子已训练    {iteration:,} / {self.target:,} 次"
 
     def can_start(self, data):
-        return data["state"] == "idle" or (data["state"] == "stopped" and data.get("resumable") is True)
+        return data["state"] == "idle" or (data["state"] == "stopped" and data.get("resumable") is True
+                                          and data.get("phase") != "capacity")
 
 
 if __name__ == "__main__":

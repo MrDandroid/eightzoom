@@ -79,6 +79,11 @@ def checkpoint(run, iteration, cfg, config_hash, store=None):
             require(not (ck/name).exists() and mark[key] is None, "未到策略累计时间却带有快照")
         else:
             require(digest(ck/name)==mark[key], f"存档内容哈希不符 {ck/name}")
+    street_file = ck / "v7-street-stats.bin"
+    if street_file.exists() or {"v7_checkpoint_schema", "street_stats_sha256", "street_stats", "capacity_guard"} & mark.keys():
+        require(mark.get("v7_checkpoint_schema") == 1 and isinstance(mark.get("capacity_guard"), dict)
+                and street_file.is_file() and isinstance(mark.get("street_stats"), dict)
+                and digest(street_file) == mark.get("street_stats_sha256"), f"分街统计存档不完整或校验失败 {ck}")
     return mark
 
 
@@ -155,6 +160,7 @@ class Campaign(shared.Campaign):
             self.recent=time.monotonic()
             self.live_tracker.read()
             self.update(iteration=max(self.state["iteration"],self.live_tracker.iteration),
+                        street_stats=self.live_tracker.street_stats,
                         available_ram_gib=available/GIB,free_disk_gib=free/GIB)
         return available,free
 
@@ -224,7 +230,7 @@ class Campaign(shared.Campaign):
         cfgfile=self.root/f"profiles/v7-{seed}.json"
         cfg=load(cfgfile)
         cfg_hash=digest(cfgfile)
-        self.update(current_seed=seed,version="V7",state="checking",phase="seed",iteration=0,
+        self.update(current_seed=seed,version="V7",state="checking",phase="seed",iteration=0,street_stats=None,
                     message=f"检查 V7 种子 {seed} 的阶段和完整存档。")
         previous_hash=None
         for index,target in enumerate(STAGES):
@@ -263,6 +269,27 @@ class Campaign(shared.Campaign):
                                      env=training_env(Path(cfg["buckets"]),self.user_stop,store),native_stop=self.user_stop)
                         self.live_tracker.read()
                         terminal=self.live_tracker.final
+                        soft_pause = terminal.get("reason") == "capacity_checkpoint"
+                        recoverable_hard_stop = terminal.get("reason") == "store_capacity" and terminal.get("resumable") is True
+                        if soft_pause or recoverable_hard_stop:
+                            finished = terminal.get("finished_at")
+                            require(isinstance(finished, int) and head <= finished < target
+                                    and terminal.get("target") == target and latest(run) == finished
+                                    and terminal.get("resumable") is True and (not soft_pause or not terminal.get("resource_halt")),
+                                    "容量暂停缺少对应的完整批次存档")
+                            # The guard may fire before any new work on a resumed checkpoint.
+                            mark = checkpoint(run, finished, cfg, cfg_hash)
+                            require((mark.get("street_stats") is not None or finished == head and head > 0)
+                                    and (finished == start or mark.get("extension_sha256") == ext_hash),
+                                    "容量存档缺少分街统计或不属于本次训练")
+                            ck = run / f"checkpoint-{finished}"
+                            message = (f"策略表接近容量上限，已核验第 {finished:,} 次的完整存档。" if soft_pause else
+                                       f"本批未完成，已保留上一次完整存档，可从第 {finished:,} 次恢复。")
+                            self.update(state="stopped", phase="capacity", resumable=True, iteration=finished,
+                                        checkpoint_path=str(ck), street_stats=mark.get("street_stats"),
+                                        capacity_guard=terminal.get("capacity_guard"),
+                                        message=message + "本队列容量固定；增加策略表容量后，可从此存档续跑。")
+                            return False
                         if terminal.get("reason") in ("store_capacity","average_count_capacity") or terminal.get("store_full") or terminal.get("resource_halt"):
                             raise CapacityEnd("冻结策略表或平均策略容量已到上限；无法完成同迭代对照。")
                         require((terminal.get("reason"),terminal.get("finished_at"),terminal.get("target"))==
@@ -280,6 +307,7 @@ class Campaign(shared.Campaign):
             self.update(iteration=target,stage_target=target)
         mark=checkpoint(run,STAGES[-1],cfg,cfg_hash,store)
         self.publish(seed_dir,seed,run,cfgfile,mark,ext_hash)
+        return True
 
     def publish(self, seed_dir, seed, run, cfgfile, mark, ext_hash):
         self.update(state="saving",phase="export",message=f"正在校验并导出 V7 种子 {seed} 的 3 亿次平均策略。")
@@ -329,6 +357,8 @@ class Campaign(shared.Campaign):
             state=self.status()
             if state["state"]=="complete":
                 return
+            if state.get("phase") == "capacity" and state["state"] == "stopped":
+                return
             if self.judge_claim.exists():
                 raise ValueError("正式验收已经启动，不重复运行")
             if state["state"] in ("error","inconclusive"):
@@ -343,7 +373,8 @@ class Campaign(shared.Campaign):
                     save(started,dict(protocol_sha256=self.frozen,started_at=datetime.now(timezone.utc).isoformat()),exclusive=True)
                 for i,seed in enumerate(self.plan["seeds"]):
                     self.update(jobs_completed=i)
-                    self.train_seed(seed)
+                    if not self.train_seed(seed):
+                        return
                     self.update(jobs_completed=i+1)
                 self.interrupt_check()
                 self.check_resources()

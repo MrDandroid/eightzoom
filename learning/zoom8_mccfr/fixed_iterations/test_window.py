@@ -61,6 +61,13 @@ class FixedIterationWindowTest(unittest.TestCase):
         self.assertTrue(view.start_button.instate(["!disabled"]))
         self.assertIn("继续", view.start_button.cget("text"))
 
+    def test_capacity_pause_does_not_offer_to_restart_with_the_same_limit(self):
+        (self.runtime / "status.json").write_text(json.dumps(dict(
+            state="stopped", phase="capacity", resumable=True, jobs_completed=0, current_seed=11,
+            iteration=512, message="本批已存档")))
+        view = window.Console(self.root, window.Campaign(self.path))
+        self.assertTrue(view.start_button.instate(["disabled"]))
+
     def test_pid_reused_after_crash_allows_manual_recovery_only_before_evaluation(self):
         (self.runtime / "status.json").write_text(json.dumps(
             dict(state="training", jobs_completed=0, current_seed=11, iteration=1234567,

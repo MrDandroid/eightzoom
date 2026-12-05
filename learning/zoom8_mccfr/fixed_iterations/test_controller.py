@@ -63,6 +63,20 @@ class FixedIterationsTests(unittest.TestCase):
             self.assertFalse(c.runtime.exists())
             self.assertFalse(c.jobs.exists())
 
+    def test_progress_preserves_latest_complete_street_summary(self):
+        from controller import shared
+        with tempfile.TemporaryDirectory() as tmp:
+            log=Path(tmp)/'progress.log'
+            first=dict(flop=dict(new_rows=120))
+            log.write_bytes((json.dumps(dict(progress=256,street_stats=first))+'\n{"progress":512').encode())
+            reader=shared.ProgressLog(log)
+            reader.read()
+            self.assertEqual(reader.street_stats,first)
+            with log.open('ab') as f:
+                f.write(b'}\n')
+            reader.read()
+            self.assertEqual(reader.street_stats,first)
+
 class QueueIntegration(unittest.TestCase):
     """Simulate native outputs to exercise controller orchestration without starting a training job."""
     def fixture(self,root):
@@ -75,6 +89,8 @@ class QueueIntegration(unittest.TestCase):
             save(root/f'profiles/v7-{seed}.json',cfg|{'seed':seed})
         class Fake(Campaign):
             interrupt_once = False
+            capacity_once = False
+            hard_stop = False
             def preflight(self):
                 self.frozen=digest(self.root/'protocol.json')
                 return True
@@ -103,7 +119,8 @@ class QueueIntegration(unittest.TestCase):
                     config=load(run/'config.json')
                     store=float(env['ZOOM8_STORE_GB'])
                     stop=self.interrupt_once and config['seed']==22 and target==150000000
-                    iteration=target-12345 if stop else target
+                    paused=self.capacity_once and config['seed']==11
+                    iteration=target-1 if paused else target-12345 if stop else target
                     ck=run/f'checkpoint-{iteration}'
                     ck.mkdir()
                     row=dict(seed=config['seed'],iteration=iteration,rules=config['format'],mixed_depth=config['mixed_depth'],
@@ -113,10 +130,20 @@ class QueueIntegration(unittest.TestCase):
                     for name,key in ctl.shared.CHECKPOINT_FILES.items():
                         (ck/name).write_bytes(str((config['seed'],target,name)).encode())
                         row[key]=digest(ck/name)
+                    if paused:
+                        side=ck/'v7-street-stats.bin'
+                        side.write_bytes(b'fixture stats')
+                        row['v7_checkpoint_schema']=1
+                        row['capacity_guard']={'rows':8}
+                        row['street_stats_sha256']=digest(side)
+                        row['street_stats']={s:dict(new_rows=2,repeat_rows=1,repeat_visits=19,updated_rows=1)
+                                             for s in ('preflop','flop','turn','river')}
                     if (run/'extension.json').exists():row['extension_sha256']=digest(run/'extension.json')
                     save(ck/'complete.json',row)
                     save(log.with_suffix('.resources.json'),{'wall_seconds':100,'native_user_kernel_cpu_seconds_final':120})
-                    log.write_text(json.dumps(dict(reason='stop_file' if stop else 'target',finished_at=iteration,target=target))+'\n',encoding='utf8')
+                    reason=('store_capacity' if self.hard_stop else 'capacity_checkpoint') if paused else 'stop_file' if stop else 'target'
+                    log.write_text(json.dumps(dict(reason=reason,finished_at=iteration,target=target,
+                                                   resumable=paused,resource_halt=self.hard_stop))+'\n',encoding='utf8')
                     if stop:
                         raise ctl.shared.UserStop("test stop")
                 elif cmd=='export-average':
@@ -128,6 +155,25 @@ class QueueIntegration(unittest.TestCase):
                     d.mkdir()
                     save(d/'result.json',{'test':True})
         return Fake(root)
+
+    def test_capacity_pause_preserves_verified_checkpoint_without_advancing_queue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c=self.fixture(Path(tmp))
+            c.capacity_once=True
+            c.run()
+            state=c.status()
+            self.assertEqual((state['state'],state['phase'],state['iteration'],state['jobs_completed']),
+                             ('stopped','capacity',STAGES[0]-1,0))
+            ck=Path(state['checkpoint_path'])
+            self.assertEqual(state['street_stats'],load(ck/'complete.json')['street_stats'])
+            self.assertTrue(state['resumable'])
+            self.assertFalse((c.jobs/'v7-22').exists())
+            self.assertFalse(c.judge_claim.exists())
+            with patch.object(c,'guarded',side_effect=AssertionError('restarted at same capacity')):
+                c.run()
+            (ck/'v7-street-stats.bin').write_bytes(b'damaged')
+            with self.assertRaises(ValueError):
+                checkpoint(ck.parent,state['iteration'],load(ck.parent/'config.json'),digest(ck.parent/'config.json'))
 
     def test_stopped_seed_resumes_and_reaches_three_terminal_pairs_once(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -153,6 +199,16 @@ class QueueIntegration(unittest.TestCase):
             self.assertEqual(digest(first),first_hash)
             c.run()
             self.assertEqual(len(list((root/'evaluation').iterdir())),1)
+
+    def test_hard_stop_reports_only_the_previous_completed_checkpoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c=self.fixture(Path(tmp))
+            c.capacity_once=c.hard_stop=True
+            c.run()
+            state=c.status()
+            self.assertEqual((state['phase'], state['iteration']),('capacity', STAGES[0]-1))
+            self.assertTrue(Path(state['checkpoint_path']).is_dir())
+            self.assertIn('未完成',state['message'])
 
     def test_active_worker_loss_switches_to_explicit_resume_but_never_replays_judge(self):
         with tempfile.TemporaryDirectory() as tmp:

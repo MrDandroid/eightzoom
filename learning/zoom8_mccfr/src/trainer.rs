@@ -28,12 +28,18 @@ pub use pl_recording::PlRecorder;
 /// asynchronous reads; this makes each cell update atomic, not a traversal.
 #[inline(always)]
 pub fn add_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) {
+    changed_regret_atomic(store, slot, action, delta);
+}
+
+#[inline]
+fn changed_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) -> bool {
     let cell = store.regrets(slot).at(action);
     let rounded = delta.round() as i64;
-    cell.try_update(Relaxed, Relaxed, |current| {
-        Some(i64::from(current).saturating_add(rounded)
-            .clamp(i64::from(REGRET_FLOOR), i64::from(i32::MAX)) as i32)
-    }).expect("bounded regret updates always produce a value");
+    let next = |current| i64::from(current).saturating_add(rounded)
+        .clamp(i64::from(REGRET_FLOOR), i64::from(i32::MAX)) as i32;
+    let old = cell.try_update(Relaxed, Relaxed, |v| Some(next(v)))
+        .expect("bounded regret updates always produce a value");
+    next(old) != old
 }
 
 /// Card abstraction used by the trainer: bucket of a player's private cards + visible board.
@@ -117,6 +123,7 @@ pub struct Trainer<'a, B: Bucketer> {
     pub snapshot_after: u64,
     pub capture_updates: std::sync::Arc<crate::capture_updates::CaptureUpdates>,
     pub pl_recording: Option<PlRecorder>,
+    pub street_stats: Option<crate::street_stats::StreetStats>,
 }
 
 thread_local! {
@@ -153,7 +160,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()),pl_recording:None }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()),pl_recording:None,street_stats:None }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -200,12 +207,32 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             return None;
         }
         let actor = st.to_act().unwrap();
-        let street = st.street().idx();
         let nb = self.bucketer.n_buckets(st.street()) as usize;
         let history=self.bucketer.history_key(st,hist,&self.sizing);
-        let slot=self.store.try_infoset(history,bucket,n,nb,street==0)?;
+        let slot=self.observe_strategy_row(st.street(), history, bucket, n, nb)?;
         self.capture_updates.observe(history,bucket,slot,actor==traverser);
         Some(slot)
+    }
+
+    #[inline]
+    pub fn observe_strategy_row(&self, street: Street, history: u64, bucket: u32, actions: usize, buckets: usize) -> Option<Slot> {
+        let preflop = street == Street::Preflop;
+        if let Some(stats) = &self.street_stats {
+            let (slot, inserted) = self.store.try_packed_infoset_status(history, bucket, actions, preflop)?;
+            stats.observe(street, slot, inserted);
+            Some(slot)
+        } else {
+            self.store.try_infoset(history, bucket, actions, buckets, preflop)
+        }
+    }
+
+    #[inline]
+    pub fn update_regret(&self, street: Street, slot: Slot, action: usize, delta: f32) -> bool {
+        let changed = changed_regret_atomic(&self.store, slot, action, delta);
+        if changed {
+            if let Some(stats) = &self.street_stats { stats.mark_updated(street, slot); }
+        }
+        changed
     }
 
     /// TRAVERSE-MCCFR / TRAVERSE-MCCFR-P. Returns the traverser's utility in chips.
@@ -252,8 +279,8 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             }
             for a in 0..n {
                 if explored[a] {
-                    if self.atomic_regret_updates {
-                        add_regret_atomic(&self.store, slot, a, va[a] - v);
+                    if self.atomic_regret_updates || self.street_stats.is_some() {
+                        self.update_regret(st.street(), slot, a, va[a] - v);
                     } else {
                         self.store.add_regret(slot, a, va[a] - v);
                     }
@@ -352,6 +379,15 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     /// Run iterations `[from, to)` in parallel, applying the LCFR discount at interval
     /// boundaries and calling `on_progress` between batches.
     pub fn run(&self, from: u64, to: u64, mut on_progress: impl FnMut(&Self, u64, f64)) {
+        self.run_while(from, to, |trainer, iteration, elapsed| {
+            on_progress(trainer, iteration, elapsed);
+            true
+        });
+    }
+
+    /// A false callback result stops before another batch is dispatched. The callback
+    /// never sees a partial batch and runs after scheduled discounting and worker joins.
+    pub fn run_while(&self, from: u64, to: u64, mut on_progress: impl FnMut(&Self, u64, f64) -> bool) {
         assert!((1..=SERIAL_INDEX_GUARD_MAX_PCT).contains(&self.index_guard_pct), "index guard must be in 1..=80");
         assert!(self.index_guard_pct <= DEFAULT_INDEX_GUARD_PCT || rayon::current_num_threads() == 1,
             "index guard above 65 requires one Rayon worker");
@@ -386,7 +422,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 if let Some(recorder) = &self.pl_recording {recorder.discount_formal(k / (k + 1.0));}
                 self.capture_updates.mark_discount();
             }
-            on_progress(self, t, start.elapsed().as_secs_f64());
+            if !on_progress(self, t, start.elapsed().as_secs_f64()) { break; }
         }
     }
 }

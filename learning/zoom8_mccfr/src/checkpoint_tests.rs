@@ -105,6 +105,75 @@ fn metadata(checkpoint: &Path) -> serde_json::Value {
 }
 
 #[test]
+fn v7_rejects_new_marker_with_missing_street_stats_sidecar() {
+    let dir = temp_root("v7-missing-metrics");
+    fs::create_dir(&dir).unwrap();
+    fs::write(dir.join("blueprint.bin"), b"raw").unwrap();
+    fs::write(dir.join(FILL_FILE), b"fill").unwrap();
+    let mut marker = json!({"rules":mixed::FORMAT_V7, "checkpoint_sha256":hash(&dir.join("blueprint.bin")),
+        "mixed_depth":{"preflop_fill":"sampled-empty-only-v1"}, "preflop_fill_sha256":hash(&dir.join(FILL_FILE)),
+        "infosets":0, "slots":0});
+    assert!(verify_payload(&dir, &marker).is_ok(), "legacy V7 is readable without street history");
+    marker["v7_checkpoint_schema"] = json!(1);
+    marker["capacity_guard"] = json!({"rows":0,"slots":0,"max_batch_new_rows":0,"max_batch_new_slots":0});
+    marker["street_stats"] = json!({});
+    marker["street_stats_sha256"] = json!("missing");
+    assert!(verify_payload(&dir, &marker).is_err());
+    fs::write(dir.join(STREET_FILE), b"test data").unwrap();
+    marker["street_stats_sha256"] = json!(hash(&dir.join(STREET_FILE)));
+    assert!(verify_payload(&dir, &marker).is_ok());
+    for field in ["v7_checkpoint_schema", "street_stats_sha256", "street_stats", "capacity_guard"] {
+        let mut incomplete = marker.clone();
+        incomplete.as_object_mut().unwrap().remove(field);
+        assert!(verify_payload(&dir, &incomplete).is_err(), "{field}");
+    }
+    fs::write(dir.join(STREET_FILE), b"corrupt").unwrap();
+    assert!(verify_payload(&dir, &marker).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn v7_soft_capacity_leaves_room_for_a_complete_batch() {
+    assert_eq!(BatchCapacity::soft_limit(100, 2), 90);
+    assert_eq!(BatchCapacity::soft_limit(100, 14), 72);
+    assert_eq!(BatchCapacity::soft_limit(100, 60), 0);
+    assert_eq!(BatchCapacity::soft_limit(11, 0), 9);
+}
+
+#[test]
+fn v7_hard_halt_does_not_publish_a_partial_batch_with_or_without_an_anchor() {
+    let run = temp_root("v7-hard-halt");
+    fs::create_dir(&run).unwrap();
+    let mut cfg = config(false, 0);
+    cfg.format = mixed::FORMAT_V7.into();
+    cfg.mixed_depth = Some(initial_profile(&cfg.format));
+    cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
+    write_new(&run.join("config.json"), &cfg);
+    let runtime = default_runtime(&cfg);
+    let mut trainer = fixture_trainer(&cfg, runtime, None, &VisibleCards);
+    trainer.pl_recording = Some(zoom8_mccfr::trainer::PlRecorder::formal());
+    restore_street_stats(&mut trainer, &cfg, None, 0);
+    let mut checks = TrainingCheckpoints::new(&cfg, &run, &trainer.store, None, runtime);
+    trainer.resource_halt.store(true, Relaxed);
+    assert!(!checks.observe(&trainer, 1, 2));
+    checks.run_metered(&trainer, 2, None, None);
+    assert!(latest(&run).is_none(), "no invented restart point");
+    trainer.resource_halt.store(false, Relaxed);
+    // Supply a completed synthetic boundary without running any training iteration.
+    assert!(checks.observe(&trainer, 1, 1));
+    let anchor = latest(&run).unwrap();
+    let before = fs::read(anchor.1.join("complete.json")).unwrap();
+    trainer.resource_halt.store(true, Relaxed);
+    assert!(!checks.observe(&trainer, 2, 2));
+    checks.run_metered(&trainer, 2, None, None);
+    assert_eq!(latest(&run), Some(anchor.clone()));
+    assert_eq!(fs::read(anchor.1.join("complete.json")).unwrap(), before);
+    assert!(!run.join("checkpoint-2").exists());
+    assert_eq!(trainer.iterations.load(Relaxed), 0);
+    fs::remove_dir_all(run).unwrap();
+}
+
+#[test]
 fn authenticated_fill_bundle_rejects_missing_unclaimed_or_corrupted_evidence() {
     let dir = temp_root("fill-auth");
     fs::create_dir(&dir).unwrap();
@@ -179,7 +248,7 @@ fn check_formal_split_save(format: &str) {
         let trainer = fixture_trainer(&profile, runtime, Some(&anchor), &VisibleCards);
         let mut manager = TrainingCheckpoints::new(&profile, &split, &trainer.store, latest(&split), runtime);
         manager.last_save_at = Instant::now() - Duration::from_secs(21_601);
-        trainer.run(17, 22, |t, n, _| manager.observe(t, n, 37));
+        trainer.run_while(17, 22, |t, n, _| manager.observe(t, n, 37));
         assert_eq!(latest(&split).unwrap().0, 22, "time checkpoint between folds");
         let check = metadata(&split.join("checkpoint-22"));
         assert_eq!(check["snapshot_count"], 1);
@@ -375,7 +444,7 @@ fn streamed_sparse_resumes_only_committed_sums_and_matches_both_older_modes() {
         let runtime = default_runtime(&profile);
         let trainer = fixture_trainer(&profile, runtime, Some(&anchor), &VisibleCards);
         let mut interrupted = TrainingCheckpoints::new(&profile, &resumed, &trainer.store, latest(&resumed), runtime);
-        trainer.run(21, 24, |trainer, iteration, _| interrupted.observe(trainer, iteration, 33));
+        trainer.run_while(21, 24, |trainer, iteration, _| interrupted.observe(trainer, iteration, 33));
         let stale_path = interrupted.working_sums.take().unwrap();
         let stale_bytes = fs::read(&stale_path).unwrap();
         assert_eq!(snapshot::snapshot_count(&stale_path).unwrap(), 3);
