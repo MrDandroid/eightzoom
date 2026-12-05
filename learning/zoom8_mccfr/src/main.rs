@@ -14,6 +14,7 @@ use serde_json::json;
 use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
 use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT, SERIAL_INDEX_GUARD_MAX_PCT};
 mod extension;
+mod cpu_budget;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -321,9 +322,12 @@ impl PublicProfile {
         (self.public_key)(s,h,z)
     }
 }
-struct Tables {cards:BucketTables,public:PublicProfile,stop_file:Option<PathBuf>}
+struct Tables {cards:BucketTables,public:PublicProfile,stop_file:Option<PathBuf>,cpu_budget:Option<cpu_budget::CpuBudget>}
 impl Bucketer for Tables {
-    fn stop_before_batch(&self)->bool {self.stop_file.as_ref().is_some_and(|p|p.exists())}
+    fn stop_before_batch(&self)->bool {
+        self.stop_file.as_ref().is_some_and(|p|p.exists())
+            || self.cpu_budget.as_ref().is_some_and(|budget|budget.reached())
+    }
     fn iteration_root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {self.public.root(game,seed,t)}
     fn history_key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {self.public.key(s,h,z)}
     fn advance_history(&self,state:&zoom8_mccfr::game::State,hist:zoom8_mccfr::game::HistKey,
@@ -671,8 +675,13 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     }
     rayon::ThreadPoolBuilder::new().num_threads(runtime.threads).build_global().unwrap();
     let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),public:PublicProfile::new(&config.format),
+        cpu_budget:cpu_budget::CpuBudget::from_env(),
         stop_file:if versioned {std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from)}else{None}};
     let committed = latest(run);
+    if tables.cpu_budget.is_some() {
+        assert!(matches!(config.format.as_str(),mixed::FORMAT_V6 | mixed::FORMAT_V7) && committed.is_none()
+                && !extension && comparison.is_none(), "equal-compute training must start from an empty formal run");
+    }
     let extension_sha256 = extension.then(|| extension::check(run,&config,target,committed.as_ref().expect("extension requires restore point")));
     if let Some((_, path)) = &committed {
         verify_checkpoint(path);
@@ -711,7 +720,7 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     }
     let mut checkpoints=TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime);
     checkpoints.extension_sha256=extension_sha256;
-    checkpoints.run(&trainer, target);
+    checkpoints.run_metered(&trainer, target, tables.cpu_budget.as_ref(), tables.stop_file.as_deref());
     if let Some((output,_))=comparison {
         let recording=trainer.pl_recording.take().unwrap();
         let mut report=recording.write_evidence(output).unwrap();
@@ -851,7 +860,13 @@ impl<'a> TrainingCheckpoints<'a> {
         self.working_sums.as_deref().map(|path| path.strip_prefix(self.run).unwrap())
     }
 
+    #[cfg(test)]
     fn run(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64) {
+        self.run_metered(trainer, target, None, None);
+    }
+
+    fn run_metered(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64,
+                   budget: Option<&cpu_budget::CpuBudget>, stop_file: Option<&Path>) {
         let start = self.last_committed;
         let mut last_observed = start;
         trainer.run(start, target, |trainer, iteration, _| {
@@ -872,11 +887,14 @@ impl<'a> TrainingCheckpoints<'a> {
                 fs::remove_dir(path.parent().unwrap()).unwrap();
             }
         }
+        let boundary = budget.and_then(|budget|budget.boundary_seconds());
         let reason=if last==target {"target"}else if trainer.average_full.load(Relaxed) {"average_count_capacity"}
-            else if trainer.bucketer.stop_before_batch() {"stop_file"}
+            else if stop_file.is_some_and(Path::exists) || (budget.is_none() && trainer.bucketer.stop_before_batch()) {"stop_file"}
             else if trainer.resource_halt.load(Relaxed) || trainer.store.is_full() {"store_capacity"}
+            else if boundary.is_some() {"cpu_budget"}
             else {"deadline"};
         println!("{}", json!({"finished_at":last,"target":target,"reason":reason,"store_full":trainer.store.is_full(),
+            "cpu_budget_seconds":budget.map(|budget|budget.limit_seconds()),"cpu_at_boundary_seconds":boundary,
             "resource_halt":trainer.resource_halt.load(Relaxed),"elapsed":self.started.elapsed().as_secs_f64()}));
     }
 
@@ -1023,6 +1041,7 @@ fn main() {
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,
+                "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
         }

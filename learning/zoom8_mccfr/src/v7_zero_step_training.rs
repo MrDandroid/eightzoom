@@ -16,6 +16,7 @@ fn inject_two_controlled_training_rows() {
         cards: BucketTables::load(&config.buckets).unwrap(),
         public: PublicProfile::new(&config.format),
         stop_file: None,
+        cpu_budget: None,
     };
     let trainer = Trainer::new(
         config.game.clone(),
