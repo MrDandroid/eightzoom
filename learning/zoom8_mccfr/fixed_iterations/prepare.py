@@ -119,37 +119,77 @@ def freeze_deck(deck=DECK, clusters=CLUSTERS):
     return {"prior_namespaces":old, "new_deck":deck, "clusters":clusters, "shared_initializers":0}
 
 
-def package(root, release):
+def comparison_evaluation(opponents, baselines):
     from judge import historical_cost
+    manifest = read(EQUAL/"manifest.json")
+    require(digest(EQUAL/"protocol.json") == manifest["protocol_sha256"] and
+            digest(EQUAL/"deck-namespace.json") == manifest["files"]["deck-namespace.json"],
+            "previous frozen acceptance criteria or deck namespace changed")
+    evaluation = read(EQUAL/"protocol.json")["evaluation"]
+    require((evaluation["minimum_positive_seeds"],evaluation["tail_margin_bb"],
+             evaluation["practical_bb100"],evaluation["clusters"]) == (2,0.5,3,CLUSTERS),
+            "previous acceptance thresholds do not match this comparison")
+    evaluation.update(deck_seed=DECK, clusters=CLUSTERS, opponents=opponents, baselines=baselines,
+                      baseline_timing=historical_cost(OUTPUTS, GENERATED),
+                      decision=("Net gain lower95>0 and >=2 of 3 positive seeds establishes recurrent gain; "
+                                "flag >=+3 BB/100 separately. Tail lower95>-0.5 BB/hand passes noninferiority; "
+                                "a negative upper95 establishes harm, even when small. "
+                                "Single unviewed assessment after three validated 300M V7 exports versus frozen "
+                                "300M V6 heroes. No reward judgment on an incomplete run."))
+    return evaluation
+
+
+def training_protocol(seeds, audited, evaluation):
+    order = [f"v7-{s}" for s in seeds]
+    protocol = dict(experiment="V7 vs frozen V6 at equal 300M iterations, local V1",
+                    frozen_utc=datetime.now(timezone.utc).isoformat(), seeds=list(seeds),
+                    threads=20, order=order, jobs=order, target_iterations=TARGET,
+                    stages=STAGES, schedule_horizon=STAGES[2], store_gb=9.5,
+                    min_available_ram_gib=4, min_free_disk_gib=50,
+                    runtime_store_gb_by_seed={str(s):audited[str(s)]["stores"] for s in seeds},
+                    stop="Per-seed target 300M iterations. No CPU-time cutoff. On exhausted resources or unsafe size, save and stop; no automatic smaller model, larger allocation or incomplete comparison.",
+                    evaluation=evaluation)
+    if seeds == (11,):
+        protocol.update(experiment="V7 seed 11 local capacity run", run_mode="seed11_capacity")
+    return protocol
+
+
+def package(root, release, *, seed11_only=False):
     # Resolve and validate external data before creating the manual launcher.
     require(not root.exists(), f"choose a new experiment directory: {root}")
-    audited = {str(s):schedule(s) for s in SEEDS}
-    opponents = {str(s):frozen_model(OLD,s,150_000_000) for s in SEEDS}
-    baselines = {str(s):frozen_model(NEW,s,TARGET) for s in SEEDS}
+    seeds = (11,) if seed11_only else SEEDS
+    audited = {str(s):schedule(s) for s in seeds}
+    opponents = {str(s):frozen_model(OLD,s,150_000_000) for s in seeds}
+    baselines = {str(s):frozen_model(NEW,s,TARGET) for s in seeds}
     official = read(Path(read(NEW / "evaluation/final/verdict.json")["native_receipt"]))["model_hashes"]
-    require(official == [m[str(s)]["sha256"] for s in SEEDS for m in (opponents,baselines)],
+    expected = official[:2] if seed11_only else official
+    require(expected == [m[str(s)]["sha256"] for s in seeds for m in (opponents,baselines)],
             "models differ from the independent historical V6 acceptance match")
-    timing = historical_cost(OUTPUTS, GENERATED)
-    holdout = freeze_deck()
+    evaluation = (dict(enabled=False, opponents=opponents, baselines=baselines) if seed11_only
+                  else comparison_evaluation(opponents, baselines))
+    protocol = training_protocol(seeds, audited, evaluation)
     root.mkdir(parents=True)
     for name in ("bin","code","profiles"):
         (root/name).mkdir()
     for name in ("zoom8_mccfr.exe","history_match.exe"):
         shutil.copy2(release/name, root/"bin"/name)
-    for dst, src in {
+    code = {
         "controller.py":HERE/"controller.py", "window.py":HERE/"window.py", "judge.py":HERE/"judge.py",
         "shared_controller.py":HERE.parent/"equal_compute/controller.py",
         "window_shared.py":HERE.parent/"equal_compute/window.py",
         "paired_stats.py":HERE.parent/"equal_compute/judge.py",
         "windows_jobs.py":REPO/"verification/sharingan_large/guard.py",
-    }.items():
+    }
+    if seed11_only:
+        code["capacity_report.py"] = HERE / "capacity_report.py"
+    for dst, src in code.items():
         shutil.copy2(src, root/"code"/dst)
     native = root/"bin/zoom8_mccfr.exe"
     caps = json.loads(subprocess.check_output([native,"capabilities"]))
     require(caps.get("v7_horizon_extension") and caps.get("v7_full_betting_history") and caps.get("v7_capacity_checkpoint"),
             "trainer lacks V7 history, authenticated horizon extension or batch-boundary capacity checkpoints")
     clean_env = {k:v for k,v in os.environ.items() if not k.upper().startswith("ZOOM8_")}
-    for s in SEEDS:
+    for s in seeds:
         dst = root/"profiles"/f"v7-{s}.json"
         subprocess.run([native, "init-mixed-v7", dst, BUCKETS, str(s), str(STAGES[2]), "20", "9.5"],
                        env=clean_env, check=True)
@@ -157,36 +197,17 @@ def package(root, release):
         validate_profile(read(Path(baselines[str(s)]["config"])), cfg, s)
         require(cfg == read(OUTPUTS/f"v7-full-history-engineering-v1/profiles/seed-{s}.json"),
                 "engineered V7 configuration no longer matches")
-    manifest = read(EQUAL/"manifest.json")
-    require(digest(EQUAL/"protocol.json") == manifest["protocol_sha256"] and
-            digest(EQUAL/"deck-namespace.json") == manifest["files"]["deck-namespace.json"],
-            "previous frozen acceptance criteria or deck namespace changed")
-    oldplan = read(EQUAL/"protocol.json")
-    prior_evaluation = oldplan["evaluation"]
-    require((prior_evaluation["minimum_positive_seeds"],prior_evaluation["tail_margin_bb"],
-             prior_evaluation["practical_bb100"],prior_evaluation["clusters"]) == (2,0.5,3,CLUSTERS),
-            "previous acceptance thresholds do not match this comparison")
-    evaluation = copy.deepcopy(oldplan["evaluation"])
-    evaluation.update(deck_seed=DECK, clusters=CLUSTERS, opponents=opponents, baselines=baselines,
-                      baseline_timing=timing,
-                      decision=("Net gain lower95>0 and >=2 of 3 positive seeds establishes recurrent gain; "
-                                "flag >=+3 BB/100 separately. Tail lower95>-0.5 BB/hand passes noninferiority; "
-                                "a negative upper95 establishes harm, even when small. "
-                                "Single unviewed assessment after three validated 300M V7 exports versus frozen "
-                                "300M V6 heroes. No reward judgment on an incomplete run."))
-    order = [f"v7-{s}" for s in SEEDS]
-    protocol = dict(experiment="V7 vs frozen V6 at equal 300M iterations, local V1",
-                    frozen_utc=datetime.now(timezone.utc).isoformat(), seeds=list(SEEDS),
-                    threads=20, order=order, jobs=order, target_iterations=TARGET,
-                    stages=STAGES, schedule_horizon=STAGES[2], store_gb=9.5,
-                    min_available_ram_gib=4, min_free_disk_gib=50,
-                    runtime_store_gb_by_seed={s:v["stores"] for s,v in audited.items()},
-                    stop="Per-seed target 300M iterations. No CPU-time cutoff. On exhausted resources or unsafe size, save and stop; no automatic smaller model, larger allocation or incomplete comparison.",
-                    evaluation=evaluation)
     write(root/"protocol.json", protocol)
     write(root/"v6-schedule-evidence.json", audited)
-    write(root/"deck-namespace.json", holdout)
-    (root/"冻结方案.txt").write_text(
+    if not seed11_only:
+        write(root/"deck-namespace.json", freeze_deck())
+    summary = (
+        "V7 种子 11 本机容量验证\n\n"
+        "点击“开始训练”后，使用 20 线程，只运行种子 11。迭代上限 300,000,000 次。\n"
+        "策略表接近容量保护线时，完成当前批次并保存完整进度，然后停止。至少保留 4 GiB 系统可用内存、50 GiB 磁盘空间。\n"
+        "八人桌各席 50–300BB、1/2/4 固定 UTG 活 Straddle、无 Ante，翻前免抽水，翻后抽 5% 封顶 5BB。\n"
+        "沿用 V7 的完整下注顺序、分组、平均策略累计日程和下注菜单。结束后查看各街只见一次、反复遇到和真正更新过的局面数。\n\n"
+        if seed11_only else
         "V7 与 V6 各 3 亿次迭代，本机对照\n\n"
         "点击开始后，V7 按 11、22、33 顺序训练。每个种子从空表开始，20 线程，达到 300,000,000 次就停。三个种子共 9 亿次。"
         "本次按迭代数结束，CPU 用量与实际耗时单独记录。V6 三份历史 3 亿次终点使用原模型。\n\n"
@@ -200,7 +221,8 @@ def package(root, release):
         "V7 相对 V6 的整手扣抽水收益，配对 95% 区间下界大于 0 且至少两个种子多赚，认定改善可重复。"
         "+3 BB/100 实用门槛另列。最差 10% 平均每手净收益的差值区间全负表示多亏，全正表示少亏；含零则方向未定。"
         "下界高于 −0.5 BB/手通过尾部保护线。结果仅适用于本轮模拟对手。\n\n"
-        f"冻结方案 SHA256  {digest(root/'protocol.json')}\n", encoding="utf-8-sig")
+    )
+    (root/"冻结方案.txt").write_text(summary + f"冻结方案 SHA256  {digest(root/'protocol.json')}\n", encoding="utf-8-sig")
     (root/"打开训练窗口.cmd").write_bytes(('@echo off\r\nstart "" "'+str(PYTHONW)+
             '" -E -s -B -X utf8 "%~dp0code\\window.py" --root "%~dp0."\r\n').encode("ascii"))
     files = sorted(p for p in root.rglob("*") if p.is_file() and p.name != "protocol.json")
@@ -214,5 +236,6 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path, required=True)
     cli.add_argument("--release", type=Path, required=True)
+    cli.add_argument("--seed11-only", action="store_true", help="Prepare a manual single-seed capacity run")
     args = cli.parse_args()
-    package(args.root.resolve(), args.release.resolve())
+    package(args.root.resolve(), args.release.resolve(), seed11_only=args.seed11_only)

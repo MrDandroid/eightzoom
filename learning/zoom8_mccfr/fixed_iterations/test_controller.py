@@ -79,11 +79,15 @@ class FixedIterationsTests(unittest.TestCase):
 
 class QueueIntegration(unittest.TestCase):
     """Simulate native outputs to exercise controller orchestration without starting a training job."""
-    def fixture(self,root):
+    def fixture(self,root, *, seed11_only=False):
         import controller as ctl
         cfg=dict(format='zoom8-mixed-depth-v7',memory_gb=9.5,buckets='synthetic-test-data-only',bucket_hashes={},
                  mixed_depth={'representation':'test-only'})
-        save(root/'protocol.json',{'seeds':[11,22,33],'jobs':JOBS,'stages':STAGES,'runtime_store_gb_by_seed':STORE,'target_iterations':STAGES[-1]})
+        plan={'seeds':[11,22,33],'jobs':JOBS,'stages':STAGES,'runtime_store_gb_by_seed':STORE,'target_iterations':STAGES[-1]}
+        if seed11_only:
+            plan.update(run_mode='seed11_capacity', seeds=[11], jobs=['v7-11'], order=['v7-11'],
+                        runtime_store_gb_by_seed={'11':STORE['11']}, evaluation={'enabled':False})
+        save(root/'protocol.json',plan)
         (root/'profiles').mkdir()
         for seed in (11,22,33):
             save(root/f'profiles/v7-{seed}.json',cfg|{'seed':seed})
@@ -91,6 +95,9 @@ class QueueIntegration(unittest.TestCase):
             interrupt_once = False
             capacity_once = False
             hard_stop = False
+            def write_capacity_report(self, cfg, ck, mark):
+                self.reported_checkpoint=ck
+                assert cfg['seed']==11 and ck.name==f"checkpoint-{mark['iteration']}"
             def preflight(self):
                 self.frozen=digest(self.root/'protocol.json')
                 return True
@@ -155,6 +162,34 @@ class QueueIntegration(unittest.TestCase):
                     d.mkdir()
                     save(d/'result.json',{'test':True})
         return Fake(root)
+
+    def test_single_seed_finishes_without_advancing_or_judging(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c=self.fixture(Path(tmp),seed11_only=True)
+            self.assertEqual(c.status()['total_jobs'],1)
+            c.run()
+            status=c.status()
+            self.assertEqual((status['state'],status['jobs_completed'],status['iteration']),('complete',1,STAGES[-1]))
+            self.assertTrue((Path(status['checkpoint_path'])/'complete.json').is_file())
+            self.assertEqual(c.reported_checkpoint,Path(status['checkpoint_path']))
+            self.assertEqual([p.name for p in c.jobs.iterdir()],['v7-11'])
+            self.assertFalse(c.judge_claim.exists())
+            self.assertFalse((c.root/'evaluation').exists())
+
+    def test_single_seed_capacity_stop_and_invalid_queue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c=self.fixture(Path(tmp),seed11_only=True)
+            c.capacity_once=True
+            c.run()
+            self.assertEqual((c.status()['total_jobs'],c.status()['phase']),(1,'capacity'))
+            self.assertEqual(c.reported_checkpoint,Path(c.status()['checkpoint_path']))
+            self.assertEqual([p.name for p in c.jobs.iterdir()],['v7-11'])
+            self.assertFalse(c.judge_claim.exists())
+            cfg=load(c.root/'protocol.json')
+            cfg['seeds'].append(22)
+            save(c.root/'protocol.json',cfg)
+            with self.assertRaisesRegex(ValueError,'11'):
+                Campaign(c.root).preflight()
 
     def test_capacity_pause_preserves_verified_checkpoint_without_advancing_queue(self):
         with tempfile.TemporaryDirectory() as tmp:

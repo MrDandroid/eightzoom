@@ -20,10 +20,21 @@ class Campaign(shared.Campaign):
 
     def configure_plan(self):
         plan = self.plan
-        if (plan.get("target_iterations") != 300_000_000 or plan.get("seeds") != [11, 22, 33]
+        self.seed11_only = plan.get("run_mode") == "seed11_capacity"
+        expected_seeds = [11] if self.seed11_only else [11, 22, 33]
+        if (plan.get("target_iterations") != 300_000_000 or plan.get("seeds") != expected_seeds
                 or plan.get("threads") != 20 or plan.get("cpu_budget_seconds") is not None):
-            raise ValueError("需要 V7 三个种子、20 线程、每个种子 3 亿次的冻结方案。")
+            raise ValueError("种子、线程或迭代上限与 V7 冻结方案不一致。")
         self.order = [f"v7-{seed}" for seed in plan["seeds"]]
+        if self.seed11_only:
+            if plan.get("order") != self.order or plan.get("jobs") != self.order:
+                raise ValueError("容量运行队列只允许种子 11。")
+            self.title = "V7 完整下注顺序训练 · 种子 11"
+            self.window_title = "eightzoom · V7 种子 11 · 容量验证"
+            self.result_button_text = "查看容量报告"
+            self.complete_text = "种子 11 训练已完成"
+            self.report = self.root / "capacity/结果.txt"
+            self.result = self.root / "capacity/summary.json"
         self.target = plan["target_iterations"]
         self.reader = Controller(self.root)
 
@@ -31,6 +42,9 @@ class Campaign(shared.Campaign):
         return self.reader.status()
 
     def description(self):
+        if self.seed11_only:
+            return ("手动开始后，只运行种子 11，使用 20 线程。策略表接近容量保护线时，"
+                    "完成当前批次并存档停止。迭代上限 300,000,000 次。")
         return ("三个 V7 种子各从零训练到 300,000,000 次，每次使用 20 线程。每个种子到达目标后自动保存并切换。"
                 "三组跑完后，用相同新牌序与现有 V6 三个 3 亿次模型比较。")
 

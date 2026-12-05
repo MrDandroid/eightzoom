@@ -123,10 +123,17 @@ class Campaign(shared.Campaign):
         self.recent = 0.
         self.judge_claim = self.runtime/"evaluation-claimed.json"
 
+    @property
+    def seed11_capacity(self):
+        return self.plan.get("run_mode") == "seed11_capacity"
+
     def idle(self):
-        return dict(state="idle", phase="waiting", total_jobs=3, jobs_completed=0, current_seed=11, version="V7",
+        message = ("等待手动开始。种子 11 将在容量保护线或 3 亿次目标处存档停止。" if self.seed11_capacity else
+                   "等待手动开始。三个种子各训练至 3 亿次。")
+        return dict(state="idle", phase="waiting", total_jobs=1 if self.seed11_capacity else 3,
+                    jobs_completed=0, current_seed=11, version="V7",
                     threads=20, iteration=0,target_iterations=300000000,stage_target=STAGES[0],
-                    message="等待手动开始。三个种子各训练至 3 亿次。",resumable=False)
+                    message=message,resumable=False)
 
     def status(self):
         if not self.state_path.is_file():
@@ -169,7 +176,14 @@ class Campaign(shared.Campaign):
 
     def preflight(self):
         p = self.plan
-        require(p["jobs"]==JOBS and p["seeds"]==[11,22,33] and p["stages"]==STAGES and p["runtime_store_gb_by_seed"]==STORE
+        require(p.get("run_mode") in (None, "seed11_capacity"), "无法识别冻结任务类型")
+        seeds = [11] if self.seed11_capacity else [11,22,33]
+        jobs = [f"v7-{seed}" for seed in seeds]
+        if self.seed11_capacity:
+            require(p.get("seeds") == seeds and p.get("order") == jobs and p.get("jobs") == jobs
+                    and p.get("evaluation", {}).get("enabled") is False, "容量观测只允许运行种子 11，须关闭对战验收")
+        require(p["jobs"]==jobs and p["seeds"]==seeds and p["stages"]==STAGES
+                and p["runtime_store_gb_by_seed"]=={str(seed):STORE[str(seed)] for seed in seeds}
                 and (p["target_iterations"], p["threads"],p["min_available_ram_gib"],p["min_free_disk_gib"])==
                 (300000000,20,4,50), "任务、阶段、容量或资源保护未与 V6 实际日程配对")
         require(shared.cpu_threads()>=20,"本机可用逻辑处理器不足 20 个")
@@ -179,7 +193,9 @@ class Campaign(shared.Campaign):
         require(self.frozen==manifest["protocol_sha256"],"冻结协议校验失败")
         files=manifest["files"]
         required=set(["bin/zoom8_mccfr.exe","bin/history_match.exe","code/judge.py","code/controller.py",
-                      "code/shared_controller.py","code/windows_jobs.py"]+[f"profiles/{j}.json" for j in JOBS])
+                      "code/shared_controller.py","code/windows_jobs.py"]+[f"profiles/{j}.json" for j in jobs])
+        if self.seed11_capacity:
+            required.add("code/capacity_report.py")
         require(required<=set(files),"清单缺少必要程序或配置")
         for name,h in files.items():
             path=(self.root/name).resolve()
@@ -221,6 +237,17 @@ class Campaign(shared.Campaign):
         if archive:
             require(digest(run/"parent-extension.json")==archive,"父扩展归档损坏")
         return digest(run/"extension.json")
+
+    def write_capacity_report(self, cfg, ck, mark):
+        try:
+            if __package__:
+                from .capacity_report import write_report
+            else:
+                from capacity_report import write_report
+            write_report(self.root, cfg, ck, mark)
+        except Exception as exc:
+            # A reporting failure cannot invalidate a verified training checkpoint.
+            self.update(report_error=str(exc))
 
     def train_seed(self, seed):
         seed_dir=self.jobs/f"v7-{seed}"
@@ -289,6 +316,8 @@ class Campaign(shared.Campaign):
                                         checkpoint_path=str(ck), street_stats=mark.get("street_stats"),
                                         capacity_guard=terminal.get("capacity_guard"),
                                         message=message + "本队列容量固定；增加策略表容量后，可从此存档续跑。")
+                            if self.seed11_capacity:
+                                self.write_capacity_report(cfg,ck,mark)
                             return False
                         if terminal.get("reason") in ("store_capacity","average_count_capacity") or terminal.get("store_full") or terminal.get("resource_halt"):
                             raise CapacityEnd("冻结策略表或平均策略容量已到上限；无法完成同迭代对照。")
@@ -307,6 +336,10 @@ class Campaign(shared.Campaign):
             self.update(iteration=target,stage_target=target)
         mark=checkpoint(run,STAGES[-1],cfg,cfg_hash,store)
         self.publish(seed_dir,seed,run,cfgfile,mark,ext_hash)
+        if self.seed11_capacity:
+            ck=run/f"checkpoint-{STAGES[-1]}"
+            self.update(checkpoint_path=str(ck),street_stats=mark.get("street_stats"))
+            self.write_capacity_report(cfg,ck,mark)
         return True
 
     def publish(self, seed_dir, seed, run, cfgfile, mark, ext_hash):
@@ -365,7 +398,9 @@ class Campaign(shared.Campaign):
                 raise ValueError("本轮已因不可恢复的问题停止，请查看日志")
             self.state=state
             self.user_stop.unlink(missing_ok=True)
-            self.update(state="checking",phase="checking",resumable=False,message="正在核验版本、三个 V6 终点与对照日程。")
+            message = ("正在核验种子 11 的配置、容量保护和存档日程。" if self.seed11_capacity else
+                       "正在核验版本、三个 V6 终点与对照日程。")
+            self.update(state="checking",phase="checking",resumable=False,message=message)
             try:
                 self.preflight()
                 started=self.runtime/"started.json"
@@ -376,6 +411,9 @@ class Campaign(shared.Campaign):
                     if not self.train_seed(seed):
                         return
                     self.update(jobs_completed=i+1)
+                if self.seed11_capacity:
+                    self.update(state="complete",phase="final",resumable=False,message="种子 11 已达到 3 亿次并完成存档。")
+                    return
                 self.interrupt_check()
                 self.check_resources()
                 save(self.judge_claim,dict(protocol_sha256=self.frozen,started_at=datetime.now(timezone.utc).isoformat()),exclusive=True)

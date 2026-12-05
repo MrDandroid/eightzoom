@@ -7,6 +7,14 @@ from prepare import (OUTPUTS, OLD, NEW, read, frozen_model,
 
 
 class PreparationTests(unittest.TestCase):
+    def test_seed11_capacity_protocol_has_exactly_one_eligible_job(self):
+        from prepare import training_protocol, STAGES
+        plan = training_protocol((11,), {"11": schedule(11)}, {"enabled": False})
+        self.assertEqual(plan["run_mode"], "seed11_capacity")
+        self.assertEqual((plan["seeds"], plan["order"], plan["jobs"]), ([11], ["v7-11"], ["v7-11"]))
+        self.assertEqual((plan["threads"], plan["stages"]), (20, STAGES))
+        self.assertEqual(plan["runtime_store_gb_by_seed"], {"11": schedule(11)["stores"]})
+        self.assertEqual((plan["min_available_ram_gib"], plan["min_free_disk_gib"]), (4, 50))
     def test_one_change_only_and_horizon(self):
         v6 = read(NEW / "jobs/seed-11/config.json")
         v7 = read(OUTPUTS / "v7-full-history-engineering-v1/profiles/seed-11.json")

@@ -162,7 +162,7 @@ class Console(ttk.Frame):
         self.stop_button = ttk.Button(controls, text="停止本轮", command=self.stop)
         self.stop_button.pack(side="left", padx=(0, 8))
         ttk.Button(controls, text="查看冻结方案", command=lambda: self.open_file(campaign.root/"冻结方案.txt")).pack(side="left", padx=(0, 8))
-        self.result_button = ttk.Button(controls, text="查看验收结果", command=self.open_result)
+        self.result_button = ttk.Button(controls, text=getattr(campaign, "result_button_text", "查看验收结果"), command=self.open_result)
         self.result_button.pack(side="left")
         label("feedback", foreground="#70420a")
         ttk.Separator(self).pack(fill="x", pady=(2, 12))
@@ -251,7 +251,8 @@ class Console(ttk.Frame):
             total = 100.0 if complete else min(100.0, 100 * (completed + credited) / count)
             self.current_bar["value"] = 100*group_fraction
             self.total_bar["value"] = total
-            self.text["state"].set("正在启动" if pending else STATES[state])
+            state_text = getattr(self.campaign, "complete_text", STATES[state]) if state == "complete" else STATES[state]
+            self.text["state"].set("正在启动" if pending else state_text)
             detail = data.get("message") or (f"点击“开始训练”后依次运行 {count} 组，完成后自动验收。" if state == "idle" else "")
             self.text["detail"].set(detail)
             self.text["job"].set(f"{count} 组训练已完成" if complete else
@@ -304,11 +305,14 @@ def main(campaign_type=Campaign, title=TITLE):
     parser.add_argument("--root", type=Path, required=True)
     args = parser.parse_args()
     root_path = args.root.resolve(strict=True)
-    release, already_open = existing_console(root_path, title)
-    if already_open:
-        return
-    root = tk.Tk()
+    root, release = None, None
     try:
+        campaign = campaign_type(root_path)
+        title = getattr(campaign, "window_title", title)
+        release, already_open = existing_console(root_path, title)
+        if already_open:
+            return
+        root = tk.Tk()
         source = Path(__file__).resolve().parents[3]
         base = source if (source/"verification/zoom8_selfplay/resource_estimator_ui.py").is_file() else Path(
             "E:/eightzoom/releases/mixed-50-300bb-v6-fill/训练控制台")
@@ -316,7 +320,7 @@ def main(campaign_type=Campaign, title=TITLE):
         from verification.zoom8_selfplay.resource_estimator_ui import configure_window
         configure_window(root)
         root.title(title)
-        window = Console(root, campaign_type(root_path))
+        window = Console(root, campaign)
         window.pack(fill="both", expand=True)
         window.schedule()
         root.after(180, root.lift)

@@ -54,6 +54,25 @@ class FixedIterationWindowTest(unittest.TestCase):
         self.assertIn("150,000,000", view.text["current"].get())
         self.assertTrue(view.start_button.instate(["disabled"]))
 
+    def test_seed11_capacity_window_stays_idle_and_opens_its_capacity_report(self):
+        plan = self.plan | dict(run_mode="seed11_capacity", seeds=[11], jobs=["v7-11"], order=["v7-11"])
+        (self.path / "protocol.json").write_text(json.dumps(plan))
+        with patch("subprocess.Popen") as start:
+            campaign = window.Campaign(self.path)
+            view = window.Console(self.root, campaign)
+            self.assertEqual(campaign.order, ["v7-11"])
+            self.assertIn("种子 11", campaign.window_title)
+            self.assertIn("20 线程", campaign.description())
+            self.assertIn("0 / 1", view.text["job"].get())
+            self.assertEqual(view.result_button.cget("text"), "查看容量报告")
+            self.assertEqual(campaign.result, self.path / "capacity/summary.json")
+            self.assertEqual(campaign.report, self.path / "capacity/结果.txt")
+            self.assertTrue(view.start_button.instate(["!disabled"]))
+            start.assert_not_called()
+        (self.path / "protocol.json").write_text(json.dumps(plan | dict(seeds=[11, 22, 33])))
+        with self.assertRaises(ValueError):
+            window.Campaign(self.path)
+
     def test_explicit_manual_resume_from_completed_checkpoint(self):
         (self.runtime / "status.json").write_text(json.dumps(
             dict(state="stopped", resumable=True, jobs_completed=1, current_seed=22, iteration=7000000)))
