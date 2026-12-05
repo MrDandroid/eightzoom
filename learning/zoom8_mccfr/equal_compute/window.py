@@ -39,7 +39,7 @@ def job_name(label):
     return f"{version.upper()}·{seed}"
 
 
-def existing_console(root_path):
+def existing_console(root_path, title=TITLE):
     """One visible console per experiment. The worker separately owns its run lock."""
     if os.name != "nt":
         return None, False
@@ -60,7 +60,7 @@ def existing_console(root_path):
     user.FindWindowW.restype = wintypes.HWND
     user.ShowWindow.argtypes = (wintypes.HWND, ctypes.c_int)
     user.SetForegroundWindow.argtypes = (wintypes.HWND,)
-    hwnd = user.FindWindowW(None, TITLE)
+    hwnd = user.FindWindowW(None, title)
     if hwnd:
         user.ShowWindow(hwnd, 9)  # SW_RESTORE
         user.SetForegroundWindow(hwnd)
@@ -68,6 +68,8 @@ def existing_console(root_path):
 
 
 class Campaign:
+    title = "50–300BB 混合筹码自我对弈训练 · V6 / V7"
+
     def __init__(self, root):
         self.root = root.resolve(strict=True)
         self.runtime = self.root / "runtime"
@@ -76,11 +78,26 @@ class Campaign:
         self.report = self.root / "evaluation" / "结果.txt"
         self.result = self.root / "evaluation" / "result.json"
         self.plan = read_json(self.protocol)
+        self.configure_plan()
+
+    def configure_plan(self):
         self.order = self.plan["order"]
         self.budget = self.plan["cpu_budget_seconds"]
         if (set(self.order) != {f"v{v}-{s}" for v in (6, 7) for s in (11, 22, 33)}
                 or len(self.order) != 6 or self.plan["threads"] != 20 or self.budget <= 0):
             raise ValueError("实验配置中的版本、种子、线程或预算无效。")
+
+    def description(self):
+        return (f"每组从零开始，固定 {self.plan['threads']} 线程。每组训练预算 {self.budget / 3600:g} CPU 核时，"
+                f"六组合计 {6 * self.budget / 3600:g} 核时。CPU 核时累加各线程占用处理器的时间。")
+
+    def progress(self, data):
+        used = float(data.get("training_cpu_seconds") or 0)
+        return used / self.budget, (f"本组 CPU    {cpu_amount(used)} / {cpu_amount(self.budget)}"
+                                    f"    ·    迭代 {int(data.get('iteration') or 0):,} 次")
+
+    def can_start(self, status):
+        return status["state"] == "idle"
 
     def status(self):
         path = self.runtime / "status.json"
@@ -99,7 +116,7 @@ class Campaign:
         return {"state": "idle", "jobs_completed": 0}
 
     def launch(self):
-        if self.status()["state"] != "idle":
+        if not self.can_start(self.status()):
             raise ValueError("本轮已有运行记录。")
         if not self.controller.is_file() or not (self.root / "manifest.json").is_file():
             raise FileNotFoundError("缺少已冻结的控制器或文件清单。")
@@ -131,16 +148,13 @@ class Console(ttk.Frame):
         self.text = {k: tk.StringVar(self) for k in (
             "state", "detail", "job", "current", "overall", "rate", "resources", "feedback", "verdict",
         )}
-        self.budget = campaign.budget
-        plan = campaign.plan
         def label(key, **kw):
             ttk.Label(self, textvariable=self.text[key], wraplength=950, **kw).pack(anchor="w", pady=2)
 
-        ttk.Label(self, text="50–300BB 混合筹码自我对弈训练 · V6 / V7", style="Title.TLabel").pack(anchor="w")
+        ttk.Label(self, text=campaign.title, style="Title.TLabel").pack(anchor="w")
         ttk.Label(self, text="8 人桌  ·  1/2/4 活 Straddle  ·  无 Ante  ·  翻前结束免抽水，翻后抽 5%，封顶 5BB").pack(anchor="w", pady=(2, 15))
         ttk.Label(self, text="运行顺序    " + "  →  ".join(map(job_name, campaign.order))).pack(anchor="w")
-        ttk.Label(self, text=f"每组从零开始，固定 {plan['threads']} 线程。每组训练预算 {self.budget / 3600:g} CPU 核时，"
-            f"六组合计 {6 * self.budget / 3600:g} 核时。CPU 核时累加各线程占用处理器的时间。", wraplength=950).pack(anchor="w", pady=(4, 9))
+        ttk.Label(self, text=campaign.description(), wraplength=950).pack(anchor="w", pady=(4, 9))
         controls = ttk.Frame(self)
         controls.pack(anchor="w", pady=(0, 3))
         self.start_button = ttk.Button(controls, text="开始训练", style="Accent.TButton", command=self.start)
@@ -184,6 +198,7 @@ class Console(ttk.Frame):
             return
         try:
             self.worker = self.campaign.launch()
+            self.stop_sent = False
             self.text["feedback"].set("")
         except (OSError, ValueError, RuntimeError) as exc:
             self.text["feedback"].set(f"启动失败 · {exc}")
@@ -218,29 +233,30 @@ class Console(ttk.Frame):
             if state not in STATES:
                 raise ValueError(f"未知状态 {state}")
             worker_alive = self.worker is not None and self.worker.poll() is None
-            pending = worker_alive and state == "idle"
+            can_start = self.campaign.can_start(data)
+            pending = worker_alive and can_start
             if self.worker is not None and self.worker.returncode not in (None, 0) and state == "idle":
                 raise ValueError("启动进程已退出，详情见 runtime/window-worker.log。")
             completed = int(data.get("jobs_completed", 0))
-            job = campaign_job = self.campaign.order[min(completed, 5)]
+            count = len(self.campaign.order)
+            job = campaign_job = self.campaign.order[min(completed, count - 1)]
             if data.get("current_seed") is not None and data.get("version"):
                 job = f"{data['version'].lower()}-{data['current_seed']}"
-            used = float(data.get("training_cpu_seconds") or 0)
             iteration = int(data.get("iteration") or 0)
-            complete = state in {"complete", "evaluating"} or completed == 6
-            group_fraction = 1.0 if complete else min(1.0, max(0.0, used / self.budget))
+            complete = state in {"complete", "evaluating"} or completed == count
+            fraction, amount = self.campaign.progress(data)
+            group_fraction = 1.0 if complete else min(1.0, max(0.0, fraction))
             # After an export the counter may advance before the next row starts.
-            credited = group_fraction if job == campaign_job and completed < 6 else 0.0
-            total = 100.0 if complete else min(100.0, 100 * (completed + credited) / 6)
+            credited = group_fraction if job == campaign_job and completed < count else 0.0
+            total = 100.0 if complete else min(100.0, 100 * (completed + credited) / count)
             self.current_bar["value"] = 100*group_fraction
             self.total_bar["value"] = total
             self.text["state"].set("正在启动" if pending else STATES[state])
-            detail = data.get("message") or ("点击“开始训练”后依次运行六组，完成后自动验收。" if state == "idle" else "")
+            detail = data.get("message") or (f"点击“开始训练”后依次运行 {count} 组，完成后自动验收。" if state == "idle" else "")
             self.text["detail"].set(detail)
-            self.text["job"].set("六组训练已完成" if complete else
-                f"{'下一组' if state == 'idle' else '当前组'}    {job_name(job)}    ·    已完成 {completed} / 6 组")
-            self.text["current"].set(f"本组 CPU    {cpu_amount(used)} / {cpu_amount(self.budget)}"
-                f"    ·    {100*group_fraction:.1f}%    ·    迭代 {iteration:,} 次" if not complete else "本组训练已结束")
+            self.text["job"].set(f"{count} 组训练已完成" if complete else
+                f"{'下一组' if state == 'idle' else '当前组'}    {job_name(job)}    ·    已完成 {completed} / {count} 组")
+            self.text["current"].set(f"{amount}    ·    {100*group_fraction:.1f}%" if not complete else "本组训练已结束")
             self.text["overall"].set(f"总训练进度    {total:.1f}%")
             if job != self.current_job:
                 self.rate_samples.clear()
@@ -260,7 +276,8 @@ class Console(ttk.Frame):
             self.text["rate"].set(f"训练速度    {rate}    ·    每组 {self.campaign.plan['threads']} 线程")
             self.text["resources"].set(f"系统可用内存    {psutil.virtual_memory().available/GIB:.1f} GiB"
                 f"    ·    磁盘可用    {shutil.disk_usage(self.campaign.root).free/GIB:.1f} GiB")
-            self.start_button.state(["!disabled"] if state == "idle" and not pending else ["disabled"])
+            self.start_button.configure(text="继续训练" if can_start and state != "idle" else "开始训练")
+            self.start_button.state(["!disabled"] if can_start and not pending else ["disabled"])
             self.stop_button.state(["!disabled"] if state in {"checking","training","saving"} and not self.stop_sent else ["disabled"])
             ready = self.campaign.result.is_file()
             self.result_button.state(["!disabled"] if ready else ["disabled"])
@@ -282,12 +299,12 @@ class Console(ttk.Frame):
                 control.state(["disabled"])
 
 
-def main():
+def main(campaign_type=Campaign, title=TITLE):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     args = parser.parse_args()
     root_path = args.root.resolve(strict=True)
-    release, already_open = existing_console(root_path)
+    release, already_open = existing_console(root_path, title)
     if already_open:
         return
     root = tk.Tk()
@@ -298,14 +315,14 @@ def main():
         sys.path.insert(0, str(base))
         from verification.zoom8_selfplay.resource_estimator_ui import configure_window
         configure_window(root)
-        root.title(TITLE)
-        window = Console(root, Campaign(root_path))
+        root.title(title)
+        window = Console(root, campaign_type(root_path))
         window.pack(fill="both", expand=True)
         window.schedule()
         root.after(180, root.lift)
         root.mainloop()
     except Exception as exc:
-        messagebox.showerror(TITLE, f"训练窗口无法打开。\n{exc}", parent=root)
+        messagebox.showerror(title, f"训练窗口无法打开。\n{exc}", parent=root)
         raise
     finally:
         if release:
