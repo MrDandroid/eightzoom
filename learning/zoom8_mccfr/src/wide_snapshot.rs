@@ -394,7 +394,7 @@ pub fn export_with_mode(
             }
             let regrets = store.regrets(s);
             for a in 0..n {
-                regrets[a].store((p[a] * EXPORT_SCALE).round() as i32, Relaxed);
+                regrets.at(a).store((p[a] * EXPORT_SCALE).round() as i32, Relaxed);
             }
             if s.with_avg {
                 store.avg(s).iter().for_each(|x| x.store(0, Relaxed));
@@ -443,15 +443,15 @@ mod reservation_tests {
     fn reserved_growth_preserves_pointer_and_exact_snapshot_bytes() {
         let store=Store::new(1024);
         let first=store.infoset(1,1,2,1,false);
-        store.regrets(first)[0].store(3,Relaxed);
-        store.regrets(first)[1].store(1,Relaxed);
+        store.regrets(first).at(0).store(3,Relaxed);
+        store.regrets(first).at(1).store(1,Relaxed);
         let mut control=ResidentSnapshots::load(&store,None).unwrap();
         let mut reserved=ResidentSnapshots::load(&store,None).unwrap();
         reserved.reserve_arena(store.capacity()).unwrap();
         let ptr=reserved.sums.as_ptr();
         for h in 2..32 {
             let slot=store.infoset(h,1,3,1,false);
-            store.regrets(slot)[1].store(h as i32,Relaxed);
+            store.regrets(slot).at(1).store(h as i32,Relaxed);
             control.fold(&store).unwrap();reserved.fold(&store).unwrap();
             assert_eq!(reserved.sums.as_ptr(),ptr);
             assert_eq!(reserved.sums,control.sums);assert_eq!(reserved.used,control.used);

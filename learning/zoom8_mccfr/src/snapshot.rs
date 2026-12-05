@@ -407,7 +407,7 @@ fn export_rows(store: &Store, f: Option<File>, mode: ExportMode, fill: Option<&B
             }
             let regrets = store.regrets(s);
             for a in 0..n {
-                regrets[a].store((p[a] * EXPORT_SCALE).round() as i32, Relaxed);
+                regrets.at(a).store((p[a] * EXPORT_SCALE).round() as i32, Relaxed);
             }
             if s.with_avg {
                 store.avg(s).iter().for_each(|x| x.store(0, Relaxed));
@@ -493,8 +493,8 @@ mod tests {
             (sampled.offset, u64::MAX), (sampled.offset + 1, u64::MAX),
         ]);
         export_average_with_preflop_fill(&st, None, &counts).unwrap();
-        assert_eq!(st.regrets(sampled)[0].load(Relaxed), 500_000);
-        assert_eq!(st.regrets(sampled)[1].load(Relaxed), 500_000);
+        assert_eq!(st.regrets(sampled).at(0).load(Relaxed), 500_000);
+        assert_eq!(st.regrets(sampled).at(1).load(Relaxed), 500_000);
     }
 
     #[test]

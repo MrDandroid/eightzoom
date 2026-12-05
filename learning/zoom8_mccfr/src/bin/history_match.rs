@@ -1,6 +1,6 @@
 //! Paired pure-blueprint games against two frozen, foreign-seed V6 policies.
 use abstraction::tables::BucketTables;
-use blueprint::store::Store;
+use zoom8_mccfr::store::Store;
 use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -126,7 +126,7 @@ impl Policy {
         {
             return Err("policy/config/seed/iteration identity mismatch".into());
         }
-        let store = checkpoint_io::load(&id.path, 0, 0)?;
+        let store = checkpoint_io::load_policy(&id.path, &id.format)?;
         Ok(Self { config, store })
     }
 

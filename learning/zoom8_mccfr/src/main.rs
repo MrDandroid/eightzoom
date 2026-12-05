@@ -6,7 +6,7 @@ use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
 
 use abstraction::tables::BucketTables;
-use blueprint::store::Store;
+use zoom8_mccfr::store::Store;
 use zoom8_mccfr::{checkpoint_io as io, snapshot};
 use zoom8_mccfr::mixed;
 use serde::{Deserialize, Serialize};
@@ -139,6 +139,7 @@ impl Config {
 
 #[derive(Clone, Copy)]
 struct RuntimeStore {
+    packed: bool,
     threads: usize,
     budget_gb: f64,
     index_gb: f64,
@@ -204,13 +205,15 @@ impl RuntimeStore {
         if arena_slots == 0 || (custom_geometry && index_bytes < 16. * 16.) {
             return Err("Store geometry must provide at least one arena slot and a 16-entry index".into());
         }
-        Ok(Self { threads, budget_gb, index_gb, arena_gb, max_infosets, arena_slots, index_guard_pct, custom_geometry })
+        Ok(Self { packed: config.format == mixed::FORMAT_V7, threads, budget_gb, index_gb, arena_gb, max_infosets, arena_slots, index_guard_pct, custom_geometry })
     }
 
     fn load(&self, committed: Option<&Path>) -> std::io::Result<Store> {
         match committed {
+            Some(path) if self.packed => io::load_packed(path, self.arena_slots, self.max_infosets, self.custom_geometry),
             Some(path) if self.custom_geometry => io::load_with_fixed_geometry(path, self.arena_slots, self.max_infosets),
             Some(path) => io::load(path, self.arena_slots, self.max_infosets),
+            None if self.packed => Ok(Store::with_packed_index(self.arena_slots, self.max_infosets)),
             None => Ok(Store::with_index(self.arena_slots, self.max_infosets)),
         }
     }
@@ -559,7 +562,8 @@ fn export_with_layout(run: &Path, output: &Path, mode: snapshot::ExportMode, ref
         if mixed::formal(&saved.format) { verify_formal_average(&saved, &checkpoint, &marker); }
     }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
-    let store = io::load(&checkpoint.join("blueprint.bin"), 0, 0).unwrap();
+    let raw = checkpoint.join("blueprint.bin");
+    let store = io::load_policy(&raw, marker["rules"].as_str().unwrap_or_default()).unwrap();
     let sums = checkpoint.join("snapshots.sum");
     let report = if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
         let ledger = zoom8_mccfr::trainer::PlRecorder::load_formal(&checkpoint.join(FILL_FILE), &store).unwrap();
@@ -997,8 +1001,9 @@ impl<'a> TrainingCheckpoints<'a> {
             "rules":"zoom8-200bb-1-2-4-rake-v1","teacher_used":false,
             "runtime_store_budget_gb":runtime.budget_gb,"runtime_threads":runtime.threads,
             "runtime_index_gb":runtime.index_gb,"runtime_arena_gb":runtime.arena_gb,
-            "runtime_allocated_index_gb":trainer.store.index_capacity() as f64 * 16. / 1e9,
-            "runtime_allocated_arena_gb":trainer.store.capacity() as f64 * 4. / 1e9,
+            "runtime_storage_layout":if trainer.store.is_packed(){"v7-lossless-packed"}else{"native"},
+            "runtime_allocated_index_gb":trainer.store.allocated_index_bytes() as f64 / 1e9,
+            "runtime_allocated_arena_gb":trainer.store.allocated_arena_bytes() as f64 / 1e9,
             "runtime_index_guard_pct":runtime.index_guard_pct,
             "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
@@ -1041,6 +1046,7 @@ fn main() {
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,
+                "v7_storage_layout":"v7-lossless-packed",
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));

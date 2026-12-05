@@ -230,7 +230,7 @@ fn disk_reclaims_interrupted_staging_and_exports_empty_averages() {
     assert_eq!(wide::snapshot_count(&p).unwrap(), 0);
     let report = wide::export_average_in_place(&st, Some(&p)).unwrap();
     assert_eq!(report.postflop_unknown_street.average_empty, 1);
-    assert_eq!(st.regrets(slot)[0].load(Relaxed), 0);
+    assert_eq!(st.regrets(slot).at(0).load(Relaxed), 0);
     std::fs::write(&p, encoded(&[2], 2, &[u64::MAX, 0])).unwrap();
     let old_bytes = std::fs::read(&p).unwrap();
     let mut other = wide::DiskSnapshots::load(&st, Some(&p), &dir).unwrap();

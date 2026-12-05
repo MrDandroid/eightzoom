@@ -410,6 +410,20 @@ fn streamed_sparse_resumes_only_committed_sums_and_matches_both_older_modes() {
 }
 
 #[test]
+fn v7_uses_a_smaller_resident_index_without_changing_the_logical_keys() {
+    let mut profile = config(false, 18);
+    profile.format = mixed::FORMAT_V7.to_owned();
+    let runtime = RuntimeStore::resolve(&profile, 20, 0.032, None, None, 65).unwrap();
+    let store = runtime.load(None).unwrap();
+    for history in 1..=4096 {
+        let slot = store.infoset(history, 41, 3, 200, true);
+        assert_eq!(store.lookup(history, 41), Some(slot));
+    }
+    assert!(store.bytes_used() < store.index_capacity() as u64 * 16,
+            "V7 must actually select compact storage through the normal runtime");
+}
+
+#[test]
 fn serial_custom_index_geometry_preserves_pruned_dense_training() {
     rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
         let base = temp_root("store-geometry");

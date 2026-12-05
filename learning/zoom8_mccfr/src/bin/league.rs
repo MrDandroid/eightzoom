@@ -1,6 +1,6 @@
 //! Inference-only comparison against seven copies of a frozen historical policy.
 use abstraction::tables::BucketTables;
-use blueprint::store::Store;
+use zoom8_mccfr::store::Store;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha_cards::Rng;

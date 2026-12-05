@@ -28,17 +28,12 @@ pub use pl_recording::PlRecorder;
 /// asynchronous reads; this makes each cell update atomic, not a traversal.
 #[inline(always)]
 pub fn add_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) {
-    let cell = &store.regrets(slot)[action];
+    let cell = store.regrets(slot).at(action);
     let rounded = delta.round() as i64;
-    let mut current = cell.load(Relaxed);
-    loop {
-        let next = i64::from(current).saturating_add(rounded)
-            .clamp(i64::from(REGRET_FLOOR), i64::from(i32::MAX)) as i32;
-        match cell.compare_exchange_weak(current, next, Relaxed, Relaxed) {
-            Ok(_) => return,
-            Err(observed) => current = observed,
-        }
-    }
+    cell.try_update(Relaxed, Relaxed, |current| {
+        Some(i64::from(current).saturating_add(rounded)
+            .clamp(i64::from(REGRET_FLOOR), i64::from(i32::MAX)) as i32)
+    }).expect("bounded regret updates always produce a value");
 }
 
 /// Card abstraction used by the trainer: bucket of a player's private cards + visible board.
@@ -178,7 +173,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             self.store.bump_avg(slot, action);
             return true;
         }
-        if self.store.avg(slot)[action].try_update(Relaxed, Relaxed, |n| n.checked_add(1)).is_err() {
+        if self.store.avg(slot).at(action).try_update(Relaxed, Relaxed, |n| n.checked_add(1)).is_err() {
             self.average_full.store(true, Relaxed);
             self.resource_halt.store(true, Relaxed);
             return false;
@@ -247,7 +242,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             for a in 0..n {
                 let mut s2 = st.clone();
                 let step = s2.apply(list.get(a));
-                if prune && !river && step != Step::Terminal && !s2.is_folded(p) && regrets[a].load(Relaxed) <= self.sched.prune_threshold {
+                if prune && !river && step != Step::Terminal && !s2.is_folded(p) && regrets.at(a).load(Relaxed) <= self.sched.prune_threshold {
                     continue;
                 }
                 let h2 = self.bucketer.advance_history(&st, hist, &list, a);
@@ -444,13 +439,13 @@ mod public_key_tests {
         let fold=menu.as_slice().iter().position(|&a|a==crate::game::Action::Fold).unwrap();
         let call=menu.as_slice().iter().position(|&a|a==crate::game::Action::CheckCall).unwrap();
         let root_slot=trainer.store.infoset(hist.key(),0,menu.len(),1,true);
-        trainer.store.regrets(root_slot)[call].store(9,Relaxed);
+        trainer.store.regrets(root_slot).at(call).store(9,Relaxed);
         let mut child=root.clone();child.apply(menu.get(fold));
         let player=child.to_act().unwrap();
         let mut second=ActionList::new();abstract_actions(&child,&trainer.sizing,&mut second);
         let slot=trainer.store.infoset(hist.pushed(fold).key(),0,second.len(),1,true);
         let child_fold=second.as_slice().iter().position(|&a|a==crate::game::Action::Fold).unwrap();
-        trainer.store.regrets(slot)[child_fold].store(5,Relaxed);
+        trainer.store.regrets(slot).at(child_fold).store(5,Relaxed);
         let mut ordinary=root.clone(); ordinary.apply(menu.get(call));
         assert_eq!(ordinary.to_act(),Some(player));
         let mut ordinary_menu=ActionList::new();abstract_actions(&ordinary,&trainer.sizing,&mut ordinary_menu);
@@ -459,7 +454,7 @@ mod public_key_tests {
         let ctx=trainer.sample_ctx(&mut Rng::new(11));
         let mut old_rng=Rng::new(43);
         trainer.update_strategy(root.clone(),hist,&ctx,player,&mut old_rng);
-        assert_eq!(trainer.store.avg(slot)[child_fold].load(Relaxed),0);
+        assert_eq!(trainer.store.avg(slot).at(child_fold).load(Relaxed),0);
         let canonical:Vec<_>=trainer.store.avg(common_slot).iter().map(|v|v.swap(0,Relaxed)).collect();
         assert_eq!(canonical.iter().sum::<i32>(),1);
         trainer.pl_recording=Some(PlRecorder::new(5_000_000));
@@ -467,11 +462,11 @@ mod public_key_tests {
         trainer.paired_average(root,hist,&ctx,player,&mut paired_rng,12_000);
         assert_eq!(paired_rng.next_u64(),old_rng.next_u64());
         assert_eq!(trainer.store.infosets(),before);
-        assert_eq!(trainer.store.avg(slot)[child_fold].load(Relaxed),0);
+        assert_eq!(trainer.store.avg(slot).at(child_fold).load(Relaxed),0);
         assert_eq!(trainer.store.avg(common_slot).iter().map(|v|v.load(Relaxed)).collect::<Vec<_>>(),canonical);
         let recorder=trainer.pl_recording.as_ref().unwrap();
         assert_eq!(recorder.extra_at(slot.offset+child_fold as u64),1);
-        assert_eq!(trainer.store.regrets(slot)[child_fold].load(Relaxed),5);
+        assert_eq!(trainer.store.regrets(slot).at(child_fold).load(Relaxed),5);
         assert!(!trainer.resource_halt.load(Relaxed));
     }
     #[test]
@@ -515,7 +510,7 @@ mod public_key_tests {
             let mut list=ActionList::new();abstract_actions(&st,&trainer.sizing,&mut list);
             let take=list.as_slice().iter().position(|&a|a==crate::game::Action::CheckCall).unwrap();
             let slot=trainer.store.infoset(hist.key(),0,list.len(),1,true);
-            trainer.store.regrets(slot)[take].store(7,Relaxed);
+            trainer.store.regrets(slot).at(take).store(7,Relaxed);
             let own=st.to_act()==Some(player);
             if own {*expected.entry(slot.offset+take as u64).or_insert(0i64)+=1;}
             for i in 0..list.len() {

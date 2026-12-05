@@ -1,4 +1,4 @@
-use blueprint::{io, store::Store};
+use zoom8_mccfr::{io, store::Store};
 use sha_cards::preflop_class;
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::Arc;

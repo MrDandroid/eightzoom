@@ -28,7 +28,7 @@ fn legacy_shared_cell_diagnostic_records_lost_updates() {
         let slot = s.infoset(1, 0, 2, 1, false);
         let n = 200000;
         increments(&s, slot, workers, n, false);
-        let actual = s.regrets(slot)[0].load(Relaxed);
+        let actual = s.regrets(slot).at(0).load(Relaxed);
         let expected = (workers * n) as i32;
         println!(
             "legacy workers={workers} expected={expected} observed={actual} lost={}",
@@ -45,7 +45,7 @@ fn atomic_shared_cell_retains_every_increment_at_1_2_4_8_workers() {
         let n = 100000;
         increments(&s, slot, workers, n, true);
         assert_eq!(
-            s.regrets(slot)[0].load(Relaxed),
+            s.regrets(slot).at(0).load(Relaxed),
             (workers * n) as i32,
             "workers={workers}"
         );
@@ -71,13 +71,13 @@ fn serial_rounding_and_clamps_equal_legacy() {
             1e12,
             f32::NAN,
         ] {
-            s.regrets(old)[0].store(initial, Relaxed);
-            s.regrets(atomic)[0].store(initial, Relaxed);
+            s.regrets(old).at(0).store(initial, Relaxed);
+            s.regrets(atomic).at(0).store(initial, Relaxed);
             s.add_regret(old, 0, delta);
             add_regret_atomic(&s, atomic, 0, delta);
             assert_eq!(
-                s.regrets(old)[0].load(Relaxed),
-                s.regrets(atomic)[0].load(Relaxed),
+                s.regrets(old).at(0).load(Relaxed),
+                s.regrets(atomic).at(0).load(Relaxed),
                 "initial={initial} delta={delta}"
             );
         }
@@ -109,12 +109,12 @@ fn concurrent_allocation_has_one_slot_and_persists_exact_updates() {
     assert!(slots.iter().all(|slot| *slot == slots[0]));
     assert_eq!(s.infosets(), 1);
     assert_eq!(s.used_slots(), 4);
-    assert_eq!(s.regrets(slots[0])[1].load(Relaxed), 80000);
+    assert_eq!(s.regrets(slots[0]).at(1).load(Relaxed), 80000);
     let dir = std::env::var_os("ZOOM8_TEST_OUTPUT_DIR")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(std::env::temp_dir);
     let p = dir.join(format!("atomic-regrets-{}.bin", std::process::id()));
-    blueprint::io::save(&s, &p).unwrap();
+    zoom8_mccfr::io::save(&s, &p).unwrap();
     let loaded = blueprint::io::load(&p, 128, 64).unwrap();
     let slot = loaded.lookup(5, 0).unwrap();
     assert_eq!(slot, slots[0]);

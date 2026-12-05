@@ -166,15 +166,28 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
 /// Load a checkpoint into a store with room for `capacity` slots and `max_infosets` index
 /// entries (each grown to at least the saved size).
 pub fn load(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, false)
+    load_geometry(path, capacity, max_infosets, false, false)
 }
 
 /// Load without growing a caller's explicit arena or index allocation.
 pub fn load_with_fixed_geometry(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, true)
+    load_geometry(path, capacity, max_infosets, true, false)
 }
 
-fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool) -> io::Result<Store> {
+/// Restore V7 to its mutable compact representation from the same native PLBP4 file.
+pub fn load_packed(path: &Path, capacity: usize, max_infosets: usize, fixed: bool) -> io::Result<Store> {
+    load_geometry(path, capacity, max_infosets, fixed, true)
+}
+
+pub fn load_policy(path: &Path, format: &str) -> io::Result<Store> {
+    if format == crate::mixed::FORMAT_V7 {
+        load_packed(path, 0, 0, false)
+    } else {
+        load(path, 0, 0)
+    }
+}
+
+fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool, packed: bool) -> io::Result<Store> {
     let mut r = BufReader::with_capacity(1 << 24, File::open(path)?);
     let mut b8 = [0u8; 8];
     r.read_exact(&mut b8)?;
@@ -187,30 +200,45 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool)
     };
     let n = u64r(&mut r)? as usize;
     let used = u64r(&mut r)? as usize;
+    if packed {
+        let expected = (n as u64).checked_mul(REC as u64).and_then(|v| v.checked_add(24))
+            .and_then(|v| (used as u64).checked_mul(4)?.checked_add(v));
+        if expected != Some(r.get_ref().metadata()?.len()) || n > used || used as u64 > 1u64 << 46 {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 checkpoint dimensions"));
+        }
+    }
     // The index table is `max_infosets × 10/7` entries and training stops allocating at 85% load,
     // so a full checkpoint can hold up to ~1.21 × max_infosets infosets. Only grow the table if the
     // checkpoint would load above 80% (n × 7/8); the old `n × 5/4` sized a 16B-infoset paper
     // checkpoint at 457 GB of index (vs 320 GB in training) and the resume was OOM-killed.
+    let create = if packed { Store::with_packed_index } else { Store::with_index };
     let st = if fixed {
         let table = (max_infosets * 10 / 7).max(16);
         // A complete serial batch can allocate its final entry at the guard threshold.
         if used > capacity || n > (table * 4 / 5 + 1).min(table * 17 / 20) {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "checkpoint exceeds explicit Store geometry"));
         }
-        Store::with_index(capacity, max_infosets)
+        create(capacity, max_infosets)
     } else {
-        Store::with_index(capacity.max(used), max_infosets.max(n * 7 / 8 + 1))
+        create(capacity.max(used), max_infosets.max(n * 7 / 8 + 1))
     };
     let mut left = n;
     let mut buf = vec![0u8; SCAN * REC];
     while left > 0 {
         let k = left.min(SCAN);
         r.read_exact(&mut buf[..k * REC])?;
-        buf[..k * REC].par_chunks_exact(REC).for_each(|c| {
+        buf[..k * REC].par_chunks_exact(REC).try_for_each(|c| -> io::Result<()> {
             let key = u64::from_le_bytes(c[..8].try_into().unwrap());
             let offset = u64::from_le_bytes(c[8..16].try_into().unwrap());
-            st.insert_raw(key, Slot { offset, n_actions: c[16], with_avg: c[17] != 0 });
-        });
+            if packed && (key & 1 == 0 || !(1..=8).contains(&c[16]) || c[17] > 1
+                || offset >= 1u64 << 46 || offset + u64::from(c[16]) * (1 + u64::from(c[17])) > used as u64) {
+                return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 row in checkpoint"));
+            }
+            if !st.restore_row(key, Slot { offset, n_actions: c[16], with_avg: c[17] != 0 }) {
+                return Err(io::Error::new(io::ErrorKind::InvalidData, "duplicate V7 checkpoint key"));
+            }
+            Ok(())
+        })?;
         left -= k;
     }
     let mut lo = 0usize;
@@ -228,6 +256,29 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn packed_reader_rejects_corrupt_rows_and_trailing_data() {
+        let scratch = std::env::temp_dir().join(format!("v7-packed-reader-{}.bin", std::process::id()));
+        let st = Store::with_index(1000, 100);
+        for h in [7, 17] { st.infoset(h, 0, 3, 169, true); }
+        let mut good = Vec::new();
+        write_store(&st, &mut good).unwrap();
+        for kind in ["duplicate", "wrong-shape", "overrun", "trailing"] {
+            let mut bytes = good.clone();
+            match kind {
+                "duplicate" => bytes.copy_within(24..32, 24+REC),
+                "wrong-shape" => bytes[24+16] = 9,
+                "overrun" => bytes[24+8..24+16].fill(255),
+                "trailing" => bytes.push(0),
+                _ => unreachable!(),
+            }
+            std::fs::write(&scratch, bytes).unwrap();
+            assert_eq!(load_packed(&scratch, 1000, 100, true).err().unwrap().kind(),
+                       io::ErrorKind::InvalidData, "{kind}");
+        }
+        std::fs::remove_file(scratch).unwrap();
+    }
 
     #[test]
     fn resident_checkpoint_matches_native_raw_and_sums_and_rejects_extra_bytes() {
@@ -254,7 +305,7 @@ mod tests {
             assert_eq!(digest, expected.as_ref().iter().map(|x| format!("{x:02x}")).collect::<String>());
         }
         let restored = load_with_fixed_geometry(&raw, 1000, 500).unwrap();
-        assert_eq!(restored.regrets(restored.lookup(7, 0).unwrap())[0].load(Relaxed), 30);
+        assert_eq!(restored.regrets(restored.lookup(7, 0).unwrap()).at(0).load(Relaxed), 30);
         assert_eq!(ResidentSnapshots::load(&restored, Some(&sum)).unwrap().count(), 1);
         let raw_hash = ring::digest::digest(&ring::digest::SHA256, &std::fs::read(&raw).unwrap());
         let mut damaged = File::options().append(true).open(&raw).unwrap();
@@ -277,9 +328,9 @@ mod tests {
         save(&st, &p).unwrap();
         let ld = load(&p, 2000, 100).unwrap();
         let a2 = ld.lookup(1, 2).unwrap();
-        assert_eq!(ld.regrets(a2)[1].load(Relaxed), 77);
-        assert_eq!(ld.avg(a2)[2].load(Relaxed), 1);
-        assert_eq!(ld.regrets(ld.lookup(5, 0).unwrap())[0].load(Relaxed), -5);
+        assert_eq!(ld.regrets(a2).at(1).load(Relaxed), 77);
+        assert_eq!(ld.avg(a2).at(2).load(Relaxed), 1);
+        assert_eq!(ld.regrets(ld.lookup(5, 0).unwrap()).at(0).load(Relaxed), -5);
         assert_eq!(ld.used_slots(), st.used_slots());
         assert_eq!(ld.infosets(), 2);
         let c = ld.infoset(9, 0, 2, 1, false);

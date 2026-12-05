@@ -12,7 +12,7 @@ fn twenty_threads_do_not_lose_atomic_regret_additions(){
             b.wait();for _ in 0..5000{add_regret_atomic(s,slot,0,1.);}
         });}
     });
-    assert_eq!(store.regrets(slot)[0].load(Relaxed),100_000);
+    assert_eq!(store.regrets(slot).at(0).load(Relaxed),100_000);
 }
 
 struct Buckets;

@@ -18,12 +18,12 @@ fn inject_two_controlled_training_rows() {
         stop_file: None,
         cpu_budget: None,
     };
-    let trainer = Trainer::new(
+    let trainer = Trainer::with_store(
         config.game.clone(),
         config.sizing.clone(),
         config.schedule.native(),
         &tables,
-        65536,
+        RuntimeStore::resolve(&config, config.threads, 0.002, None, None, 65).unwrap().load(None).unwrap(),
         config.seed,
     );
     let history =
@@ -80,7 +80,7 @@ fn inject_two_controlled_training_rows() {
     assert_ne!(keys[0], keys[1], "V7 must separate the merged V6 rows");
     assert_ne!(slots[0].0.offset, slots[1].0.offset);
     for &(slot, action) in &slots {
-        trainer.store.regrets(slot)[action].store(100, Relaxed);
+        trainer.store.regrets(slot).at(action).store(100, Relaxed);
     }
 
     // The formal writer verifies scheduled snapshot counts. This label is synthetic and is
@@ -92,8 +92,8 @@ fn inject_two_controlled_training_rows() {
     snapshot::accumulate(&trainer.store, &sums).unwrap();
     // Reverse the current preference after accumulating. Inference can pass only by reading the average.
     for &(slot, selected) in &slots {
-        trainer.store.regrets(slot)[selected].store(0, Relaxed);
-        trainer.store.regrets(slot)[(selected + 1) % slot.n_actions as usize].store(100, Relaxed);
+        trainer.store.regrets(slot).at(selected).store(0, Relaxed);
+        trainer.store.regrets(slot).at((selected + 1) % slot.n_actions as usize).store(100, Relaxed);
     }
     let raw = checkpoint.join("blueprint.bin");
     io::save(&trainer.store, &raw).unwrap();

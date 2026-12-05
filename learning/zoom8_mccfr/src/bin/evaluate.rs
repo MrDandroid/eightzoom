@@ -1,7 +1,7 @@
 //! Frozen, independent synthetic-opponent evaluation; never updates a model.
 //! All actors use the training menu: this is not an off-menu robustness test.
 use abstraction::tables::BucketTables;
-use blueprint::store::Store;
+use zoom8_mccfr::store::Store;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sha_cards::Rng;
@@ -674,7 +674,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     for path in &args[6..] {
         eprintln!("loading frozen export {path}");
-        let model = model_io::load(Path::new(path), 0, 0)?;
+        let model = model_io::load_policy(Path::new(path), &config.format)?;
         run_arm(
             &mut out,
             path,

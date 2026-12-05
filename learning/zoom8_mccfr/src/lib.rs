@@ -5,7 +5,9 @@ pub mod engine;
 #[path = "../../../candidate/src/eval.rs"]
 pub mod eval;
 pub mod game;
-pub use blueprint::store;
+mod packed_arena;
+mod packed_index;
+pub mod store;
 pub mod trainer;
 pub mod capture_updates;
 pub mod cpu_workers;

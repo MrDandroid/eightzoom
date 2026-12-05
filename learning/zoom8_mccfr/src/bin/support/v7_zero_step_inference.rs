@@ -15,7 +15,8 @@ fn reopen_native_export_and_choose_opposite_actions() {
     let path = dir.join("test-only-policy.bin");
     let digest = file_hash(&path).unwrap();
     cfg.check_export(&path, &digest).unwrap();
-    let store = model_io::load(&path, 0, 0).unwrap();
+    let store = model_io::load_policy(&path, mixed::FORMAT_V7).unwrap();
+    assert!(store.is_packed());
     let arm = Arm::Model(&store);
     let training: Value =
         serde_json::from_reader(File::open(dir.join("zero-step-training.json")).unwrap()).unwrap();
