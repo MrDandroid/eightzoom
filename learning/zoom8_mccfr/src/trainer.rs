@@ -45,6 +45,9 @@ fn changed_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) -
 /// Card abstraction used by the trainer: bucket of a player's private cards + visible board.
 pub trait Bucketer: Sync {
     fn stop_before_batch(&self) -> bool { false }
+    /// An opt-in paired experiment deals separately from policy-dependent action draws.
+    fn paired_deal(&self, _seed: u64, _iteration: u64, _seat: usize, _average: bool) -> Option<Deal> { None }
+    fn paired_deal_audit(&self) -> Option<[u64; 4]> { None }
     /// Public chance at the start of an iteration. All sampled deals in that iteration
     /// use this root, including the separate average-strategy traversals.
     fn iteration_root(&self, game: &GameConfig, _seed:u64, _iteration:u64) -> State {
@@ -164,7 +167,18 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
-        let deal = Deal::random(rng);
+        self.context_for(Deal::random(rng))
+    }
+
+    fn iteration_ctx(&self, rng: &mut Rng, iteration: u64, seat: usize, average: bool) -> Ctx {
+        if let Some(deal) = self.bucketer.paired_deal(self.seed, iteration, seat, average) {
+            self.context_for(deal)
+        } else {
+            self.sample_ctx(rng)
+        }
+    }
+
+    fn context_for(&self, deal: Deal) -> Ctx {
         let mut buckets = [[0u32; 4]; MAX_PLAYERS];
         for (p, row) in buckets.iter_mut().enumerate().take(self.game.players) {
             for s in Street::ALL {
@@ -345,7 +359,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             if base_average {
                 self.average_triggers.fetch_add(1, Relaxed);
                 self.base_average_triggers.fetch_add(1, Relaxed);
-                let ctx = self.sample_ctx(rng);
+                let ctx = self.iteration_ctx(rng, t, p, true);
                 if self.pl_recording.is_some() {
                     self.paired_average(root.clone(), HistKey::new(), &ctx, p, rng, t);
                 } else {
@@ -367,7 +381,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 }
             }
             let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
-            let ctx = self.sample_ctx(rng);
+            let ctx = self.iteration_ctx(rng, t, p, false);
             self.traverse(root.clone(), HistKey::new(), &ctx, p, prune, rng);
         }
         let n = NODES.with(|c| c.replace(0));

@@ -3,6 +3,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::AtomicU64;
 use std::time::{Duration, Instant};
 
 use abstraction::tables::BucketTables;
@@ -106,6 +107,7 @@ impl Config {
             let valid_profile = self.mixed_depth.as_ref().is_some_and(|profile| {
                 *profile == initial_profile(&self.format)
                     || (self.format == mixed::FORMAT_V6 && *profile == profile_for(&self.format))
+                    || self.depth_pilot().is_some_and(|arm| *profile == depth_pilot_profile(arm))
             });
             if self.game != profile_game(&self.format) || self.sizing != expected_menu
                 || !valid_profile || !valid_schedule
@@ -125,6 +127,12 @@ impl Config {
                 if self.game == GameConfig::default() && self.schedule.strategy_interval == 1000 => Ok(()),
             _ => Err("expected v2 with no extra averaging, or v3 target 200BB profile with extra_average_interval=10 and unchanged base strategy_interval=1000".into()),
         }
+    }
+
+    fn depth_pilot(&self) -> Option<mixed::PilotStacks> {
+        if self.format != mixed::FORMAT_V7 { return None; }
+        let id = self.mixed_depth.as_ref()?["sampler"].as_str()?;
+        [mixed::PilotStacks::Continuous, mixed::PilotStacks::Five].into_iter().find(|arm| arm.id() == id)
     }
 
     fn check_checkpoint_profile(&self, marker: &serde_json::Value) -> Result<(), &'static str> {
@@ -300,12 +308,26 @@ fn initial_profile(format: &str) -> serde_json::Value {
     profile
 }
 
+fn depth_pilot_profile(arm: mixed::PilotStacks) -> serde_json::Value {
+    let mut profile = initial_profile(mixed::FORMAT_V7);
+    profile["sampler"] = json!(arm.id());
+    profile["paired_deals"] = json!("per-seed-absolute-iteration-traverser-purpose-v1");
+    profile["heldout_start_ticks"] = json!([15000, 36000, 52000]);
+    if arm == mixed::PilotStacks::Five {
+        profile["uniform_seat_start_ticks"] = json!([10000, 20000, 30000, 44000, 60000]);
+    }
+    profile
+}
+
 fn uses_preflop_fill(format: &str, profile: Option<&serde_json::Value>) -> bool {
     matches!(format, mixed::FORMAT_V6 | mixed::FORMAT_V7) && profile.is_some_and(|p| p["preflop_fill"] == PREFLOP_FILL)
 }
 struct PublicProfile {
     varying: bool,
     full_history: bool,
+    depth_pilot: Option<mixed::PilotStacks>,
+    // Counts and XORs of the actual full decks. Separate traversals and averaging.
+    deal_audit: [AtomicU64; 4],
     public_key: fn(&zoom8_mccfr::game::State,&zoom8_mccfr::game::HistKey,&BetSizing)->u64,
 }
 impl PublicProfile {
@@ -319,10 +341,20 @@ impl PublicProfile {
             mixed::FORMAT => mixed::history_key,
             _ => |_: &zoom8_mccfr::game::State, h: &zoom8_mccfr::game::HistKey, _: &BetSizing| h.key(),
         };
-        Self {varying:mixed::supported(format), full_history:format==mixed::FORMAT_V7, public_key}
+        Self {varying:mixed::supported(format), full_history:format==mixed::FORMAT_V7, public_key,
+              depth_pilot:None, deal_audit:Default::default()}
+    }
+    fn for_config(config: &Config) -> Self {
+        Self { depth_pilot: config.depth_pilot(), ..Self::new(&config.format) }
+    }
+    fn stacks(&self, game: &GameConfig, seed: u64, iteration: u64) -> [u32; 8] {
+        match self.depth_pilot {
+            Some(arm) => arm.sample(seed, iteration),
+            None => profile_stacks(game, self.varying, seed, iteration),
+        }
     }
     fn root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {
-        zoom8_mccfr::game::State::new(&GameConfig{stacks:profile_stacks(game,self.varying,seed,t),..game.clone()})
+        zoom8_mccfr::game::State::new(&GameConfig{stacks:self.stacks(game,seed,t),..game.clone()})
     }
     fn key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {
         (self.public_key)(s,h,z)
@@ -330,6 +362,18 @@ impl PublicProfile {
 }
 struct Tables {cards:BucketTables,public:PublicProfile,stop_file:Option<PathBuf>,cpu_budget:Option<cpu_budget::CpuBudget>}
 impl Bucketer for Tables {
+    fn paired_deal(&self, seed: u64, iteration: u64, seat: usize, average: bool) -> Option<zoom8_mccfr::game::Deal> {
+        self.public.depth_pilot?;
+        let s = mixed::pilot_deal_seed(seed, iteration, seat, average);
+        let deal = zoom8_mccfr::game::Deal::random(&mut sha_cards::Rng::new(s));
+        let i = 2 * usize::from(average);
+        self.public.deal_audit[i].fetch_add(1, Relaxed);
+        self.public.deal_audit[i+1].fetch_xor(mixed::pilot_deck_fingerprint(s, &deal.deck), Relaxed);
+        Some(deal)
+    }
+    fn paired_deal_audit(&self) -> Option<[u64; 4]> {
+        self.public.depth_pilot.map(|_| std::array::from_fn(|i| self.public.deal_audit[i].load(Relaxed)))
+    }
     fn stop_before_batch(&self)->bool {
         self.stop_file.as_ref().is_some_and(|p|p.exists())
             || self.cpu_budget.as_ref().is_some_and(|budget|budget.reached())
@@ -704,7 +748,7 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
         if versioned {publish_marker(&saved_config,&config);}else{write_new(&saved_config, &config);}
     }
     rayon::ThreadPoolBuilder::new().num_threads(runtime.threads).build_global().unwrap();
-    let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),public:PublicProfile::new(&config.format),
+    let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),public:PublicProfile::for_config(&config),
         cpu_budget:cpu_budget::CpuBudget::from_env(),
         stop_file:if versioned {std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from)}else{None}};
     let committed = latest(run);
@@ -1153,9 +1197,13 @@ impl<'a> TrainingCheckpoints<'a> {
             }
             progress["config_sha256"]=json!(hash(&run.join("config.json")));
             progress["bucket_hashes"]=json!(config.bucket_hashes);
-            let varying=mixed::supported(&config.format);
-            progress["last_layout_ticks"]=json!(profile_stacks(&config.game,varying,config.seed,iteration-1));
-            progress["next_layout_ticks"]=json!(profile_stacks(&config.game,varying,config.seed,iteration));
+            let public = PublicProfile::for_config(config);
+            progress["last_layout_ticks"]=json!(public.stacks(&config.game,config.seed,iteration-1));
+            progress["next_layout_ticks"]=json!(public.stacks(&config.game,config.seed,iteration));
+            if let Some([tc, tx, ac, ax]) = trainer.bucketer.paired_deal_audit() {
+                progress["paired_deals_this_stage"] = json!({"traversal_count":tc,"traversal_xor":tx,
+                    "averaging_count":ac,"averaging_xor":ax});
+            }
             publish_marker(&checkpoint.join("complete.json"),&progress);
             #[cfg(unix)]
             File::open(run).unwrap().sync_all().unwrap();
@@ -1200,12 +1248,12 @@ fn main() {
             };
             write_new(Path::new(&args[1]), &config);
         }
-        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-mixed-v5")|Some("init-mixed-v6")|Some("init-mixed-v7")|Some("init-fixed200-v2")=>{
+        Some("init-mixed")|Some("init-mixed-v2")|Some("init-mixed-v3")|Some("init-mixed-v4")|Some("init-mixed-v5")|Some("init-mixed-v6")|Some("init-mixed-v7")|Some("init-fixed200-v2")|Some("init-v7-depth-control")|Some("init-v7-depth-five")=>{
             let format=match args[0].as_str(){
                 "init-fixed200-v2"=>mixed::FORMAT_FIXED200,"init-mixed-v2"=>mixed::FORMAT_V2,
                 "init-mixed-v3"=>mixed::FORMAT_V3,"init-mixed-v4"=>mixed::FORMAT_V4,
                 "init-mixed-v5"=>mixed::FORMAT_V5,"init-mixed-v6"=>mixed::FORMAT_V6,
-                "init-mixed-v7"=>mixed::FORMAT_V7,_=>mixed::FORMAT
+                "init-mixed-v7"|"init-v7-depth-control"|"init-v7-depth-five"=>mixed::FORMAT_V7,_=>mixed::FORMAT
             };
             assert_eq!(args.len(),7,"init-mixed CONFIG BUCKETS SEED PLANNED_ITERATIONS THREADS MEMORY_GB");
             // Reading a known file does not require directory-handle privileges on Windows.
@@ -1225,7 +1273,11 @@ fn main() {
                 snapshot_every:fold,batch_size:fold.min(256),bucket_hashes:bucket_hashes(&buckets),buckets,
                 checkpoint_every:if formal {0}else{fold*16},checkpoint_seconds:if formal {FORMAL_CHECKPOINT_SECONDS}else{0},
                 extra_average_interval:None,resident_snapshots:false,
-                streamed_sparse_snapshots:!formal,mixed_depth:Some(initial_profile(format))};
+                streamed_sparse_snapshots:!formal,mixed_depth:Some(match args[0].as_str() {
+                    "init-v7-depth-control" => depth_pilot_profile(mixed::PilotStacks::Continuous),
+                    "init-v7-depth-five" => depth_pilot_profile(mixed::PilotStacks::Five),
+                    _ => initial_profile(format),
+                })};
             config.validate_training_profile().unwrap();
             publish_marker(Path::new(&args[1]),&config);
         }
@@ -1279,6 +1331,34 @@ mod profile_tests {
         cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
         cfg.validate_training_profile().unwrap();
         cfg
+    }
+
+    #[test]
+    fn v7_depth_pilot_changes_roots_only_and_authenticates_each_arm() {
+        let mut cfg = v7_config_fixture();
+        let native = PublicProfile::for_config(&cfg);
+        assert!(cfg.depth_pilot().is_none());
+        let frozen = json!({"rules": cfg.format, "mixed_depth": cfg.mixed_depth});
+        for arm in [mixed::PilotStacks::Continuous, mixed::PilotStacks::Five] {
+            cfg.mixed_depth = Some(depth_pilot_profile(arm));
+            cfg.validate_training_profile().unwrap();
+            assert!(cfg.check_checkpoint_profile(&frozen).is_err());
+            let candidate = PublicProfile::for_config(&cfg);
+            let stacks = candidate.stacks(&cfg.game, 11, 17);
+            let mut st = candidate.root(&cfg.game, 11, 17);
+            let h = zoom8_mccfr::game::HistKey::new();
+            assert_eq!(native.key(&st, &h, &cfg.sizing), candidate.key(&st, &h, &cfg.sizing));
+            for (seat, &start) in stacks.iter().enumerate() {
+                assert_eq!(st.hand().stack(seat) + st.hand().hand_commit(seat), start);
+            }
+            while st.street() == Street::Preflop { st.apply(zoom8_mccfr::game::Action::CheckCall); }
+            for (seat, &start) in stacks.iter().enumerate() {
+                assert_eq!(st.hand().stack(seat), start - 400);
+            }
+            let mut forged = cfg.clone();
+            forged.mixed_depth.as_mut().unwrap()["heldout_start_ticks"] = json!([]);
+            assert!(forged.validate_training_profile().is_err());
+        }
     }
 
     #[test]

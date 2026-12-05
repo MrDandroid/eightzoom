@@ -43,6 +43,75 @@ pub fn supported(format:&str)->bool { matches!(format,FORMAT|FORMAT_V2|FORMAT_V3
 pub const MIN_TICKS:u32=10_000;
 pub const MAX_TICKS:u32=60_000;
 
+/// Paired starting-depth experiment. The original V7 sampler is left intact.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PilotStacks { Continuous, Five }
+
+impl PilotStacks {
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Continuous => "v7-paired-continuous-excluding-75-180-260bb-v1",
+            Self::Five => "v7-paired-five-depths-50-100-150-220-300bb-v1",
+        }
+    }
+
+    pub fn sample(self, seed: u64, iteration: u64) -> [u32; 8] {
+        // Both arms map the same independent seat quantile. There are exactly
+        // 49,998 allowed continuous values and 5 equally likely discrete depths.
+        const POINTS: u64 = 49_998 * 5;
+        let domain = mix(seed ^ 0x845137e9712ae035) ^ mix(iteration ^ 0x32c3d013398ee726);
+        std::array::from_fn(|seat| {
+            let mut stream = domain ^ mix((seat as u64) ^ 0xc02dc5457afe2219);
+            loop {
+                let draw = mix(stream);
+                if draw >= POINTS.wrapping_neg() % POINTS {
+                    return self.from_quantile(draw % POINTS);
+                }
+                stream = stream.wrapping_add(0x9e3779b97f4a7c15);
+            }
+        })
+    }
+
+    fn from_quantile(self, value: u64) -> u32 {
+        match self {
+            Self::Five => [10000, 20000, 30000, 44000, 60000][(value / 49998) as usize],
+            Self::Continuous => {
+                let mut ticks = MIN_TICKS + (value / 5) as u32;
+                for skipped in [15000, 36000, 52000] {
+                    if ticks >= skipped { ticks += 1; }
+                }
+                ticks
+            }
+        }
+    }
+}
+
+pub fn pilot_deal_seed(seed: u64, iteration: u64, seat: usize, average: bool) -> u64 {
+    mix(seed ^ 0x8763bdb353ad03ab ^ mix(iteration) ^ mix(0xcc27e850153f6011 ^ (2 * seat as u64 + u64::from(average))))
+}
+
+pub fn pilot_deck_fingerprint(seed: u64, deck: &[u8; 52]) -> u64 {
+    deck.iter().fold(seed, |h, &c| (h ^ u64::from(c)).wrapping_mul(0x100000001b3))
+}
+
+#[cfg(test)]
+#[test]
+fn pilot_quantiles_give_exact_uniform_marginals_and_exclude_every_holdout() {
+    let mut continuous_counts = vec![0u32; (MAX_TICKS - MIN_TICKS + 1) as usize];
+    let mut tier_counts = std::collections::BTreeMap::new();
+    for u in 0..249990 {
+        let continuous = PilotStacks::Continuous.from_quantile(u);
+        continuous_counts[(continuous - MIN_TICKS) as usize] += 1;
+        *tier_counts.entry(PilotStacks::Five.from_quantile(u)).or_insert(0) += 1;
+    }
+    for (i, count) in continuous_counts.iter().enumerate() {
+        let ticks = MIN_TICKS + i as u32;
+        assert_eq!(*count, if [15000, 36000, 52000].contains(&ticks) { 0 } else { 5 });
+    }
+    assert_eq!(tier_counts.into_iter().collect::<Vec<_>>(),
+               [(10000,49998),(20000,49998),(30000,49998),(44000,49998),(60000,49998)]);
+}
+
 /// Rejection removes the bias of reducing a 64-bit draw modulo the number of legal tick values.
 /// Independent counter streams are keyed by (training seed, absolute iteration, seat).
 pub fn sample_stacks(seed:u64,iteration:u64)->[u32;8] {
