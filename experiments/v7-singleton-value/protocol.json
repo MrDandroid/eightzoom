@@ -1,0 +1,28 @@
+{
+  "experiment": "v7-singleton-field-value-seed11-2571670-v1",
+  "source_sha256": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "config_sha256": "d7ac564c3f90d9c8fd0e2339531c8b95d1770a3d73d8397a6934b063e3b454ef",
+  "training_seed": 11,
+  "checkpoint": 2571670,
+  "clusters": 16384,
+  "matched_deal_seed": 1306803106720393,
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "seats_per_cluster": 8,
+  "bb_ticks": 200,
+  "arms": [
+    "published: retain vs mask all and only postflop singletons",
+    "current regret diagnostic: retain vs mask all and only postflop singletons"
+  ],
+  "missing": "formal benchmark uniform on the legal abstract menu; per-seat keyed uniforms shared everywhere",
+  "rate": "singletons / all hero postflop decisions in retained arm, incl missing and repeated. Also per street, source and per dealt hand; dedup distinct singleton keys if available",
+  "interval": "95% normal cluster intervals for rates using ratio-of-totals delta method and paired means for net BB/100: same deck across all seats and all opponent fields counts as one cluster. For actual count zero state exact observed zero only.",
+  "tail": "worst 10% mean after rake, exact fractional boundary using unit hand weights, BB/hand",
+  "comparison": "retained minus masked. Positive indicates retaining helps. Statistical inference conditional on frozen seed, model snapshot, opponents, on-menu actions; no extrapolation to retraining or human play.",
+  "heldout": "chosen independently of training/development; no manual selection by hand or outcome; no optional stopping or retuning",
+  "storage": "existing checkpoint inventory and marginal row payload; no files deleted, no estimate of future causal training contribution from current mask",
+  "historical": "independent descriptive check: of postflop singletons already present at 760237, share revisited by 2571670 using stable offsets. No extra training."
+}
