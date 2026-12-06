@@ -6,6 +6,7 @@ edition = "2021"
 [workspace]
 
 [dependencies]
+memmap2 = "=0.9.8"
 sha_cards = { package = "cards", path = "../../experiments/generated/sharingan-runtime-v1/upstream/engine/cards" }
 sha_nlhe = { package = "nlhe", path = "../../experiments/generated/sharingan-runtime-v1/upstream/engine/nlhe" }
 blueprint = { path = "../../experiments/generated/sharingan-runtime-v1/upstream/sharingan-1/blueprint" }

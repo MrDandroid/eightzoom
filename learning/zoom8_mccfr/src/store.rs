@@ -1,4 +1,5 @@
 //! Training rows share the frozen hash and PLBP4 slot layout across both backends.
+pub(crate) mod disk;
 use crate::{packed_arena::PackedArena, packed_index::PackedIndex};
 use blueprint::store::Store as NativeStore;
 pub use blueprint::store::{infoset_key, Slot, REGRET_FLOOR};
@@ -9,6 +10,7 @@ pub struct Store(Backend);
 enum Backend {
     Native(NativeStore),
     Packed(PackedStore),
+    Disk(disk::DiskStore),
 }
 struct PackedStore {
     index: PackedIndex,
@@ -21,6 +23,36 @@ struct PackedStore {
 }
 
 impl Store {
+    pub fn with_disk(dir: &std::path::Path, expected_rows: usize) -> std::io::Result<Self> {
+        Ok(Self(Backend::Disk(disk::DiskStore::new(
+            dir,
+            expected_rows,
+        )?)))
+    }
+    pub fn is_disk(&self) -> bool {
+        matches!(&self.0, Backend::Disk(_))
+    }
+    pub fn disk_dir(&self) -> Option<&std::path::Path> {
+        if let Backend::Disk(s) = &self.0 {
+            Some(&s.dir)
+        } else {
+            None
+        }
+    }
+    pub fn disk_batch_headroom_bytes(&self) -> u64 {
+        if let Backend::Disk(s) = &self.0 {
+            s.batch_headroom()
+        } else {
+            0
+        }
+    }
+    pub fn lookup_raw_key(&self, key: u64) -> Option<Slot> {
+        match &self.0 {
+            Backend::Disk(s) => s.find(key),
+            Backend::Packed(s) => s.index.find(key),
+            Backend::Native(_) => panic!("V7 raw key lookup requires V7 storage"),
+        }
+    }
     pub fn new(capacity: usize) -> Self {
         Self(Backend::Native(NativeStore::new(capacity)))
     }
@@ -51,6 +83,7 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => s.lookup(history, bucket),
             Backend::Packed(s) => s.index.find(infoset_key(history, bucket)),
+            Backend::Disk(s) => s.find(infoset_key(history, bucket)),
         }
     }
     pub fn infoset(&self, history: u64, bucket: u32, n: usize, buckets: usize, avg: bool) -> Slot {
@@ -67,13 +100,38 @@ impl Store {
     ) -> Option<Slot> {
         match &self.0 {
             Backend::Native(s) => s.try_infoset(history, bucket, n, buckets, avg),
-            Backend::Packed(_) => self.try_packed_infoset_status(history, bucket, n, avg).map(|r| r.0),
+            Backend::Packed(_) | Backend::Disk(_) => self
+                .try_packed_infoset_status(history, bucket, n, avg)
+                .map(|r| r.0),
         }
     }
 
     /// Only the thread holding the packed-index reservation can allocate the row.
-    pub(crate) fn try_packed_infoset_status(&self, history: u64, bucket: u32, n: usize, avg: bool) -> Option<(Slot, bool)> {
-        let Backend::Packed(s) = &self.0 else { panic!("V7 row statistics require a packed store") };
+    pub(crate) fn try_packed_infoset_status(
+        &self,
+        history: u64,
+        bucket: u32,
+        n: usize,
+        avg: bool,
+    ) -> Option<(Slot, bool)> {
+        if let Backend::Disk(s) = &self.0 {
+            assert!((1..=8).contains(&n));
+            let (slot, fresh) = s.get_or_insert(infoset_key(history, bucket), || Slot {
+                offset: s
+                    .used
+                    .fetch_add((n * (1 + usize::from(avg))) as u64, Relaxed),
+                n_actions: n as u8,
+                with_avg: avg,
+            });
+            if slot.n_actions as usize != n || slot.with_avg != avg {
+                s.collisions.fetch_add(1, Relaxed);
+                return None;
+            }
+            return Some((slot, fresh));
+        }
+        let Backend::Packed(s) = &self.0 else {
+            panic!("V7 row statistics require a packed store")
+        };
         let mut inserted = false;
         assert!((1..=8).contains(&n), "outside the frozen V7 menu");
         let len = (n * (1 + usize::from(avg))) as u64;
@@ -112,6 +170,7 @@ impl Store {
     pub fn raw(&self, offset: u64, len: usize) -> Cells<'_> {
         match &self.0 {
             Backend::Native(s) => Cells::Native(s.raw(offset, len)),
+            Backend::Disk(s) => Cells::Disk(&s.cells, offset as usize, len),
             Backend::Packed(s) => {
                 let start = usize::try_from(offset).expect("offset exceeds address space");
                 assert!(start <= s.capacity && len <= s.capacity - start);
@@ -188,54 +247,65 @@ impl Store {
     pub fn capacity(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.capacity(),
+            Backend::Disk(_) => disk::LIMIT,
             Backend::Packed(s) => s.capacity,
         }
     }
     pub fn index_capacity(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.index_capacity(),
+            Backend::Disk(_) => disk::LIMIT,
             Backend::Packed(s) => s.index.capacity(),
         }
     }
     pub fn table_len(&self) -> usize {
+        if let Backend::Disk(s) = &self.0 {
+            return s.table_len();
+        }
         self.index_capacity()
     }
     pub fn infosets(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.infosets(),
+            Backend::Disk(s) => s.rows.load(Relaxed),
             Backend::Packed(s) => s.rows.load(Relaxed) as usize,
         }
     }
     pub fn used_slots(&self) -> u64 {
         match &self.0 {
             Backend::Native(s) => s.used_slots(),
+            Backend::Disk(s) => s.used.load(Relaxed),
             Backend::Packed(s) => s.used.load(Relaxed),
         }
     }
     pub fn collisions(&self) -> u64 {
         match &self.0 {
             Backend::Native(s) => s.collisions(),
+            Backend::Disk(s) => s.collisions.load(Relaxed),
             Backend::Packed(s) => s.collisions.load(Relaxed),
         }
     }
     pub fn is_full(&self) -> bool {
         match &self.0 {
             Backend::Native(s) => s.is_full(),
+            Backend::Disk(_) => false,
             Backend::Packed(s) => s.full.load(Relaxed),
         }
     }
     pub fn is_packed(&self) -> bool {
-        matches!(self.0, Backend::Packed(_))
+        matches!(self.0, Backend::Packed(_) | Backend::Disk(_))
     }
     pub fn allocated_index_bytes(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.index_capacity() * 16,
+            Backend::Disk(s) => s.index_bytes(),
             Backend::Packed(s) => s.index.allocated_bytes(),
         }
     }
     pub fn allocated_arena_bytes(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.capacity() * 4,
+            Backend::Disk(s) => s.cells.allocated(),
             Backend::Packed(s) => s.cells.allocated_bytes(),
         }
     }
@@ -245,16 +315,24 @@ impl Store {
     pub fn bytes_used(&self) -> u64 {
         match &self.0 {
             Backend::Native(s) => s.bytes_used(),
-            Backend::Packed(_) => self.logical_storage_bytes() as u64,
+            Backend::Packed(_) | Backend::Disk(_) => self.logical_storage_bytes() as u64,
         }
     }
     pub fn entry_at(&self, i: usize) -> Option<(u64, Slot)> {
         match &self.0 {
             Backend::Native(s) => s.entry_at(i),
+            Backend::Disk(s) => s.at(i),
             Backend::Packed(s) => s.index.entry_at(i),
         }
     }
     pub fn par_scan(&self, a: usize, b: usize, f: impl Fn(u64, Slot) + Sync + Send) {
+        if let Backend::Disk(s) = &self.0 {
+            (a..b.min(self.table_len()))
+                .into_par_iter()
+                .step_by(1 << 14)
+                .for_each(|i| s.scan(i, (i + (1 << 14)).min(b), &f));
+            return;
+        }
         if let Backend::Native(s) = &self.0 {
             return s.par_scan(a, b, f);
         }
@@ -281,6 +359,7 @@ impl Store {
     /// Return false when restoring the same packed key more than once.
     pub(crate) fn restore_row(&self, key: u64, slot: Slot) -> bool {
         match &self.0 {
+            Backend::Disk(s) => s.get_or_insert(key, || slot).1,
             Backend::Native(s) => {
                 s.insert_raw(key, slot);
                 true
@@ -299,6 +378,12 @@ impl Store {
     pub fn set_arena_prefix(&self, start: usize, values: &[i32]) {
         match &self.0 {
             Backend::Native(s) => s.set_arena_prefix(start, values),
+            Backend::Disk(s) => {
+                for (i, &v) in values.iter().enumerate() {
+                    s.cells.at(start + i).store(v, Relaxed);
+                }
+                s.used.fetch_max((start + values.len()) as u64, Relaxed);
+            }
             Backend::Packed(s) => {
                 assert!(start <= s.capacity && values.len() <= s.capacity - start);
                 values
@@ -371,18 +456,24 @@ impl Cell<'_> {
 #[derive(Clone, Copy)]
 pub enum Cells<'a> {
     Native(&'a [AtomicI32]),
+    Disk(&'a disk::DiskCells, usize, usize),
     Packed(&'a PackedArena, usize, usize),
 }
 impl<'a> Cells<'a> {
     pub fn len(self) -> usize {
         match self {
             Self::Native(s) => s.len(),
+            Self::Disk(_, _, len) => len,
             Self::Packed(_, _, len) => len,
         }
     }
     pub fn at(self, i: usize) -> Cell<'a> {
         match self {
             Self::Native(s) => Cell::Native(&s[i]),
+            Self::Disk(d, start, len) => {
+                assert!(i < len);
+                Cell::Native(d.at(start + i))
+            }
             Self::Packed(a, start, len) => {
                 assert!(i < len);
                 Cell::Packed(a, start + i)

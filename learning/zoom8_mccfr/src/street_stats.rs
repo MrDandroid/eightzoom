@@ -1,7 +1,7 @@
 //! Instrumentation of successful main-CFR row resolutions and regret mutations.
 //! Offset identity survives native checkpoint restore even if index slots move.
 use crate::game::Street;
-use crate::store::{Slot, Store};
+use crate::store::{disk::DiskWords, Slot, Store};
 use serde_json::{json, Value};
 use std::fs::{File, OpenOptions};
 use std::io::{self, BufReader, BufWriter, Read, Write};
@@ -28,7 +28,39 @@ pub struct StreetStats {
     start_iteration: u64,
     baseline_rows: u64,
     lanes: Box<[Lane]>,
-    pages: Vec<OnceLock<Box<[AtomicU64]>>>,
+    pages: Pages,
+}
+
+enum Pages {
+    Memory(Vec<OnceLock<Box<[AtomicU64]>>>),
+    Disk { words: DiskWords, presence: DiskWords },
+}
+
+impl Pages {
+    fn ensure_page(&self, page: usize) {
+        match self {
+            Self::Memory(pages) => { pages[page].get_or_init(blank_page); }
+            Self::Disk { presence, .. } => {
+                let w = presence.at(page / 64);
+                let bit = 1u64 << (page % 64);
+                if w.load(Relaxed) & bit == 0 { w.fetch_or(bit, Relaxed); }
+            }
+        }
+    }
+
+    fn present(&self, page: usize) -> bool {
+        match self {
+            Self::Memory(pages) => pages[page].get().is_some(),
+            Self::Disk { presence, .. } => presence.at(page / 64).load(Relaxed) & (1 << (page % 64)) != 0,
+        }
+    }
+
+    fn word(&self, index: usize) -> &AtomicU64 {
+        match self {
+            Self::Memory(pages) => &pages[index / WORDS_PER_PAGE].get().expect("initialized page")[index % WORDS_PER_PAGE],
+            Self::Disk { words, .. } => words.at(index),
+        }
+    }
 }
 
 fn blank_page() -> Box<[AtomicU64]> {
@@ -51,17 +83,30 @@ impl StreetStats {
             start_iteration,
             baseline_rows,
             lanes: (0..LANES).map(|_| Lane::default()).collect(),
-            pages: (0..capacity.div_ceil(OFFSETS_PER_WORD * WORDS_PER_PAGE))
+            pages: Pages::Memory((0..capacity.div_ceil(OFFSETS_PER_WORD * WORDS_PER_PAGE))
                 .map(|_| OnceLock::new())
-                .collect(),
+                .collect()),
+        }
+    }
+
+    pub fn for_store(store: &Store, start_iteration: u64, baseline_rows: u64) -> io::Result<Self> {
+        if let Some(path) = store.disk_dir() {
+            let mut stats = Self::new(0, start_iteration, baseline_rows);
+            stats.pages = Pages::Disk {
+                words: DiskWords::new(path, "street-words"),
+                presence: DiskWords::new(path, "street-presence"),
+            };
+            Ok(stats)
+        } else {
+            Ok(Self::new(store.capacity(), start_iteration, baseline_rows))
         }
     }
 
     fn newly_marked(&self, slot: Slot, bit: u64) -> bool {
         let offset = slot.offset as usize;
         let word = offset / OFFSETS_PER_WORD;
-        let page = self.pages[word / WORDS_PER_PAGE].get_or_init(blank_page);
-        let cell = &page[word % WORDS_PER_PAGE];
+        self.pages.ensure_page(word / WORDS_PER_PAGE);
+        let cell = self.pages.word(word);
         let mask = bit << (2 * (offset % OFFSETS_PER_WORD));
         cell.load(Relaxed) & mask == 0 && cell.fetch_or(mask, Relaxed) & mask == 0
     }
@@ -159,13 +204,11 @@ impl StreetStats {
         let words = (used as usize).div_ceil(OFFSETS_PER_WORD);
         for p in 0..words.div_ceil(WORDS_PER_PAGE) {
             let size = (words - p * WORDS_PER_PAGE).min(WORDS_PER_PAGE);
-            match self.pages[p].get() {
-                None => out.write_all(&[0])?,
-                Some(page) => {
-                    out.write_all(&[1])?;
-                    for w in &page[..size] {
-                        out.write_all(&w.load(Relaxed).to_le_bytes())?;
-                    }
+            let present = self.pages.present(p);
+            out.write_all(&[u8::from(present)])?;
+            if present {
+                for i in 0..size {
+                    out.write_all(&self.pages.word(p * WORDS_PER_PAGE + i).load(Relaxed).to_le_bytes())?;
                 }
             }
         }
@@ -193,7 +236,7 @@ impl StreetStats {
         {
             return Err(invalid("V7 statistics checkpoint layout mismatch"));
         }
-        let stats = Self::new(store.capacity(), epoch, baseline);
+        let stats = Self::for_store(store, epoch, baseline)?;
         let mut counts = [[0; 4]; 4];
         for (source, lane) in counts
             .iter_mut()
@@ -216,8 +259,8 @@ impl StreetStats {
                 _ => return Err(invalid("invalid V7 statistics page tag")),
             }
             let size = (words - p * WORDS_PER_PAGE).min(WORDS_PER_PAGE);
-            let page = stats.pages[p].get_or_init(blank_page);
-            for (i, cell) in page[..size].iter().enumerate() {
+            stats.pages.ensure_page(p);
+            for i in 0..size {
                 let v = read_u64(&mut input)?;
                 let tail = (used as usize) % OFFSETS_PER_WORD;
                 if tail != 0 && p * WORDS_PER_PAGE + i + 1 == words && v >> (2 * tail) != 0 {
@@ -225,7 +268,7 @@ impl StreetStats {
                 }
                 repeated += u64::from((v & EVEN_BITS).count_ones());
                 updated += u64::from(((v >> 1) & EVEN_BITS).count_ones());
-                cell.store(v, Relaxed);
+                stats.pages.word(p * WORDS_PER_PAGE + i).store(v, Relaxed);
             }
         }
         if input.read(&mut tag)? != 0

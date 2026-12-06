@@ -166,17 +166,27 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
 /// Load a checkpoint into a store with room for `capacity` slots and `max_infosets` index
 /// entries (each grown to at least the saved size).
 pub fn load(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, false, false)
+    load_geometry(path, capacity, max_infosets, false, false, None, &mut || Ok(()))
 }
 
 /// Load without growing a caller's explicit arena or index allocation.
 pub fn load_with_fixed_geometry(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, true, false)
+    load_geometry(path, capacity, max_infosets, true, false, None, &mut || Ok(()))
 }
 
 /// Restore V7 to its mutable compact representation from the same native PLBP4 file.
 pub fn load_packed(path: &Path, capacity: usize, max_infosets: usize, fixed: bool) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, fixed, true)
+    load_geometry(path, capacity, max_infosets, fixed, true, None, &mut || Ok(()))
+}
+
+/// Restore immutable PLBP4 input to an empty, file-backed working directory.
+/// Stored offsets are preserved for both existing sidecars and future updates.
+pub fn load_v7_disk(path: &Path, workdir: &Path) -> io::Result<Store> {
+    load_v7_disk_checked(path, workdir, || Ok(()))
+}
+
+pub fn load_v7_disk_checked(path: &Path, workdir: &Path, mut guard: impl FnMut() -> io::Result<()>) -> io::Result<Store> {
+    load_geometry(path, 0, 0, false, true, Some(workdir), &mut guard)
 }
 
 pub fn load_policy(path: &Path, format: &str) -> io::Result<Store> {
@@ -187,7 +197,9 @@ pub fn load_policy(path: &Path, format: &str) -> io::Result<Store> {
     }
 }
 
-fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool, packed: bool) -> io::Result<Store> {
+fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool, packed: bool, disk_dir: Option<&Path>,
+    guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Store> {
+    guard()?;
     let mut r = BufReader::with_capacity(1 << 24, File::open(path)?);
     let mut b8 = [0u8; 8];
     r.read_exact(&mut b8)?;
@@ -212,7 +224,9 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
     // checkpoint would load above 80% (n × 7/8); the old `n × 5/4` sized a 16B-infoset paper
     // checkpoint at 457 GB of index (vs 320 GB in training) and the resume was OOM-killed.
     let create = if packed { Store::with_packed_index } else { Store::with_index };
-    let st = if fixed {
+    let st = if let Some(dir) = disk_dir {
+        Store::with_disk(dir, n)?
+    } else if fixed {
         let table = (max_infosets * 10 / 7).max(16);
         // A complete serial batch can allocate its final entry at the guard threshold.
         if used > capacity || n > (table * 4 / 5 + 1).min(table * 17 / 20) {
@@ -225,6 +239,7 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
     let mut left = n;
     let mut buf = vec![0u8; SCAN * REC];
     while left > 0 {
+        guard()?;
         let k = left.min(SCAN);
         r.read_exact(&mut buf[..k * REC])?;
         buf[..k * REC].par_chunks_exact(REC).try_for_each(|c| -> io::Result<()> {
@@ -244,18 +259,61 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
     let mut lo = 0usize;
     let mut bytes = vec![0u8; SLOTS * 4];
     while lo < used {
+        guard()?;
         let hi = (lo + SLOTS).min(used);
         r.read_exact(&mut bytes[..(hi - lo) * 4])?;
         let vals: Vec<i32> = bytes[..(hi - lo) * 4].par_chunks_exact(4).map(|c| i32::from_le_bytes(c.try_into().unwrap())).collect();
         st.set_arena_prefix(lo, &vals);
         lo = hi;
     }
+    guard()?;
     Ok(st)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disk_resume_updates_native_counters_and_preserves_offset_for_next_checkpoint() {
+        let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+        let dir = std::env::temp_dir().join(format!("v7-disk-resume-{}-{nonce}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let original = Store::with_packed_index(200, 100);
+        let a = original.infoset(135, 4, 3, 169, true);
+        let b = original.infoset(383, 1, 2, 200, false);
+        original.bump_avg(a, 2);
+        original.add_regret(b, 1, -99.);
+        let base = dir.join("base.bin");
+        let original_digest = save_verified(&original, &base).unwrap();
+        let mut phases = 0;
+        let stopped = load_v7_disk_checked(&base, &dir.join("interrupted"), || {
+            phases += 1;
+            if phases == 3 { Err(io::Error::new(io::ErrorKind::Interrupted, "resource guard")) }
+            else { Ok(()) }
+        });
+        assert!(matches!(stopped, Err(ref e) if e.kind() == io::ErrorKind::Interrupted));
+        assert_eq!(phases, 3);
+        let digest_after_stop = ring::digest::digest(&ring::digest::SHA256, &std::fs::read(&base).unwrap());
+        assert_eq!(original_digest, digest_after_stop.as_ref().iter().map(|v| format!("{v:02x}")).collect::<String>());
+        let disk = load_v7_disk(&base, &dir.join("working-1")).unwrap();
+        assert!(disk.is_disk());
+        let same_b = disk.lookup(383, 1).unwrap();
+        assert_eq!(same_b.offset, b.offset);
+        assert_eq!(disk.avg(a).at(2).load(Relaxed), 1);
+        disk.add_regret(same_b, 1, 17.);
+        let c = disk.infoset(785, 2, 3, 200, false);
+        assert_eq!(c.offset, original.used_slots());
+        let continued = dir.join("continued.bin");
+        save_verified(&disk, &continued).unwrap();
+        drop(disk);
+        let restored = load_v7_disk(&continued, &dir.join("working-2")).unwrap();
+        assert_eq!(restored.regrets(b).at(1).load(Relaxed), -82);
+        assert_eq!(restored.lookup(785, 2).unwrap().offset, c.offset);
+        assert_eq!(original.regrets(b).at(1).load(Relaxed), -99);
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn packed_reader_rejects_corrupt_rows_and_trailing_data() {

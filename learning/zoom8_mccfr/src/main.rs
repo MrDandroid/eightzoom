@@ -16,6 +16,7 @@ use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
 use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT, SERIAL_INDEX_GUARD_MAX_PCT};
 mod extension;
 mod cpu_budget;
+mod disk_live;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -673,6 +674,11 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
 }
 
 fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, comparison:Option<(&Path,u64)>, extension:bool) {
+    train_backend(config_path, run, target, Some(seconds), comparison, extension, false);
+}
+
+fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u64>,
+                 comparison: Option<(&Path,u64)>, extension: bool, disk: bool) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
@@ -681,7 +687,12 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
         std::env::var_os("ZOOM8_BUCKETS").map(PathBuf::from).unwrap_or_else(||config.buckets.clone())
     }else{config.buckets.clone()};
     assert_eq!(config.bucket_hashes, bucket_hashes(&buckets), "bucket artifacts changed");
-    assert!((extension || target <= config.planned_iterations) && seconds > 0);
+    assert!((disk || extension || target <= config.planned_iterations) && seconds.is_none_or(|s| s > 0));
+    assert!(disk || !run.join("disk-origin.json").exists(), "use the disk training entry point for this run");
+    if disk {
+        assert_eq!(config.format, mixed::FORMAT_V7);
+        assert!(comparison.is_none() && !extension && seconds.is_none() && std::env::var_os("ZOOM8_CPU_BUDGET_SECONDS").is_none());
+    }
     assert!(config.schedule.discount_interval > 0 && config.schedule.strategy_interval > 0);
     assert!(config.snapshot_every > 0 && (config.checkpoint_every > 0 || config.checkpoint_seconds > 0)
             && config.memory_gb > 0.);
@@ -727,7 +738,32 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
     assert!(target > start, "target must advance past existing checkpoint");
     let blueprint_path = committed.as_ref().map(|(_, path)| path.join("blueprint.bin"));
-    let store = runtime.load(blueprint_path.as_deref()).unwrap();
+    let disk_origin = disk.then(|| disk_live::check_origin(run, &config, committed.as_ref().unwrap(), target));
+    let scratch = disk.then(|| disk_live::Scratch::new(run).unwrap());
+    let store = if let Some(work) = &scratch {
+        let ckpt = &committed.as_ref().unwrap().1;
+        let marker: serde_json::Value = serde_json::from_reader(File::open(ckpt.join("complete.json")).unwrap()).unwrap();
+        let stop_without_advancing = |reason: &str| {
+            println!("{}", json!({"finished_at":start,"target":target,"reason":reason,"resumable":true,
+                "checkpoint_written_this_run":false,"phase":"restore_stopped"}));
+        };
+        if let Some(reason) = disk_live::restore_limit(run, &marker).unwrap() {
+            stop_without_advancing(reason);
+            return;
+        }
+        println!("{}", json!({"phase":"restoring","progress":start,"infosets":marker["infosets"],"backend":"v7-disk"}));
+        let mut restore_stop = None;
+        let loaded = io::load_v7_disk_checked(blueprint_path.as_deref().unwrap(), &work.dir, || {
+            restore_stop = if tables.stop_before_batch() { Some("stop_file") }
+                else { disk_live::stop_reason(run, 0, 1 << 28) };
+            if let Some(reason) = restore_stop { Err(std::io::Error::other(reason)) } else { Ok(()) }
+        });
+        if let Some(reason) = restore_stop {
+            stop_without_advancing(reason);
+            return;
+        }
+        loaded.unwrap()
+    } else { runtime.load(blueprint_path.as_deref()).unwrap() };
     let mut trainer = Trainer::with_store(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, store, config.seed);
     trainer.atomic_regret_updates=versioned;
     trainer.guard_average_count=versioned;
@@ -735,7 +771,7 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     trainer.batch_size = config.batch_size;
     trainer.snapshot_every = config.snapshot_every;
     trainer.snapshot_after = config.schedule.avg_after;
-    trainer.deadline = Some(Instant::now() + Duration::from_secs(seconds));
+    trainer.deadline = seconds.map(|s| Instant::now() + Duration::from_secs(s));
     trainer.extra_average_interval = config.extra_average_interval;
     restore_street_stats(&mut trainer, &config, committed.as_ref().map(|(_, path)| path.as_path()), start);
     if uses_preflop_fill(&config.format, config.mixed_depth.as_ref()) {
@@ -751,6 +787,12 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     }
     let mut checkpoints=TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime);
     checkpoints.extension_sha256=extension_sha256;
+    checkpoints.disk_origin=disk_origin;
+    if disk {
+        println!("{}", json!({"phase":"restored","progress":start,"infosets":trainer.store.infosets(),
+            "slots":trainer.store.used_slots(),"threads":runtime.threads,"target":target}));
+        std::io::stdout().flush().unwrap();
+    }
     checkpoints.run_metered(&trainer, target, tables.cpu_budget.as_ref(), tables.stop_file.as_deref());
     if let Some((output,_))=comparison {
         let recording=trainer.pl_recording.take().unwrap();
@@ -825,7 +867,7 @@ fn restore_street_stats(trainer: &mut Trainer<'_, impl Bucketer>, config: &Confi
             return;
         }
     }
-    trainer.street_stats = Some(StreetStats::new(trainer.store.capacity(), start, trainer.store.infosets() as u64));
+    trainer.street_stats = Some(StreetStats::for_store(&trainer.store, start, trainer.store.infosets() as u64).unwrap());
 }
 
 /// Capacity is checked while all workers are joined. Persist the observed worst batch
@@ -902,6 +944,8 @@ struct TrainingCheckpoints<'a> {
     last_progress_at: Option<Instant>,
     capacity: Option<BatchCapacity>,
     capacity_stopped: bool,
+    disk_origin: Option<String>,
+    disk_stop: Option<&'static str>,
 }
 
 impl<'a> TrainingCheckpoints<'a> {
@@ -948,7 +992,7 @@ impl<'a> TrainingCheckpoints<'a> {
         Self {
             config, extension_sha256:None,run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
-            last_progress_at: None, capacity, capacity_stopped: false,
+            last_progress_at: None, capacity, capacity_stopped: false, disk_origin: None, disk_stop: None,
         }
     }
 
@@ -972,9 +1016,13 @@ impl<'a> TrainingCheckpoints<'a> {
     }
 
     fn preflight(&mut self, trainer: &Trainer<'_, impl Bucketer>) -> bool {
-        self.capacity_stopped = self.capacity.as_ref().is_some_and(|capacity|
-            capacity.reached(&trainer.store, trainer.index_guard_pct));
-        !self.capacity_stopped
+        if self.disk_origin.is_some() {
+            self.disk_stop = self.disk_guard(trainer, self.last_committed);
+        } else {
+            self.capacity_stopped = self.capacity.as_ref().is_some_and(|capacity|
+                capacity.reached(&trainer.store, trainer.index_guard_pct));
+        }
+        !self.capacity_stopped && self.disk_stop.is_none()
     }
 
     fn run_metered(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64,
@@ -1005,6 +1053,7 @@ impl<'a> TrainingCheckpoints<'a> {
         }
         let boundary = budget.and_then(|budget|budget.boundary_seconds());
         let reason=if last==target {"target"}else if trainer.average_full.load(Relaxed) {"average_count_capacity"}
+            else if let Some(reason) = self.disk_stop { reason }
             else if self.capacity_stopped {"capacity_checkpoint"}
             else if stop_file.is_some_and(Path::exists) || (budget.is_none() && trainer.bucketer.stop_before_batch()) {"stop_file"}
             else if trainer.resource_halt.load(Relaxed) || trainer.store.is_full() {"store_capacity"}
@@ -1023,8 +1072,9 @@ impl<'a> TrainingCheckpoints<'a> {
         if trainer.resource_halt.load(Relaxed) || trainer.store.is_full() { return false; }
         if let Some(capacity) = &mut self.capacity {
             capacity.completed_batch(&trainer.store);
-            self.capacity_stopped = iteration < target && capacity.reached(&trainer.store, trainer.index_guard_pct);
+            self.capacity_stopped = self.disk_origin.is_none() && iteration < target && capacity.reached(&trainer.store, trainer.index_guard_pct);
         }
+        if self.disk_origin.is_some() && iteration < target { self.disk_stop = self.disk_guard(trainer, iteration); }
         let config = self.config;
         let sparse = self.sparse();
         let formal = mixed::formal(&config.format);
@@ -1047,7 +1097,7 @@ impl<'a> TrainingCheckpoints<'a> {
             self.last_fold = Some(iteration);
             self.snapshot_count += 1;
         }
-        let stopping = (sparse || formal) && (self.capacity_stopped || trainer.store.is_full()
+        let stopping = (sparse || formal) && (self.capacity_stopped || self.disk_stop.is_some() || trainer.store.is_full()
             || trainer.resource_halt.load(Relaxed)
             || (formal && trainer.bucketer.stop_before_batch())
             || trainer.deadline.is_some_and(|deadline| Instant::now() >= deadline));
@@ -1068,7 +1118,15 @@ impl<'a> TrainingCheckpoints<'a> {
             if let Some(stats) = &trainer.street_stats { progress["street_stats"] = stats.report(); }
             println!("{progress}");
         }
-        !self.capacity_stopped
+        !self.capacity_stopped && self.disk_stop.is_none()
+    }
+
+    fn disk_guard(&self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64) -> Option<&'static str> {
+        let counts = trainer.pl_recording.as_ref().map_or(0, |p| p.with_fill_counts(|c| c.len() as u64));
+        let next_boundary = iteration.saturating_add(trainer.batch_size.max(1));
+        let will_have_sum = self.snapshot_count != 0 || next_boundary >= self.config.schedule.avg_after;
+        let save_bytes = disk_live::save_space(trainer.store.infosets() as u64, trainer.store.used_slots(), counts, will_have_sum);
+        disk_live::stop_reason(self.run, save_bytes, trainer.store.disk_batch_headroom_bytes())
     }
 
     fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool) {
@@ -1076,6 +1134,11 @@ impl<'a> TrainingCheckpoints<'a> {
         let config = self.config;
         let run = self.run;
         let checkpoint = run.join(format!("checkpoint-{iteration}"));
+        if self.disk_origin.is_some() {
+            println!("{}", json!({"phase":"saving","progress":iteration,"infosets":trainer.store.infosets(),
+                "reason":self.disk_stop.unwrap_or("checkpoint")}));
+            std::io::stdout().flush().unwrap();
+        }
         if checkpoint.exists() {
             assert!(!checkpoint.join("complete.json").exists(), "committed checkpoint must never be overwritten");
             let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -1127,7 +1190,7 @@ impl<'a> TrainingCheckpoints<'a> {
             "rules":"zoom8-200bb-1-2-4-rake-v1","teacher_used":false,
             "runtime_store_budget_gb":runtime.budget_gb,"runtime_threads":runtime.threads,
             "runtime_index_gb":runtime.index_gb,"runtime_arena_gb":runtime.arena_gb,
-            "runtime_storage_layout":if trainer.store.is_packed(){"v7-lossless-packed"}else{"native"},
+            "runtime_storage_layout":if self.disk_origin.is_some() {"v7-disk-mapped"} else if trainer.store.is_packed(){"v7-lossless-packed"}else{"native"},
             "runtime_allocated_index_gb":trainer.store.allocated_index_bytes() as f64 / 1e9,
             "runtime_allocated_arena_gb":trainer.store.allocated_arena_bytes() as f64 / 1e9,
             "runtime_index_guard_pct":runtime.index_guard_pct,
@@ -1135,6 +1198,10 @@ impl<'a> TrainingCheckpoints<'a> {
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
             progress["rules"]=json!(config.format);
+            if let Some(origin) = &self.disk_origin {
+                progress["disk_origin_sha256"] = json!(origin);
+                progress["checkpoint_reason"] = json!(self.disk_stop.unwrap_or("disk_checkpoint"));
+            }
             if let Some(capacity) = &self.capacity {
                 let stats = trainer.street_stats.as_ref().expect("V7 checkpoint requires street statistics");
                 let path = checkpoint.join(STREET_FILE);
@@ -1182,7 +1249,7 @@ fn main() {
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,
-                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,
+                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_disk_resume":true,
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
@@ -1240,6 +1307,30 @@ fn main() {
         Some("verify-extension-zero") => {
             assert_eq!(args.len(),4,"verify-extension-zero RUN FROZEN_POLICY NEW_POLICY");
             extension::verify_zero(Path::new(&args[1]),Path::new(&args[2]),Path::new(&args[3]));
+        }
+        Some("verify-v7-disk-run") => {
+            assert_eq!(args.len(), 3, "verify-v7-disk-run RUN TARGET");
+            let run = Path::new(&args[1]);
+            let target = args[2].parse().unwrap();
+            let config: Config = serde_json::from_reader(File::open(run.join("config.json")).unwrap()).unwrap();
+            config.validate_training_profile().unwrap();
+            let runtime = RuntimeStore::from_environment(&config).unwrap();
+            let head = latest(run).expect("missing complete V7 checkpoint");
+            verify_checkpoint(&head.1);
+            let marker: serde_json::Value = serde_json::from_reader(File::open(head.1.join("complete.json")).unwrap()).unwrap();
+            config.check_checkpoint_profile(&marker).unwrap();
+            verify_formal_average(&config, &head.1, &marker);
+            let buckets = std::env::var_os("ZOOM8_BUCKETS").map(PathBuf::from).unwrap_or_else(|| config.buckets.clone());
+            assert_eq!(bucket_hashes(&buckets), config.bucket_hashes);
+            let origin = disk_live::check_origin(run, &config, &head, target);
+            let guard = disk_live::restore_limit(run, &marker).unwrap();
+            println!("{}", json!({"ready":guard.is_none(),"guard":guard,"disk_origin_sha256":origin,
+                "iteration":head.0,"target":target,"threads":runtime.threads,"seed":config.seed,"new_iterations":0}));
+        }
+        Some("train-v7-disk") => {
+            assert_eq!(args.len(), 3, "train-v7-disk RUN TARGET");
+            let run = Path::new(&args[1]);
+            train_backend(&run.join("config.json"), run, args[2].parse().unwrap(), None, None, false, true);
         }
         Some("train-extension") => {
             assert_eq!(args.len(),4,"train-extension RUN TARGET SECONDS");
