@@ -93,7 +93,12 @@ impl PlRecorder {
     /// streams directly to disk and is independent of worker/merge order.
     pub fn save_formal(&self, path: &Path) -> io::Result<String> {
         if path.try_exists()? { return Err(io::Error::from(io::ErrorKind::AlreadyExists)); }
-        self.with_fill_counts(|counts| crate::checkpoint_io::verified_file(path, |file| {
+        crate::checkpoint_io::verified_file(path, |w| self.write_formal_to(w))
+    }
+
+    /// Emit the canonical ledger bytes into an incremental checkpoint.
+    pub fn write_formal_to(&self, file: &mut dyn Write) -> io::Result<()> {
+        self.with_fill_counts(|counts| {
             file.write_all(b"Z8FILL1\0")?;
             file.write_all(&(counts.len() as u64).to_le_bytes())?;
             for (&offset,&count) in counts {
@@ -101,7 +106,7 @@ impl PlRecorder {
                 file.write_all(&count.to_le_bytes())?;
             }
             Ok(())
-        }))
+        })
     }
 
     /// Only allocated preflop regret-action addresses are valid. The complete marker

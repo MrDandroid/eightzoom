@@ -17,6 +17,7 @@ use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT,
 mod extension;
 mod cpu_budget;
 mod disk_live;
+mod native_delta_run;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -674,11 +675,11 @@ fn train(config_path: &Path, run: &Path, target: u64, seconds: u64) {
 }
 
 fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, comparison:Option<(&Path,u64)>, extension:bool) {
-    train_backend(config_path, run, target, Some(seconds), comparison, extension, false);
+    train_backend(config_path, run, target, Some(seconds), comparison, extension, false, None);
 }
 
 fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u64>,
-                 comparison: Option<(&Path,u64)>, extension: bool, disk: bool) {
+                 comparison: Option<(&Path,u64)>, extension: bool, disk: bool, archive_pilot: Option<native_delta_run::Mode>) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
@@ -788,10 +789,15 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     let mut checkpoints=TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime);
     checkpoints.extension_sha256=extension_sha256;
     checkpoints.disk_origin=disk_origin;
+    checkpoints.archive_pilot=archive_pilot;
     if disk {
         println!("{}", json!({"phase":"restored","progress":start,"infosets":trainer.store.infosets(),
             "slots":trainer.store.used_slots(),"threads":runtime.threads,"target":target}));
         std::io::stdout().flush().unwrap();
+    }
+    if let Some(mode) = archive_pilot {
+        native_delta_run::execute(&mut checkpoints, &trainer, mode).unwrap();
+        return;
     }
     checkpoints.run_metered(&trainer, target, tables.cpu_budget.as_ref(), tables.stop_file.as_deref());
     if let Some((output,_))=comparison {
@@ -946,6 +952,7 @@ struct TrainingCheckpoints<'a> {
     capacity_stopped: bool,
     disk_origin: Option<String>,
     disk_stop: Option<&'static str>,
+    archive_pilot: Option<native_delta_run::Mode>,
 }
 
 impl<'a> TrainingCheckpoints<'a> {
@@ -992,7 +999,7 @@ impl<'a> TrainingCheckpoints<'a> {
         Self {
             config, extension_sha256:None,run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
-            last_progress_at: None, capacity, capacity_stopped: false, disk_origin: None, disk_stop: None,
+            last_progress_at: None, capacity, capacity_stopped: false, disk_origin: None, disk_stop: None, archive_pilot: None,
         }
     }
 
@@ -1133,7 +1140,8 @@ impl<'a> TrainingCheckpoints<'a> {
         assert!(!trainer.resource_halt.load(Relaxed) && !trainer.store.is_full(), "cannot commit a partial batch");
         let config = self.config;
         let run = self.run;
-        let checkpoint = run.join(format!("checkpoint-{iteration}"));
+        let delta = self.archive_pilot == Some(native_delta_run::Mode::Delta);
+        let checkpoint = if delta {run.join(format!("delta-{iteration}"))} else {run.join(format!("checkpoint-{iteration}"))};
         if self.disk_origin.is_some() {
             println!("{}", json!({"phase":"saving","progress":iteration,"infosets":trainer.store.infosets(),
                 "reason":self.disk_stop.unwrap_or("checkpoint")}));
@@ -1163,8 +1171,14 @@ impl<'a> TrainingCheckpoints<'a> {
                 fs::copy(old, &snapshots).unwrap();
             }
         }
-        io::save(&trainer.store, &checkpoint.join("blueprint.bin")).unwrap();
-        sync_data(&checkpoint.join("blueprint.bin"));
+        let delta_hashes = if delta {
+            assert!(!snapshots.exists() && self.snapshot_count == 0, "short experiment excludes average snapshots");
+            Some(native_delta_run::save_delta(run, iteration, trainer, &checkpoint).unwrap())
+        } else {
+            io::save(&trainer.store, &checkpoint.join("blueprint.bin")).unwrap();
+            sync_data(&checkpoint.join("blueprint.bin"));
+            None
+        };
         if snapshots.exists() { sync_data(&snapshots); }
         let runtime = self.runtime;
         let mut progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
@@ -1194,7 +1208,7 @@ impl<'a> TrainingCheckpoints<'a> {
             "runtime_allocated_index_gb":trainer.store.allocated_index_bytes() as f64 / 1e9,
             "runtime_allocated_arena_gb":trainer.store.allocated_arena_bytes() as f64 / 1e9,
             "runtime_index_guard_pct":runtime.index_guard_pct,
-            "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
+            "checkpoint_sha256":delta_hashes.as_ref().map(|d|d.blueprint.clone()).unwrap_or_else(||hash(&checkpoint.join("blueprint.bin"))),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
             progress["rules"]=json!(config.format);
@@ -1205,9 +1219,11 @@ impl<'a> TrainingCheckpoints<'a> {
             if let Some(capacity) = &self.capacity {
                 let stats = trainer.street_stats.as_ref().expect("V7 checkpoint requires street statistics");
                 let path = checkpoint.join(STREET_FILE);
-                stats.save(&path, &trainer.store, iteration).unwrap();
+                progress["street_stats_sha256"] = if let Some(d) = &delta_hashes {json!(d.stats)} else {
+                    stats.save(&path, &trainer.store, iteration).unwrap();
+                    json!(hash(&path))
+                };
                 progress["v7_checkpoint_schema"] = json!(1);
-                progress["street_stats_sha256"] = json!(hash(&path));
                 progress["street_stats"] = stats.report();
                 progress["capacity_guard"] = capacity.report(&trainer.store, trainer.index_guard_pct, self.capacity_stopped);
                 if self.capacity_stopped { progress["checkpoint_reason"] = json!("capacity_checkpoint"); }
@@ -1216,13 +1232,16 @@ impl<'a> TrainingCheckpoints<'a> {
             progress["mixed_depth"]=config.mixed_depth.clone().unwrap_or_else(||profile_for(&config.format));
             if uses_preflop_fill(&config.format, config.mixed_depth.as_ref()) {
                 let recorder = trainer.pl_recording.as_ref().expect("formal preflop fill was not enabled");
-                progress["preflop_fill_sha256"] = json!(recorder.save_formal(&checkpoint.join(FILL_FILE)).unwrap());
+                progress["preflop_fill_sha256"] = if let Some(d)=&delta_hashes {json!(d.fill)} else {
+                    json!(recorder.save_formal(&checkpoint.join(FILL_FILE)).unwrap())
+                };
             }
             progress["config_sha256"]=json!(hash(&run.join("config.json")));
             progress["bucket_hashes"]=json!(config.bucket_hashes);
             let varying=mixed::supported(&config.format);
             progress["last_layout_ticks"]=json!(profile_stacks(&config.game,varying,config.seed,iteration-1));
             progress["next_layout_ticks"]=json!(profile_stacks(&config.game,varying,config.seed,iteration));
+            if let Some(d) = &delta_hashes { progress["archive_manifest_sha256"] = json!(d.manifest); }
             publish_marker(&checkpoint.join("complete.json"),&progress);
             #[cfg(unix)]
             File::open(run).unwrap().sync_all().unwrap();
@@ -1233,7 +1252,7 @@ impl<'a> TrainingCheckpoints<'a> {
         self.last_committed = iteration;
         self.committed_snapshot_count = self.snapshot_count;
         self.last_save_at = Instant::now();
-        if mixed::formal(&config.format) {
+        if mixed::formal(&config.format) && self.archive_pilot.is_none() {
             prune_formal_checkpoints(run, &progress);
         }
     }
@@ -1327,10 +1346,25 @@ fn main() {
             println!("{}", json!({"ready":guard.is_none(),"guard":guard,"disk_origin_sha256":origin,
                 "iteration":head.0,"target":target,"threads":runtime.threads,"seed":config.seed,"new_iterations":0}));
         }
+        Some("native-archive-short") => {
+            assert_eq!(args.len(),3,"native-archive-short full|delta ISOLATED_RUN");
+            let mode = native_delta_run::Mode::parse(&args[1]).unwrap();
+            let run=Path::new(&args[2]);
+            native_delta_run::validate_isolation(run).unwrap();
+            train_backend(&run.join("config.json"),run,native_delta_run::END,None,None,false,true,Some(mode));
+        }
+        Some("native-archive-materialize") | Some("native-archive-audit-file") => {
+            assert_eq!(args.len(),4,"COMMAND RUN 1|2 CHECKPOINT");
+            let run=Path::new(&args[1]);
+            let n=args[2].parse().unwrap();
+            let target=Path::new(&args[3]);
+            if args[0]=="native-archive-materialize" { native_delta_run::materialize(run,n,target).unwrap(); }
+            else { native_delta_run::audit_file(run,n,target).unwrap(); }
+        }
         Some("train-v7-disk") => {
             assert_eq!(args.len(), 3, "train-v7-disk RUN TARGET");
             let run = Path::new(&args[1]);
-            train_backend(&run.join("config.json"), run, args[2].parse().unwrap(), None, None, false, true);
+            train_backend(&run.join("config.json"), run, args[2].parse().unwrap(), None, None, false, true, None);
         }
         Some("train-extension") => {
             assert_eq!(args.len(),4,"train-extension RUN TARGET SECONDS");

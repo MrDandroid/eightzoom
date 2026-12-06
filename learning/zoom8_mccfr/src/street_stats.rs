@@ -179,6 +179,15 @@ impl StreetStats {
     /// At a joined batch boundary, write a new sidecar beside the matching blueprint.
     /// Each 64-bit word stores two bits at each of 32 stable arena offsets.
     pub fn save(&self, path: &Path, store: &Store, iteration: u64) -> io::Result<()> {
+        self.encode(store, iteration, || OpenOptions::new().write(true).create_new(true).open(path))?.sync_all()
+    }
+
+    /// Emit exactly the normal sidecar without staging the whole file on disk.
+    pub fn write_to(&self, w: &mut dyn Write, store: &Store, iteration: u64) -> io::Result<()> {
+        self.encode(store, iteration, || Ok(w)).map(|_| ())
+    }
+
+    fn encode<W: Write>(&self, store: &Store, iteration: u64, open: impl FnOnce() -> io::Result<W>) -> io::Result<W> {
         let counts = self.totals();
         let rows = store.infosets() as u64;
         let used = store.used_slots();
@@ -186,8 +195,7 @@ impl StreetStats {
         if self.start_iteration > iteration {
             return Err(invalid("V7 statistics epoch is after checkpoint"));
         }
-        let file = OpenOptions::new().write(true).create_new(true).open(path)?;
-        let mut out = BufWriter::new(file);
+        let mut out = BufWriter::new(open()?);
         out.write_all(MAGIC)?;
         for v in [
             iteration,
@@ -213,7 +221,7 @@ impl StreetStats {
             }
         }
         out.flush()?;
-        out.get_ref().sync_all()
+        out.into_inner().map_err(|e| e.into_error())
     }
 
     pub fn load(path: &Path, store: &Store, iteration: u64) -> io::Result<Self> {
