@@ -32,4 +32,5 @@ pub mod public_state;
 pub mod mixed;
 pub mod native_delta;
 pub mod native_delta_aux;
+pub mod native_average_archive;
 

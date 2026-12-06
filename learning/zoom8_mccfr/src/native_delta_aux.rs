@@ -182,13 +182,18 @@ struct Chain {
     diff: Vec<u8>,
 }
 impl Chain {
-    fn open(base: Option<&Path>, paths: &[PathBuf]) -> io::Result<Self> {
-        let base = base.map(File::open).transpose()?;
+    fn open(base_path: Option<&Path>, base_offset: u64, paths: &[PathBuf]) -> io::Result<Self> {
+        let mut base = base_path.map(File::open).transpose()?;
         let base_len = base
             .as_ref()
             .map(File::metadata)
             .transpose()?
-            .map_or(0, |m| m.len());
+            .map_or(0, |m| m.len())
+            .checked_sub(base_offset)
+            .ok_or_else(|| bad("invalid auxiliary payload offset"))?;
+        if let Some(f) = &mut base {
+            f.seek(SeekFrom::Start(base_offset))?;
+        }
         if base_len > MAX_LENGTH {
             return Err(bad("auxiliary base too large"));
         }
@@ -362,7 +367,20 @@ pub fn save<F>(base: Option<&Path>, prior: &[PathBuf], out: &Path, emit: F) -> i
 where
     F: FnOnce(&mut dyn Write) -> io::Result<()>,
 {
-    let parent = Chain::open(base, prior)?;
+    save_payload(base, 0, prior, out, emit)
+}
+
+pub(crate) fn save_payload<F>(
+    base: Option<&Path>,
+    offset: u64,
+    prior: &[PathBuf],
+    out: &Path,
+    emit: F,
+) -> io::Result<AuxReport>
+where
+    F: FnOnce(&mut dyn Write) -> io::Result<()>,
+{
+    let parent = Chain::open(base, offset, prior)?;
     publish(out, |file| {
         file.write_all(&[0u8; HEADER])?;
         let mut enc = Encoder {
@@ -398,13 +416,24 @@ where
 }
 
 pub fn restore(base: Option<&Path>, chain: &[PathBuf], out: &Path) -> io::Result<AuxReport> {
-    let mut source = Chain::open(base, chain)?;
+    restore_payload(base, 0, chain, out, &[])
+}
+
+pub(crate) fn restore_payload(
+    base: Option<&Path>,
+    offset: u64,
+    chain: &[PathBuf],
+    out: &Path,
+    prefix: &[u8],
+) -> io::Result<AuxReport> {
+    let mut source = Chain::open(base, offset, chain)?;
     let bytes = source.len();
     let (changed_blocks, changed_bytes) = source
         .layers
         .last()
         .map_or((0, 0), |p| (p.header.records, p.header.changed));
     publish(out, |w| {
+        w.write_all(prefix)?;
         let mut scratch = vec![0; BLOCK];
         for at in 0..bytes.div_ceil(BLOCK as u64) {
             source.next(&mut scratch)?;

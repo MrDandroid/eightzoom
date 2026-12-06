@@ -240,10 +240,11 @@ impl Chain {
             .collect()
     }
     fn index(&mut self, contexts: &mut [Context], writer: &mut impl Write) -> io::Result<()> {
-        let mut buffer = vec![0u8; IO];
+        // Each native row is 18 bytes, including key, slot and action shape.
+        let mut buffer = vec![0u8; IO / 18 * 18];
         let mut left = self.size.rows * 18;
         while left > 0 {
-            let n = left.min(IO as u64) as usize;
+            let n = left.min(buffer.len() as u64) as usize;
             self.base.read_exact(&mut buffer[..n])?;
             for ctx in contexts.iter_mut() {
                 ctx.update(&buffer[..n]);
@@ -500,6 +501,50 @@ pub fn save(
     prior_deltas: &[PathBuf],
     target_delta: &Path,
 ) -> io::Result<Value> {
+    save_impl(store, base_plbp, prior_deltas, target_delta, false)
+}
+
+pub(crate) fn save_checked(
+    store: &Store,
+    base: &Path,
+    prior: &[PathBuf],
+    target: &Path,
+) -> io::Result<Value> {
+    save_impl(store, base, prior, target, true)
+}
+
+pub(crate) struct VerifyRows<'a>(pub &'a Store);
+impl Write for VerifyRows<'_> {
+    fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+        use rayon::prelude::*;
+        require(data.len() % 18 == 0, "invalid native row alignment")?;
+        data.par_chunks(18 * 512).try_for_each(|part| {
+            for row in part.chunks_exact(18).map(Row::from_bytes) {
+                require(
+                    self.0.lookup_raw_key(row.key).is_some_and(|s| {
+                        s.offset == row.offset
+                            && s.n_actions == row.actions
+                            && s.with_avg == row.avg
+                    }),
+                    "native and live index disagree on key, shape or offset",
+                )?;
+            }
+            Ok::<(), io::Error>(())
+        })?;
+        Ok(data.len())
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        Ok(())
+    }
+}
+
+fn save_impl(
+    store: &Store,
+    base_plbp: &Path,
+    prior_deltas: &[PathBuf],
+    target_delta: &Path,
+    check_inherited: bool,
+) -> io::Result<Value> {
     let mut chain = Chain::open(base_plbp, prior_deltas)?;
     let parent = chain.end();
     let target = Size {
@@ -514,7 +559,11 @@ pub fn save(
     out.write_all(&[0; HEADER])?;
     let mut contexts = chain.contexts();
     contexts.push(target.prefix());
-    chain.index(&mut contexts, &mut io::sink())?;
+    if check_inherited {
+        chain.index(&mut contexts, &mut VerifyRows(store))?;
+    } else {
+        chain.index(&mut contexts, &mut io::sink())?;
+    }
     let mut added_ctx = hash();
     let mut encoded = Vec::new();
     let mut records = Vec::new();

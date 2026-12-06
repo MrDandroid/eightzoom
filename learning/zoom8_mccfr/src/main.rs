@@ -18,6 +18,7 @@ mod extension;
 mod cpu_budget;
 mod disk_live;
 mod native_delta_run;
+mod average_archive_probe;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -680,6 +681,12 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
 
 fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u64>,
                  comparison: Option<(&Path,u64)>, extension: bool, disk: bool, archive_pilot: Option<native_delta_run::Mode>) {
+    train_backend_audit(config_path,run,target,seconds,comparison,extension,disk,archive_pilot,None);
+}
+
+fn train_backend_audit(config_path: &Path, run: &Path, target: u64, seconds: Option<u64>,
+                 comparison: Option<(&Path,u64)>, extension: bool, disk: bool, archive_pilot: Option<native_delta_run::Mode>,
+                 twin: Option<&average_archive_probe::Twin>) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
@@ -800,6 +807,13 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         return;
     }
     checkpoints.run_metered(&trainer, target, tables.cpu_budget.as_ref(), tables.stop_file.as_deref());
+    if let Some(twin) = twin {
+        assert_eq!(checkpoints.last_committed,target,"stopped short; no twin archive was published");
+        let checkpoint=checkpoints.previous.as_deref().expect("missing native comparison checkpoint");
+        let report=twin.seal(&trainer.store,checkpoint).expect("failed to archive native checkpoint");
+        println!("{}",json!({"phase":"average-twin-sealed","iteration":target,
+                            "threads":runtime.threads,"frozen_live_store":true,"archive":report}));
+    }
     if let Some((output,_))=comparison {
         let recording=trainer.pl_recording.take().unwrap();
         let mut report=recording.write_evidence(output).unwrap();
@@ -1260,6 +1274,9 @@ impl<'a> TrainingCheckpoints<'a> {
 
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    if average_archive_probe::dispatch(&args).expect("average archive verification failed") {
+        return;
+    }
     match args.first().map(String::as_str) {
         Some("capabilities") => {
             assert_eq!(args.len(), 1, "capabilities");
