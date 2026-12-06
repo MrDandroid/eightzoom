@@ -30,4 +30,6 @@ pub mod wide_snapshot;
 
 pub mod public_state;
 pub mod mixed;
+pub mod compact_disk_index;
+pub mod pilot_values;
 

@@ -632,3 +632,47 @@ mod tests {
         assert!(CompactIndex::open(&out).is_err());
     }
 }
+
+/** Read-only mmap of the frozen index. Uses the exact same layout and validation
+ * as the seek-based reader; both require immutable inputs for their lifetime. */
+pub struct PilotIndexMap {
+    layout: Layout,
+    starts: Vec<u64>,
+    records: memmap2::Mmap,
+}
+impl PilotIndexMap {
+    pub fn open(dir: &Path, rows: u64, slots: u64) -> io::Result<Self> {
+        let checked = CompactIndex::open(dir)?;
+        if checked.rows() != rows || checked.slots() != slots {
+            return Err(invalid("pilot base dimensions differ from manifest"));
+        }
+        let f = File::open(dir.join("records.bin"))?;
+        // The benchmark never mutates or removes any frozen base files.
+        let records = unsafe { memmap2::Mmap::map(&f)? };
+        Ok(Self {
+            layout: checked.layout,
+            starts: checked.starts,
+            records,
+        })
+    }
+    pub fn lookup(&self, key: u64) -> io::Result<Option<Row>> {
+        if key & 1 == 0 {
+            return Ok(None);
+        }
+        let bin = self.layout.bin(key);
+        let width = self.layout.width;
+        let (mut lo, mut hi) = (self.starts[bin] as usize, self.starts[bin + 1] as usize);
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            let row = self
+                .layout
+                .unpack(bin, &self.records[mid * width..(mid + 1) * width])?;
+            match row.key.cmp(&key) {
+                std::cmp::Ordering::Equal => return Ok(Some(row)),
+                std::cmp::Ordering::Less => lo = mid + 1,
+                std::cmp::Ordering::Greater => hi = mid,
+            }
+        }
+        Ok(None)
+    }
+}

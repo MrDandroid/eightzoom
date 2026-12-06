@@ -1,5 +1,6 @@
 //! Training rows share the frozen hash and PLBP4 slot layout across both backends.
 pub(crate) mod disk;
+mod pilot;
 use crate::{packed_arena::PackedArena, packed_index::PackedIndex};
 use blueprint::store::Store as NativeStore;
 pub use blueprint::store::{infoset_key, Slot, REGRET_FLOOR};
@@ -11,6 +12,7 @@ enum Backend {
     Native(NativeStore),
     Packed(PackedStore),
     Disk(disk::DiskStore),
+    Pilot(pilot::Pilot),
 }
 struct PackedStore {
     index: PackedIndex,
@@ -23,6 +25,34 @@ struct PackedStore {
 }
 
 impl Store {
+    pub fn with_pilot(
+        index_dir: &std::path::Path,
+        values: std::sync::Arc<crate::pilot_values::Values>,
+        rows: u64,
+        slots: u64,
+    ) -> std::io::Result<Self> {
+        Ok(Self(Backend::Pilot(pilot::Pilot::open(
+            index_dir, values, rows, slots,
+        )?)))
+    }
+    fn pilot(&self) -> &pilot::Pilot {
+        let Backend::Pilot(pilot) = &self.0 else {
+            panic!("requires isolated pilot store")
+        };
+        pilot
+    }
+    pub fn pilot_metrics(&self) -> serde_json::Value {
+        self.pilot().metrics()
+    }
+    pub fn pilot_save(&self, file: &std::path::Path) -> std::io::Result<serde_json::Value> {
+        self.pilot().save(file)
+    }
+    pub fn pilot_restore(&self, file: &std::path::Path) -> std::io::Result<serde_json::Value> {
+        self.pilot().read_saved(file, true)
+    }
+    pub fn pilot_verify_saved(&self, file: &std::path::Path) -> std::io::Result<serde_json::Value> {
+        self.pilot().read_saved(file, false)
+    }
     pub fn with_disk(dir: &std::path::Path, expected_rows: usize) -> std::io::Result<Self> {
         Ok(Self(Backend::Disk(disk::DiskStore::new(
             dir,
@@ -49,6 +79,7 @@ impl Store {
     pub fn lookup_raw_key(&self, key: u64) -> Option<Slot> {
         match &self.0 {
             Backend::Disk(s) => s.find(key),
+            Backend::Pilot(s) => s.resolve(key, None).map(|(slot, _)| slot),
             Backend::Packed(s) => s.index.find(key),
             Backend::Native(_) => panic!("V7 raw key lookup requires V7 storage"),
         }
@@ -84,6 +115,9 @@ impl Store {
             Backend::Native(s) => s.lookup(history, bucket),
             Backend::Packed(s) => s.index.find(infoset_key(history, bucket)),
             Backend::Disk(s) => s.find(infoset_key(history, bucket)),
+            Backend::Pilot(s) => s
+                .resolve(infoset_key(history, bucket), None)
+                .map(|(slot, _)| slot),
         }
     }
     pub fn infoset(&self, history: u64, bucket: u32, n: usize, buckets: usize, avg: bool) -> Slot {
@@ -100,7 +134,7 @@ impl Store {
     ) -> Option<Slot> {
         match &self.0 {
             Backend::Native(s) => s.try_infoset(history, bucket, n, buckets, avg),
-            Backend::Packed(_) | Backend::Disk(_) => self
+            Backend::Packed(_) | Backend::Disk(_) | Backend::Pilot(_) => self
                 .try_packed_infoset_status(history, bucket, n, avg)
                 .map(|r| r.0),
         }
@@ -114,6 +148,9 @@ impl Store {
         n: usize,
         avg: bool,
     ) -> Option<(Slot, bool)> {
+        if let Backend::Pilot(s) = &self.0 {
+            return s.resolve(infoset_key(history, bucket), Some((n, avg)));
+        }
         if let Backend::Disk(s) = &self.0 {
             assert!((1..=8).contains(&n));
             let (slot, fresh) = s.get_or_insert(infoset_key(history, bucket), || Slot {
@@ -171,6 +208,7 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => Cells::Native(s.raw(offset, len)),
             Backend::Disk(s) => Cells::Disk(&s.cells, offset as usize, len),
+            Backend::Pilot(s) => Cells::Native(s.cells(offset, len)),
             Backend::Packed(s) => {
                 let start = usize::try_from(offset).expect("offset exceeds address space");
                 assert!(start <= s.capacity && len <= s.capacity - start);
@@ -247,6 +285,7 @@ impl Store {
     pub fn capacity(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.capacity(),
+            Backend::Pilot(s) => s.slot_capacity(),
             Backend::Disk(_) => disk::LIMIT,
             Backend::Packed(s) => s.capacity,
         }
@@ -254,6 +293,7 @@ impl Store {
     pub fn index_capacity(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.index_capacity(),
+            Backend::Pilot(s) => s.index_capacity(),
             Backend::Disk(_) => disk::LIMIT,
             Backend::Packed(s) => s.index.capacity(),
         }
@@ -268,6 +308,7 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => s.infosets(),
             Backend::Disk(s) => s.rows.load(Relaxed),
+            Backend::Pilot(s) => s.rows.load(Relaxed) as usize,
             Backend::Packed(s) => s.rows.load(Relaxed) as usize,
         }
     }
@@ -275,6 +316,7 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => s.used_slots(),
             Backend::Disk(s) => s.used.load(Relaxed),
+            Backend::Pilot(s) => s.used.load(Relaxed),
             Backend::Packed(s) => s.used.load(Relaxed),
         }
     }
@@ -282,23 +324,28 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => s.collisions(),
             Backend::Disk(s) => s.collisions.load(Relaxed),
+            Backend::Pilot(s) => s.collisions.load(Relaxed),
             Backend::Packed(s) => s.collisions.load(Relaxed),
         }
     }
     pub fn is_full(&self) -> bool {
         match &self.0 {
             Backend::Native(s) => s.is_full(),
-            Backend::Disk(_) => false,
+            Backend::Disk(_) | Backend::Pilot(_) => false,
             Backend::Packed(s) => s.full.load(Relaxed),
         }
     }
     pub fn is_packed(&self) -> bool {
-        matches!(self.0, Backend::Packed(_) | Backend::Disk(_))
+        matches!(
+            self.0,
+            Backend::Packed(_) | Backend::Disk(_) | Backend::Pilot(_)
+        )
     }
     pub fn allocated_index_bytes(&self) -> usize {
         match &self.0 {
             Backend::Native(s) => s.index_capacity() * 16,
             Backend::Disk(s) => s.index_bytes(),
+            Backend::Pilot(_) => 0, // excludes shared read-only mapping and hash-map overhead
             Backend::Packed(s) => s.index.allocated_bytes(),
         }
     }
@@ -306,6 +353,7 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => s.capacity() * 4,
             Backend::Disk(s) => s.cells.allocated(),
+            Backend::Pilot(s) => s.allocated_arena_bytes(),
             Backend::Packed(s) => s.cells.allocated_bytes(),
         }
     }
@@ -315,13 +363,16 @@ impl Store {
     pub fn bytes_used(&self) -> u64 {
         match &self.0 {
             Backend::Native(s) => s.bytes_used(),
-            Backend::Packed(_) | Backend::Disk(_) => self.logical_storage_bytes() as u64,
+            Backend::Packed(_) | Backend::Disk(_) | Backend::Pilot(_) => {
+                self.logical_storage_bytes() as u64
+            }
         }
     }
     pub fn entry_at(&self, i: usize) -> Option<(u64, Slot)> {
         match &self.0 {
             Backend::Native(s) => s.entry_at(i),
             Backend::Disk(s) => s.at(i),
+            Backend::Pilot(_) => panic!("short pilot does not scan immutable base"),
             Backend::Packed(s) => s.index.entry_at(i),
         }
     }
@@ -360,6 +411,7 @@ impl Store {
     pub(crate) fn restore_row(&self, key: u64, slot: Slot) -> bool {
         match &self.0 {
             Backend::Disk(s) => s.get_or_insert(key, || slot).1,
+            Backend::Pilot(_) => panic!("use pilot_restore for overlay"),
             Backend::Native(s) => {
                 s.insert_raw(key, slot);
                 true
@@ -378,6 +430,7 @@ impl Store {
     pub fn set_arena_prefix(&self, start: usize, values: &[i32]) {
         match &self.0 {
             Backend::Native(s) => s.set_arena_prefix(start, values),
+            Backend::Pilot(_) => panic!("use pilot_restore for overlay"),
             Backend::Disk(s) => {
                 for (i, &v) in values.iter().enumerate() {
                     s.cells.at(start + i).store(v, Relaxed);
