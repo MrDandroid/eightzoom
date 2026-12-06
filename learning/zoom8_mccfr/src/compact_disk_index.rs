@@ -217,7 +217,7 @@ pub struct CompactIndex {
     dir: PathBuf,
     layout: Layout,
     starts: Vec<u64>,
-    random: Mutex<File>,
+    readers: Vec<Mutex<File>>,
 }
 impl CompactIndex {
     pub fn build(blueprint: &Path, output_new_dir: &Path) -> io::Result<Self> {
@@ -292,6 +292,12 @@ impl CompactIndex {
         Self::open(out)
     }
     pub fn open(dir: &Path) -> io::Result<Self> {
+        Self::open_with_readers(dir, 1)
+    }
+    pub fn open_with_readers(dir: &Path, count: usize) -> io::Result<Self> {
+        if count == 0 {
+            return Err(invalid("at least one file cursor is required"));
+        }
         let mut marker = File::open(dir.join("complete.bin"))?;
         let mut magic = [0; 8];
         marker.read_exact(&mut magic)?;
@@ -317,11 +323,16 @@ impl CompactIndex {
         {
             return Err(invalid("invalid compact index directory offsets"));
         }
+        let mut readers = vec![Mutex::new(random)];
+        for _ in 1..count {
+            // Open independently. Duplicated Windows handles share a seek position.
+            readers.push(Mutex::new(File::open(dir.join("records.bin"))?));
+        }
         Ok(Self {
             dir: dir.into(),
             layout,
             starts,
-            random: Mutex::new(random),
+            readers,
         })
     }
     pub fn rows(&self) -> u64 {
@@ -343,8 +354,8 @@ impl CompactIndex {
         // The common case reads a single prefix range in one I/O. The fallback
         // binary-searches unusually large ranges with bounded scratch space.
         let mut storage = [0u8; LOOKUP_ROWS * 16];
-        let mut file = self
-            .random
+        let cursor = ((key >> 1) ^ (key >> 32)) % self.readers.len() as u64;
+        let mut file = self.readers[cursor as usize]
             .lock()
             .map_err(|_| io::Error::other("index reader lock poisoned"))?;
         while hi - lo > LOOKUP_ROWS as u64 {
@@ -446,6 +457,34 @@ mod tests {
             f.write_all(&(i as i32).to_le_bytes()).unwrap();
         }
         p
+    }
+    #[test]
+    fn independent_reader_cursors_return_the_same_records_under_contention() {
+        let tmp = Temp::new();
+        let rows: Vec<_> = (0..64u64)
+            .map(|i| Row {
+                key: i * 2 + 1,
+                offset: i,
+                actions: 1,
+                average: false,
+            })
+            .collect();
+        let src = fixture(&tmp.0, &rows, 64);
+        let dir = tmp.0.join("index");
+        drop(CompactIndex::build(&src, &dir).unwrap());
+        assert!(CompactIndex::open_with_readers(&dir, 0).is_err());
+        let index = CompactIndex::open_with_readers(&dir, 20).unwrap();
+        std::thread::scope(|scope| {
+            for worker in 0..20 {
+                let (index, rows) = (&index, &rows);
+                scope.spawn(move || {
+                    for turn in 0..128 {
+                        let row = rows[(worker + 17 * turn) % rows.len()];
+                        assert_eq!(index.lookup(row.key).unwrap(), Some(row));
+                    }
+                });
+            }
+        });
     }
     #[test]
     fn preserves_keys_offsets_and_shape_on_reopen_and_export() {
