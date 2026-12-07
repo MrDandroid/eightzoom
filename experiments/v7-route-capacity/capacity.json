@@ -1,0 +1,60 @@
+{
+  "scope": "Capacity for separately learnable semantic routes. No claim about traffic at any fixed iteration, profitable strategy, or a compression ratio.",
+  "new_training_iterations": 0,
+  "config_sha256": "d7ac564c3f90d9c8fd0e2339531c8b95d1770a3d73d8397a6934b063e3b454ef",
+  "witness_sha256": "10510f68b08e59a869fe56c5fd9b1093bddcb3c0f9b0dfafb7d954859c33faae",
+  "count_field": "conservative_prefixes",
+  "server": {
+    "physical_cores": 112,
+    "logical_cpus": 224,
+    "measured_ram_bytes": 1618796544000,
+    "data_disk_provider_bytes": 2173253451776,
+    "data_disk_after_guard_bytes": 2119566360576,
+    "guard_gib": 50
+  },
+  "native_calibration": {
+    "iteration": 2571670,
+    "rows": 492402419,
+    "cells": 1988824579,
+    "actual_primary_bytes": 16818541882,
+    "actual_all_checkpoint_files_bytes": 17315813391,
+    "source_sha256_from_verified_manifest": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695"
+  },
+  "verified_route_lower_bound": 56890835022,
+  "bounds": [
+    {
+      "buckets_per_route": 1,
+      "semantic_rows_at_least": 56890835022,
+      "resident_packed_index_alone_bytes_at_least": 803164729728,
+      "explicit_uncompressed_i32_regrets_only_bytes_at_least": 455126680176,
+      "two_native_primary_files_bytes_at_least": 2958323421192,
+      "two_with_fully_covered_average_u16_payload_bytes_at_least": 3413450101368,
+      "two_with_fully_covered_average_u64_payload_bytes_at_least": 4778830141896,
+      "index_only_exceeds_all_ram": false,
+      "two_native_primaries_exceed_available_data_disk": true
+    },
+    {
+      "buckets_per_route": 200,
+      "semantic_rows_at_least": 11378167004400,
+      "resident_packed_index_alone_bytes_at_least": 160632945944472,
+      "explicit_uncompressed_i32_regrets_only_bytes_at_least": 91025336035200,
+      "two_native_primary_files_bytes_at_least": 591664684228848,
+      "two_with_fully_covered_average_u16_payload_bytes_at_least": 682690020264048,
+      "two_with_fully_covered_average_u64_payload_bytes_at_least": 955766028369648,
+      "index_only_exceeds_all_ram": true,
+      "two_native_primaries_exceed_available_data_disk": true
+    }
+  ],
+  "optimistic_max_two_action_rows": {
+    "resident_index_only_all_ram": 114664755200,
+    "two_native_primaries": 40760891548,
+    "two_with_complete_avg_u16": 35326106008,
+    "two_with_complete_avg_u64": 25232932863
+  },
+  "omissions": [
+    "No reserve deducted from RAM. The index lower bound excludes training values and workers.",
+    "Disk figures count native full generations without physical deduplication. Sidecars, staging, filesystem overhead and live work files are omitted.",
+    "Snapshot averages only enter full-coverage scenarios. Compressed/incremental archives have no assumed ratio.",
+    "The full ordered token sequence defines identity. An accidental hash collision would lose that distinction."
+  ]
+}

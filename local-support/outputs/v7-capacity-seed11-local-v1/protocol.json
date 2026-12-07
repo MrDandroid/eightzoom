@@ -1,0 +1,68 @@
+{
+  "experiment": "V7 seed 11 local capacity run",
+  "frozen_utc": "2026-12-05T20:02:20.738393+00:00",
+  "seeds": [
+    11
+  ],
+  "threads": 20,
+  "order": [
+    "v7-11"
+  ],
+  "jobs": [
+    "v7-11"
+  ],
+  "target_iterations": 300000000,
+  "stages": [
+    6975000,
+    7000000,
+    100000000,
+    100688000,
+    150000000,
+    151032000,
+    300000000
+  ],
+  "schedule_horizon": 100000000,
+  "store_gb": 9.5,
+  "min_available_ram_gib": 4,
+  "min_free_disk_gib": 50,
+  "runtime_store_gb_by_seed": {
+    "11": [
+      9.5,
+      9.5,
+      9.3,
+      8.7,
+      8.7,
+      9.0,
+      9.0
+    ]
+  },
+  "stop": "Per-seed target 300M iterations. No CPU-time cutoff. On exhausted resources or unsafe size, save and stop; no automatic smaller model, larger allocation or incomplete comparison.",
+  "evaluation": {
+    "enabled": false,
+    "opponents": {
+      "11": {
+        "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\11\\150000000\\policy.bin",
+        "seed": 11,
+        "stage": 150000000,
+        "config": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-11\\config.json",
+        "sha256": "bbb0f53ee9c3d212d3a9585209df8b3e138f3daf7b894ccb4582d8a1848a3ab4",
+        "config_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+        "sidecar_sha256": "f8b4c4c20996d94ea8137da6cea93a96a0c197bdc32191f06e2be905eddf9c43",
+        "validated_sha256": "ac5ad5c3ceb1600b3d41d398b397df347d516477e908629cb420e1b469fe4b92"
+      }
+    },
+    "baselines": {
+      "11": {
+        "path": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\exports\\11\\300000000\\policy.bin",
+        "seed": 11,
+        "stage": 300000000,
+        "config": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-11\\config.json",
+        "sha256": "a50ef96b8ef49c98f17c1f32308d6d80b638cedfef767b96ff4c2261638bb4a6",
+        "config_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+        "sidecar_sha256": "12531f31595854e3480d64819a1e3d3b76d6c5d585bfabb0eadec2dd3710dc36",
+        "validated_sha256": "71aeb9b709b7b19dac0feae6c2d4efdcf669dff56569fa53bbb01d5e72781aa0"
+      }
+    }
+  },
+  "run_mode": "seed11_capacity"
+}

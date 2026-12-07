@@ -1,0 +1,120 @@
+{
+  "description": "Structural non-learning probe. No solver/trainer/policy updates, no rewards, no server. At each stage a designated player branches all legal actions; all other players choose uniformly by seeded RNG.",
+  "paired": "Common per-seat random deal and action seeds. SHA six players get the same first six hands and the same five board cards; action paths may diverge as menus/rules differ. V7 six-live control starts by folding two seats with zero chips posted. Each remaining seat is separately designated once.",
+  "limits": "Finite frozen uniform policy; native SHA uses exact pinned medium menu+holdem engine and history index, each condition uses the same native project 169/200 bucket data. Not an evolving policy and not a growth projection. No eight-seat clean counterfactual with other six-seat settings held fixed except the described six-live comparison.",
+  "training_iterations": 0,
+  "seeds": [
+    11,
+    22
+  ],
+  "rows": [
+    {
+      "deck_seed": 11,
+      "profile": "sha_six_100",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 120000,
+      "decision_visits": 5179174,
+      "distinct_native_keys": 3295816,
+      "distinct_route_handbucket": 3295816,
+      "distinct_current_public_key": 1246823
+    },
+    {
+      "deck_seed": 11,
+      "profile": "v7_six_live_100",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 120000,
+      "decision_visits": 3999821,
+      "distinct_native_keys": 2349131,
+      "distinct_route_handbucket": 2349131,
+      "distinct_current_public_key": 800418
+    },
+    {
+      "deck_seed": 11,
+      "profile": "v7_eight_100",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 160000,
+      "decision_visits": 4961827,
+      "distinct_native_keys": 2934663,
+      "distinct_route_handbucket": 2934663,
+      "distinct_current_public_key": 999847
+    },
+    {
+      "deck_seed": 11,
+      "profile": "v7_eight_200",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 160000,
+      "decision_visits": 5177646,
+      "distinct_native_keys": 3165509,
+      "distinct_route_handbucket": 3165509,
+      "distinct_current_public_key": 1215832
+    },
+    {
+      "deck_seed": 11,
+      "profile": "v7_eight_mixed",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 160000,
+      "decision_visits": 6162435,
+      "distinct_native_keys": 5035824,
+      "distinct_route_handbucket": 4522007,
+      "distinct_current_public_key": 3426877
+    },
+    {
+      "deck_seed": 22,
+      "profile": "sha_six_100",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 120000,
+      "decision_visits": 5194362,
+      "distinct_native_keys": 3309051,
+      "distinct_route_handbucket": 3309051,
+      "distinct_current_public_key": 1252580
+    },
+    {
+      "deck_seed": 22,
+      "profile": "v7_six_live_100",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 120000,
+      "decision_visits": 3998965,
+      "distinct_native_keys": 2347821,
+      "distinct_route_handbucket": 2347821,
+      "distinct_current_public_key": 798057
+    },
+    {
+      "deck_seed": 22,
+      "profile": "v7_eight_100",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 160000,
+      "decision_visits": 4950933,
+      "distinct_native_keys": 2925717,
+      "distinct_route_handbucket": 2925717,
+      "distinct_current_public_key": 991362
+    },
+    {
+      "deck_seed": 22,
+      "profile": "v7_eight_200",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 160000,
+      "decision_visits": 5165242,
+      "distinct_native_keys": 3155029,
+      "distinct_route_handbucket": 3155029,
+      "distinct_current_public_key": 1205831
+    },
+    {
+      "deck_seed": 22,
+      "profile": "v7_eight_mixed",
+      "deal_sets": 20000,
+      "fixed_policy_walks": 160000,
+      "decision_visits": 6147007,
+      "distinct_native_keys": 5021565,
+      "distinct_route_handbucket": 4508021,
+      "distinct_current_public_key": 3415247
+    }
+  ],
+  "sha_source": "source-check.json",
+  "receipts": "structural-tree-20k.jsonl",
+  "elapsed": {
+    "wall_seconds": 19.5000682,
+    "profile": "E:/eightzoom/outputs/v7-v6-300m-equal-iterations-v1/profiles/v7-11.json",
+    "no_training": true,
+    "sets_per_mode_per_seed": 20000
+  }
+}

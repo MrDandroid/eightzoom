@@ -1,0 +1,135 @@
+{
+  "scope": "Independent non-training legal-path controls. Four original streams reproduced by matching deal count, visits and current native row counts. Fields changing current raw wager amounts can be abstracted by V7; same role never means identical exact game.",
+  "street_order": [
+    "preflop",
+    "flop",
+    "turn",
+    "river"
+  ],
+  "cells": {
+    "uniform": {
+      "deals": 60000,
+      "visits": 693066,
+      "semantic_path_bucket": 477644,
+      "v7": 533294,
+      "extra": 55650,
+      "extra_as_share_v7": 0.10435144591913653,
+      "extra_as_share_baseline": 0.11650936680875296,
+      "removable_if_only_omitted": {
+        "stack_depth_spr": 29808,
+        "gross_eligible_price": 3404,
+        "current_role_menu": 5918,
+        "other": 0
+      },
+      "by_street_extra": [
+        55650,
+        0,
+        0,
+        0
+      ],
+      "observed_split_base_groups": 33190,
+      "menu_identity_conflicts": 15626,
+      "different_count": 14072,
+      "same_count_different_roles": 1554,
+      "attribution_averaged_over_all_orders": {
+        "stack_depth_spr": 37197.333333333336,
+        "gross_eligible_price": 6419.833333333333,
+        "current_role_menu": 12032.833333333334,
+        "other": 0.0
+      }
+    },
+    "passive": {
+      "deals": 60000,
+      "visits": 1417310,
+      "semantic_path_bucket": 1030937,
+      "v7": 1103898,
+      "extra": 72961,
+      "extra_as_share_v7": 0.06609396882683001,
+      "extra_as_share_baseline": 0.07077154084100193,
+      "removable_if_only_omitted": {
+        "stack_depth_spr": 47291,
+        "gross_eligible_price": 1473,
+        "current_role_menu": 6608,
+        "other": 0
+      },
+      "by_street_extra": [
+        67152,
+        5532,
+        276,
+        1
+      ],
+      "observed_split_base_groups": 46888,
+      "menu_identity_conflicts": 19648,
+      "different_count": 19008,
+      "same_count_different_roles": 640,
+      "attribution_averaged_over_all_orders": {
+        "stack_depth_spr": 55607.833333333336,
+        "gross_eligible_price": 2813.8333333333335,
+        "current_role_menu": 14539.333333333334,
+        "other": 0.0
+      }
+    },
+    "fixed-uniform": {
+      "deals": 60000,
+      "visits": 652203,
+      "semantic_path_bucket": 406181,
+      "v7": 406181,
+      "extra": 0,
+      "extra_as_share_v7": 0.0,
+      "extra_as_share_baseline": 0.0,
+      "removable_if_only_omitted": {
+        "stack_depth_spr": 0,
+        "gross_eligible_price": 0,
+        "current_role_menu": 0,
+        "other": 0
+      },
+      "by_street_extra": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "observed_split_base_groups": 0,
+      "menu_identity_conflicts": 0,
+      "different_count": 0,
+      "same_count_different_roles": 0,
+      "attribution_averaged_over_all_orders": {
+        "stack_depth_spr": 0.0,
+        "gross_eligible_price": 0.0,
+        "current_role_menu": 0.0,
+        "other": 0.0
+      }
+    },
+    "fixed-passive": {
+      "deals": 60000,
+      "visits": 1227967,
+      "semantic_path_bucket": 823579,
+      "v7": 823579,
+      "extra": 0,
+      "extra_as_share_v7": 0.0,
+      "extra_as_share_baseline": 0.0,
+      "removable_if_only_omitted": {
+        "stack_depth_spr": 0,
+        "gross_eligible_price": 0,
+        "current_role_menu": 0,
+        "other": 0
+      },
+      "by_street_extra": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "observed_split_base_groups": 0,
+      "menu_identity_conflicts": 0,
+      "different_count": 0,
+      "same_count_different_roles": 0,
+      "attribution_averaged_over_all_orders": {
+        "stack_depth_spr": 0.0,
+        "gross_eligible_price": 0.0,
+        "current_role_menu": 0.0,
+        "other": 0.0
+      }
+    }
+  }
+}

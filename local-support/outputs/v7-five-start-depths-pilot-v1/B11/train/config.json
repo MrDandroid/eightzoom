@@ -1,0 +1,114 @@
+{
+  "format": "zoom8-mixed-depth-v7",
+  "game": {
+    "players": 8,
+    "stacks": [
+      10000,
+      10000,
+      10000,
+      10000,
+      10000,
+      10000,
+      10000,
+      10000
+    ],
+    "sb": 100,
+    "bb": 200,
+    "rake_bps": 500,
+    "cap_bb": 5,
+    "rake_preflop": false
+  },
+  "sizing": {
+    "max_raises": [
+      3,
+      255,
+      255,
+      255
+    ],
+    "fractions": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "formal_menu": {
+      "preflop_open_pot_after_call_pct": [
+        50,
+        75,
+        100,
+        150
+      ],
+      "preflop_three_bet_pct": [
+        50,
+        100,
+        150
+      ],
+      "postflop_first_bet_pct": [
+        33,
+        50,
+        75,
+        120
+      ]
+    }
+  },
+  "seed": 11,
+  "planned_iterations": 115200,
+  "threads": 20,
+  "memory_gb": 9.5,
+  "schedule": {
+    "discount_interval": 96,
+    "lcfr_until": 4114,
+    "prune_after": 1986,
+    "prune_prob": 0.95,
+    "prune_threshold": -300000000,
+    "strategy_interval": 10000,
+    "avg_after": 8000
+  },
+  "snapshot_every": 2000,
+  "batch_size": 256,
+  "buckets": "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\buckets",
+  "bucket_hashes": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "checkpoint_every": 0,
+  "checkpoint_seconds": 21600,
+  "mixed_depth": {
+    "ante_ticks": 0,
+    "averaging": "base preflop sampled own-action counts take priority; where all base counts are zero use sampled all-opponent-action supplementary counts on existing rows; otherwise export zero; postflop fold schedule unchanged",
+    "bb_ticks": 200,
+    "game_stacks": "placeholder lower endpoints; iteration_root always supplies all eight realized stacks",
+    "heldout_start_ticks": [
+      15000,
+      36000,
+      52000
+    ],
+    "information": "imperfect recall; no eight-player equilibrium guarantee",
+    "live_utg_straddle_ticks": 400,
+    "max_ticks": 60000,
+    "min_ticks": 10000,
+    "paired_deals": "per-seed-absolute-iteration-traverser-purpose-v1",
+    "preflop_fill": "sampled-empty-only-v1",
+    "rake_bps": 500,
+    "rake_cap_bb": 5,
+    "rake_preflop": false,
+    "representation": "v6-public-state-and-ordered-abstract-actions-v7",
+    "root": "one sampled eight-seat layout per absolute iteration, shared by every traversal and preflop averaging pass in that iteration",
+    "sampler": "v7-paired-five-depths-50-100-150-220-300bb-v1",
+    "sb_ticks": 100,
+    "tick_chip": 0.01,
+    "uniform_seat_start_ticks": [
+      10000,
+      20000,
+      30000,
+      44000,
+      60000
+    ]
+  }
+}

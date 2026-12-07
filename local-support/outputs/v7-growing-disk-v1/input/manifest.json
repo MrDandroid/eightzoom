@@ -1,0 +1,129 @@
+{
+  "schema": "seed11-growing-row-io-1",
+  "visits": 1000000,
+  "distinct": 606226,
+  "workers": 20,
+  "counts": [
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000,
+    50000
+  ],
+  "seed": 760237,
+  "source": "E:\\eightzoom\\outputs\\v7-capacity-seed11-local-v1\\jobs\\v7-11\\run-100000000\\checkpoint-760237",
+  "checkpoint_sha256": "42e8a7eee1f86abb36167c769099e30d32a1ddaa8ef054cebbce03b237a54b2b",
+  "street_stats_sha256": "fb3be5332a40d6e71d984f8757effd475a1a431f272b7fa2585af73ed29783c5",
+  "delta_events": 210913,
+  "source_street_counts": {
+    "preflop": {
+      "new_rows": 100078885,
+      "repeat_rows": 13105628,
+      "repeat_visits": 92706877,
+      "updated_rows": 17854778,
+      "seen_once": 86973257
+    },
+    "flop": {
+      "new_rows": 26150796,
+      "repeat_rows": 291823,
+      "repeat_visits": 369795,
+      "updated_rows": 6121076,
+      "seen_once": 25858973
+    },
+    "turn": {
+      "new_rows": 10998064,
+      "repeat_rows": 59807,
+      "repeat_visits": 70543,
+      "updated_rows": 3348234,
+      "seen_once": 10938257
+    },
+    "river": {
+      "new_rows": 6198311,
+      "repeat_rows": 13520,
+      "repeat_visits": 15072,
+      "updated_rows": 1977183,
+      "seen_once": 6184791
+    }
+  },
+  "street_counts": {
+    "preflop": {
+      "new_rows": 423008,
+      "repeat_visits": 391849,
+      "repeat_rows": 55394,
+      "updated_rows": 75468,
+      "seen_once": 367614
+    },
+    "flop": {
+      "new_rows": 110533,
+      "repeat_visits": 1563,
+      "repeat_rows": 1233,
+      "updated_rows": 25872,
+      "seen_once": 109300
+    },
+    "turn": {
+      "new_rows": 46486,
+      "repeat_visits": 298,
+      "repeat_rows": 253,
+      "updated_rows": 14152,
+      "seen_once": 46233
+    },
+    "river": {
+      "new_rows": 26199,
+      "repeat_visits": 64,
+      "repeat_rows": 57,
+      "updated_rows": 8357,
+      "seen_once": 26142
+    }
+  },
+  "cross_worker_distinct_keys": 56243,
+  "generated_serial_revisit_gap": {
+    "0.1": 715,
+    "0.5": 6089,
+    "0.9": 281126,
+    "0.99": 653289
+  },
+  "worker_sha256": [
+    "c3e83707ab51d69ae16db9bab7bb39fcc6ed4dc1c7dba3707fd065484f21b41c",
+    "d0049868fa29864355c2307cde4c864e10e8fc186c20560f384442deb4b9b1d4",
+    "76ec1b847757bb1bd7d6dc2af74c75d1f6e4122856efecca81271ebbf933fb0f",
+    "e146c2370178ffdbf85d59416dd93398f0563fa75d9a227450a01a016c935a85",
+    "676cdca7d1b2cc554833069401abc08b9bc65692d57d3d17c988a033942e5dec",
+    "67e6c5aa45a64d7c7fe25ff69efb484fcb12a6fc7abdde9c14399bf2cae426b9",
+    "3a7021f8f00f758bce5a2ae05af760092b639d106aa0f18ca35745f121692063",
+    "1e80912f5c4346af6be23d88f789276fb2e3d1ea1391a89726ff07bce0cfb860",
+    "c51f3c355698ee000cb18e21178ad36f1daf5affe3c97bc35aff12e3215153a7",
+    "f31fa899540db57ebe2ce705017ae0d761352d83cc9e00798d5d78b53925da15",
+    "b0f4ea6070de99ae796577447d0cb9820c74ddac9cef15778241c0a5891e3dd9",
+    "676455bbfe18d5391e1cb1b47223dccfbc1b5b44319626d676a579050c94a21a",
+    "cf5999e77212fd5fa199b416332698280d2e09051801a007b5fdab38ea2b748e",
+    "a01f85a3cdd4d5d9087f71a472f58389aa2cfa9b02f356cbfb922194c0816017",
+    "514a0775d2aa06acfceef728eca4133d4491e3ff1576494c4482190ac946a722",
+    "29dada4664e8ff4099651afca4623c359828e2170765c891988915f71306aa04",
+    "2e126c748fa030200fb45d7bddf8d95124660ed632fb4011fd33223154dbcff7",
+    "972af183e5b19334027e4767a31196ad39f004eb4a2af5b5b4013a71ec63b803",
+    "e63a3bd3ea08935d31707e1143d06b5aac2c35913ab3a065b360ae23949f9743",
+    "4fdb0b99d0883b3d37c4711f333041d795ff7e86888b9837084415f8d7ea414c"
+  ],
+  "limits": [
+    "Actual checkpoint keys, action counts, preflop flag and repeated/updated flags.",
+    "Postflop street of a hashed row is not stored; assigned to match per-street totals.",
+    "One million scaled visits by default. Chronology, frequency per repeated key, counter update timing and worker ownership reconstructed; no hand history or training.",
+    "Start all counters at zero. For flagged changed rows first mutation uses the largest absolute trained regret (nonzero substitute for final zero); additional visits move that same cell by one in the same direction. Other cells stay zero.",
+    "Generated serial gaps assume round-robin worker execution; OS interleaving varies."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "source": "E:\\eightzoom\\outputs\\v7-live-storage-acceptance\\legal-layout-test-only.bin",
+  "source_sha256": "8237ef4624d3212ff99a0ba8fd50a7854a453e4e7eda7b56330b9483da59ca93",
+  "phases": [
+    [
+      "hot",
+      20000,
+      301927
+    ],
+    [
+      "mixed",
+      20000,
+      307014
+    ],
+    [
+      "uniform",
+      20000,
+      312101
+    ],
+    [
+      "uniform",
+      20000,
+      317188
+    ],
+    [
+      "mixed",
+      20000,
+      322275
+    ],
+    [
+      "hot",
+      20000,
+      327362
+    ]
+  ],
+  "cache_rows": 16384,
+  "sqlite_cache_kib_per_shard": 256,
+  "threads": 20,
+  "sqlite": "3.53.1",
+  "python": "3.12.16 (main, Oct 26 2026, 14:10:56) [MSC v.1944 64 bit (AMD64)]",
+  "min_os_free_GiB": 4,
+  "min_disk_free_GiB": 50,
+  "method": "One existing record, one signed counter update per operation. No self-play, OS cache eviction or paid services."
+}

@@ -1,0 +1,343 @@
+{
+  "experiment": "V7 vs frozen V6 at equal 300M iterations, local V1",
+  "frozen_utc": "2026-12-05T17:57:53.927105+00:00",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "threads": 20,
+  "order": [
+    "v7-11",
+    "v7-22",
+    "v7-33"
+  ],
+  "jobs": [
+    "v7-11",
+    "v7-22",
+    "v7-33"
+  ],
+  "target_iterations": 300000000,
+  "stages": [
+    6975000,
+    7000000,
+    100000000,
+    100688000,
+    150000000,
+    151032000,
+    300000000
+  ],
+  "schedule_horizon": 100000000,
+  "store_gb": 9.5,
+  "min_available_ram_gib": 4,
+  "min_free_disk_gib": 50,
+  "runtime_store_gb_by_seed": {
+    "11": [
+      9.5,
+      9.5,
+      9.3,
+      8.7,
+      8.7,
+      9.0,
+      9.0
+    ],
+    "22": [
+      9.5,
+      9.5,
+      9.3,
+      8.8,
+      8.8,
+      9.0,
+      9.0
+    ],
+    "33": [
+      9.5,
+      9.5,
+      9.3,
+      9.0,
+      9.1,
+      9.0,
+      9.0
+    ]
+  },
+  "stop": "Per-seed target 300M iterations. No CPU-time cutoff. On exhausted resources or unsafe size, save and stop; no automatic smaller model, larger allocation or incomplete comparison.",
+  "evaluation": {
+    "deck_seed": 9052537759656073541,
+    "clusters": 131072,
+    "threads": 4,
+    "tail_margin_bb": 0.5,
+    "practical_bb100": 3,
+    "minimum_positive_seeds": 2,
+    "opponents": {
+      "11": {
+        "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\11\\150000000\\policy.bin",
+        "seed": 11,
+        "stage": 150000000,
+        "config": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-11\\config.json",
+        "sha256": "bbb0f53ee9c3d212d3a9585209df8b3e138f3daf7b894ccb4582d8a1848a3ab4",
+        "config_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+        "sidecar_sha256": "f8b4c4c20996d94ea8137da6cea93a96a0c197bdc32191f06e2be905eddf9c43",
+        "validated_sha256": "ac5ad5c3ceb1600b3d41d398b397df347d516477e908629cb420e1b469fe4b92"
+      },
+      "22": {
+        "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\22\\150000000\\policy.bin",
+        "seed": 22,
+        "stage": 150000000,
+        "config": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-22\\config.json",
+        "sha256": "37b0ac8af880f36d0c9b4f12d153c83088caf239561ee2c5e00ba5612d006c99",
+        "config_sha256": "a06ee8ae13fbab5fd7e6c81c762bc48de1acdc516afc667b4b7efc9c1c1d29c8",
+        "sidecar_sha256": "c78091c88c05f5ea099d83b8458db9fb62354143d91d3620ac7076f22215884d",
+        "validated_sha256": "f005a9afa27166e9de780e051ce4a324dcb827c400286f127557932793553e52"
+      },
+      "33": {
+        "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\33\\150000000\\policy.bin",
+        "seed": 33,
+        "stage": 150000000,
+        "config": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-33\\config.json",
+        "sha256": "d242d41c3099f3c91d1353684c358d094be42a44fce89719db3cef425ac5ee4d",
+        "config_sha256": "31ccd8add1eedb1e383e5f781dd4a16a53a9de073441d513556b3140b4021bea",
+        "sidecar_sha256": "d0565ebecc86d3a7d871ff1d71dc82592b3f1bb5eb4293646dbd3651a76bfaa4",
+        "validated_sha256": "4ed27a70882559d9fdb4ba64d1141127a7164551a2e33b3cf4fb08beddc2543b"
+      }
+    },
+    "executable": "bin/history_match.exe",
+    "design": "Each hero separately faces seven seats from the other two frozen V6-150M seeds. Same new decks, seat rotation, stacks, actions' random variates, both 4:3 and 3:4 lineups. Full hands at eight seats, 5% rake capped at 5 original BB, no flop no drop. Equal weights. Each base-deal cluster includes every seed, seat and arm.",
+    "endpoints": "V7 minus V6 full-hand after-rake BB/100 and worst 10% mean net BB/hand (fractional mass at ties). Two-sided 95% paired deck-cluster intervals; tail via paired expected-shortfall influence. Negative tail change means more loss.",
+    "decision": "Net gain lower95>0 and >=2 of 3 positive seeds establishes recurrent gain; flag >=+3 BB/100 separately. Tail lower95>-0.5 BB/hand passes noninferiority; a negative upper95 establishes harm, even when small. Single unviewed assessment after three validated 300M V7 exports versus frozen 300M V6 heroes. No reward judgment on an incomplete run.",
+    "baselines": {
+      "11": {
+        "path": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\exports\\11\\300000000\\policy.bin",
+        "seed": 11,
+        "stage": 300000000,
+        "config": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-11\\config.json",
+        "sha256": "a50ef96b8ef49c98f17c1f32308d6d80b638cedfef767b96ff4c2261638bb4a6",
+        "config_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+        "sidecar_sha256": "12531f31595854e3480d64819a1e3d3b76d6c5d585bfabb0eadec2dd3710dc36",
+        "validated_sha256": "71aeb9b709b7b19dac0feae6c2d4efdcf669dff56569fa53bbb01d5e72781aa0"
+      },
+      "22": {
+        "path": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\exports\\22\\300000000\\policy.bin",
+        "seed": 22,
+        "stage": 300000000,
+        "config": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-22\\config.json",
+        "sha256": "b2c48d15d8dcb42597b6fb0a24e2e893a23a4ec81e0eae698271765f895ca598",
+        "config_sha256": "a06ee8ae13fbab5fd7e6c81c762bc48de1acdc516afc667b4b7efc9c1c1d29c8",
+        "sidecar_sha256": "7548820d23a6f2b988cc1c5b7aa7dce213523b645009b3bdc7dd4892e55c097e",
+        "validated_sha256": "8a93edf2bc7d06d81f4877750c68f865469978787d28712ebec7ba152970b2a5"
+      },
+      "33": {
+        "path": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\exports\\33\\300000000\\policy.bin",
+        "seed": 33,
+        "stage": 300000000,
+        "config": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-33\\config.json",
+        "sha256": "4a87515b285a78894ae8d6b8beb4ee03ccc4ef6743921c10c53c29c967b986ad",
+        "config_sha256": "31ccd8add1eedb1e383e5f781dd4a16a53a9de073441d513556b3140b4021bea",
+        "sidecar_sha256": "00698ce6307dd327abcdad37427bab1555f526cc41c60e842df284d4bd11c71f",
+        "validated_sha256": "46f5b5ee1d5d5f28c417f7ea477ae7962c7d21ca0641fec0e80e916432ae25e0"
+      }
+    },
+    "baseline_timing": {
+      "11": {
+        "steps": [
+          {
+            "from_iteration": 0,
+            "to_iteration": 6975000,
+            "wall_seconds": 638.1089999999967,
+            "cpu_seconds": 12128.546875,
+            "source": "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\experiments\\generated\\v6-local-pilot-700w-seed11\\seed-11\\session-605605732000.json",
+            "source_sha256": "508b3773f3d966c0145ab038cb618dddb3c6d232471f625b1d3ef1c46be7a95f"
+          },
+          {
+            "from_iteration": 6975000,
+            "to_iteration": 7000000,
+            "wall_seconds": 5.4689999999827705,
+            "cpu_seconds": 65.03125,
+            "source": "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\experiments\\generated\\v6-local-pilot-700w-seed11\\seed-11\\session-fdde50a5a1c0.json",
+            "source_sha256": "dc5cccffe79b9ed4533f81e9a4edaf918b7ad46349dc5505daa4807779065bdd"
+          },
+          {
+            "from_iteration": 7000000,
+            "to_iteration": 100000000,
+            "wall_seconds": 8992.516000000003,
+            "cpu_seconds": 123881.703125,
+            "source": "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\experiments\\generated\\zoom8-mixed-v6-desktop\\run-1\\seed-11\\session-231aad031c19.json",
+            "source_sha256": "343c88a35cb65465ef7cbfaa44be7164506f51431e83f1b565fc76619ef23e91"
+          },
+          {
+            "from_iteration": 100000000,
+            "to_iteration": 100688000,
+            "wall_seconds": 56.078,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-11\\native-1796454731935989600.json",
+            "source_sha256": "c485ce37cb8549f2ce0077cccd6a2a7374a396e012f9b1f4655641d271296695",
+            "log_sha256": "fe67419ff64ed35a6f1f09c0036d727462a10445520ba31c69527dd5d39febf2"
+          },
+          {
+            "from_iteration": 100688000,
+            "to_iteration": 150000000,
+            "wall_seconds": 3547.422,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-11\\native-1796454789217982000.json",
+            "source_sha256": "ade28afb3d3db8486a55ff3352f2c39edadbdb2f6fb4758d9c83e035c1e8a681",
+            "log_sha256": "7381f936b6c992c92611908b4bb5030b60194c2a3669ea75742236cf6fe85c5a"
+          },
+          {
+            "from_iteration": 150000000,
+            "to_iteration": 151032000,
+            "wall_seconds": 70.437,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-11\\native-1796467123279614900.json",
+            "source_sha256": "789433b96fc6ea1a0aced97b09a43cb24d61aa4fe90c70b8139d05432033aa07",
+            "log_sha256": "665049db64345fce9c95f10981e551420cb6e517c24f07b8749caa34461542f3"
+          },
+          {
+            "from_iteration": 151032000,
+            "to_iteration": 300000000,
+            "wall_seconds": 7658.797,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-11\\native-1796467194582365900.json",
+            "source_sha256": "bb4c1a46bbcc92c4395ac23dfecffac0b267356642c0af9fae7da11afddfa98f",
+            "log_sha256": "bcc06a1bf9ba44d52e997955e689817660edb730a03b5106f7d69272a09f4e8a"
+          }
+        ],
+        "wall_seconds": 20968.827999999983,
+        "recorded_cpu_seconds": 136075.28125,
+        "cpu_seconds": null
+      },
+      "22": {
+        "steps": [
+          {
+            "from_iteration": 0,
+            "to_iteration": 6975000,
+            "wall_seconds": 661.734999999986,
+            "cpu_seconds": 12599.218749999998,
+            "source": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-22\\session-9d35d41f5d9f.json",
+            "source_sha256": "216d29f8dd862d6cd3e9e65347581dbe32a679645d6179440cf48e7f42ead20e"
+          },
+          {
+            "from_iteration": 6975000,
+            "to_iteration": 7000000,
+            "wall_seconds": 5.14000000001397,
+            "cpu_seconds": 56.828125,
+            "source": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-22\\session-dd267eb9644c.json",
+            "source_sha256": "37b25448dbfe1e6c88164a926536d4dadb41435447b863779e0d76c090444e73"
+          },
+          {
+            "from_iteration": 7000000,
+            "to_iteration": 100000000,
+            "wall_seconds": 9220.016000000003,
+            "cpu_seconds": 130030.515625,
+            "source": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-22\\session-c02369e14add.json",
+            "source_sha256": "e9e43ddb42a4e85f992fc26f91efd1831ae3730db33848ec554ed9ab4346efd8"
+          },
+          {
+            "from_iteration": 100000000,
+            "to_iteration": 100688000,
+            "wall_seconds": 50.031,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-22\\native-1796458337509268900.json",
+            "source_sha256": "c180660505dacea2a68ae69c9f57e98c7dca93a186d809bc4ffbc890d95f92a0",
+            "log_sha256": "28a86395c209495e757ff748d9696ad3bac2f3d4cef5e888fc213fc5dd688662"
+          },
+          {
+            "from_iteration": 100688000,
+            "to_iteration": 150000000,
+            "wall_seconds": 3661.203,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-22\\native-1796458388393241000.json",
+            "source_sha256": "9a8bedcd52cf0b495fc3d06d7f4757e5aabb60d56604ae2d3b0c4cfe1acccc5a",
+            "log_sha256": "d0864a852ff13c348a73e98dc05465544c517e9c7fb56269d8b200f64d5ebbfb"
+          },
+          {
+            "from_iteration": 150000000,
+            "to_iteration": 151032000,
+            "wall_seconds": 64.781,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-22\\native-1796474854244995300.json",
+            "source_sha256": "3a359b7eb647ba895c88dfa564d789fa2a0fe627321e14e8364dacb5418058ba",
+            "log_sha256": "f19c3119c10f4bbf0502eab373d41e241cfaf7f7d07f7fd563ae50c8cfa8d1e1"
+          },
+          {
+            "from_iteration": 151032000,
+            "to_iteration": 300000000,
+            "wall_seconds": 7742.984,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-22\\native-1796474919868950800.json",
+            "source_sha256": "06fad630e2f20101d3b6d85893d1e1313f3b9498c491c806c7638e7a276af71e",
+            "log_sha256": "270c24b8f515fe2a0873f07cd6d457836638b3e1cd71f31f2737743dfd718cde"
+          }
+        ],
+        "wall_seconds": 21405.890000000003,
+        "recorded_cpu_seconds": 142686.5625,
+        "cpu_seconds": null
+      },
+      "33": {
+        "steps": [
+          {
+            "from_iteration": 0,
+            "to_iteration": 6975000,
+            "wall_seconds": 646.655999999959,
+            "cpu_seconds": 12329.265625,
+            "source": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-33\\session-7441e7b34bd5.json",
+            "source_sha256": "c6f4ab145fe1fb37be5656c9f7a0820a7320e02fa44d870b44101afd35c1c842"
+          },
+          {
+            "from_iteration": 6975000,
+            "to_iteration": 7000000,
+            "wall_seconds": 4.85999999998603,
+            "cpu_seconds": 61.421875,
+            "source": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-33\\session-4c2d296556f1.json",
+            "source_sha256": "a400577ac05dc6cf7d4b87ce9b3a1638699c7171e0d76d4232656cb7a505d767"
+          },
+          {
+            "from_iteration": 7000000,
+            "to_iteration": 100000000,
+            "wall_seconds": 8158.608999999997,
+            "cpu_seconds": 110093.75,
+            "source": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-33\\session-4436c7d4eb85.json",
+            "source_sha256": "9552c6e50722db0ae7439903154562daf64e42abae3e3910f4b65c865c59d062"
+          },
+          {
+            "from_iteration": 100000000,
+            "to_iteration": 100688000,
+            "wall_seconds": 48.828,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-33\\native-1796462050452433600.json",
+            "source_sha256": "281a94d32d1ac1f373b4b6d00a617a17da6e1f18c0ec96aa34b655b6e0153424",
+            "log_sha256": "0d9822a47727338c81f0ddd703fd5d9419f8ad5f2367b6de708cbab1018414f3"
+          },
+          {
+            "from_iteration": 100688000,
+            "to_iteration": 150000000,
+            "wall_seconds": 3285.641,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-33\\native-1796462100130767600.json",
+            "source_sha256": "aada23a13bceb8638b7fdbae0b7fb90657953fe39a3a79a05f55b3aff2ed1f7d",
+            "log_sha256": "1072fc365e77bc27d32156527b99fe677480722617eef3a2792632fc766e290b"
+          },
+          {
+            "from_iteration": 150000000,
+            "to_iteration": 151032000,
+            "wall_seconds": 68.938,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-33\\native-1796482663717114300.json",
+            "source_sha256": "58203a68fe2bc9f1ca15eb4fd6f8bfca89b7947bb54a2865708735c17cc04a20",
+            "log_sha256": "41b3f45774cc323a40b61a9fc19b9a9d17840af64c95b2ca10d793ec74972641"
+          },
+          {
+            "from_iteration": 151032000,
+            "to_iteration": 300000000,
+            "wall_seconds": 8692.734,
+            "cpu_seconds": null,
+            "source": "E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-33\\native-1796482733524131400.json",
+            "source_sha256": "96b6c5a533001a9081d7cf64ff9d90a0e4cb2f238d47a0ef8784ae8f5de3e5ec",
+            "log_sha256": "4f22ff0dc68dc1a63473bd959f85aad84bbfb4e250ff2af4b85cb2cfe01727f1"
+          }
+        ],
+        "wall_seconds": 20906.26599999994,
+        "recorded_cpu_seconds": 122484.4375,
+        "cpu_seconds": null
+      }
+    }
+  }
+}

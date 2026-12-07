@@ -1,0 +1,127 @@
+{
+  "training_iterations": 0,
+  "source_hash": "8237ef4624d3212ff99a0ba8fd50a7854a453e4e7eda7b56330b9483da59ca93",
+  "operating_system": "Windows",
+  "small_fixture": {
+    "rows": 533294,
+    "rates": {
+      "hot": {
+        "updates_per_second": [
+          375097.6777647011,
+          379584.1788196627
+        ],
+        "durable_updates_per_second": [
+          166377.8347438091,
+          158904.56910807837
+        ],
+        "median_durable_updates_per_second": 162641.20192594372,
+        "hit_fraction": [
+          0.9480075,
+          0.9489725
+        ]
+      },
+      "mixed": {
+        "updates_per_second": [
+          65070.154166267625,
+          66369.83201737009
+        ],
+        "durable_updates_per_second": [
+          51767.41928649983,
+          53891.69440033676
+        ],
+        "median_durable_updates_per_second": 52829.55684341829,
+        "hit_fraction": [
+          0.512185,
+          0.5117225
+        ]
+      },
+      "uniform": {
+        "updates_per_second": [
+          34881.11752116819,
+          34853.883068131276
+        ],
+        "durable_updates_per_second": [
+          31115.981280816253,
+          30878.198983399132
+        ],
+        "median_durable_updates_per_second": 30997.090132107693,
+        "hit_fraction": [
+          0.02977,
+          0.0302475
+        ]
+      }
+    },
+    "verification": {
+      "rows_checked": 533294,
+      "cells_checked": 2941505,
+      "updates_verified": 2400000
+    },
+    "update_peak_working_set_bytes": 56614912,
+    "verifier_peak_working_set_bytes": 139669504
+  },
+  "legal_paths": {
+    "updates": 693066,
+    "rows": 533294,
+    "cells": 2941505,
+    "update_rate": 38017.30223722418,
+    "durable_rate": 35020.288459075346,
+    "hit_fraction": 0.11727454528140177,
+    "peak_working_set_bytes": 52670464
+  },
+  "generated_scale": {
+    "rows": 100000000,
+    "real_v7_keys": false,
+    "storage_description": "100M distinct storage-test keys; historical V7 row shapes and borrowed V6 counter payloads",
+    "db_allocated_bytes": 7768629248,
+    "bytes_per_row": 77.68629248,
+    "initial_closed_bytes": 7768629248,
+    "sampled_builder_peak_disk_bytes": 7788109824,
+    "load_process_peak_working_set_bytes": 429920256,
+    "update_process_peak_working_set_bytes": 38813696,
+    "update_rate": 33377.70119873179,
+    "durable_rate": 3218.4460523672833,
+    "save_seconds": 56.14976599998772,
+    "verification": {
+      "rows": 100000000,
+      "touched_rows": 199811,
+      "updates": 200000,
+      "untouched_controls": 20480,
+      "counters_on_checked_rows": 1217116
+    }
+  },
+  "capacity": {
+    "target_iterations_per_seed": 300000000,
+    "iterations_observed": 825261,
+    "known_distinct_rows": 154513180,
+    "last_measured_growth": 185.03048036710038,
+    "E_free_bytes_after_pilot": 889617858560,
+    "E_reserve_bytes": 53687091200,
+    "space_for_runs_bytes": 835930767360,
+    "mean_rows_limit": {
+      "1": {
+        "max_rows_per_seed": 10760338029.713629,
+        "max_mean_new_rows_per_remaining_iteration": 35.45026857937237
+      },
+      "3": {
+        "max_rows_per_seed": 3586779343.237877,
+        "max_mean_new_rows_per_remaining_iteration": 11.472446419474863
+      }
+    },
+    "last_observed_rate_scenario_single_seed_bytes": 4312440585134.0776,
+    "excludes": [
+      "exports",
+      "additional checkpoint copies",
+      "other training state",
+      "future changes to row size and growth"
+    ]
+  },
+  "conclusion": "Do not start a 300M local training run on current evidence; no training or server rental occurred.",
+  "files": [
+    "E:\\eightzoom\\outputs\\v7-disk-storage-replay-v1\\summary.json",
+    "E:\\eightzoom\\outputs\\v7-disk-storage-legal-replay-v1\\summary.json",
+    "E:\\eightzoom\\outputs\\v7-disk-storage-scale-v1\\build.json",
+    "E:\\eightzoom\\outputs\\v7-disk-storage-scale-v1\\replay.json",
+    "E:\\eightzoom\\outputs\\v7-disk-storage-scale-v1\\verification.json",
+    "E:\\eightzoom\\outputs\\v7-memory-study-readonly\\capacity-estimate.json"
+  ]
+}

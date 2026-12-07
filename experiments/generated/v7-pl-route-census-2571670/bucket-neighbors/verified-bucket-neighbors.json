@@ -1,0 +1,58 @@
+{
+  "rows": 492402419,
+  "cells": 1988824579,
+  "flag_order": [
+    "once_no_update",
+    "repeat_no_update",
+    "once_updated",
+    "repeat_updated"
+  ],
+  "postflop_flags": [
+    139309745,
+    3601241,
+    54832206,
+    2100514
+  ],
+  "preflop_flags": [
+    195450705,
+    35601522,
+    48354738,
+    13151748
+  ],
+  "bucket_pair_differences": 19900,
+  "postflop_singletons": {
+    "population": 194141951,
+    "sample": 4096,
+    "compatible_bucket_sibling": 1721,
+    "no_possible_bucket_sibling": 2375,
+    "negative_control_hits": 0,
+    "no_candidate_fraction": 0.579833984375,
+    "wilson95_no_candidate_fraction": [
+      0.5646503050561019,
+      0.5948680584144995
+    ]
+  },
+  "postflop_repeaters": {
+    "population": 5701755,
+    "sample": 1024,
+    "compatible_bucket_sibling": 1014,
+    "no_possible_bucket_sibling": 10,
+    "negative_control_hits": 0,
+    "no_candidate_fraction": 0.009765625,
+    "wilson95_no_candidate_fraction": [
+      0.005313035304722443,
+      0.01788262256263864
+    ]
+  },
+  "source_checkpoint_sha256": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "source_sidecar_sha256": "d1c23beae6331f83e0357fd03026606966eb540211a5f869ebc9d9c3d794eb86",
+  "audit_src_sha256": "2492ac661e20c70ef1fe0977f349d68089c5701ae0c9445fab46e4667daf434c",
+  "binary_sha256": "8661d116066e5593bc5ada7ca2bb938e2e8833775902fd86bd96521466a98f2c",
+  "audit_wall_seconds": 33.98499999998603,
+  "checking_sha_seconds": 44.25,
+  "peak_working_set_bytes": 5334663168,
+  "peak_private_bytes": 5341364224,
+  "minimum_available_system_memory_bytes": 20604833792,
+  "note": "Stratified deterministic reservoir sampling of stored postflop rows; negative is definitive for a distinct observed same-public-key other-bucket row assuming standard physical-key semantics and matching legal shape. Positive is algebraic compatibility, not proof of shared public state or path. No counts of distinct action sequences are inferred from these rates.",
+  "training_iterations": 0
+}

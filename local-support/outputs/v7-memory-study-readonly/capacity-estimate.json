@@ -1,0 +1,221 @@
+{
+  "source_log": "E:\\eightzoom\\outputs\\v7-v6-300m-equal-iterations-v1\\jobs\\v7-11\\native-1796493494543898800.log",
+  "last_reported_iteration": 825261,
+  "last_reported_rows": 154513180,
+  "target": 300000000,
+  "recent_observed_rate": 185.03048036710038,
+  "seed_completion": "one resident at a time",
+  "visible_ram_gib": 31.713470458984375,
+  "reserve_gib": 4.0,
+  "model": "R=last_rows+(target-last_iteration)*r. k is action counter cells per row. This is sensitivity analysis, not a prediction interval.",
+  "scope": "Main training table only. Excludes OS, buckets, thread stacks, preflop-fill, checkpoint work buffers, shard rounding/directory and allocator/reallocation slack. Online lossless encoding not implemented or tested under concurrent updates. Synthetic paths do not identify endogenous training distribution.",
+  "k_endpoints": [
+    3.8725056614887428,
+    5.518484825749334
+  ],
+  "k_sources": "smallest observed V6 checkpoint mean and largest non-training V7 synthetic-path mean",
+  "measured_action_packed_ratio": 0.7828786287323048,
+  "bytes_per_row": {
+    "original_64_36": [
+      53.78480085401032,
+      76.64562257985186
+    ],
+    "rebalance_only": [
+      43.977912922828324,
+      52.207808744131285
+    ],
+    "packed_and_rebalanced_conditional": [
+      33.62004807166043,
+      40.063057626851815
+    ]
+  },
+  "scenarios": [
+    {
+      "mean_new_rows_per_remaining_iteration": 1,
+      "rows_at_target": 453687919,
+      "main_table_gib": {
+        "original_64_36": [
+          22.73,
+          32.39
+        ],
+        "rebalance_only": [
+          18.58,
+          22.06
+        ],
+        "packed_and_rebalanced_conditional": [
+          14.21,
+          16.93
+        ]
+      }
+    },
+    {
+      "mean_new_rows_per_remaining_iteration": 3,
+      "rows_at_target": 1052037397,
+      "main_table_gib": {
+        "original_64_36": [
+          52.7,
+          75.1
+        ],
+        "rebalance_only": [
+          43.09,
+          51.15
+        ],
+        "packed_and_rebalanced_conditional": [
+          32.94,
+          39.25
+        ]
+      }
+    },
+    {
+      "mean_new_rows_per_remaining_iteration": 5,
+      "rows_at_target": 1650386875,
+      "main_table_gib": {
+        "original_64_36": [
+          82.67,
+          117.81
+        ],
+        "rebalance_only": [
+          67.6,
+          80.25
+        ],
+        "packed_and_rebalanced_conditional": [
+          51.68,
+          61.58
+        ]
+      }
+    },
+    {
+      "mean_new_rows_per_remaining_iteration": 10,
+      "rows_at_target": 3146260570,
+      "main_table_gib": {
+        "original_64_36": [
+          157.6,
+          224.59
+        ],
+        "rebalance_only": [
+          128.86,
+          152.98
+        ],
+        "packed_and_rebalanced_conditional": [
+          98.51,
+          117.39
+        ]
+      }
+    },
+    {
+      "mean_new_rows_per_remaining_iteration": 20,
+      "rows_at_target": 6138007960,
+      "main_table_gib": {
+        "original_64_36": [
+          307.46,
+          438.14
+        ],
+        "rebalance_only": [
+          251.4,
+          298.44
+        ],
+        "packed_and_rebalanced_conditional": [
+          192.19,
+          229.02
+        ]
+      }
+    },
+    {
+      "mean_new_rows_per_remaining_iteration": 50,
+      "rows_at_target": 15113250130,
+      "main_table_gib": {
+        "original_64_36": [
+          757.04,
+          1078.81
+        ],
+        "rebalance_only": [
+          619.0,
+          734.84
+        ],
+        "packed_and_rebalanced_conditional": [
+          473.21,
+          563.9
+        ]
+      }
+    },
+    {
+      "mean_new_rows_per_remaining_iteration": 185.03048036710038,
+      "rows_at_target": 55510958851,
+      "main_table_gib": {
+        "original_64_36": [
+          2780.6,
+          3962.47
+        ],
+        "rebalance_only": [
+          2273.6,
+          2699.07
+        ],
+        "packed_and_rebalanced_conditional": [
+          1738.11,
+          2071.2
+        ]
+      }
+    }
+  ],
+  "max_feasible_mean_r_if_entire_nonreserved_ram_available": {
+    "original_64_36": [
+      0.781,
+      1.333
+    ],
+    "rebalance_only": [
+      1.389,
+      1.745
+    ],
+    "packed_and_rebalanced_conditional": [
+      1.966,
+      2.442
+    ]
+  },
+  "v6_early_only_curve_backtest": [
+    {
+      "seed": 11,
+      "points": 18,
+      "first": [
+        128645,
+        800588
+      ],
+      "last": [
+        813485,
+        1529515
+      ],
+      "log_log_projection": 12234931,
+      "actual_rows": 2505829,
+      "projected_over_actual": 4.883
+    },
+    {
+      "seed": 22,
+      "points": 20,
+      "first": [
+        118917,
+        780684
+      ],
+      "last": [
+        824493,
+        1534296
+      ],
+      "log_log_projection": 12006322,
+      "actual_rows": 2512590,
+      "projected_over_actual": 4.778
+    },
+    {
+      "seed": 33,
+      "points": 18,
+      "first": [
+        136069,
+        818104
+      ],
+      "last": [
+        800173,
+        1510381
+      ],
+      "log_log_projection": 11538097,
+      "actual_rows": 2510659,
+      "projected_over_actual": 4.596
+    }
+  ]
+}

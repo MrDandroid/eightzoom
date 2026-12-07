@@ -1,0 +1,54 @@
+{
+  "id": "v7-five-start-depths-pilot-v1",
+  "parent": "58f88e4e76a7596cc1966302f109ab08e03e7207",
+  "rules": "Native V7: eight seats, 1/2/4 live UTG, no ante, original BB=200 ticks, 5% capped at 5BB no flop no drop; exact stack arithmetic throughout.",
+  "a": "Uniform per seat over 10000..60000 integer ticks except 15000/36000/52000 (49998 attainable values)",
+  "b": "Per seat iid equal probability among 50,100,150,220,300 original BB",
+  "stack_limit_applies": "Initial stacks only; no later rounding or projection",
+  "notes": "The five equiprobable levels have mean 164BB vs about 175BB for A. The contrast measures the proposed distribution as a whole.",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "runs": [
+    "A11",
+    "B11",
+    "B22",
+    "A22",
+    "A33",
+    "B33"
+  ],
+  "training": {
+    "iterations": 115200,
+    "threads": 20,
+    "budget_gb": 9.5,
+    "runtime_geometry": "identical native default for this budget",
+    "initial_state": "all six new from scratch; separate process; no overlapping resource runs",
+    "deals": "paired independently by seed,iteration,traverser,purpose; isolate both arms equally from action-RNG consumption",
+    "algorithm": "original V7 eightway external sampling and horizon-scaled official init; warmup 8000 then scheduled mean snapshots at 2000; base preflop strategy interval 10000; other training settings identical; native zero-value storage",
+    "policy": "native export-average, checked positive/empty/missing consistent with official frozen evaluator. No Teacher, no search.",
+    "stop": "target iterations; resource floor >=4GiB available RAM and >=50GiB free disk; capacity/missing final file fail incomplete; no extension after results"
+  },
+  "evaluation": {
+    "deck_seed_hex": "7A2F0CB6E591D843",
+    "clusters": 65536,
+    "layout": "eight iid depths 75/180/260 original BB, keyed independently from cards, same layout and deck in paired comparison",
+    "initial_stack_domain_hex": "4F46464752494453",
+    "seats": 8,
+    "fields": [
+      "rank_price_tree",
+      "categorical_spend_budget",
+      "synthetic_stochastic_lag"
+    ],
+    "field_source_hash": "006c213f018280710321d4803e14b8d9d40853a7bbc10a75f50c3c1a46ea8bb1",
+    "hero": "Each seat for each independent deck cluster and field and training seed, common uniforms keyed seat/street/action ordinal",
+    "uncertainty": "two-sided normal paired 95% intervals at independent deal cluster; pool seed/seat/field within cluster for means; ratio/cluster influence for unequal depth counts; lower10%-mean of actual hand returns with paired clustered influence; fixed three model seeds, report individually",
+    "endpoint": "net full-hand BB/100 including rake; tail BB/hand; per hero initial depth, opponent, model seed; report invalid actions, conservation errors and real/fallback coverage."
+  },
+  "decision": {
+    "scope": "Local pilot, no promotion of playing strength or rental.",
+    "resource": "Require mean distinct rows at least 10% fewer AND mean measured training-process peak RSS at least 5% lower, both improving in at least two paired training seeds.",
+    "quality": "For adopting in this pilot require pooled lower 95% bound of net B-A above -3 BB/100, lower 95% bound of CVaR10 B-A above -0.5 BB/hand, and no heldout depth or opponent with upper 95% bound below -3 BB/100. No illegal action or settlement failure. Report seed direction and recovery/fallback. If savings insufficient do not switch; if statistics insufficient do not promote. These materiality thresholds are pilot choices."
+  }
+}

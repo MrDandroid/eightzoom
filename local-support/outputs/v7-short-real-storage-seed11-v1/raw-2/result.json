@@ -1,0 +1,125 @@
+{
+  "arm": "raw",
+  "cached_bytes": 134217728,
+  "delta_native_bytes": 59811242,
+  "delta_pack_sha256": null,
+  "delta_sha256": "61a97b7bd894b77d49ebb3d8530c7a03c9704c9d564aa33e7cffddb838871783",
+  "end": 2579862,
+  "fill_sha256": "bda0d7dee12a89062cd7644eefe15cdf8fc1740bce2ececa6808348649f3a987",
+  "frozen_values_after": {
+    "blocks_decompressed": 0,
+    "cache_blocks": 0,
+    "cache_capacity_pages": 0,
+    "decoded_bytes": 0,
+    "frozen_value_queries": 1157077,
+    "queries_with_decompression": 0,
+    "raw_passthrough_blocks": 0
+  },
+  "frozen_values_before": {
+    "blocks_decompressed": 0,
+    "cache_blocks": 0,
+    "cache_capacity_pages": 0,
+    "decoded_bytes": 0,
+    "frozen_value_queries": 0,
+    "queries_with_decompression": 0,
+    "raw_passthrough_blocks": 0
+  },
+  "iterations": 8192,
+  "iterations_per_s": 9620.226526271485,
+  "new_rows": 1639960,
+  "new_slots": 6205540,
+  "no_formal_checkpoint": true,
+  "nodes": 3328354,
+  "regret_updates": [
+    921672,
+    311837,
+    251451,
+    215729
+  ],
+  "seconds_save_and_verify": 3.3432681,
+  "seconds_setup": 0.9855528,
+  "seconds_traversal": 0.8515392,
+  "source_checkpoint_sha256": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "start": 2571670,
+  "stats_native_bytes": 498818596,
+  "stats_patch_sha256": "4ba6e7c0ce00d47b83c0b7163701d7acf0dce45510d9513b22037b23fcf52bfb",
+  "stats_sha256": "a5069f8f8987fef0edc66c7b485796335479da8ef071d6927f6bb9cad0d686c4",
+  "store_after": {
+    "frozen_values": {
+      "blocks_decompressed": 0,
+      "cache_blocks": 0,
+      "cache_capacity_pages": 0,
+      "decoded_bytes": 0,
+      "frozen_value_queries": 1157077,
+      "queries_with_decompression": 0,
+      "raw_passthrough_blocks": 0
+    },
+    "new_rows": 1639960,
+    "new_slots": 6205540,
+    "overlay_allocated_arena": 54919168,
+    "row_queries": 3328354,
+    "touched_rows": 2797037
+  },
+  "store_before": {
+    "frozen_values": {
+      "blocks_decompressed": 0,
+      "cache_blocks": 0,
+      "cache_capacity_pages": 0,
+      "decoded_bytes": 0,
+      "frozen_value_queries": 0,
+      "queries_with_decompression": 0,
+      "raw_passthrough_blocks": 0
+    },
+    "new_rows": 0,
+    "new_slots": 0,
+    "overlay_allocated_arena": 0,
+    "row_queries": 0,
+    "touched_rows": 0
+  },
+  "stored": {
+    "bytes": 59811242,
+    "counters": 6989306,
+    "rows": 1769665
+  },
+  "street_stats": {
+    "baseline_unclassified_rows": 0,
+    "coverage_from_iteration": 0,
+    "flop": {
+      "new_rows": 103094290,
+      "repeat_rows": 3588310,
+      "repeat_visits": 6567260,
+      "updated_rows": 25945445
+    },
+    "preflop": {
+      "new_rows": 293351466,
+      "repeat_rows": 48916881,
+      "repeat_visits": 411179593,
+      "updated_rows": 61702277
+    },
+    "river": {
+      "new_rows": 41240770,
+      "repeat_rows": 549276,
+      "repeat_visits": 629413,
+      "updated_rows": 13428505
+    },
+    "turn": {
+      "new_rows": 56355853,
+      "repeat_rows": 1608015,
+      "repeat_visits": 2377149,
+      "updated_rows": 17815848
+    }
+  },
+  "threads": 20,
+  "verified_live_rows": {
+    "new_rows": 1639960,
+    "new_slots": 6205540,
+    "verified_counters": 6989306,
+    "verified_rows": 1769665
+  },
+  "visits_by_street": [
+    2397508,
+    429531,
+    277293,
+    224022
+  ]
+}

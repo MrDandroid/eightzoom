@@ -1,0 +1,2448 @@
+{
+  "checkpoint": 2571670,
+  "training_iterations": 0,
+  "stored_singletons": 194141951,
+  "compact_row_payload_gib": 3.6861119586974382,
+  "old_cohort": {
+    "training_iterations": 0,
+    "start": 760237,
+    "end": 2571670,
+    "old_rows_checked": 143426056,
+    "old_post_singletons": 42982021,
+    "revisited_post_singletons": 1429676,
+    "revisited_post_rate": 0.03326218653143369,
+    "old_pre_singletons": 86973257,
+    "revisited_pre_singletons": 15477592,
+    "baseline_checkpoint": "42e8a7eee1f86abb36167c769099e30d32a1ddaa8ef054cebbce03b237a54b2b",
+    "end_checkpoint": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+    "meaning": "Ever revisited during the observed subsequent training interval. No inference about later visits or value."
+  },
+  "published": {
+    "mode": "published",
+    "deck_clusters": 16384,
+    "hands_per_arm": 393216,
+    "fields": {
+      "rank_price_tree": {
+        "distinct_singletons_by_street": [
+          0,
+          7803,
+          1640,
+          336
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 9688,
+              "denom": 74270,
+              "percent": 13.044297832233742,
+              "ci95_percent": [
+                12.79653059814544,
+                13.292065066322046
+              ]
+            },
+            "missing_per_decision": {
+              "count": 42118,
+              "denom": 74270,
+              "percent": 56.70930389120775,
+              "ci95_percent": [
+                56.214072840435634,
+                57.204534941979865
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 22464,
+              "denom": 74270,
+              "percent": 30.2463982765585,
+              "ci95_percent": [
+                29.80464378714406,
+                30.688152765972944
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 2467,
+              "denom": 9688,
+              "percent": 25.4644921552436,
+              "ci95_percent": [
+                24.59261870886023,
+                26.336365601626976
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 9688,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 74270,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 1761,
+              "denom": 9688,
+              "percent": 18.177126341866227,
+              "ci95_percent": [
+                17.407120170871753,
+                18.947132512860698
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 1728,
+              "denom": 25378,
+              "percent": 6.809047206241627,
+              "ci95_percent": [
+                6.4841115031131356,
+                7.133982909370118
+              ]
+            },
+            "missing_per_decision": {
+              "count": 21551,
+              "denom": 25378,
+              "percent": 84.92000945701001,
+              "ci95_percent": [
+                84.42427945704509,
+                85.41573945697493
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 2099,
+              "denom": 25378,
+              "percent": 8.270943336748365,
+              "ci95_percent": [
+                7.904894226009837,
+                8.636992447486893
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 438,
+              "denom": 1728,
+              "percent": 25.34722222222222,
+              "ci95_percent": [
+                23.30315707049509,
+                27.391287373949353
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 1728,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 25378,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 326,
+              "denom": 1728,
+              "percent": 18.86574074074074,
+              "ci95_percent": [
+                17.01759584973969,
+                20.713885631741793
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 338,
+              "denom": 13122,
+              "percent": 2.5758268556622466,
+              "ci95_percent": [
+                2.300178383386815,
+                2.8514753279376785
+              ]
+            },
+            "missing_per_decision": {
+              "count": 12677,
+              "denom": 13122,
+              "percent": 96.60874866636183,
+              "ci95_percent": [
+                96.2909540941884,
+                96.92654323853527
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 107,
+              "denom": 13122,
+              "percent": 0.8154244779759182,
+              "ci95_percent": [
+                0.6608620594589847,
+                0.9699868964928517
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 112,
+              "denom": 338,
+              "percent": 33.13609467455622,
+              "ci95_percent": [
+                28.162881636867482,
+                38.10930771224495
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 338,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 13122,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 79,
+              "denom": 338,
+              "percent": 23.37278106508876,
+              "ci95_percent": [
+                18.859178793572028,
+                27.886383336605487
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 11754,
+            "denom": 112770,
+            "percent": 10.422984836392658,
+            "ci95_percent": [
+              10.233280724109587,
+              10.612688948675727
+            ]
+          },
+          "missing_per_decision": {
+            "count": 76346,
+            "denom": 112770,
+            "percent": 67.70062960007094,
+            "ci95_percent": [
+              67.27686163435219,
+              68.12439756578968
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 24670,
+            "denom": 112770,
+            "percent": 21.876385563536402,
+            "ci95_percent": [
+              21.523732841686154,
+              22.22903828538665
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 3017,
+            "denom": 11754,
+            "percent": 25.667857750553004,
+            "ci95_percent": [
+              24.860076467750837,
+              26.47563903335517
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 0,
+            "denom": 11754,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 0,
+            "denom": 112770,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 2166,
+            "denom": 11754,
+            "percent": 18.427769270035732,
+            "ci95_percent": [
+              17.716009321148366,
+              19.139529218923098
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 11406,
+          "denom": 131072,
+          "percent": 8.70208740234375,
+          "ci95_percent": [
+            8.538143613344436,
+            8.866031191343064
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 11406,
+          "denom": 73299,
+          "percent": 15.560921704252445,
+          "ci95_percent": [
+            15.288870932083146,
+            15.832972476421745
+          ]
+        },
+        "full_net_bb100": -917.1535453796388,
+        "masked_net_bb100": -917.1535453796388,
+        "keep_minus_mask_bb100": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "different_outcome_hands": 0,
+        "full_cvar10_bb_per_hand": -163.64591697692873,
+        "masked_cvar10_bb_per_hand": -163.64591697692873,
+        "tail_difference_bb_per_hand": 0.0
+      },
+      "categorical_spend_budget": {
+        "distinct_singletons_by_street": [
+          0,
+          1409,
+          108,
+          7
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 1617,
+              "denom": 41882,
+              "percent": 3.8608471419702974,
+              "ci95_percent": [
+                3.663304203974952,
+                4.058390079965642
+              ]
+            },
+            "missing_per_decision": {
+              "count": 39427,
+              "denom": 41882,
+              "percent": 94.13829330022445,
+              "ci95_percent": [
+                93.87549529531908,
+                94.4010913051298
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 838,
+              "denom": 41882,
+              "percent": 2.0008595578052626,
+              "ci95_percent": [
+                1.8515395486838508,
+                2.150179566926674
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 555,
+              "denom": 1617,
+              "percent": 34.32282003710575,
+              "ci95_percent": [
+                31.944592370802333,
+                36.701047703409166
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 1617,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 41882,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 385,
+              "denom": 1617,
+              "percent": 23.809523809523807,
+              "ci95_percent": [
+                21.70455924603531,
+                25.914488373012308
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 109,
+              "denom": 10257,
+              "percent": 1.0626888953885152,
+              "ci95_percent": [
+                0.8576829732379314,
+                1.267694817539099
+              ]
+            },
+            "missing_per_decision": {
+              "count": 10127,
+              "denom": 10257,
+              "percent": 98.73257287705957,
+              "ci95_percent": [
+                98.50854183128776,
+                98.95660392283138
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 21,
+              "denom": 10257,
+              "percent": 0.20473822755191579,
+              "ci95_percent": [
+                0.11726335437361741,
+                0.2922131007302141
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 45,
+              "denom": 109,
+              "percent": 41.284403669724774,
+              "ci95_percent": [
+                31.887525917966048,
+                50.681281421483504
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 109,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 10257,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 29,
+              "denom": 109,
+              "percent": 26.605504587155966,
+              "ci95_percent": [
+                18.122643412251392,
+                35.08836576206053
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 7,
+              "denom": 3013,
+              "percent": 0.23232658479920343,
+              "ci95_percent": [
+                0.060403628885772206,
+                0.40424954071263464
+              ]
+            },
+            "missing_per_decision": {
+              "count": 3004,
+              "denom": 3013,
+              "percent": 99.70129439097245,
+              "ci95_percent": [
+                99.50645971742696,
+                99.89612906451794
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 2,
+              "denom": 3013,
+              "percent": 0.06637902422834385,
+              "ci95_percent": [
+                0.0,
+                0.15832609162072364
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 2,
+              "denom": 7,
+              "percent": 28.57142857142857,
+              "ci95_percent": [
+                0.0,
+                62.038236021313345
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 7,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 3013,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 2,
+              "denom": 7,
+              "percent": 28.57142857142857,
+              "ci95_percent": [
+                0.0,
+                62.038236021313345
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 1733,
+            "denom": 55152,
+            "percent": 3.1422251232956193,
+            "ci95_percent": [
+              2.983132066631231,
+              3.3013181799600075
+            ]
+          },
+          "missing_per_decision": {
+            "count": 52558,
+            "denom": 55152,
+            "percent": 95.2966347548593,
+            "ci95_percent": [
+              95.08451708416283,
+              95.50875242555577
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 861,
+            "denom": 55152,
+            "percent": 1.5611401218450827,
+            "ci95_percent": [
+              1.4438822186114362,
+              1.6783980250787291
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 602,
+            "denom": 1733,
+            "percent": 34.73744950952106,
+            "ci95_percent": [
+              32.41086639426114,
+              37.064032624780985
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 0,
+            "denom": 1733,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 0,
+            "denom": 55152,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 416,
+            "denom": 1733,
+            "percent": 24.004616272360067,
+            "ci95_percent": [
+              21.952356810755244,
+              26.05687573396489
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 1692,
+          "denom": 131072,
+          "percent": 1.2908935546875,
+          "ci95_percent": [
+            1.2256554989805106,
+            1.3561316103944894
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 1692,
+          "denom": 40699,
+          "percent": 4.1573503034472585,
+          "ci95_percent": [
+            3.949781659901034,
+            4.364918946993484
+          ]
+        },
+        "full_net_bb100": 1172.2181282043457,
+        "masked_net_bb100": 1172.2181282043457,
+        "keep_minus_mask_bb100": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "different_outcome_hands": 0,
+        "full_cvar10_bb_per_hand": -64.3209228515625,
+        "masked_cvar10_bb_per_hand": -64.3209228515625,
+        "tail_difference_bb_per_hand": 0.0
+      },
+      "synthetic_stochastic_lag": {
+        "distinct_singletons_by_street": [
+          0,
+          1874,
+          208,
+          26
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 1889,
+              "denom": 36283,
+              "percent": 5.206294959071742,
+              "ci95_percent": [
+                4.977899577778155,
+                5.434690340365329
+              ]
+            },
+            "missing_per_decision": {
+              "count": 32278,
+              "denom": 36283,
+              "percent": 88.96177273103106,
+              "ci95_percent": [
+                88.63583776514153,
+                89.28770769692059
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 2116,
+              "denom": 36283,
+              "percent": 5.831932309897197,
+              "ci95_percent": [
+                5.5904415859607015,
+                6.073423033833692
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 517,
+              "denom": 1889,
+              "percent": 27.368978295394385,
+              "ci95_percent": [
+                25.357388778028668,
+                29.380567812760106
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 1889,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 36283,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 354,
+              "denom": 1889,
+              "percent": 18.740074113287452,
+              "ci95_percent": [
+                16.968859968189243,
+                20.51128825838566
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 208,
+              "denom": 11105,
+              "percent": 1.8730301665916254,
+              "ci95_percent": [
+                1.6202922562444353,
+                2.1257680769388156
+              ]
+            },
+            "missing_per_decision": {
+              "count": 10774,
+              "denom": 11105,
+              "percent": 97.0193606483566,
+              "ci95_percent": [
+                96.69686046600579,
+                97.34186083070742
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 123,
+              "denom": 11105,
+              "percent": 1.1076091850517784,
+              "ci95_percent": [
+                0.908904666616733,
+                1.306313703486824
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 57,
+              "denom": 208,
+              "percent": 27.403846153846157,
+              "ci95_percent": [
+                21.32021484357706,
+                33.48747746411525
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 208,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 11105,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 38,
+              "denom": 208,
+              "percent": 18.269230769230766,
+              "ci95_percent": [
+                13.006465021819283,
+                23.531996516642252
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 26,
+              "denom": 3505,
+              "percent": 0.7417974322396577,
+              "ci95_percent": [
+                0.4576855091041842,
+                1.025909355375131
+              ]
+            },
+            "missing_per_decision": {
+              "count": 3475,
+              "denom": 3505,
+              "percent": 99.14407988587732,
+              "ci95_percent": [
+                98.83917320069988,
+                99.44898657105476
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 4,
+              "denom": 3505,
+              "percent": 0.11412268188302425,
+              "ci95_percent": [
+                0.0023824131694728454,
+                0.22586295059657566
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 10,
+              "denom": 26,
+              "percent": 38.46153846153847,
+              "ci95_percent": [
+                19.760689853850284,
+                57.16238706922664
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 26,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 3505,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 8,
+              "denom": 26,
+              "percent": 30.76923076923077,
+              "ci95_percent": [
+                13.028048035745792,
+                48.51041350271575
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 2123,
+            "denom": 50893,
+            "percent": 4.171497062464386,
+            "ci95_percent": [
+              3.9957353068779415,
+              4.347258818050831
+            ]
+          },
+          "missing_per_decision": {
+            "count": 46527,
+            "denom": 50893,
+            "percent": 91.42121706325035,
+            "ci95_percent": [
+              91.16157873193497,
+              91.68085539456573
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 2243,
+            "denom": 50893,
+            "percent": 4.407285874285265,
+            "ci95_percent": [
+              4.2210215930968955,
+              4.593550155473635
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 584,
+            "denom": 2123,
+            "percent": 27.508243052284502,
+            "ci95_percent": [
+              25.582627130611996,
+              29.433858973957012
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 0,
+            "denom": 2123,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 0,
+            "denom": 50893,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 400,
+            "denom": 2123,
+            "percent": 18.841262364578427,
+            "ci95_percent": [
+              17.15376441475465,
+              20.5287603144022
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 2070,
+          "denom": 131072,
+          "percent": 1.57928466796875,
+          "ci95_percent": [
+            1.5114717150139165,
+            1.6470976209235835
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 2070,
+          "denom": 29953,
+          "percent": 6.9108269622408445,
+          "ci95_percent": [
+            6.623576655810309,
+            7.19807726867138
+          ]
+        },
+        "full_net_bb100": -485.51993179321295,
+        "masked_net_bb100": -485.51993179321295,
+        "keep_minus_mask_bb100": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "different_outcome_hands": 0,
+        "full_cvar10_bb_per_hand": -219.79834808349608,
+        "masked_cvar10_bb_per_hand": -219.79834808349608,
+        "tail_difference_bb_per_hand": 0.0
+      },
+      "all": {
+        "distinct_singletons_by_street": [
+          0,
+          10793,
+          1947,
+          368
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 13194,
+              "denom": 152435,
+              "percent": 8.655492505002133,
+              "ci95_percent": [
+                8.510730497512755,
+                8.80025451249151
+              ]
+            },
+            "missing_per_decision": {
+              "count": 113823,
+              "denom": 152435,
+              "percent": 74.6698592842851,
+              "ci95_percent": [
+                74.40144120256878,
+                74.93827736600143
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 25418,
+              "denom": 152435,
+              "percent": 16.674648210712764,
+              "ci95_percent": [
+                16.445372748787907,
+                16.90392367263762
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 3539,
+              "denom": 13194,
+              "percent": 26.82279824162498,
+              "ci95_percent": [
+                26.05337424369647,
+                27.592222239553486
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 13194,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 152435,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 2500,
+              "denom": 13194,
+              "percent": 18.948006669698348,
+              "ci95_percent": [
+                18.271925496525615,
+                19.62408784287108
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 2045,
+              "denom": 46740,
+              "percent": 4.375267436884895,
+              "ci95_percent": [
+                4.183510407676123,
+                4.567024466093667
+              ]
+            },
+            "missing_per_decision": {
+              "count": 42452,
+              "denom": 46740,
+              "percent": 90.82584510055626,
+              "ci95_percent": [
+                90.53965886025685,
+                91.11203134085568
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 2243,
+              "denom": 46740,
+              "percent": 4.798887462558836,
+              "ci95_percent": [
+                4.592345926781077,
+                5.005428998336595
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 540,
+              "denom": 2045,
+              "percent": 26.405867970660147,
+              "ci95_percent": [
+                24.48847483996599,
+                28.3232611013543
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 2045,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 46740,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 393,
+              "denom": 2045,
+              "percent": 19.21760391198044,
+              "ci95_percent": [
+                17.500702187263663,
+                20.93450563669722
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 371,
+              "denom": 19640,
+              "percent": 1.8890020366598779,
+              "ci95_percent": [
+                1.6954259873666926,
+                2.082578085953063
+              ]
+            },
+            "missing_per_decision": {
+              "count": 19156,
+              "denom": 19640,
+              "percent": 97.5356415478615,
+              "ci95_percent": [
+                97.31324120234322,
+                97.7580418933798
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 113,
+              "denom": 19640,
+              "percent": 0.575356415478615,
+              "ci95_percent": [
+                0.4691539771114122,
+                0.681558853845818
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 124,
+              "denom": 371,
+              "percent": 33.42318059299191,
+              "ci95_percent": [
+                28.648764673841796,
+                38.19759651214203
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 0,
+              "denom": 371,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 19640,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 89,
+              "denom": 371,
+              "percent": 23.98921832884097,
+              "ci95_percent": [
+                19.634083320625233,
+                28.344353337056706
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 15610,
+            "denom": 218815,
+            "percent": 7.133880218449375,
+            "ci95_percent": [
+              7.020555313487778,
+              7.247205123410971
+            ]
+          },
+          "missing_per_decision": {
+            "count": 175431,
+            "denom": 218815,
+            "percent": 80.17320567602769,
+            "ci95_percent": [
+              79.94500267874028,
+              80.4014086733151
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 27774,
+            "denom": 218815,
+            "percent": 12.69291410552293,
+            "ci95_percent": [
+              12.507259589460782,
+              12.878568621585082
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 4203,
+            "denom": 15610,
+            "percent": 26.925048046124278,
+            "ci95_percent": [
+              26.2059642701766,
+              27.644131822071955
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 0,
+            "denom": 15610,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 0,
+            "denom": 218815,
+            "percent": 0.0,
+            "ci95_percent": [
+              0.0,
+              0.0
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 2982,
+            "denom": 15610,
+            "percent": 19.103139013452918,
+            "ci95_percent": [
+              18.472505112461317,
+              19.73377291444452
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 15168,
+          "denom": 393216,
+          "percent": 3.857421875,
+          "ci95_percent": [
+            3.7941749041613146,
+            3.9206688458386854
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 15168,
+          "denom": 143951,
+          "percent": 10.536918812651527,
+          "ci95_percent": [
+            10.37355042479828,
+            10.700287200504773
+          ]
+        },
+        "full_net_bb100": -76.81844965616858,
+        "masked_net_bb100": -76.81844965616858,
+        "keep_minus_mask_bb100": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "different_outcome_hands": 0,
+        "full_cvar10_bb_per_hand": -179.053953704834,
+        "masked_cvar10_bb_per_hand": -179.053953704834,
+        "tail_difference_bb_per_hand": 0.0
+      }
+    },
+    "illegal_actions": 0,
+    "settlement_errors": 0,
+    "raw_log_sha256": "3a99b2e8ed17d456c127d93d2fbb0ed2418aa227430dd6d9ef9536841c5ee7b4"
+  },
+  "current-regret": {
+    "mode": "current-regret",
+    "deck_clusters": 16384,
+    "hands_per_arm": 393216,
+    "fields": {
+      "rank_price_tree": {
+        "distinct_singletons_by_street": [
+          0,
+          4786,
+          982,
+          237
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 5568,
+              "denom": 45515,
+              "percent": 12.233329671536856,
+              "ci95_percent": [
+                11.92409770720657,
+                12.542561635867141
+              ]
+            },
+            "missing_per_decision": {
+              "count": 23384,
+              "denom": 45515,
+              "percent": 51.376469295836536,
+              "ci95_percent": [
+                50.76549484708385,
+                51.98744374458922
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 16563,
+              "denom": 45515,
+              "percent": 36.39020103262661,
+              "ci95_percent": [
+                35.81090406277247,
+                36.96949800248074
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 813,
+              "denom": 5568,
+              "percent": 14.601293103448276,
+              "ci95_percent": [
+                13.668902885830143,
+                15.53368332106641
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 813,
+              "denom": 5568,
+              "percent": 14.601293103448276,
+              "ci95_percent": [
+                13.668902885830143,
+                15.53368332106641
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 599,
+              "denom": 45515,
+              "percent": 1.3160496539602329,
+              "ci95_percent": [
+                1.2105533544664488,
+                1.421545953454017
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 599,
+              "denom": 5568,
+              "percent": 10.757902298850574,
+              "ci95_percent": [
+                9.93995211172088,
+                11.57585248598027
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 1037,
+              "denom": 15225,
+              "percent": 6.811165845648605,
+              "ci95_percent": [
+                6.402784311717282,
+                7.219547379579929
+              ]
+            },
+            "missing_per_decision": {
+              "count": 12466,
+              "denom": 15225,
+              "percent": 81.87848932676519,
+              "ci95_percent": [
+                81.20185317633094,
+                82.55512547719944
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 1722,
+              "denom": 15225,
+              "percent": 11.310344827586206,
+              "ci95_percent": [
+                10.761203503935283,
+                11.859486151237132
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 206,
+              "denom": 1037,
+              "percent": 19.864995178399226,
+              "ci95_percent": [
+                17.425332545171972,
+                22.304657811626484
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 206,
+              "denom": 1037,
+              "percent": 19.864995178399226,
+              "ci95_percent": [
+                17.425332545171972,
+                22.304657811626484
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 154,
+              "denom": 15225,
+              "percent": 1.011494252873563,
+              "ci95_percent": [
+                0.8528536948428626,
+                1.1701348109042637
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 154,
+              "denom": 1037,
+              "percent": 14.850530376084862,
+              "ci95_percent": [
+                12.701419780936204,
+                16.999640971233518
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 239,
+              "denom": 7799,
+              "percent": 3.0644954481343762,
+              "ci95_percent": [
+                2.672478627074288,
+                3.4565122691944645
+              ]
+            },
+            "missing_per_decision": {
+              "count": 7472,
+              "denom": 7799,
+              "percent": 95.80715476343121,
+              "ci95_percent": [
+                95.35083356406906,
+                96.26347596279336
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 88,
+              "denom": 7799,
+              "percent": 1.1283497884344147,
+              "ci95_percent": [
+                0.888731323601326,
+                1.3679682532675033
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 79,
+              "denom": 239,
+              "percent": 33.054393305439326,
+              "ci95_percent": [
+                27.11602080189287,
+                38.99276580898579
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 79,
+              "denom": 239,
+              "percent": 33.054393305439326,
+              "ci95_percent": [
+                27.11602080189287,
+                38.99276580898579
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 61,
+              "denom": 7799,
+              "percent": 0.7821515578920375,
+              "ci95_percent": [
+                0.5867589031162188,
+                0.9775442126678561
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 61,
+              "denom": 239,
+              "percent": 25.523012552301257,
+              "ci95_percent": [
+                20.00200745298091,
+                31.0440176516216
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 6844,
+            "denom": 68539,
+            "percent": 9.985555669035149,
+            "ci95_percent": [
+              9.74979417816621,
+              10.221317159904086
+            ]
+          },
+          "missing_per_decision": {
+            "count": 43322,
+            "denom": 68539,
+            "percent": 63.207808692861,
+            "ci95_percent": [
+              62.66537829121482,
+              63.75023909450718
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 18373,
+            "denom": 68539,
+            "percent": 26.806635638103852,
+            "ci95_percent": [
+              26.325062434459728,
+              27.28820884174798
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 1098,
+            "denom": 6844,
+            "percent": 16.04324956165985,
+            "ci95_percent": [
+              15.162602664450583,
+              16.923896458869113
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 1098,
+            "denom": 6844,
+            "percent": 16.04324956165985,
+            "ci95_percent": [
+              15.162602664450583,
+              16.923896458869113
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 814,
+            "denom": 68539,
+            "percent": 1.1876449904433972,
+            "ci95_percent": [
+              1.105422530333015,
+              1.2698674505537793
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 814,
+            "denom": 6844,
+            "percent": 11.893629456458212,
+            "ci95_percent": [
+              11.12046987711808,
+              12.666789035798342
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 6664,
+          "denom": 131072,
+          "percent": 5.084228515625,
+          "ci95_percent": [
+            4.960957208152435,
+            5.207499823097565
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 6664,
+          "denom": 44876,
+          "percent": 14.849808360816471,
+          "ci95_percent": [
+            14.510143888923027,
+            15.189472832709916
+          ]
+        },
+        "full_net_bb100": -574.621364593506,
+        "masked_net_bb100": -574.3611793518066,
+        "keep_minus_mask_bb100": {
+          "mean": -0.26018524169921875,
+          "ci95": [
+            -2.2601284733941616,
+            1.739757989995724
+          ]
+        },
+        "different_outcome_hands": 269,
+        "full_cvar10_bb_per_hand": -138.86587272644044,
+        "masked_cvar10_bb_per_hand": -138.8345920562744,
+        "tail_difference_bb_per_hand": -0.031280670166040636
+      },
+      "categorical_spend_budget": {
+        "distinct_singletons_by_street": [
+          0,
+          800,
+          50,
+          3
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 916,
+              "denom": 28042,
+              "percent": 3.2665287782611796,
+              "ci95_percent": [
+                3.0426232762656924,
+                3.4904342802566672
+              ]
+            },
+            "missing_per_decision": {
+              "count": 26550,
+              "denom": 28042,
+              "percent": 94.6794094572427,
+              "ci95_percent": [
+                94.37205938921474,
+                94.98675952527067
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 576,
+              "denom": 28042,
+              "percent": 2.054061764496113,
+              "ci95_percent": [
+                1.869196559145297,
+                2.2389269698469287
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 190,
+              "denom": 916,
+              "percent": 20.74235807860262,
+              "ci95_percent": [
+                18.140929008929653,
+                23.343787148275588
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 190,
+              "denom": 916,
+              "percent": 20.74235807860262,
+              "ci95_percent": [
+                18.140929008929653,
+                23.343787148275588
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 130,
+              "denom": 28042,
+              "percent": 0.4635903287925255,
+              "ci95_percent": [
+                0.38431491496136283,
+                0.5428657426236881
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 130,
+              "denom": 916,
+              "percent": 14.192139737991265,
+              "ci95_percent": [
+                11.943134362844477,
+                16.441145113138056
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 50,
+              "denom": 6859,
+              "percent": 0.7289692374981777,
+              "ci95_percent": [
+                0.5241329340446599,
+                0.9338055409516953
+              ]
+            },
+            "missing_per_decision": {
+              "count": 6792,
+              "denom": 6859,
+              "percent": 99.02318122175244,
+              "ci95_percent": [
+                98.7841442889707,
+                99.26221815453418
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 17,
+              "denom": 6859,
+              "percent": 0.24784954074938037,
+              "ci95_percent": [
+                0.13020338454637334,
+                0.3654956969523874
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 11,
+              "denom": 50,
+              "percent": 22.0,
+              "ci95_percent": [
+                10.452947663208427,
+                33.54705233679157
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 11,
+              "denom": 50,
+              "percent": 22.0,
+              "ci95_percent": [
+                10.452947663208427,
+                33.54705233679157
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 8,
+              "denom": 6859,
+              "percent": 0.1166350779997084,
+              "ci95_percent": [
+                0.03589240234129072,
+                0.1973777536581261
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 8,
+              "denom": 50,
+              "percent": 16.0,
+              "ci95_percent": [
+                5.7994365515445425,
+                26.200563448455462
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 3,
+              "denom": 2043,
+              "percent": 0.14684287812041116,
+              "ci95_percent": [
+                0.0,
+                0.3129225183306667
+              ]
+            },
+            "missing_per_decision": {
+              "count": 2040,
+              "denom": 2043,
+              "percent": 99.85315712187959,
+              "ci95_percent": [
+                99.68707748166933,
+                100.0
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 0,
+              "denom": 2043,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 1,
+              "denom": 3,
+              "percent": 33.33333333333333,
+              "ci95_percent": [
+                0.0,
+                86.67842439177187
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 1,
+              "denom": 3,
+              "percent": 33.33333333333333,
+              "ci95_percent": [
+                0.0,
+                86.67842439177187
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 0,
+              "denom": 2043,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 0,
+              "denom": 3,
+              "percent": 0.0,
+              "ci95_percent": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 969,
+            "denom": 36944,
+            "percent": 2.62288869640537,
+            "ci95_percent": [
+              2.4444211717668005,
+              2.8013562210439398
+            ]
+          },
+          "missing_per_decision": {
+            "count": 35382,
+            "denom": 36944,
+            "percent": 95.77197921177999,
+            "ci95_percent": [
+              95.52476632079058,
+              96.0191921027694
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 593,
+            "denom": 36944,
+            "percent": 1.6051320918146383,
+            "ci95_percent": [
+              1.460210021309944,
+              1.7500541623193324
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 202,
+            "denom": 969,
+            "percent": 20.84623323013416,
+            "ci95_percent": [
+              18.30857141828222,
+              23.3838950419861
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 202,
+            "denom": 969,
+            "percent": 20.84623323013416,
+            "ci95_percent": [
+              18.30857141828222,
+              23.3838950419861
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 138,
+            "denom": 36944,
+            "percent": 0.373538328280641,
+            "ci95_percent": [
+              0.31151600098949217,
+              0.43556065557178975
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 138,
+            "denom": 969,
+            "percent": 14.241486068111456,
+            "ci95_percent": [
+              12.046078679332425,
+              16.436893456890488
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 955,
+          "denom": 131072,
+          "percent": 0.728607177734375,
+          "ci95_percent": [
+            0.6788459809419317,
+            0.7783683745268183
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 955,
+          "denom": 27177,
+          "percent": 3.5140008095080404,
+          "ci95_percent": [
+            3.2771324335322545,
+            3.750869185483826
+          ]
+        },
+        "full_net_bb100": 937.0187568664552,
+        "masked_net_bb100": 936.946464538574,
+        "keep_minus_mask_bb100": {
+          "mean": 0.07229232788085936,
+          "ci95": [
+            -0.25474031525383695,
+            0.3993249710155557
+          ]
+        },
+        "different_outcome_hands": 30,
+        "full_cvar10_bb_per_hand": -50.37000770568847,
+        "masked_cvar10_bb_per_hand": -50.38317909240721,
+        "tail_difference_bb_per_hand": 0.013171386718738631
+      },
+      "synthetic_stochastic_lag": {
+        "distinct_singletons_by_street": [
+          0,
+          1207,
+          134,
+          13
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 1216,
+              "denom": 23348,
+              "percent": 5.20815487407915,
+              "ci95_percent": [
+                4.924830920432822,
+                5.491478827725479
+              ]
+            },
+            "missing_per_decision": {
+              "count": 20573,
+              "denom": 23348,
+              "percent": 88.11461367140654,
+              "ci95_percent": [
+                87.69280537719739,
+                88.5364219656157
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 1559,
+              "denom": 23348,
+              "percent": 6.677231454514305,
+              "ci95_percent": [
+                6.3502221050544465,
+                7.004240803974164
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 229,
+              "denom": 1216,
+              "percent": 18.832236842105264,
+              "ci95_percent": [
+                16.63017632399529,
+                21.034297360215238
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 229,
+              "denom": 1216,
+              "percent": 18.832236842105264,
+              "ci95_percent": [
+                16.63017632399529,
+                21.034297360215238
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 159,
+              "denom": 23348,
+              "percent": 0.681000513962652,
+              "ci95_percent": [
+                0.5760241071114662,
+                0.7859769208138379
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 159,
+              "denom": 1216,
+              "percent": 13.075657894736842,
+              "ci95_percent": [
+                11.180063911003222,
+                14.97125187847046
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 134,
+              "denom": 7070,
+              "percent": 1.8953323903818955,
+              "ci95_percent": [
+                1.5790926362179694,
+                2.211572144545822
+              ]
+            },
+            "missing_per_decision": {
+              "count": 6835,
+              "denom": 7070,
+              "percent": 96.67609618104667,
+              "ci95_percent": [
+                96.24644377560602,
+                97.10574858648732
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 101,
+              "denom": 7070,
+              "percent": 1.4285714285714286,
+              "ci95_percent": [
+                1.1441205415049636,
+                1.7130223156378936
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 36,
+              "denom": 134,
+              "percent": 26.865671641791046,
+              "ci95_percent": [
+                19.360365087140668,
+                34.37097819644142
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 36,
+              "denom": 134,
+              "percent": 26.865671641791046,
+              "ci95_percent": [
+                19.360365087140668,
+                34.37097819644142
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 20,
+              "denom": 7070,
+              "percent": 0.2828854314002829,
+              "ci95_percent": [
+                0.1591607308243703,
+                0.40661013197619544
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 20,
+              "denom": 134,
+              "percent": 14.925373134328357,
+              "ci95_percent": [
+                8.891841821269992,
+                20.958904447386722
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 13,
+              "denom": 2216,
+              "percent": 0.5866425992779783,
+              "ci95_percent": [
+                0.2686305747611682,
+                0.9046546237947886
+              ]
+            },
+            "missing_per_decision": {
+              "count": 2201,
+              "denom": 2216,
+              "percent": 99.32310469314079,
+              "ci95_percent": [
+                98.98160531171727,
+                99.66460407456431
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 2,
+              "denom": 2216,
+              "percent": 0.09025270758122744,
+              "ci95_percent": [
+                0.0,
+                0.215301565015678
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 5,
+              "denom": 13,
+              "percent": 38.46153846153847,
+              "ci95_percent": [
+                12.014544732659838,
+                64.90853219041709
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 5,
+              "denom": 13,
+              "percent": 38.46153846153847,
+              "ci95_percent": [
+                12.014544732659838,
+                64.90853219041709
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 3,
+              "denom": 2216,
+              "percent": 0.13537906137184114,
+              "ci95_percent": [
+                0.0,
+                0.2884404533168303
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 3,
+              "denom": 13,
+              "percent": 23.076923076923077,
+              "ci95_percent": [
+                0.1731546539864487,
+                45.9806914998597
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 1363,
+            "denom": 32634,
+            "percent": 4.176625605197034,
+            "ci95_percent": [
+              3.9606718556185667,
+              4.392579354775501
+            ]
+          },
+          "missing_per_decision": {
+            "count": 29609,
+            "denom": 32634,
+            "percent": 90.73052644481216,
+            "ci95_percent": [
+              90.39310081220722,
+              91.06795207741709
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 1662,
+            "denom": 32634,
+            "percent": 5.092847949990807,
+            "ci95_percent": [
+              4.8370070241200525,
+              5.348688875861562
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 270,
+            "denom": 1363,
+            "percent": 19.809244314013206,
+            "ci95_percent": [
+              17.679726498097363,
+              21.93876212992905
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 270,
+            "denom": 1363,
+            "percent": 19.809244314013206,
+            "ci95_percent": [
+              17.679726498097363,
+              21.93876212992905
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 182,
+            "denom": 32634,
+            "percent": 0.5577005577005577,
+            "ci95_percent": [
+              0.4774253153206125,
+              0.637975800080503
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 182,
+            "denom": 1363,
+            "percent": 13.352898019075568,
+            "ci95_percent": [
+              11.549082894696935,
+              15.156713143454201
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 1343,
+          "denom": 131072,
+          "percent": 1.024627685546875,
+          "ci95_percent": [
+            0.9702379151793528,
+            1.0790174559143972
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 1343,
+          "denom": 19130,
+          "percent": 7.020386826973341,
+          "ci95_percent": [
+            6.659697628200516,
+            7.381076025746165
+          ]
+        },
+        "full_net_bb100": 196.58671188354495,
+        "masked_net_bb100": 196.65071868896482,
+        "keep_minus_mask_bb100": {
+          "mean": -0.06400680541992193,
+          "ci95": [
+            -2.002366502374244,
+            1.8743528915343999
+          ]
+        },
+        "different_outcome_hands": 92,
+        "full_cvar10_bb_per_hand": -202.3422617340088,
+        "masked_cvar10_bb_per_hand": -202.34026176452633,
+        "tail_difference_bb_per_hand": -0.001999969482454844
+      },
+      "all": {
+        "distinct_singletons_by_street": [
+          0,
+          6678,
+          1163,
+          253
+        ],
+        "streets": {
+          "flop": {
+            "once_per_decision": {
+              "count": 7700,
+              "denom": 96905,
+              "percent": 7.945926422785202,
+              "ci95_percent": [
+                7.7708149078839215,
+                8.12103793768648
+              ]
+            },
+            "missing_per_decision": {
+              "count": 70507,
+              "denom": 96905,
+              "percent": 72.75888757030081,
+              "ci95_percent": [
+                72.4401099394115,
+                73.07766520119013
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 18698,
+              "denom": 96905,
+              "percent": 19.29518600691399,
+              "ci95_percent": [
+                19.007261674745564,
+                19.583110339082417
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 1232,
+              "denom": 7700,
+              "percent": 16.0,
+              "ci95_percent": [
+                15.16889529559804,
+                16.831104704401962
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 1232,
+              "denom": 7700,
+              "percent": 16.0,
+              "ci95_percent": [
+                15.16889529559804,
+                16.831104704401962
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 888,
+              "denom": 96905,
+              "percent": 0.9163613848614622,
+              "ci95_percent": [
+                0.8550886125723097,
+                0.9776341571506147
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 888,
+              "denom": 7700,
+              "percent": 11.532467532467534,
+              "ci95_percent": [
+                10.805715630036323,
+                12.259219434898743
+              ]
+            }
+          },
+          "turn": {
+            "once_per_decision": {
+              "count": 1221,
+              "denom": 29154,
+              "percent": 4.188104548260959,
+              "ci95_percent": [
+                3.956571342834589,
+                4.419637753687329
+              ]
+            },
+            "missing_per_decision": {
+              "count": 26093,
+              "denom": 29154,
+              "percent": 89.50058311037937,
+              "ci95_percent": [
+                89.12527786609445,
+                89.87588835466427
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 1840,
+              "denom": 29154,
+              "percent": 6.311312341359676,
+              "ci95_percent": [
+                6.013240330044937,
+                6.609384352674416
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 253,
+              "denom": 1221,
+              "percent": 20.72072072072072,
+              "ci95_percent": [
+                18.441582326732,
+                22.99985911470944
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 253,
+              "denom": 1221,
+              "percent": 20.72072072072072,
+              "ci95_percent": [
+                18.441582326732,
+                22.99985911470944
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 182,
+              "denom": 29154,
+              "percent": 0.624271112025794,
+              "ci95_percent": [
+                0.53433675165944,
+                0.7142054723921482
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 182,
+              "denom": 1221,
+              "percent": 14.905814905814907,
+              "ci95_percent": [
+                12.921315143530812,
+                16.890314668099002
+              ]
+            }
+          },
+          "river": {
+            "once_per_decision": {
+              "count": 255,
+              "denom": 12058,
+              "percent": 2.1147785702438213,
+              "ci95_percent": [
+                1.8521940833586177,
+                2.377363057129025
+              ]
+            },
+            "missing_per_decision": {
+              "count": 11713,
+              "denom": 12058,
+              "percent": 97.13882899319954,
+              "ci95_percent": [
+                96.83317528242694,
+                97.44448270397213
+              ]
+            },
+            "repeat_per_decision": {
+              "count": 90,
+              "denom": 12058,
+              "percent": 0.7463924365566429,
+              "ci95_percent": [
+                0.5896345764708188,
+                0.9031502966424669
+              ]
+            },
+            "counter_changed_per_once": {
+              "count": 85,
+              "denom": 255,
+              "percent": 33.33333333333333,
+              "ci95_percent": [
+                27.59280627367723,
+                39.07386039298943
+              ]
+            },
+            "nonuniform_per_once": {
+              "count": 85,
+              "denom": 255,
+              "percent": 33.33333333333333,
+              "ci95_percent": [
+                27.59280627367723,
+                39.07386039298943
+              ]
+            },
+            "action_changed_per_decision": {
+              "count": 64,
+              "denom": 12058,
+              "percent": 0.5307679548847238,
+              "ci95_percent": [
+                0.4013181611056901,
+                0.6602177486637576
+              ]
+            },
+            "different_raw_action_among_singleton_visits": {
+              "count": 64,
+              "denom": 255,
+              "percent": 25.098039215686274,
+              "ci95_percent": [
+                19.80396548901084,
+                30.39211294236171
+              ]
+            }
+          }
+        },
+        "all_postflop": {
+          "once_per_decision": {
+            "count": 9176,
+            "denom": 138117,
+            "percent": 6.643642708717971,
+            "ci95_percent": [
+              6.507485667179938,
+              6.779799750256005
+            ]
+          },
+          "missing_per_decision": {
+            "count": 108313,
+            "denom": 138117,
+            "percent": 78.42119362569416,
+            "ci95_percent": [
+              78.14420012920785,
+              78.69818712218047
+            ]
+          },
+          "repeat_per_decision": {
+            "count": 20628,
+            "denom": 138117,
+            "percent": 14.935163665587872,
+            "ci95_percent": [
+              14.694761753256493,
+              15.17556557791925
+            ]
+          },
+          "counter_changed_per_once": {
+            "count": 1570,
+            "denom": 9176,
+            "percent": 17.10985178727114,
+            "ci95_percent": [
+              16.325571685559403,
+              17.894131888982876
+            ]
+          },
+          "nonuniform_per_once": {
+            "count": 1570,
+            "denom": 9176,
+            "percent": 17.10985178727114,
+            "ci95_percent": [
+              16.325571685559403,
+              17.894131888982876
+            ]
+          },
+          "action_changed_per_decision": {
+            "count": 1134,
+            "denom": 138117,
+            "percent": 0.821043028736506,
+            "ci95_percent": [
+              0.7725180318830438,
+              0.869568025589968
+            ]
+          },
+          "different_raw_action_among_singleton_visits": {
+            "count": 1134,
+            "denom": 9176,
+            "percent": 12.358326068003487,
+            "ci95_percent": [
+              11.673799965578556,
+              13.042852170428418
+            ]
+          }
+        },
+        "hands_once_per_dealt": {
+          "count": 8962,
+          "denom": 393216,
+          "percent": 2.279154459635417,
+          "ci95_percent": [
+            2.2309510172659466,
+            2.327357902004887
+          ]
+        },
+        "hands_once_per_postflop_hand": {
+          "count": 8962,
+          "denom": 91183,
+          "percent": 9.828586468968997,
+          "ci95_percent": [
+            9.630797713175374,
+            10.026375224762617
+          ]
+        },
+        "full_net_bb100": 186.3280347188314,
+        "masked_net_bb100": 186.4120012919108,
+        "keep_minus_mask_bb100": {
+          "mean": -0.08396657307942713,
+          "ci95": [
+            -1.0211892559239446,
+            0.8532561097650903
+          ]
+        },
+        "different_outcome_hands": 391,
+        "full_cvar10_bb_per_hand": -155.9871307118734,
+        "masked_cvar10_bb_per_hand": -155.9787080128988,
+        "tail_difference_bb_per_hand": -0.008422698974584364
+      }
+    },
+    "illegal_actions": 0,
+    "settlement_errors": 0,
+    "raw_log_sha256": "8179140a60c7c1ad1571677980cf1760cd2f5ac9994395583a8c24c55b4a8836"
+  }
+}

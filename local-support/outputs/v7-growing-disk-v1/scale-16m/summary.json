@@ -1,0 +1,264 @@
+{
+  "trials": [
+    {
+      "batch": 1,
+      "visits": 1000000,
+      "new": 606226,
+      "visits_per_s": 44904.43913255114,
+      "durable_visits_per_s": 43930.86336448943,
+      "work_s": 22.269513199978974,
+      "save_s": 0.4935268000117503,
+      "initial_bytes": 403816448,
+      "final_bytes": 422846464,
+      "transient_peak_bytes": 450297856,
+      "peak_rss_bytes": 46362624,
+      "peak_private_bytes": 38404096,
+      "stats": {
+        "visits": 1000000,
+        "created": 606226,
+        "updates": 210913,
+        "hot_hits": 287946,
+        "pending_hits": 0,
+        "sql_lookups": 698413,
+        "filter_negatives": 13641,
+        "false_positive_lookups": 592585,
+        "batch_writes": 693290,
+        "rows_written": 693290,
+        "max_pending_rows_sum": 20,
+        "peak_hot_rows_sum": 16384,
+        "current_pending_rows": 0,
+        "current_hot_rows": 16384,
+        "filter_bytes": 1310720,
+        "checkpoints": 2
+      },
+      "per_half_latencies": [
+        {
+          "first_visit_latency": {
+            "p50_us": 25.0,
+            "p95_us": 2546.1,
+            "p99_us": 4829.9,
+            "samples": 1257
+          },
+          "repeat_visit_latency": {
+            "p50_us": 9.5,
+            "p95_us": 2566.6,
+            "p99_us": 3739.2,
+            "samples": 703
+          }
+        },
+        {
+          "first_visit_latency": {
+            "p50_us": 26.3,
+            "p95_us": 2277.6,
+            "p99_us": 4658.1,
+            "samples": 1100
+          },
+          "repeat_visit_latency": {
+            "p50_us": 13.5,
+            "p95_us": 2213.2,
+            "p99_us": 4294.6,
+            "samples": 860
+          }
+        }
+      ],
+      "verification": {
+        "background": {
+          "total_rows": 17383442,
+          "verified_background": 16777216,
+          "mismatched_payloads": 0,
+          "quick_check": "ok"
+        },
+        "trace": {
+          "verified_rows": 606226,
+          "verified_cells": 2602069,
+          "nonzero_cells": 123849,
+          "verified_visits": 1000000,
+          "street_counts": {
+            "preflop": {
+              "new_rows": 423008,
+              "repeat_visits": 391849,
+              "repeat_rows": 55394,
+              "updated_rows": 75468,
+              "seen_once": 367614
+            },
+            "flop": {
+              "new_rows": 110533,
+              "repeat_visits": 1563,
+              "repeat_rows": 1233,
+              "updated_rows": 25872,
+              "seen_once": 109300
+            },
+            "turn": {
+              "new_rows": 46486,
+              "repeat_visits": 298,
+              "repeat_rows": 253,
+              "updated_rows": 14152,
+              "seen_once": 46233
+            },
+            "river": {
+              "new_rows": 26199,
+              "repeat_visits": 64,
+              "repeat_rows": 57,
+              "updated_rows": 8357,
+              "seen_once": 26142
+            }
+          }
+        },
+        "trace_reads_after_reopen": 2560
+      },
+      "volume_io": [
+        {
+          "work": {
+            "read_bytes": 0,
+            "write_bytes": 172582912
+          },
+          "checkpoint": {
+            "read_bytes": 0,
+            "write_bytes": 14741504
+          }
+        },
+        {
+          "work": {
+            "read_bytes": 0,
+            "write_bytes": 69727744
+          },
+          "checkpoint": {
+            "read_bytes": 0,
+            "write_bytes": 35999744
+          }
+        }
+      ]
+    },
+    {
+      "batch": 256,
+      "visits": 1000000,
+      "new": 606226,
+      "visits_per_s": 44420.8622970026,
+      "durable_visits_per_s": 43280.226360428685,
+      "work_s": 22.511944800033234,
+      "save_s": 0.5932947999681346,
+      "initial_bytes": 403816448,
+      "final_bytes": 422858752,
+      "transient_peak_bytes": 450232320,
+      "peak_rss_bytes": 47890432,
+      "peak_private_bytes": 39919616,
+      "stats": {
+        "visits": 1000000,
+        "created": 606226,
+        "updates": 210913,
+        "hot_hits": 288008,
+        "pending_hits": 1259,
+        "sql_lookups": 697093,
+        "filter_negatives": 13640,
+        "false_positive_lookups": 592586,
+        "batch_writes": 2604,
+        "rows_written": 662053,
+        "max_pending_rows_sum": 5120,
+        "peak_hot_rows_sum": 16384,
+        "current_pending_rows": 0,
+        "current_hot_rows": 16384,
+        "filter_bytes": 1310720,
+        "checkpoints": 2
+      },
+      "per_half_latencies": [
+        {
+          "first_visit_latency": {
+            "p50_us": 15.7,
+            "p95_us": 2789.5,
+            "p99_us": 5963.3,
+            "samples": 1258
+          },
+          "repeat_visit_latency": {
+            "p50_us": 3.0,
+            "p95_us": 1777.6,
+            "p99_us": 4066.0,
+            "samples": 702
+          }
+        },
+        {
+          "first_visit_latency": {
+            "p50_us": 16.3,
+            "p95_us": 3157.3,
+            "p99_us": 5402.9,
+            "samples": 1100
+          },
+          "repeat_visit_latency": {
+            "p50_us": 7.4,
+            "p95_us": 2691.7,
+            "p99_us": 6201.4,
+            "samples": 860
+          }
+        }
+      ],
+      "verification": {
+        "background": {
+          "total_rows": 17383442,
+          "verified_background": 16777216,
+          "mismatched_payloads": 0,
+          "quick_check": "ok"
+        },
+        "trace": {
+          "verified_rows": 606226,
+          "verified_cells": 2602069,
+          "nonzero_cells": 123849,
+          "verified_visits": 1000000,
+          "street_counts": {
+            "preflop": {
+              "new_rows": 423008,
+              "repeat_visits": 391849,
+              "repeat_rows": 55394,
+              "updated_rows": 75468,
+              "seen_once": 367614
+            },
+            "flop": {
+              "new_rows": 110533,
+              "repeat_visits": 1563,
+              "repeat_rows": 1233,
+              "updated_rows": 25872,
+              "seen_once": 109300
+            },
+            "turn": {
+              "new_rows": 46486,
+              "repeat_visits": 298,
+              "repeat_rows": 253,
+              "updated_rows": 14152,
+              "seen_once": 46233
+            },
+            "river": {
+              "new_rows": 26199,
+              "repeat_visits": 64,
+              "repeat_rows": 57,
+              "updated_rows": 8357,
+              "seen_once": 26142
+            }
+          }
+        },
+        "trace_reads_after_reopen": 2560
+      },
+      "volume_io": [
+        {
+          "work": {
+            "read_bytes": 0,
+            "write_bytes": 29917184
+          },
+          "checkpoint": {
+            "read_bytes": 0,
+            "write_bytes": 32821248
+          }
+        },
+        {
+          "work": {
+            "read_bytes": 0,
+            "write_bytes": 50319360
+          },
+          "checkpoint": {
+            "read_bytes": 0,
+            "write_bytes": 37789696
+          }
+        }
+      ]
+    }
+  ],
+  "background_rows": 16777216,
+  "scope": "One paired run, signed-key-order packed synthetic template in both arms; default OS cache, source and copies checksummed before timing; data fits in system RAM; trace keys match seed11 identities, chronology reconstructed."
+}

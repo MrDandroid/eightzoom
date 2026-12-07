@@ -1,0 +1,48 @@
+{
+  "source_sha256": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "iteration": 2571670,
+  "seed": 11,
+  "scanned_rows": 492402419,
+  "scanned_native_bytes": 16818541882,
+  "counter_cells": 1988824579,
+  "distinct_record_count_by_street": {
+    "preflop": 292558713,
+    "flop": 102717174,
+    "turn": 56102675,
+    "river": 41023857
+  },
+  "record_bytes": 18,
+  "fields_in_record": [
+    "key",
+    "offset",
+    "actions",
+    "has_average"
+  ],
+  "histogram": {
+    "postflop": {
+      "1": 0,
+      "2": 132962830,
+      "3": 35681464,
+      "4": 12034215,
+      "5": 11992965,
+      "6": 7172232,
+      "7": 0,
+      "8": 0
+    },
+    "preflop": {
+      "1": 0,
+      "2": 172956768,
+      "3": 104503817,
+      "4": 4628753,
+      "5": 8543526,
+      "6": 1837214,
+      "7": 30268,
+      "8": 58367
+    }
+  },
+  "full_distinct_action_routes": null,
+  "full_route_bucket_count": null,
+  "full_public_summary_multiplicity": null,
+  "reason": "Only the fused key survives; route, bucket and public-state inputs are not separate record columns. Street counters do not contain historical paths.",
+  "new_training_iterations": 0
+}

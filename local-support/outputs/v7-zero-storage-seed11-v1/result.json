@@ -1,0 +1,78 @@
+{
+  "outcome": "PASS",
+  "new_commit": "58f88e4e76a7596cc1966302f109ab08e03e7207",
+  "old_commit": "560fea6f39134d907cfc890203e83a24231efc96",
+  "seed": 11,
+  "source_iteration": 760237,
+  "threads": 20,
+  "selfplay_iterations": 0,
+  "checkpoint_rechecked": {
+    "blueprint.bin": "42e8a7eee1f86abb36167c769099e30d32a1ddaa8ef054cebbce03b237a54b2b",
+    "preflop-fill.bin": "bda0d7dee12a89062cd7644eefe15cdf8fc1740bce2ececa6808348649f3a987",
+    "v7-street-stats.bin": "fb3be5332a40d6e71d984f8757effd475a1a431f272b7fa2585af73ed29783c5"
+  },
+  "windows_release_sha256": "3387417ddc880b7116940c3898304093aa9f40789c67ec528d290a3ec222e62d",
+  "release_tests_passed": 197,
+  "resource_metrics_bytes": {
+    "write": {
+      "kernel_peak_rss": {
+        "old": 5745725440,
+        "new": 5192052736,
+        "saved": 553672704
+      },
+      "kernel_peak_commit": {
+        "old": 5773488128,
+        "new": 5209337856,
+        "saved": 564150272
+      }
+    },
+    "restore": {
+      "kernel_peak_rss": {
+        "old": 5699751936,
+        "new": 5143146496,
+        "saved": 556605440
+      },
+      "kernel_peak_commit": {
+        "old": 5742112768,
+        "new": 5163122688,
+        "saved": 578990080
+      }
+    },
+    "arena_bytes": {
+      "old": 942511384,
+      "new": 382800568,
+      "saved": 559710816
+    },
+    "index_bytes": {
+      "old": 4560426520,
+      "new": 4560426520,
+      "saved": 0
+    }
+  },
+  "source_density": {
+    "rows": 143426056,
+    "zero_cells": 542852001,
+    "nonzero_i8": 1564151,
+    "nonzero_i16": 67340798,
+    "nonzero_i32": 3995064
+  },
+  "full_key_lookups_per_run": 143426056,
+  "full_counter_checks_per_run": 615752014,
+  "strategy_pairs_per_run": 558079,
+  "shared_concurrent_rows": 132,
+  "cross_reader_success": true,
+  "original_snapshot_count": 0,
+  "supplementary_snapshot_replay": "PASS",
+  "equivalence": "measurements/saved_equivalence.json",
+  "observed_new_rows_per_iteration": 181.89474640373913,
+  "optimistic_allowed_new_rows_per_iteration": 4.368514250561012,
+  "capacity_guard": {
+    "max_batch_new_rows": 75072,
+    "max_batch_new_slots": 406751,
+    "rows": 143426056,
+    "slots": 615752014,
+    "soft_arena_slots": 615600000,
+    "soft_index_rows": 222299998,
+    "stop_before_next_batch": true
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "init": {
+    "initial_rows": 533294,
+    "pid": 26296,
+    "process_start": {
+      "working_set_bytes": 22863872,
+      "peak_working_set_bytes": 23179264,
+      "private_commit_bytes": 13770752,
+      "peak_private_commit_bytes": 14118912,
+      "process_page_faults": 6094,
+      "system_available_bytes": 25247567872,
+      "system_total_bytes": 34052079616,
+      "system_cache_bytes": 17999994880,
+      "process_read_bytes": 1727052,
+      "process_write_bytes": 0,
+      "cpu_seconds": 0.046875
+    },
+    "process_end": {
+      "working_set_bytes": 26214400,
+      "peak_working_set_bytes": 54190080,
+      "private_commit_bytes": 18145280,
+      "peak_private_commit_bytes": 23121920,
+      "process_page_faults": 13766,
+      "system_available_bytes": 25248911360,
+      "system_total_bytes": 34052079616,
+      "system_cache_bytes": 18041663488,
+      "process_read_bytes": 1222565452,
+      "process_write_bytes": 1220932192,
+      "cpu_seconds": 2.53125
+    },
+    "sampled": {
+      "samples": 16,
+      "peak_working_set_bytes": 54190080,
+      "peak_private_commit_bytes": 23121920,
+      "max_system_cache_bytes": 18041663488,
+      "peak_sampled_allocated_bytes": 42209280,
+      "min_system_available_bytes": 25189105664,
+      "min_system_cache_bytes": 17997000704,
+      "min_disk_free_bytes": 896458190848
+    },
+    "closed_disk": {
+      "logical_bytes": 42209280,
+      "allocated_bytes": 42209280,
+      "compressed_size_api_bytes": 42209280,
+      "by_kind": {
+        "db": {
+          "files": 21,
+          "logical_bytes": 42209280,
+          "allocated_bytes": 42209280,
+          "compressed_size_api_bytes": 42209280
+        },
+        "wal": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "shm": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "journal": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "other": {
+          "files": 1,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        }
+      },
+      "disk_free_bytes": 896458190848,
+      "volume_bytes": 2048405794816
+    }
+  },
+  "update": {
+    "worker_count": 20,
+    "updates": 693066,
+    "update_seconds": 18.23027830000501,
+    "checkpoint_seconds": 1.5601354999816976,
+    "updates_per_second": 38017.30223722418,
+    "durable_updates_per_second": 35020.288459075346,
+    "cache": {
+      "hits": 81279,
+      "misses": 611787,
+      "evictions": 595403,
+      "dirty_evictions": 595403,
+      "updates": 693066,
+      "capacity": 16384,
+      "resident_rows": 16384
+    },
+    "pid": 2480,
+    "process_start": {
+      "working_set_bytes": 23252992,
+      "peak_working_set_bytes": 23334912,
+      "private_commit_bytes": 13934592,
+      "peak_private_commit_bytes": 14213120,
+      "process_page_faults": 6105,
+      "system_available_bytes": 25245024256,
+      "system_total_bytes": 34052079616,
+      "system_cache_bytes": 18042388480,
+      "process_read_bytes": 1727052,
+      "process_write_bytes": 0,
+      "cpu_seconds": 0.046875
+    },
+    "process_end": {
+      "working_set_bytes": 34148352,
+      "peak_working_set_bytes": 52670464,
+      "private_commit_bytes": 26812416,
+      "peak_private_commit_bytes": 32727040,
+      "process_page_faults": 13333,
+      "system_available_bytes": 25213935616,
+      "system_total_bytes": 34052079616,
+      "system_cache_bytes": 18041880576,
+      "process_read_bytes": 4823779888,
+      "process_write_bytes": 1583147184,
+      "cpu_seconds": 46.671875
+    },
+    "sampled": {
+      "samples": 77,
+      "peak_working_set_bytes": 52670464,
+      "peak_private_commit_bytes": 32727040,
+      "max_system_cache_bytes": 18042396672,
+      "peak_sampled_allocated_bytes": 43421696,
+      "min_system_available_bytes": 25135423488,
+      "min_system_cache_bytes": 18030858240,
+      "min_disk_free_bytes": 896456974336
+    },
+    "closed_disk": {
+      "logical_bytes": 42319872,
+      "allocated_bytes": 42319872,
+      "compressed_size_api_bytes": 42319872,
+      "by_kind": {
+        "db": {
+          "files": 21,
+          "logical_bytes": 42319872,
+          "allocated_bytes": 42319872,
+          "compressed_size_api_bytes": 42319872
+        },
+        "wal": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "shm": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "journal": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "other": {
+          "files": 1,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        }
+      },
+      "disk_free_bytes": 896458076160,
+      "volume_bytes": 2048405794816
+    }
+  },
+  "verify": {
+    "verified_rows": 533294,
+    "verified_cells": 2941505,
+    "updates_verified": 693066,
+    "singleton_keys": 502153,
+    "distinct_keys": 533294,
+    "visits_by_street": [
+      653910,
+      32580,
+      5408,
+      1168
+    ],
+    "pid": 21112,
+    "process_start": {
+      "working_set_bytes": 22892544,
+      "peak_working_set_bytes": 23158784,
+      "private_commit_bytes": 13508608,
+      "peak_private_commit_bytes": 13979648,
+      "process_page_faults": 6093,
+      "system_available_bytes": 25209257984,
+      "system_total_bytes": 34052079616,
+      "system_cache_bytes": 18042433536,
+      "process_read_bytes": 1728346,
+      "process_write_bytes": 0,
+      "cpu_seconds": 0.046875
+    },
+    "process_end": {
+      "working_set_bytes": 26013696,
+      "peak_working_set_bytes": 141004800,
+      "private_commit_bytes": 19021824,
+      "peak_private_commit_bytes": 99491840,
+      "process_page_faults": 40091,
+      "system_available_bytes": 25246957568,
+      "system_total_bytes": 34052079616,
+      "system_cache_bytes": 18042007552,
+      "process_read_bytes": 21904542,
+      "process_write_bytes": 338480,
+      "cpu_seconds": 2.046875
+    },
+    "sampled": {
+      "samples": 9,
+      "peak_working_set_bytes": 141004800,
+      "peak_private_commit_bytes": 99491840,
+      "max_system_cache_bytes": 18042437632,
+      "peak_sampled_allocated_bytes": 42332160,
+      "min_system_available_bytes": 25127583744,
+      "min_system_cache_bytes": 18009559040,
+      "min_disk_free_bytes": 896458059776
+    },
+    "closed_disk": {
+      "logical_bytes": 42319872,
+      "allocated_bytes": 42319872,
+      "compressed_size_api_bytes": 42319872,
+      "by_kind": {
+        "db": {
+          "files": 21,
+          "logical_bytes": 42319872,
+          "allocated_bytes": 42319872,
+          "compressed_size_api_bytes": 42319872
+        },
+        "wal": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "shm": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "journal": {
+          "files": 0,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        },
+        "other": {
+          "files": 1,
+          "logical_bytes": 0,
+          "allocated_bytes": 0,
+          "compressed_size_api_bytes": 0
+        }
+      },
+      "disk_free_bytes": 896458072064,
+      "volume_bytes": 2048405794816
+    }
+  }
+}

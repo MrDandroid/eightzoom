@@ -1,0 +1,81 @@
+{
+  "seed": 11,
+  "formal_iteration": 2571670,
+  "training_iterations": 0,
+  "million_iterations_equivalent": 1000000,
+  "threads": 20,
+  "windows": 200,
+  "verification_mismatches": 0,
+  "verified": {
+    "contiguous_new_offsets": true,
+    "elapsed_seconds": 126.4787137,
+    "mismatches": 0,
+    "modified_base_rows": 262144,
+    "new_rows": 192652095,
+    "passed": true,
+    "scratch_bytes_released": 6508712086,
+    "training_iterations": 0,
+    "verified_row_counters": 759063946,
+    "verified_touched_rows": 192914239,
+    "windowed_oracle": true
+  },
+  "count_by_street": {
+    "streets": [
+      "preflop",
+      "flop",
+      "turn",
+      "river"
+    ],
+    "inserted": [
+      106258320,
+      42268402,
+      24899961,
+      19225412
+    ],
+    "repeat_visits": [
+      174926680,
+      3392369,
+      1260047,
+      335222
+    ],
+    "counter_add_requests": [
+      104111307,
+      30998896,
+      22790974,
+      18429923
+    ]
+  },
+  "visits": 372566413,
+  "new_slots": 758003506,
+  "new_records": 192652095,
+  "repeat_visits": 179914318,
+  "counter_update_requests": 176331100,
+  "source_bank_keys": 262144,
+  "historical_first_changed_old_rows_per_million": 1978420.3997608523,
+  "disk": {
+    "sealed_ntfs_bytes": 6123433984,
+    "sealed_logical_bytes": 6122900997,
+    "initial_delta_allocated_bytes": 0,
+    "net_gib_per_million": 5.702892303466797,
+    "working_allocated_max_at_flushed_window_bytes": 6136791040,
+    "while_open_after_seal_bytes": 6136811520,
+    "previous_real_compact_gib_per_million": 4.7966596140450335,
+    "previous_real_native_gib_per_million": 6.229874274903962
+  },
+  "replay_seconds": 891.0310000000754,
+  "cumulative_worker_seconds": 600.8207881,
+  "worker_equivalent_per_second": 1664.3898144109505,
+  "total_equivalent_per_second": 1122.2954083527009,
+  "worker_visits_per_second": 620095.7429888236,
+  "cumulative_flush_seconds": 285.6022094,
+  "seal_seconds": 2.7801185,
+  "verify_seconds": 126.56299999996554,
+  "runtime_peak_working_set_bytes": 4606820352,
+  "min_system_available_ram_bytes": 20728909824,
+  "verify_peak_working_set_bytes": 281702400,
+  "protected_files_rehashed": 9,
+  "remaining_target_iterations": 297428330,
+  "remaining_frozen_gib_if_historical_rate_persists": 1426.662458583859,
+  "free_disk_before_cleanup_bytes": 778140925952,
+  "scope": "Exact historical proportions for new rows, repeat visits, counter update requests, and new slots. Existing keys are sampled from the frozen checkpoint. The limited bank reuses old rows more often than the historical run. New keys, visit order, postflop street assignment for sampled rows, and positive unit deltas are generated. Windows cache is uncontrolled. Poker traversal, global discounts, sidecar updates, future average snapshots and compaction are excluded."
+}

@@ -1,0 +1,133 @@
+{
+  "trials": [
+    {
+      "trial": "01-old",
+      "arm": "old",
+      "read_s": 10.216867899987847,
+      "read_per_s": 67835.4664838942,
+      "update_s": 15.877056799945422,
+      "update_per_s": 43652.04513234358,
+      "checkpoint_s": 1.5277914999751374,
+      "durable_per_s": 39820.28386901616,
+      "initialized_s": 3.1200270000263117,
+      "updated_db_allocated_bytes": 42283008,
+      "peak_read_update_ws_bytes": 54517760,
+      "verified": {
+        "verified_rows": 533294,
+        "verified_cells": 2941505,
+        "updates_verified": 693066,
+        "singleton_keys": 502153,
+        "distinct_keys": 533294,
+        "visits_by_street": [
+          653910,
+          32580,
+          5408,
+          1168
+        ]
+      }
+    },
+    {
+      "trial": "02-new",
+      "arm": "new",
+      "read_s": 1.7285706999828108,
+      "read_per_s": 400947.4417256361,
+      "update_s": 2.386400400020648,
+      "update_per_s": 290423.1829637656,
+      "checkpoint_s": 0.1368504999554716,
+      "durable_per_s": 274671.85288889,
+      "initialized_s": 1.5347813999978825,
+      "updated_db_allocated_bytes": 54198272,
+      "peak_read_update_ws_bytes": 102813696,
+      "verified": {
+        "verified_rows": 533294,
+        "verified_cells": 2941505,
+        "updates_verified": 693066,
+        "singleton_keys": 502153,
+        "distinct_keys": 533294,
+        "visits_by_street": [
+          653910,
+          32580,
+          5408,
+          1168
+        ]
+      }
+    },
+    {
+      "trial": "03-new",
+      "arm": "new",
+      "read_s": 1.807856100029312,
+      "read_per_s": 383363.47676607827,
+      "update_s": 2.5000618000049144,
+      "update_per_s": 277219.5471322499,
+      "checkpoint_s": 0.15583200001856312,
+      "durable_per_s": 260953.95832238227,
+      "initialized_s": 1.4703444999759085,
+      "updated_db_allocated_bytes": 54198272,
+      "peak_read_update_ws_bytes": 102854656,
+      "verified": {
+        "verified_rows": 533294,
+        "verified_cells": 2941505,
+        "updates_verified": 693066,
+        "singleton_keys": 502153,
+        "distinct_keys": 533294,
+        "visits_by_street": [
+          653910,
+          32580,
+          5408,
+          1168
+        ]
+      }
+    },
+    {
+      "trial": "04-old",
+      "arm": "old",
+      "read_s": 12.409617899975274,
+      "read_per_s": 55849.10072060969,
+      "update_s": 15.933647500001825,
+      "update_per_s": 43497.00845333252,
+      "checkpoint_s": 1.5687718999688514,
+      "durable_per_s": 39598.29690752132,
+      "initialized_s": 3.1820598000194877,
+      "updated_db_allocated_bytes": 42323968,
+      "peak_read_update_ws_bytes": 54755328,
+      "verified": {
+        "verified_rows": 533294,
+        "verified_cells": 2941505,
+        "updates_verified": 693066,
+        "singleton_keys": 502153,
+        "distinct_keys": 533294,
+        "visits_by_street": [
+          653910,
+          32580,
+          5408,
+          1168
+        ]
+      }
+    }
+  ],
+  "medians": {
+    "new": {
+      "read_s": 1.7682134000060614,
+      "read_per_s": 392155.4592458572,
+      "update_s": 2.443231100012781,
+      "update_per_s": 283821.36504800775,
+      "checkpoint_s": 0.14634124998701736,
+      "durable_per_s": 267812.90560563613,
+      "initialized_s": 1.5025629499868955,
+      "updated_db_allocated_bytes": 54198272.0,
+      "peak_read_update_ws_bytes": 102834176.0
+    },
+    "old": {
+      "read_s": 11.31324289998156,
+      "read_per_s": 61842.28360225195,
+      "update_s": 15.905352149973623,
+      "update_per_s": 43574.52679283805,
+      "checkpoint_s": 1.5482816999719944,
+      "durable_per_s": 39709.29038826874,
+      "initialized_s": 3.1510434000228997,
+      "updated_db_allocated_bytes": 42303488.0,
+      "peak_read_update_ws_bytes": 54636544.0
+    }
+  },
+  "read_checksums_vs_source_all_threads": true
+}

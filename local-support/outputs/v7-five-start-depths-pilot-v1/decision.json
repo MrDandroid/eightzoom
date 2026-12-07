@@ -1,0 +1,104 @@
+{
+  "frozen_protocol_sha256": "02bfe9db0f69ecdfbe72ad5bd2f684b570c15cdda0fb9e6bad848b89f6c1c30e",
+  "baseline_source": "58f88e4e76a7596cc1966302f109ab08e03e7207",
+  "experiment_source": "a6c2e1ef640afc7add5136c5b72980882598eac0",
+  "gates": {
+    "resources": false,
+    "mean_net_noninferior": true,
+    "lower_decile_noninferior": true,
+    "no_reliably_material_subgroup_decline": true
+  },
+  "lookup_coverage": {
+    "A": {
+      "positive": 88049,
+      "empty": 3145178,
+      "missing": 5094586,
+      "positive_fraction": 0.010572883901211519
+    },
+    "B": {
+      "positive": 83281,
+      "empty": 2962898,
+      "missing": 5281236,
+      "positive_fraction": 0.010000822584199298
+    }
+  },
+  "by_seed_resources": {
+    "11": {
+      "rows": [
+        24226933,
+        22961074
+      ],
+      "cells": [
+        110357728,
+        103791468
+      ],
+      "peak_rss_bytes": [
+        5142401024,
+        5144039424
+      ],
+      "peak_commit_bytes": [
+        5151211520,
+        5152493568
+      ]
+    },
+    "22": {
+      "rows": [
+        23896183,
+        22650246
+      ],
+      "cells": [
+        108820016,
+        102469305
+      ],
+      "peak_rss_bytes": [
+        5142532096,
+        5141237760
+      ],
+      "peak_commit_bytes": [
+        5151297536,
+        5149798400
+      ]
+    },
+    "33": {
+      "rows": [
+        24137694,
+        22754306
+      ],
+      "cells": [
+        109931763,
+        102890969
+      ],
+      "peak_rss_bytes": [
+        5142618112,
+        5137125376
+      ],
+      "peak_commit_bytes": [
+        5151633408,
+        5146013696
+      ]
+    }
+  },
+  "overall_full_hand": {
+    "hands_per_arm": 4718592,
+    "clusters": 65536,
+    "net_BB100": {
+      "A": -89.29353586832683,
+      "B": -88.5504510667589,
+      "B_minus_A": 0.7430848015679392,
+      "paired_CI95": [
+        -0.2946862115803866,
+        1.7808558147162652
+      ]
+    },
+    "cvar10_BB_per_hand": {
+      "A": -180.2340542157491,
+      "B": -180.19692132737902,
+      "B_minus_A": 0.03713288837008122,
+      "paired_CI95": [
+        -0.002045411581503835,
+        0.07631118832166628
+      ]
+    }
+  },
+  "recommend_switch_in_this_pilot": false
+}

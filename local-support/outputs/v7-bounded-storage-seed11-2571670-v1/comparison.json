@@ -1,0 +1,74 @@
+{
+  "command": [
+    "E:\\eightzoom\\build\\v7-disk-integrated\\release\\examples\\v7_compare_compact_save.exe",
+    "compare",
+    "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\run\\checkpoint-2571670",
+    "E:\\eightzoom\\outputs\\v7-bounded-storage-seed11-2571670-v1\\audit-run\\checkpoint-2571670",
+    "E:\\eightzoom\\outputs\\v7-bounded-storage-seed11-2571670-v1\\reference-check"
+  ],
+  "cwd": "E:\\eightzoom\\outputs\\v7-bounded-storage-seed11-2571670-v1",
+  "disk_root": "E:\\eightzoom\\outputs\\v7-bounded-storage-seed11-2571670-v1",
+  "child_log": "E:\\eightzoom\\outputs\\v7-bounded-storage-seed11-2571670-v1\\comparison.child.log",
+  "started_utc": "2026-12-06T06:11:45.409980+00:00",
+  "interval_seconds": 0.1,
+  "ram_stop_bytes": 5368709120,
+  "ram_floor_bytes": 4294967296,
+  "disk_stop_bytes": 53687091200,
+  "job_commit_limit_bytes": 134217728,
+  "child_returncode": 0,
+  "peak_working_set_bytes": 10383360,
+  "max_sample_gap_seconds": 0.10999999998603016,
+  "stop_reason": null,
+  "phases": {
+    "before_start": {
+      "sample_count": 1,
+      "min_available_ram_bytes": 26329862144,
+      "min_free_disk_bytes": 802554040320
+    },
+    "startup": {
+      "sample_count": 1,
+      "min_available_ram_bytes": 26331021312,
+      "min_free_disk_bytes": 802554040320,
+      "peak_sampled_working_set_bytes": 2088960,
+      "peak_sampled_private_commit_bytes": 389120
+    },
+    "compare_every_index_row": {
+      "sample_count": 213,
+      "min_available_ram_bytes": 26303197184,
+      "min_free_disk_bytes": 802554007552,
+      "peak_sampled_working_set_bytes": 8282112,
+      "peak_sampled_private_commit_bytes": 6971392
+    },
+    "compare_every_counter": {
+      "sample_count": 346,
+      "min_available_ram_bytes": 26293895168,
+      "min_free_disk_bytes": 802553974784,
+      "peak_sampled_working_set_bytes": 10383360,
+      "peak_sampled_private_commit_bytes": 6971392
+    },
+    "compare_auxiliaries": {
+      "sample_count": 22,
+      "min_available_ram_bytes": 26361311232,
+      "min_free_disk_bytes": 802554040320,
+      "peak_sampled_working_set_bytes": 10342400,
+      "peak_sampled_private_commit_bytes": 6885376
+    }
+  },
+  "phase_events": [
+    "compare_every_index_row",
+    "compare_every_counter",
+    "compare_auxiliaries"
+  ],
+  "passed": true,
+  "sample_count": 583,
+  "min_available_ram_bytes": 26293895168,
+  "min_free_disk_bytes": 802553974784,
+  "peak_sampled_working_set_bytes": 10383360,
+  "peak_sampled_private_commit_bytes": 6971392,
+  "peak_job_commit_bytes": 8282112,
+  "child_cpu_seconds": 7.0,
+  "child_page_faults_total": 6772,
+  "job_process_count": 2,
+  "job_active_process_count": 0,
+  "elapsed_seconds": 58.5
+}

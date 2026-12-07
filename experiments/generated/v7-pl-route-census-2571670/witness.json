@@ -1,0 +1,103 @@
+{
+  "after_one_action": {
+    "extra_card_after_public": 7235,
+    "extra_card_first": 1344,
+    "extra_public_after_card": 5928,
+    "extra_public_first": 37,
+    "physical_rows": 7280,
+    "probes": 7605,
+    "route": 8,
+    "route_bucket": 1352,
+    "route_public": 45
+  },
+  "all_actual_seed11_layouts_in_opening_prefix_sweep": 2571670,
+  "by_street": [
+    {
+      "extra_card_after_public": 25600168,
+      "extra_card_first": 12624593,
+      "extra_public_after_card": 13194859,
+      "extra_public_first": 219284,
+      "physical_rows": 26212839,
+      "probes": 184325765,
+      "route": 393387,
+      "route_bucket": 13017980,
+      "route_public": 612671
+    },
+    {
+      "extra_card_after_public": 422910,
+      "extra_card_first": 419824,
+      "extra_public_after_card": 5244,
+      "extra_public_first": 2158,
+      "physical_rows": 469473,
+      "probes": 128739000,
+      "route": 44405,
+      "route_bucket": 464229,
+      "route_public": 46563
+    },
+    {
+      "extra_card_after_public": 48326,
+      "extra_card_first": 48302,
+      "extra_public_after_card": 62,
+      "extra_public_first": 38,
+      "physical_rows": 55472,
+      "probes": 78966600,
+      "route": 7108,
+      "route_bucket": 55410,
+      "route_public": 7146
+    },
+    {
+      "extra_card_after_public": 7581,
+      "extra_card_first": 7582,
+      "extra_public_after_card": 0,
+      "extra_public_first": 1,
+      "physical_rows": 9682,
+      "probes": 45393800,
+      "route": 2100,
+      "route_bucket": 9682,
+      "route_public": 2101
+    }
+  ],
+  "candidate_history_or_public_aliases": 0,
+  "candidate_route_public": 2356182,
+  "candidate_routes": 2014846,
+  "deep_policy": "uniform legal or 70% passive plus 30% uniform legal (alternating); iteration floor(j*2571670/262144); independent of training policy",
+  "deeper_legal_discovery_hands": 262144,
+  "initial_decision": {
+    "extra_card_after_public": 504,
+    "extra_card_first": 168,
+    "extra_public_after_card": 338,
+    "extra_public_first": 2,
+    "physical_rows": 507,
+    "probes": 507,
+    "route": 1,
+    "route_bucket": 169,
+    "route_public": 3
+  },
+  "matched": {
+    "extra_card_after_public": 26078985,
+    "extra_card_first": 13100301,
+    "extra_public_after_card": 13200165,
+    "extra_public_first": 221481,
+    "physical_rows": 26747466,
+    "probes": 437425165,
+    "route": 447000,
+    "route_bucket": 13547301,
+    "route_public": 668481
+  },
+  "multistreet_routes_with_matches": 0,
+  "offline_card_draws": 566,
+  "physical_row_claimed_twice": 0,
+  "reachable_bucket_ids": [
+    169,
+    200,
+    200,
+    200
+  ],
+  "row_shape_errors": 0,
+  "rows_total": 492402419,
+  "scope": "physical read-only matches with witnessed native V7 public histories and reachable private-bucket ids, no reconstruction of unwitnessed histories; no strategy updates",
+  "semantics": "Native ordered abstract public action sequence before each decision, including native street/relative-seat/slot/role tokens. Excludes previous private buckets and exact chip amounts. Public split includes all V7 public features, not stack alone.",
+  "setup_seconds": 1.3833265,
+  "source_sha256": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "total_seconds_excluding_bucket_scan": 15.277626099999999
+}

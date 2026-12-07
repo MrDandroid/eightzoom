@@ -1,0 +1,19 @@
+{
+  "start": 2571670,
+  "end": 2579862,
+  "steps": 8192,
+  "seed": 11,
+  "threads": 20,
+  "batch": 256,
+  "primary": "released native vs new compressed base + shared writable overlay",
+  "isolation": "same overlay raw vs compressed",
+  "rate": "real complete MCCFR iterations / timed training seconds, start/restore and sealing reported separately",
+  "disk": "NTFS allocated bytes; native latest checkpoint size difference; base-dependent delta separately; one-time base and transient working space distinct",
+  "cache": "128 MiB shared decompressed base values; report proportions per value query and all applicable lookups; zero events in stored sample are counted explicitly",
+  "restore": "fresh process, compare complete changed and new row state plus auxiliary state to pre-save; native parallel paths may differ across executions",
+  "scope": "short diagnostic run only; no discount, averaging trigger or snapshot is crossed",
+  "ram_floor_gib": 4,
+  "disk_floor_gib": 50,
+  "candidate_base": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "disk_projection": "observed 8192 step slope, no long-run extrapolation"
+}

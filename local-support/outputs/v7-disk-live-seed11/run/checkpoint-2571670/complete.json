@@ -1,0 +1,139 @@
+{
+  "average_trigger_calls": 0,
+  "average_trigger_calls_scope": "current process/stage; total = base + extra; one call per sampled player context",
+  "base_average_trigger_calls": 0,
+  "bucket_hashes": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "capacity_guard": {
+    "max_batch_new_rows": 75072,
+    "max_batch_new_slots": 406751,
+    "rows": 492402419,
+    "slots": 1988824579,
+    "soft_arena_slots": 12666373951978,
+    "soft_index_rows": 10291428835983,
+    "stop_before_next_batch": false
+  },
+  "checkpoint_reason": "ram_floor",
+  "checkpoint_sha256": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "collisions": 0,
+  "config_sha256": "d7ac564c3f90d9c8fd0e2339531c8b95d1770a3d73d8397a6934b063e3b454ef",
+  "disk_origin_sha256": "13adca301b03a9e84b15ce2a0036b7ca30a1e481cfc214ee6a56d4e08b80945f",
+  "extra_average_interval": null,
+  "extra_average_rng_domain": null,
+  "extra_average_trigger_calls": 0,
+  "full": false,
+  "infosets": 492402419,
+  "iteration": 2571670,
+  "last_layout_ticks": [
+    56002,
+    29387,
+    32374,
+    19824,
+    36853,
+    17509,
+    11901,
+    12401
+  ],
+  "last_snapshot_iteration": null,
+  "mixed_depth": {
+    "ante_ticks": 0,
+    "averaging": "base preflop sampled own-action counts take priority; where all base counts are zero use sampled all-opponent-action supplementary counts on existing rows; otherwise export zero; postflop fold schedule unchanged",
+    "bb_ticks": 200,
+    "game_stacks": "placeholder lower endpoints; iteration_root always supplies all eight realized stacks",
+    "information": "imperfect recall; no eight-player equilibrium guarantee",
+    "live_utg_straddle_ticks": 400,
+    "max_ticks": 60000,
+    "min_ticks": 10000,
+    "preflop_fill": "sampled-empty-only-v1",
+    "rake_bps": 500,
+    "rake_cap_bb": 5,
+    "rake_preflop": false,
+    "representation": "v6-public-state-and-ordered-abstract-actions-v7",
+    "root": "one sampled eight-seat layout per absolute iteration, shared by every traversal and preflop averaging pass in that iteration",
+    "sampler": "iid-seat-uniform-ticks-10000-60000-splitmix64-v1",
+    "sb_ticks": 100,
+    "tick_chip": 0.01
+  },
+  "new_snapshot": false,
+  "next_layout_ticks": [
+    12519,
+    54834,
+    58691,
+    27845,
+    46111,
+    49373,
+    10572,
+    38324
+  ],
+  "player_traversals": 20573360,
+  "preflop_fill_sha256": "bda0d7dee12a89062cd7644eefe15cdf8fc1740bce2ececa6808348649f3a987",
+  "regret_update_calls_by_street": [
+    188590658,
+    56152424,
+    41284323,
+    33384571
+  ],
+  "resident_snapshots": false,
+  "rules": "zoom8-mixed-depth-v7",
+  "runtime_allocated_arena_gb": 7.956594688,
+  "runtime_allocated_index_gb": 19.333742592,
+  "runtime_arena_gb": 3.42,
+  "runtime_index_gb": 6.08,
+  "runtime_index_guard_pct": 65,
+  "runtime_storage_layout": "v7-disk-mapped",
+  "runtime_store_budget_gb": 9.5,
+  "runtime_threads": 20,
+  "seconds_including_checkpoint": 226.2432054,
+  "seed": 11,
+  "slots": 1988824579,
+  "snapshot_count": 0,
+  "snapshot_sha256": null,
+  "snapshot_storage_mode": "streamed_frequent",
+  "snapshot_working_path": null,
+  "snapshot_working_path_scope": null,
+  "snapshots_since_last_checkpoint": 0,
+  "stage_iterations": 1811433,
+  "stage_nodes": 674879097,
+  "streamed_sparse_snapshots": false,
+  "street_stats": {
+    "baseline_unclassified_rows": 0,
+    "coverage_from_iteration": 0,
+    "flop": {
+      "new_rows": 102717174,
+      "repeat_rows": 3564607,
+      "repeat_visits": 6514845,
+      "updated_rows": 25843187
+    },
+    "preflop": {
+      "new_rows": 292558713,
+      "repeat_rows": 48753270,
+      "repeat_visits": 409574838,
+      "updated_rows": 61506486
+    },
+    "river": {
+      "new_rows": 41023857,
+      "repeat_rows": 543309,
+      "repeat_visits": 622304,
+      "updated_rows": 13356759
+    },
+    "turn": {
+      "new_rows": 56102675,
+      "repeat_rows": 1593839,
+      "repeat_visits": 2353034,
+      "updated_rows": 17732774
+    }
+  },
+  "street_stats_sha256": "d1c23beae6331f83e0357fd03026606966eb540211a5f869ebc9d9c3d794eb86",
+  "teacher_used": false,
+  "v7_checkpoint_schema": 1,
+  "visits_by_street": [
+    509347789,
+    82711428,
+    47387102,
+    35432778
+  ]
+}

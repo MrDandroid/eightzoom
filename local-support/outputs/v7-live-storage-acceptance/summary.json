@@ -1,0 +1,166 @@
+{
+  "index": {
+    "unit": "MiB",
+    "legacy_range": [
+      58.92100524902344,
+      59.0797119140625
+    ],
+    "packed_range": [
+      44.20120620727539,
+      44.32096862792969
+    ],
+    "paired_saving_pct_range": [
+      24.980433598690265,
+      24.982260536011502
+    ],
+    "ratio_of_means_saving_pct": 24.981253510118616
+  },
+  "arena": {
+    "unit": "MiB",
+    "legacy_range": [
+      46.39425277709961,
+      46.5135383605957
+    ],
+    "packed_range": [
+      27.49694061279297,
+      27.576248168945312
+    ],
+    "paired_saving_pct_range": [
+      40.713501615033564,
+      40.73201104261438
+    ],
+    "ratio_of_means_saving_pct": 40.72000569144176
+  },
+  "main_tables": {
+    "unit": "MiB",
+    "legacy_range": [
+      105.31525802612305,
+      105.5932502746582
+    ],
+    "packed_range": [
+      71.69814682006836,
+      71.897216796875
+    ],
+    "paired_saving_pct_range": [
+      31.91116230453801,
+      31.92045657592758
+    ],
+    "ratio_of_means_saving_pct": 31.91503063090222
+  },
+  "working_set": {
+    "unit": "MiB",
+    "legacy_range": [
+      101.32421875,
+      101.67578125
+    ],
+    "packed_range": [
+      81.90625,
+      83.296875
+    ],
+    "paired_saving_pct_range": [
+      17.937271502790075,
+      19.164192914144728
+    ],
+    "ratio_of_means_saving_pct": 18.744547087503204
+  },
+  "private_commit": {
+    "unit": "MiB",
+    "legacy_range": [
+      107.90625,
+      108.28125
+    ],
+    "packed_range": [
+      79.6796875,
+      82.6328125
+    ],
+    "paired_saving_pct_range": [
+      23.59039190897598,
+      26.15841297422531
+    ],
+    "ratio_of_means_saving_pct": 25.208570516411566
+  },
+  "peak_working_set": {
+    "unit": "MiB",
+    "legacy_range": [
+      162.1015625,
+      162.375
+    ],
+    "packed_range": [
+      145.46875,
+      146.39453125
+    ],
+    "paired_saving_pct_range": [
+      9.783105847235262,
+      10.280193702267082
+    ],
+    "ratio_of_means_saving_pct": 10.138907284103727
+  },
+  "peak_private_commit": {
+    "unit": "MiB",
+    "legacy_range": [
+      173.984375,
+      174.35546875
+    ],
+    "packed_range": [
+      143.70703125,
+      145.609375
+    ],
+    "paired_saving_pct_range": [
+      16.442133106184574,
+      17.422729007205227
+    ],
+    "ratio_of_means_saving_pct": 17.182115170408252
+  },
+  "load_seconds": {
+    "unit": "seconds",
+    "legacy_range": [
+      0.1216782,
+      0.1833214
+    ],
+    "packed_range": [
+      0.1639916,
+      0.1923675
+    ],
+    "paired_saving_pct_range": [
+      -58.095287405632234,
+      8.283975575137426
+    ],
+    "ratio_of_means_saving_pct": -28.33919780628067
+  },
+  "update_seconds": {
+    "unit": "seconds",
+    "legacy_range": [
+      0.0016546,
+      0.0020531
+    ],
+    "packed_range": [
+      0.0064944,
+      0.0088169
+    ],
+    "paired_saving_pct_range": [
+      -357.45045138528593,
+      -233.49081876187233
+    ],
+    "ratio_of_means_saving_pct": -308.58013702325076
+  },
+  "save_seconds": {
+    "unit": "seconds",
+    "legacy_range": [
+      0.3069114,
+      0.3456816
+    ],
+    "packed_range": [
+      0.3263498,
+      0.3403032
+    ],
+    "paired_saving_pct_range": [
+      -10.879947763426179,
+      5.592371708531774
+    ],
+    "ratio_of_means_saving_pct": 0.6200563837389206
+  },
+  "scope": "Three genuine 300M V6 checkpoints; six matched before/after-restore measurements per backend. Two-row V7 fixture correctness only. No poker hands or training. 20 worker threads. Index shape & values verified in an independent process. Negative percentages mean longer time or higher bytes.",
+  "original_rows": 7529078,
+  "original_cells": 29163146,
+  "release_binary_sha256": "39b941e5a32077d5f1026ac10051e23d16f0f61c649a7f0f4ad4fea8d946183f"
+}

@@ -1,0 +1,28 @@
+{
+  "base": 2571670,
+  "ends": [
+    2579862,
+    2588054
+  ],
+  "seed": 11,
+  "threads": 20,
+  "batch_size": 256,
+  "order": [
+    "full",
+    "delta"
+  ],
+  "real_training_only": true,
+  "native_read_path": "native mutable disk Store in both arms",
+  "same_schedule": true,
+  "stop_after_short_diagnostic": true,
+  "ram_floor_gib": 4,
+  "volume_floor_gib": 50,
+  "windows": [
+    "ordinary writes, no global discount",
+    "includes preflop policy accumulation and global discount"
+  ],
+  "throughput": "measure each true traversal window only; report separately with/without discount; +/-10% practical screen, a single pair cannot prove speed equivalence",
+  "disk": "NTFS allocated bytes. Compare net cost as full model grows (rolling latest baseline) separately from retaining complete historical checkpoints; count both delta dependencies",
+  "recovery": "freshly materialize chained deltas; require direct live-state proof plus native reader and disposable continuation; do not compare independent parallel runs byte-for-byte",
+  "retention": "keep deltas, logs, measurements; remove only own full scratch models once verified"
+}

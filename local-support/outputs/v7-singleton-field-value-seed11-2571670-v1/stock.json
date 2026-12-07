@@ -1,0 +1,116 @@
+{
+  "seed": 11,
+  "iteration": 2571670,
+  "checkpoint_sha256": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "sidecar_sha256": "d1c23beae6331f83e0357fd03026606966eb540211a5f869ebc9d9c3d794eb86",
+  "coverage_from_iteration": 0,
+  "training_iterations": 0,
+  "distinct_by_street": {
+    "flop": {
+      "once": 99152567,
+      "repeated": 3564607,
+      "updated": 25843187
+    },
+    "turn": {
+      "once": 54508836,
+      "repeated": 1593839,
+      "updated": 17732774
+    },
+    "river": {
+      "once": 40480548,
+      "repeated": 543309,
+      "updated": 13356759
+    }
+  },
+  "postflop_groups": {
+    "once_never_updated": {
+      "rows": 139309745,
+      "i32_cells": 360506285,
+      "action_width_histogram": [
+        0,
+        0,
+        93162006,
+        26157790,
+        8256368,
+        7718055,
+        4015526,
+        0,
+        0
+      ],
+      "raw_regret_nonzero_rows": 0,
+      "raw_regret_matching_nonuniform_rows": 0,
+      "formal_average_positive_rows": 0,
+      "native_index_bytes": 2507575410,
+      "compact_index_bytes": 1393097450,
+      "arena_bytes": 1442025140
+    },
+    "repeated_never_updated": {
+      "rows": 3601241,
+      "i32_cells": 12476121,
+      "action_width_histogram": [
+        0,
+        0,
+        1606753,
+        466822,
+        285488,
+        732871,
+        509307,
+        0,
+        0
+      ],
+      "raw_regret_nonzero_rows": 0,
+      "raw_regret_matching_nonuniform_rows": 0,
+      "formal_average_positive_rows": 0,
+      "native_index_bytes": 64822338,
+      "compact_index_bytes": 36012410,
+      "arena_bytes": 49904484
+    },
+    "once_updated": {
+      "rows": 54832206,
+      "i32_cells": 143621982,
+      "action_width_histogram": [
+        0,
+        0,
+        37197870,
+        8882713,
+        3372699,
+        3186237,
+        2192687,
+        0,
+        0
+      ],
+      "raw_regret_nonzero_rows": 54572233,
+      "raw_regret_matching_nonuniform_rows": 54570267,
+      "formal_average_positive_rows": 0,
+      "native_index_bytes": 986979708,
+      "compact_index_bytes": 548322060,
+      "arena_bytes": 574487928
+    },
+    "repeated_updated": {
+      "rows": 2100514,
+      "i32_cells": 7500741,
+      "action_width_histogram": [
+        0,
+        0,
+        996201,
+        174139,
+        119660,
+        355802,
+        454712,
+        0,
+        0
+      ],
+      "raw_regret_nonzero_rows": 2094971,
+      "raw_regret_matching_nonuniform_rows": 2093193,
+      "formal_average_positive_rows": 0,
+      "native_index_bytes": 37809252,
+      "compact_index_bytes": 21005140,
+      "arena_bytes": 30002964
+    }
+  },
+  "snapshot_count": 0,
+  "index_width_native": 18,
+  "index_width_compact": 10,
+  "scope": "Full rows/arena scan. Byte counts are occupied record payload in each format, excluding shared directories, statistics, and filesystem overhead. Repacking and rebuilding offsets would be required for space to be reclaimed. Aggregate street totals are available; individual row keys do not encode a readable street. Update means a main-CFR regret counter ever changed. Raw regrets are separate from formally exported average probabilities.",
+  "elapsed_seconds": 47.21371959999669
+}

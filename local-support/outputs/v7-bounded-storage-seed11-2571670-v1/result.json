@@ -1,0 +1,130 @@
+{
+  "iteration": 2571670,
+  "seed": 11,
+  "training_iterations": 0,
+  "snapshot_count": 0,
+  "matched_existing_rows": 492402419,
+  "original_archive_file_sha": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "regenerated_archive_file_sha": "f52ce26078384f24443fc29ec4634008bf70aab44fc6376926cdce91546261e0",
+  "index_format": "immutable searchable disk base; no measured live insertion or update layer",
+  "disk": {
+    "legacy_live_mutable_index_bytes": 19333742592,
+    "legacy_native_index_records_bytes": 8863243542,
+    "compact_searchable_frozen_index_allocated_bytes": 4932419608,
+    "compact_state_allocated_bytes": 13384998952,
+    "original_native_checkpoint_allocated_bytes": 17315823632,
+    "regenerated_native_checkpoint_allocated_bytes": 17315823632,
+    "index_saving_vs_old_live_bytes": 14401322984
+  },
+  "stages": {
+    "import": {
+      "elapsed_seconds": 119.96900000004098,
+      "job_commit_limit_bytes": 536870912,
+      "peak_job_commit_bytes": 43446272,
+      "peak_working_set_bytes": 45998080,
+      "min_available_ram_bytes": 25816412160,
+      "min_free_disk_bytes": 828701663232,
+      "max_sample_gap_seconds": 0.10999999998603016
+    },
+    "save": {
+      "elapsed_seconds": 80.78100000007544,
+      "job_commit_limit_bytes": 134217728,
+      "peak_job_commit_bytes": 18698240,
+      "peak_working_set_bytes": 20975616,
+      "min_available_ram_bytes": 25923616768,
+      "min_free_disk_bytes": 811398897664,
+      "max_sample_gap_seconds": 0.10999999998603016
+    },
+    "lookups": {
+      "elapsed_seconds": 1.6410000000614673,
+      "job_commit_limit_bytes": 134217728,
+      "peak_job_commit_bytes": 11898880,
+      "peak_working_set_bytes": 13922304,
+      "min_available_ram_bytes": 26241323008,
+      "min_free_disk_bytes": 811417382912,
+      "max_sample_gap_seconds": 0.10999999998603016
+    },
+    "reference": {
+      "elapsed_seconds": 103.90599999995902,
+      "job_commit_limit_bytes": 536870912,
+      "peak_job_commit_bytes": 71540736,
+      "peak_working_set_bytes": 72953856,
+      "min_available_ram_bytes": 26147373056,
+      "min_free_disk_bytes": 801838915584,
+      "max_sample_gap_seconds": 0.10999999998603016
+    },
+    "comparison": {
+      "elapsed_seconds": 58.5,
+      "job_commit_limit_bytes": 134217728,
+      "peak_job_commit_bytes": 8282112,
+      "peak_working_set_bytes": 10383360,
+      "min_available_ram_bytes": 26293895168,
+      "min_free_disk_bytes": 802553974784,
+      "max_sample_gap_seconds": 0.10999999998603016
+    },
+    "native": {
+      "elapsed_seconds": 23.78200000000652,
+      "job_commit_limit_bytes": 536870912,
+      "peak_job_commit_bytes": 3125248,
+      "peak_working_set_bytes": 5644288,
+      "min_available_ram_bytes": 26361516032,
+      "min_free_disk_bytes": 802553970688,
+      "max_sample_gap_seconds": 0.10999999998603016
+    },
+    "restore": {
+      "elapsed_seconds": 108.67200000002049,
+      "job_commit_limit_bytes": 536870912,
+      "peak_job_commit_bytes": 44896256,
+      "peak_working_set_bytes": 45555712,
+      "min_available_ram_bytes": 26334527488,
+      "min_free_disk_bytes": 789167370240,
+      "max_sample_gap_seconds": 0.10999999998603016
+    }
+  },
+  "comparison": {
+    "mismatches": 0,
+    "verified_counters": 1988824579,
+    "verified_rows": 492402419,
+    "verified_sidecar_bytes": {
+      "preflop-fill.bin": 16,
+      "v7-street-stats.bin": 497267023
+    }
+  },
+  "lookup": {
+    "absent_even_queries": 8192,
+    "cache_state": "default Windows file cache, uncontrolled",
+    "lookup_seconds_including_even_tests": 0.0850682,
+    "matched_native_queries": 8192,
+    "passed": true,
+    "sample_seconds": 1.4660962,
+    "sample_seed": 8343360310258763147,
+    "source_rows": 492402419,
+    "source_slots": 1988824579,
+    "threads": 20,
+    "training_iterations": 0
+  },
+  "native": {
+    "disk_origin_sha256": "13adca301b03a9e84b15ce2a0036b7ca30a1e481cfc214ee6a56d4e08b80945f",
+    "guard": null,
+    "iteration": 2571670,
+    "new_iterations": 0,
+    "ready": true,
+    "seed": 11,
+    "target": 300000000,
+    "threads": 20
+  },
+  "reopened_index_and_value_hashes_match": true,
+  "system_cache_uncontrolled": true,
+  "no_artificial_host_pressure": true,
+  "guard_system_available_ram_stop_bytes": 5368709120,
+  "retained_directory": "state",
+  "size_of_temporary_files_to_reclaim_bytes": 39564066912,
+  "conditional_capacity": {
+    "old_iteration": 760237,
+    "observed_increment_iterations": 1811433,
+    "observed_i32_arena_growth_bytes": 5492290260,
+    "remaining_iterations": 297428330,
+    "conditional_additional_counter_bytes": 901806867771.0221,
+    "assumption": "same slot-growth per iteration, four bytes per counter; not a forecast"
+  }
+}

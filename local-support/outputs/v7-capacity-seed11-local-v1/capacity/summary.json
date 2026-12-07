@@ -1,0 +1,65 @@
+{
+  "seed": 11,
+  "iteration": 760237,
+  "infosets": 143426056,
+  "target_iterations": 300000000,
+  "checkpoint_path": "E:\\eightzoom\\outputs\\v7-capacity-seed11-local-v1\\jobs\\v7-11\\run-100000000\\checkpoint-760237",
+  "checkpoint_reason": "capacity_checkpoint",
+  "coverage_from_iteration": 0,
+  "streets": {
+    "preflop": {
+      "new_rows": 100078885,
+      "repeat_rows": 13105628,
+      "repeat_visits": 92706877,
+      "updated_rows": 17854778,
+      "seen_once": 86973257
+    },
+    "flop": {
+      "new_rows": 26150796,
+      "repeat_rows": 291823,
+      "repeat_visits": 369795,
+      "updated_rows": 6121076,
+      "seen_once": 25858973
+    },
+    "turn": {
+      "new_rows": 10998064,
+      "repeat_rows": 59807,
+      "repeat_visits": 70543,
+      "updated_rows": 3348234,
+      "seen_once": 10938257
+    },
+    "river": {
+      "new_rows": 6198311,
+      "repeat_rows": 13520,
+      "repeat_visits": 15072,
+      "updated_rows": 1977183,
+      "seen_once": 6184791
+    }
+  },
+  "growth": {
+    "last_half": {
+      "from_iteration": 379924,
+      "to_iteration": 760237,
+      "rows_per_iteration": 182.58436077651828
+    },
+    "last_quarter": {
+      "from_iteration": 578590,
+      "to_iteration": 760237,
+      "rows_per_iteration": 181.89474640373913
+    }
+  },
+  "capacity_guard": {
+    "max_batch_new_rows": 75072,
+    "max_batch_new_slots": 406751,
+    "rows": 143426056,
+    "slots": 615752014,
+    "soft_arena_slots": 615600000,
+    "soft_index_rows": 222299998,
+    "stop_before_next_batch": true
+  },
+  "physical_ram_bytes": 34052079616,
+  "optimistic_resident_index_row_ceiling": 1450659225,
+  "remaining_average_rows_per_iteration": 4.368514250561012,
+  "peak_process_rss_bytes": 6058078208,
+  "min_available_ram_bytes": 19390894080
+}

@@ -1,0 +1,11 @@
+[package]
+name = "v7-route-capacity"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+zoom8_mccfr = { path = "../../../v7-disk-io/learning/zoom8_mccfr" }
+serde_json = "1"

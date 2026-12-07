@@ -1,0 +1,354 @@
+{
+  "clusters": 16384,
+  "deck_seed": 7911073264328116679,
+  "bootstrap_method": "paired deck-cluster percentile within four predetermined snapshot strata, same draws across fields and arms",
+  "bootstrap_seed": 13317893690691582794,
+  "bootstrap_replicates": 1999,
+  "cvar_sign": "positive delta means a smaller loss",
+  "route_columns": [
+    "base_exact",
+    "new_exact",
+    "shared",
+    "rejected"
+  ],
+  "illegal_actions": 0,
+  "settlement_errors": 0,
+  "scores": {
+    "rank_price_tree": {
+      "hands": 131072,
+      "reject_net_bb100": -545.6552467346191,
+      "shared_net_bb100": -543.7427673339844,
+      "net_delta_bb100": 1.9124794006347656,
+      "reject_cvar10_bb_hand": -138.63802688598633,
+      "shared_cvar10_bb_hand": -139.48530899047853,
+      "cvar_delta_bb_hand": -0.8472821044921943,
+      "changed_outcome_hands": 7680,
+      "reject_min_bb": -298.82,
+      "shared_min_bb": -298.82,
+      "reject_routes_by_street": [
+        [
+          131367,
+          0,
+          0,
+          5119
+        ],
+        [
+          22091,
+          1,
+          0,
+          23593
+        ],
+        [
+          2735,
+          0,
+          0,
+          12591
+        ],
+        [
+          292,
+          0,
+          0,
+          7672
+        ]
+      ],
+      "reject_empty_by_street": [
+        17044,
+        35482,
+        14163,
+        7853
+      ],
+      "shared_routes_by_street": [
+        [
+          131330,
+          0,
+          5048,
+          0
+        ],
+        [
+          22076,
+          1,
+          23338,
+          0
+        ],
+        [
+          2720,
+          0,
+          12147,
+          0
+        ],
+        [
+          288,
+          0,
+          7378,
+          0
+        ]
+      ],
+      "shared_empty_by_street": [
+        14680,
+        28419,
+        9786,
+        5249
+      ],
+      "net_delta_ci95_bb100": [
+        -10.971296310424805,
+        14.516542053222654
+      ],
+      "cvar_delta_ci95_bb_hand": [
+        -1.4598475036621095,
+        -0.2594797592163088
+      ]
+    },
+    "categorical_spend_budget": {
+      "hands": 131072,
+      "reject_net_bb100": 949.4643211364746,
+      "shared_net_bb100": 943.793571472168,
+      "net_delta_bb100": -5.670749664306641,
+      "reject_cvar10_bb_hand": -49.06476249694824,
+      "shared_cvar10_bb_hand": -48.716078186035155,
+      "cvar_delta_bb_hand": 0.34868431091308594,
+      "changed_outcome_hands": 5517,
+      "reject_min_bb": -199.98,
+      "shared_min_bb": -199.98,
+      "reject_routes_by_street": [
+        [
+          110880,
+          0,
+          0,
+          28342
+        ],
+        [
+          1410,
+          0,
+          0,
+          26779
+        ],
+        [
+          73,
+          0,
+          0,
+          6799
+        ],
+        [
+          3,
+          0,
+          0,
+          1915
+        ]
+      ],
+      "reject_empty_by_street": [
+        61553,
+        27777,
+        6847,
+        1918
+      ],
+      "shared_routes_by_street": [
+        [
+          110875,
+          0,
+          28273,
+          0
+        ],
+        [
+          1409,
+          0,
+          26420,
+          0
+        ],
+        [
+          73,
+          0,
+          6336,
+          0
+        ],
+        [
+          2,
+          0,
+          1657,
+          0
+        ]
+      ],
+      "shared_empty_by_street": [
+        57323,
+        17770,
+        3985,
+        1010
+      ],
+      "net_delta_ci95_bb100": [
+        -14.526259613037109,
+        2.89195766448974
+      ],
+      "cvar_delta_ci95_bb_hand": [
+        -0.18811832427978517,
+        0.8640648269653319
+      ]
+    },
+    "synthetic_stochastic_lag": {
+      "hands": 131072,
+      "reject_net_bb100": 197.15289306640625,
+      "shared_net_bb100": 466.81486892700195,
+      "net_delta_bb100": 269.6619758605957,
+      "reject_cvar10_bb_hand": -202.27836784362793,
+      "shared_cvar10_bb_hand": -201.75562118530274,
+      "cvar_delta_bb_hand": 0.5227466583251896,
+      "changed_outcome_hands": 17343,
+      "reject_min_bb": -299.475,
+      "shared_min_bb": -299.28,
+      "reject_routes_by_street": [
+        [
+          126764,
+          0,
+          0,
+          39371
+        ],
+        [
+          2701,
+          0,
+          0,
+          20772
+        ],
+        [
+          218,
+          0,
+          0,
+          6942
+        ],
+        [
+          22,
+          0,
+          0,
+          2278
+        ]
+      ],
+      "reject_empty_by_street": [
+        70273,
+        22370,
+        7070,
+        2287
+      ],
+      "shared_routes_by_street": [
+        [
+          126769,
+          0,
+          38869,
+          0
+        ],
+        [
+          2691,
+          0,
+          19588,
+          0
+        ],
+        [
+          206,
+          0,
+          6127,
+          0
+        ],
+        [
+          19,
+          0,
+          1939,
+          0
+        ]
+      ],
+      "shared_empty_by_street": [
+        43918,
+        11775,
+        3382,
+        1202
+      ],
+      "net_delta_ci95_bb100": [
+        226.02394313812255,
+        314.81785678863525
+      ],
+      "cvar_delta_ci95_bb_hand": [
+        -0.08652588653564453,
+        1.1290666885375975
+      ]
+    },
+    "all": {
+      "hands": 393216,
+      "reject_net_bb100": 200.3206558227539,
+      "shared_net_bb100": 288.95522435506183,
+      "net_delta_bb100": 88.63456853230794,
+      "reject_cvar10_bb_hand": -155.88010147094727,
+      "shared_cvar10_bb_hand": -155.52330505371094,
+      "cvar_delta_bb_hand": 0.3567964172363247,
+      "changed_outcome_hands": 30540,
+      "reject_min_bb": -299.475,
+      "shared_min_bb": -299.28,
+      "reject_routes_by_street": [
+        [
+          369011,
+          0,
+          0,
+          72832
+        ],
+        [
+          26202,
+          1,
+          0,
+          71144
+        ],
+        [
+          3026,
+          0,
+          0,
+          26332
+        ],
+        [
+          317,
+          0,
+          0,
+          11865
+        ]
+      ],
+      "reject_empty_by_street": [
+        148870,
+        85629,
+        28080,
+        12058
+      ],
+      "shared_routes_by_street": [
+        [
+          368974,
+          0,
+          72190,
+          0
+        ],
+        [
+          26176,
+          1,
+          69346,
+          0
+        ],
+        [
+          2999,
+          0,
+          24610,
+          0
+        ],
+        [
+          309,
+          0,
+          10974,
+          0
+        ]
+      ],
+      "shared_empty_by_street": [
+        115921,
+        57964,
+        17153,
+        7461
+      ],
+      "net_delta_ci95_bb100": [
+        73.03402824401854,
+        105.15430787404377
+      ],
+      "cvar_delta_ci95_bb_hand": [
+        -0.09298484166464367,
+        0.8023516324361225
+      ]
+    }
+  }
+}

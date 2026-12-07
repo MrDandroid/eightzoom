@@ -1,0 +1,328 @@
+{
+  "outcome": "PASS",
+  "workers": 20,
+  "training_iterations_executed": 0,
+  "profile_sha256": "d7ac564c3f90d9c8fd0e2339531c8b95d1770a3d73d8397a6934b063e3b454ef",
+  "control": {
+    "arena_capacity": 25000,
+    "checkpoint": "checkpoint-13309333",
+    "first_batch_allowed": true,
+    "fixture_batch_start": 0,
+    "fixture_batches_complete": 12,
+    "fixture_target": 12,
+    "guard": {
+      "max_batch_new_rows": 12,
+      "max_batch_new_slots": 102,
+      "rows": 144,
+      "slots": 1224,
+      "soft_arena_slots": 18000,
+      "soft_index_rows": 2394,
+      "stop_before_next_batch": false
+    },
+    "index_capacity": 4095,
+    "mode": "control",
+    "process_id": 1228,
+    "self_play_iterations": 0,
+    "slots": 1224,
+    "snapshot_count": 4,
+    "store_rows": 144,
+    "street_stats": {
+      "baseline_unclassified_rows": 0,
+      "coverage_from_iteration": 0,
+      "flop": {
+        "new_rows": 36,
+        "repeat_rows": 36,
+        "repeat_visits": 908,
+        "updated_rows": 23
+      },
+      "preflop": {
+        "new_rows": 36,
+        "repeat_rows": 24,
+        "repeat_visits": 896,
+        "updated_rows": 23
+      },
+      "river": {
+        "new_rows": 36,
+        "repeat_rows": 36,
+        "repeat_visits": 932,
+        "updated_rows": 23
+      },
+      "turn": {
+        "new_rows": 36,
+        "repeat_rows": 36,
+        "repeat_visits": 920,
+        "updated_rows": 23
+      }
+    },
+    "worker_threads": 20
+  },
+  "index_stop": {
+    "arena_capacity": 25000,
+    "checkpoint": "checkpoint-9258666",
+    "first_batch_allowed": true,
+    "fixture_batch_start": 0,
+    "fixture_batches_complete": 5,
+    "fixture_target": 12,
+    "guard": {
+      "max_batch_new_rows": 12,
+      "max_batch_new_slots": 102,
+      "rows": 60,
+      "slots": 510,
+      "soft_arena_slots": 18000,
+      "soft_index_rows": 58,
+      "stop_before_next_batch": true
+    },
+    "index_capacity": 127,
+    "mode": "small",
+    "process_id": 28548,
+    "self_play_iterations": 0,
+    "slots": 510,
+    "snapshot_count": 2,
+    "store_rows": 60,
+    "street_stats": {
+      "baseline_unclassified_rows": 0,
+      "coverage_from_iteration": 0,
+      "flop": {
+        "new_rows": 15,
+        "repeat_rows": 15,
+        "repeat_visits": 355,
+        "updated_rows": 9
+      },
+      "preflop": {
+        "new_rows": 15,
+        "repeat_rows": 10,
+        "repeat_visits": 350,
+        "updated_rows": 9
+      },
+      "river": {
+        "new_rows": 15,
+        "repeat_rows": 15,
+        "repeat_visits": 365,
+        "updated_rows": 9
+      },
+      "turn": {
+        "new_rows": 15,
+        "repeat_rows": 15,
+        "repeat_visits": 360,
+        "updated_rows": 9
+      }
+    },
+    "worker_threads": 20
+  },
+  "unchanged_capacity_restart": {
+    "arena_capacity": 25000,
+    "checkpoint": "checkpoint-9258666",
+    "first_batch_allowed": false,
+    "fixture_batch_start": 5,
+    "fixture_batches_complete": 5,
+    "fixture_target": 12,
+    "guard": {
+      "max_batch_new_rows": 12,
+      "max_batch_new_slots": 102,
+      "rows": 60,
+      "slots": 510,
+      "soft_arena_slots": 18000,
+      "soft_index_rows": 58,
+      "stop_before_next_batch": true
+    },
+    "index_capacity": 127,
+    "mode": "unchanged",
+    "process_id": 3032,
+    "self_play_iterations": 0,
+    "slots": 510,
+    "snapshot_count": 2,
+    "store_rows": 60,
+    "street_stats": {
+      "baseline_unclassified_rows": 0,
+      "coverage_from_iteration": 0,
+      "flop": {
+        "new_rows": 15,
+        "repeat_rows": 15,
+        "repeat_visits": 355,
+        "updated_rows": 9
+      },
+      "preflop": {
+        "new_rows": 15,
+        "repeat_rows": 10,
+        "repeat_visits": 350,
+        "updated_rows": 9
+      },
+      "river": {
+        "new_rows": 15,
+        "repeat_rows": 15,
+        "repeat_visits": 365,
+        "updated_rows": 9
+      },
+      "turn": {
+        "new_rows": 15,
+        "repeat_rows": 15,
+        "repeat_visits": 360,
+        "updated_rows": 9
+      }
+    },
+    "worker_threads": 20
+  },
+  "resumed": {
+    "arena_capacity": 25000,
+    "checkpoint": "checkpoint-13309333",
+    "first_batch_allowed": true,
+    "fixture_batch_start": 5,
+    "fixture_batches_complete": 12,
+    "fixture_target": 12,
+    "guard": {
+      "max_batch_new_rows": 12,
+      "max_batch_new_slots": 102,
+      "rows": 144,
+      "slots": 1224,
+      "soft_arena_slots": 18000,
+      "soft_index_rows": 2394,
+      "stop_before_next_batch": false
+    },
+    "index_capacity": 4095,
+    "mode": "resumed",
+    "process_id": 22192,
+    "self_play_iterations": 0,
+    "slots": 1224,
+    "snapshot_count": 4,
+    "store_rows": 144,
+    "street_stats": {
+      "baseline_unclassified_rows": 0,
+      "coverage_from_iteration": 0,
+      "flop": {
+        "new_rows": 36,
+        "repeat_rows": 36,
+        "repeat_visits": 908,
+        "updated_rows": 23
+      },
+      "preflop": {
+        "new_rows": 36,
+        "repeat_rows": 24,
+        "repeat_visits": 896,
+        "updated_rows": 23
+      },
+      "river": {
+        "new_rows": 36,
+        "repeat_rows": 36,
+        "repeat_visits": 932,
+        "updated_rows": 23
+      },
+      "turn": {
+        "new_rows": 36,
+        "repeat_rows": 36,
+        "repeat_visits": 920,
+        "updated_rows": 23
+      }
+    },
+    "worker_threads": 20
+  },
+  "arena_stop": {
+    "arena_capacity": 900,
+    "checkpoint": "checkpoint-9837333",
+    "first_batch_allowed": true,
+    "fixture_batch_start": 0,
+    "fixture_batches_complete": 6,
+    "fixture_target": 12,
+    "guard": {
+      "max_batch_new_rows": 12,
+      "max_batch_new_slots": 102,
+      "rows": 72,
+      "slots": 612,
+      "soft_arena_slots": 516,
+      "soft_index_rows": 2394,
+      "stop_before_next_batch": true
+    },
+    "index_capacity": 4095,
+    "mode": "arena",
+    "process_id": 3600,
+    "self_play_iterations": 0,
+    "slots": 612,
+    "snapshot_count": 2,
+    "store_rows": 72,
+    "street_stats": {
+      "baseline_unclassified_rows": 0,
+      "coverage_from_iteration": 0,
+      "flop": {
+        "new_rows": 18,
+        "repeat_rows": 18,
+        "repeat_visits": 434,
+        "updated_rows": 11
+      },
+      "preflop": {
+        "new_rows": 18,
+        "repeat_rows": 12,
+        "repeat_visits": 428,
+        "updated_rows": 11
+      },
+      "river": {
+        "new_rows": 18,
+        "repeat_rows": 18,
+        "repeat_visits": 446,
+        "updated_rows": 11
+      },
+      "turn": {
+        "new_rows": 18,
+        "repeat_rows": 18,
+        "repeat_visits": 440,
+        "updated_rows": 11
+      }
+    },
+    "worker_threads": 20
+  },
+  "checked_all_rows_and_all_regret_and_preflop_average_cells": true,
+  "corrupted_street_sidecar_rejected": true,
+  "identical_final_payload_sha256": {
+    "blueprint.bin": [
+      "c9da8d5682ee94d131e6308b6b5c9e655ce5ba10ec3f2e773b9f6bda64e549e5",
+      "c9da8d5682ee94d131e6308b6b5c9e655ce5ba10ec3f2e773b9f6bda64e549e5"
+    ],
+    "snapshots.sum": [
+      "d157cf42f697ce40a032b56e872655b64d6c44c1d928671b997c7275d406665d",
+      "d157cf42f697ce40a032b56e872655b64d6c44c1d928671b997c7275d406665d"
+    ],
+    "preflop-fill.bin": [
+      "7bb92db52c9eedd07b2c661aefe77e4d0357c4054027a08befb5e5ab88cc6e8a",
+      "7bb92db52c9eedd07b2c661aefe77e4d0357c4054027a08befb5e5ab88cc6e8a"
+    ],
+    "v7-street-stats.bin": [
+      "85fff72e52bc1aa7b297f000ab450b4315a2e984c9de3f86ca9fd70bd17e43a0",
+      "85fff72e52bc1aa7b297f000ab450b4315a2e984c9de3f86ca9fd70bd17e43a0"
+    ]
+  },
+  "native_cli_same_capacity": {
+    "capacity_guard": {
+      "max_batch_new_rows": 12,
+      "max_batch_new_slots": 102,
+      "rows": 60,
+      "slots": 510,
+      "soft_arena_slots": 18000,
+      "soft_index_rows": 58,
+      "stop_before_next_batch": true
+    },
+    "capacity_stop_at": "preflight",
+    "checkpoint_written_this_run": false,
+    "cpu_at_boundary_seconds": null,
+    "cpu_budget_seconds": null,
+    "elapsed": 0.005829,
+    "finished_at": 9258666,
+    "reason": "capacity_checkpoint",
+    "resource_halt": false,
+    "resumable": true,
+    "store_full": false,
+    "target": 9258667
+  },
+  "midbatch_process_exit_preserved_checkpoint": true,
+  "process_seconds": {
+    "control": 0.4626,
+    "small": 0.3428,
+    "unchanged": 0.2168,
+    "corrupted": 0.018,
+    "midbatch": 0.2077,
+    "resumed": 0.405,
+    "arena": 0.3499
+  },
+  "snapshot_counts": [
+    2,
+    4
+  ],
+  "note": "The iteration field of complete.json is a synthetic clock for the production snapshot schedule."
+}

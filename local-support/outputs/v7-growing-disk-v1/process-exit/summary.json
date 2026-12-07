@@ -1,0 +1,49 @@
+{
+  "forced_exit_code": 73,
+  "saved_visits": 500000,
+  "uncommitted_visits": 20480,
+  "uncommitted_created": 12062,
+  "uncommitted_batches_written": 40,
+  "restored": {
+    "rows": 324851,
+    "sha256": "345f4e05f444d168e471d864abeda99f41fa752f2701e6e6187f80b8fd000a84"
+  },
+  "resumed_visits": 500000,
+  "final": {
+    "verified_rows": 606226,
+    "verified_cells": 2602069,
+    "nonzero_cells": 123849,
+    "verified_visits": 1000000,
+    "street_counts": {
+      "preflop": {
+        "new_rows": 423008,
+        "repeat_visits": 391849,
+        "repeat_rows": 55394,
+        "updated_rows": 75468,
+        "seen_once": 367614
+      },
+      "flop": {
+        "new_rows": 110533,
+        "repeat_visits": 1563,
+        "repeat_rows": 1233,
+        "updated_rows": 25872,
+        "seen_once": 109300
+      },
+      "turn": {
+        "new_rows": 46486,
+        "repeat_visits": 298,
+        "repeat_rows": 253,
+        "updated_rows": 14152,
+        "seen_once": 46233
+      },
+      "river": {
+        "new_rows": 26199,
+        "repeat_visits": 64,
+        "repeat_rows": 57,
+        "updated_rows": 8357,
+        "seen_once": 26142
+      }
+    }
+  },
+  "scope": "Application process killed after uncommitted SQL writes; storage replay only."
+}

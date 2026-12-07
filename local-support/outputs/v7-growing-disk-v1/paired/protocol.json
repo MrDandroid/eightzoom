@@ -1,0 +1,20 @@
+{
+  "input": "E:\\eightzoom\\outputs\\v7-growing-disk-v1\\input",
+  "order": [
+    1,
+    256,
+    256,
+    1
+  ],
+  "workers": 20,
+  "cache_rows": 16384,
+  "sqlite_cache_kib_per_shard": 256,
+  "checkpoints": 2,
+  "fsync_policy": "same in both arms",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "sqlite": "3.50.4",
+  "gil_enabled": true,
+  "ram_floor_bytes": 4294967296,
+  "disk_floor_bytes": 53687091200,
+  "conditions": "Fresh empty store per arm. Fresh verifier process. Default OS cache. Two checkpoints at fixed thread input boundaries, midpoint and end. No self-play. Closed disk measures storage backend only."
+}

@@ -1,0 +1,40 @@
+{
+  "verdict": "INCONCLUSIVE",
+  "gates": {
+    "overall": true,
+    "tail": true,
+    "all_sources": false,
+    "speed": true,
+    "rules": true,
+    "restore": true,
+    "resources": true
+  },
+  "source_gates": {
+    "rank_price_tree": false,
+    "categorical_spend_budget": false,
+    "synthetic_stochastic_lag": true
+  },
+  "throughput_ratio": 0.8523274295645012,
+  "arm_resources": {
+    "reject": {
+      "post_full_iterations_per_second": 9784.620303125836,
+      "peak_training_rss_bytes": 4870471680,
+      "peak_training_private_bytes": 953413632,
+      "min_available_system_memory_bytes": 21710221312,
+      "final_delta_allocated_bytes": 20881408,
+      "final_delta_payload_bytes": 20880876,
+      "shared_rows_visited": 0
+    },
+    "shared": {
+      "post_full_iterations_per_second": 8339.700272227874,
+      "peak_training_rss_bytes": 5501657088,
+      "peak_training_private_bytes": 999272448,
+      "min_available_system_memory_bytes": 21066223616,
+      "final_delta_allocated_bytes": 27324416,
+      "final_delta_payload_bytes": 27320660,
+      "shared_rows_visited": 180442
+    }
+  },
+  "verified_protocol_sha256": "185bf4ffcc1e421ca128b898df847ed82590b80e1be3800ab7b6bac4c45c72f1",
+  "independent_raw_net_and_tail_recalculation": "matched on all panels"
+}

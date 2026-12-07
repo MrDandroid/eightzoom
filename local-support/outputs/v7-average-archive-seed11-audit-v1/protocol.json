@@ -1,0 +1,23 @@
+{
+  "seed": 11,
+  "threads": 20,
+  "official_checkpoint": 2571670,
+  "formal_first_average": 6944000,
+  "short_native_schedule_horizon": 115200,
+  "native_exe": "ddf642ec119a868173a9cae91875a52cc5a1e7518dbf7194a9bc014877b26123",
+  "source_a11": "continuous paired V7 with three held-out initial depths; its original sampler differs",
+  "boundaries": [
+    7999,
+    8000,
+    10001,
+    19999,
+    20000,
+    20001,
+    20257
+  ],
+  "ram_min_gib": 4,
+  "disk_min_gib": 50,
+  "same_state": "same quiescent store; per-key regrets, strategy weights, sums and ancillary metadata",
+  "next_update": "from 19,999: native one iteration for new snapshot then one for preflop recording; both sides 20 threads. Subsequent concurrent 256-step runs are liveness, not bitwise replay.",
+  "criteria": "zero key/value/strategy differences; real nonempty averages updated after recovery; bounded native continuation; measure base and all ancestors and disclose native staging, peak and GUI compatibility"
+}

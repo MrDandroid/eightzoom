@@ -1,0 +1,640 @@
+{
+  "rows": [
+    {
+      "source": "current-native-short-horizon",
+      "iteration": 8000,
+      "base_allocated": 82067472,
+      "full_allocated": 102826000,
+      "delta_allocated": 1544328,
+      "snap_delta_allocated": 1515520,
+      "snapshot_kind": "payload",
+      "full_snapshot_allocated": 20746240,
+      "count": 1,
+      "base_plus_all_deltas": 83611800,
+      "base_plus_all_full": 184893472
+    },
+    {
+      "source": "current-native-short-horizon",
+      "iteration": 10001,
+      "base_allocated": 82067472,
+      "full_allocated": 126001152,
+      "delta_allocated": 7573544,
+      "snap_delta_allocated": 1875968,
+      "snapshot_kind": "payload",
+      "full_snapshot_allocated": 25358336,
+      "count": 2,
+      "base_plus_all_deltas": 91185344,
+      "base_plus_all_full": 310894624
+    },
+    {
+      "source": "current-native-short-horizon",
+      "iteration": 19999,
+      "base_allocated": 82067472,
+      "full_allocated": 233172992,
+      "delta_allocated": 30748848,
+      "snap_delta_allocated": 3391488,
+      "snapshot_kind": "payload",
+      "full_snapshot_allocated": 43175936,
+      "count": 6,
+      "base_plus_all_deltas": 121934192,
+      "base_plus_all_full": 544067616
+    },
+    {
+      "source": "original-A11",
+      "iteration": 115200,
+      "base_allocated": 1116082176,
+      "full_allocated": 1124507648,
+      "delta_allocated": 3162216,
+      "snap_delta_allocated": 0,
+      "snapshot_kind": "inherited",
+      "full_snapshot_allocated": 218689536,
+      "count": 54,
+      "base_plus_all_deltas": 1119244392,
+      "base_plus_all_full": 2240589824
+    }
+  ],
+  "torch_or_gpu": false,
+  "production_training_started": false,
+  "original_markers_unchanged": true,
+  "source_policy": {
+    "original_sha256": "c204cb185e891fe77a7033d062b7bb1a9dec191af019183607f3e4a6df73ad82",
+    "passed": true,
+    "restored_sha256": "6da1a8e7edefc4decc9235780cd0ac4ed5f0d1b603d496802fd0df2c6d527294",
+    "threads": 20,
+    "verified_i32_cells": 110357728,
+    "verified_information_sets": 24226933
+  },
+  "source_model": {
+    "average_trigger_calls": 88,
+    "export": {
+      "postflop_unknown_street": {
+        "average_empty": 57336,
+        "average_nonempty": 5519230,
+        "current_positive_fallback": 0,
+        "infosets": 5576566,
+        "phi_nonempty": 0,
+        "snapshot_nonempty": 5519230,
+        "supplement_filled": 0,
+        "uniform_empty": 57336
+      },
+      "preflop": {
+        "average_empty": 18605203,
+        "average_nonempty": 45164,
+        "current_positive_fallback": 0,
+        "infosets": 18650367,
+        "phi_nonempty": 1681,
+        "snapshot_nonempty": 0,
+        "supplement_filled": 43483,
+        "uniform_empty": 18605203
+      }
+    },
+    "iteration": 115200,
+    "passed": true,
+    "preflop_fill_sha256": "c51be34e2fb11fb6e72ef14f338226aa85d6ddf8da358e803414039a7426934c",
+    "snapshot_count": 54,
+    "snapshots_sha256": "d2f0fc7d40321d94d0b0bd70378471f1347eaefdcfa33144f840dc30f7aefa9d",
+    "street_stats_sha256": "bb371534f252863083e6331a3bd43c88c86de83818d911f300c16c5f34ea2d7a",
+    "threads": 20,
+    "training_iterations": 0,
+    "verified_average_strategy_rows": 24226933,
+    "verified_information_sets": 24226933,
+    "verified_training_i32": 110357728
+  },
+  "short_model": {
+    "average_trigger_calls": 0,
+    "export": {
+      "postflop_unknown_street": {
+        "average_empty": 94068,
+        "average_nonempty": 878041,
+        "current_positive_fallback": 0,
+        "infosets": 972109,
+        "phi_nonempty": 0,
+        "snapshot_nonempty": 878041,
+        "supplement_filled": 0,
+        "uniform_empty": 94068
+      },
+      "preflop": {
+        "average_empty": 3982497,
+        "average_nonempty": 898,
+        "current_positive_fallback": 0,
+        "infosets": 3983395,
+        "phi_nonempty": 165,
+        "snapshot_nonempty": 0,
+        "supplement_filled": 733,
+        "uniform_empty": 3982497
+      }
+    },
+    "iteration": 19999,
+    "passed": true,
+    "preflop_fill_sha256": "4744e2aaa7ed344d825424e2f79e8cf83bc79a463f584e2c5d1d21cfd499a3ee",
+    "snapshot_count": 6,
+    "snapshots_sha256": "26150b3415f56f68809fd0c56202d629d1584bd900d8242de8c4cd6311f3678b",
+    "street_stats_sha256": "a81d95c9998fc6077c63cb1f119105ad1b52f4feaa20ea3292e35506401655e2",
+    "threads": 20,
+    "training_iterations": 0,
+    "verified_average_strategy_rows": 4955504,
+    "verified_information_sets": 4955504,
+    "verified_training_i32": 23710722
+  },
+  "trajectory": {
+    "seed": 11,
+    "threads": 20,
+    "matched_full_training_state_and_average_export_at": [
+      19999,
+      20000,
+      20001
+    ],
+    "weights_at_19999": {
+      "preflop_primary_weight": 165,
+      "preflop_primary_nonempty_rows": 165,
+      "preflop_supplemental_actions": 733,
+      "preflop_supplemental_weight": 733,
+      "postflop_snapshot_count": 6,
+      "postflop_snapshot_slots": 21587041,
+      "postflop_accumulated_weight": 972894415
+    },
+    "weights_at_20000": {
+      "preflop_primary_weight": 165,
+      "preflop_primary_nonempty_rows": 165,
+      "preflop_supplemental_actions": 733,
+      "preflop_supplemental_weight": 733,
+      "postflop_snapshot_count": 7,
+      "postflop_snapshot_slots": 23711573,
+      "postflop_accumulated_weight": 1221405051
+    },
+    "weights_at_20001": {
+      "preflop_primary_weight": 255,
+      "preflop_primary_nonempty_rows": 255,
+      "preflop_supplemental_actions": 1603,
+      "preflop_supplemental_weight": 1603,
+      "postflop_snapshot_count": 7,
+      "postflop_snapshot_slots": 23711573,
+      "postflop_accumulated_weight": 1221405051
+    },
+    "added_postflop_weight": 248510636,
+    "added_preflop_primary_weight": 90,
+    "added_preflop_supplemental_weight": 870,
+    "fold_transition": {
+      "old": {
+        "stage_iterations": 1,
+        "stage_nodes": 243,
+        "infosets": 4955681,
+        "slots": 23711573,
+        "average_trigger_calls": 0,
+        "base_average_trigger_calls": 0,
+        "snapshot_count": 7,
+        "last_snapshot_iteration": 20000,
+        "snapshot_sha256": "de4eaefda594b19f321ec2d33dc9e88409cbe094d063b1f6e4fb874afafe0d19",
+        "regret_update_calls_by_street": [
+          67,
+          9,
+          6,
+          2
+        ]
+      },
+      "restored": {
+        "stage_iterations": 1,
+        "stage_nodes": 243,
+        "infosets": 4955681,
+        "slots": 23711573,
+        "average_trigger_calls": 0,
+        "base_average_trigger_calls": 0,
+        "snapshot_count": 7,
+        "last_snapshot_iteration": 20000,
+        "snapshot_sha256": "de4eaefda594b19f321ec2d33dc9e88409cbe094d063b1f6e4fb874afafe0d19",
+        "regret_update_calls_by_street": [
+          67,
+          9,
+          6,
+          2
+        ]
+      }
+    },
+    "preflop_transition": {
+      "old": {
+        "stage_iterations": 1,
+        "stage_nodes": 345,
+        "infosets": 4955954,
+        "slots": 23712814,
+        "average_trigger_calls": 8,
+        "base_average_trigger_calls": 8,
+        "snapshot_count": 7,
+        "last_snapshot_iteration": 20000,
+        "snapshot_sha256": "de4eaefda594b19f321ec2d33dc9e88409cbe094d063b1f6e4fb874afafe0d19",
+        "regret_update_calls_by_street": [
+          88,
+          45,
+          11,
+          4
+        ]
+      },
+      "restored": {
+        "stage_iterations": 1,
+        "stage_nodes": 345,
+        "infosets": 4955954,
+        "slots": 23712814,
+        "average_trigger_calls": 8,
+        "base_average_trigger_calls": 8,
+        "snapshot_count": 7,
+        "last_snapshot_iteration": 20000,
+        "snapshot_sha256": "de4eaefda594b19f321ec2d33dc9e88409cbe094d063b1f6e4fb874afafe0d19",
+        "regret_update_calls_by_street": [
+          88,
+          45,
+          11,
+          4
+        ]
+      }
+    },
+    "parallel_liveness_256": {
+      "old": {
+        "stage_iterations": 256,
+        "stage_nodes": 76232,
+        "infosets": 5014018,
+        "slots": 23983748,
+        "average_trigger_calls": 0,
+        "base_average_trigger_calls": 0,
+        "snapshot_count": 7,
+        "last_snapshot_iteration": 20000,
+        "snapshot_sha256": "de4eaefda594b19f321ec2d33dc9e88409cbe094d063b1f6e4fb874afafe0d19",
+        "regret_update_calls_by_street": [
+          20519,
+          4074,
+          1553,
+          776
+        ]
+      },
+      "restored": {
+        "stage_iterations": 256,
+        "stage_nodes": 76763,
+        "infosets": 5014485,
+        "slots": 23985891,
+        "average_trigger_calls": 0,
+        "base_average_trigger_calls": 0,
+        "snapshot_count": 7,
+        "last_snapshot_iteration": 20000,
+        "snapshot_sha256": "de4eaefda594b19f321ec2d33dc9e88409cbe094d063b1f6e4fb874afafe0d19",
+        "regret_update_calls_by_street": [
+          20658,
+          4159,
+          1634,
+          836
+        ]
+      }
+    },
+    "parallel_liveness_exact_equality_tested": false,
+    "scope": "Singleton transitions isolate identical updates in the native 20-worker configuration. Concurrent native 256-iteration batches are checked for completion in each arm."
+  },
+  "tested_binary_sha256": "f6df997253c90019792d61b3038f6b126f18cb879f2ec34c120a85583ede88de",
+  "processes": {
+    "base-7999": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "train",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\short-profile.json",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\base-run",
+        "7999",
+        "1200"
+      ],
+      "exit_code": 0,
+      "wall_s": 2.2146352999843657,
+      "min_available_ram": 21852459008,
+      "min_volume_free": 903595651072
+    },
+    "compare-10001": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-compare",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\native-run\\checkpoint-10001",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\restored\\checkpoint-10001"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.6195823999587446,
+      "min_available_ram": 27150905344,
+      "min_volume_free": 902818197504
+    },
+    "compare-19999": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-compare",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\native-run\\checkpoint-19999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\restored\\checkpoint-19999"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.0166165000991896,
+      "min_available_ram": 27020480512,
+      "min_volume_free": 902231121920
+    },
+    "compare-8000": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-compare",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\native-run\\checkpoint-8000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\restored\\checkpoint-8000"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.6142552000237629,
+      "min_available_ram": 27145760768,
+      "min_volume_free": 903203770368
+    },
+    "configure": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "init-mixed-v7",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\short-profile.json",
+        "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\buckets",
+        "11",
+        "115200",
+        "20",
+        "9.5"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.803355099982582,
+      "min_available_ram": 26586853376,
+      "min_volume_free": 903677739008
+    },
+    "restore-10001": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-restore",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\preserved\\checkpoint-7999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\restored\\checkpoint-10001",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-8000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-10001"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.6029727000277489,
+      "min_available_ram": 27246813184,
+      "min_volume_free": 902846324736
+    },
+    "restore-19999": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-restore",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\preserved\\checkpoint-7999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\restored\\checkpoint-19999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-8000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-10001",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-19999"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.2054190000053495,
+      "min_available_ram": 27245228032,
+      "min_volume_free": 902224830464
+    },
+    "restore-8000": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-restore",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\preserved\\checkpoint-7999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\restored\\checkpoint-8000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-8000"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.6064828999806195,
+      "min_available_ram": 27249176576,
+      "min_volume_free": 903200870400
+    },
+    "source-compare": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-compare",
+        "E:\\eightzoom\\outputs\\v7-five-start-depths-pilot-v1\\A11\\train\\checkpoint-115200",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\original-restored\\checkpoint-115200"
+      ],
+      "exit_code": 0,
+      "wall_s": 5.092006799997762,
+      "min_available_ram": 26185760768,
+      "min_volume_free": 900149112832
+    },
+    "source-policy-files": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-policy-files",
+        "E:\\eightzoom\\outputs\\v7-five-start-depths-pilot-v1\\A11\\average.bin",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\source-restored-average.bin"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.2726476999232545,
+      "min_available_ram": 26339258368,
+      "min_volume_free": 899271553024
+    },
+    "source-release-export": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-five-start-depths-pilot-v1\\bin\\zoom8_mccfr.exe",
+        "export-average",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\original-restored\\checkpoint-115200",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\source-restored-average.bin"
+      ],
+      "exit_code": 0,
+      "wall_s": 5.683403500006534,
+      "min_available_ram": 26660315136,
+      "min_volume_free": 899128123392
+    },
+    "source-restore": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-restore",
+        "E:\\eightzoom\\outputs\\v7-five-start-depths-pilot-v1\\A11\\train\\checkpoint-114000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\original-restored\\checkpoint-115200",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-original-115200"
+      ],
+      "exit_code": 0,
+      "wall_s": 4.215369599987753,
+      "min_available_ram": 27245199360,
+      "min_volume_free": 900149125120
+    },
+    "source-seal": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-seal",
+        "E:\\eightzoom\\outputs\\v7-five-start-depths-pilot-v1\\A11\\train\\checkpoint-114000",
+        "E:\\eightzoom\\outputs\\v7-five-start-depths-pilot-v1\\A11\\train\\checkpoint-115200",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-original-115200"
+      ],
+      "exit_code": 0,
+      "wall_s": 4.443574499920942,
+      "min_available_ram": 26787119104,
+      "min_volume_free": 901273640960
+    },
+    "trajectory-equality-19999": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-compare",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-full\\checkpoint-19999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-delta\\checkpoint-19999"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.018672600039281,
+      "min_available_ram": 27046670336,
+      "min_volume_free": 902231105536
+    },
+    "trajectory-equality-20000": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-compare",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-full\\checkpoint-20000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-delta\\checkpoint-20000"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.2224944999907166,
+      "min_available_ram": 27036041216,
+      "min_volume_free": 901756223488
+    },
+    "trajectory-equality-20001": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-compare",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-full\\checkpoint-20001",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-delta\\checkpoint-20001"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.2347635000478476,
+      "min_available_ram": 27031347200,
+      "min_volume_free": 901281292288
+    },
+    "trajectory-old-20000": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "train-v7-disk",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-full",
+        "20000"
+      ],
+      "exit_code": 0,
+      "wall_s": 2.609771399991587,
+      "min_available_ram": 26729238528,
+      "min_volume_free": 901766905856
+    },
+    "trajectory-old-20001": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "train-v7-disk",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-full",
+        "20001"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.8466739000286907,
+      "min_available_ram": 26656399360,
+      "min_volume_free": 901292003328
+    },
+    "trajectory-old-20257": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "train-v7-disk",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-full",
+        "20257"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.2136491000419483,
+      "min_available_ram": 26729345024,
+      "min_volume_free": 900650889216
+    },
+    "trajectory-restored-20000": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "train-v7-disk",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-delta",
+        "20000"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.21242690004874,
+      "min_available_ram": 26713767936,
+      "min_volume_free": 901529534464
+    },
+    "trajectory-restored-20001": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "train-v7-disk",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-delta",
+        "20001"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.613431500038132,
+      "min_available_ram": 26714324992,
+      "min_volume_free": 901054537728
+    },
+    "trajectory-restored-20257": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "train-v7-disk",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-delta",
+        "20257"
+      ],
+      "exit_code": 0,
+      "wall_s": 2.813404200016521,
+      "min_available_ram": 26738442240,
+      "min_volume_free": 900818669568
+    },
+    "twin-10001": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-twin",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\native-run",
+        "10001",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\preserved\\checkpoint-7999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-10001",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-8000"
+      ],
+      "exit_code": 0,
+      "wall_s": 6.214762800023891,
+      "min_available_ram": 26716155904,
+      "min_volume_free": 902734282752
+    },
+    "twin-19999": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-twin",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\native-run",
+        "19999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\preserved\\checkpoint-7999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-19999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-8000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-10001"
+      ],
+      "exit_code": 0,
+      "wall_s": 10.234055299893953,
+      "min_available_ram": 26551525376,
+      "min_volume_free": 901953568768
+    },
+    "twin-8000": {
+      "args": [
+        "E:\\eightzoom\\build\\v7-average-archive-final\\release\\zoom8_mccfr.exe",
+        "average-archive-twin",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\native-run",
+        "8000",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\preserved\\checkpoint-7999",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\archive-8000"
+      ],
+      "exit_code": 0,
+      "wall_s": 2.0169689999893308,
+      "min_available_ram": 26836504576,
+      "min_volume_free": 903205744640
+    },
+    "window-verify-continued-from-delta": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "verify-v7-disk-run",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-delta",
+        "20000"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.40804100001696497,
+      "min_available_ram": 27246768128,
+      "min_volume_free": 902231105536
+    },
+    "window-verify-continued-from-full": {
+      "args": [
+        "E:\\eightzoom\\outputs\\v7-disk-live-seed11\\bin\\zoom8_mccfr.exe",
+        "verify-v7-disk-run",
+        "E:\\eightzoom\\outputs\\v7-average-archive-seed11-audit-v1\\continued-from-full",
+        "20000"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.41018040000926703,
+      "min_available_ram": 27247366144,
+      "min_volume_free": 902231109632
+    }
+  },
+  "allocated_unit": "Windows FileStandardInfo AllocationSize bytes, each base counted only once.",
+  "deployed_window": "verify-v7-disk-run and train-v7-disk used on restored native image; archive-only startup, crash-safe rotation and no-full-image write not enabled in released UI."
+}
