@@ -95,9 +95,18 @@ fn resources(run: &Path) -> io::Result<(u64, u64)> {
     if ok { Ok((status.avail, bytes)) } else { Err(io::Error::last_os_error()) }
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
+#[path = "linux_resources.rs"]
+mod linux;
+
+#[cfg(target_os = "linux")]
+fn resources(run: &Path) -> io::Result<(u64, u64)> {
+    linux::resources(run)
+}
+
+#[cfg(not(any(windows, target_os = "linux")))]
 fn resources(_: &Path) -> io::Result<(u64,u64)> {
-    Err(io::Error::new(io::ErrorKind::Unsupported, "disk training resource monitor requires Windows"))
+    Err(io::Error::new(io::ErrorKind::Unsupported, "disk training resource monitor requires Windows or Linux"))
 }
 
 /// Created after acquiring the exclusive native training lock. No checkpoint
@@ -151,6 +160,15 @@ impl Drop for Scratch {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_resources_measure_memory_and_the_requested_filesystem() {
+        let (memory, disk) = resources(&std::env::temp_dir()).unwrap();
+        assert!(memory > 0);
+        assert!(disk > 0);
+        assert!(resources(&std::env::temp_dir().join("absent-resource-probe-directory")).is_err());
+    }
+
     #[test]
     fn reserves_full_bundle_and_honors_both_floors() {
         let bytes = save_space(143426056, 615752014, 0, false);
