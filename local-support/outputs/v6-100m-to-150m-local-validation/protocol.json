@@ -1,0 +1,55 @@
+{
+  "frozen_utc": "2026-12-05T07:00:53.015526+00:00",
+  "status": "pre-registered only; no training or evaluation has run",
+  "seed_order": [
+    11,
+    22,
+    33
+  ],
+  "parent_model_sha256": {
+    "11": "d0fd58752531272126043f90c85d85b68ac294c239190f1b2191b7bd9d054715",
+    "22": "0482bde3eaa0280553d637a47e7a3d51517877f33230086671436b86831d6a73",
+    "33": "6727ce234ae678555ce06dbc3aa9636600586e529a5ce9500c48c74a54a7ecd8"
+  },
+  "train": {
+    "from_iterations": 100000000,
+    "through_iterations": 150000000,
+    "independent_seed_jobs": 3,
+    "threads_per_job": 20,
+    "concurrent_jobs": 1,
+    "expected_parent_snapshot_count": 54,
+    "expected_final_snapshot_count": 83,
+    "fixed_snapshot_every": 1736000,
+    "expected_first_new_snapshot_at": 100688000,
+    "expected_last_snapshot_at": 149296000,
+    "new_snapshots": 29,
+    "required": "New versioned child run, verify parent checkpoint and original configuration. Retain absolute iteration, seed, sampling schedule, regret store, raw average counts/sums and preflop supplemental counts. Zero-step export equals frozen parent byte for byte. Reopen first new snapshot checkpoint, verify counts and re-export; this interval counts toward total, not another training arm. Preserve parents, minimum 4 GiB available RAM and 50 GiB free disk. No automatic escalation of training horizon."
+  },
+  "primary_evaluation": {
+    "rules": "V6 same 8-max, IID 50–300BB/seat, fixed 1/2/4 live straddle, no ante, no flop no drop, 5% capped 5 original BB; 200 ticks per original BB",
+    "deck_seed": 4007904493079165266,
+    "deck_clusters": 131072,
+    "hero_seats": 8,
+    "foreign_orientations": 2,
+    "candidate_seeds": 3,
+    "arms": {
+      "A": "frozen full 100M",
+      "B": "full 150M",
+      "H": "if BOTH 100M & 150M return a genuine positive average-policy row with correctly aligned legal action slots use 100M, otherwise use 150M. Same random variate; legal learned uniform counts as a hit, missing/empty uniform fallback is not a hit. Report lost/gained/missing support by street."
+    },
+    "opponents": "Seven seats from the OTHER two 100M frozen seeds, alternating clockwise in both 4:3 and 3:4 orientations. Opponent policy, seat stacks, board and action random variates paired across arms. No search or Teacher.",
+    "complete_hands": 18874368,
+    "independent_unit": "base deal cluster (all seats, opponents, arms and seeds retained together); equal weight on seeds, orientations, seats",
+    "readouts": "B-A whole after-rake net BB/100; B-H joint-support net BB/100 (full hands including downstream changes); H-A complement along this order. Tail: full B vs A worst 10% exact probability mass, measured in BB/hand. Source- and seed-specific tables. Paired two-sided 95% deck-cluster intervals, paired cluster influence for expected shortfall as in existing scoring. No intermediate peeks, no second final deck."
+  },
+  "recommend_paid_only_if": {
+    "primary_pooled_net_and_joint": {
+      "min_estimate_bb100_each": 3,
+      "ci95_lower_strictly_greater_than_each": 0
+    },
+    "seed_replication": "Positive point estimates on BOTH endpoints for all 3 seeds; no individual seed with a confirmed major tail regression (upper CI < -2 BB/hand).",
+    "pooled_tail": "B-A upper95 >= 0 and lower95 strictly > -2 BB/hand.",
+    "engineering": "All arms legal and balanced; model identities, zero-step continuation and expected snapshot counts verified."
+  },
+  "end": "Pass only supports one cost-capped paid validation, not unlimited spend or a human profitability claim. If the interval upper bound excludes +3 for either primary, the desired joint practical effect was excluded at this tested training stage; if gate fails with broad intervals, INCONCLUSIVE. Stop at 150M either way. A true effect of exactly +3 does not imply 80% probability of passing a +3 point threshold."
+}

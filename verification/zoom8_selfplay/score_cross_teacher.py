@@ -43,6 +43,7 @@ def mix(value):
 
 def shared_protocol(native, bridge):
     require(native["version"] == "zoom8-independent-synthetic-v1", "unsupported native version")
+    require(native.get("opponent_price") == bridge.get("opponent_price"), "cross opponent price mismatch")
     for key in ("deck_seed", "clusters_per_field", "hero_rotations", "original_bb_ticks"):
         require(native[key] == bridge[key], f"cross protocol mismatch: {key}")
     require(native["fields"] == 3 or native["fields"] == bridge["fields"], "cross field mismatch")

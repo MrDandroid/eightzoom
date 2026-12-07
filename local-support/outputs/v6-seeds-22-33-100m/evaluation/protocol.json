@@ -1,0 +1,21 @@
+{
+  "version": "v6-repeatability-1",
+  "training_seeds": [11,22,33],
+  "stages": [7000000,100000000],
+  "deck_seed": 1287837415269102507,
+  "clusters": 32768,
+  "hero_rotations": 8,
+  "fields": ["rank_price_tree","categorical_spend_budget","synthetic_stochastic_lag"],
+  "scope": "Fixed V6 pure average exports; uniform legal fallback on missing/empty, common untouched field engines. No search, Teacher, SHA-style fallback, selection or threshold tuning. Same stack, deck and keyed action variates across every model.",
+  "stats": "Matched full 8-seat rotation and all 3 fields within one independent deck cluster. Equal weighting of sources, all complete hands, post-rake net BB/100. Exact empirical 10%-mass lower-tail mean in BB/hand and cluster influence-function paired normal CIs. Preflop rate uses ratio of all missing plus empty to all hero preflop decisions; absolute and change use cluster ratio-influence normal intervals. Two-sided 95%, per-seed and descriptive by source, no assumption of independent full-hand replicas across seeds.",
+  "low_fallback_pct": 0.10,
+  "decision": "Per seed to reproduce all three signals: final fallback two-sided 95% upper bound <=0.10 percent and upper bound of change <0; net and lower-tail mean both have paired 95% lower bound of late-minus-early >0. If CI wholly on the adverse side flag adverse; if crossing a boundary mark inconclusive. Full replication requires every condition for both new seeds and continuing evidence on reference 11 using the same new decks. This is a simulation reproduction study, not an equivalence test for the original 0.033 percent, no general promotion or human win-rate decision.",
+  "old_deck_seeds": [235946781605,7637249150581],
+  "reference_config_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+  "reference_exports": ["e0ac0784cc13eed6b4a04028ba6a390e3fd3b20674c1105a6a34f41a9f59e8ce","d0fd58752531272126043f90c85d85b68ac294c239190f1b2191b7bd9d054715"],
+  "native_sha256": "5581d566f19e0226742f3b2fd3cbea5452a34dc3f003d4ea098804b14ca9d2bc",
+  "results_loader_sha256":"b90bff2a02efafe7941c95da2f4667f35e359c72076d9e6dae7492f761159236",
+  "frozen_scoring_sha256": "d1312eaf0f19e2a6efa901d27b883ca3cea0051ae5424db7ba8f6ff8c7711972",
+  "disk_reserve_gib":50,
+  "system_available_ram_reserve_gib":4
+}

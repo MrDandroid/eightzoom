@@ -1,0 +1,48 @@
+{
+  "purpose": "Inference-only: how does replacing the policy at keys with positive exported weights under both frozen checkpoints affect after-rake whole-hand returns? No training.",
+  "protocol_version": 1,
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "prior": {
+    "deck_seed": 1287837415269102507,
+    "purpose": "reproduce archived EE/LL independently on all seeds",
+    "clusters": 128
+  },
+  "fresh": {
+    "hero_rotations": 8,
+    "deck_seed": 8702137846199065314,
+    "fields": [
+      "rank_price_tree",
+      "categorical_spend_budget",
+      "synthetic_stochastic_lag"
+    ],
+    "clusters": 65536
+  },
+  "training_stages": {
+    "historical": [
+      7000000,
+      100000000
+    ],
+    "recent": [
+      98952000,
+      100000000
+    ]
+  },
+  "arms": {
+    "LE": "late on both effective hits, early elsewhere",
+    "LC": "late except early on jointly covered postflop actions",
+    "LL": "all late",
+    "PR": "early plus late solely on preflop new coverage (late-only)",
+    "EE": "all early",
+    "EL": "early on both effective hits, late elsewhere"
+  },
+  "gate": "Primary LL-EL measures changes only on jointly covered decisions under the final coverage and fallback, on fresh full hands in aggregate and for each seed. LE-EE is a sensitivity check under old outside policy. Inspect net and lower 10% plus per-field differences. In simulation, an aggregate 95% lower bound above zero and agreement across seeds support improvement in that context. A CI crossing zero is inconclusive. The 7M to 100M change cannot itself predict returns beyond 100M.",
+  "secondaries": "PR-EE isolates preflop coverage rescue on early background. LL-LC postflop and LC-EL preflop isolate common-hit changes in that fixed order on late background, add to LL-EL; nonlinear effects depend on context. Recent block on the same schedule is secondary; report whether exported average policies had an update, no extrapolation of a short interval. No repeated draw of decks.",
+  "stats": "Whole-hand postrake net BB/100 and exact lower 10% average BB per hand. Pair by base independent deal keeping 8 seats, all 3 fields and 3 fixed training seeds together. Intervals for subgroup and secondary contrasts descriptive. Report coverage and action differences as mechanistic context only.",
+  "rent": "No paid full-scale extension if the pipeline cannot preserve/extend completed schedule, or benefits on the overlap cannot be shown. Consider a bounded continuation validation after engineering checks when supported, not evidence of future returns. No rentals or training in this study.",
+  "driver": "832e7692b37f5ad74a5b51d6f7d8e28fe213b07399d07c185b57f53727569035",
+  "time_utc": "2026-12-05T05:59:10.3951785Z"
+}

@@ -191,6 +191,14 @@ class CrossTeacherTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"need common real model"):
             self.run_score(bridge,native)
 
+    def test_price_versions_must_match_even_if_the_sample_actions_agree(self):
+        bridge,native = datasets()
+        native[0]["opponent_price"] = "payable-call-eligible-gross-v2"
+        with self.assertRaisesRegex(ValueError,"opponent price"):
+            self.run_score(bridge,native)
+        bridge[0]["opponent_price"] = native[0]["opponent_price"]
+        self.run_score(bridge,native)
+
     def test_native_summary_must_reconcile(self):
         bridge,native = datasets()
         next(r for r in native if r["type"] == "summary")["total_rake_ticks"] = 1

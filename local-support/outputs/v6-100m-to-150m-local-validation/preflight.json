@@ -1,0 +1,76 @@
+{
+  "ready": true,
+  "protocol_sha256": "f0046983fc3f1deb18d3d1b0dc3e3bf1538122f0279ab56c9d39e8654e51b3a3",
+  "seeds": {
+    "11": {
+      "parent_checkpoint": "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\experiments\\generated\\zoom8-mixed-v6-desktop\\run-1\\seed-11\\checkpoints\\checkpoint-100000000",
+      "model_sha256": "d0fd58752531272126043f90c85d85b68ac294c239190f1b2191b7bd9d054715",
+      "config_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+      "original_snapshots": 54,
+      "checkpoint_sha256": "93cc81c608ec74f99ec00bd505c2c2f1fb269a4fe5161c7e09bd4087a8d2f292",
+      "snapshot_sha256": "881499060cb8cb9585b0678a96d8c715b993f4296afe1690d77bca8124d21f0f",
+      "preflop_fill_sha256": "c5408c44898b31cc890053692da00795d2edf1dda905610fe4332bf408d2e354",
+      "matched_frozen_export": true,
+      "child_checkpoint": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-11\\checkpoint-100000000",
+      "zero_step_export": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\11\\100000000\\policy.bin",
+      "independent_export": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\engineering\\zero-checks\\11\\independent-export.bin",
+      "ordinary_export_sha256": "1802498f31a9b857f069e38705ba75f48dd82e48f1f8f73b2cb485025ceeed18",
+      "original_index_order_export_sha256": "d0fd58752531272126043f90c85d85b68ac294c239190f1b2191b7bd9d054715",
+      "independent_check": {
+        "unique_rows_checked": 2376987,
+        "int32_values_checked": 9252164,
+        "all_key_slot_shape_and_arena_equal": true,
+        "index_rows_in_different_file_position": 13755
+      }
+    },
+    "22": {
+      "parent_checkpoint": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-22\\checkpoints\\checkpoint-100000000",
+      "model_sha256": "0482bde3eaa0280553d637a47e7a3d51517877f33230086671436b86831d6a73",
+      "config_sha256": "a06ee8ae13fbab5fd7e6c81c762bc48de1acdc516afc667b4b7efc9c1c1d29c8",
+      "original_snapshots": 54,
+      "checkpoint_sha256": "e2a3b50a0d6d16b352d60ce519598b58434ee85af6bd4261b28343ea5dd9abf7",
+      "snapshot_sha256": "35990f62a6e8e32cf40ee9345d448652c5bce9da4f04121b5860e425149380cc",
+      "preflop_fill_sha256": "fcb8178ec9d212666f42bf8a5d19b56b1e86acb27a76b2664f30dccf262c757e",
+      "matched_frozen_export": true,
+      "child_checkpoint": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-22\\checkpoint-100000000",
+      "zero_step_export": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\22\\100000000\\policy.bin",
+      "independent_export": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\engineering\\zero-checks\\22\\independent-export.bin",
+      "ordinary_export_sha256": "ae703791e035ef6efe7787a1c31e6af1923d7971e248950b9f1c022f48b2b75f",
+      "original_index_order_export_sha256": "0482bde3eaa0280553d637a47e7a3d51517877f33230086671436b86831d6a73",
+      "independent_check": {
+        "unique_rows_checked": 2388444,
+        "int32_values_checked": 9292352,
+        "all_key_slot_shape_and_arena_equal": true,
+        "index_rows_in_different_file_position": 12946
+      }
+    },
+    "33": {
+      "parent_checkpoint": "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-33\\checkpoints\\checkpoint-100000000",
+      "model_sha256": "6727ce234ae678555ce06dbc3aa9636600586e529a5ce9500c48c74a54a7ecd8",
+      "config_sha256": "31ccd8add1eedb1e383e5f781dd4a16a53a9de073441d513556b3140b4021bea",
+      "original_snapshots": 54,
+      "checkpoint_sha256": "5532f1c39b88ff65ca8ae774182ca115babf2d75e97d133285484d780398e38a",
+      "snapshot_sha256": "3e9a2cbac39729a4786b695b15b8c6fc8a11a7f517827af6df9c759a2d4e7ea4",
+      "preflop_fill_sha256": "da77082fc6cbd1894e35f8ad0a07146118ff7c1ee0d8860e006b5b0661fe135a",
+      "matched_frozen_export": true,
+      "child_checkpoint": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\jobs\\seed-33\\checkpoint-100000000",
+      "zero_step_export": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\33\\100000000\\policy.bin",
+      "independent_export": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\engineering\\zero-checks\\33\\independent-export.bin",
+      "ordinary_export_sha256": "e0d3b51ab4aef759d2801cf62954d7b38856fec5de49b0e425dc4c8b12251897",
+      "original_index_order_export_sha256": "6727ce234ae678555ce06dbc3aa9636600586e529a5ce9500c48c74a54a7ecd8",
+      "independent_check": {
+        "unique_rows_checked": 2365480,
+        "int32_values_checked": 9218307,
+        "all_key_slot_shape_and_arena_equal": true,
+        "index_rows_in_different_file_position": 14113
+      }
+    }
+  },
+  "recorded_utc": "2026-12-05T07:06:49.146061+00:00",
+  "trainer_sha256": "13064f3236d39f36fb6e52d6df83500ab127a4631aa4c9ee7af2ae2f48513c74",
+  "short_reopen_test": {
+    "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\engineering\\real-reopen\\verified.json",
+    "sha256": "5632b73742b03e65798ed770616a829a3775f359c77e54a40008f01477d6cd27",
+    "completed": true
+  }
+}

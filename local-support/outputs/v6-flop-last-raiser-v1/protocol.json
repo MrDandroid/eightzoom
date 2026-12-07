@@ -1,0 +1,42 @@
+{
+  "experiment": "Frozen 150M V6: value of remembering last voluntary preflop raiser at first qualifying free flop opportunity per hand",
+  "development": {
+    "deck_seed": 1588225163385152991,
+    "clusters": 131072
+  },
+  "final": {
+    "deck_seed": 1430245160846521894,
+    "clusters": 131072
+  },
+  "smoke": {
+    "deck_seed": 9056122219142580587,
+    "clusters": 256
+  },
+  "rule": "Once per hero hand on flop, first free check with ordinary non-clipped half-pot bet available. Include all full hands in denominator. Only public history of last voluntary preflop raise relative to hero (0..7; 8=none). UTG live straddle alone is not a raise. Both arms play frozen V6 everywhere else. Reuse same random tape, stacks, deck, seats and opponents for all arms; later continuation unchanged. Fixed labels are offline paired check and half-pot terminal net payoffs. No hidden variables for action selection. Both arms require a positive existing V6 average-policy row at the target. Half-pot must be strictly between legal min and max. Outside eligible/support, copy the same V6 action.",
+  "lineups": "Three separate hero seeds and all eight positions; other two 150M seeds alternating and swapped in one frozen selfplay source, plus unchanged rank_price_tree, categorical_spend_budget, synthetic_stochastic_lag. A and B do not know evaluation opponent ID. Average four sources equally.",
+  "fit": "For each seed independently fit paired delta (halfpot-check), group on exact native V6 public key and own card bucket. Source weight per play is 1 for each scripted source, 0.5 each frozen layout. If parent has <24 distinct development decks use unmodified V6 in both. Otherwise A uses sign of source-weighted opportunity mean. B backs off to A unless child has >=12 distinct decks and parent has >1 actor category. Then uses sign of (nchild * childmean +16 * parentmean)/(nchild+16). Ties check. Fixed rule; no training of any poker model. No adjustments using final.",
+  "estimands": "B minus A net BB/100 on all hands after rake; paired by independent deck, both frozen layouts combined equally, 3 seeds equally, four sources equally. Report effect by type and seed, actual action-change rate, tails, untouched V6 secondary.",
+  "decision": "To justify a local one-variable trainer A/B only: pooled two-sided paired 95% lower bound >0, positive point estimate on other-seed frozen policies and on scripted average, positive point estimates in at least 2 of 3 seeds, no clearly harmful source (upper 95% <0), and no material tail deterioration (pooled worst-decile mean lower 95% > -0.5 BB/hand). If mixed, imprecise, or near-zero, retain trainer. Even a positive trial cannot directly establish CFR retraining benefit. No paid budget, no continuation training. +3 BB/100 legacy gate is for rental; not the standard for determining that public information exists.",
+  "artifacts": [
+    {
+      "seed": 11,
+      "stage": 150000000,
+      "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\11\\150000000\\policy.bin",
+      "sha256": "bbb0f53ee9c3d212d3a9585209df8b3e138f3daf7b894ccb4582d8a1848a3ab4"
+    },
+    {
+      "seed": 22,
+      "stage": 150000000,
+      "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\22\\150000000\\policy.bin",
+      "sha256": "37b0ac8af880f36d0c9b4f12d153c83088caf239561ee2c5e00ba5612d006c99"
+    },
+    {
+      "seed": 33,
+      "stage": 150000000,
+      "path": "E:\\eightzoom\\outputs\\v6-100m-to-150m-local-validation\\exports\\33\\150000000\\policy.bin",
+      "sha256": "d242d41c3099f3c91d1353684c358d094be42a44fce89719db3cef425ac5ee4d"
+    }
+  ],
+  "input_sha256": "282f5d7faf1c805b79de8968a155fd857746c3be38dc4065a78375d8434003fa",
+  "resource_guard": "Keep 4 GiB system RAM and 50 GiB E: disk free."
+}

@@ -1,0 +1,107 @@
+//! An opt-in child of a completed formal V6 run. Keep the original config bytes
+//! and absolute training schedule; only the authenticated child has a later end.
+use super::*;
+
+const FILE: &str = "extension.json";
+const FORMAT: &str = "zoom8-v6-horizon-extension-v1";
+
+#[derive(Serialize, Deserialize)]
+struct Manifest {
+    format: String,
+    seed: u64,
+    from_iteration: u64,
+    target_iteration: u64,
+    config_sha256: String,
+    parent_marker_sha256: String,
+}
+
+fn validate_end(config: &Config, end: u64) {
+    assert!(uses_preflop_fill(&config.format, config.mixed_depth.as_ref()), "requires a V6 fill checkpoint");
+    assert!(end > config.planned_iterations && end <= u64::MAX / 16, "invalid extension horizon");
+    // The formal PLSA1 accumulator stores round(255*p) per snapshot in u16 cells.
+    let snapshots = end.checked_sub(config.schedule.avg_after).map_or(0, |n| 1 + n / config.snapshot_every);
+    assert!(snapshots <= u64::from(u16::MAX) / 255, "extension would exceed compact snapshot capacity");
+}
+
+pub(super) fn prepare(parent: &Path, child: &Path, end: u64) {
+    assert!(plain_entry(parent, true), "explicit parent checkpoint must be a directory");
+    let parent = fs::canonicalize(parent).unwrap();
+    let origin = parent.parent().unwrap();
+    let _pin = match File::open(origin.join(ROTATION_LOCK)) {
+        Ok(lock) => { lock.lock_shared().unwrap(); Some(lock) }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => panic!("cannot pin parent checkpoint: {e}"),
+    };
+    let source_config = origin.join("config.json");
+    let config: Config = serde_json::from_reader(File::open(&source_config).unwrap()).unwrap();
+    config.validate_training_profile().unwrap();
+    validate_end(&config, end);
+    let ck_name = format!("checkpoint-{}", config.planned_iterations);
+    assert_eq!(parent.file_name().unwrap(), ck_name.as_str());
+    let marker_file = parent.join("complete.json");
+    let marker: serde_json::Value = serde_json::from_reader(File::open(&marker_file).unwrap()).unwrap();
+    assert_eq!(marker["rules"], config.format);
+    assert_eq!(marker["iteration"], config.planned_iterations);
+    assert_eq!(marker["mixed_depth"], config.mixed_depth.as_ref().unwrap().clone());
+    assert!(marker.get("experimental_pl_recording").is_none() && marker.get("extension_sha256").is_none());
+    let config_sha256 = hash(&source_config);
+    assert_eq!(marker["config_sha256"], config_sha256);
+    verify_payload(&parent, &marker).unwrap();
+    verify_formal_average(&config,&parent,&marker);
+    let child_parent = fs::canonicalize(child.parent().unwrap()).unwrap();
+    assert!(!child_parent.starts_with(origin), "child must be outside parent run");
+    assert!(fs::symlink_metadata(child).is_err(), "child destination must be new");
+    let nonce=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
+    let stage = child_parent.join(format!(".prepare-extension-{}-{nonce}",std::process::id()));
+    fs::create_dir(&stage).unwrap();
+    let copied = stage.join(ck_name);
+    fs::create_dir(&copied).unwrap();
+    let new_config = stage.join("config.json");
+    fs::copy(&source_config,&new_config).unwrap();
+    sync_data(&new_config);
+    assert_eq!(hash(&new_config),config_sha256);
+    for name in ["blueprint.bin", "snapshots.sum", FILL_FILE, "complete.json"] {
+        if name == "snapshots.sum" && marker["snapshot_sha256"].is_null() {continue;}
+        let dest = copied.join(name);
+        fs::copy(parent.join(name),&dest).unwrap();
+        sync_data(&dest);
+    }
+    verify_payload(&copied,&marker).unwrap();
+    let parent_marker_sha256 = hash(&marker_file);
+    assert_eq!(hash(&copied.join("complete.json")),parent_marker_sha256);
+    let manifest = Manifest {format:FORMAT.into(), seed:config.seed, from_iteration:config.planned_iterations,
+        target_iteration:end, config_sha256, parent_marker_sha256};
+    write_new(&stage.join(FILE),&manifest);
+    fs::rename(stage,child).unwrap();
+    println!("{}",json!({"seed":config.seed,"run":child,"from_iteration":config.planned_iterations,
+                         "target_iteration":end,"extension_sha256":hash(&child.join(FILE))}));
+}
+
+pub(super) fn check(run: &Path, config: &Config, target: u64, head: &(u64,PathBuf)) -> String {
+    let file = run.join(FILE);
+    let manifest: Manifest = serde_json::from_reader(File::open(&file).unwrap()).unwrap();
+    validate_end(config,manifest.target_iteration);
+    assert_eq!(manifest.format,FORMAT);
+    assert_eq!(manifest.seed,config.seed);
+    assert_eq!(manifest.config_sha256,hash(&run.join("config.json")));
+    assert_eq!(manifest.from_iteration,config.planned_iterations);
+    assert!((manifest.from_iteration..=manifest.target_iteration).contains(&head.0));
+    assert!((head.0..=manifest.target_iteration).contains(&target),"requested target exceeds the child manifest");
+    let digest = hash(&file);
+    let marker = head.1.join("complete.json");
+    if head.0 == manifest.from_iteration {
+        assert_eq!(hash(&marker),manifest.parent_marker_sha256,"initial checkpoint differs from parent");
+    } else {
+        let m: serde_json::Value = serde_json::from_reader(File::open(marker).unwrap()).unwrap();
+        assert_eq!(m["extension_sha256"],digest,"checkpoint belongs to a different extension");
+    }
+    digest
+}
+
+pub(super) fn verify_zero(run: &Path, reference: &Path, output: &Path) {
+    let config: Config = serde_json::from_reader(File::open(run.join("config.json")).unwrap()).unwrap();
+    let head=latest(run).expect("missing child checkpoint");
+    assert_eq!(head.0,config.planned_iterations,"zero-step verification requires untouched child");
+    check(run,&config,head.0,&head);
+    export_with_layout(&head.1, output, snapshot::ExportMode::AverageOrUniform, Some(reference));
+}

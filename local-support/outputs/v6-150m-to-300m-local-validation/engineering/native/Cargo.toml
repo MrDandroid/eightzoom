@@ -1,0 +1,33 @@
+[package]
+name = "zoom8_last_validation_runner"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[[bin]]
+name="zoom8_mccfr"
+path="src/main.rs"
+
+[dependencies]
+zoom8_mccfr={path="E:/eightzoom/worktrees/universal-zoom8/learning/zoom8_mccfr"}
+sha_cards = { package = "cards", path = "E:/eightzoom/worktrees/universal-zoom8/experiments/generated/sharingan-runtime-v1/upstream/engine/cards" }
+sha_nlhe = { package = "nlhe", path = "E:/eightzoom/worktrees/universal-zoom8/experiments/generated/sharingan-runtime-v1/upstream/engine/nlhe" }
+blueprint = { path = "E:/eightzoom/worktrees/universal-zoom8/experiments/generated/sharingan-runtime-v1/upstream/sharingan-1/blueprint" }
+abstraction = { path = "E:/eightzoom/worktrees/universal-zoom8/experiments/generated/sharingan-runtime-v1/upstream/sharingan-1/abstraction" }
+rand = { version = "0.9", features = ["small_rng"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1.12"
+ring = "0.17.14"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[profile.test]
+opt-level = 2
+
+[features]
+public-state = []

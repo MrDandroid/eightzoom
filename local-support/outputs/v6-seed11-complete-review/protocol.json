@@ -1,0 +1,91 @@
+{
+  "utc": "2026-12-05T13:05:06.425929+00:00",
+  "origin": "de95415bb94f7e22cd89643a33e4a7d1d7c2c874b85cc3a06c92af26def7b0e4",
+  "history_origin": "8f1b22d0a79b9cc88bdaf6924d6cedd685f531bf84b25dfe04144e1e7250966f",
+  "hero_seed": 11,
+  "opponent_policy_iterations": 150000000,
+  "hero_iterations": [
+    150000000,
+    300000000
+  ],
+  "other_candidate_runs_used": false,
+  "new_streams": {
+    "learning": [
+      7139150273906614120,
+      131072
+    ],
+    "fixture": [
+      2179630330152974042,
+      256
+    ],
+    "history_development": [
+      5624602913070843581,
+      262144
+    ],
+    "history_holdout": [
+      8452110346805117652,
+      131072
+    ]
+  },
+  "prior_streams_excluded": {
+    "earlier_smoke": [
+      9056122219142580587,
+      256
+    ],
+    "earlier_development": [
+      1588225163385152991,
+      131072
+    ],
+    "earlier_final": [
+      1430245160846521894,
+      131072
+    ],
+    "earlier_prev_100M_150M": [
+      4007904493079165266,
+      131072
+    ],
+    "earlier_prev_7M_100M": [
+      4227764464186434212,
+      131072
+    ],
+    "previous_150_300": [
+      7150494462759875338,
+      131072
+    ],
+    "fixture": [
+      3981915169794600855,
+      256
+    ],
+    "development": [
+      4073890296647531860,
+      262144
+    ],
+    "holdout": [
+      256751096488342818,
+      131072
+    ],
+    "qa_equal": [
+      907056134325901,
+      256
+    ],
+    "qa_historical": [
+      4007904493079165266,
+      32
+    ],
+    "single_seed_preview": [
+      3605166711286950412,
+      32768
+    ]
+  },
+  "unique_new_deals": 524544,
+  "overlap_with_prior": 0,
+  "learning": "Single readout at original n; no combining with preview, no extension. B-A whole, B-H joint positive, both point>=3 BB/100 and lower95>0. Pooled tail original conditions applied descriptively to seed11. Cannot decide seed replication.",
+  "comparison": "Use the original native evaluator and scorer, substitute 150M models only in the unused late slots of 22/33. Report only hero seed 11.",
+  "history": "Run now at user request independently of learning result. Original postflop call-fold experiment with hero 11 only; two other immutable 150M lineups plus 3 synthetic sources. No changes to current training or original blind. Cannot adjudicate the mandatory multi-seed replication criterion.",
+  "treatment": "Ordered full sequence of public abstract betting decisions up to but excluding current decision. No opponent private cards or future board in decision input. Retain same current V6 key, own card bucket, matched legal menu and original chip units. Record all eligible postflop Hero nodes with payable call, legal fold and existing positive V6 strategy. Include natural trajectory all-in calls; independent local labels from complete matched fold and call to terminal, later seats pure V6. Common deck, seat stacks, randomness and net after rake. No assessment from one realized hand alone.",
+  "intervention": "Dev per seed: Parent exact current V6 public key plus own bucket; require >=24 distinct decks and >=2 distinct observed complete histories in parent; otherwise both arms pure V6. Parent A selects sign of paired weighted mean(call-fold) in development; tie fold. If same parent usable, B uses A unless exact child has >=12 unique dev decks; choose using child mean shrunk to parent with 16 pseudo-decks, ties fold. Same support gate as A, no opponent label, no training updates. Development sample weights 1/1/1/0.5/0.5 per layout. Freeze before holding out any outcome.",
+  "evidence": "Different actions alone insufficient. For dev-identified parents with supported opposite-sign predicted children, test direction of call-minus-fold for both categories on separate natural V6 holdout trajectories, common-parent weighting, estimate paired by independent deck and report sparse cells. Strict separately identifiable per-parent examples with multiplicity control when supported. Distinguish history as a predictive signal from isolated action-order causal claims; if supported describe same-token-multiset differences.",
+  "resource": "Keep at least 4 GiB available RAM and 50 GiB free E:; no GPU/API/rental.",
+  "replay": "Compare parent-only vs exact history with same support, plus untouched V6. Independent heldout complete games, distinct from the learning comparison. Four equally weighted opponent families. Report per-family and order-only evidence separately. No further samples.",
+  "decision": "Use the preexisting signs, tail and whole-game criteria. A single training seed can justify only testing replication when all measurable checks pass. Never evidence by itself for server rental or changing production training."
+}

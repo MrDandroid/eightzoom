@@ -1,0 +1,20 @@
+[package]
+name = "v7-full-cap-ab"
+version = "0.1.0"
+edition = "2021"
+publish = false
+default-run = "v7-full-cap-ab"
+
+[workspace]
+
+[dependencies]
+zoom8_mccfr = { path = "../../../v7-disk-io/learning/zoom8_mccfr" }
+memmap2 = "=0.9.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1.12"
+ring = "0.17.14"
+
+[profile.release]
+opt-level = 3
+

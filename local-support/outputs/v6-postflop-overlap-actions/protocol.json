@@ -1,0 +1,34 @@
+{
+  "frozen": {
+    "ver": 1,
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "iterations": [
+      7000000,
+      100000000
+    ],
+    "replay": {
+      "n": 65536,
+      "deck": 8702137846199065314
+    },
+    "holdout": {
+      "n": 32768,
+      "deck": 5387216490377541983
+    },
+    "fields": [
+      "rank_price_tree",
+      "categorical_spend_budget",
+      "synthetic_stochastic_lag"
+    ],
+    "rotations": 8
+  },
+  "comparison": "LL minus LC on paired full after-rake hands, only Hero postflop common positive rows change, every other Hero lookup exactly as LL. Archive validates both arms per hand. Each base deal clusters all fixed seeds, 8 seats and 3 sources.",
+  "method": "Primary by-decision accounting: successive switches from old action to late action along actual LL path, identical LC continuation within each replacement; telescoping differences sum to full-hand effect. Per-group contributions use all hands denominator. First-divergence whole-hand attribution reported separately. Independently toggle all three streets in 8 combinations to assess street-order interactions with Shapley values.",
+  "groups": "Street, check available/no bet vs facing first bet vs facing raise, effective cost to hero, aggressor incremental bet/raise over price as share of pot after aggressor call before increase <=40%, 40..60%, 60..100%, >100%. Separate all-in call and all-in bet/raise. Compare bet/check, raise/call/fold, and actual sizes; preserve stacks and card privacy. No amount is inferred from a future board.",
+  "interpretation": "Use historical for ranking negative contributions; repeat the same group definitions on the independent holdout, and report magnitude/sign for all three seeds. Correlated comparisons are exploratory, only report uncertainty and replication for named main groups. Program error needs an actual implementation mismatch or reproducible mechanical violation.",
+  "price_sensitivity": "Check the frozen synthetic opponents translating a posted amount into an actionable call. Instrument amounts and compare paired LL minus LC with the same opponents taking the capped cost and contestable pot for postflop decisions. This is a separate diagnostic, original panel and official checkpoints untouched. Compare both decks and exact selected action changes; cannot equate accounting issue with training effect without measuring.",
+  "timestamp_utc": "2026-12-05T06:12:27.5179245Z"
+}

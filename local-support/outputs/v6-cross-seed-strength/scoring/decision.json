@@ -1,0 +1,14 @@
+{
+  "gates": {
+    "qa_legality_settlement": true,
+    "pooled_net_at_least_3_and_95lower_positive": true,
+    "all_three_seed_net_point_positive": true,
+    "all_late_opponents_net_lower_positive": true,
+    "pooled_tail_lower_above_minus_two_and_not_reliably_adverse": true,
+    "all_seeds_net_and_tail_reliably_positive_stricter_than_no_adverse": true
+  },
+  "all_per_seed_strict_net_and_tail_pass": true,
+  "all_nine_cross_seed_stage_pairs_strict_pass": true,
+  "passes_numeric_and_engineering_gates": true,
+  "evidence": "n=131072 novel deals and fixed foreign training seeds. Passing numeric/engineering gate supports a bounded further study, not indefinite continuation, hardware readiness or human-profit claim."
+}

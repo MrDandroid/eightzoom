@@ -1,0 +1,26 @@
+{
+  "registered_utc": "2026-12-05T12:32:33.921405+00:00",
+  "parent_protocol_sha256": "de95415bb94f7e22cd89643a33e4a7d1d7c2c874b85cc3a06c92af26def7b0e4",
+  "parent_scorer_sha256": "be87c3a45ead2fdd84e9f9d2330a78b2f2b9708a675a79a4d83b972220162d7e",
+  "parent_training": "Wait for all three original local jobs and the existing formal frozen verdict. No updates to the trainer, rollout rules, menu, previous blind or checkpoints. Never start another training/simulator until the original trial is scored.",
+  "diagnostic_trigger": "Original verdict always reported unchanged. Distinct from the +3 paid gate: clear training gains require positive pooled 95% lower bounds on BOTH 300M-150M whole and 300M-hybrid overlap, and positive point estimates in both metrics for each of 11/22/33. If this evidence exists, skip the diagnostic even if <+3. Otherwise perform it once on frozen 300M checkpoints only. A risk-only failure does not imply that history is the reason.",
+  "fixture": {
+    "deck_seed": 3981915169794600855,
+    "clusters": 256
+  },
+  "development": {
+    "deck_seed": 4073890296647531860,
+    "clusters": 262144
+  },
+  "holdout": {
+    "deck_seed": 256751096488342818,
+    "clusters": 131072
+  },
+  "treatment": "Ordered full sequence of public abstract betting decisions up to but excluding current decision. No opponent private cards or future board in decision input. Retain same current V6 key, own card bucket, matched legal menu and original chip units. Record all eligible postflop Hero nodes with payable call, legal fold and existing positive V6 strategy. Include natural trajectory all-in calls; independent local labels from complete matched fold and call to terminal, later seats pure V6. Common deck, seat stacks, randomness and net after rake. No assessment from one realized hand alone.",
+  "subjects": "Seed-specific rules for 11,22,33; each seat rotated. Corrected rank/price, categorical budget, synthetic aggressive opponents; crossseed (other two 300M frozen seats alternating, two swapped layouts), four equally weighted; never use source label in action lookup.",
+  "intervention": "Dev per seed: Parent exact current V6 public key plus own bucket; require >=24 distinct decks and >=2 distinct observed complete histories in parent; otherwise both arms pure V6. Parent A selects sign of paired weighted mean(call-fold) in development; tie fold. If same parent usable, B uses A unless exact child has >=12 unique dev decks; choose using child mean shrunk to parent with 16 pseudo-decks, ties fold. Same support gate as A, no opponent label, no training updates. Development sample weights 1/1/1/0.5/0.5 per layout. Freeze before holding out any outcome.",
+  "evidence": "Different actions alone insufficient. For dev-identified parents with supported opposite-sign predicted children, test direction of call-minus-fold for both categories on separate natural V6 holdout trajectories, common-parent weighting, estimate paired by independent deck and report sparse cells. Strict separately identifiable per-parent examples with multiplicity control when supported. Distinguish history as a predictive signal from isolated action-order causal claims; if supported describe same-token-multiset differences.",
+  "replay": "Full hands with A, B and original pure V6 on each arm's own trajectory. Intervene at every reached supported postflop paid choice. Preflop/other nodes unchanged. Same random variate for matching actor/street/ordinal. All complete hands incl no change. Four equally weighted sources, three equal seeds, two layouts half weight. Report B-A net BB/100, A/B vs pure, per seed/source, paired 95% intervals cluster by deck, worst 10% average, history support and action divergence. Local conditional values use natural V6 continuations; intervention does not amount to retraining full-history MCCFR.",
+  "next_decision": "Only recommend a separate budgeted local history-key training A/B if opposite sorting confirmed on independent holdout, B-A pooled 95% lower bound >0, at least 2 seeds positive, synthetic aggregate and foreign-seed pooled points positive, no source with upper95 <0 and pooled worst-decile B-A lower95 >-0.5 BB/hand. Report performance vs untouched policy too. Do not recommend direct replacement even if pilot positive. When sparse/inconclusive, stop, state evidence gap. No automatic retraining, no rent.",
+  "resource": "Keep at least 4 GiB available RAM and 50 GiB free E:; no GPU/API/rental."
+}

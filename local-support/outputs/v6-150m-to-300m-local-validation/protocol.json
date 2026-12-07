@@ -1,0 +1,60 @@
+{
+  "frozen_utc": "2026-12-05T10:34:32.763265+00:00",
+  "status": "Registered before user manually starts any extension. One final blind comparison. No automatic next horizon.",
+  "seed_order": [
+    11,
+    22,
+    33
+  ],
+  "parent_model_sha256": {
+    "11": "bbb0f53ee9c3d212d3a9585209df8b3e138f3daf7b894ccb4582d8a1848a3ab4",
+    "22": "37b0ac8af880f36d0c9b4f12d153c83088caf239561ee2c5e00ba5612d006c99",
+    "33": "d242d41c3099f3c91d1353684c358d094be42a44fce89719db3cef425ac5ee4d"
+  },
+  "train": {
+    "from_iterations": 150000000,
+    "through_iterations": 300000000,
+    "independent_seed_jobs": 3,
+    "threads_per_job": 20,
+    "concurrent_jobs": 1,
+    "expected_parent_snapshot_count": 83,
+    "expected_final_snapshot_count": 169,
+    "fixed_snapshot_every": 1736000,
+    "expected_first_new_snapshot_at": 151032000,
+    "expected_last_snapshot_at": 298592000,
+    "new_snapshots": 86,
+    "required": "New versioned child run, verify parent checkpoint and original configuration. Retain absolute iteration, seed, sampling schedule, regret store, raw average counts/sums and preflop supplemental counts. Zero-step export equals frozen parent byte for byte. Reopen first new snapshot checkpoint, verify counts and re-export; this interval counts toward total, not another training arm. Preserve parents, minimum 4 GiB available RAM and 50 GiB free disk. No automatic escalation of training horizon."
+  },
+  "primary_evaluation": {
+    "rules": "V6 same 8-max, IID 50–300BB/seat, fixed 1/2/4 live straddle, no ante, no flop no drop, 5% capped 5 original BB; 200 ticks per original BB",
+    "deck_seed": 7150494462759875338,
+    "deck_clusters": 131072,
+    "hero_seats": 8,
+    "foreign_orientations": 2,
+    "candidate_seeds": 3,
+    "arms": {
+      "A": "frozen full 150M",
+      "B": "full 300M",
+      "H": "if BOTH 150M & 300M return a genuine positive average-policy row with correctly aligned legal action slots use 150M, otherwise use 300M; common paired random numbers. Report support transitions by street."
+    },
+    "opponents": "Seven seats from the OTHER two already frozen 150M seed models, alternating clockwise in both 4:3 and 3:4 orientations. Opponent policy, seat stacks, game and action random variates paired across arms. No search or Teacher.",
+    "complete_hands": 18874368,
+    "independent_unit": "base deal cluster (all seats, opponents, arms and seeds retained together); equal weight on seeds, orientations, seats",
+    "readouts": "B-A whole after-rake net BB/100; B-H joint-support net BB/100 (full hands including downstream changes); H-A complement along this order. Tail: full B vs A worst 10% exact probability mass, measured in BB/hand. Source- and seed-specific tables. Paired two-sided 95% deck-cluster intervals, paired cluster influence for expected shortfall as in existing scoring. No intermediate peeks, no second final deck."
+  },
+  "recommend_paid_only_if": {
+    "primary_pooled_net_and_joint": {
+      "min_estimate_bb100_each": 3,
+      "ci95_lower_strictly_greater_than_each": 0
+    },
+    "seed_replication": "Positive point estimates on BOTH endpoints for all 3 seeds; no individual seed with a confirmed major tail regression (upper CI < -2 BB/hand).",
+    "pooled_tail": "B-A upper95 >= 0 and lower95 strictly > -2 BB/hand.",
+    "engineering": "All arms legal and balanced; model identities, zero-step continuation and expected snapshot counts verified."
+  },
+  "end": "Pass only supports one cost-capped paid validation, not unlimited spend or a human profitability claim. If the interval upper bound excludes +3 for either primary, the desired joint practical effect was excluded at this tested training stage; if gate fails with broad intervals, INCONCLUSIVE. Stop at 300M either way. A true effect of exactly +3 does not imply 80% probability of passing a +3 point threshold.",
+  "parent_checkpoint_marker_sha256": {
+    "11": "6d7a165f322a1e9b8b44e49cc222337b2eed129d31e1774f1d01daaa56d4814f",
+    "22": "801b45d2d4ee9f2986187af00872cec527ebb3871f751d91e4f60faabb488f8d",
+    "33": "66120af2c907e1f48b6b0459bc54947e57bde3f2d4c356fc10496853fffe5f7a"
+  }
+}

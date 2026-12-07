@@ -1,0 +1,35 @@
+{
+  "frozen_utc": "2026-12-05T06:38:16.416471+00:00",
+  "stages": [
+    7000000,
+    100000000
+  ],
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "deck_seed": 4227764464186434212,
+  "clusters": 131072,
+  "hands": 50331648,
+  "weights": "Equal seed, opponent panel (early,late,mixed), lineup within panel and seat. All 8 hero seats per deck; early and late identical conditions. No interim look, one fixed evaluation. Full eight-seat rake-net utility. Preflop free of rake, 5% capped 5 original BB if flop seen, 50-300 BB stacks sampled per seat.",
+  "layouts": "Reference seats alternate the two foreign training seeds, clockwise relative to hero, seed of 4 chairs swapped. 0/1 all 7M, 2/3 all 100M, 4..7 mixed with two independent flips of the seed ordering and stage ordering, E,E,L,L,E,E,L or its complement. No seat controlled by hero seed aside from hero.",
+  "policy": "Pure frozen average for each seat, same abstraction/menu as training, native uniform on a genuinely absent or empty row, counted. No search or scripted opponents. Same deal, board, stacks, seat and keyed random choice across checkpoint arms.",
+  "statistics": "Two-sided 95% intervals at independent deal-cluster level, with seeds, seats, layouts and variants kept paired. Lower tail is exact mean of worst 10% mass of hand net in BB, higher is better. Report raw levels, paired changes and risk by seed & panel.",
+  "decision": "Separate monetary recommendation from observed improvement. For a paid bounded continuation from 100M require pooled net gain >=3 BB/100 with lower 95% >0, positive across all three fixed seeds and reliably positive against all-late opponents, pooled tail not reliably worse and lower bound above -2 BB/hand, no credible adverse seed-level net or major tail, complete legal and conserved. Also report strict prior V6 signal of significant gain in both mean and tail per seed. Material credible adverse result means do not rent; ambiguity means insufficient evidence, no rental. Passing supports only a limited research continuation subject to verified checkpoint extension, not a guarantee beyond 100M or human win rate.",
+  "controls": "Verify hash, fallback source and rules; independent hand replay, all-8-seat sum equals minus rake. QA and development decks outside frozen deck. No training or rentals.",
+  "models": {
+    "11": {
+      "7M": "e0ac0784cc13eed6b4a04028ba6a390e3fd3b20674c1105a6a34f41a9f59e8ce",
+      "100M": "d0fd58752531272126043f90c85d85b68ac294c239190f1b2191b7bd9d054715"
+    },
+    "22": {
+      "7M": "57e4be7d9277d716dc935eb511c2c1f86f9e972423232bd14792ed623f45adfe",
+      "100M": "0482bde3eaa0280553d637a47e7a3d51517877f33230086671436b86831d6a73"
+    },
+    "33": {
+      "7M": "7e82c65130850bbf77328f55d5bb24e7ffee372a6236dfbc9312f73dfe16e8c7",
+      "100M": "6727ce234ae678555ce06dbc3aa9636600586e529a5ce9500c48c74a54a7ecd8"
+    }
+  }
+}

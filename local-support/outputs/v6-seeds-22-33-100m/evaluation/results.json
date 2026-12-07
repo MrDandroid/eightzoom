@@ -1,0 +1,841 @@
+{
+  "protocol": {
+    "version": "v6-repeatability-1",
+    "training_seeds": [
+      11,
+      22,
+      33
+    ],
+    "stages": [
+      7000000,
+      100000000
+    ],
+    "deck_seed": 1287837415269102507,
+    "clusters": 32768,
+    "hero_rotations": 8,
+    "fields": [
+      "rank_price_tree",
+      "categorical_spend_budget",
+      "synthetic_stochastic_lag"
+    ],
+    "scope": "Fixed V6 pure average exports; uniform legal fallback on missing/empty, common untouched field engines. No search, Teacher, SHA-style fallback, selection or threshold tuning. Same stack, deck and keyed action variates across every model.",
+    "stats": "Matched full 8-seat rotation and all 3 fields within one independent deck cluster. Equal weighting of sources, all complete hands, post-rake net BB/100. Exact empirical 10%-mass lower-tail mean in BB/hand and cluster influence-function paired normal CIs. Preflop rate uses ratio of all missing plus empty to all hero preflop decisions; absolute and change use cluster ratio-influence normal intervals. Two-sided 95%, per-seed and descriptive by source, no assumption of independent full-hand replicas across seeds.",
+    "low_fallback_pct": 0.1,
+    "decision": "Per seed to reproduce all three signals: final fallback two-sided 95% upper bound <=0.10 percent and upper bound of change <0; net and lower-tail mean both have paired 95% lower bound of late-minus-early >0. If CI wholly on the adverse side flag adverse; if crossing a boundary mark inconclusive. Full replication requires every condition for both new seeds and continuing evidence on reference 11 using the same new decks. This is a simulation reproduction study, not an equivalence test for the original 0.033 percent, no general promotion or human win-rate decision.",
+    "old_deck_seeds": [
+      235946781605,
+      7637249150581
+    ],
+    "reference_config_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+    "reference_exports": [
+      "e0ac0784cc13eed6b4a04028ba6a390e3fd3b20674c1105a6a34f41a9f59e8ce",
+      "d0fd58752531272126043f90c85d85b68ac294c239190f1b2191b7bd9d054715"
+    ],
+    "native_sha256": "5581d566f19e0226742f3b2fd3cbea5452a34dc3f003d4ea098804b14ca9d2bc",
+    "results_loader_sha256": "b90bff2a02efafe7941c95da2f4667f35e359c72076d9e6dae7492f761159236",
+    "frozen_scoring_sha256": "d1312eaf0f19e2a6efa901d27b883ca3cea0051ae5424db7ba8f6ff8c7711972",
+    "disk_reserve_gib": 50,
+    "system_available_ram_reserve_gib": 4
+  },
+  "seeds": {
+    "11": {
+      "equal_weight_pool": {
+        "net_bb100_early": 47.83092053731282,
+        "net_bb100_late": 210.1660302480062,
+        "delta_bb100": {
+          "estimate": 162.33510971069336,
+          "ci95": [
+            139.4539166046088,
+            185.21630281677793
+          ],
+          "sd": 2113.272700544811,
+          "se": 11.674292633215968,
+          "clusters": 32768
+        },
+        "worst10_bb_per_hand_early": -162.9694576772054,
+        "worst10_bb_per_hand_late": -28.68042958577474,
+        "delta_worst10_bb_per_hand": 134.28902809143068,
+        "delta_worst10_ci95": [
+          133.57187260682062,
+          135.00618357604074
+        ],
+        "preflop_fallback": {
+          "early_pct": 96.31613765599378,
+          "late_pct": 0.032884000461357615,
+          "delta_percentage_points": -96.28325365553243,
+          "delta_ci95_percentage_points": [
+            -96.34515327461389,
+            -96.22135403645098
+          ],
+          "counts_early_late": [
+            [
+              956849,
+              511,
+              921089
+            ],
+            [
+              814986,
+              135,
+              133
+            ]
+          ],
+          "columns": [
+            "hero_preflop_decisions",
+            "missing_key",
+            "empty_record"
+          ]
+        },
+        "final_rate": {
+          "pct": 0.032884000461357615,
+          "ci95_pct": [
+            0.028861590987775382,
+            0.036906409934939856
+          ],
+          "triggers": 268,
+          "decisions": 814986
+        }
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100_early": -658.3807182312012,
+          "net_bb100_late": 29.196889877319336,
+          "delta_bb100": {
+            "estimate": 687.5776081085205,
+            "ci95": [
+              660.035310891157,
+              715.119905325884
+            ],
+            "sd": 2543.765290118014,
+            "se": 14.052450674917289,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -136.2765322494507,
+          "worst10_bb_per_hand_late": -21.65589714050293,
+          "delta_worst10_bb_per_hand": 114.62063510894777,
+          "delta_worst10_ci95": [
+            113.18236591440854,
+            116.058904303487
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.21573581946502,
+            "late_pct": 0.009115008621278987,
+            "delta_percentage_points": -96.20662081084375,
+            "delta_ci95_percentage_points": [
+              -96.27748971196094,
+              -96.13575190972655
+            ],
+            "counts_early_late": [
+              [
+                286925,
+                11,
+                276056
+              ],
+              [
+                263302,
+                1,
+                23
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.009115008621278987,
+            "ci95_pct": [
+              0.005469696107891007,
+              0.012760321134666967
+            ],
+            "triggers": 24,
+            "decisions": 263302
+          }
+        },
+        "categorical_spend_budget": {
+          "net_bb100_early": 972.7536277770996,
+          "net_bb100_late": 217.53530502319336,
+          "delta_bb100": {
+            "estimate": -755.2183227539062,
+            "ci95": [
+              -770.6160757551686,
+              -739.8205697526439
+            ],
+            "sd": 1422.1133887745823,
+            "se": 7.856140787646001,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -55.43391513824463,
+          "worst10_bb_per_hand_late": -11.565458297729492,
+          "delta_worst10_bb_per_hand": 43.86845684051514,
+          "delta_worst10_ci95": [
+            42.78216996928094,
+            44.95474371174933
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.31053489097653,
+            "late_pct": 0.07740744600086338,
+            "delta_percentage_points": -96.23312744497566,
+            "delta_ci95_percentage_points": [
+              -96.3038634179195,
+              -96.16239147203183
+            ],
+            "counts_early_late": [
+              [
+                288470,
+                389,
+                277438
+              ],
+              [
+                268708,
+                124,
+                84
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.07740744600086338,
+            "ci95_pct": [
+              0.06672236594052508,
+              0.0880925260612017
+            ],
+            "triggers": 208,
+            "decisions": 268708
+          }
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100_early": -170.88014793395996,
+          "net_bb100_late": 383.76589584350586,
+          "delta_bb100": {
+            "estimate": 554.6460437774658,
+            "ci95": [
+              500.91197688110753,
+              608.3801106738241
+            ],
+            "sd": 4962.797880986643,
+            "se": 27.41584402581159,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -211.3081504058838,
+          "worst10_bb_per_hand_late": -52.819933319091795,
+          "delta_worst10_bb_per_hand": 158.488217086792,
+          "delta_worst10_ci95": [
+            157.32483101615483,
+            159.65160315742915
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.39589570433132,
+            "late_pct": 0.01272192694786837,
+            "delta_percentage_points": -96.38317377738346,
+            "delta_ci95_percentage_points": [
+              -96.4448617230188,
+              -96.32148583174812
+            ],
+            "counts_early_late": [
+              [
+                381454,
+                111,
+                367595
+              ],
+              [
+                282976,
+                10,
+                26
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.01272192694786837,
+            "ci95_pct": [
+              0.008568567332072225,
+              0.016875286563664514
+            ],
+            "triggers": 36,
+            "decisions": 282976
+          }
+        }
+      },
+      "paired_hands_per_model": 786432,
+      "independent_deal_clusters": 32768,
+      "illegal": 0,
+      "settlement_errors": 0,
+      "action_count_errors": 0,
+      "repeatability": {
+        "low_fallback": "支持",
+        "net": "支持",
+        "worst10": "支持"
+      },
+      "binding": {
+        "seed": 11,
+        "protocol_sha256": "375d3460e2b0a71e20e0740c94f2c38d294c099de1d5d19c440c246a25edd0e4",
+        "sources": [
+          "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\experiments\\generated\\v6-local-pilot-700w-seed11\\seed-11\\exports\\7000000\\policy.bin",
+          "E:\\eightzoom\\releases\\mixed-50-300bb-v6-fill\\训练控制台\\experiments\\generated\\zoom8-mixed-v6-desktop\\run-1\\seed-11\\exports\\100000000\\policy.bin"
+        ],
+        "exports_sha256": [
+          "e0ac0784cc13eed6b4a04028ba6a390e3fd3b20674c1105a6a34f41a9f59e8ce",
+          "d0fd58752531272126043f90c85d85b68ac294c239190f1b2191b7bd9d054715"
+        ],
+        "setup_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+        "evaluation_script_sha256": "b8b6dfc6802bd5d639304297af4d0d84ad98850e6b9d2f0c7b99774b1fa3819d"
+      },
+      "raw_sha256": "b5e5b7e7eda7c40e09d67b98da5949c33abfd19b61e0f4323abc8986d63fa155",
+      "archive_sha256": "0ea6e70005e7577dddbbca3f66340273663b416ddd13b686b87abaaed82097ae"
+    },
+    "22": {
+      "equal_weight_pool": {
+        "net_bb100_early": 63.66345151265463,
+        "net_bb100_late": 208.95175170898438,
+        "delta_bb100": {
+          "estimate": 145.28830019632974,
+          "ci95": [
+            122.42374316449174,
+            168.15285722816776
+          ],
+          "sd": 2111.7362176618385,
+          "se": 11.665804684264977,
+          "clusters": 32768
+        },
+        "worst10_bb_per_hand_early": -164.18322366078695,
+        "worst10_bb_per_hand_late": -29.277941131591795,
+        "delta_worst10_bb_per_hand": 134.90528252919515,
+        "delta_worst10_ci95": [
+          134.1798238988173,
+          135.630741159573
+        ],
+        "preflop_fallback": {
+          "early_pct": 96.5477906298367,
+          "late_pct": 0.028454736119117415,
+          "delta_percentage_points": -96.51933589371757,
+          "delta_ci95_percentage_points": [
+            -96.58019916388004,
+            -96.4584726235551
+          ],
+          "counts_early_late": [
+            [
+              958169,
+              512,
+              924579
+            ],
+            [
+              815330,
+              121,
+              111
+            ]
+          ],
+          "columns": [
+            "hero_preflop_decisions",
+            "missing_key",
+            "empty_record"
+          ]
+        },
+        "final_rate": {
+          "pct": 0.028454736119117415,
+          "ci95_pct": [
+            0.024743824387587484,
+            0.03216564785064734
+          ],
+          "triggers": 232,
+          "decisions": 815330
+        }
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100_early": -652.5125217437744,
+          "net_bb100_late": 24.281618118286133,
+          "delta_bb100": {
+            "estimate": 676.7941398620605,
+            "ci95": [
+              649.0355939032116,
+              704.5526858209095
+            ],
+            "sd": 2563.7376997642045,
+            "se": 14.16278369286617,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -138.69810634613037,
+          "worst10_bb_per_hand_late": -21.674688720703124,
+          "delta_worst10_bb_per_hand": 117.02341762542724,
+          "delta_worst10_ci95": [
+            115.58542376711358,
+            118.4614114837409
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.54729230812099,
+            "late_pct": 0.001898354506313927,
+            "delta_percentage_points": -96.54539395361468,
+            "delta_ci95_percentage_points": [
+              -96.61391646309941,
+              -96.47687144412994
+            ],
+            "counts_early_late": [
+              [
+                287108,
+                7,
+                277188
+              ],
+              [
+                263386,
+                2,
+                3
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.001898354506313927,
+            "ci95_pct": [
+              0.0002345413376310357,
+              0.0035621676749968186
+            ],
+            "triggers": 5,
+            "decisions": 263386
+          }
+        },
+        "categorical_spend_budget": {
+          "net_bb100_early": 986.1857109069824,
+          "net_bb100_late": 217.41156005859375,
+          "delta_bb100": {
+            "estimate": -768.7741508483887,
+            "ci95": [
+              -784.1991722124084,
+              -753.349129484369
+            ],
+            "sd": 1424.6318538885535,
+            "se": 7.870053473273116,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -55.1935396194458,
+          "worst10_bb_per_hand_late": -11.884736824035645,
+          "delta_worst10_bb_per_hand": 43.30880279541016,
+          "delta_worst10_ci95": [
+            42.22871238888686,
+            44.388893201933456
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.52719331968733,
+            "late_pct": 0.07143468377130484,
+            "delta_percentage_points": -96.45575863591601,
+            "delta_ci95_percentage_points": [
+              -96.52478604047738,
+              -96.38673123135464
+            ],
+            "counts_early_late": [
+              [
+                288729,
+                394,
+                278308
+              ],
+              [
+                268777,
+                108,
+                84
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.07143468377130484,
+            "ci95_pct": [
+              0.06120525658103015,
+              0.08166411096157952
+            ],
+            "triggers": 192,
+            "decisions": 268777
+          }
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100_early": -142.68283462524414,
+          "net_bb100_late": 385.16207695007324,
+          "delta_bb100": {
+            "estimate": 527.8449115753174,
+            "ci95": [
+              473.99087034566935,
+              581.6989528049654
+            ],
+            "sd": 4973.878530589646,
+            "se": 27.477056545141558,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -212.57077129364015,
+          "worst10_bb_per_hand_late": -54.27439785003662,
+          "delta_worst10_bb_per_hand": 158.29637344360353,
+          "delta_worst10_ci95": [
+            157.1191109964286,
+            159.47363589077847
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.56371948986745,
+            "late_pct": 0.012360197339379236,
+            "delta_percentage_points": -96.55135929252808,
+            "delta_ci95_percentage_points": [
+              -96.61301280955864,
+              -96.48970577549751
+            ],
+            "counts_early_late": [
+              [
+                382332,
+                111,
+                369083
+              ],
+              [
+                283167,
+                11,
+                24
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.012360197339379236,
+            "ci95_pct": [
+              0.008267621362267774,
+              0.0164527733164907
+            ],
+            "triggers": 35,
+            "decisions": 283167
+          }
+        }
+      },
+      "paired_hands_per_model": 786432,
+      "independent_deal_clusters": 32768,
+      "illegal": 0,
+      "settlement_errors": 0,
+      "action_count_errors": 0,
+      "repeatability": {
+        "low_fallback": "支持",
+        "net": "支持",
+        "worst10": "支持"
+      },
+      "binding": {
+        "seed": 22,
+        "protocol_sha256": "375d3460e2b0a71e20e0740c94f2c38d294c099de1d5d19c440c246a25edd0e4",
+        "sources": [
+          "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-22\\exports\\7000000\\policy.bin",
+          "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-22\\exports\\100000000\\policy.bin"
+        ],
+        "exports_sha256": [
+          "57e4be7d9277d716dc935eb511c2c1f86f9e972423232bd14792ed623f45adfe",
+          "0482bde3eaa0280553d637a47e7a3d51517877f33230086671436b86831d6a73"
+        ],
+        "setup_sha256": "a06ee8ae13fbab5fd7e6c81c762bc48de1acdc516afc667b4b7efc9c1c1d29c8",
+        "evaluation_script_sha256": "b8b6dfc6802bd5d639304297af4d0d84ad98850e6b9d2f0c7b99774b1fa3819d"
+      },
+      "raw_sha256": "95943642106da59667d2fe68026c4011cd1a83cb7a05f5b75875e3b88d6053c6",
+      "archive_sha256": "44d48592c548636dd4e01acc90ac0006e3e2f34054f5acac500ad8afd5f73bf7"
+    },
+    "33": {
+      "equal_weight_pool": {
+        "net_bb100_early": 40.87443606058757,
+        "net_bb100_late": 210.24486859639484,
+        "delta_bb100": {
+          "estimate": 169.3704325358073,
+          "ci95": [
+            146.60776626901213,
+            192.1330988026025
+          ],
+          "sd": 2102.325739318148,
+          "se": 11.613818644803784,
+          "clusters": 32768
+        },
+        "worst10_bb_per_hand_early": -162.3736244837443,
+        "worst10_bb_per_hand_late": -29.1165646870931,
+        "delta_worst10_bb_per_hand": 133.2570597966512,
+        "delta_worst10_ci95": [
+          132.53403603085346,
+          133.98008356244893
+        ],
+        "preflop_fallback": {
+          "early_pct": 96.16992248191785,
+          "late_pct": 0.026984064683256145,
+          "delta_percentage_points": -96.1429384172346,
+          "delta_ci95_percentage_points": [
+            -96.20493251952779,
+            -96.08094431494142
+          ],
+          "counts_early_late": [
+            [
+              955777,
+              535,
+              918635
+            ],
+            [
+              815296,
+              123,
+              97
+            ]
+          ],
+          "columns": [
+            "hero_preflop_decisions",
+            "missing_key",
+            "empty_record"
+          ]
+        },
+        "final_rate": {
+          "pct": 0.026984064683256145,
+          "ci95_pct": [
+            0.023398630546142274,
+            0.030569498820370015
+          ],
+          "triggers": 220,
+          "decisions": 815296
+        }
+      },
+      "by_source": {
+        "rank_price_tree": {
+          "net_bb100_early": -665.7237071990967,
+          "net_bb100_late": 31.512367248535156,
+          "delta_bb100": {
+            "estimate": 697.2360744476318,
+            "ci95": [
+              669.7858103847592,
+              724.6863385105045
+            ],
+            "sd": 2535.2652459101437,
+            "se": 14.005494121012832,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -137.3022225189209,
+          "worst10_bb_per_hand_late": -21.952603340148926,
+          "delta_worst10_bb_per_hand": 115.34961917877197,
+          "delta_worst10_ci95": [
+            113.92337595650699,
+            116.77586240103696
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.12397423422858,
+            "late_pct": 0.001898441000250594,
+            "delta_percentage_points": -96.12207579322833,
+            "delta_ci95_percentage_points": [
+              -96.19260636322558,
+              -96.05154522323109
+            ],
+            "counts_early_late": [
+              [
+                286737,
+                12,
+                275611
+              ],
+              [
+                263374,
+                2,
+                3
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.001898441000250594,
+            "ci95_pct": [
+              0.00023457731805855676,
+              0.0035623046824426316
+            ],
+            "triggers": 5,
+            "decisions": 263374
+          }
+        },
+        "categorical_spend_budget": {
+          "net_bb100_early": 957.8099899291992,
+          "net_bb100_late": 223.23114204406738,
+          "delta_bb100": {
+            "estimate": -734.5788478851318,
+            "ci95": [
+              -749.8046983981978,
+              -719.3529973720658
+            ],
+            "sd": 1406.23673261524,
+            "se": 7.7684338248894536,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -55.45938606262207,
+          "worst10_bb_per_hand_late": -11.570611381530762,
+          "delta_worst10_bb_per_hand": 43.88877468109131,
+          "delta_worst10_ci95": [
+            42.81157577965266,
+            44.96597358252997
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.0623174429173,
+            "late_pct": 0.06810011833791055,
+            "delta_percentage_points": -95.9942173245794,
+            "delta_ci95_percentage_points": [
+              -96.0660928051874,
+              -95.9223418439714
+            ],
+            "counts_early_late": [
+              [
+                288266,
+                403,
+                276512
+              ],
+              [
+                268722,
+                112,
+                71
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.06810011833791055,
+            "ci95_pct": [
+              0.058156108095463475,
+              0.07804412858035763
+            ],
+            "triggers": 183,
+            "decisions": 268722
+          }
+        },
+        "synthetic_stochastic_lag": {
+          "net_bb100_early": -169.46297454833984,
+          "net_bb100_late": 375.99109649658203,
+          "delta_bb100": {
+            "estimate": 545.4540710449219,
+            "ci95": [
+              491.936752120682,
+              598.9713899691617
+            ],
+            "sd": 4942.779363147442,
+            "se": 27.305256293675633,
+            "clusters": 32768
+          },
+          "worst10_bb_per_hand_early": -210.70219944000243,
+          "worst10_bb_per_hand_late": -53.82647933959961,
+          "delta_worst10_bb_per_hand": 156.87572010040282,
+          "delta_worst10_ci95": [
+            155.6968983366888,
+            158.05454186411683
+          ],
+          "preflop_fallback": {
+            "early_pct": 96.28598591290371,
+            "late_pct": 0.011299435028248588,
+            "delta_percentage_points": -96.27468647787548,
+            "delta_ci95_percentage_points": [
+              -96.3360026130737,
+              -96.21337034267725
+            ],
+            "counts_early_late": [
+              [
+                380774,
+                120,
+                366512
+              ],
+              [
+                283200,
+                9,
+                23
+              ]
+            ],
+            "columns": [
+              "hero_preflop_decisions",
+              "missing_key",
+              "empty_record"
+            ]
+          },
+          "final_rate": {
+            "pct": 0.011299435028248588,
+            "ci95_pct": [
+              0.007386502092822435,
+              0.01521236796367474
+            ],
+            "triggers": 32,
+            "decisions": 283200
+          }
+        }
+      },
+      "paired_hands_per_model": 786432,
+      "independent_deal_clusters": 32768,
+      "illegal": 0,
+      "settlement_errors": 0,
+      "action_count_errors": 0,
+      "repeatability": {
+        "low_fallback": "支持",
+        "net": "支持",
+        "worst10": "支持"
+      },
+      "binding": {
+        "seed": 33,
+        "protocol_sha256": "375d3460e2b0a71e20e0740c94f2c38d294c099de1d5d19c440c246a25edd0e4",
+        "sources": [
+          "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-33\\exports\\7000000\\policy.bin",
+          "E:\\eightzoom\\outputs\\v6-seeds-22-33-100m\\training\\seed-33\\exports\\100000000\\policy.bin"
+        ],
+        "exports_sha256": [
+          "7e82c65130850bbf77328f55d5bb24e7ffee372a6236dfbc9312f73dfe16e8c7",
+          "6727ce234ae678555ce06dbc3aa9636600586e529a5ce9500c48c74a54a7ecd8"
+        ],
+        "setup_sha256": "31ccd8add1eedb1e383e5f781dd4a16a53a9de073441d513556b3140b4021bea",
+        "evaluation_script_sha256": "b8b6dfc6802bd5d639304297af4d0d84ad98850e6b9d2f0c7b99774b1fa3819d"
+      },
+      "raw_sha256": "7e1705f69692dd86f8fa1d0b2d00489bf9a1cb97cb3876565ed37739d14a3d93",
+      "archive_sha256": "0c3f7b9e9634ab253e0f716aea08a7b167a807be2481fe4e45e6643f367acf70"
+    }
+  },
+  "final_vs_seed11": {
+    "22": {
+      "net_delta_bb100": {
+        "estimate": -1.2142785390218096,
+        "ci95": [
+          -9.204017328294576,
+          6.775460250250956
+        ],
+        "sd": 737.9202994167364,
+        "se": 4.076472247599858,
+        "clusters": 32768
+      },
+      "worst10_delta_bb": -0.5975115458170563,
+      "worst10_ci95_bb": [
+        -0.9747096486418545,
+        -0.22031344299225813
+      ]
+    },
+    "33": {
+      "net_delta_bb100": {
+        "estimate": 0.07883834838867143,
+        "ci95": [
+          -7.985204218231459,
+          8.142880915008803
+        ],
+        "sd": 744.7828849247355,
+        "se": 4.114383034702817,
+        "clusters": 32768
+      },
+      "worst10_delta_bb": -0.4361351013183601,
+      "worst10_ci95_bb": [
+        -0.8117103476987892,
+        -0.060559854937930924
+      ]
+    }
+  },
+  "decision": "三个种子均复现低翻前回退率、整手净收益改善和最差 10% 改善。"
+}

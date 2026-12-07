@@ -1,0 +1,68 @@
+{
+  "bucket_hashes": {
+    "flop.u16": "c595615942571a78d8ea47b078248bf189b0fc7ed33113c0ef3cccf4ecc455c8",
+    "meta.txt": "b02778c686aa6f4a779e1be2768eb95b625b38a7dfad5e140ffd22007ed9d904",
+    "river.u16": "9e7228a9116f666cdcb3eaa5f887246a3547f5425871211dade9dca7ae7d6e21",
+    "turn.u16": "d1e2acdd7cad583dea18bab67bcf32e71b971f5bf0484eef2e71550f7a6a22a8"
+  },
+  "checkpoint_sha256": "fce4dbd836fa3cc31c26eb232786501fcc9a1a8ecbbadb96505f5d0051335c04",
+  "config_sha256": "a06ee8ae13fbab5fd7e6c81c762bc48de1acdc516afc667b4b7efc9c1c1d29c8",
+  "counts_by_street": {
+    "flop": null,
+    "preflop": {
+      "average_empty": 26996,
+      "average_nonempty": 401726,
+      "current_positive_fallback": 0,
+      "infosets": 428722,
+      "phi_nonempty": 25857,
+      "snapshot_nonempty": 0,
+      "supplement_filled": 375869,
+      "uniform_empty": 26996
+    },
+    "river": null,
+    "turn": null
+  },
+  "counts_unit": "allocated infosets, not evaluation visits",
+  "empty_average_policy": "all-zero exported weights; evaluator uniformly samples legal abstract actions",
+  "extension_sha256": "ba688c245d4cece2b4c32b3b6ff0a50ce78fb22d472702adf78b18969619f4a0",
+  "format": "zoom8-export-provenance-v1",
+  "infosets": 2512590,
+  "iteration": 300000000,
+  "mixed_depth": {
+    "ante_ticks": 0,
+    "averaging": "base preflop sampled own-action counts take priority; where all base counts are zero use sampled all-opponent-action supplementary counts on existing rows; otherwise export zero; postflop fold schedule unchanged",
+    "bb_ticks": 200,
+    "game_stacks": "placeholder lower endpoints; iteration_root always supplies all eight realized stacks",
+    "information": "imperfect recall; no eight-player equilibrium guarantee",
+    "live_utg_straddle_ticks": 400,
+    "max_ticks": 60000,
+    "min_ticks": 10000,
+    "preflop_fill": "sampled-empty-only-v1",
+    "rake_bps": 500,
+    "rake_cap_bb": 5,
+    "rake_preflop": false,
+    "representation": "coarse-eligible-call-price-5pct-pot-open-menu-v5",
+    "root": "one sampled eight-seat layout per absolute iteration, shared by every traversal and preflop averaging pass in that iteration",
+    "sampler": "iid-seat-uniform-ticks-10000-60000-splitmix64-v1",
+    "sb_ticks": 100,
+    "tick_chip": 0.01
+  },
+  "mode": "average_or_uniform",
+  "policy_sha256": "b2c48d15d8dcb42597b6fb0a24e2e893a23a4ec81e0eae698271765f895ca598",
+  "postflop_unknown_street": {
+    "average_empty": 496,
+    "average_nonempty": 2083372,
+    "current_positive_fallback": 0,
+    "infosets": 2083868,
+    "phi_nonempty": 0,
+    "snapshot_nonempty": 2083372,
+    "supplement_filled": 0,
+    "uniform_empty": 496
+  },
+  "preflop_fill_sha256": "37b193fc131d18326d5a98002d52806813f16404ac7190ca552a91e7c251573e",
+  "rules": "zoom8-mixed-depth-v6",
+  "seed": 22,
+  "snapshot_sha256": "130c2b87dbd222df7725af63ee6892a0184e88d0b3e5d9cb18ca05b3293fda09",
+  "source": "\\\\?\\E:\\eightzoom\\outputs\\v6-150m-to-300m-local-validation\\jobs\\seed-22\\checkpoint-300000000",
+  "street_identification": "with_avg identifies preflop; hashed PLBP4 keys do not preserve separate flop/turn/river identity"
+}

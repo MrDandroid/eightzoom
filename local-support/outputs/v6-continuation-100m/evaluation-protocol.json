@@ -1,0 +1,13 @@
+{
+  "old_iteration": 7000000, "new_iteration": 100000000,
+  "training_seed": 11, "deck_seed": 235946781605,
+  "clusters": 32768, "rotations": 8,
+  "fields": ["rank_price_tree", "categorical_spend_budget", "synthetic_stochastic_lag"],
+  "scope": "Three equally weighted frozen synthetic opponents on the V6 abstract action menu. No search or Teacher. Evaluation deck seed distinct from the training and integration seeds.",
+  "pooling": "Same 8 hero seats and all three fields remain within a deal cluster. Full hand return includes rake. Pooled tail uses all hands. Fallback rate divides actual missing-key and empty-weight preflop decisions by all preflop hero decisions.",
+  "uncertainty": "Two-sided 95% paired deal-cluster normal intervals. Net uses within-deal mean differences, worst 10% uses exactly 10% probability mass and expected-shortfall influence differences, and fallback uses ratio influence differences. Source-specific CIs are descriptive. Positive return or tail deltas and negative fallback rate delta favor the last checkpoint.",
+  "scorer_sha256": "d1312eaf0f19e2a6efa901d27b883ca3cea0051ae5424db7ba8f6ff8c7711972",
+  "old_policy_sha256": "e0ac0784cc13eed6b4a04028ba6a390e3fd3b20674c1105a6a34f41a9f59e8ce",
+  "setup_sha256": "599843b931f19bf5bf12c29350762d43856766d7a721cfab7cbd5b09a0ea6cf3",
+  "evaluator_sha256": "5581d566f19e0226742f3b2fd3cbea5452a34dc3f003d4ea098804b14ca9d2bc"
+}

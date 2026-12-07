@@ -2,6 +2,8 @@
 use crate::game::{Action, State};
 use sha_cards::{category, evaluate, mask_of, rank_of, suit_of};
 
+pub const PRICE_VERSION: &str = "payable-call-eligible-gross-v2";
+
 pub fn mix(mut x: u64) -> u64 {
     x = x.wrapping_add(0x9e3779b97f4a7c15);
     x = (x ^ (x >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
@@ -57,11 +59,18 @@ struct Observation {
 }
 fn observation(state: &State, actor: usize) -> Observation {
     let h = state.hand();
+    let call = h.to_call().min(h.stack(actor));
+    let ceiling = h.hand_commit(actor) + call;
+    // Before paying: folded chips count, but chips above the caller's
+    // contribution after calling belong to deeper seats or are refunded.
+    let pot = (0..h.num_players())
+        .map(|seat| h.hand_commit(seat).min(ceiling))
+        .sum();
     Observation {
         hole: h.hole(actor),
         board: h.board().to_vec(),
-        call: h.to_call(),
-        pot: h.pot(),
+        call,
+        pot,
         committed: h.hand_commit(actor),
         street_commit: h.street_commit(actor),
         bb: h.big_blind(),
@@ -202,6 +211,76 @@ pub fn opponent_index(field: usize, state: &State, menu: &[Action], u: f64) -> u
 mod tests {
     use super::*;
     use crate::game::{abstract_actions, ActionList, BetSizing, Deal, GameConfig};
+
+    #[test]
+    fn covered_preflop_call_costs_only_the_remaining_stack() {
+        let mut cfg = GameConfig::default();
+        cfg.stacks[4] = 10_000;
+        let mut s = State::new(&cfg);
+        let opened = observation(&s, 3);
+        assert_eq!((opened.call, opened.pot), (400, 700));
+        s.apply(Action::RaiseTo(12_000));
+        let o = observation(&s, 4);
+        assert_eq!((o.call, o.pot), (10_000, 10_700));
+        let before = s.contributed(4);
+        s.apply(Action::CheckCall);
+        assert_eq!(s.contributed(4) - before, i64::from(o.call));
+    }
+
+    #[test]
+    fn intermediate_stack_can_contest_the_main_pot_and_first_side_pot() {
+        let mut cfg = GameConfig::default();
+        cfg.stacks[3..=6].copy_from_slice(&[10_000, 28_000, 40_000, 16_000]);
+        cfg.rake_bps = 0;
+        let mut s = State::new(&cfg);
+        for target in [10_000, 28_000, 40_000] { s.apply(Action::RaiseTo(target)); }
+        let o = observation(&s, 6);
+        assert_eq!((o.call, o.pot), (16_000, 42_700));
+        s.apply(Action::CheckCall);
+        while !s.is_terminal() { s.apply(Action::Fold); }
+        // Seat 3's stronger hand takes the main pot including the dead blinds;
+        // seat 6 wins the first side pot only. Both were eligible when calling.
+        let awards = s.hand().utilities_with_ranks([0, 0, 0, 4, 1, 2, 3, 0]);
+        let main = awards[3] + s.contributed(3);
+        let first_side = awards[6] + s.contributed(6);
+        assert_eq!((main, first_side), (40_700, 18_000));
+        assert_eq!(main + first_side, i64::from(o.pot + o.call));
+    }
+
+    #[test]
+    fn postflop_price_matches_settlement_with_dead_blinds_and_multiple_side_pots() {
+        let mut cfg = GameConfig::default();
+        cfg.stacks[3..=6].copy_from_slice(&[16_000, 28_000, 40_000, 10_000]);
+        // The observation uses gross pot odds, before the hand-level fee.
+        cfg.rake_bps = 0;
+        let mut start = State::new(&cfg);
+        start.apply(Action::RaiseTo(1_000));
+        for _ in 0..3 { start.apply(Action::CheckCall); }
+        for _ in 0..4 { start.apply(Action::Fold); }
+        for street in [crate::game::Street::Flop, crate::game::Street::Turn, crate::game::Street::River] {
+            assert_eq!(start.street(), street);
+            let mut s = start.clone();
+            for target in [15_000, 27_000, 39_000] {
+                s.apply(Action::RaiseTo(target));
+            }
+            assert_eq!(s.to_act(), Some(6));
+            let o = observation(&s, 6);
+            assert_eq!(s.hand().pot(), 85_700);
+            assert_eq!((o.call, o.pot), (9_000, 31_700));
+            s.apply(Action::CheckCall);
+            assert!(s.is_terminal());
+            assert_eq!(s.contributed(6) - 1_000, i64::from(o.call));
+            // If seat 6 has the best hand, the engine awards exactly the
+            // projected gross main pot. The other layers go to deeper stacks.
+            let ranks = [0, 0, 0, 1, 2, 3, 4, 0];
+            let net = s.hand().utilities_with_ranks(ranks);
+            assert_eq!(net[6] + s.contributed(6), i64::from(o.pot + o.call));
+            if street != crate::game::Street::River {
+                for _ in 0..4 { start.apply(Action::CheckCall); }
+            }
+        }
+    }
+
     #[test]
     fn hidden_opponent_holes_and_future_board_do_not_change_synthetic_decisions() {
         let first = Deal::random(&mut sha_cards::Rng::new(7184));
