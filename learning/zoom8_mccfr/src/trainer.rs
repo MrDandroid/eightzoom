@@ -110,6 +110,9 @@ pub struct Trainer<'a, B: Bucketer> {
     pub average_full:std::sync::atomic::AtomicBool,
     pub deadline: Option<std::time::Instant>,
     pub batch_size: u64,
+    /// Publish traversal diagnostics at the end of each iteration. The default
+    /// keeps the legacy per-node atomics for a matched performance comparison.
+    pub local_traversal_stats: bool,
     pub visits_by_street: [AtomicU64; 4],
     pub regret_updates: [AtomicU64; 4],
     pub average_triggers: AtomicU64,
@@ -139,6 +142,12 @@ struct Ctx {
     buckets: [[u32; 4]; MAX_PLAYERS],
 }
 
+#[derive(Default)]
+struct IterationStats {
+    visits: [u64; 4],
+    updates: [u64; 4],
+}
+
 /// Independent extra-averaging domain, recorded in checkpoint diagnostics.
 pub const EXTRA_AVERAGE_DOMAIN: u64 = 0x8347_E92A_6C15_BD03;
 pub const DEFAULT_INDEX_GUARD_PCT: usize = 65;
@@ -160,7 +169,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()),pl_recording:None,street_stats:None }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, local_traversal_stats: false, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()),pl_recording:None,street_stats:None }
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -236,7 +245,8 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     /// TRAVERSE-MCCFR / TRAVERSE-MCCFR-P. Returns the traverser's utility in chips.
-    fn traverse(&self, st: State, hist: HistKey, ctx: &Ctx, p: usize, prune: bool, rng: &mut Rng) -> f32 {
+    fn traverse<const LOCAL: bool>(&self, st: State, hist: HistKey, ctx: &Ctx, p: usize,
+                                    prune: bool, rng: &mut Rng, counts: &mut IterationStats) -> f32 {
         if st.is_terminal() {
             return st.payoffs(&ctx.deal)[p] as f32;
         }
@@ -244,8 +254,12 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             // Pi no longer in the hand: remaining actions are irrelevant to its payoff.
             return -st.contributed(p) as f32;
         }
-        NODES.with(|c| c.set(c.get() + 1));
-        self.visits_by_street[st.street().idx()].fetch_add(1, Relaxed);
+        if LOCAL {
+            counts.visits[st.street().idx()] += 1;
+        } else {
+            NODES.with(|c| c.set(c.get() + 1));
+            self.visits_by_street[st.street().idx()].fetch_add(1, Relaxed);
+        }
         let mut list = ActionList::new();
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
@@ -256,7 +270,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             let mut s2 = st.clone();
             s2.apply(list.get(a));
             let h2 = self.bucketer.advance_history(&st, hist, &list, a);
-            return self.traverse(s2, h2, ctx, p, prune, rng);
+            return self.traverse::<LOCAL>(s2, h2, ctx, p, prune, rng, counts);
         };
         self.store.strategy(slot, &mut sigma[..n]);
 
@@ -273,7 +287,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                     continue;
                 }
                 let h2 = self.bucketer.advance_history(&st, hist, &list, a);
-                va[a] = self.traverse(s2, h2, ctx, p, prune, rng);
+                va[a] = self.traverse::<LOCAL>(s2, h2, ctx, p, prune, rng, counts);
                 explored[a] = true;
                 v += sigma[a] * va[a];
             }
@@ -284,7 +298,11 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                     } else {
                         self.store.add_regret(slot, a, va[a] - v);
                     }
-                    self.regret_updates[st.street().idx()].fetch_add(1, Relaxed);
+                    if LOCAL {
+                        counts.updates[st.street().idx()] += 1;
+                    } else {
+                        self.regret_updates[st.street().idx()].fetch_add(1, Relaxed);
+                    }
                 }
             }
             v
@@ -293,7 +311,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             let mut s2 = st.clone();
             s2.apply(list.get(a));
             let h2 = self.bucketer.advance_history(&st, hist, &list, a);
-            self.traverse(s2, h2, ctx, p, prune, rng)
+            self.traverse::<LOCAL>(s2, h2, ctx, p, prune, rng, counts)
         }
     }
 
@@ -339,6 +357,15 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// One MCCFR iteration `t`: one traversal per player.
     pub fn iteration(&self, t: u64, rng: &mut Rng) {
+        if self.local_traversal_stats {
+            self.iteration_counted::<true>(t, rng);
+        } else {
+            self.iteration_counted::<false>(t, rng);
+        }
+    }
+
+    fn iteration_counted<const LOCAL: bool>(&self, t: u64, rng: &mut Rng) {
+        let mut counts = IterationStats::default();
         let root = self.bucketer.iteration_root(&self.game,self.seed,t);
         for p in 0..self.game.players {
             let base_average = t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after;
@@ -368,9 +395,17 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             }
             let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
             let ctx = self.sample_ctx(rng);
-            self.traverse(root.clone(), HistKey::new(), &ctx, p, prune, rng);
+            self.traverse::<LOCAL>(root.clone(), HistKey::new(), &ctx, p, prune, rng, &mut counts);
         }
-        let n = NODES.with(|c| c.replace(0));
+        let n = if LOCAL {
+            for i in 0..4 {
+                self.visits_by_street[i].fetch_add(counts.visits[i], Relaxed);
+                self.regret_updates[i].fetch_add(counts.updates[i], Relaxed);
+            }
+            counts.visits.iter().sum()
+        } else {
+            NODES.with(|c| c.replace(0))
+        };
         // Flush rarely-contended totals once per iteration.
         self.nodes.fetch_add(n, Relaxed);
         self.iterations.fetch_add(1, Relaxed);
@@ -435,6 +470,69 @@ mod public_key_tests {
     impl Bucketer for Legacy {
         fn bucket(&self,_:Street,_:[Card;2],_:&[Card])->u32 {0}
         fn n_buckets(&self,_:Street)->u32 {1}
+    }
+    fn statistics_trainer(local: bool) -> Trainer<'static, Legacy> {
+        let game = GameConfig { stacks: [450; 8], ..GameConfig::default() };
+        let mut trainer = Trainer::new(game, BetSizing::default(), Schedule::paper(1), &Legacy, 1 << 16, 11);
+        trainer.local_traversal_stats = local;
+        trainer.atomic_regret_updates = true;
+        trainer.sched.strategy_interval = 2;
+        trainer.sched.avg_after = 2;
+        trainer
+    }
+    fn visits(t: &Trainer<Legacy>) -> [u64; 4] { t.visits_by_street.each_ref().map(|n| n.load(Relaxed)) }
+    fn updates(t: &Trainer<Legacy>) -> [u64; 4] { t.regret_updates.each_ref().map(|n| n.load(Relaxed)) }
+
+    #[test]
+    fn local_statistics_preserve_rng_regrets_average_and_all_counters() {
+        let old = statistics_trainer(false);
+        let new = statistics_trainer(true);
+        for t in 1..=8 {
+            let mut a = Rng::new(37 * t);
+            let mut b = a.clone();
+            old.iteration(t, &mut a);
+            new.iteration(t, &mut b);
+            assert_eq!(a.next_u64(), b.next_u64());
+            assert_eq!(visits(&old), visits(&new));
+            assert_eq!(updates(&old), updates(&new));
+            assert_eq!(old.nodes.load(Relaxed), new.nodes.load(Relaxed));
+            assert_eq!(new.nodes.load(Relaxed), visits(&new).iter().sum::<u64>());
+            assert_eq!(old.average_triggers.load(Relaxed), new.average_triggers.load(Relaxed));
+            assert_eq!(old.iterations.load(Relaxed), new.iterations.load(Relaxed));
+        }
+        assert!(!old.resource_halt.load(Relaxed));
+        assert!(updates(&old).iter().any(|&v| v > 0));
+        let rows = old.store.entries();
+        assert_eq!(rows, new.store.entries());
+        for (_, slot) in rows {
+            for (a, b) in old.store.regrets(slot).iter().zip(new.store.regrets(slot).iter()) {
+                assert_eq!(a.load(Relaxed), b.load(Relaxed));
+            }
+            if slot.with_avg {
+                for (a, b) in old.store.avg(slot).iter().zip(new.store.avg(slot).iter()) {
+                    assert_eq!(a.load(Relaxed), b.load(Relaxed));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn local_statistics_include_visits_on_missing_slot_paths_across_workers() {
+        let old = statistics_trainer(false);
+        let new = statistics_trainer(true);
+        // Each node follows the unallocated-row return path even when multiple
+        // workers finish their iterations concurrently. Deals determine all actions.
+        old.resource_halt.store(true, Relaxed);
+        new.resource_halt.store(true, Relaxed);
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(4).build().unwrap();
+        for trainer in [&old, &new] {
+            pool.install(|| (1..=32u64).into_par_iter().for_each(|t| trainer.iteration(t, &mut Rng::new(59*t))));
+        }
+        assert_eq!(visits(&old), visits(&new));
+        assert_ne!(visits(&new), [0; 4]);
+        assert_eq!(updates(&new), [0; 4]);
+        assert_eq!(new.nodes.load(Relaxed), visits(&old).iter().sum::<u64>());
+        assert_eq!(new.iterations.load(Relaxed), 32);
     }
     #[test]
     fn default_bucketer_history_is_exact_on_every_street() {

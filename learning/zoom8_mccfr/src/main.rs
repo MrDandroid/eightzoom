@@ -16,6 +16,7 @@ use zoom8_mccfr::game::{BetSizing, GameConfig, Street};
 use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT, SERIAL_INDEX_GUARD_MAX_PCT};
 mod extension;
 mod cpu_budget;
+mod cpu_ab;
 mod disk_live;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
@@ -1279,6 +1280,7 @@ impl<'a> TrainingCheckpoints<'a> {
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("cpu-ab") => cpu_ab::run(&args[1..]),
         Some("capabilities") => {
             assert_eq!(args.len(), 1, "capabilities");
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",
