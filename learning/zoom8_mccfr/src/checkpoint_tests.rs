@@ -619,3 +619,87 @@ fn streamed_sparse_deadline_commits_a_complete_nonfold_and_resource_halt_preserv
         fs::remove_dir_all(base).unwrap();
     });
 }
+#[test]
+fn v7_timed_keeps_folds_between_full_checkpoints() {
+    let run = temp_root("v7-timed-averages");
+    fs::create_dir_all(&run).unwrap();
+    let mut cfg = config(false, 0);
+    cfg.format = mixed::FORMAT_V7.into();
+    cfg.schedule.avg_after = 16;
+    cfg.snapshot_every = 8;
+    cfg.checkpoint_seconds = 21_600;
+    cfg.mixed_depth = Some(initial_profile(mixed::FORMAT_V7));
+    write_new(&run.join("config.json"), &cfg);
+    let runtime = default_runtime(&cfg);
+    let mut trainer = fixture_trainer(&cfg, runtime, None, &VisibleCards);
+    restore_street_stats(&mut trainer, &cfg, None, 0);
+    trainer.pl_recording=Some(zoom8_mccfr::trainer::PlRecorder::formal());
+    let mut manager = TrainingCheckpoints::new(&cfg, &run, &trainer.store, None, runtime);
+    manager.observe(&trainer, 16, 64);
+    assert!(latest(&run).is_none(), "a fold alone must not publish a checkpoint");
+    manager.last_save_at=Instant::now()-Duration::from_secs(21_601);
+    manager.observe(&trainer, 24, 64);
+    let p=run.join("checkpoint-24");
+    assert_eq!(metadata(&p)["snapshot_count"],2);
+    verify_formal_average(&cfg,&p,&metadata(&p));
+    drop(manager);
+    fs::remove_dir_all(run).unwrap();
+}
+
+#[test]
+fn v7_long_horizon_accepts_existing_schedule_but_v6_remains_bounded() {
+    let mut cfg=config(false,0);
+    cfg.planned_iterations=100_000_000;
+    (cfg.schedule.avg_after,cfg.snapshot_every)=formal_averaging(cfg.planned_iterations);
+    cfg.format=mixed::FORMAT_V7.into();
+    cfg.mixed_depth=Some(initial_profile(mixed::FORMAT_V7));
+    extension::validate_end(&cfg,100_000_000_000);
+    cfg.format=mixed::FORMAT_V6.into();
+    cfg.mixed_depth=Some(initial_profile(mixed::FORMAT_V6));
+    assert!(std::panic::catch_unwind(||extension::validate_end(&cfg,100_000_000_000)).is_err());
+}
+
+#[test]
+fn timed_v7_checkpoint_restores_and_exports_after_u16_boundary() {
+    let run = temp_root("v7-timed-overflow");
+    fs::create_dir_all(&run).unwrap();
+    let mut cfg = config(false, 0);
+    cfg.format = mixed::FORMAT_V7.into();
+    cfg.schedule.avg_after = 1;
+    cfg.snapshot_every = 1;
+    cfg.checkpoint_seconds = 21_600;
+    cfg.mixed_depth = Some(initial_profile(mixed::FORMAT_V7));
+    write_new(&run.join("config.json"), &cfg);
+    let runtime = default_runtime(&cfg);
+    let mut trainer = fixture_trainer(&cfg, runtime, None, &VisibleCards);
+    let row = trainer.store.infoset(91, 2, 2, 1, false);
+    let filled = trainer.store.infoset(92, 3, 2, 1, true);
+    trainer.store.add_regret(row, 0, 1.);
+    restore_street_stats(&mut trainer, &cfg, None, 0);
+    trainer.pl_recording = Some(zoom8_mccfr::trainer::PlRecorder::formal());
+    let mut cp = TrainingCheckpoints::new(&cfg, &run, &trainer.store, None, runtime);
+    for it in 1..=257 { cp.observe(&trainer, it, 257); }
+    let old = run.join("checkpoint-257");
+    verify_formal_average(&cfg, &old, &metadata(&old));
+    let old_hash = hash(&old.join("snapshots.sum"));
+    drop(cp);
+    let mut cp = TrainingCheckpoints::new(&cfg, &run, &trainer.store, latest(&run), runtime);
+    cp.observe(&trainer, 258, 258);
+    drop(cp);
+    let wide = run.join("checkpoint-258");
+    verify_checkpoint(&wide);
+    verify_formal_average(&cfg, &wide, &metadata(&wide));
+    let data = fs::read(wide.join("snapshots.sum")).unwrap();
+    assert_eq!(&data[..8], b"PLSA2\0\0\0");
+    let pos = 24 + 258 * 8 + row.offset as usize * 8;
+    assert_eq!(u64::from_le_bytes(data[pos..pos+8].try_into().unwrap()), 65_790);
+    assert_eq!(hash(&old.join("snapshots.sum")),old_hash);
+    let mut counts = std::collections::BTreeMap::new();
+    counts.insert(filled.offset + 1, 3);
+    let store = runtime.load(Some(&wide.join("blueprint.bin"))).unwrap();
+    let report = snapshot::export_average_with_preflop_fill(&store, Some(&wide.join("snapshots.sum")), &counts).unwrap();
+    assert_eq!(report.preflop.supplement_filled, 1);
+    assert_eq!(store.regrets(filled).at(1).load(Relaxed), 1_000_000);
+    assert_eq!(store.regrets(row).at(0).load(Relaxed), 1_000_000);
+    fs::remove_dir_all(run).unwrap();
+}

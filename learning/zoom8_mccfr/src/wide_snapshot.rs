@@ -24,9 +24,9 @@ const CHUNK: u64 = 1 << 26;
 const SLACK: u64 = 64;
 const IO_SLOTS: usize = 1 << 19;
 
-struct Header {
-    used: Vec<u64>,
-    n: u64,
+pub(crate) struct Header {
+    pub(crate) used: Vec<u64>,
+    pub(crate) n: u64,
     data_start: u64,
     width: usize,
 }
@@ -35,7 +35,7 @@ fn invalid_data(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-fn read_header(f: &File) -> io::Result<Header> {
+pub(crate) fn read_header(f: &File) -> io::Result<Header> {
     let bytes = f.metadata()?.len();
     let mut r = BufReader::new(f);
     let mut b = [0u8; 8];
@@ -90,7 +90,7 @@ pub fn snapshot_count(path: &Path) -> io::Result<usize> {
 }
 
 /// Sums for slots `[lo, hi)` (zeros past the end of the file's coverage).
-fn read_sums(f: &File, h: &Header, lo: u64, hi: u64) -> io::Result<Vec<u64>> {
+pub(crate) fn read_sums(f: &File, h: &Header, lo: u64, hi: u64) -> io::Result<Vec<u64>> {
     let mut out = zeros(
         hi.checked_sub(lo)
             .ok_or_else(|| invalid_data("invalid range"))?,

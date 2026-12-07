@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use abstraction::tables::BucketTables;
 use zoom8_mccfr::store::Store;
 use zoom8_mccfr::street_stats::{StreetStats, FILE_NAME as STREET_FILE};
-use zoom8_mccfr::{checkpoint_io as io, snapshot};
+use zoom8_mccfr::{checkpoint_io as io, snapshot, wide_snapshot};
 use zoom8_mccfr::mixed;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -438,7 +438,7 @@ fn verify_formal_average(config: &Config, checkpoint: &Path, marker: &serde_json
     let count = if iteration < first { 0 } else { 1 + (iteration - first) / step };
     let last_fold = (count > 0).then(|| first + (count - 1) * step);
     let sums = checkpoint.join("snapshots.sum");
-    let actual = if sums.exists() { snapshot::snapshot_count(&sums).unwrap() as u64 } else { 0 };
+    let actual = if sums.exists() { wide_snapshot::snapshot_count(&sums).unwrap() as u64 } else { 0 };
     assert_eq!(marker["seed"].as_u64(), Some(config.seed), "incorrect formal seed");
     assert_eq!(marker["bucket_hashes"], json!(config.bucket_hashes), "incorrect formal buckets");
     assert_eq!(marker["last_snapshot_iteration"], json!(last_fold), "incorrect formal snapshot boundary");
@@ -687,7 +687,13 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         std::env::var_os("ZOOM8_BUCKETS").map(PathBuf::from).unwrap_or_else(||config.buckets.clone())
     }else{config.buckets.clone()};
     assert_eq!(config.bucket_hashes, bucket_hashes(&buckets), "bucket artifacts changed");
-    assert!((disk || extension || target <= config.planned_iterations) && seconds.is_none_or(|s| s > 0));
+    let long_v7 = !disk && seconds.is_none();
+    if long_v7 {
+        assert_eq!(config.format, mixed::FORMAT_V7);
+        assert!(target > 0 && target <= u64::MAX / 16 && comparison.is_none() && !extension);
+        assert!(!run.join("extension.json").exists(), "use train-extension for a signed extension");
+    }
+    assert!((disk || extension || long_v7 || target <= config.planned_iterations) && seconds.is_none_or(|s| s > 0));
     assert!(disk || !run.join("disk-origin.json").exists(), "use the disk training entry point for this run");
     if disk {
         assert_eq!(config.format, mixed::FORMAT_V7);
@@ -788,9 +794,11 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     let mut checkpoints=TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime);
     checkpoints.extension_sha256=extension_sha256;
     checkpoints.disk_origin=disk_origin;
-    if disk {
+    checkpoints.guard_timed_store = long_v7;
+    if disk || long_v7 {
         println!("{}", json!({"phase":"restored","progress":start,"infosets":trainer.store.infosets(),
-            "slots":trainer.store.used_slots(),"threads":runtime.threads,"target":target}));
+            "slots":trainer.store.used_slots(),"threads":runtime.threads,"target":target,
+            "snapshot_count":checkpoints.snapshot_count,"last_snapshot_iteration":checkpoints.last_fold}));
         std::io::stdout().flush().unwrap();
     }
     checkpoints.run_metered(&trainer, target, tables.cpu_budget.as_ref(), tables.stop_file.as_deref());
@@ -934,6 +942,7 @@ struct TrainingCheckpoints<'a> {
     last_committed: u64,
     previous: Option<PathBuf>,
     last_fold: Option<u64>,
+    timed_sums: Option<wide_snapshot::DiskSnapshots>,
     resident: Option<snapshot::ResidentSnapshots>,
     working_sums: Option<PathBuf>,
     snapshot_count: usize,
@@ -944,6 +953,7 @@ struct TrainingCheckpoints<'a> {
     last_progress_at: Option<Instant>,
     capacity: Option<BatchCapacity>,
     capacity_stopped: bool,
+    guard_timed_store: bool,
     disk_origin: Option<String>,
     disk_stop: Option<&'static str>,
 }
@@ -958,9 +968,14 @@ impl<'a> TrainingCheckpoints<'a> {
         let resident = config.resident_snapshots.then(|| {
             snapshot::ResidentSnapshots::load(store, sums.as_deref()).unwrap()
         });
+        // The config bytes and fold schedule stay identical across old and new checkpoints.
+        // Disk-backed training retains its own resource/lineage contract.
+        let timed_sums = (config.format == mixed::FORMAT_V7 && !store.is_disk()).then(|| {
+            wide_snapshot::DiskSnapshots::load(store, sums.as_deref(), run).unwrap()
+        });
         let snapshot_count = match (&resident, &sums) {
             (Some(sums), _) => sums.count(),
-            (None, Some(path)) => snapshot::snapshot_count(path).unwrap(),
+            (None, Some(path)) => wide_snapshot::snapshot_count(path).unwrap(),
             (None, None) => 0,
         };
         let last_fold = (snapshot_count > 0).then(|| {
@@ -990,18 +1005,19 @@ impl<'a> TrainingCheckpoints<'a> {
         let now = Instant::now();
         let capacity = (config.format == mixed::FORMAT_V7).then(|| BatchCapacity::new(store, previous.as_deref()));
         Self {
-            config, extension_sha256:None,run, last_committed, previous, last_fold, resident, working_sums, snapshot_count,
+            config, extension_sha256:None,run, last_committed, previous, last_fold, resident, timed_sums, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
-            last_progress_at: None, capacity, capacity_stopped: false, disk_origin: None, disk_stop: None,
+            last_progress_at: None, capacity, capacity_stopped: false, guard_timed_store: false, disk_origin: None, disk_stop: None,
         }
     }
 
     fn sparse(&self) -> bool {
-        self.resident.is_some() || self.working_sums.is_some()
+        self.resident.is_some() || self.working_sums.is_some() || self.timed_sums.is_some()
     }
 
     fn snapshot_storage_mode(&self) -> &'static str {
-        if self.resident.is_some() { "resident_sparse" }
+        if self.timed_sums.is_some() { "v7_timed_lossless" }
+        else if self.resident.is_some() { "resident_sparse" }
         else if self.working_sums.is_some() { "streamed_sparse" }
         else { "streamed_frequent" }
     }
@@ -1022,6 +1038,7 @@ impl<'a> TrainingCheckpoints<'a> {
             self.capacity_stopped = self.capacity.as_ref().is_some_and(|capacity|
                 capacity.reached(&trainer.store, trainer.index_guard_pct));
         }
+        if self.guard_timed_store { self.disk_stop = self.timed_guard(trainer); }
         !self.capacity_stopped && self.disk_stop.is_none()
     }
 
@@ -1075,6 +1092,7 @@ impl<'a> TrainingCheckpoints<'a> {
             self.capacity_stopped = self.disk_origin.is_none() && iteration < target && capacity.reached(&trainer.store, trainer.index_guard_pct);
         }
         if self.disk_origin.is_some() && iteration < target { self.disk_stop = self.disk_guard(trainer, iteration); }
+        if self.guard_timed_store && iteration < target { self.disk_stop = self.timed_guard(trainer); }
         let config = self.config;
         let sparse = self.sparse();
         let formal = mixed::formal(&config.format);
@@ -1088,6 +1106,10 @@ impl<'a> TrainingCheckpoints<'a> {
                 || self.last_committed / config.snapshot_every != iteration / config.snapshot_every
         };
         if fold {
+            if let Some(sums) = &mut self.timed_sums {
+                sums.fold(&trainer.store).unwrap();
+                assert_eq!(sums.count(), self.snapshot_count + 1);
+            }
             if let Some(sums) = &mut self.resident {
                 sums.fold(&trainer.store).unwrap();
             }
@@ -1121,6 +1143,19 @@ impl<'a> TrainingCheckpoints<'a> {
         !self.capacity_stopped && self.disk_stop.is_none()
     }
 
+    fn timed_guard(&self, trainer: &Trainer<'_, impl Bucketer>) -> Option<&'static str> {
+        let slots = trainer.store.used_slots();
+        let rows = trainer.store.infosets() as u64;
+        let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.with_fill_counts(|c| c.len() as u64));
+        // Reserve both the next working fold and a complete checkpoint, including
+        // filesystems where publishing the working sum requires a copy.
+        let width = if self.snapshot_count >= 257 { 8 } else { 2 };
+        let header = 32 + 8 * self.snapshot_count as u64;
+        let sums = slots.saturating_mul(width).saturating_add(header);
+        let full = disk_live::save_space(rows, slots, fill, false).saturating_add(sums);
+        disk_live::stop_reason(self.run, full, sums.saturating_add(1 << 30))
+    }
+
     fn disk_guard(&self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64) -> Option<&'static str> {
         let counts = trainer.pl_recording.as_ref().map_or(0, |p| p.with_fill_counts(|c| c.len() as u64));
         let next_boundary = iteration.saturating_add(trainer.batch_size.max(1));
@@ -1146,7 +1181,9 @@ impl<'a> TrainingCheckpoints<'a> {
         }
         fs::create_dir(&checkpoint).unwrap();
         let snapshots = checkpoint.join("snapshots.sum");
-        if let Some(sums) = &self.resident {
+        if let Some(sums) = &self.timed_sums {
+            if sums.count() > 0 { sums.publish_checkpoint(&snapshots).unwrap(); }
+        } else if let Some(sums) = &self.resident {
             if sums.count() > 0 {
                 sums.save(&snapshots).unwrap();
             }
@@ -1327,6 +1364,11 @@ fn main() {
             println!("{}", json!({"ready":guard.is_none(),"guard":guard,"disk_origin_sha256":origin,
                 "iteration":head.0,"target":target,"threads":runtime.threads,"seed":config.seed,"new_iterations":0}));
         }
+        Some("train-v7-timed") => {
+            assert_eq!(args.len(), 3, "train-v7-timed RUN TARGET");
+            let run = Path::new(&args[1]);
+            train_backend(&run.join("config.json"), run, args[2].parse().unwrap(), None, None, false, false);
+        }
         Some("train-v7-disk") => {
             assert_eq!(args.len(), 3, "train-v7-disk RUN TARGET");
             let run = Path::new(&args[1]);
@@ -1345,6 +1387,10 @@ fn main() {
         Some("export") => {
             assert_eq!(args.len(), 3, "export RUN_OR_CHECKPOINT NEW_POLICY");
             export(Path::new(&args[1]), Path::new(&args[2]));
+        }
+        Some("verify-average-export") => {
+            assert_eq!(args.len(),4,"verify-average-export CHECKPOINT REFERENCE NEW_POLICY");
+            export_with_layout(Path::new(&args[1]),Path::new(&args[3]),snapshot::ExportMode::AverageOrUniform,Some(Path::new(&args[2])));
         }
         Some("export-average") => {
             assert_eq!(args.len(), 3, "export-average RUN_OR_CHECKPOINT NEW_POLICY");

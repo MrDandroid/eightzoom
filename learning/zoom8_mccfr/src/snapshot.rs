@@ -358,17 +358,18 @@ fn export_rows(store: &Store, f: Option<File>, mode: ExportMode, fill: Option<&B
     let counters: Vec<ReportShard> = (0..rayon::current_num_threads()).map(|_| ReportShard::new()).collect();
     let fallback = ReportShard::new();
     let used = store.used_slots();
-    let hdr = match &f {
-        Some(f) => read_header(f)?,
-        None => Header { used: vec![], n: 0, data_start: 0 },
-    };
+    // Share the validated legacy/wide decoder, including for supplemental action counts.
+    let hdr = f.as_ref().map(crate::wide_snapshot::read_header).transpose()?;
+    if hdr.as_ref().is_some_and(|h| h.n > used) {
+        return Err(invalid_data("snapshot covers slots outside the export arena"));
+    }
     let mut lo = 0u64;
     while lo < used {
         let hi = (lo + CHUNK).min(used);
         // Infosets are owned by the chunk holding their first slot; SLACK covers their tails.
-        let sums = match &f {
-            Some(f) => read_sums(f, &hdr, lo, hi + SLACK)?,
-            None => vec![0u16; (hi + SLACK - lo) as usize],
+        let sums = match f.as_ref().zip(hdr.as_ref()) {
+            Some((f, h)) => crate::wide_snapshot::read_sums(f, h, lo, hi + SLACK)?,
+            None => vec![0u64; (hi + SLACK - lo) as usize],
         };
         store.par_scan(0, store.table_len(), |_, s: Slot| {
             if s.offset < lo || s.offset >= hi {
@@ -377,7 +378,7 @@ fn export_rows(store: &Store, f: Option<File>, mode: ExportMode, fill: Option<&B
             let n = s.n_actions as usize;
             let base = (s.offset - lo) as usize;
             let mut p = [0f32; 32];
-            let covered = !s.with_avg && hdr.used.iter().any(|&u| u > s.offset) && (0..n).any(|a| sums[base + a] > 0);
+            let covered = !s.with_avg && hdr.as_ref().is_some_and(|h| h.n > s.offset) && (0..n).any(|a| sums[base + a] > 0);
             let phi_nonempty = s.with_avg && store.avg(s).iter().map(|v| i64::from(v.load(Relaxed))).sum::<i64>() > 0;
             let filled = s.with_avg && !phi_nonempty
                 && fill.is_some_and(|counts| supplemental_probabilities(counts, s, &mut p[..n]));

@@ -141,9 +141,16 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
     let mut expected = [0; 24];
     template.read_exact(&mut expected)?;
     if header != expected { return Err(invalid()); }
-    let mut entries = std::collections::HashMap::with_capacity(rows);
-    for i in 0..store.table_len() {
-        if let Some((key, slot)) = store.entry_at(i) { entries.insert(key, slot); }
+    let mut entries = std::collections::HashMap::new();
+    let mut seen = Vec::new();
+    if store.is_packed() {
+        // Raw-key lookup already exists. One bit per arena offset suffices to prove uniqueness.
+        seen.resize((store.used_slots() as usize).div_ceil(64), 0u64);
+    } else {
+        entries.reserve(rows);
+        for i in 0..store.table_len() {
+            if let Some((key, slot)) = store.entry_at(i) { entries.insert(key, slot); }
+        }
     }
     let mut writer = BufWriter::with_capacity(1 << 20, File::create_new(output)?);
     writer.write_all(&header)?;
@@ -151,7 +158,14 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
         let mut record = [0u8; REC];
         template.read_exact(&mut record)?;
         let key = u64::from_le_bytes(record[..8].try_into().unwrap());
-        let slot = entries.remove(&key).ok_or_else(invalid)?;
+        let slot = if store.is_packed() {
+            let slot = store.lookup_raw_key(key).ok_or_else(invalid)?;
+            let word = &mut seen[slot.offset as usize / 64];
+            let bit = 1 << (slot.offset % 64);
+            if *word & bit != 0 { return Err(invalid()); }
+            *word |= bit;
+            slot
+        } else { entries.remove(&key).ok_or_else(invalid)? };
         let flags = [slot.n_actions, u8::from(slot.with_avg)];
         if record[8..16] != slot.offset.to_le_bytes() || record[16..] != flags { return Err(invalid()); }
         writer.write_all(&key.to_le_bytes())?;

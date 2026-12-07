@@ -25,12 +25,12 @@ struct Manifest {
     parent_extension_sha256: Option<String>,
 }
 
-fn validate_end(config: &Config, end: u64) {
+pub(super) fn validate_end(config: &Config, end: u64) {
     assert!(uses_preflop_fill(&config.format, config.mixed_depth.as_ref()), "requires an authenticated preflop-fill checkpoint");
     assert!(end > config.planned_iterations && end <= u64::MAX / 16, "invalid extension horizon");
     // The formal PLSA1 accumulator stores round(255*p) per snapshot in u16 cells.
     let snapshots = end.checked_sub(config.schedule.avg_after).map_or(0, |n| 1 + n / config.snapshot_every);
-    assert!(snapshots <= u64::from(u16::MAX) / 255, "extension would exceed compact snapshot capacity");
+    assert!(config.format == mixed::FORMAT_V7 || snapshots <= u64::from(u16::MAX) / 255, "extension would exceed compact snapshot capacity");
 }
 
 pub(super) fn prepare(parent: &Path, child: &Path, end: u64) {

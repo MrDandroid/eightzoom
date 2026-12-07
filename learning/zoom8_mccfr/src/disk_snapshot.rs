@@ -112,6 +112,15 @@ impl DiskSnapshots {
         Ok(())
     }
 
+    /// Working folds replace their inode. A checkpoint can pin the current inode
+    /// and avoid rewriting the same sum file on the training volume.
+    pub fn publish_checkpoint(&self, path: &Path) -> io::Result<()> {
+        match fs::hard_link(self.path(), path) {
+            Ok(()) => Ok(()),
+            Err(err) if err.kind() == io::ErrorKind::AlreadyExists => Err(err),
+            Err(_) => self.save(path),
+        }
+    }
     pub fn save(&self, path: &Path) -> io::Result<()> {
         write_snapshot(path, |w| io::copy(&mut File::open(self.path())?, w).map(|_| ()))
     }
