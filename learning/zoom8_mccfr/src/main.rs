@@ -388,12 +388,8 @@ fn verify_checkpoint(path: &Path) {
 
 fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind::InvalidData};
-    let blueprint = path.join("blueprint.bin");
     let sums = path.join("snapshots.sum");
-    if !plain_entry(&blueprint, false)
-        || marker["checkpoint_sha256"].as_str() != Some(&hash_file(&blueprint)?) {
-        return Err(Error::new(InvalidData, "checkpoint checksum mismatch"));
-    }
+    zoom8_mccfr::checkpoint_encoding::verify(path,marker)?;
     let ledger = path.join(FILL_FILE);
     if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
         let expected = marker["preflop_fill_sha256"].as_str()
@@ -506,6 +502,7 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         verify_payload(previous, marker)?;
     }
     for (iteration, path, marker) in complete.into_iter().take(remove) {
+        let payload_name = zoom8_mccfr::checkpoint_encoding::payload_name(&marker)?;
         let mut owned = true;
         for entry in fs::read_dir(&path)? {
             let file = entry?;
@@ -515,7 +512,8 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
             let stats_owned = name == STREET_FILE && marker["rules"] == mixed::FORMAT_V7
                 && marker["v7_checkpoint_schema"] == 1 && marker["street_stats_sha256"].is_string();
             if !plain_entry(&file.path(), false) || !(fill_owned || stats_owned || matches!(name.to_str(),
-                Some("complete.json" | "blueprint.bin" | "snapshots.sum"))) { owned = false; break; }
+                Some("complete.json" | "snapshots.sum")) ||
+                name.to_str()==Some(payload_name)) { owned = false; break; }
         }
         if !owned { continue; }
         let pending = run.join(format!(".expired-checkpoint-{iteration}"));
@@ -524,7 +522,7 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         expired.push((pending, marker));
     }
     for (path, marker) in expired {
-        for file in ["blueprint.bin", "snapshots.sum", FILL_FILE, STREET_FILE, "complete.json"] {
+        for file in [zoom8_mccfr::checkpoint_encoding::payload_name(&marker)?, "snapshots.sum", FILL_FILE, STREET_FILE, "complete.json"] {
             if file == STREET_FILE && !(marker["rules"] == mixed::FORMAT_V7 && marker["v7_checkpoint_schema"] == 1
                 && marker["street_stats_sha256"].is_string()) { continue; }
             if file == FILL_FILE && !(marker["preflop_fill_sha256"].is_string()
@@ -555,7 +553,7 @@ fn select_export_checkpoint(source: &Path) -> (u64, PathBuf) {
         return (iteration, source.to_path_buf());
     }
     let checkpoint_name = source.file_name().and_then(|n|n.to_str()).and_then(|n|n.strip_prefix("checkpoint-")).is_some_and(|n|n.parse::<u64>().is_ok());
-    assert!(!checkpoint_name && !source.join("blueprint.bin").exists() && !source.join("snapshots.sum").exists(), "explicit checkpoint is incomplete: complete.json is required");
+    assert!(!checkpoint_name && !source.join("blueprint.bin").exists() && !source.join("blueprint.bin.zst").exists() && !source.join("snapshots.sum").exists(), "explicit checkpoint is incomplete: complete.json is required");
     latest(source).expect("no committed checkpoint")
 }
 
@@ -590,7 +588,7 @@ fn export_with_layout(run: &Path, output: &Path, mode: snapshot::ExportMode, ref
         if mixed::formal(&saved.format) { verify_formal_average(&saved, &checkpoint, &marker); }
     }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
-    let raw = checkpoint.join("blueprint.bin");
+    let raw = zoom8_mccfr::checkpoint_encoding::check_path(&checkpoint,&marker).unwrap();
     let store = io::load_policy(&raw, marker["rules"].as_str().unwrap_or_default()).unwrap();
     let sums = checkpoint.join("snapshots.sum");
     let report = if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
@@ -689,6 +687,14 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     }else{config.buckets.clone()};
     assert_eq!(config.bucket_hashes, bucket_hashes(&buckets), "bucket artifacts changed");
     let long_v7 = !disk && seconds.is_none();
+    let compressed = match std::env::var("ZOOM8_CHECKPOINT_ZSTD").as_deref() {
+        Ok("1") => {
+            assert!(long_v7 && config.format==mixed::FORMAT_V7,"compressed writes require the resident timed V7 training command");
+            zoom8_mccfr::checkpoint_encoding::require_encoder().unwrap(); true
+        }
+        Ok("0") | Err(std::env::VarError::NotPresent) => false,
+        _ => panic!("ZOOM8_CHECKPOINT_ZSTD must be 0 or 1"),
+    };
     if long_v7 {
         assert_eq!(config.format, mixed::FORMAT_V7);
         assert!(target > 0 && target <= u64::MAX / 16 && comparison.is_none() && !extension);
@@ -744,7 +750,10 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     }
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
     assert!(target > start, "target must advance past existing checkpoint");
-    let blueprint_path = committed.as_ref().map(|(_, path)| path.join("blueprint.bin"));
+    let blueprint_path = committed.as_ref().map(|(_, path)| {
+        let marker:serde_json::Value=serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
+        zoom8_mccfr::checkpoint_encoding::check_path(path,&marker).unwrap()
+    });
     let disk_origin = disk.then(|| disk_live::check_origin(run, &config, committed.as_ref().unwrap(), target));
     let scratch = disk.then(|| disk_live::Scratch::new(run).unwrap());
     let store = if let Some(work) = &scratch {
@@ -796,6 +805,7 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     checkpoints.extension_sha256=extension_sha256;
     checkpoints.disk_origin=disk_origin;
     checkpoints.guard_timed_store = long_v7;
+    checkpoints.compressed=compressed;
     if disk || long_v7 {
         println!("{}", json!({"phase":"restored","progress":start,"infosets":trainer.store.infosets(),
             "slots":trainer.store.used_slots(),"threads":runtime.threads,"target":target,
@@ -955,6 +965,7 @@ struct TrainingCheckpoints<'a> {
     capacity: Option<BatchCapacity>,
     capacity_stopped: bool,
     guard_timed_store: bool,
+    compressed: bool,
     disk_origin: Option<String>,
     disk_stop: Option<&'static str>,
 }
@@ -1008,7 +1019,7 @@ impl<'a> TrainingCheckpoints<'a> {
         Self {
             config, extension_sha256:None,run, last_committed, previous, last_fold, resident, timed_sums, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
-            last_progress_at: None, capacity, capacity_stopped: false, guard_timed_store: false, disk_origin: None, disk_stop: None,
+            last_progress_at: None, capacity, capacity_stopped: false, guard_timed_store: false, compressed:false, disk_origin: None, disk_stop: None,
         }
     }
 
@@ -1157,7 +1168,12 @@ impl<'a> TrainingCheckpoints<'a> {
         let width = if self.snapshot_count >= 257 { 8 } else { 2 };
         let header = 32 + 8 * self.snapshot_count as u64;
         let sums = slots.saturating_mul(width).saturating_add(header);
-        let full = disk_live::save_space(rows, slots, fill, false).saturating_add(sums);
+        let mut full = disk_live::save_space(rows, slots, fill, false).saturating_add(sums);
+        if self.compressed {
+            // Keep the raw-size reserve; incompressible payloads can expand slightly.
+            let raw=zoom8_mccfr::checkpoint_encoding::logical_length(rows,slots).unwrap_or(u64::MAX);
+            full=full.saturating_add(raw / 256).saturating_add(1 << 20);
+        }
         disk_live::stop_reason(self.run, full, sums.saturating_add(1 << 30))
     }
 
@@ -1216,9 +1232,15 @@ impl<'a> TrainingCheckpoints<'a> {
             }
         }
         stage("write_main_table");
-        io::save(&trainer.store, &checkpoint.join("blueprint.bin")).unwrap();
+        let encoded=if self.compressed {
+            stage("compress_sync_verify_main_table");
+            Some(io::save_zstd(&trainer.store,&checkpoint,self.runtime.threads).unwrap())
+        } else {
+            io::save(&trainer.store,&checkpoint.join("blueprint.bin")).unwrap();
+            None
+        };
         stage("sync_payloads");
-        sync_data(&checkpoint.join("blueprint.bin"));
+        if encoded.is_none() {sync_data(&checkpoint.join("blueprint.bin"));}
         if snapshots.exists() { sync_data(&snapshots); }
         stage("checksum_payloads");
         let runtime = self.runtime;
@@ -1249,9 +1271,15 @@ impl<'a> TrainingCheckpoints<'a> {
             "runtime_allocated_index_gb":trainer.store.allocated_index_bytes() as f64 / 1e9,
             "runtime_allocated_arena_gb":trainer.store.allocated_arena_bytes() as f64 / 1e9,
             "runtime_index_guard_pct":runtime.index_guard_pct,
-            "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
+            "checkpoint_sha256":encoded.as_ref().map_or_else(||hash(&checkpoint.join("blueprint.bin")),|data|data.logical_sha.clone()),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
+            if let Some(data)=encoded {
+                progress["checkpoint_encoding"]=json!(zoom8_mccfr::checkpoint_encoding::FORMAT);
+                progress["checkpoint_uncompressed_bytes"]=json!(data.logical_bytes);
+                progress["checkpoint_storage_bytes"]=json!(data.storage_bytes);
+                progress["checkpoint_storage_sha256"]=json!(data.storage_sha);
+            }
             stage("save_auxiliary_files");
             if timed { progress["checkpoint_reason"] = json!(reason); }
             progress["rules"]=json!(config.format);
@@ -1301,6 +1329,11 @@ impl<'a> TrainingCheckpoints<'a> {
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("verify-checkpoint") => {
+            assert_eq!(args.len(),2,"verify-checkpoint CHECKPOINT");
+            verify_checkpoint(Path::new(&args[1]));
+            println!("{{\"verified\":true}}");
+        }
         Some("capabilities") => {
             assert_eq!(args.len(), 1, "capabilities");
             println!("{}", json!({"format":"zoom8-mccfr-capabilities-v1",

@@ -18,6 +18,7 @@ pub use blueprint as sha_blueprint;
 pub use sha_cards;
 
 pub mod checkpoint_io;
+pub mod checkpoint_encoding;
 
 pub use checkpoint_io as io;
 

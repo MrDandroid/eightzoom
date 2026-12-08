@@ -86,7 +86,7 @@ pub(super) fn prepare(parent: &Path, child: &Path, end: u64) {
     fs::copy(&source_config,&new_config).unwrap();
     sync_data(&new_config);
     assert_eq!(hash(&new_config),config_sha256);
-    for name in ["blueprint.bin", "snapshots.sum", FILL_FILE, STREET_FILE, "complete.json"] {
+    for name in [zoom8_mccfr::checkpoint_encoding::payload_name(&marker).unwrap(), "snapshots.sum", FILL_FILE, STREET_FILE, "complete.json"] {
         if name == STREET_FILE && marker.get("v7_checkpoint_schema").is_none() {continue;}
         if name == "snapshots.sum" && marker["snapshot_sha256"].is_null() {continue;}
         let dest = copied.join(name);

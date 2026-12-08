@@ -144,7 +144,7 @@ fn verify_v5_metadata(
             || cfg["mixed_depth"] != meta["mixed_depth"]
             || cfg["bucket_hashes"] != meta["bucket_hashes"]
             || meta["config_sha256"] != file_hash(&cfg_path)?
-            || meta["checkpoint_sha256"] != file_hash(&src.join("blueprint.bin"))?
+            || zoom8_mccfr::checkpoint_encoding::verify(&src,&checkpoint).is_err()
             || [
                 "seed",
                 "rules",

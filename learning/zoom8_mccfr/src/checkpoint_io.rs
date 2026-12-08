@@ -27,6 +27,11 @@ pub fn save(store: &Store, path: &Path) -> io::Result<()> {
     std::fs::rename(tmp, path)
 }
 
+pub fn save_zstd(store: &Store, dir: &Path, threads: usize) -> io::Result<crate::checkpoint_encoding::Encoded> {
+    let size=crate::checkpoint_encoding::logical_length(store.infosets() as u64,store.used_slots())?;
+    crate::checkpoint_encoding::save(dir,threads,size,|out|write_store(store,out))
+}
+
 /// Checkpoint a quiescent resident store without allocating a second store to verify it.
 pub fn save_verified(store: &Store, path: &Path) -> io::Result<String> {
     verified_file(path, |w| write_store(store, w))
@@ -251,13 +256,14 @@ pub fn load_policy(path: &Path, format: &str) -> io::Result<Store> {
 fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool, packed: bool, disk_dir: Option<&Path>,
     guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Store> {
     guard()?;
-    let mut r = BufReader::with_capacity(1 << 24, File::open(path)?);
+    let (input,logical_len,compressed)=crate::checkpoint_encoding::open_input(path)?;
+    let mut r = BufReader::with_capacity(1 << 24, input);
     let mut b8 = [0u8; 8];
     r.read_exact(&mut b8)?;
     if &b8 != MAGIC {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "not a PLBP4 blueprint checkpoint"));
     }
-    let mut u64r = |r: &mut BufReader<File>| -> io::Result<u64> {
+    let mut u64r = |r: &mut BufReader<Box<dyn Read>>| -> io::Result<u64> {
         r.read_exact(&mut b8)?;
         Ok(u64::from_le_bytes(b8))
     };
@@ -266,7 +272,7 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
     if packed {
         let expected = (n as u64).checked_mul(REC as u64).and_then(|v| v.checked_add(24))
             .and_then(|v| (used as u64).checked_mul(4)?.checked_add(v));
-        if expected != Some(r.get_ref().metadata()?.len()) || n > used || used as u64 > 1u64 << 46 {
+        if expected != Some(logical_len) || n > used || used as u64 > 1u64 << 46 {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 checkpoint dimensions"));
         }
     }
@@ -316,6 +322,9 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
         let vals: Vec<i32> = bytes[..(hi - lo) * 4].par_chunks_exact(4).map(|c| i32::from_le_bytes(c.try_into().unwrap())).collect();
         st.set_arena_prefix(lo, &vals);
         lo = hi;
+    }
+    if compressed && r.read(&mut b8)? != 0 {
+        return Err(io::Error::new(io::ErrorKind::InvalidData,"trailing decoded checkpoint data"));
     }
     guard()?;
     Ok(st)
