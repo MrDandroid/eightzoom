@@ -1060,7 +1060,7 @@ impl<'a> TrainingCheckpoints<'a> {
             && trainer.iterations.load(Relaxed) == last_observed - start
             && !trainer.resource_halt.load(Relaxed) && !trainer.store.is_full()
         {
-            self.save(trainer, last_observed, false);
+            self.save(trainer, last_observed, false, "stop_boundary");
         }
         let last = latest(self.run).map(|p|p.0).unwrap_or(0);
         if last == target {
@@ -1130,7 +1130,11 @@ impl<'a> TrainingCheckpoints<'a> {
             iteration / config.checkpoint_every != self.last_committed / config.checkpoint_every
         };
         if (fold && !sparse) || iteration == target || stopping || regular_save {
-            self.save(trainer, iteration, fold && !sparse);
+            let reason = self.disk_stop.unwrap_or(if iteration == target { "target" }
+                else if self.capacity_stopped { "capacity_checkpoint" }
+                else if stopping { "stop_boundary" }
+                else if regular_save { "scheduled" } else { "average_boundary" });
+            self.save(trainer, iteration, fold && !sparse, reason);
         } else if !formal || self.last_progress_at.is_none_or(|last| last.elapsed() >= Duration::from_secs(2)) {
             if formal { self.last_progress_at = Some(Instant::now()); }
             let mut progress = json!({"progress":iteration,"infosets":trainer.store.infosets(),"checkpointed":false,
@@ -1165,11 +1169,21 @@ impl<'a> TrainingCheckpoints<'a> {
         disk_live::stop_reason(self.run, save_bytes, trainer.store.disk_batch_headroom_bytes())
     }
 
-    fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool) {
+    fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool, reason: &str) {
         assert!(!trainer.resource_halt.load(Relaxed) && !trainer.store.is_full(), "cannot commit a partial batch");
         let config = self.config;
         let run = self.run;
         let checkpoint = run.join(format!("checkpoint-{iteration}"));
+        let timed = self.guard_timed_store;
+        let save_started = Instant::now();
+        let stage = |step: &str| {
+            if timed {
+                println!("{}", json!({"phase":"checkpoint_stage","step":step,"progress":iteration,
+                    "reason":reason,"elapsed_seconds":save_started.elapsed().as_secs_f64()}));
+                std::io::stdout().flush().unwrap();
+            }
+        };
+        stage("prepare");
         if self.disk_origin.is_some() {
             println!("{}", json!({"phase":"saving","progress":iteration,"infosets":trainer.store.infosets(),
                 "reason":self.disk_stop.unwrap_or("checkpoint")}));
@@ -1201,9 +1215,12 @@ impl<'a> TrainingCheckpoints<'a> {
                 fs::copy(old, &snapshots).unwrap();
             }
         }
+        stage("write_main_table");
         io::save(&trainer.store, &checkpoint.join("blueprint.bin")).unwrap();
+        stage("sync_payloads");
         sync_data(&checkpoint.join("blueprint.bin"));
         if snapshots.exists() { sync_data(&snapshots); }
+        stage("checksum_payloads");
         let runtime = self.runtime;
         let mut progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
             "stage_iterations":trainer.iterations.load(Relaxed),"stage_nodes":trainer.nodes.load(Relaxed),
@@ -1235,6 +1252,8 @@ impl<'a> TrainingCheckpoints<'a> {
             "checkpoint_sha256":hash(&checkpoint.join("blueprint.bin")),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
+            stage("save_auxiliary_files");
+            if timed { progress["checkpoint_reason"] = json!(reason); }
             progress["rules"]=json!(config.format);
             if let Some(origin) = &self.disk_origin {
                 progress["disk_origin_sha256"] = json!(origin);
@@ -1272,8 +1291,10 @@ impl<'a> TrainingCheckpoints<'a> {
         self.committed_snapshot_count = self.snapshot_count;
         self.last_save_at = Instant::now();
         if mixed::formal(&config.format) {
+            stage("rotate_checkpoints");
             prune_formal_checkpoints(run, &progress);
         }
+        stage("finished");
     }
 }
 
