@@ -79,6 +79,11 @@ fn verify_bytes(path: &Path, expected: &[u8]) -> io::Result<()> {
 }
 
 fn write_store(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
+    write_index(store, w)?;
+    write_arena(store, w)
+}
+
+fn write_index(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
     let used = store.used_slots();
     w.write_all(MAGIC)?;
     w.write_all(&(store.infosets() as u64).to_le_bytes())?;
@@ -112,20 +117,52 @@ fn write_store(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
         a = b;
     }
     assert_eq!(written, store.infosets() as u64, "store changed during save");
-    write_arena(store,w)
+    Ok(())
 }
 
 fn write_arena(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
-    let used = store.used_slots();
+    let used = store.used_slots() as usize;
+    if let crate::store::Cells::Packed(arena, _, _) = store.raw(0, used) {
+        let mut bytes = vec![0; used.min(SLOTS) * 4];
+        for lo in (0..used).step_by(SLOTS) {
+            let size = (used - lo).min(SLOTS) * 4;
+            bytes[..size].par_chunks_mut(64 * 1024).enumerate().for_each(|(i, chunk)| {
+                encode_packed_checkpoint_chunk(arena, lo + i * (64 * 1024 / 4), chunk);
+            });
+            w.write_all(&bytes[..size])?;
+        }
+        return Ok(());
+    }
+    write_arena_scalar(store, w)
+}
+
+fn write_arena_scalar(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
+    let used = store.used_slots() as usize;
     let mut lo = 0usize;
-    while lo < used as usize {
-        let hi = (lo + SLOTS).min(used as usize);
+    while lo < used {
+        let hi = (lo + SLOTS).min(used);
         let bytes: Vec<u8> = store.raw(lo as u64, hi - lo).par_iter().flat_map_iter(|x| x.load(Relaxed).to_le_bytes()).collect();
         w.write_all(&bytes)?;
         lo = hi;
     }
     Ok(())
 }
+
+fn encode_packed_checkpoint_chunk(arena: &crate::packed_arena::PackedArena, start: usize, bytes: &mut [u8]) {
+    // Decode adjacent counters together. read_row handles page boundaries and implicit zeroes.
+    let mut cells = [0i32; 512];
+    for (i, part) in bytes.chunks_mut(cells.len() * 4).enumerate() {
+        let n = part.len() / 4;
+        arena.read_row(start + i * cells.len(), &mut cells[..n]);
+        for (dest, value) in part.chunks_exact_mut(4).zip(&cells[..n]) {
+            dest.copy_from_slice(&value.to_le_bytes());
+        }
+    }
+}
+
+#[cfg(test)]
+#[path = "checkpoint_save_probe.rs"]
+mod checkpoint_save_probe;
 
 /// The in-memory hash table is restored in parallel, so its physical row order can
 /// change without a policy change. For zero-step verification, reproduce only the
@@ -287,6 +324,22 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn packed_checkpoint_chunk_preserves_every_signed_cell_and_short_tail() {
+        let arena = crate::packed_arena::PackedArena::new(35021);
+        for (i, value) in [(0, 1), (511, -128), (512, 32767), (513, -32768),
+                           (1023, i32::MAX), (32769, i32::MIN), (35020, 96)] {
+            arena.store(i, value);
+        }
+        for (start, len) in [(0, 35021), (509, 1237), (32768, 0)] {
+            let mut bytes = vec![0x5a; len * 4];
+            encode_packed_checkpoint_chunk(&arena, start, &mut bytes);
+            let expected: Vec<_> = (start..start + len)
+                .flat_map(|i| arena.load(i).to_le_bytes()).collect();
+            assert_eq!(bytes, expected);
+        }
+    }
 
     #[test]
     fn disk_resume_updates_native_counters_and_preserves_offset_for_next_checkpoint() {
