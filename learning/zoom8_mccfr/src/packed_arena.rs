@@ -2,6 +2,7 @@
 //! Two bit planes encode the signed width of each logical cell: zero, i8, i16 or i32.
 //! Only nonzero values occupy payload bytes. Offsets never escape a page lock.
 use std::mem::size_of;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 const GROUP_CELLS: usize = 64;
@@ -98,7 +99,34 @@ impl Page {
     }
 }
 
-type Chunk = Box<[Mutex<Page>]>;
+#[derive(Default)]
+struct SharedPage {
+    values: Mutex<Page>,
+    // Every bit covers eight consecutive logical cells. Only writers holding
+    // this page's mutex publish bits, and a published bit is never cleared.
+    possibly_nonzero: AtomicU64,
+}
+
+impl SharedPage {
+    fn write_locked(&self, values: &mut Page, index: usize, value: i32) {
+        if value != 0 {
+            let bit = 1u64 << (index / 8);
+            let previous = self.possibly_nonzero.load(Ordering::Relaxed);
+            if previous & bit == 0 {
+                self.possibly_nonzero.store(previous | bit, Ordering::Release);
+            }
+        }
+        values.store(index, value);
+    }
+
+    fn might_contain_values(&self, first: usize, count: usize) -> bool {
+        let last = first + count - 1;
+        let groups = (u64::MAX << (first / 8)) & (u64::MAX >> (63 - last / 8));
+        self.possibly_nonzero.load(Ordering::Acquire) & groups != 0
+    }
+}
+
+type Chunk = Box<[SharedPage]>;
 
 pub struct PackedArena {
     capacity: usize,
@@ -120,11 +148,11 @@ impl PackedArena {
     fn new_chunk(&self, chunk_index: usize) -> Chunk {
         let remaining = self.capacity.div_ceil(PAGE_CELLS) - chunk_index * CHUNK_PAGES;
         (0..remaining.min(CHUNK_PAGES))
-            .map(|_| Mutex::new(Page::default()))
+            .map(|_| SharedPage::default())
             .collect()
     }
 
-    fn page(&self, index: usize, create: bool) -> Option<&Mutex<Page>> {
+    fn page(&self, index: usize, create: bool) -> Option<&SharedPage> {
         #[cfg(test)]
         tests::count_page_lookup();
         assert!(index < self.capacity);
@@ -144,7 +172,7 @@ impl PackedArena {
 
     pub fn load(&self, index: usize) -> i32 {
         self.page(index, false)
-            .map_or(0, |p| p.lock().unwrap().load(index % PAGE_CELLS))
+            .map_or(0, |p| p.values.lock().unwrap().load(index % PAGE_CELLS))
     }
 
     /// Read adjacent logical cells with one guard per occupied page.
@@ -155,8 +183,10 @@ impl PackedArena {
             let within = start % PAGE_CELLS;
             let count = output.len().min(PAGE_CELLS - within);
             let (part, rest) = output.split_at_mut(count);
-            if let Some(page) = self.page(start, false) {
-                let page = page.lock().unwrap();
+            if let Some(page) = self.page(start, false)
+                .filter(|p| p.might_contain_values(within, count))
+            {
+                let page = page.values.lock().unwrap();
                 for (i, value) in part.iter_mut().enumerate() {
                     *value = page.load(within + i);
                 }
@@ -170,7 +200,8 @@ impl PackedArena {
 
     pub fn store(&self, index: usize, value: i32) {
         if let Some(page) = self.page(index, value != 0) {
-            page.lock().unwrap().store(index % PAGE_CELLS, value);
+            let mut values = page.values.lock().unwrap();
+            page.write_locked(&mut values, index % PAGE_CELLS, value);
         }
     }
 
@@ -178,10 +209,11 @@ impl PackedArena {
         if delta == 0 {
             return self.load(index);
         }
-        let mut page = self.page(index, true).unwrap().lock().unwrap();
+        let page = self.page(index, true).unwrap();
+        let mut values = page.values.lock().unwrap();
         let i = index % PAGE_CELLS;
-        let old = page.load(i);
-        page.store(i, old.wrapping_add(delta));
+        let old = values.load(i);
+        page.write_locked(&mut values, i, old.wrapping_add(delta));
         old
     }
 
@@ -205,19 +237,18 @@ impl PackedArena {
                     let number = index / PAGE_CELLS;
                     let chunk_index = number / CHUNK_PAGES;
                     let mut chunk = self.new_chunk(chunk_index);
-                    chunk[number % CHUNK_PAGES]
-                        .get_mut()
-                        .unwrap()
-                        .store(i, value);
+                    let new = &mut chunk[number % CHUNK_PAGES];
+                    *new.possibly_nonzero.get_mut() = 1u64 << (i / 8);
+                    new.values.get_mut().unwrap().store(i, value);
                     assert!(self.chunks[chunk_index].set(chunk).is_ok());
                 }
                 return Ok(0);
             }
         };
-        let mut page = page.lock().unwrap();
-        let old = page.load(i);
+        let mut values = page.values.lock().unwrap();
+        let old = values.load(i);
         let value = update(old).ok_or(old)?;
-        page.store(i, value);
+        page.write_locked(&mut values, i, value);
         Ok(old)
     }
 
@@ -225,13 +256,13 @@ impl PackedArena {
         let Some(page) = self.page(index, expected == 0 && new != 0) else {
             return if expected == 0 { Ok(0) } else { Err(0) };
         };
-        let mut page = page.lock().unwrap();
+        let mut values = page.values.lock().unwrap();
         let i = index % PAGE_CELLS;
-        let old = page.load(i);
+        let old = values.load(i);
         if old != expected {
             return Err(old);
         }
-        page.store(i, new);
+        page.write_locked(&mut values, i, new);
         Ok(old)
     }
 
@@ -248,7 +279,7 @@ impl PackedArena {
                     size_of_val(&**chunk)
                         + chunk
                             .iter()
-                            .map(|p| p.lock().unwrap().bytes.capacity())
+                            .map(|p| p.values.lock().unwrap().bytes.capacity())
                             .sum::<usize>()
                 })
                 .sum::<usize>()
@@ -319,6 +350,42 @@ mod tests {
         arena.store(chunk + 3, i32::MAX);
         arena.read_row(chunk - 3, &mut row);
         assert_eq!(row, [0, i32::MIN, -129, -128, 127, 128, i32::MAX, 0]);
+    }
+
+    #[test]
+    fn concurrent_nonzero_marks_preserve_every_writer_and_writes_across_pages() {
+        let arena = PackedArena::new(2 * super::PAGE_CELLS);
+        let ready = Barrier::new(20);
+        std::thread::scope(|scope| {
+            for worker in 0..20 {
+                let arena = &arena;
+                let ready = &ready;
+                scope.spawn(move || {
+                    let i = worker * 8;
+                    ready.wait();
+                    match worker % 4 {
+                        0 => arena.store(i, -32769),
+                        1 => { assert_eq!(arena.fetch_add(i, -32769), 0); },
+                        2 => { assert_eq!(arena.try_update(i, |_| Some(-32769)), Ok(0)); },
+                        _ => { assert_eq!(arena.compare_exchange_weak(i, 0, -32769), Ok(0)); },
+                    }
+                    ready.wait();
+                    let mut row = [0; 8];
+                    arena.read_row(i, &mut row);
+                    assert_eq!(row, [-32769, 0, 0, 0, 0, 0, 0, 0]);
+                });
+            }
+        });
+        let page = arena.page(0, false).unwrap();
+        assert_eq!(page.possibly_nonzero.load(super::Ordering::Acquire), (1 << 20) - 1);
+        arena.store(511, i32::MAX);
+        arena.store(513, i32::MIN);
+        let mut row = [0; 8];
+        arena.read_row(510, &mut row);
+        assert_eq!(row, [0, i32::MAX, 0, i32::MIN, 0, 0, 0, 0]);
+        arena.store(511, 0);
+        arena.read_row(510, &mut row);
+        assert_eq!(row, [0, 0, 0, i32::MIN, 0, 0, 0, 0]);
     }
 
     #[test]
