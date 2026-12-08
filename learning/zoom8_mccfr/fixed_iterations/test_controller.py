@@ -39,6 +39,12 @@ class FixedIterationsTests(unittest.TestCase):
             (run/'checkpoint-12345678').mkdir()
             self.assertEqual(latest(run),iteration)
             self.assertEqual(checkpoint(run,iteration,cfg,row['config_sha256'],9.5),row)
+            # A native verifier can accept an absent optional sidecar. At this frozen
+            # iteration the queue requires one even when the main payload is compressed.
+            save(ck/'complete.json', row | {'snapshot_sha256': None})
+            with patch('controller.shared.verify_encoded_checkpoint', return_value=True), self.assertRaises(ValueError):
+                checkpoint(run,iteration,cfg,row['config_sha256'],9.5)
+            save(ck/'complete.json',row)
             (ck/'snapshots.sum').write_bytes(b'corrupt')
             with self.assertRaises(ValueError):checkpoint(run,iteration,cfg,row['config_sha256'],9.5)
             row['snapshot_count']=2;save(ck/'complete.json',row)

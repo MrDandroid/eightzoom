@@ -10,7 +10,7 @@ use std::{
     path::Path,
     time::Instant,
 };
-use zoom8_mccfr::{checkpoint_io, wide_snapshot::DiskSnapshots};
+use zoom8_mccfr::{checkpoint_encoding, checkpoint_io, wide_snapshot::DiskSnapshots};
 
 fn require(ok: bool, message: &str) -> io::Result<()> {
     if ok { Ok(()) } else { Err(io::Error::new(io::ErrorKind::InvalidData, message)) }
@@ -81,8 +81,8 @@ fn main() -> io::Result<()> {
     let (arena_slots, max_infosets, fixed) = geometry()?;
     let prior_sums = before.join("snapshots.sum");
     require(a["snapshot_sha256"].as_str() == Some(&sha(&prior_sums)?), "prior snapshot hash mismatch")?;
-    let blueprint = boundary.join("blueprint.bin");
-    require(b["checkpoint_sha256"].as_str() == Some(&sha(&blueprint)?), "boundary blueprint hash mismatch")?;
+    let blueprint = checkpoint_encoding::check_path(boundary, &b)?;
+    checkpoint_encoding::verify(boundary, &b)?;
     let config = boundary.parent().ok_or_else(|| io::Error::other("missing boundary parent"))?.join("config.json");
     require(b["config_sha256"].as_str() == Some(&sha(&config)?), "incorrect boundary config")?;
     fs::create_dir(work)?;
@@ -130,7 +130,7 @@ fn main() -> io::Result<()> {
     require(b["snapshot_sha256"].as_str() == Some(&digest), "replayed sums differ from boundary manifest")?;
     require(sha(&boundary.join("snapshots.sum"))? == digest, "frozen boundary sums differ from replay")?;
     fs::hard_link(config, work.join("config.json"))?;
-    fs::hard_link(blueprint, dest.join("blueprint.bin"))?;
+    fs::hard_link(&blueprint, dest.join(checkpoint_encoding::payload_name(&b)?))?;
     for name in ["preflop-fill.bin", "v7-street-stats.bin"] {
         let src = boundary.join(name);
         if src.is_file() { fs::hard_link(src, dest.join(name))?; }

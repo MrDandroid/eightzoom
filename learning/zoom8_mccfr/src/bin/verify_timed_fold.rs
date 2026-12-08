@@ -3,6 +3,7 @@
 use memmap2::Mmap;
 use rayon::prelude::*;
 use std::{fs::File, io, path::Path};
+use zoom8_mccfr::checkpoint_encoding;
 
 fn require(ok: bool, message: &str) -> io::Result<()> {
     if ok { Ok(()) } else { Err(io::Error::new(io::ErrorKind::InvalidData, message)) }
@@ -41,10 +42,15 @@ fn main() -> Result<(),Box<dyn std::error::Error>> {
     let marker=|dir:&Path| -> io::Result<serde_json::Value> {Ok(serde_json::from_reader(File::open(dir.join("complete.json"))?)?)};
     let a=marker(before)?;let b=marker(after)?;
     require(a["config_sha256"]==b["config_sha256"] && a["seed"]==b["seed"] && b["iteration"]==b["last_snapshot_iteration"],"different lineage or not a fold boundary")?;
+    let blueprint = checkpoint_encoding::check_path(after, &b)?;
+    if checkpoint_encoding::payload_name(&b)? != checkpoint_encoding::RAW {
+        return Err(io::Error::new(io::ErrorKind::Unsupported,
+            "verify_timed_fold needs a raw PLBP4 boundary checkpoint for random-access fold arithmetic; compressed boundaries are unsupported").into());
+    }
     let old=Sums::open(before)?;let new=Sums::open(after)?;
     require(new.count==old.count+1 && a["snapshot_count"]==old.count && b["snapshot_count"]==new.count,"fold count")?;
     require(old.data[16..16+8*old.count]==new.data[16..16+8*old.count],"historical coverage changed")?;
-    let bp=map(&after.join("blueprint.bin"))?;
+    let bp=map(&blueprint)?;
     require(bp.len()>=24 && &bp[..8]==b"PLBP4\0\0\0","checkpoint header")?;
     let rows=u64at(&bp,8) as usize;let slots=u64at(&bp,16) as usize;
     let arena=24usize.checked_add(rows.checked_mul(18).ok_or("index overflow")?).ok_or("index overflow")?;

@@ -176,6 +176,7 @@ def package(root, release, *, seed11_only=False):
     code = {
         "controller.py":HERE/"controller.py", "window.py":HERE/"window.py", "judge.py":HERE/"judge.py",
         "shared_controller.py":HERE.parent/"equal_compute/controller.py",
+        "checkpoint_payload.py":HERE.parent/"equal_compute/checkpoint_payload.py",
         "window_shared.py":HERE.parent/"equal_compute/window.py",
         "paired_stats.py":HERE.parent/"equal_compute/judge.py",
         "windows_jobs.py":REPO/"verification/sharingan_large/guard.py",

@@ -15,6 +15,10 @@ import time
 from datetime import datetime, timezone
 
 import psutil
+if __package__:
+    from .checkpoint_payload import verify_encoded_checkpoint
+else:
+    from checkpoint_payload import verify_encoded_checkpoint
 
 try:
     from windows_jobs import JobObject  # Frozen bundle copy.
@@ -322,8 +326,10 @@ class Campaign:
         require(marker["config_sha256"]==digest(train/"config.json")==digest(config),"训练配置校验失败")
         self.update(state="saving",phase="export",iteration=iteration,training_cpu_seconds=used,
                     message=f"核对 {version.upper()} 种子 {s} 的完整存档并导出平均策略。")
+        checked = verify_encoded_checkpoint(ck, marker, self.native)
         for file,key in CHECKPOINT_FILES.items():
-            require(digest(ck/file)==marker[key],f"终点存档哈希错误 {file}")
+            require(isinstance(marker.get(key), str) and (checked or digest(ck/file)==marker[key]),
+                    f"终点存档哈希错误 {file}")
         export=jobdir/"export"
         export.mkdir()
         policy=export/"policy.bin"

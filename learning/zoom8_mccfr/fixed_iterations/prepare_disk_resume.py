@@ -5,7 +5,14 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
 import tempfile
+
+if __package__:
+    from ..equal_compute.checkpoint_payload import verify_encoded_checkpoint
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    from learning.zoom8_mccfr.equal_compute.checkpoint_payload import verify_encoded_checkpoint
 
 
 def digest(path):
@@ -13,7 +20,7 @@ def digest(path):
         return hashlib.file_digest(reader, "sha256").hexdigest()
 
 
-def prepare(source, run, target):
+def prepare(source, run, target, *, native=None):
     source = source.resolve(strict=True)
     run = run.resolve()
     if source.parent in run.parents or run.exists():
@@ -26,9 +33,13 @@ def prepare(source, run, target):
             or marker["v7_checkpoint_schema"] != 1 or marker["full"] or marker["collisions"]
             or target <= start or (target - cfg["schedule"]["avg_after"]) // cfg["snapshot_every"] + 1 > 257):
         raise ValueError("Incompatible checkpoint, target or strategy-averaging horizon")
-    payloads = {"blueprint.bin": marker["checkpoint_sha256"],
-                "v7-street-stats.bin": marker["street_stats_sha256"],
+    encoded = verify_encoded_checkpoint(source, marker, native)
+    payloads = {"v7-street-stats.bin": marker["street_stats_sha256"],
                 "preflop-fill.bin": marker["preflop_fill_sha256"]}
+    if encoded:
+        payloads["blueprint.bin.zst"] = marker["checkpoint_storage_sha256"]
+    else:
+        payloads["blueprint.bin"] = marker["checkpoint_sha256"]
     if marker["snapshot_sha256"]:
         payloads["snapshots.sum"] = marker["snapshot_sha256"]
     origin_sha = digest(source / "complete.json")
@@ -64,5 +75,6 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("run", type=Path)
     parser.add_argument("target", type=int)
+    parser.add_argument("--native", type=Path, help="Version-matched verifier required for compressed checkpoints")
     args = parser.parse_args()
-    print(json.dumps(prepare(args.source, args.run, args.target), indent=2))
+    print(json.dumps(prepare(args.source, args.run, args.target, native=args.native), indent=2))

@@ -61,7 +61,7 @@ def latest(run):
                 if p.parent.name[11:].isdecimal()), default=0)
 
 
-def checkpoint(run, iteration, cfg, config_hash, store=None):
+def checkpoint(run, iteration, cfg, config_hash, store=None, *, native=None):
     ck = run/f"checkpoint-{iteration}"
     mark = load(ck/"complete.json")
     expected = dict(seed=cfg["seed"], rules=cfg["format"], iteration=iteration, mixed_depth=cfg["mixed_depth"],
@@ -74,16 +74,18 @@ def checkpoint(run, iteration, cfg, config_hash, store=None):
     n,last = snapshot(iteration)
     require((mark["snapshot_count"],mark["last_snapshot_iteration"])==(n,last), f"平均策略日程不符 {ck}")
     require(digest(run/"config.json")==config_hash, f"运行配置与冻结配置不匹配 {run}")
+    checked = shared.verify_encoded_checkpoint(ck, mark, native)
     for name,key in shared.CHECKPOINT_FILES.items():
         if name=="snapshots.sum" and not n:
             require(not (ck/name).exists() and mark[key] is None, "未到策略累计时间却带有快照")
         else:
-            require(digest(ck/name)==mark[key], f"存档内容哈希不符 {ck/name}")
+            require(isinstance(mark.get(key), str) and (checked or digest(ck/name)==mark[key]),
+                    f"存档内容哈希不符 {ck/name}")
     street_file = ck / "v7-street-stats.bin"
     if street_file.exists() or {"v7_checkpoint_schema", "street_stats_sha256", "street_stats", "capacity_guard"} & mark.keys():
         require(mark.get("v7_checkpoint_schema") == 1 and isinstance(mark.get("capacity_guard"), dict)
                 and street_file.is_file() and isinstance(mark.get("street_stats"), dict)
-                and digest(street_file) == mark.get("street_stats_sha256"), f"分街统计存档不完整或校验失败 {ck}")
+                and (checked or digest(street_file) == mark.get("street_stats_sha256")), f"分街统计存档不完整或校验失败 {ck}")
     return mark
 
 
@@ -283,7 +285,7 @@ class Campaign(shared.Campaign):
                 head=latest(run)
                 require(head<=target,"存在超过本阶段但无完成记录的存档")
                 if head:
-                    mark=checkpoint(run,head,cfg,cfg_hash)
+                    mark=checkpoint(run,head,cfg,cfg_hash,native=self.native)
                     if head>start:
                         require(mark.get("extension_sha256")==ext_hash,"中断存档属于其他训练链")
                 if head<target:
@@ -305,7 +307,7 @@ class Campaign(shared.Campaign):
                                     and terminal.get("resumable") is True and (not soft_pause or not terminal.get("resource_halt")),
                                     "容量暂停缺少对应的完整批次存档")
                             # The guard may fire before any new work on a resumed checkpoint.
-                            mark = checkpoint(run, finished, cfg, cfg_hash)
+                            mark = checkpoint(run, finished, cfg, cfg_hash, native=self.native)
                             require((mark.get("street_stats") is not None or finished == head and head > 0)
                                     and (finished == start or mark.get("extension_sha256") == ext_hash),
                                     "容量存档缺少分街统计或不属于本次训练")
@@ -325,7 +327,7 @@ class Campaign(shared.Campaign):
                                 ("target",target,target),"原生程序未到达指定阶段迭代数")
                     finally:
                         self.live_tracker=None
-                mark=checkpoint(run,target,cfg,cfg_hash,store)
+                mark=checkpoint(run,target,cfg,cfg_hash,store,native=self.native)
                 require(mark.get("extension_sha256")==ext_hash,"阶段终点扩展身份错误")
                 save(row_path,dict(protocol_sha256=self.frozen,seed=seed,iteration=target,config_sha256=cfg_hash,
                                    extension_sha256=ext_hash,previous_stage_sha256=previous_hash,store_gb=store,
@@ -334,7 +336,7 @@ class Campaign(shared.Campaign):
                                    snapshot_count=mark["snapshot_count"]),exclusive=True)
             previous_hash=digest(row_path)
             self.update(iteration=target,stage_target=target)
-        mark=checkpoint(run,STAGES[-1],cfg,cfg_hash,store)
+        mark=checkpoint(run,STAGES[-1],cfg,cfg_hash,store,native=self.native)
         self.publish(seed_dir,seed,run,cfgfile,mark,ext_hash)
         if self.seed11_capacity:
             ck=run/f"checkpoint-{STAGES[-1]}"

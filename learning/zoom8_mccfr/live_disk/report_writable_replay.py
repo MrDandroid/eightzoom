@@ -28,6 +28,9 @@ def required(ok, message):
 
 
 def report(folder, original, compact):
+    native = read(original / "complete.json")
+    if "checkpoint_encoding" in native or (original / "blueprint.bin.zst").exists():
+        raise ValueError("This sealed replay verifies its original raw blueprint.bin only; compressed checkpoints are unsupported.")
     history = read(folder / "measured-history.json")
     job = read(folder / "million-run.json")
     check = read(folder / "million-verify.json")
@@ -66,7 +69,6 @@ def report(folder, original, compact):
     visits = sum(counts["repeat_visits"]) + sum(counts["inserted"])
     visits_old = cohort["counters"]["first_flags_old_rows"]["first_numerical_change_distinct"]
     base = read(compact / "state.json")
-    native = read(original / "complete.json")
     required(native == base["source_marker"] and native["checkpoint_sha256"] == sealed["source_sha256"],
              "base marker changed")
     expected = {compact / "arena.i32": base["arena_sha256"],

@@ -74,7 +74,7 @@ def package(root, release):
         (root/name).mkdir()
     for name in ("zoom8_mccfr.exe", "history_match.exe"):
         shutil.copy2(release/name, root/"bin"/name)
-    for name in ("controller.py","judge.py","window.py"):
+    for name in ("controller.py","checkpoint_payload.py","judge.py","window.py"):
         shutil.copy2(HERE/name, root/"code"/name)
     shutil.copy2(REPO/"verification/sharingan_large/guard.py", root/"code/windows_jobs.py")
     trainer = root/"bin/zoom8_mccfr.exe"
