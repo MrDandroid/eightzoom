@@ -190,9 +190,20 @@ impl Store {
             return s.strategy(slot, out);
         }
         let mut sum = 0.;
-        for (w, v) in out.iter_mut().zip(self.regrets(slot)) {
-            *w = v.load(Relaxed).max(0) as f32;
-            sum += *w;
+        if let Backend::Packed(s) = &self.0 {
+            let len = out.len().min(usize::from(slot.n_actions));
+            let mut regrets = [0i32; 8];
+            let start = usize::try_from(slot.offset).expect("offset exceeds address space");
+            s.cells.read_row(start, &mut regrets[..len]);
+            for (w, &v) in out.iter_mut().zip(&regrets[..len]) {
+                *w = v.max(0) as f32;
+                sum += *w;
+            }
+        } else {
+            for (w, v) in out.iter_mut().zip(self.regrets(slot)) {
+                *w = v.load(Relaxed).max(0) as f32;
+                sum += *w;
+            }
         }
         if sum > 0. {
             for w in out {

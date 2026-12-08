@@ -125,6 +125,8 @@ impl PackedArena {
     }
 
     fn page(&self, index: usize, create: bool) -> Option<&Mutex<Page>> {
+        #[cfg(test)]
+        tests::count_page_lookup();
         assert!(index < self.capacity);
         let number = index / PAGE_CELLS;
         let chunk_index = number / CHUNK_PAGES;
@@ -143,6 +145,27 @@ impl PackedArena {
     pub fn load(&self, index: usize) -> i32 {
         self.page(index, false)
             .map_or(0, |p| p.lock().unwrap().load(index % PAGE_CELLS))
+    }
+
+    /// Read adjacent logical cells with one guard per occupied page.
+    /// Release the current guard before acquiring the next page's guard.
+    pub fn read_row(&self, mut start: usize, mut output: &mut [i32]) {
+        assert!(start <= self.capacity && output.len() <= self.capacity - start);
+        while !output.is_empty() {
+            let within = start % PAGE_CELLS;
+            let count = output.len().min(PAGE_CELLS - within);
+            let (part, rest) = output.split_at_mut(count);
+            if let Some(page) = self.page(start, false) {
+                let page = page.lock().unwrap();
+                for (i, value) in part.iter_mut().enumerate() {
+                    *value = page.load(within + i);
+                }
+            } else {
+                part.fill(0);
+            }
+            output = rest;
+            start += count;
+        }
     }
 
     pub fn store(&self, index: usize, value: i32) {
@@ -235,7 +258,68 @@ impl PackedArena {
 #[cfg(test)]
 mod tests {
     use super::PackedArena;
+    use crate::store::{Slot, Store};
+    use std::cell::Cell;
+    use std::sync::atomic::Ordering::Relaxed;
     use std::sync::Barrier;
+
+    thread_local! { static PAGE_LOOKUPS: Cell<usize> = const { Cell::new(0) }; }
+
+    pub(super) fn count_page_lookup() {
+        PAGE_LOOKUPS.with(|n| n.set(n.get() + 1));
+    }
+
+    #[test]
+    fn packed_strategy_reads_only_the_pages_spanned_by_its_row() {
+        let capacity = 3 * super::PAGE_CELLS;
+        let packed = Store::with_packed_index(capacity, 100);
+        let native = Store::with_index(capacity, 100);
+        let values = [i32::MIN, -129, -128, 0, 127, 128, 32767, 32768];
+        for (offset, pages) in [(0, 1), (super::PAGE_CELLS - 3, 2), (capacity - 8, 1)] {
+            let slot = Slot { offset: offset as u64, n_actions: 8, with_avg: false };
+            for store in [&packed, &native] {
+                let row = store.regrets(slot);
+                for (i, &value) in values.iter().enumerate() {
+                    row.at(i).store(value, Relaxed);
+                }
+            }
+            let mut expected = [0.0; 8];
+            native.strategy(slot, &mut expected);
+            let mut actual = [0.0; 8];
+            PAGE_LOOKUPS.with(|n| n.set(0));
+            packed.strategy(slot, &mut actual);
+            assert_eq!(actual.map(f32::to_bits), expected.map(f32::to_bits));
+            assert_eq!(PAGE_LOOKUPS.with(Cell::get), pages, "row starting at {offset}");
+        }
+    }
+
+    #[test]
+    fn reading_rows_across_unallocated_chunks_preserves_sparse_storage() {
+        let chunk = super::PAGE_CELLS * super::CHUNK_PAGES;
+        let capacity = chunk * 2;
+        let arena = PackedArena::new(capacity);
+        let mut row = [1; 8];
+
+        let empty_bytes = arena.allocated_bytes();
+        arena.read_row(chunk - 3, &mut row);
+        assert_eq!(row, [0; 8]);
+        arena.read_row(capacity, &mut []);
+        assert_eq!(arena.allocated_bytes(), empty_bytes);
+
+        arena.store(chunk - 2, i32::MIN);
+        arena.store(chunk - 1, -129);
+        let first_chunk_bytes = arena.allocated_bytes();
+        arena.read_row(chunk - 3, &mut row);
+        assert_eq!(row, [0, i32::MIN, -129, 0, 0, 0, 0, 0]);
+        assert_eq!(arena.allocated_bytes(), first_chunk_bytes);
+
+        arena.store(chunk, -128);
+        arena.store(chunk + 1, 127);
+        arena.store(chunk + 2, 128);
+        arena.store(chunk + 3, i32::MAX);
+        arena.read_row(chunk - 3, &mut row);
+        assert_eq!(row, [0, i32::MIN, -129, -128, 127, 128, i32::MAX, 0]);
+    }
 
     #[test]
     fn an_occupied_page_only_stores_nonzero_action_values() {
