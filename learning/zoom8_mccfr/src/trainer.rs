@@ -45,6 +45,8 @@ fn changed_regret_atomic(store: &Store, slot: Slot, action: usize, delta: f32) -
 /// Card abstraction used by the trainer: bucket of a player's private cards + visible board.
 pub trait Bucketer: Sync {
     fn stop_before_batch(&self) -> bool { false }
+    /// Opt in when bucket() is a pure function of the player's visible cards.
+    fn defer_postflop_buckets(&self) -> bool { false }
     /// Public chance at the start of an iteration. All sampled deals in that iteration
     /// use this root, including the separate average-strategy traversals.
     fn iteration_root(&self, game: &GameConfig, _seed:u64, _iteration:u64) -> State {
@@ -139,6 +141,20 @@ struct Ctx {
     buckets: [[u32; 4]; MAX_PLAYERS],
 }
 
+impl Ctx {
+    // Bucket ids are strictly below n_buckets (u32), so u32::MAX cannot be a real id.
+    const UNREAD: u32 = u32::MAX;
+
+    #[inline]
+    fn player_bucket(&mut self, bucketer: &impl Bucketer, actor: usize, street: Street) -> u32 {
+        let value = &mut self.buckets[actor][street.idx()];
+        if *value == Self::UNREAD {
+            *value = bucketer.bucket(street, self.deal.holes[actor], &self.deal.board[..street.board_len()]);
+        }
+        *value
+    }
+}
+
 /// Independent extra-averaging domain, recorded in checkpoint diagnostics.
 pub const EXTRA_AVERAGE_DOMAIN: u64 = 0x8347_E92A_6C15_BD03;
 pub const DEFAULT_INDEX_GUARD_PCT: usize = 65;
@@ -165,9 +181,10 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
         let deal = Deal::random(rng);
-        let mut buckets = [[0u32; 4]; MAX_PLAYERS];
+        let mut buckets = [[Ctx::UNREAD; 4]; MAX_PLAYERS];
+        let streets = if self.bucketer.defer_postflop_buckets() { &Street::ALL[..1] } else { &Street::ALL[..] };
         for (p, row) in buckets.iter_mut().enumerate().take(self.game.players) {
-            for s in Street::ALL {
+            for &s in streets {
                 row[s.idx()] = self.bucketer.bucket(s, deal.holes[p], &deal.board[..s.board_len()]);
             }
         }
@@ -190,8 +207,8 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// The acting player's infoset, or `None` if the store is full and it was never visited.
     #[inline]
-    fn slot(&self, st: &State, hist: &HistKey, ctx: &Ctx, n: usize, traverser: usize) -> Option<Slot> {
-        let bucket = ctx.buckets[st.to_act().unwrap()][st.street().idx()];
+    fn slot(&self, st: &State, hist: &HistKey, ctx: &mut Ctx, n: usize, traverser: usize) -> Option<Slot> {
+        let bucket = ctx.player_bucket(self.bucketer, st.to_act().unwrap(), st.street());
         self.slot_for_bucket(st, hist, bucket, n, traverser)
     }
 
@@ -236,7 +253,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     /// TRAVERSE-MCCFR / TRAVERSE-MCCFR-P. Returns the traverser's utility in chips.
-    fn traverse(&self, st: State, hist: HistKey, ctx: &Ctx, p: usize, prune: bool, rng: &mut Rng) -> f32 {
+    fn traverse(&self, st: State, hist: HistKey, ctx: &mut Ctx, p: usize, prune: bool, rng: &mut Rng) -> f32 {
         if st.is_terminal() {
             return st.payoffs(&ctx.deal)[p] as f32;
         }
@@ -367,8 +384,8 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 }
             }
             let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
-            let ctx = self.sample_ctx(rng);
-            self.traverse(root.clone(), HistKey::new(), &ctx, p, prune, rng);
+            let mut ctx = self.sample_ctx(rng);
+            self.traverse(root.clone(), HistKey::new(), &mut ctx, p, prune, rng);
         }
         let n = NODES.with(|c| c.replace(0));
         // Flush rarely-contended totals once per iteration.
@@ -435,6 +452,34 @@ mod public_key_tests {
     impl Bucketer for Legacy {
         fn bucket(&self,_:Street,_:[Card;2],_:&[Card])->u32 {0}
         fn n_buckets(&self,_:Street)->u32 {1}
+    }
+    #[test]
+    fn deferred_card_buckets_match_eager_buckets_and_cache_each_visible_query() {
+        struct Counted { deferred: bool, reads: [AtomicU64; 4] }
+        impl Bucketer for Counted {
+            fn defer_postflop_buckets(&self) -> bool { self.deferred }
+            fn bucket(&self, street: Street, hole: [Card; 2], board: &[Card]) -> u32 {
+                assert_eq!(board.len(), street.board_len());
+                self.reads[street.idx()].fetch_add(1, Relaxed);
+                hole.iter().chain(board).fold(17u32, |n,&c| (n * 31 + u32::from(c)) % 200)
+            }
+            fn n_buckets(&self, _: Street) -> u32 { 200 }
+        }
+        let eager = Counted { deferred: false, reads: Default::default() };
+        let lazy = Counted { deferred: true, reads: Default::default() };
+        let make = |bucketer| Trainer::new(GameConfig::default(), BetSizing::default(),
+                                           Schedule::paper(1), bucketer, 1024, 11);
+        let mut a = make(&eager).sample_ctx(&mut Rng::new(11));
+        let mut b = make(&lazy).sample_ctx(&mut Rng::new(11));
+        assert_eq!(a.deal.deck, b.deal.deck);
+        assert_eq!(lazy.reads.each_ref().map(|v| v.load(Relaxed)), [8, 0, 0, 0]);
+        for street in Street::ALL {
+            for seat in [0, 7, 3, 7, 0] {
+                assert_eq!(a.player_bucket(&eager, seat, street), b.player_bucket(&lazy, seat, street));
+            }
+        }
+        assert_eq!(eager.reads.each_ref().map(|v| v.load(Relaxed)), [8;4]);
+        assert_eq!(lazy.reads.each_ref().map(|v| v.load(Relaxed)), [8,3,3,3]);
     }
     #[test]
     fn default_bucketer_history_is_exact_on_every_street() {
@@ -589,8 +634,8 @@ mod public_key_tests {
         let t=Trainer::new(cfg.clone(),z.clone(),Schedule::paper(1),&Compact,1024,1);
         let mut s=State::new(&cfg);for _ in 0..8 {s.apply(crate::game::Action::CheckCall);}
         let h=HistKey::new();let expected=history_key(InformationMode::PublicStateV1,&s,&h,&z);
-        let ctx=t.sample_ctx(&mut Rng::new(11));let mut list=ActionList::new();abstract_actions(&s,&z,&mut list);
-        t.slot(&s,&h,&ctx,list.len(),s.to_act().unwrap()).unwrap();
+        let mut ctx=t.sample_ctx(&mut Rng::new(11));let mut list=ActionList::new();abstract_actions(&s,&z,&mut list);
+        t.slot(&s,&h,&mut ctx,list.len(),s.to_act().unwrap()).unwrap();
         assert!(t.store.lookup(expected,0).is_some(),"trainer must allocate at evaluator's shared key");
     }
 }

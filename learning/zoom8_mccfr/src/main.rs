@@ -331,6 +331,7 @@ impl PublicProfile {
 }
 struct Tables {cards:BucketTables,public:PublicProfile,stop_file:Option<PathBuf>,cpu_budget:Option<cpu_budget::CpuBudget>}
 impl Bucketer for Tables {
+    fn defer_postflop_buckets(&self) -> bool { self.public.full_history }
     fn stop_before_batch(&self)->bool {
         self.stop_file.as_ref().is_some_and(|p|p.exists())
             || self.cpu_budget.as_ref().is_some_and(|budget|budget.reached())
