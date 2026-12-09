@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 const GROUP_CELLS: usize = 64;
-const GROUPS: usize = 8;
+const GROUPS: usize = 2;
 pub(crate) const PAGE_CELLS: usize = GROUP_CELLS * GROUPS;
 const CHUNK_PAGES: usize = 64;
 const INIT_SHARDS: usize = 64;
@@ -121,31 +121,86 @@ impl Page {
         }
         let pos = self.position(group, bit);
         if new != old {
-            let len = self.bytes.len();
-            let new_len = len - old + new;
-            if new > old {
-                // Bounded spare capacity avoids reallocating on each first write.
-                if new_len > self.bytes.capacity() {
-                    self.bytes.reserve_exact(new_len.next_multiple_of(32) - len);
-                }
-                self.bytes.resize(new_len, 0);
-                self.bytes.copy_within(pos + old..len, pos + new);
-            } else {
-                self.bytes.copy_within(pos + old..len, pos + new);
-                self.bytes.truncate(new_len);
-                if new_len == 0 {
-                    self.bytes = Vec::new();
-                } else if self.bytes.capacity() - new_len >= 128 {
-                    self.bytes.shrink_to(new_len.next_multiple_of(32));
-                }
-            }
+            self.resize_span(group, pos, old, new);
             self.low[group] = (self.low[group] & !bit) | (bit * u64::from(new == 1 || new == 4));
             self.high[group] = (self.high[group] & !bit) | (bit * u64::from(new >= 2));
-            for start in &mut self.start[group + 1..] {
-                *start = (*start as usize - old + new) as u16;
-            }
         }
         self.bytes[pos..pos + new].copy_from_slice(&value.to_le_bytes()[..new]);
+    }
+
+    fn resize_span(&mut self, group: usize, pos: usize, old: usize, new: usize) {
+        let len = self.bytes.len();
+        let new_len = len - old + new;
+        if new > old {
+            // Bounded spare capacity avoids reallocating on each first write.
+            if new_len > self.bytes.capacity() {
+                self.bytes.reserve_exact(new_len.next_multiple_of(32) - len);
+            }
+            self.bytes.resize(new_len, 0);
+            self.bytes.copy_within(pos + old..len, pos + new);
+        } else {
+            self.bytes.copy_within(pos + old..len, pos + new);
+            self.bytes.truncate(new_len);
+            if new_len == 0 {
+                self.bytes = Vec::new();
+            } else if self.bytes.capacity() - new_len >= 128 {
+                self.bytes.shrink_to(new_len.next_multiple_of(32));
+            }
+        }
+        for start in &mut self.start[group + 1..] {
+            *start = (*start as usize - old + new) as u16;
+        }
+    }
+
+    // Decode the current span under the same lock as the write. Masked holes
+    // retain their bytes, and only the net width change moves the suffix.
+    fn add_span(&mut self, start: usize, deltas: &[i64], mask: u8, floor: i32) -> (bool, u64) {
+        let group = start / GROUP_CELLS;
+        let mut bit = 1u64 << (start % GROUP_CELLS);
+        let pos = self.position(group, bit);
+        let mut src = pos;
+        let mut bytes = [0u8; 32];
+        let mut len = 0;
+        let mut changed = false;
+        let mut occupied = 0;
+        let mut low = self.low[group];
+        let mut high = self.high[group];
+        for (i, &delta) in deltas.iter().enumerate() {
+            let width = self.width(group, bit);
+            if width == 0 && delta == 0 {
+                bit <<= 1;
+                continue;
+            }
+            let old = self.decode(src, width);
+            src += width;
+            let new = if mask & (1 << i) != 0 {
+                i64::from(old).saturating_add(delta).clamp(i64::from(floor), i64::from(i32::MAX)) as i32
+            } else {
+                old
+            };
+            let new_width = Self::encoded_width(new);
+            changed |= old != new;
+            if width != new_width {
+                low = (low & !bit) | (bit * u64::from(new_width == 1 || new_width == 4));
+                high = (high & !bit) | (bit * u64::from(new_width >= 2));
+                if width == 0 {
+                    occupied |= 1u64 << ((start + i) / 8);
+                }
+            }
+            // The next value overwrites the unused high bytes.
+            bytes[len..len + 4].copy_from_slice(&new.to_le_bytes());
+            len += new_width;
+            bit <<= 1;
+        }
+        if changed {
+            if src - pos != len {
+                self.resize_span(group, pos, src - pos, len);
+            }
+            self.low[group] = low;
+            self.high[group] = high;
+            self.bytes[pos..pos + len].copy_from_slice(&bytes[..len]);
+        }
+        (changed, occupied)
     }
 }
 
@@ -277,7 +332,32 @@ impl PackedArena {
                     self.page(index, true).unwrap()
                 }
             };
+            let last = 7 - bits.leading_zeros() as usize;
+            let span = last - first + 1;
+            // Previously touched cells may still need clamping with a zero delta.
+            if deltas[first] == 0
+                && !page.might_contain_values(within, span)
+                && deltas[first..=last].iter().all(|&delta| delta == 0)
+            {
+                continue;
+            }
+            // For very short or sparse masks, decoding holes costs more than
+            // editing the selected cells. Group crossings keep the scalar path.
+            let grouped = span >= 3
+                && 2 * bits.count_ones() as usize >= span
+                && within % GROUP_CELLS + span <= GROUP_CELLS;
             let mut values = page.values.lock().unwrap();
+            if grouped {
+                let (updated, occupied) = values.add_span(
+                    within, &deltas[first..=last], bits >> first, floor,
+                );
+                if occupied != 0 {
+                    let previous = page.possibly_nonzero.load(Ordering::Relaxed);
+                    page.possibly_nonzero.store(previous | occupied, Ordering::Release);
+                }
+                changed |= updated;
+                continue;
+            }
             while bits != 0 {
                 let i = bits.trailing_zeros() as usize;
                 bits &= bits - 1;
@@ -421,6 +501,45 @@ mod tests {
     }
 
     #[test]
+    fn adjacent_128_cell_pages_allow_independent_reads_and_writes() {
+        const BOUNDARY: usize = 128;
+        let arena = PackedArena::new(2 * BOUNDARY);
+        arena.store(BOUNDARY - 1, 17);
+        arena.store(BOUNDARY, 127);
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::scope(|scope| {
+            let guard = arena.page(BOUNDARY - 1, false).unwrap().values.lock().unwrap();
+            scope.spawn(|| {
+                let old = arena.fetch_add(BOUNDARY, 1);
+                let mut row = [0; 8];
+                arena.read_row(BOUNDARY, &mut row);
+                tx.send((old, row)).unwrap();
+            });
+            let result = rx.recv_timeout(std::time::Duration::from_secs(3));
+            drop(guard);
+            assert_eq!(result, Ok((127, [128, 0, 0, 0, 0, 0, 0, 0])));
+        });
+        assert_eq!(arena.load(BOUNDARY - 1), 17);
+        assert_eq!(super::PAGE_CELLS, BOUNDARY);
+    }
+
+    #[test]
+    fn zero_row_on_an_untouched_group_skips_the_lock_but_still_clamps_existing_cells() {
+        let arena = PackedArena::new(super::PAGE_CELLS);
+        arena.store(0, i32::MIN);
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::scope(|scope| {
+            let guard = arena.page(0, false).unwrap().values.lock().unwrap();
+            scope.spawn(|| tx.send(arena.add_bounded_row(8, &[0; 8], 255, -500)).unwrap());
+            let result = rx.recv_timeout(std::time::Duration::from_secs(3));
+            drop(guard);
+            assert_eq!(result, Ok(false));
+        });
+        assert!(arena.add_bounded_row(0, &[0; 8], 255, -500));
+        assert_eq!(arena.load(0), -500);
+    }
+
+    #[test]
     fn packed_restore_visits_each_page_once_and_preserves_partial_overwrites() {
         let pool = rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap();
         pool.install(|| {
@@ -489,18 +608,19 @@ mod tests {
 
     #[test]
     fn contiguous_decode_matches_scalar_at_all_offsets_and_widths() {
-        let capacity = 2 * super::PAGE_CELLS + 3;
+        const LONG_ROW: usize = 4 * super::PAGE_CELLS;
+        let capacity = 2 * LONG_ROW + 3;
         let arena = PackedArena::new(capacity);
         let pattern = [0, -128, 127, -129, 128, 0, -32768, 32767, -32769, 32768, i32::MIN, i32::MAX];
         for i in 0..capacity {
-            if (i / 64) % 3 != 1 {
+            if (i / super::GROUP_CELLS) % 3 != 1 {
                 arena.store(i, pattern[i % pattern.len()]);
             }
         }
         let expected: Vec<_> = (0..capacity).map(|i| arena.load(i)).collect();
         for start in 0..capacity {
-            for n in [1, 2, 5, 8, 64, 512] {
-                let mut output = [42; 512];
+            for n in [1, 2, 5, 8, super::GROUP_CELLS, super::PAGE_CELLS, LONG_ROW] {
+                let mut output = [42; LONG_ROW];
                 let row = &mut output[..n.min(capacity - start)];
                 arena.read_row(start, row);
                 assert_eq!(row, &expected[start..start + row.len()], "start {start}");
@@ -587,10 +707,12 @@ mod tests {
 
     #[test]
     fn concurrent_nonzero_marks_preserve_every_writer_and_writes_across_pages() {
-        let arena = PackedArena::new(2 * super::PAGE_CELLS);
-        let ready = Barrier::new(20);
+        let boundary = super::PAGE_CELLS;
+        let arena = PackedArena::new(2 * boundary);
+        let writers = 2 * boundary / 8;
+        let ready = Barrier::new(writers);
         std::thread::scope(|scope| {
-            for worker in 0..20 {
+            for worker in 0..writers {
                 let arena = &arena;
                 let ready = &ready;
                 scope.spawn(move || {
@@ -609,22 +731,27 @@ mod tests {
                 });
             }
         });
-        let page = arena.page(0, false).unwrap();
-        assert_eq!(page.possibly_nonzero.load(super::Ordering::Acquire), (1 << 20) - 1);
-        arena.store(511, i32::MAX);
-        arena.store(513, i32::MIN);
+        for start in [0, boundary] {
+            let page = arena.page(start, false).unwrap();
+            let all_marks = u64::MAX >> (u64::BITS as usize - boundary / 8);
+            assert_eq!(page.possibly_nonzero.load(super::Ordering::Acquire), all_marks);
+        }
+        arena.store(boundary - 1, i32::MAX);
+        arena.store(boundary, 0);
+        arena.store(boundary + 1, i32::MIN);
         let mut row = [0; 8];
-        arena.read_row(510, &mut row);
+        arena.read_row(boundary - 2, &mut row);
         assert_eq!(row, [0, i32::MAX, 0, i32::MIN, 0, 0, 0, 0]);
-        arena.store(511, 0);
-        arena.read_row(510, &mut row);
+        arena.store(boundary - 1, 0);
+        arena.read_row(boundary - 2, &mut row);
         assert_eq!(row, [0, 0, 0, i32::MIN, 0, 0, 0, 0]);
     }
 
     #[test]
     fn an_occupied_page_only_stores_nonzero_action_values() {
+        const LAST: usize = super::PAGE_CELLS - 1;
         let mut page = super::Page::default();
-        for (index, value) in [(511, -127), (0, 128), (64, -32_769)] {
+        for (index, value) in [(LAST, -127), (0, 128), (super::GROUP_CELLS, -32_769)] {
             page.store(index, value);
         }
         assert_eq!(
@@ -632,7 +759,7 @@ mod tests {
             7,
             "only the i8, i16 and i32 payloads use bytes"
         );
-        for (index, value) in [(64, 0), (1, 1), (511, 32_768), (0, -128)] {
+        for (index, value) in [(super::GROUP_CELLS, 0), (1, 1), (LAST, 32_768), (0, -128)] {
             page.store(index, value);
         }
         assert_eq!(page.bytes.len(), 6);
@@ -640,12 +767,12 @@ mod tests {
             let expected = match i {
                 0 => -128,
                 1 => 1,
-                511 => 32_768,
+                LAST => 32_768,
                 _ => 0,
             };
             assert_eq!(page.load(i), expected);
         }
-        for index in [0, 511, 1] {
+        for index in [0, LAST, 1] {
             page.store(index, 0);
         }
         assert_eq!(
@@ -691,7 +818,7 @@ mod tests {
             arena.allocated_bytes() < 16_384,
             "empty capacity should occupy only its directory"
         );
-        let mut expected = vec![0; 1025];
+        let mut expected = vec![0; 8 * super::PAGE_CELLS + 1];
         let boundary = [
             0,
             -1,
@@ -709,7 +836,7 @@ mod tests {
         ];
         for round in 0..boundary.len() {
             for j in 0..expected.len() {
-                let i = j * 439 % 1025;
+                let i = j * 439 % expected.len();
                 let value = boundary[(i + round) % boundary.len()];
                 arena.store(i, value);
                 expected[i] = value;
@@ -768,6 +895,84 @@ mod tests {
 #[cfg(test)]
 mod row_tests {
     use super::*;
+
+    #[test]
+    fn balanced_width_changes_do_not_grow_the_payload_or_move_the_suffix() {
+        let arena = PackedArena::new(PAGE_CELLS);
+        let mut row = [0; PAGE_CELLS];
+        row[6] = 1;
+        row[7] = -129;
+        row[8] = 32768;
+        row[GROUP_CELLS] = i32::MAX;
+        row[PAGE_CELLS - 1] = -1;
+        arena.restore_page(0, &row);
+        let before = arena.allocated_bytes();
+        assert!(arena.add_bounded_row(6, &[32767, 1, -32767], 0b101, i32::MIN));
+        row.swap(6, 8);
+        let mut actual = [0; PAGE_CELLS];
+        arena.read_row(0, &mut actual);
+        assert_eq!(actual, row);
+        assert_eq!(arena.allocated_bytes(), before);
+    }
+
+    #[test]
+    fn masked_row_edits_match_scalar_payload_and_every_group_offset() {
+        let arena = PackedArena::new(PAGE_CELLS);
+        let mut reference = Page::default();
+        let pattern = [0, -128, 127, -129, 128, -32768, 32767, -32769, 32768, i32::MIN, i32::MAX];
+        for i in 0..PAGE_CELLS {
+            let value = pattern[i % pattern.len()];
+            arena.store(i, value);
+            reference.store(i, value);
+        }
+        for start in 0..=PAGE_CELLS - 8 {
+            for mask in 0..=u8::MAX {
+                let mut changed = false;
+                let mut deltas = [0i64; 8];
+                for (i, delta) in deltas.iter_mut().enumerate() {
+                    let old = reference.load(start + i);
+                    let target = pattern[(start + i + usize::from(mask)) % pattern.len()];
+                    *delta = i64::from(target) - i64::from(old);
+                    if mask & (1 << i) != 0 {
+                        reference.store(start + i, target);
+                        changed |= old != target;
+                    }
+                }
+                assert_eq!(arena.add_bounded_row(start, &deltas, mask, i32::MIN), changed);
+                let page = arena.page(start, false).unwrap().values.lock().unwrap();
+                assert_eq!(page.start, reference.start);
+                assert_eq!(page.low, reference.low);
+                assert_eq!(page.high, reference.high);
+                assert_eq!(page.bytes, reference.bytes);
+            }
+        }
+    }
+
+    #[test]
+    fn concurrent_rows_publish_complete_values_with_no_lost_updates() {
+        let arena = PackedArena::new(PAGE_CELLS);
+        let ready = std::sync::Barrier::new(9);
+        std::thread::scope(|scope| {
+            for _ in 0..8 {
+                scope.spawn(|| {
+                    ready.wait();
+                    for _ in 0..5000 {
+                        assert!(arena.add_bounded_row(5, &[1; 8], 0xff, -500));
+                    }
+                });
+            }
+            ready.wait();
+            let mut row = [0; 8];
+            for _ in 0..5000 {
+                arena.read_row(5, &mut row);
+                assert_eq!(row, [row[0]; 8]);
+            }
+        });
+        let mut row = [0; 8];
+        arena.read_row(5, &mut row);
+        assert_eq!(row, [40_000; 8]);
+    }
+
     #[test]
     fn bounded_row_crosses_page_and_chunk_and_preserves_mask_and_saturation() {
         let start = CHUNK_PAGES * PAGE_CELLS - 4;
@@ -820,20 +1025,21 @@ mod row_tests {
 
     #[test]
     fn twenty_workers_never_lose_mixed_single_cell_and_row_updates() {
-        let a=PackedArena::new(1024);
+        let a = PackedArena::new(2 * PAGE_CELLS);
+        let start = PAGE_CELLS - 2;
         std::thread::scope(|s| {
             for worker in 0..20 {
                 let arena = &a;
                 s.spawn(move || {
                     for _ in 0..2000 {
-                        assert!(arena.add_bounded_row(510, &[1,1,1,1], 15, -500));
-                        arena.fetch_add(510+worker%4,1);
+                        assert!(arena.add_bounded_row(start, &[1,1,1,1], 15, -500));
+                        arena.fetch_add(start + worker % 4, 1);
                     }
                 });
             }
         });
         let mut row=[0;4];
-        a.read_row(510,&mut row);
+        a.read_row(start, &mut row);
         assert_eq!(row, [50_000;4]);
     }
 }

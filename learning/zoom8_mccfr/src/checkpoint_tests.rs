@@ -706,7 +706,7 @@ fn timed_v7_checkpoint_restores_and_exports_after_u16_boundary() {
 
 #[test]
 fn runtime_batch_scales_only_for_eligible_resident_jobs() {
-    for (threads, batch) in [(1,256), (5,256), (10,512), (20,1024), (40,2048), (80,4096), (112,4096), (224,4096)] {
+    for (threads, batch) in [(1,256), (5,256), (10,512), (20,1024), (40,2048), (63,2048), (64,32768), (80,65536), (112,65536), (224,65536)] {
         assert_eq!(resident_batch(256, threads, true, 10_000_000_000, 100_000_000_000), batch);
     }
     assert_eq!(resident_batch(256, 112, false, u64::MAX, u64::MAX), 256);
@@ -717,4 +717,18 @@ fn runtime_batch_scales_only_for_eligible_resident_jobs() {
     assert_eq!(resident_batch(256, 112, true, rows - 1, slots), 256);
     assert_eq!(resident_batch(256, 112, true, rows, slots - 1), 256);
     assert_eq!(resident_batch(256, 112, true, u64::MAX, 100_000), 256);
+}
+
+#[test]
+fn roomy_worker_pools_avoid_excess_barriers_without_displacing_capacity_guards() {
+    let large = resident_batch(256, 112, true, u64::MAX, u64::MAX);
+    assert!(large > 4096 && large <= 65536 && large.is_power_of_two());
+    let rows = large * 4096;
+    let slots = large * 65536;
+    assert_eq!(resident_batch(256, 112, true, rows, slots), large);
+    assert_eq!(resident_batch(256, 112, true, rows - 1, slots), 4096);
+    assert_eq!(resident_batch(256, 112, true, rows, slots - 1), 4096);
+    assert_eq!(resident_batch(256, 112, false, rows, slots), 256);
+    assert_eq!(resident_batch(8192, 112, true, rows, slots), 8192);
+    assert_eq!(resident_batch(256, 20, true, rows, slots), 1024);
 }

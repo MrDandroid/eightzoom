@@ -54,6 +54,9 @@ pub trait Bucketer: Sync {
     }
     /// Legacy by default; experiments may replace only postflop public history.
     fn history_key(&self, _state: &State, hist: &HistKey, _sizing: &BetSizing) -> u64 { hist.key() }
+    fn history_key_with_menu(&self, state: &State, hist: &HistKey, sizing: &BetSizing, _menu: &ActionList) -> u64 {
+        self.history_key(state, hist, sizing)
+    }
     fn advance_history(&self, _state: &State, hist: HistKey, _menu: &ActionList, index: usize) -> HistKey {
         hist.pushed(index)
     }
@@ -209,19 +212,20 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// The acting player's infoset, or `None` if the store is full and it was never visited.
     #[inline]
-    fn slot(&self, st: &State, hist: &HistKey, ctx: &mut Ctx, n: usize, traverser: usize) -> Option<(Slot, bool)> {
+    fn slot(&self, st: &State, hist: &HistKey, ctx: &mut Ctx, menu: &ActionList, traverser: usize) -> Option<(Slot, bool)> {
         let bucket = ctx.player_bucket(self.bucketer, st.to_act().unwrap(), st.street());
-        self.resolve_bucket(st, hist, bucket, n, traverser)
+        self.resolve_bucket(st, hist, bucket, menu.len(), traverser, Some(menu))
     }
 
     /// Resolve a strategy row using the actor's current visible-card bucket.
     #[inline]
     pub fn slot_for_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize) -> Option<Slot> {
-        self.resolve_bucket(st, hist, bucket, n, traverser).map(|row| row.0)
+        self.resolve_bucket(st, hist, bucket, n, traverser, None).map(|row| row.0)
     }
 
     #[inline]
-    fn resolve_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize) -> Option<(Slot, bool)> {
+    fn resolve_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize,
+                      menu: Option<&ActionList>) -> Option<(Slot, bool)> {
         // Reserve substantial headroom before the inherited Store allocator can race at capacity.
         // The entire in-flight batch is discarded when this flag is set.
         if self.resource_halt.load(Relaxed)
@@ -232,7 +236,10 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         }
         let actor = st.to_act().unwrap();
         let nb = self.bucketer.n_buckets(st.street()) as usize;
-        let history=self.bucketer.history_key(st,hist,&self.sizing);
+        let history = match menu {
+            Some(list) => self.bucketer.history_key_with_menu(st, hist, &self.sizing, list),
+            None => self.bucketer.history_key(st, hist, &self.sizing),
+        };
         let (slot, initial) = self.resolve_row(st.street(), history, bucket, n, nb)?;
         self.capture_updates.observe(history,bucket,slot,actor==traverser);
         Some((slot, initial))
@@ -278,7 +285,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
         let mut sigma = [0f32; MAX_ACTIONS];
-        let Some((slot, initial)) = self.slot(&st, &hist, ctx, n, p) else {
+        let Some((slot, initial)) = self.slot(&st, &hist, ctx, &list, p) else {
             // Store full and infoset never allocated: play uniformly, learn nothing here.
             let a = rng.below(n as u32) as usize;
             let mut s2 = st.clone();
@@ -678,12 +685,15 @@ mod public_key_tests {
         let st = State::new(&cfg);
         let h = HistKey::new();
         let who = st.to_act().unwrap();
+        let mut list = ActionList::new();
+        abstract_actions(&st, &t.sizing, &mut list);
+        assert_eq!(list.len(), 5);
         let starts = std::sync::atomic::AtomicUsize::new(0);
         std::thread::scope(|scope| {
             for _ in 0..20 {
                 scope.spawn(|| {
                     let mut ctx = t.sample_ctx(&mut Rng::new(11));
-                    let (_, fresh) = t.slot(&st, &h, &mut ctx, 5, who).unwrap();
+                    let (_, fresh) = t.slot(&st, &h, &mut ctx, &list, who).unwrap();
                     if fresh { starts.fetch_add(1, Relaxed); }
                 });
             }
@@ -695,7 +705,7 @@ mod public_key_tests {
         assert_eq!(initial, [1.0 / 5.0; 5]);
         t.store.regrets(slot).at(3).store(33, Relaxed);
         let mut ctx = t.sample_ctx(&mut Rng::new(11));
-        let (again, fresh) = t.slot(&st, &h, &mut ctx, 5, who).unwrap();
+        let (again, fresh) = t.slot(&st, &h, &mut ctx, &list, who).unwrap();
         assert!(!fresh);
         assert_eq!(again.offset, slot.offset);
         t.store.strategy(again, &mut initial);
@@ -709,7 +719,7 @@ mod public_key_tests {
         let mut s=State::new(&cfg);for _ in 0..8 {s.apply(crate::game::Action::CheckCall);}
         let h=HistKey::new();let expected=history_key(InformationMode::PublicStateV1,&s,&h,&z);
         let mut ctx=t.sample_ctx(&mut Rng::new(11));let mut list=ActionList::new();abstract_actions(&s,&z,&mut list);
-        t.slot(&s,&h,&mut ctx,list.len(),s.to_act().unwrap()).unwrap();
+        t.slot(&s,&h,&mut ctx,&list,s.to_act().unwrap()).unwrap();
         assert!(t.store.lookup(expected,0).is_some(),"trainer must allocate at evaluator's shared key");
     }
 }

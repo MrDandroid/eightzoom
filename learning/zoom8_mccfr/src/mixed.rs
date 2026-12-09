@@ -183,19 +183,31 @@ pub fn price_history_key(state:&State,hist:&HistKey,sizing:&BetSizing)->u64 {
 /// V4 retains the V3 price and stack abstraction. The additional raise depth
 /// and full (including clipped) action identities distinguish the wider menu.
 pub fn history_key_v4(state: &State, _hist: &HistKey, sizing: &BetSizing) -> u64 {
-    formal_history_key(state, sizing, 0x475ba5e8fc23a5d9)
+    formal_history_key(state, sizing, 0x475ba5e8fc23a5d9, None)
 }
+
+const V5_KEY_SEED: u64 = 0x8b7c1641c2ef395b;
 
 /// The opening action slots use pot-relative amounts. Separate the frozen key
 /// domains even when a V4 and V5 menu happen to have equal arity or roles.
 pub fn history_key_v5(state: &State, _hist: &HistKey, sizing: &BetSizing) -> u64 {
-    formal_history_key(state, sizing, 0x8b7c1641c2ef395b)
+    formal_history_key(state, sizing, V5_KEY_SEED, None)
 }
 
 /// Keep the V6 public-state abstraction, and distinguish ordered public paths
 /// within it. The private card bucket is still a separate native store index.
 pub fn history_key_v7(state: &State, history: &HistKey, sizing: &BetSizing) -> u64 {
-    let public = history_key_v5(state, history, sizing);
+    v7_key(history_key_v5(state, history, sizing), history)
+}
+
+/// The caller has already generated this decision's formal action menu.
+#[inline]
+pub fn history_key_v7_from_menu(state: &State, history: &HistKey, sizing: &BetSizing, menu: &ActionList) -> u64 {
+    v7_key(formal_history_key(state, sizing, V5_KEY_SEED, Some(menu)), history)
+}
+
+#[inline]
+fn v7_key(public: u64, history: &HistKey) -> u64 {
     mix(public ^ history.key().rotate_left(17) ^ 0x3a66_2644_ea8d_77b1)
 }
 
@@ -229,14 +241,20 @@ pub fn advance_history(
     advance_menu_history(format, state, history, &menu, index)
 }
 
-fn formal_history_key(state: &State, sizing: &BetSizing, mut key: u64) -> u64 {
-    let menu = sizing.formal_menu.as_ref().expect("formal key requires its betting menu");
+#[inline]
+fn formal_history_key(state: &State, sizing: &BetSizing, mut key: u64, cached: Option<&ActionList>) -> u64 {
     let mut add = |byte: u8| key = (key ^ u64::from(byte)).wrapping_mul(0x100000001b3);
     for byte in coarse_features(state) { add(byte); }
     add(state.hand().n_raises().min(sizing.max_raises[state.street().idx()]));
-    crate::game::formal_actions(state, sizing, menu, |_action, role| {
+    let mut add_role = |role: u16| {
         for byte in role.to_le_bytes() { add(byte); }
-    });
+    };
+    if let Some(list) = cached {
+        for i in 0..list.len() { add_role(list.role(i)); }
+    } else {
+        let menu = sizing.formal_menu.as_ref().expect("formal key requires its betting menu");
+        crate::game::formal_actions(state, sizing, menu, |_action, role| add_role(role));
+    }
     with_eligible_price(state, key)
 }
 
@@ -262,6 +280,67 @@ mod tests {
 
     fn state(depths:[u32;8])->State {
         State::new(&GameConfig {stacks:depths,cap_bb:10,..GameConfig::default()})
+    }
+
+    #[test]
+    fn v7_cached_roles_match_rebuilt_keys_on_every_street_and_merged_raise() {
+        let sizing = BetSizing::formal_v5();
+        let mut seen = [false; 4];
+        let mut paid = [false; 4];
+        let mut merged = false;
+        let mut menu = ActionList::new();
+        for stacks in [[40_000; 8], [950; 8], sample_stacks(11, 12_160_192)] {
+            let mut root = state(stacks);
+            let mut history = HistKey::new();
+            while !root.is_terminal() {
+                let mut branch = root.clone();
+                let mut h = history;
+                while !branch.is_terminal() && branch.street() == root.street() {
+                    abstract_actions(&branch, &sizing, &mut menu);
+                    let street = branch.street().idx();
+                    seen[street] = true;
+                    paid[street] |= branch.hand().to_call() > 0;
+                    merged |= (0..menu.len()).any(|i| (menu.role(i) >> 5).count_ones() > 1);
+                    assert_eq!(history_key_v7_from_menu(&branch, &h, &sizing, &menu),
+                               history_key_v7(&branch, &h, &sizing));
+                    let Some(i) = menu.as_slice().iter().position(|a| matches!(a, Action::RaiseTo(_)))
+                        else { break };
+                    h = advance_menu_history(FORMAT_V7, &branch, h, &menu, i);
+                    branch.apply(menu.get(i));
+                }
+                abstract_actions(&root, &sizing, &mut menu);
+                let i = menu.as_slice().iter().position(|a| *a == Action::CheckCall).unwrap();
+                history = advance_menu_history(FORMAT_V7, &root, history, &menu, i);
+                root.apply(menu.get(i));
+            }
+        }
+        assert_eq!(seen, [true; 4]);
+        assert_eq!(paid, [true; 4]);
+        assert!(merged);
+    }
+
+    #[test]
+    fn v7_cached_key_uses_the_supplied_roles_even_for_equal_legal_amounts() {
+        let mut s = state([10_000; 8]);
+        s.apply(Action::RaiseTo(1200));
+        s.apply(Action::CheckCall);
+        let mut a = BetSizing::formal_v5();
+        let mut b = a.clone();
+        a.formal_menu.as_mut().unwrap().preflop_three_bet_pct = [1, 2, 50];
+        b.formal_menu.as_mut().unwrap().preflop_three_bet_pct = [1, 50, 50];
+        let mut first = ActionList::new();
+        let mut second = ActionList::new();
+        abstract_actions(&s, &a, &mut first);
+        abstract_actions(&s, &b, &mut second);
+        assert_eq!(first.as_slice(), second.as_slice());
+        let h = HistKey::new().pushed(3);
+        // Frozen outputs from the original generator, independent of the
+        // hashing code shared by the cached and uncached paths.
+        assert_eq!(history_key_v7(&s, &h, &a), 1_089_026_977_458_540_007);
+        assert_eq!(history_key_v7(&s, &h, &b), 10_108_811_401_187_308_095);
+        // Change only the proposals after generating the list. A rebuild would
+        // hash b's roles instead of the roles actually seen by the actor.
+        assert_eq!(history_key_v7_from_menu(&s, &h, &b, &first), history_key_v7(&s, &h, &a));
     }
 
     #[test]

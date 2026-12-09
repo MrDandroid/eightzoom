@@ -355,6 +355,15 @@ impl Bucketer for Tables {
     }
     fn iteration_root(&self,game:&GameConfig,seed:u64,t:u64)->zoom8_mccfr::game::State {self.public.root(game,seed,t)}
     fn history_key(&self,s:&zoom8_mccfr::game::State,h:&zoom8_mccfr::game::HistKey,z:&BetSizing)->u64 {self.public.key(s,h,z)}
+    #[inline]
+    fn history_key_with_menu(&self, s: &zoom8_mccfr::game::State, h: &zoom8_mccfr::game::HistKey,
+                             z: &BetSizing, menu: &zoom8_mccfr::game::ActionList) -> u64 {
+        if self.public.full_history {
+            mixed::history_key_v7_from_menu(s, h, z, menu)
+        } else {
+            self.public.key(s, h, z)
+        }
+    }
     fn advance_history(&self,state:&zoom8_mccfr::game::State,hist:zoom8_mccfr::game::HistKey,
                        menu:&zoom8_mccfr::game::ActionList,index:usize)->zoom8_mccfr::game::HistKey {
         if self.public.full_history {
@@ -693,16 +702,20 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     train_backend(config_path, run, target, Some(seconds), comparison, extension, false);
 }
 
-/// The persisted batch remains part of the profile hash. Only increase the
-/// standard resident V7 dispatch window, leaving small capacity tests, disk,
-/// CPU-metered and custom schedules unchanged. Each worker gets roughly 32
-/// iterations to steal from, up to the tested 4096-iteration ceiling.
+/// Keep the persisted profile and averaging clock unchanged. Wide pools otherwise
+/// drain the short iterations and wait at the barrier for a periodic recorder.
+/// A shortage of either kind of storage reverts to the existing dispatch size.
+/// run_while still splits at discounts, snapshot boundaries and the final target.
 fn resident_batch(configured: u64, threads: usize, eligible: bool, spare_rows: u64, spare_slots: u64) -> u64 {
     if !eligible || configured != 256 { return configured; }
-    let wanted = (threads.min(128) as u64 * 32).next_power_of_two().clamp(256, 4096);
-    // Leave headroom for expansion on resume. The hard per-visit guard,
-    // completed-batch high water marks, and preflight still apply.
-    if spare_rows < wanted * 4096 || spare_slots < wanted * 65536 { configured } else { wanted }
+    let fits = |batch: u64| spare_rows >= batch * 4096 && spare_slots >= batch * 65536;
+    let workers = threads.min(128) as u64;
+    if workers >= 64 {
+        let wide = (workers * 512).next_power_of_two();
+        if fits(wide) { return wide; }
+    }
+    let normal = (workers * 32).next_power_of_two().clamp(256, 4096);
+    if fits(normal) { normal } else { configured }
 }
 
 fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u64>,
