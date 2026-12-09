@@ -281,7 +281,7 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
     // checkpoint would load above 80% (n × 7/8); the old `n × 5/4` sized a 16B-infoset paper
     // checkpoint at 457 GB of index (vs 320 GB in training) and the resume was OOM-killed.
     let create = if packed { Store::with_packed_index } else { Store::with_index };
-    let st = if let Some(dir) = disk_dir {
+    let mut st = if let Some(dir) = disk_dir {
         Store::with_disk(dir, n)?
     } else if fixed {
         let table = (max_infosets * 10 / 7).max(16);
@@ -299,18 +299,15 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
         guard()?;
         let k = left.min(SCAN);
         r.read_exact(&mut buf[..k * REC])?;
-        buf[..k * REC].par_chunks_exact(REC).try_for_each(|c| -> io::Result<()> {
+        st.restore_checkpoint_rows(buf[..k * REC].par_chunks_exact(REC).map(|c| {
             let key = u64::from_le_bytes(c[..8].try_into().unwrap());
             let offset = u64::from_le_bytes(c[8..16].try_into().unwrap());
             if packed && (key & 1 == 0 || !(1..=8).contains(&c[16]) || c[17] > 1
                 || offset >= 1u64 << 46 || offset + u64::from(c[16]) * (1 + u64::from(c[17])) > used as u64) {
                 return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 row in checkpoint"));
             }
-            if !st.restore_row(key, Slot { offset, n_actions: c[16], with_avg: c[17] != 0 }) {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "duplicate V7 checkpoint key"));
-            }
-            Ok(())
-        })?;
+            Ok((key, Slot { offset, n_actions: c[16], with_avg: c[17] != 0 }))
+        }))?;
         left -= k;
     }
     let mut lo = 0usize;
@@ -319,8 +316,13 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
         guard()?;
         let hi = (lo + SLOTS).min(used);
         r.read_exact(&mut bytes[..(hi - lo) * 4])?;
-        let vals: Vec<i32> = bytes[..(hi - lo) * 4].par_chunks_exact(4).map(|c| i32::from_le_bytes(c.try_into().unwrap())).collect();
-        st.set_arena_prefix(lo, &vals);
+        let block = &bytes[..(hi - lo) * 4];
+        if packed && disk_dir.is_none() {
+            st.restore_packed_bytes(lo, block);
+        } else {
+            let vals: Vec<i32> = block.par_chunks_exact(4).map(|c| i32::from_le_bytes(c.try_into().unwrap())).collect();
+            st.set_arena_prefix(lo, &vals);
+        }
         lo = hi;
     }
     if compressed && r.read(&mut b8)? != 0 {
@@ -333,6 +335,48 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resident_packed_restore_counts_unique_rows_and_preserves_page_boundaries() {
+        let file = std::env::temp_dir().join(format!("packed-page-restore-{}.bin", std::process::id()));
+        let n = 4097usize;
+        let used = n * 8;
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(MAGIC);
+        bytes.extend_from_slice(&(n as u64).to_le_bytes());
+        bytes.extend_from_slice(&(used as u64).to_le_bytes());
+        let key = |i: usize| (i as u64).wrapping_mul(0x9e3779b97f4a7c15) | 1;
+        for i in 0..n {
+            bytes.extend_from_slice(&key(i).to_le_bytes());
+            bytes.extend_from_slice(&((i * 8) as u64).to_le_bytes());
+            bytes.extend_from_slice(&[8, 0]);
+        }
+        let mut values = vec![0i32; used];
+        for (i, value) in [(0, -1), (63, -128), (64, 128), (511, -32769), (512, i32::MIN),
+                           (32767, i32::MAX), (32768, 32767), (used - 1, -129)] {
+            values[i] = value;
+        }
+        for value in &values { bytes.extend_from_slice(&value.to_le_bytes()); }
+        std::fs::write(&file, &bytes).unwrap();
+        let store = load_packed(&file, used + 8, n + 32, true).unwrap();
+        assert_eq!(store.infosets(), n);
+        assert_eq!(store.used_slots(), used as u64);
+        for i in 0..n {
+            assert_eq!(store.lookup_raw_key(key(i)).unwrap().offset, (i * 8) as u64);
+        }
+        for (cell, &v) in store.raw(0, used).iter().zip(&values) {
+            assert_eq!(cell.load(Relaxed), v);
+        }
+        let next = store.infoset(75, 7, 2, 1, false);
+        assert_eq!(next.offset, used as u64);
+        assert_eq!(store.infosets(), n + 1);
+        bytes.copy_within(24..32, 24 + (n - 1) * REC);
+        std::fs::write(&file, bytes).unwrap();
+        let error = load_packed(&file, used + 8, n + 32, true).err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert_eq!(error.to_string(), "duplicate V7 checkpoint key");
+        std::fs::remove_file(file).unwrap();
+    }
 
     #[test]
     fn packed_checkpoint_chunk_preserves_every_signed_cell_and_short_tail() {

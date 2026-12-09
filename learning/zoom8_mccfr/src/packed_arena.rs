@@ -7,7 +7,7 @@ use std::sync::{Mutex, OnceLock};
 
 const GROUP_CELLS: usize = 64;
 const GROUPS: usize = 8;
-const PAGE_CELLS: usize = GROUP_CELLS * GROUPS;
+pub(crate) const PAGE_CELLS: usize = GROUP_CELLS * GROUPS;
 const CHUNK_PAGES: usize = 64;
 const INIT_SHARDS: usize = 64;
 
@@ -71,11 +71,9 @@ impl Page {
         }
     }
 
-    fn store(&mut self, i: usize, value: i32) {
-        let group = i / GROUP_CELLS;
-        let bit = 1u64 << (i % GROUP_CELLS);
-        let old = self.width(group, bit);
-        let new = if value == 0 {
+    #[inline]
+    fn encoded_width(value: i32) -> usize {
+        if value == 0 {
             0
         } else if i8::try_from(value).is_ok() {
             1
@@ -83,7 +81,41 @@ impl Page {
             2
         } else {
             4
-        };
+        }
+    }
+
+    // A complete replacement needs no per-cell insertions or payload shifts.
+    // Build in bounded scratch space and allocate just the final payload.
+    fn from_full_page(values: &[i32]) -> (Self, u64) {
+        debug_assert_eq!(values.len(), PAGE_CELLS);
+        let mut page = Self::default();
+        let mut bytes = [0u8; PAGE_CELLS * 4];
+        let mut len = 0;
+        let mut occupied = 0;
+        for (group, cells) in values.chunks_exact(GROUP_CELLS).enumerate() {
+            page.start[group] = len as u16;
+            for (i, &value) in cells.iter().enumerate() {
+                if value == 0 {
+                    continue;
+                }
+                let width = Self::encoded_width(value);
+                let bit = 1u64 << i;
+                page.low[group] |= bit * u64::from(width == 1 || width == 4);
+                page.high[group] |= bit * u64::from(width >= 2);
+                occupied |= 1u64 << ((group * GROUP_CELLS + i) / 8);
+                bytes[len..len + width].copy_from_slice(&value.to_le_bytes()[..width]);
+                len += width;
+            }
+        }
+        page.bytes = bytes[..len].to_vec();
+        (page, occupied)
+    }
+
+    fn store(&mut self, i: usize, value: i32) {
+        let group = i / GROUP_CELLS;
+        let bit = 1u64 << (i % GROUP_CELLS);
+        let old = self.width(group, bit);
+        let new = Self::encoded_width(value);
         if old == 0 && new == 0 {
             return;
         }
@@ -269,6 +301,30 @@ impl PackedArena {
         }
     }
 
+    /// Overwrite a nonempty slice of one page. A zero slice must still erase
+    /// earlier writes when the destination is already populated.
+    pub(crate) fn restore_page(&self, start: usize, values: &[i32]) {
+        let within = start % PAGE_CELLS;
+        assert!(!values.is_empty() && values.len() <= PAGE_CELLS - within);
+        assert!(start < self.capacity && values.len() <= self.capacity - start);
+        let nonzero = values.iter().any(|&v| v != 0);
+        let Some(page) = self.page(start, nonzero) else { return };
+        if !nonzero && !page.might_contain_values(within, values.len()) {
+            return;
+        }
+        let mut current = page.values.lock().unwrap();
+        if values.len() == PAGE_CELLS {
+            let (replacement, occupied) = Page::from_full_page(values);
+            let previous = page.possibly_nonzero.load(Ordering::Relaxed);
+            page.possibly_nonzero.store(previous | occupied, Ordering::Release);
+            *current = replacement;
+        } else {
+            for (i, &value) in values.iter().enumerate() {
+                page.write_locked(&mut current, within + i, value);
+            }
+        }
+    }
+
     pub fn fetch_add(&self, index: usize, delta: i32) -> i32 {
         if delta == 0 {
             return self.load(index);
@@ -362,6 +418,43 @@ mod tests {
 
     pub(super) fn count_page_lookup() {
         PAGE_LOOKUPS.with(|n| n.set(n.get() + 1));
+    }
+
+    #[test]
+    fn packed_restore_visits_each_page_once_and_preserves_partial_overwrites() {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap();
+        pool.install(|| {
+            let chunk = super::PAGE_CELLS * super::CHUNK_PAGES;
+            let capacity = 2 * chunk + 9;
+            let store = Store::with_packed_index(capacity, 8);
+            let empty = store.allocated_arena_bytes();
+            store.set_arena_prefix(0, &vec![0; chunk]);
+            assert_eq!(store.allocated_arena_bytes(), empty);
+            assert_eq!(store.used_slots(), chunk as u64);
+
+            let start = chunk - 3;
+            let mut expected = vec![0; capacity];
+            let pattern = [0, 1, -128, 127, 128, -129, -32768, 32767, -32769, 32768, i32::MIN, i32::MAX];
+            for i in start..capacity {
+                expected[i] = pattern[i % pattern.len()];
+            }
+            PAGE_LOOKUPS.with(|n| n.set(0));
+            store.set_arena_prefix(start, &expected[start..]);
+            assert_eq!(PAGE_LOOKUPS.with(Cell::get), super::CHUNK_PAGES + 2);
+            assert_eq!(store.used_slots(), capacity as u64);
+            let cells = store.raw(0, capacity);
+            for (i, &value) in expected.iter().enumerate() {
+                assert_eq!(cells.at(i).load(Relaxed), value, "restored cell {i}");
+            }
+            // A zero overwrite must clear old payloads without disturbing either edge.
+            expected[chunk - 1..capacity - 1].fill(0);
+            store.set_arena_prefix(chunk - 1, &expected[chunk - 1..capacity - 1]);
+            store.set_arena_prefix(capacity, &[]);
+            assert_eq!(store.used_slots(), capacity as u64);
+            for (i, &value) in expected.iter().enumerate() {
+                assert_eq!(cells.at(i).load(Relaxed), value, "overwritten cell {i}");
+            }
+        });
     }
 
     #[test]

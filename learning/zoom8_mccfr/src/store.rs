@@ -1,6 +1,6 @@
 //! Training rows share the frozen hash and PLBP4 slot layout across both backends.
 pub(crate) mod disk;
-use crate::{packed_arena::PackedArena, packed_index::PackedIndex};
+use crate::{packed_arena::{PackedArena, PAGE_CELLS}, packed_index::PackedIndex};
 use blueprint::store::Store as NativeStore;
 pub use blueprint::store::{infoset_key, Slot, REGRET_FLOOR};
 use rayon::prelude::*;
@@ -376,8 +376,30 @@ impl Store {
         rows.par_sort_unstable_by_key(|r| r.1.offset);
         rows
     }
-    /// Return false when restoring the same packed key more than once.
-    pub(crate) fn restore_row(&self, key: u64, slot: Slot) -> bool {
+    /// Restore one index block into a private checkpoint destination. A failed
+    /// restore discards the store, including any unpublished entries.
+    pub(crate) fn restore_checkpoint_rows(
+        &mut self,
+        rows: impl IndexedParallelIterator<Item = std::io::Result<(u64, Slot)>>,
+    ) -> std::io::Result<()> {
+        let count = rows.len();
+        rows.try_for_each(|row| {
+            let (key, slot) = row?;
+            if !self.restore_row(key, slot) {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "duplicate V7 checkpoint key",
+                ));
+            }
+            Ok(())
+        })?;
+        if let Backend::Packed(s) = &mut self.0 {
+            *s.rows.get_mut() += count as u64;
+        }
+        Ok(())
+    }
+
+    fn restore_row(&self, key: u64, slot: Slot) -> bool {
         match &self.0 {
             Backend::Disk(s) => s.get_or_insert(key, || slot).1,
             Backend::Native(s) => {
@@ -387,7 +409,6 @@ impl Store {
             Backend::Packed(s) => {
                 let mut inserted = false;
                 s.index.get_or_insert_with(key, || {
-                    s.rows.fetch_add(1, Relaxed);
                     inserted = true;
                     Some(slot)
                 });
@@ -395,6 +416,26 @@ impl Store {
             }
         }
     }
+
+    /// PLBP4 blocks start at page boundaries. Decode each page locally so the
+    /// private packed loader needs no second block-sized value buffer.
+    pub(crate) fn restore_packed_bytes(&mut self, start: usize, bytes: &[u8]) {
+        let Backend::Packed(s) = &mut self.0 else { unreachable!() };
+        assert_eq!(start % PAGE_CELLS, 0);
+        assert_eq!(bytes.len() % 4, 0);
+        let len = bytes.len() / 4;
+        assert!(start <= s.capacity && len <= s.capacity - start);
+        bytes.par_chunks(PAGE_CELLS * 4).enumerate().for_each(|(i, page)| {
+            let mut cells = [0; PAGE_CELLS];
+            for (value, bytes) in cells.iter_mut().zip(page.chunks_exact(4)) {
+                *value = i32::from_le_bytes(bytes.try_into().unwrap());
+            }
+            s.cells.restore_page(start + i * PAGE_CELLS, &cells[..page.len() / 4]);
+        });
+        let used = s.used.get_mut();
+        *used = (*used).max((start + len) as u64);
+    }
+
     pub fn set_arena_prefix(&self, start: usize, values: &[i32]) {
         match &self.0 {
             Backend::Native(s) => s.set_arena_prefix(start, values),
@@ -406,18 +447,57 @@ impl Store {
             }
             Backend::Packed(s) => {
                 assert!(start <= s.capacity && values.len() <= s.capacity - start);
-                values
-                    .par_chunks(4096)
-                    .enumerate()
-                    .for_each(|(part, vals)| {
-                        let base = start + part * 4096;
-                        for (i, &v) in vals.iter().enumerate() {
-                            s.cells.store(base + i, v);
-                        }
-                    });
+                let head = (start.next_multiple_of(PAGE_CELLS) - start).min(values.len());
+                if head != 0 {
+                    s.cells.restore_page(start, &values[..head]);
+                }
+                values[head..].par_chunks(PAGE_CELLS).enumerate().for_each(|(i, page)| {
+                    s.cells.restore_page(start + head + i * PAGE_CELLS, page);
+                });
                 s.used.fetch_max((start + values.len()) as u64, Relaxed);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod restore_tests {
+    use super::*;
+
+    #[test]
+    fn packed_byte_blocks_keep_offsets_and_remain_writable_after_restore() {
+        let mut store = Store::with_packed_index(2 * PAGE_CELLS + 3, 16);
+        let mut block = vec![0; 4 * PAGE_CELLS];
+        let empty = store.allocated_arena_bytes();
+        store.restore_packed_bytes(0, &block);
+        assert_eq!(store.allocated_arena_bytes(), empty);
+        block[..4].copy_from_slice(&i32::MIN.to_le_bytes());
+        block[4 * (PAGE_CELLS - 1)..].copy_from_slice(&127i32.to_le_bytes());
+        store.restore_packed_bytes(PAGE_CELLS, &block);
+        store.restore_packed_bytes(2 * PAGE_CELLS, &block[..12]);
+        assert_eq!(store.used_slots(), (2 * PAGE_CELLS + 3) as u64);
+        let cells = store.raw(PAGE_CELLS as u64, PAGE_CELLS + 3);
+        assert_eq!(cells.at(0).fetch_add(-1, Relaxed), i32::MIN);
+        assert_eq!(cells.at(0).load(Relaxed), i32::MAX);
+        assert_eq!(cells.at(PAGE_CELLS - 1).fetch_add(1, Relaxed), 127);
+        assert_eq!(cells.at(PAGE_CELLS - 1).load(Relaxed), 128);
+        assert_eq!(cells.at(PAGE_CELLS).load(Relaxed), i32::MIN);
+        block.fill(0);
+        store.restore_packed_bytes(PAGE_CELLS, &block);
+        assert!(store.raw(0, 2 * PAGE_CELLS).iter().all(|c| c.load(Relaxed) == 0));
+        assert_eq!(store.raw((2 * PAGE_CELLS) as u64, 1).at(0).load(Relaxed), i32::MIN);
+        assert_eq!(store.used_slots(), (2 * PAGE_CELLS + 3) as u64);
+    }
+
+    #[test]
+    fn incomplete_packed_checkpoint_block_never_updates_the_row_count() {
+        let mut store = Store::with_packed_index(32, 16);
+        let slot = Slot { offset: 0, n_actions: 1, with_avg: false };
+        store.restore_checkpoint_rows([Ok((7, slot)), Ok((11, slot))].into_par_iter()).unwrap();
+        assert_eq!(store.infosets(), 2);
+        let duplicate = [Ok((13, slot)), Ok((11, slot))].into_par_iter();
+        assert!(store.restore_checkpoint_rows(duplicate).is_err());
+        assert_eq!(store.infosets(), 2);
     }
 }
 

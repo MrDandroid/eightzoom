@@ -18,9 +18,22 @@ const FIRST_EXCEPTION: u64 = 2;
 const INLINE: u64 = 1 << 63;
 const EXCEPTION_LISTS: usize = 64;
 
+// The first two cache lines each hold five complete slots and one
+// extra upper word. The last line borrows those words for slots 14 and 15.
+#[repr(C, align(64))]
+struct Block {
+    tags0: [AtomicU64; 5],
+    upper0: [AtomicU32; 6],
+    tags1: [AtomicU64; 5],
+    upper1: [AtomicU32; 6],
+    tags2: [AtomicU64; 6],
+    upper2: [AtomicU32; 4],
+}
+const _: () = assert!(std::mem::size_of::<Block>() == 192);
+
 pub struct PackedIndex {
-    tags: Box<[AtomicU64]>,
-    upper: Box<[AtomicU32]>,
+    words: Box<[AtomicU64]>,
+    capacity: usize,
     prefix_bits: u32,
     suffix_mask: u64,
     exceptions: [RwLock<Vec<(u64, Slot)>>; EXCEPTION_LISTS],
@@ -46,13 +59,15 @@ impl PackedIndex {
         // Roughly 4096+ consecutive slots per prefix keeps boundary crossings
         // uncommon. 18 prefix bits allow the full native 46-bit arena offset.
         let prefix_bits = capacity.ilog2().saturating_sub(12).min(18);
-        // SAFETY: all-zero bit patterns are valid atomic integers. Zeroed heap
-        // allocation lets the OS commit physical pages as they are touched.
-        let tags = unsafe { Box::<[AtomicU64]>::new_zeroed_slice(capacity).assume_init() };
-        let upper = unsafe { Box::<[AtomicU32]>::new_zeroed_slice(capacity).assume_init() };
+        // Keep the allocation naturally aligned so the system allocator can
+        // use calloc for large sparse tables. Allow up to 7 words of alignment
+        // padding rather than requesting an over-aligned, eagerly zeroed heap.
+        let len = capacity.div_ceil(16).checked_mul(24).unwrap() + 7;
+        // SAFETY: all-zero bit patterns are valid atomic integers.
+        let words = unsafe { Box::<[AtomicU64]>::new_zeroed_slice(len).assume_init() };
         Self {
-            tags,
-            upper,
+            words,
+            capacity,
             prefix_bits,
             suffix_mask: u64::MAX >> (prefix_bits + 1),
             exceptions: std::array::from_fn(|_| RwLock::new(Vec::new())),
@@ -60,13 +75,31 @@ impl PackedIndex {
     }
 
     pub fn capacity(&self) -> usize {
-        self.tags.len()
+        self.capacity
+    }
+
+    #[inline]
+    fn fields(&self, pos: usize) -> (&AtomicU64, &AtomicU32) {
+        debug_assert!(pos < self.capacity);
+        // SAFETY: Block contains only naturally aligned atomic integers.
+        // The allocation is zero-initialized and subsequently accessed only
+        // through these fixed, disjoint fields, never as overlapping u64s.
+        let (_, blocks, _) = unsafe { self.words.align_to::<Block>() };
+        let block = &blocks[pos / 16];
+        let i = pos % 16;
+        match i {
+            0..=4 => (&block.tags0[i], &block.upper0[i]),
+            5..=9 => (&block.tags1[i - 5], &block.upper1[i - 5]),
+            10..=13 => (&block.tags2[i - 10], &block.upper2[i - 10]),
+            14 => (&block.tags2[4], &block.upper0[5]),
+            _ => (&block.tags2[5], &block.upper1[5]),
+        }
     }
 
     /// Owned index bytes including overflow capacity. This is not process RSS.
     pub fn allocated_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
-            + self.capacity() * 12
+            + std::mem::size_of_val(&*self.words)
             + self
                 .exceptions
                 .iter()
@@ -88,10 +121,10 @@ impl PackedIndex {
     }
 
     #[inline]
-    fn read_tag(&self, pos: usize) -> u64 {
+    fn read_tag(word: &AtomicU64) -> u64 {
         let mut spins = 0;
         loop {
-            let tag = self.tags[pos].load(Acquire);
+            let tag = word.load(Acquire);
             if tag != WRITING {
                 return tag;
             }
@@ -107,9 +140,9 @@ impl PackedIndex {
     }
 
     #[inline]
-    fn unpack_inline(&self, pos: usize, tag: u64) -> Slot {
+    fn unpack_inline(&self, upper: &AtomicU32, tag: u64) -> Slot {
         let suffix_bits = 63 - self.prefix_bits;
-        let bits = u128::from(tag & !INLINE) | (u128::from(self.upper[pos].load(Relaxed)) << 63);
+        let bits = u128::from(tag & !INLINE) | (u128::from(upper.load(Relaxed)) << 63);
         Slot {
             offset: ((bits >> suffix_bits) as u64) & ((1u64 << (28 + self.prefix_bits)) - 1),
             n_actions: (((bits >> 91) & 7) + 1) as u8,
@@ -123,13 +156,20 @@ impl PackedIndex {
     }
 
     #[inline]
-    fn matching(&self, pos: usize, tag: u64, key: u64, native: bool) -> Option<Slot> {
+    fn matching(
+        &self,
+        pos: usize,
+        upper: &AtomicU32,
+        tag: u64,
+        key: u64,
+        native: bool,
+    ) -> Option<Slot> {
         if tag & INLINE == 0 {
             let (stored, slot) = self.exception(pos, tag);
             return (key == stored).then_some(slot);
         }
         if key & 1 != 0 && native && (tag & self.suffix_mask) == ((key >> 1) & self.suffix_mask) {
-            return Some(self.unpack_inline(pos, tag));
+            return Some(self.unpack_inline(upper, tag));
         }
         None
     }
@@ -149,11 +189,12 @@ impl PackedIndex {
         }
         let (mut pos, region) = self.location(key);
         for _ in 0..self.capacity() {
-            let tag = self.read_tag(pos);
+            let (word, upper) = self.fields(pos);
+            let tag = Self::read_tag(word);
             if tag == EMPTY {
                 return None;
             }
-            if let Some(s) = self.matching(pos, tag, key, region.contains(&pos)) {
+            if let Some(s) = self.matching(pos, upper, tag, key, region.contains(&pos)) {
                 return Some(s);
             }
             pos = self.next(pos);
@@ -162,7 +203,9 @@ impl PackedIndex {
     }
 
     pub fn entry_at(&self, pos: usize) -> Option<(u64, Slot)> {
-        let tag = self.read_tag(pos);
+        assert!(pos < self.capacity);
+        let (word, upper) = self.fields(pos);
+        let tag = Self::read_tag(word);
         if tag == EMPTY {
             return None;
         }
@@ -172,12 +215,12 @@ impl PackedIndex {
         let prefix = ((pos as u128) << self.prefix_bits) / self.capacity() as u128;
         let key =
             ((prefix << (64 - self.prefix_bits)) as u64) | ((tag & self.suffix_mask) << 1) | 1;
-        Some((key, self.unpack_inline(pos, tag)))
+        Some((key, self.unpack_inline(upper, tag)))
     }
 
     /// Ordinary inserts publish both parts with one release store. The rare
     /// overflow descriptor names a stable, append-only entry in a striped list.
-    fn encode(&self, pos: usize, key: u64, slot: Slot, native: bool) -> u64 {
+    fn encode(&self, pos: usize, upper: &AtomicU32, key: u64, slot: Slot, native: bool) -> u64 {
         if native
             && key & 1 != 0
             && (1..=8).contains(&slot.n_actions)
@@ -188,7 +231,7 @@ impl PackedIndex {
                 | (u128::from(slot.offset) << suffix_bits)
                 | (u128::from(slot.n_actions - 1) << 91)
                 | (u128::from(slot.with_avg) << 94);
-            self.upper[pos].store((bits >> 63) as u32, Relaxed);
+            upper.store((bits >> 63) as u32, Relaxed);
             return (bits as u64) | INLINE;
         }
         let mut list = self.exceptions[pos % EXCEPTION_LISTS].write().unwrap();
@@ -205,24 +248,25 @@ impl PackedIndex {
         assert_ne!(key, 0, "zero is not an infoset key");
         let (mut pos, region) = self.location(key);
         for _ in 0..self.capacity() {
+            let (word, upper) = self.fields(pos);
             let tag = loop {
-                let tag = self.read_tag(pos);
+                let tag = Self::read_tag(word);
                 if tag != EMPTY {
                     break tag;
                 }
                 // No thread can skip WRITING, so two simultaneous inserts of
                 // the same key cannot reserve separate slots after a CAS race.
-                if self.tags[pos]
+                if word
                     .compare_exchange(EMPTY, WRITING, Acquire, Relaxed)
                     .is_ok()
                 {
-                    let reserved = Reservation(&self.tags[pos]);
+                    let reserved = Reservation(word);
                     let slot = allocate()?;
-                    reserved.publish(self.encode(pos, key, slot, region.contains(&pos)));
+                    reserved.publish(self.encode(pos, upper, key, slot, region.contains(&pos)));
                     return Some(slot);
                 }
             };
-            if let Some(s) = self.matching(pos, tag, key, region.contains(&pos)) {
+            if let Some(s) = self.matching(pos, upper, tag, key, region.contains(&pos)) {
                 return Some(s);
             }
             pos = self.next(pos);
@@ -248,6 +292,50 @@ mod tests {
     }
     fn key(i: usize) -> u64 {
         (i as u64).wrapping_mul(0x9e3779b97f4a7c15).rotate_left(31) | 1
+    }
+
+    #[test]
+    fn fourteen_field_pairs_share_a_cache_line_per_block() {
+        let ix = PackedIndex::new(48);
+        for start in [0, 16, 32] {
+            let local = (start..start + 16)
+                .filter(|&pos| {
+                    let (tag, upper) = ix.fields(pos);
+                    std::ptr::from_ref(tag).addr() / 64 == std::ptr::from_ref(upper).addr() / 64
+                })
+                .count();
+            assert_eq!(local, 14);
+        }
+    }
+
+    #[test]
+    fn partial_blocks_do_not_change_logical_capacity_or_probe_wraparound() {
+        for cap in [1, 5, 10, 14, 15, 16, 17, 31, 32, 33] {
+            let ix = PackedIndex::new(cap);
+            assert_eq!(ix.capacity(), cap);
+            let bytes = ix.allocated_bytes() - std::mem::size_of::<PackedIndex>();
+            let data = cap.div_ceil(16) * 192;
+            assert!(
+                (data..=data + 56).contains(&bytes),
+                "capacity {cap}, bytes {bytes}"
+            );
+            // All keys start at the last bucket, then wrap through every field pair.
+            for i in 0..cap {
+                let k = u64::MAX - 2 * i as u64;
+                let s = slot((1 << 28) - 1 - i as u64);
+                assert_eq!(ix.get_or_insert_with(k, || Some(s)), Some(s));
+            }
+            assert_eq!(
+                ix.get_or_insert_with(1, || panic!("padding is not a slot")),
+                None
+            );
+            for i in 0..cap {
+                let k = u64::MAX - 2 * i as u64;
+                let s = slot((1 << 28) - 1 - i as u64);
+                assert_eq!(ix.find(k), Some(s));
+                assert_eq!(ix.entry_at((cap - 1 + i) % cap), Some((k, s)));
+            }
+        }
     }
 
     #[test]

@@ -17,6 +17,8 @@ use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT,
 mod extension;
 mod cpu_budget;
 mod disk_live;
+#[cfg(target_os = "linux")]
+mod linux_numa;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -152,6 +154,12 @@ struct RuntimeStore {
     custom_geometry: bool,
 }
 
+// During restore, all workers repeatedly compete to fault in the same sparse
+// index regions. Limit only that phase on large, opt-in interleaved hosts.
+fn restore_workers(training_threads: usize, interleaved: bool) -> Option<usize> {
+    (interleaved && training_threads >= 64).then_some(16)
+}
+
 impl RuntimeStore {
     fn from_environment(config: &Config) -> Result<Self, String> {
         fn option<T: std::str::FromStr>(name: &str) -> Result<Option<T>, String> {
@@ -214,7 +222,16 @@ impl RuntimeStore {
         match committed {
             // Training must respect the operator's selection, even on restart. A read-only
             // policy export can still size its store from the saved payload.
-            Some(path) if self.packed => io::load_packed(path, self.arena_slots, self.max_infosets, true),
+            Some(path) if self.packed => {
+                let load = || io::load_packed(path, self.arena_slots, self.max_infosets, true);
+                let interleaved = cfg!(target_os = "linux")
+                    && std::env::var_os("ZOOM8_NUMA_INTERLEAVE").as_deref() == Some(std::ffi::OsStr::new("1"));
+                match restore_workers(self.threads, interleaved) {
+                    Some(n) => rayon::ThreadPoolBuilder::new().num_threads(n).build()
+                        .map_err(std::io::Error::other)?.install(load),
+                    None => load(),
+                }
+            }
             Some(path) if self.custom_geometry => io::load_with_fixed_geometry(path, self.arena_slots, self.max_infosets),
             Some(path) => io::load(path, self.arena_slots, self.max_infosets),
             None if self.packed => Ok(Store::with_packed_index(self.arena_slots, self.max_infosets)),
@@ -693,6 +710,9 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
     config.validate_training_profile().unwrap();
     let runtime = RuntimeStore::from_environment(&config).unwrap();
+    #[cfg(target_os = "linux")]
+    linux_numa::configure(!disk && config.format == mixed::FORMAT_V7)
+        .expect("cannot configure V7 memory placement");
     let versioned=versioned_profile(&config.format);
     let buckets=if versioned {
         std::env::var_os("ZOOM8_BUCKETS").map(PathBuf::from).unwrap_or_else(||config.buckets.clone())
@@ -1490,6 +1510,17 @@ mod profile_tests {
         cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
         cfg.validate_training_profile().unwrap();
         cfg
+    }
+
+    #[test]
+    fn only_large_interleaved_restores_use_a_bounded_loader() {
+        for n in [1, 5, 10, 20, 40, 63] {
+            assert_eq!(restore_workers(n, true), None);
+        }
+        for n in [64, 80, 112, 224] {
+            assert_eq!(restore_workers(n, false), None);
+            assert_eq!(restore_workers(n, true), Some(16));
+        }
     }
 
     #[test]

@@ -209,14 +209,19 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// The acting player's infoset, or `None` if the store is full and it was never visited.
     #[inline]
-    fn slot(&self, st: &State, hist: &HistKey, ctx: &mut Ctx, n: usize, traverser: usize) -> Option<Slot> {
+    fn slot(&self, st: &State, hist: &HistKey, ctx: &mut Ctx, n: usize, traverser: usize) -> Option<(Slot, bool)> {
         let bucket = ctx.player_bucket(self.bucketer, st.to_act().unwrap(), st.street());
-        self.slot_for_bucket(st, hist, bucket, n, traverser)
+        self.resolve_bucket(st, hist, bucket, n, traverser)
     }
 
     /// Resolve a strategy row using the actor's current visible-card bucket.
     #[inline]
     pub fn slot_for_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize) -> Option<Slot> {
+        self.resolve_bucket(st, hist, bucket, n, traverser).map(|row| row.0)
+    }
+
+    #[inline]
+    fn resolve_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize) -> Option<(Slot, bool)> {
         // Reserve substantial headroom before the inherited Store allocator can race at capacity.
         // The entire in-flight batch is discarded when this flag is set.
         if self.resource_halt.load(Relaxed)
@@ -228,20 +233,25 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         let actor = st.to_act().unwrap();
         let nb = self.bucketer.n_buckets(st.street()) as usize;
         let history=self.bucketer.history_key(st,hist,&self.sizing);
-        let slot=self.observe_strategy_row(st.street(), history, bucket, n, nb)?;
+        let (slot, initial) = self.resolve_row(st.street(), history, bucket, n, nb)?;
         self.capture_updates.observe(history,bucket,slot,actor==traverser);
-        Some(slot)
+        Some((slot, initial))
     }
 
     #[inline]
     pub fn observe_strategy_row(&self, street: Street, history: u64, bucket: u32, actions: usize, buckets: usize) -> Option<Slot> {
+        self.resolve_row(street, history, bucket, actions, buckets).map(|row| row.0)
+    }
+
+    #[inline]
+    fn resolve_row(&self, street: Street, history: u64, bucket: u32, actions: usize, buckets: usize) -> Option<(Slot, bool)> {
         let preflop = street == Street::Preflop;
         if let Some(stats) = &self.street_stats {
             let (slot, inserted) = self.store.try_packed_infoset_status(history, bucket, actions, preflop)?;
             stats.observe(street, slot, inserted);
-            Some(slot)
+            Some((slot, inserted && !self.store.is_disk()))
         } else {
-            self.store.try_infoset(history, bucket, actions, buckets, preflop)
+            self.store.try_infoset(history, bucket, actions, buckets, preflop).map(|slot| (slot, false))
         }
     }
 
@@ -268,7 +278,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
         let mut sigma = [0f32; MAX_ACTIONS];
-        let Some(slot) = self.slot(&st, &hist, ctx, n, p) else {
+        let Some((slot, initial)) = self.slot(&st, &hist, ctx, n, p) else {
             // Store full and infoset never allocated: play uniformly, learn nothing here.
             let a = rng.below(n as u32) as usize;
             let mut s2 = st.clone();
@@ -276,7 +286,14 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             let h2 = self.bucketer.advance_history(&st, hist, &list, a);
             return self.traverse(s2, h2, ctx, p, prune, rng, counts);
         };
-        self.store.strategy(slot, &mut sigma[..n]);
+        // Only the successful reservation owner can take the zero snapshot
+        // immediately before publishing a new resident row. Never reuse this
+        // snapshot for pruning, for an update, or for any subsequent lookup.
+        if initial {
+            sigma[..n].fill(1. / slot.n_actions as f32);
+        } else {
+            self.store.strategy(slot, &mut sigma[..n]);
+        }
 
         if st.to_act() == Some(p) {
             let regrets = self.store.regrets(slot);
@@ -652,6 +669,39 @@ mod public_key_tests {
         fn n_buckets(&self,_:Street)->u32 {1}
         fn history_key(&self,s:&State,h:&HistKey,z:&BetSizing)->u64 {history_key(InformationMode::PublicStateV1,s,h,z)}
     }
+    #[test]
+    fn only_the_publishing_worker_may_use_an_initial_strategy() {
+        let cfg = GameConfig::default();
+        let mut t = Trainer::with_store(cfg.clone(), BetSizing::default(), Schedule::paper(1),
+            &Legacy, Store::with_packed_index(8192, 2048), 11);
+        t.street_stats = Some(crate::street_stats::StreetStats::new(8192, 0, 0));
+        let st = State::new(&cfg);
+        let h = HistKey::new();
+        let who = st.to_act().unwrap();
+        let starts = std::sync::atomic::AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            for _ in 0..20 {
+                scope.spawn(|| {
+                    let mut ctx = t.sample_ctx(&mut Rng::new(11));
+                    let (_, fresh) = t.slot(&st, &h, &mut ctx, 5, who).unwrap();
+                    if fresh { starts.fetch_add(1, Relaxed); }
+                });
+            }
+        });
+        assert_eq!(starts.load(Relaxed), 1);
+        let slot = t.store.lookup(h.key(), 0).unwrap();
+        let mut initial = [0.; 5];
+        t.store.strategy(slot, &mut initial);
+        assert_eq!(initial, [1.0 / 5.0; 5]);
+        t.store.regrets(slot).at(3).store(33, Relaxed);
+        let mut ctx = t.sample_ctx(&mut Rng::new(11));
+        let (again, fresh) = t.slot(&st, &h, &mut ctx, 5, who).unwrap();
+        assert!(!fresh);
+        assert_eq!(again.offset, slot.offset);
+        t.store.strategy(again, &mut initial);
+        assert_eq!(initial, [0., 0., 0., 1., 0.]);
+    }
+
     #[test]
     fn trainer_allocates_at_shared_inference_key() {
         let z=BetSizing::default();let cfg=GameConfig::default();
