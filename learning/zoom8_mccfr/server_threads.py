@@ -10,17 +10,22 @@ import subprocess
 import time
 
 
-def cpu_ids(n):
+def cpu_ids(n, single_socket=False):
+    if not isinstance(single_socket, bool) or (single_socket and n != 112):
+        raise ValueError("single socket placement requires 112 workers")
+    if single_socket:
+        return list(range(56)) + list(range(112, 168))
     if n not in (112, 168, 224):
         raise ValueError("unsupported worker count")
     return [i for i in range(224) if i < 112 or n == 224 or (n == 168 and i % 14 < 7)]
 
 
-def settings(original, run, workers, pre):
+def settings(original, run, workers, pre, parallel=False):
     cpu_ids(workers)
     if not 0 <= pre <= 32:
         raise ValueError("invalid preparation pool")
     return dict(original, ZOOM8_THREADS=str(workers), RAYON_NUM_THREADS=str(workers),
+                ZOOM8_FAST_CLAIMS='1' if parallel else '0',
                 ZOOM8_PRETOUCH_THREADS=str(pre), ZOOM8_STOP_FILE=str(run / 'stop.request'))
 
 
@@ -51,17 +56,23 @@ def main():
     if digest(binary) != profile['binary_sha256'] or digest(config) != profile['config_sha256']:
         raise RuntimeError('release or configuration digest mismatch')
     count = profile['workers']
-    cpus = cpu_ids(count)
+    single_socket = profile.get('single_socket', False)
+    cpus = cpu_ids(count, single_socket)
     if not set(cpus).issubset(os.sched_getaffinity(0)):
         raise RuntimeError('parent process has a restricted CPU mask')
     for i in range(112):
         sibling_path = Path('/sys/devices/system/cpu/cpu%d/topology/thread_siblings_list' % i)
         if sibling_path.read_text().strip() != '%d,%d' % (i, i + 112):
             raise RuntimeError('CPU topology changed')
+        if single_socket:
+            package = sibling_path.with_name('physical_package_id')
+            if int(package.read_text()) != i // 56:
+                raise RuntimeError('CPU socket numbering changed')
     if not shutil.which('zstd'):
         raise RuntimeError('zstd unavailable')
     run = fresh_path(base, args.start or 'thread-profile-preview')
-    env = settings(info['environment'], run, count, profile['preparation_threads'])
+    env = settings(info['environment'], run, count, profile['preparation_threads'],
+                   parallel=profile.get('parallel_claims', False))
     env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
     if (env.get('ZOOM8_NUMA_INTERLEAVE') != '1' or env.get('ZOOM8_CHECKPOINT_ZSTD') != '1'
             or env.get('ZOOM8_INDEX_GUARD_PCT') != '65' or info['ram_guard_gib'] != 64
@@ -70,7 +81,8 @@ def main():
     cmd = ['/usr/bin/taskset', '-c', ','.join(map(str, cpus)), str(binary),
            'train-v7-timed', str(run), str(info['target'])]
     data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'],
-            'preparation_threads': profile['preparation_threads'], 'started': False}
+            'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
+            'parallel_claims': env['ZOOM8_FAST_CLAIMS'] == '1', 'started': False}
     if not args.start:
         print(json.dumps(data))
         return

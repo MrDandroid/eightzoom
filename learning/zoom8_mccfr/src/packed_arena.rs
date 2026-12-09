@@ -258,6 +258,25 @@ impl PackedArena {
             .collect()
     }
 
+    /// Prepare metadata for the requested logical cell range. No cell is
+    /// reserved, and empty pages still have no allocated value buffer.
+    pub(crate) fn prepare_chunks(&self, start: usize, additional: usize) {
+        use rayon::prelude::*;
+        const CELLS: usize = PAGE_CELLS * CHUNK_PAGES;
+        let end = start.saturating_add(additional).min(self.capacity);
+        if start >= end {
+            return;
+        }
+        (start / CELLS..end.div_ceil(CELLS))
+            .into_par_iter()
+            .for_each(|chunk| {
+                if self.chunks[chunk].get().is_none() {
+                    // Use the same stripe as concurrent conditional first writes.
+                    self.page(chunk * CELLS, true).expect("prepared chunk");
+                }
+            });
+    }
+
     fn page(&self, index: usize, create: bool) -> Option<&SharedPage> {
         #[cfg(test)]
         tests::count_page_lookup();
@@ -498,6 +517,83 @@ mod tests {
 
     pub(super) fn count_page_lookup() {
         PAGE_LOOKUPS.with(|n| n.set(n.get() + 1));
+    }
+
+    #[test]
+    fn prepare_chunks_clamps_boundaries_and_leaves_payloads_sparse() {
+        const N: usize = super::PAGE_CELLS * super::CHUNK_PAGES;
+        PackedArena::new(0).prepare_chunks(0, usize::MAX);
+        let arena = PackedArena::new(4 * N + 1);
+        let present = || arena.chunks.iter().map(|c| c.get().is_some()).collect::<Vec<_>>();
+        arena.prepare_chunks(12, 0);
+        arena.prepare_chunks(4 * N + 1, 10);
+        arena.prepare_chunks(usize::MAX, usize::MAX);
+        assert_eq!(present(), [false; 5]);
+        arena.prepare_chunks(N + 7, N - 7);
+        assert_eq!(present(), [false, true, false, false, false]);
+        arena.prepare_chunks(3 * N - 1, 2);
+        assert_eq!(present(), [false, true, true, true, false]);
+        arena.prepare_chunks(4 * N, usize::MAX);
+        assert_eq!(present(), [false, true, true, true, true]);
+        assert_eq!(arena.chunks[4].get().unwrap().len(), 1);
+        for chunk in arena.chunks.iter().filter_map(|c| c.get()) {
+            for page in chunk.iter() {
+                assert_eq!(page.possibly_nonzero.load(Relaxed), 0);
+                assert_eq!(page.values.lock().unwrap().bytes.capacity(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn prepare_chunks_preserves_values_and_conditional_update_results() {
+        const N: usize = super::PAGE_CELLS * super::CHUNK_PAGES;
+        let a = PackedArena::new(2 * N + 3);
+        let b = PackedArena::new(2 * N + 3);
+        a.prepare_chunks(N, N);
+        for arena in [&a, &b] {
+            arena.store(N - 1, -123456);
+            assert_eq!(arena.try_update(N, |_| None), Err(0));
+            assert_eq!(arena.try_update(N, |v| Some(v + 400)), Ok(0));
+            assert!(arena.add_bounded_row(N - 2, &[1, 3, -10, 4], 15, i32::MIN));
+        }
+        a.prepare_chunks(0, 2 * N + 3);
+        let before = a.allocated_bytes();
+        a.prepare_chunks(0, usize::MAX);
+        assert_eq!(a.allocated_bytes(), before);
+        let mut left = vec![0; 2 * N + 3];
+        let mut right = left.clone();
+        a.read_row(0, &mut left);
+        b.read_row(0, &mut right);
+        assert_eq!(left, right);
+    }
+
+    #[test]
+    fn prepare_chunks_races_with_first_writers_without_losing_updates() {
+        const N: usize = super::PAGE_CELLS * super::CHUNK_PAGES;
+        let arena = PackedArena::new(N * 32);
+        let barrier = Barrier::new(17);
+        std::thread::scope(|scope| {
+            for worker in 0..16 {
+                let barrier = &barrier;
+                let arena = &arena;
+                scope.spawn(move || {
+                    barrier.wait();
+                    for i in 0..32 {
+                        if worker % 2 == 0 {
+                            arena.try_update(i * N, |v| Some(v + 1)).unwrap();
+                        } else {
+                            arena.fetch_add(i * N, 1);
+                        }
+                    }
+                });
+            }
+            barrier.wait();
+            arena.prepare_chunks(0, 32 * N);
+        });
+        for i in 0..32 {
+            assert_eq!(arena.load(i * N), 16);
+            assert_eq!(arena.load(i * N + 1), 0);
+        }
     }
 
     #[test]

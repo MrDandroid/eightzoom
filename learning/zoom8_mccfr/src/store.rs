@@ -1,5 +1,7 @@
 //! Training rows share the frozen hash and PLBP4 slot layout across both backends.
 pub(crate) mod disk;
+mod tickets;
+use tickets::Tickets;
 use crate::{packed_arena::{PackedArena, PAGE_CELLS}, packed_index::PackedIndex};
 use blueprint::store::Store as NativeStore;
 pub use blueprint::store::{infoset_key, Slot, REGRET_FLOOR};
@@ -46,6 +48,8 @@ struct PackedStore {
     cells: PackedArena,
     capacity: usize,
     alloc: AllocationCounters,
+    tickets: Option<Tickets>,
+    prepare: bool,
     near_limit: AtomicBool,
     collisions: AtomicU64,
     full: AtomicBool,
@@ -75,6 +79,14 @@ impl PackedStore {
 
     #[inline]
     fn claim(&self, len: u64) -> Option<u64> {
+        match &self.tickets {
+            Some(tickets) => tickets.claim(self, len),
+            None => self.claim_bounded(len),
+        }
+    }
+
+    #[inline]
+    fn claim_bounded(&self, len: u64) -> Option<u64> {
         let counters = &self.alloc;
         let limit = (self.index.capacity() * 17 / 20) as u64;
         // A row is a fixed-size ticket, not a row address. Even racing
@@ -101,6 +113,27 @@ impl PackedStore {
 }
 
 impl Store {
+    /// Install only after all index rows and payloads have been restored.
+    pub fn enable_parallel_claims(&mut self) {
+        let Backend::Packed(s) = &mut self.0 else { panic!("resident packed store required") };
+        assert!(s.tickets.is_none());
+        s.tickets = Some(Tickets::new(s, 1 << 26, 1024));
+    }
+
+    pub fn enable_chunk_preparation(&mut self) {
+        let Backend::Packed(s) = &mut self.0 else { panic!("resident packed store required") };
+        s.prepare = true;
+    }
+
+    #[inline]
+    pub(crate) fn prepare_batch(&self, iterations: u64) {
+        if let Backend::Packed(s) = &self.0 {
+            if s.prepare {
+                s.cells.prepare_chunks(self.used_slots() as usize, iterations.min(65536) as usize * 1024);
+            }
+        }
+    }
+
     #[inline]
     pub(crate) fn past_training_limit(&self, pct: usize) -> bool {
         if let Backend::Packed(s) = &self.0 {
@@ -120,7 +153,7 @@ impl Store {
         admit: impl FnMut(u64) -> std::io::Result<bool>,
     ) -> std::io::Result<bool> {
         match &mut self.0 {
-            Backend::Packed(s) if s.alloc.rows.load(Relaxed) == 0 && s.alloc.used.load(Relaxed) == 0 => {
+            Backend::Packed(s) if s.tickets.is_none() && s.alloc.rows.load(Relaxed) == 0 && s.alloc.used.load(Relaxed) == 0 => {
                 const STRIPE_WORDS: usize = (256 << 20) / size_of::<AtomicU64>();
                 s.index.prefault(pool, STRIPE_WORDS, admit)
             }
@@ -179,6 +212,8 @@ impl Store {
             cells: PackedArena::new(capacity),
             capacity,
             alloc: AllocationCounters::default(),
+            tickets: None,
+            prepare: false,
             near_limit: false.into(),
             collisions: 0.into(),
             full: false.into(),
@@ -384,14 +419,14 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => s.infosets(),
             Backend::Disk(s) => s.rows.load(Relaxed),
-            Backend::Packed(s) => s.alloc.rows.load(Relaxed) as usize,
+            Backend::Packed(s) => s.tickets.as_ref().map_or_else(|| s.alloc.rows.load(Relaxed), |t| t.counts(s).0) as usize,
         }
     }
     pub fn used_slots(&self) -> u64 {
         match &self.0 {
             Backend::Native(s) => s.used_slots(),
             Backend::Disk(s) => s.used.load(Relaxed),
-            Backend::Packed(s) => s.alloc.used.load(Relaxed),
+            Backend::Packed(s) => s.tickets.as_ref().map_or_else(|| s.alloc.used.load(Relaxed), |t| t.counts(s).1),
         }
     }
     pub fn collisions(&self) -> u64 {
@@ -478,6 +513,7 @@ impl Store {
         &mut self,
         rows: impl IndexedParallelIterator<Item = std::io::Result<(u64, Slot)>>,
     ) -> std::io::Result<()> {
+        assert!(!matches!(&self.0, Backend::Packed(s) if s.tickets.is_some()));
         let count = rows.len();
         rows.try_for_each(|row| {
             let (key, slot) = row?;
@@ -518,6 +554,7 @@ impl Store {
     /// private packed loader needs no second block-sized value buffer.
     pub(crate) fn restore_packed_bytes(&mut self, start: usize, bytes: &[u8]) {
         let Backend::Packed(s) = &mut self.0 else { unreachable!() };
+        assert!(s.tickets.is_none());
         assert_eq!(start % PAGE_CELLS, 0);
         assert_eq!(bytes.len() % 4, 0);
         let len = bytes.len() / 4;
@@ -545,6 +582,7 @@ impl Store {
             }
             Backend::Packed(s) => {
                 assert!(start <= s.capacity && values.len() <= s.capacity - start);
+                assert!(s.tickets.is_none());
                 let head = (start.next_multiple_of(PAGE_CELLS) - start).min(values.len());
                 if head != 0 {
                     s.cells.restore_page(start, &values[..head]);

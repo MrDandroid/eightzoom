@@ -3,6 +3,17 @@ use std::io;
 
 const GIB: u64 = 1 << 30;
 
+pub(super) fn tuning(value: Option<&str>) -> io::Result<bool> {
+    match value {
+        None | Some("0") => Ok(false),
+        Some("1") => Ok(true),
+        _ => Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "ZOOM8_FAST_CLAIMS must be 0 or 1",
+        )),
+    }
+}
+
 fn threads(value: Option<&str>) -> io::Result<usize> {
     value
         .unwrap_or("0")
@@ -76,6 +87,15 @@ pub(super) fn prefault_fresh_index(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn server_tuning_requires_explicit_switch() {
+        assert_eq!(tuning(None).unwrap(), false);
+        assert_eq!(tuning(Some("0")).unwrap(), false);
+        assert_eq!(tuning(Some("1")).unwrap(), true);
+        assert!(tuning(Some("yes")).is_err());
+    }
+
 
     #[test]
     fn prefault_disabled_unless_explicit_and_bounded() {

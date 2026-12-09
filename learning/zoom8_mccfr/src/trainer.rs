@@ -471,6 +471,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             if t < self.sched.lcfr_until {
                 end = end.min((t / di + 1) * di);
             }
+            self.store.prepare_batch(end - t);
             let seed = self.seed;
             // One independent RNG stream per iteration (rayon may split work arbitrarily, so a
             // per-thread seed would replay identical deals across splits).

@@ -844,6 +844,16 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
                 "reason":"pretouch_guard_or_stop","resumable":false,"checkpoint_written_this_run":false}));
             return;
         }
+        let fast = std::env::var_os("ZOOM8_FAST_CLAIMS");
+        if linux_pretouch::tuning(fast.as_ref().map(|s| s.to_str().unwrap_or("")))
+            .expect("invalid parallel reservation setting")
+        {
+            assert!(long_v7 && tables.cpu_budget.is_none() && runtime.packed,
+                "parallel reservations require the resident V7 training command");
+            store.enable_parallel_claims();
+            store.enable_chunk_preparation();
+            eprintln!("V7 parallel reservations and batch metadata preparation enabled");
+        }
         store
     };
     let mut trainer = Trainer::with_store(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, store, config.seed);

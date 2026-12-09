@@ -22,6 +22,16 @@ class Profile(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.cpu_ids(n)
 
+    def test_measured_socket_zero_placement_uses_both_siblings(self):
+        ids = mod.cpu_ids(112, single_socket=True)
+        self.assertEqual(ids, list(range(56)) + list(range(112, 168)))
+        self.assertEqual(mod.cpu_ids(112), list(range(112)))
+        for other in (56, 168, 224):
+            with self.assertRaises(ValueError):
+                mod.cpu_ids(other, single_socket=True)
+        with self.assertRaises(ValueError):
+            mod.cpu_ids(112, single_socket='false')
+
     def test_environment_is_consistent_and_preserves_guards(self):
         with tempfile.TemporaryDirectory() as path:
             run = Path(path)
@@ -40,6 +50,11 @@ class Profile(unittest.TestCase):
             for threads in (-1, 33):
                 with self.assertRaises(ValueError):
                     mod.settings(baseline, run, 224, threads)
+
+    def test_throughput_switches_follow_the_selected_release(self):
+        env = mod.settings({}, Path('scratch'), 112, 8, parallel=True)
+        self.assertEqual(env['ZOOM8_FAST_CLAIMS'], '1')
+        self.assertEqual(mod.settings({}, Path('scratch'), 112, 8)['ZOOM8_FAST_CLAIMS'], '0')
 
     def test_existing_runs_never_reused_for_fresh_launch(self):
         with tempfile.TemporaryDirectory() as path:
