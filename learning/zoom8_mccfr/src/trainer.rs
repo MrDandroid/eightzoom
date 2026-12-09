@@ -296,6 +296,9 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         let preflop = street == Street::Preflop;
         if let Some(stats) = &self.street_stats {
             let (slot, inserted) = self.store.try_packed_infoset_status(history, bucket, actions, preflop)?;
+            if !inserted && totals.is_some() {
+                self.store.prefetch_row(slot);
+            }
             if let Some(c) = totals { stats.observe_local(c, slot, inserted); }
             else { stats.observe(street, slot, inserted); }
             Some((slot, inserted && !self.store.is_disk()))
@@ -529,14 +532,16 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             // Per-split scratch lives on the worker stack, including nested Rayon
             // work. Local counters are never shared across sockets mid-traversal.
             let compute = || {
-                self.store.prepare_batch(end - t);
-                (t..end).into_par_iter()
+                let window = self.store.prepare_batch(end - t);
+                let counts = (t..end).into_par_iter()
                 .fold(IterationCounts::default, |mut local, it| {
                     let mut rng = Rng::new(seed ^ it.wrapping_mul(0xD1B5_4A32_D192_ED03));
                     self.iteration_into(it, &mut rng, &mut local);
                     local
                 })
-                .reduce(IterationCounts::default, IterationCounts::merge)
+                .reduce(IterationCounts::default, IterationCounts::merge);
+                self.store.finish_batch(window);
+                counts
             };
             let totals = match &self.worker_choice {
                 Some(p) => {

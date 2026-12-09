@@ -126,11 +126,35 @@ impl Store {
     }
 
     #[inline]
-    pub(crate) fn prepare_batch(&self, iterations: u64) {
+    pub(crate) fn prepare_batch(&self, iterations: u64) -> Option<(usize, usize)> {
         if let Backend::Packed(s) = &self.0 {
             if s.prepare {
-                s.cells.prepare_chunks(self.used_slots() as usize, iterations.min(65536) as usize * 1024);
+                let start = self.used_slots() as usize;
+                let cells = iterations.min(65536) as usize * 1024;
+                s.cells.prepare_chunks(start, cells);
+                // Reusable, bounded append window. Includes its own stripe locks
+                // in allocated_arena_bytes; never grows with the live table.
+                // Small jobs keep the sparse path and its original memory budget.
+                if iterations >= 256 {
+                    let reserve = cells.min(24 * 1024 * 1024);
+                    s.cells.prepare_payloads(start, reserve);
+                    return Some((start, start.saturating_add(reserve)));
+                }
             }
+        }
+        None
+    }
+
+    pub(crate) fn finish_batch(&self, window: Option<(usize, usize)>) {
+        if let (Some((start, end)), Backend::Packed(s)) = (window, &self.0) {
+            s.cells.finish_payloads(start, end);
+        }
+    }
+
+    #[inline]
+    pub(crate) fn prefetch_row(&self, slot: Slot) {
+        if let Backend::Packed(s) = &self.0 {
+            s.cells.prefetch_directory(slot.offset as usize);
         }
     }
 
