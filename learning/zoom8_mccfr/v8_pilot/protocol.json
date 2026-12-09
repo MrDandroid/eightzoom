@@ -1,0 +1,40 @@
+{
+  "version": "v8-pilot-1",
+  "base": "d06cf451d1c75ca00e64aabd8f6b0fb9b8d85b83",
+  "checkpoint": "c11e475b3f0f99e0d3cd9437c2028460fff128b857cd80afd8d99609e1666695",
+  "label": "Positive regrets normalized, not an exported average. No positive mass => uniform baseline, excluded from supervised rows.",
+  "split": "mix(V7 semantic public route ^ 0x8008beef) % 10: 0-1 hidden, 2 dev, rest train. One distinct known post decision per independently generated deal, deduplicate by infoset. No raw key feature.",
+  "data_domains": [
+    810701,
+    810702,
+    810703
+  ],
+  "max_deals_per_split": 2000000,
+  "row_targets": [
+    50000,
+    5000,
+    5000
+  ],
+  "worlds": [
+    12,
+    24,
+    192
+  ],
+  "value": "Paired incremental BB, unseen cards uniform without replacement, observed public path forced, fixed synthetic continuation mixture. Same families as league. No equilibrium or human labels.",
+  "net": "448-96-64-16 ReLU, seed 811, AdamW 20 epochs, best dev soft CE + masked squared EV error scaled by 100 BB. One history-free control with identical fit. Only policy head chooses actions.",
+  "diagnostics": "Paired disjoint route-conflict pairs within street, actor, action count, facing, made category. Different unique most likely targets with >=0.5 probability. Compare both-correct vs history-free. Conditional EV MAE and cross entropy vs training means by street, action count, facing. Report per street.",
+  "league_seed": 810709,
+  "clusters": 16384,
+  "arms": [
+    "native",
+    "hide known test -> uniform",
+    "hide known test -> net",
+    "hidden and natural misses -> net",
+    "only natural misses -> net"
+  ],
+  "decision": {
+    "pass": "All integrity checks. >=1000 held out inc >=50 per street. Both prediction metrics better than train priors. >=100 conflict pairs with more correct pairs than history-free. Paired marginal 95% lower limits >0 for 2-1 and 4-0 and >-3 for 2-0 BB/100. For 4-0 at least two fields positive, no field clearly negative. For 2-1 and 4-0 lower CVaR10 delta limit >=-0.5 BB per hand.",
+    "fail": "Confirmed implementation error or clear loss (upper limit <0 for 2-1 or 4-0 or upper tail delta <-0.5 for either) or both hidden prediction metrics fail to beat priors with sufficient rows.",
+    "else": "INCONCLUSIVE. No automatic scale-up or development."
+  }
+}
