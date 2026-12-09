@@ -10,6 +10,28 @@ spec.loader.exec_module(mod)
 
 
 class Profile(unittest.TestCase):
+    def test_only_full_host_can_probe_both_pools(self):
+        self.assertEqual(mod.settings({}, Path('t'), 224, 8, adaptive=True)['ZOOM8_AUTO_SOCKET'], '1')
+        self.assertEqual(mod.settings({}, Path('t'), 224, 8)['ZOOM8_AUTO_SOCKET'], '0')
+        for v in ('0', 1, None):
+            with self.assertRaises(ValueError):
+                mod.settings({}, Path('t'), 224, 8, adaptive=v)
+        for n in (112, 168):
+            with self.assertRaises(ValueError):
+                mod.settings({}, Path('t'), n, 8, adaptive=True)
+
+    def test_request_grouping_is_opt_in_and_requires_fast_claims(self):
+        run = Path('t')
+        inherited = {'ZOOM8_COMBINE_CLAIMS': '1', 'ZOOM8_AUTO_SOCKET': '1'}
+        env = mod.settings(inherited, run, 224, 8)
+        self.assertEqual((env['ZOOM8_COMBINE_CLAIMS'], env['ZOOM8_AUTO_SOCKET']), ('0', '0'))
+        env = mod.settings({}, run, 224, 8, parallel=True, combine=True)
+        self.assertEqual(env['ZOOM8_COMBINE_CLAIMS'], '1')
+        with self.assertRaises(ValueError):
+            mod.settings({}, run, 224, 8, combine=True)
+        with self.assertRaises(ValueError):
+            mod.settings({}, run, 224, 8, parallel=True, combine='1')
+
     def test_cpu_sets(self):
         for count in (112, 168, 224):
             ids = mod.cpu_ids(count)

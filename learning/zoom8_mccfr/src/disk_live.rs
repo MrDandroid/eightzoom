@@ -63,6 +63,11 @@ pub(super) fn stop_reason(run: &Path, save: u64, growth: u64) -> Option<&'static
     }
 }
 
+pub(super) fn can_validate_ranges(run: &Path, bytes: u64) -> io::Result<bool> {
+    let (ram, _) = resources(run)?;
+    Ok(ram > RAM_FLOOR.saturating_add(bytes))
+}
+
 pub(super) fn restore_limit(run: &Path, marker: &Value) -> io::Result<Option<&'static str>> {
     let rows = marker["infosets"].as_u64().ok_or_else(|| io::Error::other("missing row count"))?;
     let slots = marker["slots"].as_u64().ok_or_else(|| io::Error::other("missing slot count"))?;

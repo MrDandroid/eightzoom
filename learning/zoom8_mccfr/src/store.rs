@@ -320,6 +320,13 @@ impl Store {
         if let Backend::Native(s) = &self.0 {
             return s.strategy(slot, out);
         }
+        self.strategy_with_positive(slot, out);
+    }
+
+    /// The recording pass needs both weights and the presence of positive
+    /// regret. Derive them from the same row read, including the uniform case.
+    #[inline]
+    pub(crate) fn strategy_with_positive(&self, slot: Slot, out: &mut [f32]) -> bool {
         let mut sum = 0.;
         if let Backend::Packed(s) = &self.0 {
             let len = out.len().min(usize::from(slot.n_actions));
@@ -343,12 +350,27 @@ impl Store {
         } else {
             out.fill(1. / slot.n_actions as f32);
         }
+        sum > 0.
     }
     pub fn average(&self, slot: Slot, out: &mut [f32]) {
         if let Backend::Native(s) = &self.0 {
             return s.average(slot, out);
         }
         if slot.with_avg {
+            if let Backend::Packed(s) = &self.0 {
+                let n = usize::from(slot.n_actions);
+                let start = usize::try_from(slot.offset).expect("offset exceeds address space");
+                let mut row = [0; 8];
+                s.cells.read_row(start + n, &mut row[..n]);
+                let sum: i64 = row[..n].iter().map(|&v| i64::from(v)).sum();
+                if sum > 0 {
+                    for (w, &v) in out.iter_mut().zip(&row[..n]) {
+                        *w = v as f32 / sum as f32;
+                    }
+                    return;
+                }
+                return self.strategy(slot, out);
+            }
             let cells = self.avg(slot);
             let sum: i64 = cells.iter().map(|c| i64::from(c.load(Relaxed))).sum();
             if sum > 0 {
@@ -383,6 +405,12 @@ impl Store {
             return s.bump_avg(slot, action);
         }
         let cell = self.avg(slot).at(action);
+        if let Cell::Packed(arena, index) = cell {
+            // A bounded +1 saturates exactly at MAX. Keep the check and
+            // increment under the same guard even for the first write.
+            arena.add_bounded_row(index, &[1], 1, i32::MIN);
+            return;
+        }
         if cell.load(Relaxed) < i32::MAX {
             cell.fetch_add(1, Relaxed);
         }
@@ -390,6 +418,9 @@ impl Store {
     pub fn discount(&self, d: f64) {
         if let Backend::Native(s) = &self.0 {
             return s.discount(d);
+        }
+        if let Backend::Packed(s) = &self.0 {
+            return s.cells.discount_prefix(self.used_slots() as usize, d);
         }
         self.raw(0, self.used_slots() as usize)
             .par_iter()

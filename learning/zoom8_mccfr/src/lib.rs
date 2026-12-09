@@ -37,3 +37,5 @@ pub const AVAILABLE_RAM_FLOOR_BYTES: u64 =
 pub mod public_state;
 pub mod mixed;
 
+
+mod worker_choice;

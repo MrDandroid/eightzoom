@@ -98,6 +98,32 @@ fn bind_current(id: usize) -> io::Result<()> {
     Ok(())
 }
 
+/// The server launcher checks the topology first. Recheck here so the
+/// opt-in flag cannot silently bind a different machine to the wrong CPUs.
+pub(super) fn local_pool() -> io::Result<rayon::ThreadPool> {
+    let allowed = allowed_cpus()?;
+    let mut ids = Vec::new();
+    let mut sockets = std::collections::BTreeMap::new();
+    for id in &allowed {
+        let name = format!("/sys/devices/system/cpu/cpu{id}/topology/physical_package_id");
+        let package = std::fs::read_to_string(name)?.trim().parse::<usize>().map_err(io::Error::other)?;
+        sockets.entry(package).or_insert_with(Vec::new).push(*id);
+    }
+    if sockets.len() != 2 || sockets.values().any(|v| v.len() * 2 != allowed.len()) {
+        return Err(io::Error::other("worker comparison needs two equally populated sockets"));
+    }
+    ids.extend_from_slice(sockets.first_key_value().unwrap().1);
+    let plan = ids.clone();
+    let pool = rayon::ThreadPoolBuilder::new().num_threads(ids.len()).start_handler(move |i| {
+        if let Err(e) = bind_current(plan[i]) { eprintln!("Socket worker {i} failed: {e}"); }
+    }).build().map_err(io::Error::other)?;
+    for (i, mask) in pool.broadcast(|ctx| (ctx.index(), allowed_cpus())) {
+        if mask? != [ids[i]] { return Err(io::Error::other("local worker placement mismatch")); }
+    }
+    eprintln!("Verified local pool of {} V7 workers", ids.len());
+    Ok(pool)
+}
+
 pub(super) fn initialize_workers(workers: usize, resident: bool) -> io::Result<()> {
     let pool = rayon::ThreadPoolBuilder::new().num_threads(workers);
     let setting = std::env::var_os("ZOOM8_PIN_WORKERS");

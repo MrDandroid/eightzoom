@@ -20,13 +20,19 @@ def cpu_ids(n, single_socket=False):
     return [i for i in range(224) if i < 112 or n == 224 or (n == 168 and i % 14 < 7)]
 
 
-def settings(original, run, workers, pre, parallel=False, ledger=False):
+def settings(original, run, workers, pre, parallel=False, ledger=False, adaptive=False, combine=False):
     cpu_ids(workers)
+    if not isinstance(adaptive, bool) or (adaptive and workers != 224):
+        raise ValueError("automatic socket comparison requires the full host")
+    if not isinstance(combine, bool) or (combine and not parallel):
+        raise ValueError("combined reservations require parallel claims")
     if not isinstance(ledger, bool):
         raise ValueError("ledger option must be boolean")
     if not 0 <= pre <= 32:
         raise ValueError("invalid preparation pool")
     return dict(original, ZOOM8_THREADS=str(workers), RAYON_NUM_THREADS=str(workers),
+                ZOOM8_COMBINE_CLAIMS='1' if combine else '0',
+                ZOOM8_AUTO_SOCKET='1' if adaptive else '0',
                 ZOOM8_PARALLEL_LEDGER='1' if ledger else '0',
                 ZOOM8_FAST_CLAIMS='1' if parallel else '0',
                 ZOOM8_PRETOUCH_THREADS=str(pre), ZOOM8_STOP_FILE=str(run / 'stop.request'))
@@ -61,13 +67,16 @@ def main():
     count = profile['workers']
     single_socket = profile.get('single_socket', False)
     cpus = cpu_ids(count, single_socket)
+    adaptive = profile.get('auto_socket', False)
+    if adaptive and not profile['pin']:
+        raise ValueError("automatic socket comparison needs pinned workers")
     if not set(cpus).issubset(os.sched_getaffinity(0)):
         raise RuntimeError('parent process has a restricted CPU mask')
     for i in range(112):
         sibling_path = Path('/sys/devices/system/cpu/cpu%d/topology/thread_siblings_list' % i)
         if sibling_path.read_text().strip() != '%d,%d' % (i, i + 112):
             raise RuntimeError('CPU topology changed')
-        if single_socket:
+        if single_socket or adaptive:
             package = sibling_path.with_name('physical_package_id')
             if int(package.read_text()) != i // 56:
                 raise RuntimeError('CPU socket numbering changed')
@@ -75,7 +84,8 @@ def main():
         raise RuntimeError('zstd unavailable')
     run = fresh_path(base, args.start or 'thread-profile-preview')
     env = settings(info['environment'], run, count, profile['preparation_threads'],
-                   parallel=profile.get('parallel_claims', False), ledger=profile.get('parallel_ledger', False))
+                   parallel=profile.get('parallel_claims', False), ledger=profile.get('parallel_ledger', False),
+                   adaptive=adaptive, combine=profile.get('combine_claims', False))
     env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
     if (env.get('ZOOM8_NUMA_INTERLEAVE') != '1' or env.get('ZOOM8_CHECKPOINT_ZSTD') != '1'
             or env.get('ZOOM8_INDEX_GUARD_PCT') != '65' or info['ram_guard_gib'] != 64
@@ -84,7 +94,8 @@ def main():
     cmd = ['/usr/bin/taskset', '-c', ','.join(map(str, cpus)), str(binary),
            'train-v7-timed', str(run), str(info['target'])]
     data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'],
-            'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
+            'combine_claims': env['ZOOM8_COMBINE_CLAIMS']=='1',
+            'auto_socket': adaptive, 'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
             'parallel_ledger': env['ZOOM8_PARALLEL_LEDGER'] == '1',
             'parallel_claims': env['ZOOM8_FAST_CLAIMS'] == '1', 'started': False}
     if not args.start:

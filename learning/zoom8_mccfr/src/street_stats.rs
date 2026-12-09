@@ -112,6 +112,32 @@ impl StreetStats {
         cell.load(Relaxed) & mask == 0 && cell.fetch_or(mask, Relaxed) & mask == 0
     }
 
+    // Membership flags remain globally visible. Only numeric totals can wait
+    // until the batch join, where they are consumed by progress and checkpoint I/O.
+    #[inline]
+    pub(crate) fn observe_local(&self, counts: &mut [u64; 4], slot: Slot, inserted: bool) {
+        if inserted {
+            counts[0] += 1;
+        } else {
+            counts[1] += 1;
+            counts[2] += u64::from(self.newly_marked(slot, REPEAT));
+        }
+    }
+
+    #[inline]
+    pub(crate) fn updated_local(&self, counts: &mut [u64; 4], slot: Slot) {
+        counts[3] += u64::from(self.newly_marked(slot, UPDATED));
+    }
+
+    pub(crate) fn publish(&self, totals: [[u64; 4]; 4]) {
+        let lane = &self.lanes[LANE.with(|v| *v)].0;
+        for (row, values) in lane.iter().zip(totals) {
+            for (cell, value) in row.iter().zip(values) {
+                if value != 0 { cell.fetch_add(value, Relaxed); }
+            }
+        }
+    }
+
     pub(crate) fn observe(&self, street: Street, slot: Slot, inserted: bool) {
         let counts = &self.lanes[LANE.with(|v| *v)].0[street.idx()];
         if inserted {

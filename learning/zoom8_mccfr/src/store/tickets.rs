@@ -1,15 +1,111 @@
 //! Monotone row/offset reservations for the resident V7 store.
 //! The public checkpoint contains absolute counts and offsets as before.
 use super::PackedStore;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::{Acquire, Relaxed, Release}};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::{AcqRel, Acquire, Relaxed, Release}};
 use std::sync::OnceLock;
 
 const ONE_ROW: u64 = 1 << 32;
 const MAX_CELLS: u64 = 16;
 const MAX_ROWS: u64 = 1 << 26;
+const LANES: usize = 16;
+const GROUPS: usize = 16;
+const _: () = assert!(LANES <= 32);
+static NEXT_WORKER: AtomicUsize = AtomicUsize::new(0);
+thread_local! { static WORKER: usize = NEXT_WORKER.fetch_add(1, Relaxed); }
 
 #[repr(align(128))]
 struct Cursor(AtomicU64);
+
+// The first caller starts its own reservation immediately. Only requests
+// posted while it is busy join the second reservation. Swapping the mask
+// back to zero elects a fresh leader independently of distributing results.
+// No quorum, allocation of spare offsets, or unbounded drain loop.
+struct Group {
+    pending: Cursor, // high half = cells, low half = occupied lane bits
+    slots: [Cursor; LANES], // 0 idle, 1..=16 requested cells, otherwise reply
+}
+
+impl Group {
+    fn new() -> Self {
+        Self {
+            pending: Cursor(AtomicU64::new(0)),
+            slots: std::array::from_fn(|_| Cursor(AtomicU64::new(0))),
+        }
+    }
+
+    fn claim(&self, tickets: &Tickets, s: &PackedStore, lane: usize, len: u64) -> Option<u64> {
+        let slot = &self.slots[lane].0;
+        // Worker IDs can alias across pools. A busy lane never blocks an
+        // unrelated caller and cannot be reused until its owner has read it.
+        if slot.compare_exchange(0, len, Acquire, Relaxed).is_err() {
+            return tickets.claim_one(s, len);
+        }
+        // The exclusive slot prevents duplicate bits. Release publishes the
+        // length, and the leader's acquire swap observes every prior post.
+        let request = (len << 32) | (1 << lane);
+        if self.pending.0.fetch_add(request, AcqRel) != 0 {
+            return self.result(lane);
+        }
+        let own = tickets.claim_one(s, len);
+        let others = self.pending.0.swap(0, Acquire) - request;
+        slot.store(0, Release);
+        if others != 0 {
+            self.fulfill(tickets, s, others as u32, others >> 32);
+        }
+        own
+    }
+
+    fn result(&self, lane: usize) -> Option<u64> {
+        let slot = &self.slots[lane].0;
+        let mut spins = 0;
+        loop {
+            let reply = slot.load(Acquire);
+            if reply > MAX_CELLS {
+                slot.store(0, Release);
+                return (reply != u64::MAX).then_some(reply - (MAX_CELLS + 1));
+            }
+            if spins < 64 {
+                std::hint::spin_loop();
+                spins += 1;
+            } else {
+                std::thread::yield_now();
+            }
+        }
+    }
+
+    fn fulfill(&self, tickets: &Tickets, s: &PackedStore, mut mask: u32, cells: u64) {
+        let i = tickets.active.load(Acquire);
+        let seg = tickets.segments[i].wait();
+        if seg.limit != 0 {
+            let count = u64::from(mask.count_ones());
+            let old = seg.cursor.0.fetch_add(count * ONE_ROW + cells, Relaxed);
+            let ordinal = old >> 32;
+            let mut offset = seg.used + u64::from(old as u32);
+            // Only lengths in the valid prefix contribute to the next
+            // segment's absolute base. No cursor rollback, even on a split.
+            for j in ordinal..(ordinal + count).min(seg.limit) {
+                let slot = &self.slots[mask.trailing_zeros() as usize].0;
+                mask &= mask - 1;
+                let len = slot.load(Relaxed);
+                let rows = seg.rows + j + 1;
+                s.note_usage(rows, offset + len);
+                if j + 1 == seg.limit {
+                    tickets.publish(s, i + 1, rows, offset + len);
+                }
+                slot.store(offset + MAX_CELLS + 1, Release);
+                offset += len;
+            }
+        }
+        // Terminal capacity and the rare suffix crossing a boundary use the
+        // ordinary exact path. A rejected long row need not reject short ones.
+        while mask != 0 {
+            let slot = &self.slots[mask.trailing_zeros() as usize].0;
+            mask &= mask - 1;
+            let answer = tickets.claim_one(s, slot.load(Relaxed));
+            slot.store(answer.map_or(u64::MAX, |offset| offset + MAX_CELLS + 1), Release);
+        }
+    }
+}
 
 struct Segment {
     rows: u64,
@@ -22,15 +118,26 @@ pub(super) struct Tickets {
     active: AtomicUsize,
     max_rows: u64,
     segments: Box<[OnceLock<Segment>]>,
+    groups: Option<Box<[Group]>>,
 }
 
 impl Tickets {
     pub(super) fn new(s: &PackedStore, max_rows: u64, count: usize) -> Self {
+        let combine = match std::env::var("ZOOM8_COMBINE_CLAIMS").as_deref() {
+            Ok("0") | Err(std::env::VarError::NotPresent) => false,
+            Ok("1") => true,
+            _ => panic!("ZOOM8_COMBINE_CLAIMS must be 0 or 1"),
+        };
+        Self::with_combining(s, max_rows, count, combine)
+    }
+
+    fn with_combining(s: &PackedStore, max_rows: u64, count: usize, combine: bool) -> Self {
         assert!((1..=MAX_ROWS).contains(&max_rows));
         let pool = Self {
             active: AtomicUsize::new(0),
             max_rows,
             segments: (0..=count).map(|_| OnceLock::new()).collect(),
+            groups: combine.then(|| (0..GROUPS).map(|_| Group::new()).collect()),
         };
         pool.publish(s, 0, s.alloc.rows.load(Relaxed), s.alloc.used.load(Relaxed));
         pool
@@ -60,14 +167,23 @@ impl Tickets {
     #[inline]
     pub(super) fn claim(&self, s: &PackedStore, len: u64) -> Option<u64> {
         debug_assert!((1..=MAX_CELLS).contains(&len));
+        if let Some(groups) = &self.groups {
+            let id = rayon::current_thread_index().unwrap_or_else(|| WORKER.with(|&id| id));
+            return groups[id / LANES % GROUPS].claim(self, s, id % LANES, len);
+        }
+        self.claim_one(s, len)
+    }
+
+    #[inline]
+    fn claim_one(&self, s: &PackedStore, len: u64) -> Option<u64> {
         let mut i = self.active.load(Acquire);
         loop {
             let seg = self.segments[i].wait();
             if seg.limit == 0 { return s.claim_bounded(len); }
             // At most 2^26 valid tickets x 16 cells = 2^30 slots. Each
-            // concurrent worker can issue at most one stale ticket per
-            // segment before waiting for its successor. Even Linux's maximum
-            // thread count cannot carry into the upper half. No ticket is
+            // outstanding request can contribute at most one stale ticket
+            // plus a retry from a split group. Even Linux's maximum thread
+            // count cannot carry into the upper half. No ticket is
             // rolled back; only the valid prefix ever publishes addresses.
             let old = seg.cursor.0.fetch_add(ONE_ROW + len, Relaxed);
             let ordinal = old >> 32;
@@ -110,10 +226,67 @@ mod tests {
     use rayon::prelude::*;
 
     #[test]
+    fn combined_requests_split_exactly_at_rollover_and_bounded_tail() {
+        let store = Store::with_packed_index(36, 100);
+        let Backend::Packed(p) = &store.0 else { unreachable!() };
+        let tickets = Tickets::with_combining(p, 2, 1, true);
+        assert_eq!(tickets.claim(p, 3), Some(0));
+        let group = &tickets.groups.as_ref().unwrap()[0];
+        // One ticket remains. Remaining requests must use the bounded
+        // allocator, including a short request after a failed long one.
+        for (lane, len) in [16, 14, 8, 3].into_iter().enumerate() {
+            group.slots[lane].0.store(len, Relaxed);
+        }
+        group.fulfill(&tickets, p, 0b1111, 41);
+        assert_eq!(group.result(0), Some(3));
+        assert_eq!(group.result(1), Some(19));
+        assert_eq!(group.result(2), None);
+        assert_eq!(group.result(3), Some(33));
+        assert_eq!(tickets.counts(p), (4, 36));
+        assert_eq!(tickets.claim(p, 1), None);
+    }
+
+    #[test]
+    fn combined_claims_are_contiguous_with_competing_lane_owners() {
+        let store = Store::with_packed_index(1_000_000, 100_000);
+        let Backend::Packed(p) = &store.0 else { unreachable!() };
+        let tickets = Tickets::with_combining(p, 7, 6000, true);
+        let group = &tickets.groups.as_ref().unwrap()[0];
+        let ready = Barrier::new(24);
+        let mut rows = std::thread::scope(|scope| {
+            let workers: Vec<_> = (0..24).map(|t| {
+                let (ready, tickets) = (&ready, &tickets);
+                scope.spawn(move || {
+                    ready.wait();
+                    (0..1500).map(|i| {
+                        let len = 1 + ((i + t) % 16) as u64;
+                        let offset = group.claim(tickets, p, t % 8, len).unwrap();
+                        assert!(tickets.counts(p).1 >= offset + len);
+                        (offset, len)
+                    }).collect::<Vec<_>>()
+                })
+            }).collect();
+            workers.into_iter().flat_map(|h| h.join().unwrap()).collect::<Vec<_>>()
+        });
+        rows.sort_unstable();
+        let mut end = 0;
+        for (offset, len) in rows {
+            assert_eq!(offset, end);
+            end += len;
+        }
+        assert_eq!(tickets.counts(p), (36_000, end));
+    }
+
+    #[test]
     fn short_segments_race_without_holes_and_fall_back_exactly() {
+        check_short_segments(false);
+        check_short_segments(true);
+    }
+
+    fn check_short_segments(combine: bool) {
         let mut store = Store::with_packed_index(310_000, 125_000);
         let Backend::Packed(p) = &mut store.0 else { unreachable!() };
-        p.tickets = Some(Tickets::new(p, 19, 700));
+        p.tickets = Some(Tickets::with_combining(p, 19, 700, combine));
         let ready = Barrier::new(24);
         std::thread::scope(|s| {
             for t in 0..24 {

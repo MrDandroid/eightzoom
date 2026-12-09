@@ -185,59 +185,88 @@ impl Drop for Decoder {
         }
     }
 }
-pub(crate) fn open_input(path: &Path) -> io::Result<(Box<dyn Read>, u64, bool)> {
-    if path.file_name().and_then(|s| s.to_str()) != Some(COMPRESSED) {
-        let f = File::open(path)?;
-        let len = f.metadata()?.len();
-        return Ok((Box::new(f), len, false));
+struct HashReader {
+    file: File,
+    hash: Context,
+}
+impl Read for HashReader {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let n = self.file.read(buf)?;
+        self.hash.update(&buf[..n]);
+        Ok(n)
     }
-    let dir = path
-        .parent()
-        .ok_or_else(|| invalid("missing checkpoint directory"))?;
-    let m: Value = serde_json::from_reader(File::open(dir.join("complete.json"))?)?;
-    if check_path(dir, &m)? != path || payload_name(&m)? != COMPRESSED {
+}
+
+/// Keep the result private until the same stream that populated it has been
+/// authenticated. Plain, unmarked policy files retain their existing reader.
+pub(crate) fn with_input<T>(
+    path: &Path,
+    marker: Option<&Value>,
+    read: impl FnOnce(&mut dyn Read, u64, Option<&Value>) -> io::Result<T>,
+) -> io::Result<T> {
+    let compressed = path.file_name().and_then(|s| s.to_str()) == Some(COMPRESSED);
+    if !compressed && marker.is_none() {
+        let mut file = File::open(path)?;
+        let len = file.metadata()?.len();
+        return read(&mut file, len, None);
+    }
+    let dir = path.parent().ok_or_else(|| invalid("missing checkpoint directory"))?;
+    let from_disk;
+    let m = match marker {
+        Some(m) => m,
+        None => {
+            from_disk = serde_json::from_reader(File::open(dir.join("complete.json"))?)?;
+            &from_disk
+        }
+    };
+    if check_path(dir, m)? != path || m["rules"] != crate::mixed::FORMAT_V7 {
         return Err(invalid("checkpoint declaration mismatch"));
     }
-    let len = m["checkpoint_uncompressed_bytes"].as_u64().unwrap();
-    Ok((
-        Box::new(Decoder::new(
-            File::open(path)?.into(),
-            len,
-            m["checkpoint_sha256"].as_str().unwrap(),
-        )?),
-        len,
-        true,
-    ))
+    if compressed {
+        return read_compressed(path, m, |r, len| read(r, len, Some(m)));
+    }
+    let file = File::open(path)?;
+    let len = file.metadata()?.len();
+    let mut input = HashReader { file, hash: Context::new(&SHA256) };
+    let value = read(&mut input, len, Some(m))?;
+    if input.read(&mut [0])? != 0 || Some(hex(input.hash.finish()).as_str()) != m["checkpoint_sha256"].as_str() {
+        return Err(invalid("checkpoint checksum mismatch"));
+    }
+    Ok(value)
 }
+
+// check_path has already validated the encoding, lengths and digest fields.
+fn read_compressed<T>(
+    path: &Path,
+    m: &Value,
+    inspect: impl FnOnce(&mut Decoder, u64) -> io::Result<T>,
+) -> io::Result<T> {
+    let size = m["checkpoint_uncompressed_bytes"].as_u64().unwrap();
+    let expected = m["checkpoint_storage_bytes"].as_u64().unwrap();
+    let (physical_sha, value) = readback(
+        path, expected, size, m["checkpoint_sha256"].as_str().unwrap(),
+        |decoder| inspect(decoder, size),
+    )?;
+    if Some(physical_sha.as_str()) != m["checkpoint_storage_sha256"].as_str() {
+        return Err(invalid("compressed checkpoint checksum mismatch"));
+    }
+    Ok(value)
+}
+
 pub fn verify(dir: &Path, m: &Value) -> io::Result<()> {
     let path = check_path(dir, m)?;
     if path.file_name().and_then(|s| s.to_str()) == Some(COMPRESSED) {
-        if Some(path.metadata()?.len()) != m["checkpoint_storage_bytes"].as_u64() {
-            return Err(invalid("compressed checkpoint file differs from manifest"));
-        }
-        let physical_sha = readback(
-            &path,
-            m["checkpoint_uncompressed_bytes"].as_u64().unwrap(),
-            m["checkpoint_sha256"].as_str().unwrap(),
-            |decoder| {
-                let mut header = [0u8; 24];
-                decoder.read_exact(&mut header)?;
-                if &header[..8] != b"PLBP4\0\0\0"
-                    || Some(u64::from_le_bytes(header[8..16].try_into().unwrap()))
-                        != m["infosets"].as_u64()
-                    || Some(u64::from_le_bytes(header[16..24].try_into().unwrap()))
-                        != m["slots"].as_u64()
-                {
-                    return Err(invalid(
-                        "checkpoint dimensions differ from the decompressed header",
-                    ));
-                }
-                Ok(())
-            },
-        )?;
-        if Some(physical_sha.as_str()) != m["checkpoint_storage_sha256"].as_str() {
-            return Err(invalid("compressed checkpoint checksum mismatch"));
-        }
+        read_compressed(&path, m, |decoder, _| {
+            let mut header = [0u8; 24];
+            decoder.read_exact(&mut header)?;
+            if &header[..8] != b"PLBP4\0\0\0"
+                || Some(u64::from_le_bytes(header[8..16].try_into().unwrap())) != m["infosets"].as_u64()
+                || Some(u64::from_le_bytes(header[16..24].try_into().unwrap())) != m["slots"].as_u64()
+            {
+                return Err(invalid("checkpoint dimensions differ from the decompressed header"));
+            }
+            Ok(())
+        })?;
     } else if Some(sha_file(&path)?.as_str()) != m["checkpoint_sha256"].as_str() {
         return Err(invalid("checkpoint checksum mismatch"));
     }
@@ -245,16 +274,20 @@ pub fn verify(dir: &Path, m: &Value) -> io::Result<()> {
 }
 // Read the durable file once. One bounded producer hashes compressed bytes on
 // their way to zstd; the caller consumes and authenticates its decoded output.
-fn readback(
+fn readback<T>(
     path: &Path,
+    storage_bytes: u64,
     size: u64,
     logical_sha: &str,
-    inspect: impl FnOnce(&mut Decoder) -> io::Result<()>,
-) -> io::Result<String> {
+    inspect: impl FnOnce(&mut Decoder) -> io::Result<T>,
+) -> io::Result<(String, T)> {
     let mut file = File::open(path)?;
+    if file.metadata()?.len() != storage_bytes {
+        return Err(invalid("compressed checkpoint file differs from manifest"));
+    }
     let mut decoder = Decoder::new(Stdio::piped(), size, logical_sha)?;
     let input = decoder.child.stdin.take().unwrap();
-    std::thread::scope(|scope| {
+    std::thread::scope(move |scope| {
         let feeder = scope.spawn(move || -> io::Result<String> {
             let mut sink = CountingHash {
                 out: input,
@@ -265,15 +298,20 @@ fn readback(
             loop {
                 let n = file.read(&mut buf)?;
                 if n == 0 {
+                    if sink.count != storage_bytes {
+                        return Err(invalid("compressed checkpoint length changed during read"));
+                    }
                     return Ok(hex(sink.hash.finish()));
                 }
                 sink.write_all(&buf[..n])?;
             }
         });
-        let result = inspect(&mut decoder).and_then(|()| {
-            let mut buf = vec![0; 1 << 20];
-            while decoder.read(&mut buf)? != 0 {}
-            Ok(())
+        let result = inspect(&mut decoder).and_then(|value| {
+            if decoder.hash.is_some() {
+                let mut buf = vec![0; 1 << 20];
+                while decoder.read(&mut buf)? != 0 {}
+            }
+            Ok(value)
         });
         // If a header, decode or length check failed, unblock any producer
         // blocked on a full stdin pipe before waiting for that producer.
@@ -281,8 +319,8 @@ fn readback(
         let supplied = feeder
             .join()
             .map_err(|_| io::Error::other("checkpoint I/O thread panicked"))?;
-        result?;
-        supplied
+        let value = result?;
+        Ok((supplied?, value))
     })
 }
 
@@ -345,7 +383,7 @@ pub(crate) fn save(
     file.sync_all()?;
     let storage_bytes = file.metadata()?.len();
     drop(file);
-    let storage_sha = readback(&tmp, size, &logical_sha, |_| Ok(()))?;
+    let (storage_sha, ()) = readback(&tmp, storage_bytes, size, &logical_sha, |_| Ok(()))?;
     fs::rename(tmp, target)?;
     Ok(Encoded {
         logical_sha,

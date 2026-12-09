@@ -1,6 +1,6 @@
 //! Bounded-memory I/O copy of pinned upstream6a11d9; binary formats and math retained.
-//! Checkpoint format for a `Store`: little-endian, streamed in chunks so saving/loading a
-//! several-hundred-GB store needs no extra RAM proportional to it.
+//! Checkpoint format for a `Store`: little-endian, streamed in chunks. V7 restores
+//! temporarily use one bit per used slot while validating the index.
 //!
 //! `PLBP4\0\0\0` magic, u64 infoset count, u64 slot count, then infoset records
 //! (table key u64, offset u64, n_actions u8, with_avg u8) in index order, then every slot
@@ -11,7 +11,7 @@ use rayon::prelude::*;
 use std::fs::File;
 use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
-use std::sync::atomic::Ordering::Relaxed;
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 const MAGIC: &[u8; 8] = b"PLBP4\0\0\0";
 const REC: usize = 18;
@@ -222,17 +222,27 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
 /// Load a checkpoint into a store with room for `capacity` slots and `max_infosets` index
 /// entries (each grown to at least the saved size).
 pub fn load(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, false, false, None, &mut || Ok(()))
+    let geometry = RestoreGeometry { capacity, max_infosets, ..Default::default() };
+    load_geometry(path, None, geometry, &mut || Ok(()))
 }
 
 /// Load without growing a caller's explicit arena or index allocation.
 pub fn load_with_fixed_geometry(path: &Path, capacity: usize, max_infosets: usize) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, true, false, None, &mut || Ok(()))
+    let geometry = RestoreGeometry { capacity, max_infosets, fixed: true, ..Default::default() };
+    load_geometry(path, None, geometry, &mut || Ok(()))
 }
 
 /// Restore V7 to its mutable compact representation from the same native PLBP4 file.
 pub fn load_packed(path: &Path, capacity: usize, max_infosets: usize, fixed: bool) -> io::Result<Store> {
-    load_geometry(path, capacity, max_infosets, fixed, true, None, &mut || Ok(()))
+    let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, disk_dir: None };
+    load_geometry(path, None, geometry, &mut || Ok(()))
+}
+
+/// Restore and verify a V7 payload in one pass against the caller's pinned marker.
+pub fn load_packed_verified(path: &Path, marker: &serde_json::Value, capacity: usize,
+    max_infosets: usize, fixed: bool) -> io::Result<Store> {
+    let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, disk_dir: None };
+    load_geometry(path, Some(marker), geometry, &mut || Ok(()))
 }
 
 /// Restore immutable PLBP4 input to an empty, file-backed working directory.
@@ -242,7 +252,14 @@ pub fn load_v7_disk(path: &Path, workdir: &Path) -> io::Result<Store> {
 }
 
 pub fn load_v7_disk_checked(path: &Path, workdir: &Path, mut guard: impl FnMut() -> io::Result<()>) -> io::Result<Store> {
-    load_geometry(path, 0, 0, false, true, Some(workdir), &mut guard)
+    let geometry = RestoreGeometry { packed: true, disk_dir: Some(workdir), ..Default::default() };
+    load_geometry(path, None, geometry, &mut guard)
+}
+
+pub fn load_v7_disk_verified(path: &Path, marker: &serde_json::Value,
+    workdir: &Path, mut guard: impl FnMut() -> io::Result<()>) -> io::Result<Store> {
+    let geometry = RestoreGeometry { packed: true, disk_dir: Some(workdir), ..Default::default() };
+    load_geometry(path, Some(marker), geometry, &mut guard)
 }
 
 pub fn load_policy(path: &Path, format: &str) -> io::Result<Store> {
@@ -253,27 +270,98 @@ pub fn load_policy(path: &Path, format: &str) -> io::Result<Store> {
     }
 }
 
-fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool, packed: bool, disk_dir: Option<&Path>,
+/// Peak slot-coverage scratch, excluding the fixed-size streaming buffers.
+pub fn range_guard_bytes(slots: u64) -> io::Result<u64> {
+    if slots > 1u64 << 46 {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "V7 slot count exceeds addressable range"));
+    }
+    Ok(slots.div_ceil(64) * 8)
+}
+
+// Index rows arrive in arbitrary order. Snapshot writers rely on the stronger
+// invariant that each used cell belongs to exactly one row, including averages.
+struct SlotCoverage(Vec<AtomicU64>);
+
+impl SlotCoverage {
+    fn new(used: usize, guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Self> {
+        let words = usize::try_from(range_guard_bytes(used as u64)? / 8)
+            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "slot bitmap too large"))?;
+        let mut bits = Vec::new();
+        bits.try_reserve_exact(words)
+            .map_err(|e| io::Error::new(io::ErrorKind::OutOfMemory, e))?;
+        while bits.len() < words {
+            guard()?;
+            bits.resize_with((bits.len() + (1 << 23)).min(words), || AtomicU64::new(0));
+        }
+        if used % 64 != 0 {
+            *bits.last_mut().unwrap().get_mut() = u64::MAX << (used % 64);
+        }
+        Ok(Self(bits))
+    }
+
+    // Row sizes are in 1..=16 and the caller has checked both endpoints.
+    fn claim(&self, offset: usize, len: usize) -> io::Result<()> {
+        let word = offset / 64;
+        let shift = offset % 64;
+        let mask = (1u64 << len) - 1;
+        let overlaps = |i: usize, bits| self.0[i].fetch_or(bits, Relaxed) & bits != 0;
+        if overlaps(word, mask << shift)
+            || (shift + len > 64 && overlaps(word + 1, mask >> (64 - shift))) {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "overlapping V7 checkpoint rows"));
+        }
+        Ok(())
+    }
+
+    fn finish(self) -> io::Result<()> {
+        if !self.0.into_par_iter().all(|bits| bits.into_inner() == u64::MAX) {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "gap in V7 checkpoint rows"));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+struct RestoreGeometry<'a> {
+    capacity: usize,
+    max_infosets: usize,
+    fixed: bool,
+    packed: bool,
+    disk_dir: Option<&'a Path>,
+}
+
+fn load_geometry(path: &Path, marker: Option<&serde_json::Value>, geometry: RestoreGeometry<'_>,
     guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Store> {
     guard()?;
-    let (input,logical_len,compressed)=crate::checkpoint_encoding::open_input(path)?;
+    crate::checkpoint_encoding::with_input(path, marker, |input, logical_len, manifest| {
+        load_stream(input, logical_len, manifest, geometry, guard)
+    })
+}
+
+fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_json::Value>,
+    geometry: RestoreGeometry<'_>, guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Store> {
+    let RestoreGeometry { capacity, max_infosets, fixed, packed, disk_dir } = geometry;
     let mut r = BufReader::with_capacity(1 << 24, input);
-    let mut b8 = [0u8; 8];
-    r.read_exact(&mut b8)?;
-    if &b8 != MAGIC {
+    let mut header = [0u8; 24];
+    r.read_exact(&mut header)?;
+    if &header[..8] != MAGIC {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "not a PLBP4 blueprint checkpoint"));
     }
-    let mut u64r = |r: &mut BufReader<Box<dyn Read>>| -> io::Result<u64> {
-        r.read_exact(&mut b8)?;
-        Ok(u64::from_le_bytes(b8))
-    };
-    let n = u64r(&mut r)? as usize;
-    let used = u64r(&mut r)? as usize;
-    if packed {
-        let expected = (n as u64).checked_mul(REC as u64).and_then(|v| v.checked_add(24))
-            .and_then(|v| (used as u64).checked_mul(4)?.checked_add(v));
-        if expected != Some(logical_len) || n > used || used as u64 > 1u64 << 46 {
+    let rows = u64::from_le_bytes(header[8..16].try_into().unwrap());
+    let slots = u64::from_le_bytes(header[16..24].try_into().unwrap());
+    if manifest.is_some_and(|m| m["infosets"].as_u64() != Some(rows) || m["slots"].as_u64() != Some(slots)) {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "checkpoint dimensions differ from manifest"));
+    }
+    let addressable = |v| usize::try_from(v).map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "checkpoint exceeds address space"));
+    let n = addressable(rows)?;
+    let used = addressable(slots)?;
+    let check_ranges = packed || manifest.is_some();
+    if check_ranges {
+        if crate::checkpoint_encoding::logical_length(rows, slots)? != logical_len
+            || rows > slots || slots > 1u64 << 46 || slots > rows.saturating_mul(16) {
             return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 checkpoint dimensions"));
+        }
+        if capacity as u64 > 1u64 << 46 {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "V7 arena capacity exceeds addressable range"));
         }
     }
     // The index table is `max_infosets × 10/7` entries and training stops allocating at 85% load,
@@ -282,19 +370,29 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
     // checkpoint at 457 GB of index (vs 320 GB in training) and the resume was OOM-killed.
     let create = if packed { Store::with_packed_index } else { Store::with_index };
     let mut st = if let Some(dir) = disk_dir {
-        Store::with_disk(dir, n)?
-    } else if fixed {
-        let table = (max_infosets * 10 / 7).max(16);
+        let disk = Store::with_disk(dir, n)?;
+        if used > disk.capacity() {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "checkpoint exceeds disk store capacity"));
+        }
+        disk
+    } else {
+        let overflow = || io::Error::new(io::ErrorKind::InvalidInput, "index capacity overflow");
+        let index_rows = if fixed { max_infosets } else {
+            max_infosets.max(n.checked_mul(7).ok_or_else(overflow)? / 8 + 1)
+        };
+        let table = (index_rows.checked_mul(10).ok_or_else(overflow)? / 7).max(16);
+        if table > isize::MAX as usize / 16 {
+            return Err(overflow());
+        }
         // A complete serial batch can allocate its final entry at the guard threshold.
-        if used > capacity || n > (table * 4 / 5 + 1).min(table * 17 / 20) {
+        if fixed && (used > capacity || n > (table * 4 / 5 + 1).min(table * 17 / 20)) {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "checkpoint exceeds explicit Store geometry"));
         }
-        create(capacity, max_infosets)
-    } else {
-        create(capacity.max(used), max_infosets.max(n * 7 / 8 + 1))
+        create(capacity.max(used), index_rows)
     };
+    let coverage = check_ranges.then(|| SlotCoverage::new(used, guard)).transpose()?;
     let mut left = n;
-    let mut buf = vec![0u8; SCAN * REC];
+    let mut buf = vec![0u8; n.min(SCAN) * REC];
     while left > 0 {
         guard()?;
         let k = left.min(SCAN);
@@ -302,16 +400,22 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
         st.restore_checkpoint_rows(buf[..k * REC].par_chunks_exact(REC).map(|c| {
             let key = u64::from_le_bytes(c[..8].try_into().unwrap());
             let offset = u64::from_le_bytes(c[8..16].try_into().unwrap());
-            if packed && (key & 1 == 0 || !(1..=8).contains(&c[16]) || c[17] > 1
-                || offset >= 1u64 << 46 || offset + u64::from(c[16]) * (1 + u64::from(c[17])) > used as u64) {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 row in checkpoint"));
+            if let Some(bits) = &coverage {
+                let len = u64::from(c[16]) * (1 + u64::from(c[17]));
+                if key & 1 == 0 || !(1..=8).contains(&c[16]) || c[17] > 1
+                    || offset >= 1u64 << 46 || offset + len > slots {
+                    return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 row in checkpoint"));
+                }
+                bits.claim(offset as usize, len as usize)?;
             }
             Ok((key, Slot { offset, n_actions: c[16], with_avg: c[17] != 0 }))
         }))?;
         left -= k;
     }
+    drop(buf);
+    if let Some(bits) = coverage { bits.finish()?; }
     let mut lo = 0usize;
-    let mut bytes = vec![0u8; SLOTS * 4];
+    let mut bytes = vec![0u8; used.min(SLOTS) * 4];
     while lo < used {
         guard()?;
         let hi = (lo + SLOTS).min(used);
@@ -325,7 +429,7 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
         }
         lo = hi;
     }
-    if compressed && r.read(&mut b8)? != 0 {
+    if check_ranges && r.read(&mut [0])? != 0 {
         return Err(io::Error::new(io::ErrorKind::InvalidData,"trailing decoded checkpoint data"));
     }
     guard()?;
@@ -335,6 +439,162 @@ fn load_geometry(path: &Path, capacity: usize, max_infosets: usize, fixed: bool,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn range_guard_sizes_large_tables_without_allocating_them() {
+        for (slots, bytes) in [(0, 0), (1, 8), (64, 8), (65, 16),
+                               ((1u64 << 32) + 1, (1u64 << 29) + 8), (1u64 << 46, 1u64 << 43)] {
+            assert_eq!(range_guard_bytes(slots).unwrap(), bytes);
+        }
+        assert!(range_guard_bytes((1u64 << 46) + 1).is_err());
+        assert!(range_guard_bytes(u64::MAX).is_err());
+    }
+
+    #[test]
+    fn verified_v7_restore_binds_raw_bytes_header_and_manifest() {
+        use crate::checkpoint_encoding::RAW;
+        let root = std::env::temp_dir().join(format!("v7-verified-raw-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let path = root.join(RAW);
+        let source = Store::with_packed_index(40, 16);
+        let slot = source.infoset(13, 1, 3, 1, true);
+        source.add_regret(slot, 1, 123.0);
+        save(&source, &path).unwrap();
+        let mut m = serde_json::json!({
+            "rules":crate::mixed::FORMAT_V7, "infosets":1, "slots":6,
+            "checkpoint_sha256":crate::checkpoint_encoding::sha_file(&path).unwrap()
+        });
+        let load = |m: &serde_json::Value| load_packed_verified(&path, m, 40, 16, true);
+        assert_eq!(load(&m).unwrap().regrets(slot).at(1).load(Relaxed), 123);
+        let disk = load_v7_disk_verified(&path, &m, &root.join("disk"), || Ok(())).unwrap();
+        assert_eq!(disk.regrets(slot).at(1).load(Relaxed), 123);
+        drop(disk);
+        assert!(load_packed_verified(&path, &m, 40, usize::MAX, false).is_err());
+        m["infosets"] = 2.into();
+        assert!(load(&m).is_err());
+        m["infosets"] = 1.into();
+        m["slots"] = 5.into();
+        assert!(load(&m).is_err());
+        m["slots"] = 6.into();
+        let mut bytes = std::fs::read(&path).unwrap();
+        *bytes.last_mut().unwrap() ^= 1;
+        std::fs::write(&path, &bytes).unwrap();
+        assert!(load(&m).is_err());
+        assert!(load_v7_disk_verified(&path, &m, &root.join("corrupt"), || Ok(())).is_err());
+        bytes.push(0);
+        std::fs::write(&path, &bytes).unwrap();
+        m["checkpoint_sha256"] = crate::checkpoint_encoding::sha_file(&path).unwrap().into();
+        assert!(load(&m).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg_attr(not(target_os = "linux"), ignore = "requires the Linux zstd decoder")]
+    #[test]
+    fn verified_zstd_restore_checks_both_hashes_counts_and_exact_eof() {
+        use crate::checkpoint_encoding::{self as encoding, COMPRESSED};
+        encoding::require_encoder().unwrap();
+        let root = std::env::temp_dir().join(format!("v7-verified-zstd-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        let path = root.join(COMPRESSED);
+        let source = Store::with_packed_index(80, 16);
+        for i in 0..3 {
+            let slot = source.infoset(13 + i * 2, 1, 4, 1, true);
+            source.add_regret(slot, 1, 123.0);
+        }
+        let encoded = save_zstd(&source, &root, 1).unwrap();
+        let m = serde_json::json!({
+            "rules":crate::mixed::FORMAT_V7, "infosets":3, "slots":24,
+            "checkpoint_encoding":encoding::FORMAT,
+            "checkpoint_uncompressed_bytes":encoded.logical_bytes,
+            "checkpoint_storage_bytes":encoded.storage_bytes,
+            "checkpoint_storage_sha256":encoded.storage_sha,
+            "checkpoint_sha256":encoded.logical_sha,
+        });
+        let load = |m: &serde_json::Value| load_packed_verified(&path, m, 80, 16, true);
+        let restored = load(&m).unwrap();
+        assert_eq!(restored.infosets(), 3);
+        assert_eq!(restored.regrets(restored.lookup(13, 1).unwrap()).at(1).load(Relaxed), 123);
+        for key in ["checkpoint_sha256", "checkpoint_storage_sha256"] {
+            let mut bad = m.clone();
+            bad[key] = "0".repeat(64).into();
+            assert!(load(&bad).is_err());
+        }
+        let mut bad = m.clone();
+        bad["checkpoint_storage_bytes"] = (encoded.storage_bytes + 1).into();
+        assert!(load(&bad).is_err());
+        // Keep the same logical byte length to test header binding independently.
+        bad = m.clone();
+        bad["infosets"] = 5.into();
+        bad["slots"] = 15.into();
+        assert!(load(&bad).is_err());
+        let mut bytes = std::fs::read(&path).unwrap();
+        bytes.pop();
+        std::fs::write(&path, bytes).unwrap();
+        bad = m.clone();
+        bad["checkpoint_storage_bytes"] = (encoded.storage_bytes - 1).into();
+        bad["checkpoint_storage_sha256"] = encoding::sha_file(&path).unwrap().into();
+        assert!(load(&bad).is_err());
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn v7_restore_requires_exact_coverage_including_average_cells() {
+        let path = std::env::temp_dir().join(format!("v7-slot-coverage-{}.bin", std::process::id()));
+        // File order is independent of allocation order. The average portion of
+        // the first row straddles the 64-cell word boundary.
+        let mut rows = vec![(59u64, 4u8, 1u8), (67, 2, 0), (56, 3, 0)];
+        rows.extend((0..7).map(|i| (i * 8, 8, 0)));
+        let fixture = |rows: &[(u64, u8, u8)], used: u64| {
+            let mut buf = MAGIC.to_vec();
+            buf.extend_from_slice(&(rows.len() as u64).to_le_bytes());
+            buf.extend_from_slice(&used.to_le_bytes());
+            for (i, &(offset, n, avg)) in rows.iter().enumerate() {
+                buf.extend_from_slice(&(2 * i as u64 + 1).to_le_bytes());
+                buf.extend_from_slice(&offset.to_le_bytes());
+                buf.extend_from_slice(&[n, avg]);
+            }
+            buf.resize(buf.len() + used as usize * 4, 0);
+            std::fs::write(&path, buf).unwrap();
+            load_packed(&path, 100, 20, true)
+        };
+        assert_eq!(fixture(&rows, 69).unwrap().used_slots(), 69);
+        for (offset, used) in [(66, 69), (63, 69), (59, 69), (67, 70), (68, 70)] {
+            rows[1].0 = offset;
+            let result = fixture(&rows, used);
+            assert!(matches!(result, Err(ref e) if e.kind() == io::ErrorKind::InvalidData),
+                "accepted invalid slot coverage with offset={offset} used={used}");
+        }
+        assert!(fixture(&[], 1).is_err());
+        assert_eq!(fixture(&[], 0).unwrap().infosets(), 0);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn v7_restore_checks_offsets_across_index_chunks() {
+        let path = std::env::temp_dir().join(format!("v7-multichunk-{}.bin", std::process::id()));
+        let count = SCAN + 1;
+        let mut bytes = Vec::with_capacity(24 + count * (REC + 4));
+        bytes.extend_from_slice(MAGIC);
+        bytes.extend_from_slice(&(count as u64).to_le_bytes());
+        bytes.extend_from_slice(&(count as u64).to_le_bytes());
+        for i in 0..count as u64 {
+            let key = i.wrapping_mul(0x9e3779b97f4a7c15) | 1;
+            bytes.extend_from_slice(&key.to_le_bytes());
+            bytes.extend_from_slice(&i.to_le_bytes());
+            bytes.extend_from_slice(&[1, 0]);
+        }
+        bytes.resize(bytes.len() + count * 4, 0);
+        std::fs::write(&path, &bytes).unwrap();
+        assert_eq!(load_packed(&path, 0, 0, false).unwrap().infosets(), count);
+        // First record of chunk two now reuses the first cell of chunk one.
+        let offset = 24 + SCAN * REC + 8;
+        bytes[offset..offset + 8].fill(0);
+        std::fs::write(&path, bytes).unwrap();
+        let error = load_packed(&path, 0, 0, false).err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+        assert!(error.to_string().contains("overlapping"));
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn resident_packed_restore_counts_unique_rows_and_preserves_page_boundaries() {

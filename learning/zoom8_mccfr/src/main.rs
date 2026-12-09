@@ -222,12 +222,20 @@ impl RuntimeStore {
         Ok(Self { packed: config.format == mixed::FORMAT_V7, threads, budget_gb, index_gb, arena_gb, max_infosets, arena_slots, index_guard_pct, custom_geometry })
     }
 
+    #[cfg(test)]
     fn load(&self, committed: Option<&Path>) -> std::io::Result<Store> {
+        self.load_from(committed, None)
+    }
+
+    fn load_from(&self, committed: Option<&Path>, marker: Option<&serde_json::Value>) -> std::io::Result<Store> {
         match committed {
             // Training must respect the operator's selection, even on restart. A read-only
             // policy export can still size its store from the saved payload.
             Some(path) if self.packed => {
-                let load = || io::load_packed(path, self.arena_slots, self.max_infosets, true);
+                let load = || match marker {
+                    Some(m) => io::load_packed_verified(path, m, self.arena_slots, self.max_infosets, true),
+                    None => io::load_packed(path, self.arena_slots, self.max_infosets, true),
+                };
                 let interleaved = cfg!(target_os = "linux")
                     && std::env::var_os("ZOOM8_NUMA_INTERLEAVE").as_deref() == Some(std::ffi::OsStr::new("1"));
                 match restore_workers(self.threads, interleaved) {
@@ -417,9 +425,15 @@ fn verify_checkpoint(path: &Path) {
 }
 
 fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()> {
+    zoom8_mccfr::checkpoint_encoding::verify(path,marker)?;
+    verify_sidecars(path, marker)
+}
+
+// Only skip the stand-alone payload scan if a verified loader will authenticate
+// the actual stream before publishing it. Rotation always checks the full bundle.
+fn verify_sidecars(path: &Path, marker: &serde_json::Value) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind::InvalidData};
     let sums = path.join("snapshots.sum");
-    zoom8_mccfr::checkpoint_encoding::verify(path,marker)?;
     let ledger = path.join(FILL_FILE);
     if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
         let expected = marker["preflop_fill_sha256"].as_str()
@@ -605,9 +619,11 @@ fn export_with_layout(run: &Path, output: &Path, mode: snapshot::ExportMode, ref
         Err(error) => panic!("cannot pin checkpoints for export: {error}"),
     };
     let (iteration, checkpoint) = select_export_checkpoint(run);
-    verify_checkpoint(&checkpoint);
     let checkpoint = fs::canonicalize(&checkpoint).or_else(|_|std::path::absolute(&checkpoint)).unwrap();
     let marker: serde_json::Value = serde_json::from_reader(File::open(checkpoint.join("complete.json")).unwrap()).unwrap();
+    let packed = marker["rules"] == mixed::FORMAT_V7;
+    if packed { verify_sidecars(&checkpoint, &marker).unwrap(); }
+    else { verify_payload(&checkpoint, &marker).unwrap(); }
     if marker["rules"].as_str().is_some_and(versioned_profile) {
         assert_eq!(mode,snapshot::ExportMode::AverageOrUniform,"mixed candidates require pure average export");
         let config_path=checkpoint.parent().unwrap().join("config.json");
@@ -619,7 +635,8 @@ fn export_with_layout(run: &Path, output: &Path, mode: snapshot::ExportMode, ref
     }
     assert_eq!(marker["iteration"].as_u64(), Some(iteration), "checkpoint iteration mismatch");
     let raw = zoom8_mccfr::checkpoint_encoding::check_path(&checkpoint,&marker).unwrap();
-    let store = io::load_policy(&raw, marker["rules"].as_str().unwrap_or_default()).unwrap();
+    let store = if packed { io::load_packed_verified(&raw, &marker, 0, 0, false) }
+        else { io::load_policy(&raw, marker["rules"].as_str().unwrap_or_default()) }.unwrap();
     let sums = checkpoint.join("snapshots.sum");
     let report = if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
         let ledger = zoom8_mccfr::trainer::PlRecorder::load_formal(&checkpoint.join(FILL_FILE), &store).unwrap();
@@ -790,39 +807,47 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
                 && !extension && comparison.is_none(), "equal-compute training must start from an empty formal run");
     }
     let extension_sha256 = extension.then(|| extension::check(run,&config,target,committed.as_ref().expect("extension requires restore point")));
-    if let Some((_, path)) = &committed {
-        verify_checkpoint(path);
+    let pinned = committed.as_ref().map(|(_, path)| {
+        let marker: serde_json::Value = serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
+        if runtime.packed { verify_sidecars(path, &marker).unwrap(); }
+        else { verify_payload(path, &marker).unwrap(); }
         if versioned {
-            let marker:serde_json::Value=serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
             config.check_checkpoint_profile(&marker).unwrap();
             assert!(marker.get("experimental_pl_recording").is_none(),"an experimental B ledger is for evaluation only");
             assert_eq!(marker["config_sha256"].as_str(),Some(hash(&saved_config).as_str()));
             assert_eq!(marker["iteration"].as_u64(),committed.as_ref().map(|(i,_)|*i));
             if mixed::formal(&config.format) { verify_formal_average(&config, path, &marker); }
         }
-    }
+        let raw = zoom8_mccfr::checkpoint_encoding::check_path(path,&marker).unwrap();
+        (raw,marker)
+    });
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
     assert!(target > start, "target must advance past existing checkpoint");
-    let blueprint_path = committed.as_ref().map(|(_, path)| {
-        let marker:serde_json::Value=serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
-        zoom8_mccfr::checkpoint_encoding::check_path(path,&marker).unwrap()
-    });
+    if let Some((_,m)) = &pinned {
+        if runtime.packed && (disk || long_v7) {
+            let bytes = io::range_guard_bytes(m["slots"].as_u64().expect("missing slots")).unwrap();
+            if !disk_live::can_validate_ranges(run, bytes).unwrap() {
+                println!("{}", json!({"finished_at":start,"target":target,"reason":"ram_floor","resumable":true,
+                    "checkpoint_written_this_run":false,"phase":"restore_stopped"}));
+                return;
+            }
+        }
+    }
     let disk_origin = disk.then(|| disk_live::check_origin(run, &config, committed.as_ref().unwrap(), target));
     let scratch = disk.then(|| disk_live::Scratch::new(run).unwrap());
     let store = if let Some(work) = &scratch {
-        let ckpt = &committed.as_ref().unwrap().1;
-        let marker: serde_json::Value = serde_json::from_reader(File::open(ckpt.join("complete.json")).unwrap()).unwrap();
+        let (path, marker) = pinned.as_ref().unwrap();
         let stop_without_advancing = |reason: &str| {
             println!("{}", json!({"finished_at":start,"target":target,"reason":reason,"resumable":true,
                 "checkpoint_written_this_run":false,"phase":"restore_stopped"}));
         };
-        if let Some(reason) = disk_live::restore_limit(run, &marker).unwrap() {
+        if let Some(reason) = disk_live::restore_limit(run, marker).unwrap() {
             stop_without_advancing(reason);
             return;
         }
         println!("{}", json!({"phase":"restoring","progress":start,"infosets":marker["infosets"],"backend":"v7-disk"}));
         let mut restore_stop = None;
-        let loaded = io::load_v7_disk_checked(blueprint_path.as_deref().unwrap(), &work.dir, || {
+        let loaded = io::load_v7_disk_verified(path, marker, &work.dir, || {
             restore_stop = if tables.stop_before_batch() { Some("stop_file") }
                 else { disk_live::stop_reason(run, 0, 1 << 28) };
             if let Some(reason) = restore_stop { Err(std::io::Error::other(reason)) } else { Ok(()) }
@@ -832,7 +857,9 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
             return;
         }
         loaded.unwrap()
-    } else { runtime.load(blueprint_path.as_deref()).unwrap() };
+    } else {
+        runtime.load_from(pinned.as_ref().map(|p| p.0.as_path()), pinned.as_ref().map(|p| &p.1)).unwrap()
+    };
     #[cfg(target_os = "linux")]
     let store = {
         let mut store = store;
@@ -866,6 +893,13 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         long_v7 && tables.cpu_budget.is_none() && runtime.packed,
         row_limit.saturating_sub(trainer.store.infosets()) as u64,
         slot_limit.saturating_sub(trainer.store.used_slots()));
+    #[cfg(target_os = "linux")]
+    if linux_pretouch::tuning(std::env::var("ZOOM8_AUTO_SOCKET").ok().as_deref()).unwrap() {
+        assert!(long_v7 && tables.cpu_budget.is_none() && runtime.packed && !disk
+            && std::env::var("ZOOM8_PIN_WORKERS").as_deref() == Ok("1"),
+            "worker comparison requires pinned resident workers");
+        trainer.enable_socket_comparison(linux_numa::local_pool().unwrap());
+    }
     trainer.snapshot_every = config.snapshot_every;
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.deadline = seconds.map(|s| Instant::now() + Duration::from_secs(s));
@@ -971,7 +1005,7 @@ fn compare_preflop(config_path:&Path, base:&str, output:&Path, target:u64, secon
 fn restore_street_stats(trainer: &mut Trainer<'_, impl Bucketer>, config: &Config, committed: Option<&Path>, start: u64) {
     if config.format != mixed::FORMAT_V7 { return; }
     if let Some(path) = committed {
-        // verify_checkpoint has already authenticated the complete bundle at the training entry point.
+        // Sidecars and loaded payload have been authenticated against the pinned marker.
         let marker: serde_json::Value = serde_json::from_reader(File::open(path.join("complete.json")).unwrap()).unwrap();
         if marker["v7_checkpoint_schema"] == 1 {
             let stats = StreetStats::load(&path.join(STREET_FILE), &trainer.store, start).unwrap();
@@ -1247,6 +1281,7 @@ impl<'a> TrainingCheckpoints<'a> {
                 "snapshot_storage_mode":self.snapshot_storage_mode(),"snapshot_count":self.snapshot_count,
                 "last_snapshot_iteration":self.last_fold,"new_snapshot":fold,
                 "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count});
+            if let Some(n) = trainer.active_workers() { progress["active_workers"] = json!(n); }
             if let Some(stats) = &trainer.street_stats { progress["street_stats"] = stats.report(); }
             println!("{progress}");
         }

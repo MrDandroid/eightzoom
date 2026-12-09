@@ -129,24 +129,56 @@ pub struct Trainer<'a, B: Bucketer> {
     pub capture_updates: std::sync::Arc<crate::capture_updates::CaptureUpdates>,
     pub pl_recording: Option<PlRecorder>,
     pub street_stats: Option<crate::street_stats::StreetStats>,
+    worker_choice: Option<crate::worker_choice::Adaptive>,
 }
 
 // Statistics only. Actual strategy changes are visible immediately, never
-// accumulated in a worker-local copy. Publish counters before the worker joins.
+// accumulated in a worker-local copy. Publish totals at the batch join.
 #[derive(Default)]
 struct IterationCounts {
     visits: [u64; 4],
     updates: [u64; 4],
+    events: [[u64; 4]; 4],
+    base: u64,
+    extra: u64,
+}
+
+impl IterationCounts {
+    fn merge(mut self, other: Self) -> Self {
+        for i in 0..4 {
+            self.visits[i] += other.visits[i];
+            self.updates[i] += other.updates[i];
+            for j in 0..4 { self.events[i][j] += other.events[i][j]; }
+        }
+        self.base += other.base;
+        self.extra += other.extra;
+        self
+    }
 }
 
 /// Per-traversal sampled chance outcome.
 struct Ctx {
     deal: Deal,
+    ranks: [Option<u32>; MAX_PLAYERS],
     /// `buckets[seat][street]`.
     buckets: [[u32; 4]; MAX_PLAYERS],
 }
 
 impl Ctx {
+    // Traversal-local, never read by the policy. Sibling terminal leaves
+    // share one already sampled deal. Settlement still uses the original engine.
+    #[inline]
+    fn terminal_utilities(&mut self, st: &State) -> [i64; MAX_PLAYERS] {
+        debug_assert!(st.is_terminal());
+        let ranks = std::array::from_fn(|p| {
+            if st.is_folded(p) { return 0; }
+            *self.ranks[p].get_or_insert_with(|| {
+                sha_cards::evaluate(sha_cards::mask_of(&self.deal.board) | sha_cards::mask_of(&self.deal.holes[p]))
+            })
+        });
+        st.hand().utilities_with_ranks(ranks)
+    }
+
     // Bucket ids are strictly below n_buckets (u32), so u32::MAX cannot be a real id.
     const UNREAD: u32 = u32::MAX;
 
@@ -181,7 +213,17 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     pub fn with_store(game: GameConfig, sizing: BetSizing, sched: Schedule, bucketer: &'a B, store: Store, seed: u64) -> Self {
-        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()),pl_recording:None,street_stats:None }
+        Trainer { game, sizing, sched, bucketer, store: std::sync::Arc::new(store), iterations: AtomicU64::new(0), nodes: AtomicU64::new(0), seed, atomic_regret_updates: false, guard_average_count:false,average_full:Default::default(),deadline: None, batch_size: 4096, visits_by_street: std::array::from_fn(|_| AtomicU64::new(0)), regret_updates: std::array::from_fn(|_| AtomicU64::new(0)), average_triggers: AtomicU64::new(0), extra_average_interval: None, base_average_triggers: AtomicU64::new(0), extra_average_triggers: AtomicU64::new(0), resource_halt: std::sync::atomic::AtomicBool::new(false), index_guard_pct: DEFAULT_INDEX_GUARD_PCT, snapshot_every: 5000, snapshot_after: 10000,capture_updates:std::sync::Arc::new(Default::default()),pl_recording:None,street_stats:None,worker_choice:None }
+    }
+
+    /// Select at a complete batch boundary only. All workers see the same store.
+    pub fn enable_socket_comparison(&mut self, pool: rayon::ThreadPool) {
+        assert!(self.worker_choice.is_none());
+        self.worker_choice = Some(crate::worker_choice::Adaptive::new(pool));
+    }
+
+    pub fn active_workers(&self) -> Option<usize> {
+        self.worker_choice.as_ref().map(|p| p.workers()).filter(|&n| n > 0)
     }
 
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
@@ -193,7 +235,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 row[s.idx()] = self.bucketer.bucket(s, deal.holes[p], &deal.board[..s.board_len()]);
             }
         }
-        Ctx { deal, buckets }
+        Ctx { deal, buckets, ranks: [None; MAX_PLAYERS] }
     }
 
     /// Apply the same base counter update in normal and supplemented recording.
@@ -212,20 +254,20 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// The acting player's infoset, or `None` if the store is full and it was never visited.
     #[inline]
-    fn slot(&self, st: &State, hist: &HistKey, ctx: &mut Ctx, menu: &ActionList, traverser: usize) -> Option<(Slot, bool)> {
+    fn slot(&self, st: &State, hist: &HistKey, ctx: &mut Ctx, menu: &ActionList, traverser: usize, totals: Option<&mut [u64; 4]>) -> Option<(Slot, bool)> {
         let bucket = ctx.player_bucket(self.bucketer, st.to_act().unwrap(), st.street());
-        self.resolve_bucket(st, hist, bucket, menu.len(), traverser, Some(menu))
+        self.resolve_bucket(st, hist, bucket, menu.len(), traverser, Some(menu), totals)
     }
 
     /// Resolve a strategy row using the actor's current visible-card bucket.
     #[inline]
     pub fn slot_for_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize) -> Option<Slot> {
-        self.resolve_bucket(st, hist, bucket, n, traverser, None).map(|row| row.0)
+        self.resolve_bucket(st, hist, bucket, n, traverser, None, None).map(|row| row.0)
     }
 
     #[inline]
     fn resolve_bucket(&self, st: &State, hist: &HistKey, bucket: u32, n: usize, traverser: usize,
-                      menu: Option<&ActionList>) -> Option<(Slot, bool)> {
+                      menu: Option<&ActionList>, totals: Option<&mut [u64; 4]>) -> Option<(Slot, bool)> {
         // Reserve substantial headroom before the inherited Store allocator can race at capacity.
         // The entire in-flight batch is discarded when this flag is set.
         if self.resource_halt.load(Relaxed)
@@ -239,22 +281,23 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             Some(list) => self.bucketer.history_key_with_menu(st, hist, &self.sizing, list),
             None => self.bucketer.history_key(st, hist, &self.sizing),
         };
-        let (slot, initial) = self.resolve_row(st.street(), history, bucket, n, nb)?;
+        let (slot, initial) = self.resolve_row(st.street(), history, bucket, n, nb, totals)?;
         self.capture_updates.observe(history,bucket,slot,actor==traverser);
         Some((slot, initial))
     }
 
     #[inline]
     pub fn observe_strategy_row(&self, street: Street, history: u64, bucket: u32, actions: usize, buckets: usize) -> Option<Slot> {
-        self.resolve_row(street, history, bucket, actions, buckets).map(|row| row.0)
+        self.resolve_row(street, history, bucket, actions, buckets, None).map(|row| row.0)
     }
 
     #[inline]
-    fn resolve_row(&self, street: Street, history: u64, bucket: u32, actions: usize, buckets: usize) -> Option<(Slot, bool)> {
+    fn resolve_row(&self, street: Street, history: u64, bucket: u32, actions: usize, buckets: usize, totals: Option<&mut [u64; 4]>) -> Option<(Slot, bool)> {
         let preflop = street == Street::Preflop;
         if let Some(stats) = &self.street_stats {
             let (slot, inserted) = self.store.try_packed_infoset_status(history, bucket, actions, preflop)?;
-            stats.observe(street, slot, inserted);
+            if let Some(c) = totals { stats.observe_local(c, slot, inserted); }
+            else { stats.observe(street, slot, inserted); }
             Some((slot, inserted && !self.store.is_disk()))
         } else {
             self.store.try_infoset(history, bucket, actions, buckets, preflop).map(|slot| (slot, false))
@@ -273,7 +316,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     /// TRAVERSE-MCCFR / TRAVERSE-MCCFR-P. Returns the traverser's utility in chips.
     fn traverse(&self, st: State, hist: HistKey, ctx: &mut Ctx, p: usize, prune: bool, rng: &mut Rng, counts: &mut IterationCounts) -> f32 {
         if st.is_terminal() {
-            return st.payoffs(&ctx.deal)[p] as f32;
+            return ctx.terminal_utilities(&st)[p] as f32;
         }
         if st.is_folded(p) {
             // Pi no longer in the hand: remaining actions are irrelevant to its payoff.
@@ -284,7 +327,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
         let mut sigma = [0f32; MAX_ACTIONS];
-        let Some((slot, initial)) = self.slot(&st, &hist, ctx, &list, p) else {
+        let Some((slot, initial)) = self.slot(&st, &hist, ctx, &list, p, Some(&mut counts.events[st.street().idx()])) else {
             // Store full and infoset never allocated: play uniformly, learn nothing here.
             let a = rng.below(n as u32) as usize;
             let mut s2 = st.clone();
@@ -331,7 +374,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                     }
                 }
                 if self.store.packed_regret_row(slot, &deltas[..n], mask) {
-                    self.street_stats.as_ref().unwrap().mark_updated(street, slot);
+                    self.street_stats.as_ref().unwrap().updated_local(&mut counts.events[street.idx()], slot);
                 }
                 counts.updates[street.idx()] += u64::from(mask.count_ones());
             } else {
@@ -399,12 +442,16 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     /// One MCCFR iteration `t`: one traversal per player.
     pub fn iteration(&self, t: u64, rng: &mut Rng) {
         let mut counts = IterationCounts::default();
+        self.iteration_into(t, rng, &mut counts);
+        self.publish_counts(1, counts);
+    }
+
+    fn iteration_into(&self, t: u64, rng: &mut Rng, counts: &mut IterationCounts) {
         let root = self.bucketer.iteration_root(&self.game,self.seed,t);
         for p in 0..self.game.players {
             let base_average = t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after;
             if base_average {
-                self.average_triggers.fetch_add(1, Relaxed);
-                self.base_average_triggers.fetch_add(1, Relaxed);
+                counts.base += 1;
                 let ctx = self.sample_ctx(rng);
                 if self.pl_recording.is_some() {
                     self.paired_average(root.clone(), HistKey::new(), &ctx, p, rng, t);
@@ -416,8 +463,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                 if let Some(interval) = self.extra_average_interval {
                     assert!(interval > 0, "extra averaging interval must be positive");
                     if t % interval == 0 {
-                        self.average_triggers.fetch_add(1, Relaxed);
-                        self.extra_average_triggers.fetch_add(1, Relaxed);
+                        counts.extra += 1;
                         // No primary RNG reads: extra UPDATE-STRATEGY only reads existing
                         // infosets/current regrets and increments phi, never allocating.
                         let mut extra_rng = Rng::new(extra_average_seed(self.seed, t, p));
@@ -428,16 +474,22 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             }
             let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
             let mut ctx = self.sample_ctx(rng);
-            self.traverse(root.clone(), HistKey::new(), &mut ctx, p, prune, rng, &mut counts);
+            self.traverse(root.clone(), HistKey::new(), &mut ctx, p, prune, rng, counts);
         }
+    }
+
+    fn publish_counts(&self, iterations: u64, counts: IterationCounts) {
+        if let Some(stats) = &self.street_stats { stats.publish(counts.events); }
+        self.base_average_triggers.fetch_add(counts.base, Relaxed);
+        self.extra_average_triggers.fetch_add(counts.extra, Relaxed);
+        self.average_triggers.fetch_add(counts.base + counts.extra, Relaxed);
         let n = counts.visits.iter().sum();
         for i in 0..4 {
             if counts.visits[i] != 0 { self.visits_by_street[i].fetch_add(counts.visits[i], Relaxed); }
             if counts.updates[i] != 0 { self.regret_updates[i].fetch_add(counts.updates[i], Relaxed); }
         }
-        // Flush rarely-contended totals once per iteration.
         self.nodes.fetch_add(n, Relaxed);
-        self.iterations.fetch_add(1, Relaxed);
+        self.iterations.fetch_add(iterations, Relaxed);
     }
 
     /// Run iterations `[from, to)` in parallel, applying the LCFR discount at interval
@@ -471,14 +523,33 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             if t < self.sched.lcfr_until {
                 end = end.min((t / di + 1) * di);
             }
-            self.store.prepare_batch(end - t);
             let seed = self.seed;
             // One independent RNG stream per iteration (rayon may split work arbitrarily, so a
             // per-thread seed would replay identical deals across splits).
-            (t..end).into_par_iter().for_each(|it| {
-                let mut rng = Rng::new(seed ^ it.wrapping_mul(0xD1B5_4A32_D192_ED03));
-                self.iteration(it, &mut rng)
-            });
+            // Per-split scratch lives on the worker stack, including nested Rayon
+            // work. Local counters are never shared across sockets mid-traversal.
+            let compute = || {
+                self.store.prepare_batch(end - t);
+                (t..end).into_par_iter()
+                .fold(IterationCounts::default, |mut local, it| {
+                    let mut rng = Rng::new(seed ^ it.wrapping_mul(0xD1B5_4A32_D192_ED03));
+                    self.iteration_into(it, &mut rng, &mut local);
+                    local
+                })
+                .reduce(IterationCounts::default, IterationCounts::merge)
+            };
+            let totals = match &self.worker_choice {
+                Some(p) => {
+                    let work = (end - t == batch).then(|| {
+                        let first = t.max(self.sched.avg_after).min(end);
+                        let interval = self.sched.strategy_interval;
+                        end.div_ceil(interval) - first.div_ceil(interval)
+                    });
+                    p.run(work, compute)
+                }
+                None => compute(),
+            };
+            self.publish_counts(end - t, totals);
             if self.resource_halt.load(Relaxed) || self.store.is_full() { break; }
             t = end;
             if t < self.sched.lcfr_until && t % di == 0 {
@@ -501,6 +572,53 @@ mod public_key_tests {
         fn bucket(&self,_:Street,_:[Card;2],_:&[Card])->u32 {0}
         fn n_buckets(&self,_:Street)->u32 {1}
     }
+    #[test]
+    fn batch_totals_are_complete_when_callback_runs() {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(20).build().unwrap();
+        let mut t = Trainer::with_store(GameConfig { stacks: [450; 8], ..GameConfig::default() },
+            BetSizing::default(), Schedule::paper(1000), &Legacy, Store::with_packed_index(1<<20, 1<<17), 11);
+        t.batch_size = 17;
+        t.street_stats = Some(crate::street_stats::StreetStats::new(1<<20, 0, 0));
+        let mut seen = Vec::new();
+        pool.install(|| t.run(0, 53, |trainer, done, _| {
+            assert_eq!(trainer.iterations.load(Relaxed), done);
+            let counts = trainer.street_stats.as_ref().unwrap().report();
+            let (mut rows, mut visits) = (0, 0);
+            for (i,name) in ["preflop","flop","turn","river"].iter().enumerate() {
+                let m = &counts[*name];
+                let new = m["new_rows"].as_u64().unwrap();
+                rows += new;
+                let n = new + m["repeat_visits"].as_u64().unwrap();
+                assert_eq!(n, trainer.visits_by_street[i].load(Relaxed));
+                assert!(m["updated_rows"].as_u64().unwrap() <= trainer.regret_updates[i].load(Relaxed));
+                visits += n;
+            }
+            assert_eq!(trainer.store.infosets() as u64, rows);
+            assert_eq!(trainer.nodes.load(Relaxed), visits);
+            seen.push(done);
+        }));
+        assert_eq!(seen,[17,34,51,53]);
+    }
+
+    #[test]
+    fn terminal_scratch_matches_uncached_utilities_on_diverging_paths() {
+        let g = GameConfig { stacks: [650,800,500,1400,3500,5000,890,2500], ..GameConfig::default() };
+        let t = Trainer::new(g.clone(), BetSizing::default(), Schedule::paper(1), &Legacy, 65536, 11);
+        let mut rng = Rng::new(341);
+        for _ in 0..16 {
+            let mut ctx = t.sample_ctx(&mut rng);
+            for _ in 0..32 {
+                let mut st = State::new(&g);
+                while !st.is_terminal() {
+                    let mut menu = ActionList::new();
+                    abstract_actions(&st, &t.sizing, &mut menu);
+                    st.apply(menu.get(rng.below(menu.len() as u32) as usize));
+                }
+                assert_eq!(ctx.terminal_utilities(&st), st.payoffs(&ctx.deal));
+            }
+        }
+    }
+
     #[test]
     fn deferred_card_buckets_match_eager_buckets_and_cache_each_visible_query() {
         struct Counted { deferred: bool, reads: [AtomicU64; 4] }
@@ -711,7 +829,7 @@ mod public_key_tests {
             for _ in 0..20 {
                 scope.spawn(|| {
                     let mut ctx = t.sample_ctx(&mut Rng::new(11));
-                    let (_, fresh) = t.slot(&st, &h, &mut ctx, &list, who).unwrap();
+                    let (_, fresh) = t.slot(&st, &h, &mut ctx, &list, who, None).unwrap();
                     if fresh { starts.fetch_add(1, Relaxed); }
                 });
             }
@@ -723,7 +841,7 @@ mod public_key_tests {
         assert_eq!(initial, [1.0 / 5.0; 5]);
         t.store.regrets(slot).at(3).store(33, Relaxed);
         let mut ctx = t.sample_ctx(&mut Rng::new(11));
-        let (again, fresh) = t.slot(&st, &h, &mut ctx, &list, who).unwrap();
+        let (again, fresh) = t.slot(&st, &h, &mut ctx, &list, who, None).unwrap();
         assert!(!fresh);
         assert_eq!(again.offset, slot.offset);
         t.store.strategy(again, &mut initial);
@@ -737,7 +855,7 @@ mod public_key_tests {
         let mut s=State::new(&cfg);for _ in 0..8 {s.apply(crate::game::Action::CheckCall);}
         let h=HistKey::new();let expected=history_key(InformationMode::PublicStateV1,&s,&h,&z);
         let mut ctx=t.sample_ctx(&mut Rng::new(11));let mut list=ActionList::new();abstract_actions(&s,&z,&mut list);
-        t.slot(&s,&h,&mut ctx,&list,s.to_act().unwrap()).unwrap();
+        t.slot(&s,&h,&mut ctx,&list,s.to_act().unwrap(),None).unwrap();
         assert!(t.store.lookup(expected,0).is_some(),"trainer must allocate at evaluator's shared key");
     }
 }

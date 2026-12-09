@@ -32,6 +32,26 @@ mod formal_ledger_tests {
     use std::fs;
 
     #[test]
+    fn partition_size_survives_racing_inserts_overflow_and_pruning() {
+        let mut ledger = PlRecorder::formal();
+        ledger.partition(1<<28);
+        std::thread::scope(|scope| {
+            for _ in 0..20 {
+                scope.spawn(|| {
+                    for k in 0..1024 { assert!(ledger.add_partitioned(k * 32768, 1)); }
+                });
+            }
+        });
+        assert!(ledger.add_partitioned(3, 1));
+        assert!(!ledger.add_partitioned(3, u64::MAX));
+        assert_eq!(ledger.fill_len(), 1025);
+        ledger.discount_formal(0.5);
+        assert_eq!(ledger.fill_len(), 1024);
+        ledger.discount_formal(0.0);
+        assert_eq!(ledger.fill_len(), 0);
+    }
+
+    #[test]
     fn partitioned_ledger_matches_serial_bytes_across_workers_and_discounts() {
         let mut ledger = PlRecorder::formal();
         let mut serial = PlRecorder::formal();
@@ -124,7 +144,7 @@ fn band(offset: u64) -> usize {
 type CountMap = BTreeMap<u64, u64>;
 #[repr(align(64))]
 #[derive(Default)]
-struct Band(RwLock<CountMap>);
+struct Band(RwLock<CountMap>, AtomicU64);
 
 pub struct PlRecorder {
     partitions: Option<Box<[Band]>>,
@@ -149,19 +169,26 @@ impl PlRecorder {
             assert!((k as usize) < capacity);
             parts[band(k)].0.get_mut().unwrap().insert(k,v);
         }
+        for p in &mut parts { *p.1.get_mut() = p.0.get_mut().unwrap().len() as u64; }
         self.partitions = Some(parts);
     }
 
     pub fn fill_len(&self) -> u64 {
         if let Some(parts) = &self.partitions {
-            return parts.iter().map(|p|p.0.read().unwrap().len() as u64).sum();
+            // Only read at a worker barrier. No writer lock traffic on guard checks.
+            return parts.iter().map(|p|p.1.load(Relaxed)).sum();
         }
         self.with_fill_counts(|m|m.len() as u64)
     }
 
     fn add_partitioned(&self, key: u64, n: u64) -> bool {
-        let mut guard = self.partitions.as_ref().unwrap()[band(key)].0.write().unwrap();
-        let old = guard.entry(key).or_default();
+        let part = &self.partitions.as_ref().unwrap()[band(key)];
+        let mut guard = part.0.write().unwrap();
+        let old = guard.entry(key).or_insert_with(|| {
+            // Writers of one band are serialized by that band's lock.
+            part.1.store(part.1.load(Relaxed) + 1, Relaxed);
+            0
+        });
         let Some(next) = old.checked_add(n) else { return false };
         *old = next;
         true
@@ -248,10 +275,14 @@ impl PlRecorder {
 
     pub(super) fn discount_formal(&self, factor: f64) {
         if let Some(parts) = &self.partitions {
-            parts.par_iter().for_each(|part| part.0.write().unwrap().retain(|_,n| {
-                *n = (*n as f64 * factor) as u64;
-                *n != 0
-            }));
+            parts.par_iter().for_each(|part| {
+                let mut guard = part.0.write().unwrap();
+                guard.retain(|_,n| {
+                    *n = (*n as f64 * factor) as u64;
+                    *n != 0
+                });
+                part.1.store(guard.len() as u64, Relaxed);
+            });
         } else if let Some(counts) = &self.formal_counts {
             counts.write().unwrap().retain(|_,n| {
                 *n = (*n as f64 * factor) as u64;
@@ -369,13 +400,11 @@ impl<B:Bucketer> Trainer<'_,B> {
             // Use one coherent read of all live regrets for both the weights and the
             // positive-evidence counter. The Store does the same regret matching.
             let mut weights=[0f32;MAX_ACTIONS];
-            for (w,r) in weights.iter_mut().zip(self.store.regrets(slot)) {*w=r.load(Relaxed).max(0) as f32;}
-            let sum=weights[..n].iter().sum::<f32>();
-            for w in &mut weights[..n] {*w=if sum>0. {*w/sum} else {1./n as f32};}
+            let positive = self.store.strategy_with_positive(slot, &mut weights[..n]);
             let mut rng=Rng::new(pass.salt ^ hist.sampling.key());
             let a=rng.sample_weighted(&weights[..n]);
             let record=local.counts.entry(slot.offset+a as u64).or_default();
-            record[0]+=1;record[1]+=u64::from(sum>0.);
+            record[0]+=1;record[1]+=u64::from(positive);
             if local.counts.len() >= BLOCK as usize {
                 if let Some(formal) = &pass.recorder.formal_counts {
                     self.merge_formal(pass.recorder, formal, &mut local.counts);
@@ -415,7 +444,7 @@ impl<B:Bucketer> Trainer<'_,B> {
         }
     }
 
-    fn commit_extra_local(&self,pass:&Pass<'_>,mut local:Local)->u64 {
+    fn commit_extra_local(&self,pass:&Pass<'_>,local:&mut Local)->u64 {
         if let Some(formal) = &pass.recorder.formal_counts {
             self.merge_formal(pass.recorder, formal, &mut local.counts);
             return local.nodes;
@@ -424,7 +453,7 @@ impl<B:Bucketer> Trainer<'_,B> {
             self.resource_halt.store(true,Relaxed);
         }
         let mut counts=pass.recorder.counts.lock().unwrap();
-        for (k,v) in local.counts {
+        for (k,v) in local.counts.drain() {
             let dest=counts.entry(k).or_default();dest[0]+=v[0];dest[1]+=v[1];
         }
         local.nodes
@@ -436,15 +465,21 @@ impl<B:Bucketer> Trainer<'_,B> {
             let Some((state,hist))=frontier.pop_front() else {break};
             self.extra_children(state,hist,pass,&mut local,|child|frontier.push_back(child));
         }
-        let head=self.commit_extra_local(pass,local);
-        let rest=frontier.into_par_iter().map(|root| {
-            let mut stack=vec![root];
-            let mut local=Local::default();
+        let head=self.commit_extra_local(pass,&mut local);
+        // Keep stack and map allocations on the worker executing this split.
+        // Nested tasks own their scratch. Never retain a borrow across a steal.
+        let rest=frontier.into_par_iter().map_init(|| (Vec::new(), Local::default()), |(stack,local),root| {
+            stack.clear();
+            stack.push(root);
+            local.nodes=0;
+            debug_assert!(local.counts.is_empty());
             while !self.resource_halt.load(Relaxed) {
                 let Some((state,hist))=stack.pop() else {break};
-                self.extra_children(state,hist,pass,&mut local,|child|stack.push(child));
+                self.extra_children(state,hist,pass,local,|child|stack.push(child));
             }
-            self.commit_extra_local(pass,local)
+            let visited = self.commit_extra_local(pass,local);
+            local.counts.clear(); // also discard pending work on fatal overflow
+            visited
         }).sum::<u64>();
         head+rest
     }
