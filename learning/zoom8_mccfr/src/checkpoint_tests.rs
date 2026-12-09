@@ -703,3 +703,18 @@ fn timed_v7_checkpoint_restores_and_exports_after_u16_boundary() {
     assert_eq!(store.regrets(row).at(0).load(Relaxed), 1_000_000);
     fs::remove_dir_all(run).unwrap();
 }
+
+#[test]
+fn runtime_batch_scales_only_for_eligible_resident_jobs() {
+    for (threads, batch) in [(1,256), (5,256), (10,512), (20,1024), (40,2048), (80,4096), (112,4096), (224,4096)] {
+        assert_eq!(resident_batch(256, threads, true, 10_000_000_000, 100_000_000_000), batch);
+    }
+    assert_eq!(resident_batch(256, 112, false, u64::MAX, u64::MAX), 256);
+    assert_eq!(resident_batch(71, 112, true, u64::MAX, u64::MAX), 71);
+    assert_eq!(resident_batch(256, 112, true, 1_000_000, u64::MAX), 256);
+    let (rows, slots) = (4096 * 4096, 4096 * 65536);
+    assert_eq!(resident_batch(256, 112, true, rows, slots), 4096);
+    assert_eq!(resident_batch(256, 112, true, rows - 1, slots), 256);
+    assert_eq!(resident_batch(256, 112, true, rows, slots - 1), 256);
+    assert_eq!(resident_batch(256, 112, true, u64::MAX, 100_000), 256);
+}

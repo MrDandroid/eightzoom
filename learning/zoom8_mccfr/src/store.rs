@@ -229,6 +229,15 @@ impl Store {
         }
         self.strategy(slot, out);
     }
+    /// Only resident compressed rows use grouped locking. Other backends
+    /// keep their existing individual cell operations.
+    #[inline]
+    pub(crate) fn packed_regret_row(&self, slot: Slot, deltas: &[i64], mask: u8) -> bool {
+        let Backend::Packed(s) = &self.0 else { unreachable!() };
+        debug_assert_eq!(deltas.len(), usize::from(slot.n_actions));
+        s.cells.add_bounded_row(slot.offset as usize, deltas, mask, REGRET_FLOOR)
+    }
+
     pub fn add_regret(&self, slot: Slot, action: usize, delta: f32) {
         if let Backend::Native(s) = &self.0 {
             return s.add_regret(slot, action, delta);

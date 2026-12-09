@@ -128,10 +128,12 @@ pub struct Trainer<'a, B: Bucketer> {
     pub street_stats: Option<crate::street_stats::StreetStats>,
 }
 
-thread_local! {
-    /// Nodes visited by this thread since the last flush. A shared atomic bumped per node by
-    /// 128 threads made one contended cache line the dominant cost of training (measured).
-    static NODES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+// Statistics only. Actual strategy changes are visible immediately, never
+// accumulated in a worker-local copy. Publish counters before the worker joins.
+#[derive(Default)]
+struct IterationCounts {
+    visits: [u64; 4],
+    updates: [u64; 4],
 }
 
 /// Per-traversal sampled chance outcome.
@@ -253,7 +255,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     }
 
     /// TRAVERSE-MCCFR / TRAVERSE-MCCFR-P. Returns the traverser's utility in chips.
-    fn traverse(&self, st: State, hist: HistKey, ctx: &mut Ctx, p: usize, prune: bool, rng: &mut Rng) -> f32 {
+    fn traverse(&self, st: State, hist: HistKey, ctx: &mut Ctx, p: usize, prune: bool, rng: &mut Rng, counts: &mut IterationCounts) -> f32 {
         if st.is_terminal() {
             return st.payoffs(&ctx.deal)[p] as f32;
         }
@@ -261,8 +263,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             // Pi no longer in the hand: remaining actions are irrelevant to its payoff.
             return -st.contributed(p) as f32;
         }
-        NODES.with(|c| c.set(c.get() + 1));
-        self.visits_by_street[st.street().idx()].fetch_add(1, Relaxed);
+        counts.visits[st.street().idx()] += 1;
         let mut list = ActionList::new();
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
@@ -273,7 +274,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             let mut s2 = st.clone();
             s2.apply(list.get(a));
             let h2 = self.bucketer.advance_history(&st, hist, &list, a);
-            return self.traverse(s2, h2, ctx, p, prune, rng);
+            return self.traverse(s2, h2, ctx, p, prune, rng, counts);
         };
         self.store.strategy(slot, &mut sigma[..n]);
 
@@ -290,18 +291,36 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
                     continue;
                 }
                 let h2 = self.bucketer.advance_history(&st, hist, &list, a);
-                va[a] = self.traverse(s2, h2, ctx, p, prune, rng);
+                va[a] = self.traverse(s2, h2, ctx, p, prune, rng, counts);
                 explored[a] = true;
                 v += sigma[a] * va[a];
             }
-            for a in 0..n {
-                if explored[a] {
-                    if self.atomic_regret_updates || self.street_stats.is_some() {
-                        self.update_regret(st.street(), slot, a, va[a] - v);
-                    } else {
-                        self.store.add_regret(slot, a, va[a] - v);
+            let street = st.street();
+            if self.street_stats.is_some() && !self.store.is_disk() {
+                // V7 resident rows have at most eight cells. Round and mask
+                // outside the critical section. No values cross iterations.
+                let mut deltas = [0i64; 8];
+                let mut mask = 0u8;
+                for a in 0..n {
+                    if explored[a] {
+                        mask |= 1 << a;
+                        deltas[a] = (va[a] - v).round() as i64;
                     }
-                    self.regret_updates[st.street().idx()].fetch_add(1, Relaxed);
+                }
+                if self.store.packed_regret_row(slot, &deltas[..n], mask) {
+                    self.street_stats.as_ref().unwrap().mark_updated(street, slot);
+                }
+                counts.updates[street.idx()] += u64::from(mask.count_ones());
+            } else {
+                for a in 0..n {
+                    if explored[a] {
+                        if self.atomic_regret_updates || self.street_stats.is_some() {
+                            self.update_regret(street, slot, a, va[a] - v);
+                        } else {
+                            self.store.add_regret(slot, a, va[a] - v);
+                        }
+                        counts.updates[street.idx()] += 1;
+                    }
                 }
             }
             v
@@ -310,7 +329,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             let mut s2 = st.clone();
             s2.apply(list.get(a));
             let h2 = self.bucketer.advance_history(&st, hist, &list, a);
-            self.traverse(s2, h2, ctx, p, prune, rng)
+            self.traverse(s2, h2, ctx, p, prune, rng, counts)
         }
     }
 
@@ -356,6 +375,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
 
     /// One MCCFR iteration `t`: one traversal per player.
     pub fn iteration(&self, t: u64, rng: &mut Rng) {
+        let mut counts = IterationCounts::default();
         let root = self.bucketer.iteration_root(&self.game,self.seed,t);
         for p in 0..self.game.players {
             let base_average = t % self.sched.strategy_interval == 0 && t >= self.sched.avg_after;
@@ -385,9 +405,13 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
             }
             let prune = t > self.sched.prune_after && rng.f32() < self.sched.prune_prob;
             let mut ctx = self.sample_ctx(rng);
-            self.traverse(root.clone(), HistKey::new(), &mut ctx, p, prune, rng);
+            self.traverse(root.clone(), HistKey::new(), &mut ctx, p, prune, rng, &mut counts);
         }
-        let n = NODES.with(|c| c.replace(0));
+        let n = counts.visits.iter().sum();
+        for i in 0..4 {
+            if counts.visits[i] != 0 { self.visits_by_street[i].fetch_add(counts.visits[i], Relaxed); }
+            if counts.updates[i] != 0 { self.regret_updates[i].fetch_add(counts.updates[i], Relaxed); }
+        }
         // Flush rarely-contended totals once per iteration.
         self.nodes.fetch_add(n, Relaxed);
         self.iterations.fetch_add(1, Relaxed);

@@ -160,3 +160,27 @@ fn serial_index_guard_rejects_a_multiworker_rayon_pool() {
         limited.run(0, 1, |_, _, _| {});
     });
 }
+
+#[test]
+fn wide_batch_resumes_without_crossing_snapshot_or_discount_boundaries() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let mut old = trainer(1 << 20);
+        let mut wide = trainer(1 << 20);
+        for t in [&mut old, &mut wide] {
+            t.sched.avg_after = 12;
+            t.snapshot_after = 12;
+            t.snapshot_every = 6;
+        }
+        wide.batch_size = 4096;
+        let mut ends = Vec::new();
+        wide.run(7, 25, |t, end, _| {
+            assert_eq!(t.iterations.load(Relaxed), end - 7);
+            assert_eq!(t.visits_by_street.iter().map(|x|x.load(Relaxed)).sum::<u64>(), t.nodes.load(Relaxed));
+            ends.push(end);
+        });
+        old.run(7, 25, |_,_,_| {});
+        assert_eq!(ends, [8,12,16,18,24,25]);
+        assert_eq!(values(&old.store), values(&wide.store));
+        assert_eq!(old.average_triggers.load(Relaxed), wide.average_triggers.load(Relaxed));
+    });
+}

@@ -676,6 +676,18 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
     train_backend(config_path, run, target, Some(seconds), comparison, extension, false);
 }
 
+/// The persisted batch remains part of the profile hash. Only increase the
+/// standard resident V7 dispatch window, leaving small capacity tests, disk,
+/// CPU-metered and custom schedules unchanged. Each worker gets roughly 32
+/// iterations to steal from, up to the tested 4096-iteration ceiling.
+fn resident_batch(configured: u64, threads: usize, eligible: bool, spare_rows: u64, spare_slots: u64) -> u64 {
+    if !eligible || configured != 256 { return configured; }
+    let wanted = (threads.min(128) as u64 * 32).next_power_of_two().clamp(256, 4096);
+    // Leave headroom for expansion on resume. The hard per-visit guard,
+    // completed-batch high water marks, and preflight still apply.
+    if spare_rows < wanted * 4096 || spare_slots < wanted * 65536 { configured } else { wanted }
+}
+
 fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u64>,
                  comparison: Option<(&Path,u64)>, extension: bool, disk: bool) {
     let config: Config = serde_json::from_reader(File::open(config_path).unwrap()).unwrap();
@@ -784,7 +796,12 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     trainer.atomic_regret_updates=versioned;
     trainer.guard_average_count=versioned;
     trainer.index_guard_pct = runtime.index_guard_pct;
-    trainer.batch_size = config.batch_size;
+    let row_limit = trainer.store.index_capacity() * trainer.index_guard_pct / 100;
+    let slot_limit = trainer.store.capacity() as u64 * 4 / 5;
+    trainer.batch_size = resident_batch(config.batch_size, runtime.threads,
+        long_v7 && tables.cpu_budget.is_none() && runtime.packed,
+        row_limit.saturating_sub(trainer.store.infosets()) as u64,
+        slot_limit.saturating_sub(trainer.store.used_slots()));
     trainer.snapshot_every = config.snapshot_every;
     trainer.snapshot_after = config.schedule.avg_after;
     trainer.deadline = seconds.map(|s| Instant::now() + Duration::from_secs(s));
@@ -809,6 +826,7 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     if disk || long_v7 {
         println!("{}", json!({"phase":"restored","progress":start,"infosets":trainer.store.infosets(),
             "slots":trainer.store.used_slots(),"threads":runtime.threads,"target":target,
+            "configured_batch":config.batch_size,"runtime_batch":trainer.batch_size,
             "snapshot_count":checkpoints.snapshot_count,"last_snapshot_iteration":checkpoints.last_fold}));
         std::io::stdout().flush().unwrap();
     }
@@ -1266,6 +1284,7 @@ impl<'a> TrainingCheckpoints<'a> {
             "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count,
             "rules":"zoom8-200bb-1-2-4-rake-v1","teacher_used":false,
             "runtime_store_budget_gb":runtime.budget_gb,"runtime_threads":runtime.threads,
+            "configured_batch":config.batch_size,"runtime_batch":trainer.batch_size,
             "runtime_index_gb":runtime.index_gb,"runtime_arena_gb":runtime.arena_gb,
             "runtime_storage_layout":if self.disk_origin.is_some() {"v7-disk-mapped"} else if trainer.store.is_packed(){"v7-lossless-packed"}else{"native"},
             "runtime_allocated_index_gb":trainer.store.allocated_index_bytes() as f64 / 1e9,

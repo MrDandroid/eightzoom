@@ -16,7 +16,8 @@ const OFFSETS_PER_WORD: usize = 32;
 const REPEAT: u64 = 1;
 const UPDATED: u64 = 2;
 const EVEN_BITS: u64 = 0x5555_5555_5555_5555;
-const LANES: usize = 64;
+// Separate counters for large worker pools. Checkpoints contain totals only.
+const LANES: usize = 256;
 static NEXT_LANE: AtomicUsize = AtomicUsize::new(0);
 thread_local! { static LANE: usize = NEXT_LANE.fetch_add(1, Relaxed) % LANES; }
 
