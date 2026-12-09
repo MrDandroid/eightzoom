@@ -19,6 +19,10 @@ mod cpu_budget;
 mod disk_live;
 #[cfg(target_os = "linux")]
 mod linux_numa;
+#[cfg(any(target_os = "linux", test))]
+mod linux_pretouch;
+#[cfg(target_os = "linux")]
+use linux_pretouch::prefault_fresh_index;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -772,6 +776,10 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     } else {
         if versioned {publish_marker(&saved_config,&config);}else{write_new(&saved_config, &config);}
     }
+    #[cfg(target_os = "linux")]
+    linux_numa::initialize_workers(runtime.threads, long_v7)
+        .expect("cannot initialize V7 training workers");
+    #[cfg(not(target_os = "linux"))]
     rayon::ThreadPoolBuilder::new().num_threads(runtime.threads).build_global().unwrap();
     let tables = Tables{cards:BucketTables::load(&buckets).unwrap(),public:PublicProfile::new(&config.format),
         cpu_budget:cpu_budget::CpuBudget::from_env(),
@@ -825,6 +833,19 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         }
         loaded.unwrap()
     } else { runtime.load(blueprint_path.as_deref()).unwrap() };
+    #[cfg(target_os = "linux")]
+    let store = {
+        let mut store = store;
+        if long_v7 && committed.is_none() && tables.cpu_budget.is_none()
+            && !prefault_fresh_index(&mut store, run, tables.stop_file.as_deref())
+                .expect("cannot pre-touch fresh V7 index")
+        {
+            println!("{}", json!({"phase":"pretouch_stopped","finished_at":0,
+                "reason":"pretouch_guard_or_stop","resumable":false,"checkpoint_written_this_run":false}));
+            return;
+        }
+        store
+    };
     let mut trainer = Trainer::with_store(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, store, config.seed);
     trainer.atomic_regret_updates=versioned;
     trainer.guard_average_count=versioned;

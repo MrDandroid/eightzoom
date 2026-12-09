@@ -7,6 +7,35 @@ use rayon::prelude::*;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering, Ordering::Relaxed};
 
 pub struct Store(Backend);
+
+#[cfg(test)]
+mod prefault_tests {
+    use super::*;
+
+    #[test]
+    fn prefault_keeps_slots_identical_and_rejects_populated_tables() {
+        let mut fresh = Store::with_packed_index(8192, 9001);
+        let cold = Store::with_packed_index(8192, 9001);
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(2).build().unwrap();
+        let mut reservations = vec![];
+        assert!(fresh.prefault_empty_index(&pool, |bytes| {
+            reservations.push(bytes);
+            Ok(true)
+        }).unwrap());
+        assert!(reservations[0] > 4096);
+        assert_eq!(reservations.last(), Some(&0));
+        assert_eq!((fresh.infosets(), fresh.used_slots()), (0, 0));
+        for i in 0..120 {
+            let a = fresh.infoset(i, 4, 3, 200, false);
+            let b = cold.infoset(i, 4, 3, 200, false);
+            assert_eq!(a, b);
+        }
+        assert!(fresh.prefault_empty_index(&pool, |_| panic!("must reject before touching")).is_err());
+        for i in 0..120 {
+            assert_eq!(fresh.lookup(i, 4), cold.lookup(i, 4));
+        }
+    }
+}
 enum Backend {
     Native(NativeStore),
     Packed(PackedStore),
@@ -16,13 +45,89 @@ struct PackedStore {
     index: PackedIndex,
     cells: PackedArena,
     capacity: usize,
-    used: AtomicU64,
-    rows: AtomicU64,
+    alloc: AllocationCounters,
+    near_limit: AtomicBool,
     collisions: AtomicU64,
     full: AtomicBool,
 }
 
+// Keep the read-mostly capacity marker and immutable limits off the cache
+// line that changes on every insertion. These are not serialized fields.
+#[derive(Default)]
+#[repr(C, align(128))]
+struct AllocationCounters {
+    used: AtomicU64,
+    _pad: [u64; 15],
+    rows: AtomicU64,
+}
+
+impl PackedStore {
+    #[inline]
+    fn note_usage(&self, rows: u64, used: u64) {
+        // Monotone: once near either limit, all subsequent probes use the
+        // original exact checks. Restores publish this marker as well.
+        if (rows > self.index.capacity() as u64 / 2 || used > self.capacity as u64 / 2)
+            && !self.near_limit.load(Relaxed)
+        {
+            self.near_limit.store(true, Ordering::Release);
+        }
+    }
+
+    #[inline]
+    fn claim(&self, len: u64) -> Option<u64> {
+        let counters = &self.alloc;
+        let limit = (self.index.capacity() * 17 / 20) as u64;
+        // A row is a fixed-size ticket, not a row address. Even racing
+        // callers cannot exceed the index load limit after publication.
+        let rows = counters.rows.fetch_add(1, Relaxed);
+        if rows >= limit {
+            counters.rows.fetch_sub(1, Relaxed);
+            return None;
+        }
+        // Variable-length offsets must *never* be rolled back: an intervening
+        // claim could otherwise overlap a later one. Keep the bounded CAS.
+        let offset = match counters.used.try_update(Relaxed, Relaxed, |used| {
+            (used + len <= self.capacity as u64).then_some(used + len)
+        }) {
+            Ok(offset) => offset,
+            Err(_) => {
+                counters.rows.fetch_sub(1, Relaxed);
+                return None;
+            }
+        };
+        self.note_usage(rows + 1, offset + len);
+        Some(offset)
+    }
+}
+
 impl Store {
+    #[inline]
+    pub(crate) fn past_training_limit(&self, pct: usize) -> bool {
+        if let Backend::Packed(s) = &self.0 {
+            if pct >= 60 && !s.near_limit.load(Ordering::Acquire) {
+                return false;
+            }
+        }
+        self.used_slots() > self.capacity() as u64 * 4 / 5
+            || self.infosets() > self.index_capacity() * pct / 100
+    }
+
+    /// Never touch an index that has been restored, populated, or shared.
+    #[cfg(any(target_os = "linux", test))]
+    pub fn prefault_empty_index(
+        &mut self,
+        pool: &rayon::ThreadPool,
+        admit: impl FnMut(u64) -> std::io::Result<bool>,
+    ) -> std::io::Result<bool> {
+        match &mut self.0 {
+            Backend::Packed(s) if s.alloc.rows.load(Relaxed) == 0 && s.alloc.used.load(Relaxed) == 0 => {
+                const STRIPE_WORDS: usize = (256 << 20) / size_of::<AtomicU64>();
+                s.index.prefault(pool, STRIPE_WORDS, admit)
+            }
+            _ => Err(std::io::Error::other("index pre-touch requires a fresh resident V7 table")),
+        }
+    }
+
     pub fn with_disk(dir: &std::path::Path, expected_rows: usize) -> std::io::Result<Self> {
         Ok(Self(Backend::Disk(disk::DiskStore::new(
             dir,
@@ -73,8 +178,8 @@ impl Store {
             index: PackedIndex::new(table),
             cells: PackedArena::new(capacity),
             capacity,
-            used: 0.into(),
-            rows: 0.into(),
+            alloc: AllocationCounters::default(),
+            near_limit: false.into(),
             collisions: 0.into(),
             full: false.into(),
         }))
@@ -138,16 +243,7 @@ impl Store {
         let row = s
             .index
             .get_or_insert_with(infoset_key(history, bucket), || {
-                if s.rows.load(Relaxed) >= (s.index.capacity() * 17 / 20) as u64 {
-                    return None;
-                }
-                let offset = s
-                    .used
-                    .try_update(Relaxed, Relaxed, |used| {
-                        (used + len <= s.capacity as u64).then_some(used + len)
-                    })
-                    .ok()?;
-                s.rows.fetch_add(1, Relaxed);
+                let offset = s.claim(len)?;
                 inserted = true;
                 Some(Slot {
                     offset,
@@ -288,14 +384,14 @@ impl Store {
         match &self.0 {
             Backend::Native(s) => s.infosets(),
             Backend::Disk(s) => s.rows.load(Relaxed),
-            Backend::Packed(s) => s.rows.load(Relaxed) as usize,
+            Backend::Packed(s) => s.alloc.rows.load(Relaxed) as usize,
         }
     }
     pub fn used_slots(&self) -> u64 {
         match &self.0 {
             Backend::Native(s) => s.used_slots(),
             Backend::Disk(s) => s.used.load(Relaxed),
-            Backend::Packed(s) => s.used.load(Relaxed),
+            Backend::Packed(s) => s.alloc.used.load(Relaxed),
         }
     }
     pub fn collisions(&self) -> u64 {
@@ -394,7 +490,8 @@ impl Store {
             Ok(())
         })?;
         if let Backend::Packed(s) = &mut self.0 {
-            *s.rows.get_mut() += count as u64;
+            *s.alloc.rows.get_mut() += count as u64;
+            s.note_usage(s.alloc.rows.load(Relaxed), 0);
         }
         Ok(())
     }
@@ -432,8 +529,9 @@ impl Store {
             }
             s.cells.restore_page(start + i * PAGE_CELLS, &cells[..page.len() / 4]);
         });
-        let used = s.used.get_mut();
+        let used = s.alloc.used.get_mut();
         *used = (*used).max((start + len) as u64);
+        s.note_usage(0, (start + len) as u64);
     }
 
     pub fn set_arena_prefix(&self, start: usize, values: &[i32]) {
@@ -454,7 +552,8 @@ impl Store {
                 values[head..].par_chunks(PAGE_CELLS).enumerate().for_each(|(i, page)| {
                     s.cells.restore_page(start + head + i * PAGE_CELLS, page);
                 });
-                s.used.fetch_max((start + values.len()) as u64, Relaxed);
+                s.alloc.used.fetch_max((start + values.len()) as u64, Relaxed);
+                s.note_usage(0, (start + values.len()) as u64);
             }
         }
     }
@@ -610,5 +709,87 @@ impl<'a> Iterator for CellsIter<'a> {
         let i = self.position;
         self.position += 1;
         Some(self.cells.at(i))
+    }
+}
+
+#[cfg(test)]
+mod capacity_monitor_tests {
+    use super::*;
+
+    fn check(store: &Store) {
+        for pct in [1, 45, 60, 64, 65, 80] {
+            assert_eq!(
+                store.past_training_limit(pct),
+                store.used_slots() > store.capacity() as u64 * 4 / 5
+                    || store.infosets() > store.index_capacity() * pct / 100
+            );
+        }
+    }
+
+    #[test]
+    fn capacity_monitor_matches_exact_limits_and_restores() {
+        let source = Store::with_packed_index(20000, 350);
+        for k in 0..370 {
+            check(&source);
+            source.infoset(k, 3, 2, 169, false);
+        }
+        let mut copy = Store::with_packed_index(20000, 350);
+        copy.restore_checkpoint_rows(source.entries().into_par_iter().map(Ok)).unwrap();
+        check(&copy);
+        let mut arena = Store::with_packed_index(1000, 2000);
+        arena.restore_packed_bytes(0, &[0; 800 * 4]);
+        check(&arena);
+        assert!(!arena.past_training_limit(65));
+        arena.infoset(1, 4, 3, 169, false);
+        check(&arena);
+        assert!(arena.past_training_limit(65));
+        let other = Store::with_packed_index(1000, 2000);
+        other.set_arena_prefix(801, &[1]);
+        check(&other);
+    }
+
+    #[test]
+    fn concurrent_claims_leave_no_gaps_or_overflow() {
+        let store = Store::with_packed_index(240017, 80000);
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(32).build().unwrap();
+        pool.install(|| (0..70000u64).into_par_iter().for_each(|k| {
+            let _ = store.try_infoset(k, 5, (k % 8 + 1) as usize, 169, k % 2 == 0);
+        }));
+        let rows = store.entries();
+        assert_eq!(rows.len(), store.infosets());
+        let mut end = 0;
+        for (_, row) in rows {
+            assert_eq!(row.offset, end);
+            end += u64::from(row.n_actions) * (1 + u64::from(row.with_avg));
+        }
+        assert_eq!(store.used_slots(), end);
+        assert!(end <= store.capacity() as u64 && end + 2 > store.capacity() as u64);
+        assert!(store.is_full());
+        check(&store);
+    }
+
+    #[test]
+    fn close_to_capacity_parallel_writers_cannot_reissue_an_offset() {
+        let store = Store::with_packed_index(100, 300);
+        let Backend::Packed(s) = &store.0 else { unreachable!() };
+        // Force callers down the same path used before the first watermark.
+        // Only operations that fit may advance the variable-length cursor.
+        s.alloc.used.store(90, Relaxed);
+        let gate = std::sync::Barrier::new(24);
+        let mut ranges = std::thread::scope(|scope| {
+            let handles: Vec<_> = (0..24).map(|i| {
+                let start = &gate;
+                scope.spawn(move || {
+                    start.wait();
+                    let n = if i % 3 == 0 { 16 } else { 2 };
+                    s.claim(n).map(|x| (x, n))
+                })
+            }).collect();
+            handles.into_iter().filter_map(|h| h.join().unwrap()).collect::<Vec<_>>()
+        });
+        ranges.sort_unstable();
+        assert_eq!(ranges, vec![(90,2), (92,2), (94,2), (96,2), (98,2)]);
+        assert_eq!(store.used_slots(), 100);
+        assert_eq!(store.infosets(), 5);
     }
 }

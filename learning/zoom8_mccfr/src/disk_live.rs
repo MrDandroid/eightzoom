@@ -6,7 +6,7 @@ use std::{fs, io, path::{Path, PathBuf}};
 use zoom8_mccfr::AVAILABLE_RAM_FLOOR_BYTES as RAM_FLOOR;
 
 const GIB: u64 = 1 << 30;
-const DISK_FLOOR: u64 = 50 * GIB;
+pub(super) const DISK_FLOOR: u64 = 50 * GIB;
 const OWNER: &[u8] = b"eightzoom-v7-disposable-mapped-files-v1\n";
 
 #[derive(Deserialize)]
@@ -100,7 +100,7 @@ fn resources(run: &Path) -> io::Result<(u64, u64)> {
 mod linux;
 
 #[cfg(target_os = "linux")]
-fn resources(run: &Path) -> io::Result<(u64, u64)> {
+pub(super) fn resources(run: &Path) -> io::Result<(u64, u64)> {
     linux::resources(run)
 }
 

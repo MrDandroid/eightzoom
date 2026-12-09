@@ -78,6 +78,34 @@ impl PackedIndex {
         self.capacity
     }
 
+    /// Materialize zero-backed pages before publishing a fresh table. Read-only
+    /// loads would map the shared zero page and leave write faults for training.
+    #[cfg(any(target_os = "linux", test))]
+    pub(crate) fn prefault(
+        &mut self,
+        pool: &rayon::ThreadPool,
+        stripe_words: usize,
+        mut admit: impl FnMut(u64) -> std::io::Result<bool>,
+    ) -> std::io::Result<bool> {
+        use rayon::prelude::*;
+        // 4 KiB covers the smallest Linux page on supported x86-64 hosts.
+        const STEP: usize = 4096 / size_of::<AtomicU64>();
+        const BLOCK: usize = (2 << 20) / size_of::<AtomicU64>();
+        let mut remaining = size_of_val(&*self.words) as u64;
+        for stripe in self.words.chunks(stripe_words) {
+            if !admit(remaining)? { return Ok(false); }
+            pool.install(|| stripe.par_chunks(BLOCK).for_each(|block| {
+                for word in block.iter().step_by(STEP) {
+                    word.store(std::hint::black_box(0), Relaxed);
+                }
+            }));
+            // The allocation need not start at a page boundary.
+            stripe.last().unwrap().store(std::hint::black_box(0), Relaxed);
+            remaining -= size_of_val(stripe) as u64;
+        }
+        admit(0)
+    }
+
     #[inline]
     fn fields(&self, pos: usize) -> (&AtomicU64, &AtomicU32) {
         debug_assert!(pos < self.capacity);
@@ -292,6 +320,26 @@ mod tests {
     }
     fn key(i: usize) -> u64 {
         (i as u64).wrapping_mul(0x9e3779b97f4a7c15).rotate_left(31) | 1
+    }
+
+    #[test]
+    fn prefault_covers_the_last_partial_page_and_honors_a_stop_between_stripes() {
+        let mut ix = PackedIndex::new(12_000);
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(2).build().unwrap();
+        for w in ix.words.iter() { w.store(33, Relaxed); }
+        let mut remaining = Vec::new();
+        let complete = ix.prefault(&pool, 1024, |bytes| {
+            remaining.push(bytes);
+            Ok(remaining.len() == 1)
+        }).unwrap();
+        assert!(!complete);
+        assert_eq!(remaining[0] - remaining[1], 8192);
+        assert_eq!(ix.words[0].load(Relaxed), 0);
+        assert_eq!(ix.words[512].load(Relaxed), 0);
+        assert_eq!(ix.words[1024].load(Relaxed), 33);
+        assert!(ix.prefault(&pool, 1024, |_| Ok(true)).unwrap());
+        assert_eq!(ix.words.last().unwrap().load(Relaxed), 0);
+        assert!(ix.words.iter().step_by(512).all(|w| w.load(Relaxed) == 0));
     }
 
     #[test]

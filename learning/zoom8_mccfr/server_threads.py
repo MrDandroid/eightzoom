@@ -1,0 +1,112 @@
+"""Server-local fresh launch for the measured V7 host. Defaults to inspection only."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import time
+
+
+def cpu_ids(n):
+    if n not in (112, 168, 224):
+        raise ValueError("unsupported worker count")
+    return [i for i in range(224) if i < 112 or n == 224 or (n == 168 and i % 14 < 7)]
+
+
+def settings(original, run, workers, pre):
+    cpu_ids(workers)
+    if not 0 <= pre <= 32:
+        raise ValueError("invalid preparation pool")
+    return dict(original, ZOOM8_THREADS=str(workers), RAYON_NUM_THREADS=str(workers),
+                ZOOM8_PRETOUCH_THREADS=str(pre), ZOOM8_STOP_FILE=str(run / 'stop.request'))
+
+
+def fresh_path(base, name):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', name):
+        raise ValueError("choose a new run name")
+    run = base / 'runs' / name
+    if run.exists() or run.is_symlink() or run.resolve() != run:
+        raise ValueError("refusing to reuse an existing or redirected run")
+    return run
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    import fcntl
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--start', metavar='NEW_RUN')
+    args = parser.parse_args()
+    here = Path(__file__).resolve().parent
+    base = here.parent
+    profile = json.loads((here / 'v7-threads.json').read_text())
+    info = json.loads((base / 'logs' / (profile['template'] + '.launch.json')).read_text())
+    config = base / 'runs' / profile['template'] / 'config.json'
+    binary = base / 'releases' / profile['release'] / 'zoom8_mccfr'
+    if digest(binary) != profile['binary_sha256'] or digest(config) != profile['config_sha256']:
+        raise RuntimeError('release or configuration digest mismatch')
+    count = profile['workers']
+    cpus = cpu_ids(count)
+    if not set(cpus).issubset(os.sched_getaffinity(0)):
+        raise RuntimeError('parent process has a restricted CPU mask')
+    for i in range(112):
+        sibling_path = Path('/sys/devices/system/cpu/cpu%d/topology/thread_siblings_list' % i)
+        if sibling_path.read_text().strip() != '%d,%d' % (i, i + 112):
+            raise RuntimeError('CPU topology changed')
+    if not shutil.which('zstd'):
+        raise RuntimeError('zstd unavailable')
+    run = fresh_path(base, args.start or 'thread-profile-preview')
+    env = settings(info['environment'], run, count, profile['preparation_threads'])
+    env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
+    if (env.get('ZOOM8_NUMA_INTERLEAVE') != '1' or env.get('ZOOM8_CHECKPOINT_ZSTD') != '1'
+            or env.get('ZOOM8_INDEX_GUARD_PCT') != '65' or info['ram_guard_gib'] != 64
+            or info['disk_floor_gib'] != 50 or info['checkpoint_seconds'] != 21600):
+        raise RuntimeError('guard or environment mismatch')
+    cmd = ['/usr/bin/taskset', '-c', ','.join(map(str, cpus)), str(binary),
+           'train-v7-timed', str(run), str(info['target'])]
+    data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'],
+            'preparation_threads': profile['preparation_threads'], 'started': False}
+    if not args.start:
+        print(json.dumps(data))
+        return
+    os.umask(0o077)
+    with (here / '.v7-launch.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        for process in Path('/proc').glob('[0-9]*/comm'):
+            try:
+                if process.read_text().strip() == 'zoom8_mccfr':
+                    raise RuntimeError('another V7 process is running')
+            except FileNotFoundError:
+                continue
+        available = int(next(s for s in Path('/proc/meminfo').read_text().splitlines()
+                             if s.startswith('MemAvailable:')).split()[1]) * 1024
+        if available <= 64 * 2**30 or shutil.disk_usage(str(base)).free <= 50 * 2**30:
+            raise RuntimeError('insufficient headroom')
+        run.mkdir()
+        shutil.copyfile(str(config), str(run / 'config.json'))
+        if digest(run / 'config.json') != profile['config_sha256']:
+            raise RuntimeError('configuration changed')
+        child_env = {k: v for k, v in os.environ.items() if not k.startswith(('ZOOM8_', 'RAYON_'))}
+        child_env.update(env)
+        logs = base / 'logs'
+        with (logs / (args.start + '.launch.json')).open('x') as receipt, \
+                (logs / (args.start + '.jsonl')).open('xb') as out, \
+                (logs / (args.start + '.stderr')).open('xb') as err:
+            p = subprocess.Popen(cmd, cwd=str(base), stdin=subprocess.DEVNULL, stdout=out,
+                                 stderr=err, env=child_env, start_new_session=True)
+            rec = dict(info, name=args.start, pid=p.pid, started=time.time(), command=cmd,
+                       environment=env, binary_sha256=profile['binary_sha256'], version=profile['release'])
+            json.dump(rec, receipt, indent=2)
+            receipt.flush()
+            os.fsync(receipt.fileno())
+            data.update(started=True, pid=p.pid)
+            print(json.dumps(data))
+
+
+if __name__ == '__main__':
+    main()

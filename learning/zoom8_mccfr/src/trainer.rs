@@ -229,8 +229,7 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         // Reserve substantial headroom before the inherited Store allocator can race at capacity.
         // The entire in-flight batch is discarded when this flag is set.
         if self.resource_halt.load(Relaxed)
-            || self.store.used_slots() > self.store.capacity() as u64 * 4 / 5
-            || self.store.infosets() > self.store.index_capacity() * self.index_guard_pct / 100 {
+            || self.store.past_training_limit(self.index_guard_pct) {
             self.resource_halt.store(true, Relaxed);
             return None;
         }
