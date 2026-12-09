@@ -3,9 +3,9 @@ use super::{hash, mixed, plain_entry, Config};
 use serde::Deserialize;
 use serde_json::Value;
 use std::{fs, io, path::{Path, PathBuf}};
+use zoom8_mccfr::AVAILABLE_RAM_FLOOR_BYTES as RAM_FLOOR;
 
 const GIB: u64 = 1 << 30;
-const RAM_FLOOR: u64 = 4 * GIB;
 const DISK_FLOOR: u64 = 50 * GIB;
 const OWNER: &[u8] = b"eightzoom-v7-disposable-mapped-files-v1\n";
 
@@ -170,12 +170,22 @@ mod tests {
     }
 
     #[test]
+    fn v7_ram_reserve_trips_at_configured_boundary() {
+        let gib = if cfg!(all(target_os = "linux", feature = "server-ram64")) { 64 } else { 4 };
+        let floor = gib * GIB;
+        assert_eq!(limit(floor - 1, 500 * GIB, 0, 0), Some("ram_floor"));
+        assert_eq!(limit(floor, 500 * GIB, 0, 0), Some("ram_floor"));
+        assert_eq!(limit(floor + 1, 500 * GIB, 0, 0), None);
+        assert_eq!(limit(floor + 1, 50 * GIB, 0, 0), Some("disk_save_reserve"));
+    }
+
+    #[test]
     fn reserves_full_bundle_and_honors_both_floors() {
         let bytes = save_space(143426056, 615752014, 0, false);
         assert!(bytes >= 5044677088 + 153956976 + 16);
         assert_eq!(limit(RAM_FLOOR, 500*GIB, bytes, GIB), Some("ram_floor"));
-        assert_eq!(limit(8*GIB, DISK_FLOOR + bytes + GIB, bytes, GIB), Some("disk_save_reserve"));
-        assert_eq!(limit(8*GIB, DISK_FLOOR + bytes + GIB + 1, bytes, GIB), None);
+        assert_eq!(limit(RAM_FLOOR + GIB, DISK_FLOOR + bytes + GIB, bytes, GIB), Some("disk_save_reserve"));
+        assert_eq!(limit(RAM_FLOOR + GIB, DISK_FLOOR + bytes + GIB + 1, bytes, GIB), None);
         assert!(save_space(10, 20, 4, true) >= save_space(10, 20, 0, false) + 2*20 + 4*16);
     }
 }

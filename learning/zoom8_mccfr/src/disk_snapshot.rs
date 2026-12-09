@@ -51,10 +51,10 @@ fn available_memory(_: &Path) -> Option<u64> { None }
 fn fold_buffer_budget(legacy: bool, available: Option<u64>) -> u64 {
     match available {
         Some(bytes) if !legacy => {
-            // Leave the 4 GiB system reserve and 16 MiB for codecs. Keep at least
+            // Leave the training guard's system reserve and 16 MiB for codecs. Keep at least
             // three quarters of the remaining headroom for other users and file IO.
             // Even at a stop boundary we must finish the pending fold to save it.
-            (bytes.saturating_sub((4 << 30) + (16 << 20)) / 4).max(1 << 20)
+            (bytes.saturating_sub(crate::AVAILABLE_RAM_FLOOR_BYTES + (16 << 20)) / 4).max(1 << 20)
         }
         _ => LEGACY_BUFFER_BYTES,
     }
@@ -258,6 +258,14 @@ impl Drop for DiskSnapshots {
 #[cfg(test)]
 mod adaptive_tests {
     use super::*;
+
+    #[test]
+    fn v7_ram_reserve_applies_to_fold_buffer() {
+        let gib = 1u64 << 30;
+        let floor = if cfg!(all(target_os = "linux", feature = "server-ram64")) { 64 * gib } else { 4 * gib };
+        assert_eq!(fold_buffer_budget(false, Some(floor)), 1 << 20);
+        assert_eq!(fold_buffer_budget(false, Some(floor + (16 << 20) + 4 * gib)), gib);
+    }
 
     #[test]
     fn buffer_scales_with_headroom_and_preserves_legacy_when_requested() {

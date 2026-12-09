@@ -29,6 +29,11 @@ pub use blueprint::windows_compat;
 
 pub mod wide_snapshot;
 
+/// Shared by the training stop check and the scratch buffer for strategy sums.
+/// Only the dedicated Linux server build reserves 64 GiB. Desktop builds keep 4 GiB.
+pub const AVAILABLE_RAM_FLOOR_BYTES: u64 =
+    if cfg!(all(target_os = "linux", feature = "server-ram64")) { 64 << 30 } else { 4 << 30 };
+
 pub mod public_state;
 pub mod mixed;
 
