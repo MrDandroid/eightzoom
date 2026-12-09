@@ -661,6 +661,24 @@ mod public_key_tests {
                 }
             });
         });
+        let reference=trainer.pl_recording.as_ref().unwrap().with_fill_counts(Clone::clone);
+        for workers in [1, 8] {
+            let pool = rayon::ThreadPoolBuilder::new().num_threads(workers).build().unwrap();
+            let mut recorder = PlRecorder::formal();
+            recorder.partition(trainer.store.capacity());
+            trainer.pl_recording=Some(recorder);
+            pool.install(|| trainer.paired_average(root.clone(),HistKey::new(),&ctx,player,&mut Rng::new(23),10_000));
+            trainer.pl_recording.as_ref().unwrap().with_fill_counts(|extra| {
+                assert_eq!(extra, &reference);
+                trainer.store.par_scan(0, trainer.store.table_len(), |_,slot| {
+                    for (a, v) in trainer.store.avg(slot).iter().enumerate() {
+                        let offset = slot.offset + a as u64;
+                        let total = v.swap(0, Relaxed) as u64 + extra.get(&offset).copied().unwrap_or(0);
+                        assert_eq!(total,expected.get(&offset).copied().unwrap_or(0) as u64);
+                    }
+                });
+            });
+        }
         trainer.pl_recording=Some(PlRecorder::new(10_000_000));
         trainer.paired_average(root,HistKey::new(),&ctx,player,&mut Rng::new(23),10_000);
         assert!(!trainer.resource_halt.load(Relaxed));

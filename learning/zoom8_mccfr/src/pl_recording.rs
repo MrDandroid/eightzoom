@@ -32,6 +32,41 @@ mod formal_ledger_tests {
     use std::fs;
 
     #[test]
+    fn partitioned_ledger_matches_serial_bytes_across_workers_and_discounts() {
+        let mut ledger = PlRecorder::formal();
+        let mut serial = PlRecorder::formal();
+        let keys = [0, 1, 32767, 32768, (1<<27)-1, 1<<27, (1<<27)+(1<<21), (1<<35)-1];
+        let initial = keys.into_iter().enumerate().map(|(i,k)| (k, (1u64<<36)+i as u64)).collect::<BTreeMap<_,_>>();
+        for rec in [&mut ledger, &mut serial] {
+            *rec.formal_counts.as_mut().unwrap().get_mut().unwrap()=initial.clone();
+        }
+        ledger.partition(1<<35);
+        std::thread::scope(|scope| {
+            for _ in 0..20 {
+                scope.spawn(|| {
+                    for _ in 0..50 {
+                        for k in keys { assert!(ledger.add_partitioned(k, 3)); }
+                    }
+                });
+            }
+        });
+        for v in serial.formal_counts.as_mut().unwrap().get_mut().unwrap().values_mut() { *v += 3000; }
+        let root = std::env::temp_dir().join(format!("zoom8-bands-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        for i in 0..2 {
+            assert_eq!(ledger.fill_len(), keys.len() as u64);
+            let a=root.join(format!("plain-{i}")); let b=root.join(format!("bands-{i}"));
+            assert_eq!(ledger.save_formal(&b).unwrap(),serial.save_formal(&a).unwrap());
+            assert_eq!(fs::read(&b).unwrap(),fs::read(&a).unwrap());
+            ledger.discount_formal(0.7);
+            serial.discount_formal(0.7);
+        }
+        assert!(!ledger.add_partitioned(0, u64::MAX));
+        ledger.with_fill_counts(|a|serial.with_fill_counts(|b|assert_eq!(a,b)));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn formal_checkpoint_retains_wide_counts_and_rejects_nonpreflop_addresses() {
         let store = Store::new(256);
         let preflop = store.infoset(15, 0, 2, 1, true);
@@ -49,11 +84,24 @@ mod formal_ledger_tests {
         };
         let good = bytes(&[(preflop.offset, large), (preflop.offset + 1, 4)]);
         fs::write(&path, &good).unwrap();
-        let ledger = PlRecorder::load_formal(&path, &store).unwrap();
+        let mut ledger = PlRecorder::load_formal(&path, &store).unwrap();
         ledger.with_fill_counts(|counts| assert_eq!(counts[&preflop.offset], large));
         let saved = dir.join("saved.bin");
         ledger.save_formal(&saved).unwrap();
         assert_eq!(fs::read(&saved).unwrap(), good);
+        ledger.partition(store.capacity());
+        let exact = dir.join("reloaded.bin");
+        ledger.save_formal(&exact).unwrap();
+        assert_eq!(fs::read(&exact).unwrap(), good);
+        assert!(ledger.add_partitioned(preflop.offset, 7));
+        let next = dir.join("advanced.bin");
+        ledger.save_formal(&next).unwrap();
+        let again = PlRecorder::load_formal(&next, &store).unwrap();
+        again.with_fill_counts(|c| {
+            assert_eq!(c.len(), 2);
+            assert_eq!(c[&preflop.offset], large + 7);
+            assert_eq!(c[&(preflop.offset + 1)], 4);
+        });
         for bad in [
             bytes(&[(flop.offset, 1)]), bytes(&[(preflop.offset + 2, 1)]),
             bytes(&[(preflop.offset, 0)]), bytes(&[(preflop.offset, 1), (preflop.offset, 2)]),
@@ -66,7 +114,20 @@ mod formal_ledger_tests {
     }
 }
 
+// Bands are contiguous in checkpoint order. Finer bands at the beginning
+// keep the oldest, frequently revisited offsets off a single writer lock.
+fn band(offset: u64) -> usize {
+    if offset < (1 << 27) { (offset >> 15) as usize }
+    else { 4096 + ((offset - (1 << 27)) >> 21) as usize }
+}
+
+type CountMap = BTreeMap<u64, u64>;
+#[repr(align(64))]
+#[derive(Default)]
+struct Band(RwLock<CountMap>);
+
 pub struct PlRecorder {
+    partitions: Option<Box<[Band]>>,
     limit:u64,
     nodes:AtomicU64,
     counts:Mutex<Increments>,
@@ -76,7 +137,34 @@ pub struct PlRecorder {
 
 impl PlRecorder {
     pub fn new(limit:u64)->Self {
-        Self {limit,nodes:AtomicU64::new(0),counts:Mutex::default(),contexts:Mutex::default(),formal_counts:None}
+        Self {partitions:None,limit,nodes:AtomicU64::new(0),counts:Mutex::default(),contexts:Mutex::default(),formal_counts:None}
+    }
+
+    /// Called only after validation and before publishing to the training pool.
+    pub fn partition(&mut self, capacity: usize) {
+        assert!(self.partitions.is_none() && capacity > 0);
+        let mut parts: Box<[Band]> = (0..=band((capacity-1) as u64)).map(|_|Band::default()).collect();
+        let old = self.formal_counts.as_mut().expect("formal recorder required").get_mut().unwrap();
+        for (k,v) in std::mem::take(old) {
+            assert!((k as usize) < capacity);
+            parts[band(k)].0.get_mut().unwrap().insert(k,v);
+        }
+        self.partitions = Some(parts);
+    }
+
+    pub fn fill_len(&self) -> u64 {
+        if let Some(parts) = &self.partitions {
+            return parts.iter().map(|p|p.0.read().unwrap().len() as u64).sum();
+        }
+        self.with_fill_counts(|m|m.len() as u64)
+    }
+
+    fn add_partitioned(&self, key: u64, n: u64) -> bool {
+        let mut guard = self.partitions.as_ref().unwrap()[band(key)].0.write().unwrap();
+        let old = guard.entry(key).or_default();
+        let Some(next) = old.checked_add(n) else { return false };
+        *old = next;
+        true
     }
 
     pub fn formal() -> Self {
@@ -85,6 +173,13 @@ impl PlRecorder {
 
     /// Hold a single read guard for a whole export, including parallel table scans.
     pub fn with_fill_counts<R>(&self, read: impl FnOnce(&BTreeMap<u64,u64>) -> R) -> R {
+        // Compatibility for legacy analysis callers. Live training uses
+        // fill_len and streaming save; offline export loads a plain ledger.
+        if let Some(parts) = &self.partitions {
+            let guards: Vec<_> = parts.iter().map(|p| p.0.read().unwrap()).collect();
+            let map = guards.iter().flat_map(|m| m.iter().map(|(&k,&v)|(k,v))).collect();
+            return read(&map);
+        }
         let counts = self.formal_counts.as_ref().expect("formal recorder required").read().unwrap();
         read(&counts)
     }
@@ -93,15 +188,22 @@ impl PlRecorder {
     /// streams directly to disk and is independent of worker/merge order.
     pub fn save_formal(&self, path: &Path) -> io::Result<String> {
         if path.try_exists()? { return Err(io::Error::from(io::ErrorKind::AlreadyExists)); }
-        self.with_fill_counts(|counts| crate::checkpoint_io::verified_file(path, |file| {
+        let guards: Vec<_> = match &self.partitions {
+            Some(parts) => parts.iter().map(|p| p.0.read().unwrap()).collect(),
+            None => vec![self.formal_counts.as_ref().unwrap().read().unwrap()],
+        };
+        let len = guards.iter().map(|g| g.len() as u64).sum::<u64>();
+        crate::checkpoint_io::verified_file(path, |file| {
             file.write_all(b"Z8FILL1\0")?;
-            file.write_all(&(counts.len() as u64).to_le_bytes())?;
-            for (&offset,&count) in counts {
-                file.write_all(&offset.to_le_bytes())?;
-                file.write_all(&count.to_le_bytes())?;
+            file.write_all(&len.to_le_bytes())?;
+            for counts in &guards {
+                for (&offset, &count) in counts.iter() {
+                    file.write_all(&offset.to_le_bytes())?;
+                    file.write_all(&count.to_le_bytes())?;
+                }
             }
             Ok(())
-        }))
+        })
     }
 
     /// Only allocated preflop regret-action addresses are valid. The complete marker
@@ -145,7 +247,12 @@ impl PlRecorder {
     }
 
     pub(super) fn discount_formal(&self, factor: f64) {
-        if let Some(counts) = &self.formal_counts {
+        if let Some(parts) = &self.partitions {
+            parts.par_iter().for_each(|part| part.0.write().unwrap().retain(|_,n| {
+                *n = (*n as f64 * factor) as u64;
+                *n != 0
+            }));
+        } else if let Some(counts) = &self.formal_counts {
             counts.write().unwrap().retain(|_,n| {
                 *n = (*n as f64 * factor) as u64;
                 *n != 0
@@ -271,7 +378,7 @@ impl<B:Bucketer> Trainer<'_,B> {
             record[0]+=1;record[1]+=u64::from(sum>0.);
             if local.counts.len() >= BLOCK as usize {
                 if let Some(formal) = &pass.recorder.formal_counts {
-                    self.merge_formal(formal, &mut local.counts);
+                    self.merge_formal(pass.recorder, formal, &mut local.counts);
                 }
             }
             let next=hist.child(self.bucketer,&st,&list,a);
@@ -285,8 +392,18 @@ impl<B:Bucketer> Trainer<'_,B> {
         }
     }
 
-    fn merge_formal(&self, formal:&RwLock<BTreeMap<u64,u64>>, delta:&mut Increments) {
+    fn merge_formal(&self, recorder: &PlRecorder, formal:&RwLock<BTreeMap<u64,u64>>, delta:&mut Increments) {
         if delta.is_empty() {return;}
+        if recorder.partitions.is_some() {
+            for (offset, sample) in delta.drain() {
+                if !recorder.add_partitioned(offset, sample[0]) {
+                    self.average_full.store(true,Relaxed);
+                    self.resource_halt.store(true,Relaxed);
+                    break;
+                }
+            }
+            return;
+        }
         let mut counts = formal.write().unwrap();
         for (offset, sample) in delta.drain() {
             let count = counts.entry(offset).or_default();
@@ -300,7 +417,7 @@ impl<B:Bucketer> Trainer<'_,B> {
 
     fn commit_extra_local(&self,pass:&Pass<'_>,mut local:Local)->u64 {
         if let Some(formal) = &pass.recorder.formal_counts {
-            self.merge_formal(formal, &mut local.counts);
+            self.merge_formal(pass.recorder, formal, &mut local.counts);
             return local.nodes;
         }
         if pass.recorder.nodes.fetch_add(local.nodes % BLOCK,Relaxed)+local.nodes % BLOCK>=pass.recorder.limit {

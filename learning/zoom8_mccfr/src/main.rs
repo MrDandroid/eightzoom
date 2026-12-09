@@ -877,6 +877,18 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
             None => zoom8_mccfr::trainer::PlRecorder::formal(),
         });
     }
+    #[cfg(target_os = "linux")]
+    match std::env::var_os("ZOOM8_PARALLEL_LEDGER").as_deref().map(|v| v.to_str().unwrap_or("")) {
+        None | Some("0") => {}
+        Some("1") => {
+            assert!(long_v7 && tables.cpu_budget.is_none() && runtime.packed && !disk,
+                "parallel ledger requires the resident V7 training command");
+            let recorder = trainer.pl_recording.as_mut().expect("formal recorder required");
+            recorder.partition(trainer.store.capacity());
+            eprintln!("V7 parallel ledger enabled");
+        }
+        _ => panic!("ZOOM8_PARALLEL_LEDGER must be 0 or 1"),
+    }
     if let Some((_,limit))=comparison {
         assert_eq!(config.format,mixed::FORMAT_V5);
         assert!(config.extra_average_interval.is_none() && config.schedule.avg_after > config.schedule.lcfr_until);
@@ -1244,7 +1256,7 @@ impl<'a> TrainingCheckpoints<'a> {
     fn timed_guard(&self, trainer: &Trainer<'_, impl Bucketer>) -> Option<&'static str> {
         let slots = trainer.store.used_slots();
         let rows = trainer.store.infosets() as u64;
-        let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.with_fill_counts(|c| c.len() as u64));
+        let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.fill_len());
         // Reserve both the next working fold and a complete checkpoint, including
         // filesystems where publishing the working sum requires a copy.
         let width = if self.snapshot_count >= 257 { 8 } else { 2 };
@@ -1260,7 +1272,7 @@ impl<'a> TrainingCheckpoints<'a> {
     }
 
     fn disk_guard(&self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64) -> Option<&'static str> {
-        let counts = trainer.pl_recording.as_ref().map_or(0, |p| p.with_fill_counts(|c| c.len() as u64));
+        let counts = trainer.pl_recording.as_ref().map_or(0, |p| p.fill_len());
         let next_boundary = iteration.saturating_add(trainer.batch_size.max(1));
         let will_have_sum = self.snapshot_count != 0 || next_boundary >= self.config.schedule.avg_after;
         let save_bytes = disk_live::save_space(trainer.store.infosets() as u64, trainer.store.used_slots(), counts, will_have_sum);

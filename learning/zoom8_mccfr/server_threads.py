@@ -20,11 +20,14 @@ def cpu_ids(n, single_socket=False):
     return [i for i in range(224) if i < 112 or n == 224 or (n == 168 and i % 14 < 7)]
 
 
-def settings(original, run, workers, pre, parallel=False):
+def settings(original, run, workers, pre, parallel=False, ledger=False):
     cpu_ids(workers)
+    if not isinstance(ledger, bool):
+        raise ValueError("ledger option must be boolean")
     if not 0 <= pre <= 32:
         raise ValueError("invalid preparation pool")
     return dict(original, ZOOM8_THREADS=str(workers), RAYON_NUM_THREADS=str(workers),
+                ZOOM8_PARALLEL_LEDGER='1' if ledger else '0',
                 ZOOM8_FAST_CLAIMS='1' if parallel else '0',
                 ZOOM8_PRETOUCH_THREADS=str(pre), ZOOM8_STOP_FILE=str(run / 'stop.request'))
 
@@ -72,7 +75,7 @@ def main():
         raise RuntimeError('zstd unavailable')
     run = fresh_path(base, args.start or 'thread-profile-preview')
     env = settings(info['environment'], run, count, profile['preparation_threads'],
-                   parallel=profile.get('parallel_claims', False))
+                   parallel=profile.get('parallel_claims', False), ledger=profile.get('parallel_ledger', False))
     env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
     if (env.get('ZOOM8_NUMA_INTERLEAVE') != '1' or env.get('ZOOM8_CHECKPOINT_ZSTD') != '1'
             or env.get('ZOOM8_INDEX_GUARD_PCT') != '65' or info['ram_guard_gib'] != 64
@@ -82,6 +85,7 @@ def main():
            'train-v7-timed', str(run), str(info['target'])]
     data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'],
             'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
+            'parallel_ledger': env['ZOOM8_PARALLEL_LEDGER'] == '1',
             'parallel_claims': env['ZOOM8_FAST_CLAIMS'] == '1', 'started': False}
     if not args.start:
         print(json.dumps(data))

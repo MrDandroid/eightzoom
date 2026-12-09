@@ -1,11 +1,12 @@
 {
   "template": "seed11-fresh-50b-d06cf45-20261209",
-  "release": "v7-ips-3d95aa83e55c",
-  "binary_sha256": "3d95aa83e55c3ba0702a70533efa4ba63885d067bc7e34fb6b1652c66e4eee23",
+  "release": "v7-bands-7803de29dd46",
+  "binary_sha256": "7803de29dd46f6fe8fdb0a24ab82a8b84a6d1f65ee949925946b0379097fdd2c",
   "config_sha256": "002fcf17f85e38b7efa65f13383eb82d7cefa52e36576308965637add02dcc12",
   "workers": 224,
   "preparation_threads": 8,
   "pin": true,
   "single_socket": false,
-  "parallel_claims": true
+  "parallel_claims": true,
+  "parallel_ledger": true
 }

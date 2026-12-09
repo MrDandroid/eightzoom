@@ -56,6 +56,14 @@ class Profile(unittest.TestCase):
         self.assertEqual(env['ZOOM8_FAST_CLAIMS'], '1')
         self.assertEqual(mod.settings({}, Path('scratch'), 112, 8)['ZOOM8_FAST_CLAIMS'], '0')
 
+    def test_ledger_selection_is_explicit_and_independent_of_the_input_environment(self):
+        run = Path('x')
+        normal = mod.settings({'ZOOM8_PARALLEL_LEDGER': '1'}, run, 224, 8, parallel=True)
+        self.assertEqual(normal['ZOOM8_PARALLEL_LEDGER'], '0')
+        self.assertEqual(mod.settings({}, run, 224, 8, parallel=True, ledger=True)['ZOOM8_PARALLEL_LEDGER'], '1')
+        with self.assertRaises(ValueError):
+            mod.settings({}, run, 224, 8, parallel=True, ledger="false")
+
     def test_existing_runs_never_reused_for_fresh_launch(self):
         with tempfile.TemporaryDirectory() as path:
             folder = Path(path)
