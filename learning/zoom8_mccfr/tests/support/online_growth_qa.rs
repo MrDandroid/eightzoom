@@ -33,29 +33,67 @@ fn checked_directory(case: &str) -> PathBuf {
     path
 }
 
+pub(super) fn before_first_fold_case() -> bool {
+    matches!(std::env::var("ZOOM8_QA_CASE").as_deref(), Ok("baseline" | "candidate"))
+}
+
+pub(super) fn matched_geometry(cfg: &Config, run: &Path, native: RuntimeStore) -> RuntimeStore {
+    if !before_first_fold_case() { return native; }
+    assert_eq!(checked_directory(&std::env::var("ZOOM8_QA_CASE").unwrap()), fs::canonicalize(run).unwrap());
+    RuntimeStore::from_environment(cfg).unwrap()
+}
+
 fn no_resource_errors(trainer: &Trainer<'_, Tables>, run: &Path) {
     assert_eq!(trainer.store.collisions(), 0, "conflicting shape");
     assert!(!trainer.store.is_full() && !trainer.resource_halt.load(Relaxed));
     assert!(disk_live::stop_reason(run, 0, 0).is_none(), "physical safety floor reached");
 }
 
-fn timed(trainer: &Trainer<'_, Tables>, cp: &mut TrainingCheckpoints<'_>, start: u64, count: u64, label: &str) -> Value {
+fn timed(trainer: &mut Trainer<'_, Tables>, cp: &mut TrainingCheckpoints<'_>, start: u64, count: u64, label: &str) -> Value {
     let n = trainer.iterations.load(Relaxed);
     let nodes = trainer.nodes.load(Relaxed);
     let before_rows = trainer.store.infosets();
     let now = Instant::now();
     let mut completed = start;
-    trainer.run_while(start, start + count, |trainer, at, _| {
-        completed = at;
-        cp.capacity.as_mut().unwrap().completed_batch(&trainer.store);
-        true
-    });
+    let mut core = Duration::ZERO;
+    let mut prepare = Duration::ZERO;
+    let mut growth = Duration::ZERO;
+    let mut observe = Duration::ZERO;
+    let mut batches = 0;
+    while completed < start + count {
+        if trainer.store.is_online() {
+            let cap = (trainer.store.index_capacity(),trainer.store.capacity());
+            let begin = Instant::now();
+            assert!(cp.prepare_online(trainer,completed,None),"native per-batch admission failed: {:?}",cp.disk_stop);
+            let elapsed = begin.elapsed();
+            if cap != (trainer.store.index_capacity(),trainer.store.capacity()) { growth += elapsed; }
+            prepare += elapsed;
+        }
+        let from = completed;
+        let compute = Instant::now();
+        trainer.run_while(from, start + count, |trainer, at, _| {
+            core += compute.elapsed();
+            completed = at;
+            let joined = Instant::now();
+            // Suppress only text output in both arms. Use the actual production checks,
+            // recording schedule and stopping logic, with a target beyond these windows.
+            cp.last_progress_at = Some(joined);
+            assert!(cp.observe(trainer,at,ORIGIN + 4_000_000),"native completed-batch guard failed: {:?}",cp.disk_stop);
+            observe += joined.elapsed();
+            false
+        });
+        assert!(completed > from, "training halted inside a batch");
+        batches += 1;
+    }
     let seconds = now.elapsed().as_secs_f64();
     assert_eq!(completed, start + count);
     assert_eq!(trainer.iterations.load(Relaxed) - n, count);
     no_resource_errors(trainer, cp.run);
     let result = json!({"phase":"qa_window","window":label,"start":start,"end":completed,
-        "iterations":count,"seconds":seconds,"iterations_s":count as f64/seconds,
+        "iterations":count,"seconds":seconds,"iterations_s":count as f64/seconds,"batches":batches,
+        "core_seconds":core.as_secs_f64(),"core_iterations_s":count as f64/core.as_secs_f64(),
+        "admission_including_growth_seconds":prepare.as_secs_f64(),"admission_with_migration_seconds":growth.as_secs_f64(),
+        "joined_checks_seconds":observe.as_secs_f64(),
         "added_rows":trainer.store.infosets()-before_rows,"visits":trainer.nodes.load(Relaxed)-nodes});
     event(result.clone());
     result
@@ -85,11 +123,11 @@ fn sentinel(trainer: &Trainer<'_, Tables>, add: bool) -> Vec<Value> {
     records
 }
 
-fn full(trainer: &Trainer<'_, Tables>, label: &str) -> Value {
+fn full(trainer: &Trainer<'_, Tables>, label: &str, has_sentinels: bool) -> Value {
     let started = Instant::now();
     event(json!({"phase":"qa_scan","kind":label}));
     let result = json!({"index":digest::index(&trainer.store),"arena":digest::arena(&trainer.store),
-        "stats":trainer.street_stats.as_ref().unwrap().report(),"sentinels":sentinel(trainer,false)});
+        "stats":trainer.street_stats.as_ref().unwrap().report(),"sentinels":has_sentinels.then(||sentinel(trainer,false))});
     event(json!({"phase":"qa_scan_complete","kind":label,"seconds":started.elapsed().as_secs_f64()}));
     result
 }
@@ -116,7 +154,7 @@ pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &P
             "this isolated test must not cross an average boundary");
     no_resource_errors(trainer, run);
     if case == "restore" {
-        let record = full(trainer, "fresh_restore_all");
+        let record = full(trainer, "fresh_restore_all", true);
         let expected: Value = serde_json::from_reader(File::open(run.join("qa-saved.json")).unwrap()).unwrap();
         assert_eq!(expected["iteration"], start);
         assert_eq!(record, expected["logical_state"]);
@@ -128,14 +166,28 @@ pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &P
         return true;
     }
     assert_eq!(start, ORIGIN);
+    for i in 0..4 { assert!(trainer.store.lookup_identified(SENTINEL+i,17).is_none()); }
+    let marker:Value = serde_json::from_reader(File::open(committed.unwrap().1.join("complete.json")).unwrap()).unwrap();
+    let origin = json!({"logical_state":full(trainer,"initial_checkpoint",false),
+        "fill_sha256":marker["preflop_fill_sha256"],"snapshot_sha256":marker["snapshot_sha256"],
+        "source_sha256":marker["checkpoint_sha256"],"format":cfg.format});
+    evidence(run,"original",&origin);
+    if case == "candidate" {
+        let reference: Value = serde_json::from_reader(File::open(run.parent().unwrap().join("baseline/qa-original.json")).unwrap()).unwrap();
+        assert_eq!(origin,reference,"the two physical layouts loaded different original values");
+    }
     let mut cp = TrainingCheckpoints::new(cfg, run, &trainer.store, committed.cloned(), runtime);
     cp.guard_timed_store = true;
     cp.compressed = true;
     assert_eq!(cp.snapshot_count, 0);
     assert_eq!(cp.reclaimable_bytes, 0, "QA source must remain pinned outside sandbox");
-    // Use one common stride even if physical capacity produces different automatic strides.
-    // Keep the original algorithm, discounts, recording, worker affinity and random streams.
-    trainer.batch_size = WARMUP;
+    // Both layouts use their normal production batch selection. The common
+    // headroom makes the chosen dispatch size identical, checked in the report.
+    let begin = Instant::now();
+    assert!(cp.preflight(trainer),"native preflight failed: {:?}, capacity={}",cp.disk_stop,cp.capacity_stopped);
+    let preflight = begin.elapsed().as_secs_f64();
+    let initial_geometry = json!({"index_capacity":trainer.store.index_capacity(),"arena_capacity":trainer.store.capacity(),
+                                  "index_budget_gb":runtime.index_gb,"arena_budget_gb":runtime.arena_gb});
     let mut windows = vec![];
     let mut at = start;
     timed(trainer, &mut cp, at, WARMUP, "warmup");
@@ -150,7 +202,7 @@ pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &P
         let probes = sentinel(trainer, true);
         cp.capacity.as_mut().unwrap().completed_batch(&trainer.store);
         assert!(probes.iter().all(|p|p["regret"] == THREADS));
-        let before = full(trainer,"before_splits");
+        let before = full(trainer,"before_splits",true);
         for i in 1..=3 {
             // Choose an existing key from the live restored table, not an empty test leaf.
             let table = trainer.store.table_len();
@@ -168,7 +220,7 @@ pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &P
             event(json!({"phase":"qa_split","result":result}));
             splits.push(result);
         }
-        let after = full(trainer,"after_splits");
+        let after = full(trainer,"after_splits",true);
         assert_eq!(before,after,"migration changed training state");
         evidence(run,"splits",&json!({"boundaries":splits,"before":before,"after":after}));
         let after_add = sentinel(trainer,true);
@@ -179,6 +231,7 @@ pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &P
     }
     // Both layouts rewarm at the same point, removing the exhaustive QA scan from
     // steady-state throughput. The independently timed split costs stay in the report.
+    cp.last_save_at = Instant::now(); // Time spent scanning for QA is outside native training time.
     timed(trainer,&mut cp,at,WARMUP,"rewarm");
     at += WARMUP;
     for _ in 0..PAIRS {
@@ -186,9 +239,10 @@ pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &P
         at += WINDOW;
     }
     evidence(run,"windows",&json!({"origin":start,"last":at,"threads":THREADS,"batch_size":trainer.batch_size,
-              "windows":windows,"boundary_count":splits.len()}));
+              "windows":windows,"boundary_count":splits.len(),"initial_geometry":initial_geometry,
+              "preflight_seconds":preflight}));
     if case == "candidate" {
-        let logical = full(trainer,"before_checkpoint");
+        let logical = full(trainer,"before_checkpoint",true);
         assert!(disk_live::can_publish(run, cp.timed_save_space(trainer).0, 0).unwrap(),
                   "insufficient disk for independent checkpoint and both reserves");
         cp.save(trainer, at, false, "qa_growth_verification");
