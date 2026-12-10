@@ -17,6 +17,10 @@ use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT,
 mod extension;
 mod cpu_budget;
 mod disk_live;
+mod online_growth;
+#[cfg(all(test, feature = "online-qa"))]
+#[path = "../tests/support/online_growth_qa.rs"]
+mod online_growth_qa;
 #[cfg(target_os = "linux")]
 mod linux_numa;
 #[cfg(any(target_os = "linux", test))]
@@ -852,6 +856,14 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         let raw = zoom8_mccfr::checkpoint_encoding::check_path(path,&marker).unwrap();
         (raw,marker)
     });
+    let online = match std::env::var("ZOOM8_ONLINE_GROWTH").as_deref() {
+        Ok("1") => { assert!(long_v7 && config.format == mixed::FORMAT_V7 && tables.cpu_budget.is_none()); true }
+        Err(std::env::VarError::NotPresent) | Ok("0") => false,
+        _ => panic!("invalid online growth setting"),
+    };
+    let runtime = if online { runtime.online_geometry(pinned.as_ref().map(|p| &p.1)).unwrap() } else { runtime };
+    #[cfg(all(test, feature = "online-qa"))]
+    let runtime = online_growth_qa::matched_geometry(&config, run, runtime);
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
     assert!(target > start, "target must advance past existing checkpoint");
     if let Some((_,m)) = &pinned {
@@ -888,13 +900,25 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
             return;
         }
         loaded.unwrap()
+    } else if online {
+        println!("{}", json!({"phase":"restoring","progress":start,"backend":"resident_online"}));
+        std::io::stdout().flush().unwrap();
+        match runtime.load_online(run, pinned.as_ref().map(|p| p.0.as_path()), pinned.as_ref().map(|p| &p.1)) {
+            Ok(store) => store,
+            Err(error) if matches!(error.kind(), std::io::ErrorKind::Interrupted | std::io::ErrorKind::OutOfMemory | std::io::ErrorKind::StorageFull) => {
+                println!("{}", json!({"finished_at":start,"target":target,"reason":error.to_string(),"phase":"restore_stopped",
+                    "resumable":committed.is_some(),"checkpoint_written_this_run":false}));
+                return;
+            }
+            Err(error) => panic!("online restore failed: {error}"),
+        }
     } else {
         runtime.load_from(pinned.as_ref().map(|p| p.0.as_path()), pinned.as_ref().map(|p| &p.1)).unwrap()
     };
     #[cfg(target_os = "linux")]
     let store = {
         let mut store = store;
-        if long_v7 && committed.is_none() && tables.cpu_budget.is_none()
+        if long_v7 && !online && committed.is_none() && tables.cpu_budget.is_none()
             && !prefault_fresh_index(&mut store, run, tables.stop_file.as_deref())
                 .expect("cannot pre-touch fresh V7 index")
         {
@@ -959,6 +983,8 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         assert!(config.extra_average_interval.is_none() && config.schedule.avg_after > config.schedule.lcfr_until);
         trainer.pl_recording=Some(zoom8_mccfr::trainer::PlRecorder::new(limit));
     }
+    #[cfg(all(test, feature = "online-qa"))]
+    if online_growth_qa::on_loaded(&mut trainer, &config, run, start, runtime, committed.as_ref()) { return; }
     let mut checkpoints=TrainingCheckpoints::new(&config, run, &trainer.store, committed, runtime);
     checkpoints.extension_sha256=extension_sha256;
     checkpoints.disk_origin=disk_origin;
@@ -971,7 +997,7 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
             "snapshot_count":checkpoints.snapshot_count,"last_snapshot_iteration":checkpoints.last_fold}));
         std::io::stdout().flush().unwrap();
     }
-    checkpoints.run_metered(&trainer, target, tables.cpu_budget.as_ref(), tables.stop_file.as_deref());
+    checkpoints.run_metered(&mut trainer, target, tables.cpu_budget.as_ref(), tables.stop_file.as_deref());
     if let Some((output,_))=comparison {
         let recording=trainer.pl_recording.take().unwrap();
         let mut report=recording.write_evidence(output).unwrap();
@@ -1201,7 +1227,7 @@ impl<'a> TrainingCheckpoints<'a> {
     }
 
     #[cfg(test)]
-    fn run(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64) {
+    fn run(&mut self, trainer: &mut Trainer<'_, impl Bucketer>, target: u64) {
         self.run_metered(trainer, target, None, None);
     }
 
@@ -1209,19 +1235,31 @@ impl<'a> TrainingCheckpoints<'a> {
         if self.disk_origin.is_some() {
             self.disk_stop = self.disk_guard(trainer, self.last_committed);
         } else {
-            self.capacity_stopped = self.capacity.as_ref().is_some_and(|capacity|
+            self.capacity_stopped = !trainer.store.is_online() && self.capacity.as_ref().is_some_and(|capacity|
                 capacity.reached(&trainer.store, trainer.index_guard_pct));
         }
         if self.guard_timed_store { self.disk_stop = self.timed_guard(trainer); }
         !self.capacity_stopped && self.disk_stop.is_none()
     }
 
-    fn run_metered(&mut self, trainer: &Trainer<'_, impl Bucketer>, target: u64,
+    fn run_metered(&mut self, trainer: &mut Trainer<'_, impl Bucketer>, target: u64,
                    budget: Option<&cpu_budget::CpuBudget>, stop_file: Option<&Path>) {
         let start = self.last_committed;
         let mut last_observed = start;
         let admitted = self.preflight(trainer);
-        if admitted {
+        if admitted && trainer.store.is_online() {
+            while last_observed < target && !trainer.bucketer.stop_before_batch() {
+                if !self.prepare_online(trainer, last_observed, None) { break; }
+                let before = last_observed;
+                let mut continuing = true;
+                trainer.run_while(before, target, |trainer, iteration, _| {
+                    last_observed = iteration;
+                    continuing = self.observe(trainer, iteration, target);
+                    false
+                });
+                if !continuing || last_observed == before { break; }
+            }
+        } else if admitted {
             trainer.run_while(start, target, |trainer, iteration, _| {
                 last_observed = iteration;
                 self.observe(trainer, iteration, target)
@@ -1233,7 +1271,7 @@ impl<'a> TrainingCheckpoints<'a> {
             && trainer.iterations.load(Relaxed) == last_observed - start
             && !trainer.resource_halt.load(Relaxed) && !trainer.store.is_full()
         {
-            self.save(trainer, last_observed, false, "stop_boundary");
+            self.save(trainer, last_observed, false, self.disk_stop.unwrap_or("stop_boundary"));
         }
         let last = latest(self.run).map(|p|p.0).unwrap_or(0);
         if last == target {
@@ -1264,7 +1302,7 @@ impl<'a> TrainingCheckpoints<'a> {
         if trainer.resource_halt.load(Relaxed) || trainer.store.is_full() { return false; }
         if let Some(capacity) = &mut self.capacity {
             capacity.completed_batch(&trainer.store);
-            self.capacity_stopped = self.disk_origin.is_none() && iteration < target && capacity.reached(&trainer.store, trainer.index_guard_pct);
+            self.capacity_stopped = !trainer.store.is_online() && self.disk_origin.is_none() && iteration < target && capacity.reached(&trainer.store, trainer.index_guard_pct);
         }
         if self.disk_origin.is_some() && iteration < target { self.disk_stop = self.disk_guard(trainer, iteration); }
         if self.guard_timed_store && iteration < target { self.disk_stop = self.timed_guard(trainer); }
@@ -1327,11 +1365,18 @@ impl<'a> TrainingCheckpoints<'a> {
         let slots = trainer.store.used_slots();
         let rows = trainer.store.infosets() as u64;
         let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.fill_len());
+        let has_sums = !trainer.store.is_online() || self.snapshot_count > 0;
+        #[cfg(all(test, feature = "online-qa"))]
+        let has_sums = if online_growth_qa::before_first_fold_case() { self.snapshot_count > 0 } else { has_sums };
+        self.save_space_counts(rows, slots, fill, has_sums)
+    }
+
+    fn save_space_counts(&self, rows:u64, slots:u64, fill:u64, has_sums:bool) -> (u64,u64) {
         // Reserve both the next working fold and a complete checkpoint, including
         // filesystems where publishing the working sum requires a copy.
         let width = if self.snapshot_count >= 257 { 8 } else { 2 };
         let header = 32 + 8 * self.snapshot_count as u64;
-        let sums = slots.saturating_mul(width).saturating_add(header);
+        let sums = if has_sums { slots.saturating_mul(width).saturating_add(header) } else { 0 };
         let mut full = disk_live::save_space(rows, slots, fill, false).saturating_add(sums);
         if self.compressed {
             // Keep the raw-size reserve; incompressible payloads can expand slightly.
@@ -1359,6 +1404,10 @@ impl<'a> TrainingCheckpoints<'a> {
     }
 
     fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool, reason: &str) {
+        #[cfg(all(test, feature = "online-qa"))]
+        if online_growth_qa::before_first_fold_case() {
+            assert_eq!(reason,"qa_growth_verification","QA must stop before an unscheduled scratch write");
+        }
         assert!(!trainer.resource_halt.load(Relaxed) && !trainer.store.is_full(), "cannot commit a partial batch");
         let config = self.config;
         let run = self.run;
@@ -1467,7 +1516,12 @@ impl<'a> TrainingCheckpoints<'a> {
         if encoded.is_none() {sync_data(&checkpoint.join("blueprint.bin"));}
         if snapshots.exists() { sync_data(&snapshots); }
         stage("checksum_payloads");
-        let runtime = self.runtime;
+        let mut runtime = self.runtime;
+        if trainer.store.is_online() {
+            runtime.index_gb = trainer.store.index_capacity() as f64 * 16. / 1e9;
+            runtime.arena_gb = trainer.store.capacity() as f64 * 4. / 1e9;
+            runtime.budget_gb = runtime.index_gb + runtime.arena_gb;
+        }
         let mut progress = json!({"iteration":iteration,"player_traversals":iteration*config.game.players as u64,
             "stage_iterations":trainer.iterations.load(Relaxed),"stage_nodes":trainer.nodes.load(Relaxed),
             "visits_by_street":trainer.visits_by_street.iter().map(|x|x.load(Relaxed)).collect::<Vec<_>>(),
@@ -1498,6 +1552,7 @@ impl<'a> TrainingCheckpoints<'a> {
             "runtime_index_guard_pct":runtime.index_guard_pct,
             "checkpoint_sha256":encoded.as_ref().map_or_else(||hash(&checkpoint.join("blueprint.bin")),|data|data.logical_sha.clone()),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
+        if trainer.store.is_online() { progress["v7_online_growth"] = json!(true); }
         if versioned_profile(&config.format) {
             if let Some(data)=encoded {
                 progress["checkpoint_encoding"]=json!(zoom8_mccfr::checkpoint_encoding::FORMAT);
@@ -1576,7 +1631,7 @@ fn main() {
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,"v7_supervised_growth":true,
-                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_disk_resume":true,
+                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_online_growth":true,"v7_disk_resume":true,
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));

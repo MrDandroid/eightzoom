@@ -32,6 +32,23 @@ mod formal_ledger_tests {
     use std::fs;
 
     #[test]
+    fn extend_partitioned_ledger_keeps_stable_offsets_and_exact_counts() {
+        let mut ledger = PlRecorder::formal();
+        ledger.partition(32_768);
+        assert!(ledger.add_partitioned(17, 123));
+        assert!(ledger.partition_growth_peak_bytes(100_000) > 0);
+        ledger.grow_partitions(100_000).unwrap();
+        assert!(ledger.add_partitioned(17, 1));
+        assert!(ledger.add_partitioned(99_999, 3));
+        ledger.grow_partitions(100_000).unwrap();
+        ledger.with_fill_counts(|counts| {
+            assert_eq!(counts.len(), 2);
+            assert_eq!(counts[&17], 124);
+            assert_eq!(counts[&99_999], 3);
+        });
+    }
+
+    #[test]
     fn partition_size_survives_racing_inserts_overflow_and_pruning() {
         let mut ledger = PlRecorder::formal();
         ledger.partition(1<<28);
@@ -147,7 +164,7 @@ type CountMap = BTreeMap<u64, u64>;
 struct Band(RwLock<CountMap>, AtomicU64);
 
 pub struct PlRecorder {
-    partitions: Option<Box<[Band]>>,
+    partitions: Option<Vec<Band>>,
     limit:u64,
     nodes:AtomicU64,
     counts:Mutex<Increments>,
@@ -163,7 +180,7 @@ impl PlRecorder {
     /// Called only after validation and before publishing to the training pool.
     pub fn partition(&mut self, capacity: usize) {
         assert!(self.partitions.is_none() && capacity > 0);
-        let mut parts: Box<[Band]> = (0..=band((capacity-1) as u64)).map(|_|Band::default()).collect();
+        let mut parts: Vec<Band> = (0..=band((capacity-1) as u64)).map(|_|Band::default()).collect();
         let old = self.formal_counts.as_mut().expect("formal recorder required").get_mut().unwrap();
         for (k,v) in std::mem::take(old) {
             assert!((k as usize) < capacity);
@@ -171,6 +188,26 @@ impl PlRecorder {
         }
         for p in &mut parts { *p.1.get_mut() = p.0.get_mut().unwrap().len() as u64; }
         self.partitions = Some(parts);
+    }
+
+    /// Additional memory if the directory has to move while the old one is still live.
+    /// The maps' entries stay in their existing heap allocations.
+    pub fn partition_growth_peak_bytes(&self, slots: usize) -> u64 {
+        let Some(parts) = &self.partitions else { return 0 };
+        let count = band(slots.saturating_sub(1) as u64) + 1;
+        if count <= parts.capacity() { return 0; }
+        (count as u64).saturating_mul(size_of::<Band>() as u64)
+    }
+
+    pub fn grow_partitions(&mut self, slots: usize) -> io::Result<()> {
+        if let Some(parts) = &mut self.partitions {
+            let count = band(slots.saturating_sub(1) as u64) + 1;
+            if count > parts.len() {
+                parts.try_reserve_exact(count - parts.len()).map_err(io::Error::other)?;
+                parts.resize_with(count, Band::default);
+            }
+        }
+        Ok(())
     }
 
     pub fn fill_len(&self) -> u64 {

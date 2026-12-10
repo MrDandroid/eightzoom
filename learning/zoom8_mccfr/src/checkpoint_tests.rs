@@ -79,9 +79,9 @@ fn default_runtime(config: &Config) -> RuntimeStore {
 fn stage_with_runtime(run: &Path, config: &Config, runtime: RuntimeStore, target: u64) {
     fs::create_dir_all(run).unwrap();
     let committed = latest(run);
-    let trainer = fixture_trainer(config, runtime, committed.as_ref().map(|(_, p)| p.as_path()), &VisibleCards);
+    let mut trainer = fixture_trainer(config, runtime, committed.as_ref().map(|(_, p)| p.as_path()), &VisibleCards);
     let mut checkpoints = TrainingCheckpoints::new(config, run, &trainer.store, committed, runtime);
-    checkpoints.run(&trainer, target);
+    checkpoints.run(&mut trainer, target);
     assert!(!trainer.resource_halt.load(Relaxed));
     assert!(trainer.visits_by_street.iter().all(|x| x.load(Relaxed) > 0));
 }
@@ -140,6 +140,57 @@ fn v7_soft_capacity_leaves_room_for_a_complete_batch() {
     assert_eq!(BatchCapacity::soft_limit(11, 0), 9);
 }
 
+/// Exercise the production outer driver through real absolute discount, fold
+/// and save boundaries. All assertions compare the mathematical records and
+/// the actual exported policy using the same one-worker sequence of updates.
+#[cfg(all(target_os="linux", feature="server-ram64", feature="online-qa"))]
+#[test]
+fn native_online_batch_driver_matches_fixed_through_nonempty_average() {
+    rayon::ThreadPoolBuilder::new().num_threads(1).build().unwrap().install(|| {
+        let root = temp_root("online-driver-parity");
+        fs::create_dir(&root).unwrap();
+        let mut config = config(false,18);
+        config.format = mixed::FORMAT_V7.into();
+        config.mixed_depth = Some(initial_profile(&config.format));
+        config.extra_average_interval = None;
+        config.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
+        let runtime = default_runtime(&config);
+        let run_arm = |online:bool| {
+            let run = root.join(if online {"online"} else {"fixed"});
+            fs::create_dir(&run).unwrap();
+            write_new(&run.join("config.json"), &config);
+            let store = if online {
+                Store::with_online_packed_index(runtime.arena_slots,runtime.max_infosets)
+            } else { runtime.load(None).unwrap() };
+            let mut trainer = Trainer::with_store(config.game.clone(),config.sizing.clone(),
+                config.schedule.native(),&VisibleCards,store,config.seed);
+            trainer.atomic_regret_updates = true;
+            trainer.guard_average_count = true;
+            trainer.batch_size = config.batch_size;
+            trainer.snapshot_after = config.schedule.avg_after;
+            trainer.snapshot_every = config.snapshot_every;
+            trainer.pl_recording = Some(zoom8_mccfr::trainer::PlRecorder::formal());
+            restore_street_stats(&mut trainer, &config, None, 0);
+            let mut cp = TrainingCheckpoints::new(&config,&run,&trainer.store,None,runtime);
+            cp.guard_timed_store = true;
+            cp.run_metered(&mut trainer,33,None,None);
+            let (i, anchor) = latest(&run).unwrap();
+            assert_eq!(i,33);
+            let marker = metadata(&anchor);
+            assert!(marker["snapshot_count"].as_u64().unwrap() > 0);
+            let rows = checkpoint_rows(&trainer.store);
+            let sums = fs::read(anchor.join("snapshots.sum")).unwrap();
+            let expected_stats = trainer.street_stats.as_ref().unwrap().report();
+            trainer.pl_recording.as_ref().unwrap().with_fill_counts(|fill|
+                snapshot::export_average_with_preflop_fill(&trainer.store,Some(&anchor.join("snapshots.sum")),fill)).unwrap();
+            (rows,sums,expected_stats,checkpoint_rows(&trainer.store))
+        };
+        assert_eq!(run_arm(false),run_arm(true));
+        fs::remove_dir_all(root).unwrap();
+    });
+}
+
+
 #[test]
 fn v7_hard_halt_does_not_publish_a_partial_batch_with_or_without_an_anchor() {
     let run = temp_root("v7-hard-halt");
@@ -156,7 +207,7 @@ fn v7_hard_halt_does_not_publish_a_partial_batch_with_or_without_an_anchor() {
     let mut checks = TrainingCheckpoints::new(&cfg, &run, &trainer.store, None, runtime);
     trainer.resource_halt.store(true, Relaxed);
     assert!(!checks.observe(&trainer, 1, 2));
-    checks.run_metered(&trainer, 2, None, None);
+    checks.run_metered(&mut trainer, 2, None, None);
     assert!(latest(&run).is_none(), "no invented restart point");
     trainer.resource_halt.store(false, Relaxed);
     // Supply a completed synthetic boundary without running any training iteration.
@@ -165,7 +216,7 @@ fn v7_hard_halt_does_not_publish_a_partial_batch_with_or_without_an_anchor() {
     let before = fs::read(anchor.1.join("complete.json")).unwrap();
     trainer.resource_halt.store(true, Relaxed);
     assert!(!checks.observe(&trainer, 2, 2));
-    checks.run_metered(&trainer, 2, None, None);
+    checks.run_metered(&mut trainer, 2, None, None);
     assert_eq!(latest(&run), Some(anchor.clone()));
     assert_eq!(fs::read(anchor.1.join("complete.json")).unwrap(), before);
     assert!(!run.join("checkpoint-2").exists());
@@ -301,8 +352,8 @@ fn formal_manual_stop_saves_only_the_completed_batch_without_creating_a_fold() {
         }
         let runtime = default_runtime(&profile);
         let bucketer = StopDuringFirstBatch(false.into());
-        let trainer = fixture_trainer(&profile, runtime, None, &bucketer);
-        TrainingCheckpoints::new(&profile, &stopped, &trainer.store, None, runtime).run(&trainer, 33);
+        let mut trainer = fixture_trainer(&profile, runtime, None, &bucketer);
+        TrainingCheckpoints::new(&profile, &stopped, &trainer.store, None, runtime).run(&mut trainer, 33);
         let (iteration, anchor) = latest(&stopped).unwrap();
         assert_eq!(iteration, profile.batch_size);
         let marker = metadata(&anchor);
@@ -531,9 +582,9 @@ fn serial_custom_index_geometry_preserves_pruned_dense_training() {
         assert!((0.65..0.80).contains(&final_occupancy));
         let default_guard = RuntimeStore { index_guard_pct: DEFAULT_INDEX_GUARD_PCT, ..custom };
         fs::create_dir_all(&tight_default).unwrap();
-        let trainer = fixture_trainer(&profile, default_guard, None, &VisibleCards);
+        let mut trainer = fixture_trainer(&profile, default_guard, None, &VisibleCards);
         let mut limited = TrainingCheckpoints::new(&profile, &tight_default, &trainer.store, None, default_guard);
-        limited.run(&trainer, 33);
+        limited.run(&mut trainer, 33);
         assert!(trainer.resource_halt.load(Relaxed));
         let (iteration, anchor) = latest(&tight_default).unwrap();
         assert_eq!(iteration, 21);
@@ -591,7 +642,7 @@ fn streamed_sparse_deadline_commits_a_complete_nonfold_and_resource_halt_preserv
         let deadline = Instant::now() + Duration::from_millis(500);
         bucketer.deadline.set(deadline).unwrap();
         trainer.deadline = Some(deadline);
-        checkpoints.run(&trainer, 33);
+        checkpoints.run(&mut trainer, 33);
         assert!(bucketer.waited.load(Relaxed));
         assert_eq!(latest(&stopped).unwrap().0, 23);
         let deadline_anchor = stopped.join("checkpoint-23");
@@ -607,9 +658,9 @@ fn streamed_sparse_deadline_commits_a_complete_nonfold_and_resource_halt_preserv
         // Fits the saved arena exactly, but any next training batch trips arena headroom.
         let arena_gb = before_marker["slots"].as_u64().unwrap() as f64 * 4. / 1e9 + 4e-9;
         let constrained = RuntimeStore::resolve(&profile, 1, 0.004, Some(0.002), Some(arena_gb), 80).unwrap();
-        let trainer = fixture_trainer(&profile, constrained, Some(&deadline_anchor), &VisibleCards);
+        let mut trainer = fixture_trainer(&profile, constrained, Some(&deadline_anchor), &VisibleCards);
         let mut checkpoints = TrainingCheckpoints::new(&profile, &stopped, &trainer.store, latest(&stopped), constrained);
-        checkpoints.run(&trainer, 33);
+        checkpoints.run(&mut trainer, 33);
         assert!(trainer.resource_halt.load(Relaxed));
         assert!(trainer.iterations.load(Relaxed) > 0);
         assert_eq!(latest(&stopped).unwrap().0, 23);

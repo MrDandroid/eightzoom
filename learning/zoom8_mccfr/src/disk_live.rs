@@ -187,7 +187,7 @@ pub(super) fn restore_limit(run: &Path, marker: &Value) -> io::Result<Option<&'s
 }
 
 #[cfg(windows)]
-fn resources(run: &Path) -> io::Result<(u64, u64)> {
+pub(super) fn resources(run: &Path) -> io::Result<(u64, u64)> {
     use std::os::windows::ffi::OsStrExt;
     #[repr(C)]
     #[derive(Default)]
@@ -218,7 +218,7 @@ pub(super) fn resources(run: &Path) -> io::Result<(u64, u64)> {
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
-fn resources(_: &Path) -> io::Result<(u64,u64)> {
+pub(super) fn resources(_: &Path) -> io::Result<(u64,u64)> {
     Err(io::Error::new(io::ErrorKind::Unsupported, "disk training resource monitor requires Windows or Linux"))
 }
 
