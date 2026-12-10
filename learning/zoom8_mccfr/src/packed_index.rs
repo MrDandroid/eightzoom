@@ -2,8 +2,14 @@
 //! selected by its key prefix. Its physical position therefore encodes those
 //! bits, leaving room to store the row offset and action shape. Displacement
 //! across regions and unrepresentable descriptors take the exact overflow path.
-//! A region has no allocation limit: linear probing traverses the entire table.
+//! The fixed layout probes across the table. The online layout routes to
+//! independently splittable leaves and stores long probe chains exactly.
 use blueprint::store::Slot;
+mod online;
+pub use online::OnlineIndexPlan;
+pub(crate) use online::PackedIndex;
+#[cfg(test)]
+mod online_tests;
 use std::sync::{
     atomic::{
         AtomicU32, AtomicU64,
@@ -31,11 +37,13 @@ struct Block {
 }
 const _: () = assert!(std::mem::size_of::<Block>() == 192);
 
-pub struct PackedIndex {
+pub(crate) struct Leaf {
     words: Box<[AtomicU64]>,
     capacity: usize,
     prefix_bits: u32,
     suffix_mask: u64,
+    route_bits: u32,
+    route_prefix: u64,
     exceptions: [RwLock<Vec<(u64, Slot)>>; EXCEPTION_LISTS],
 }
 
@@ -53,13 +61,22 @@ impl Drop for Reservation<'_> {
     }
 }
 
-impl PackedIndex {
+enum InsertResult<F> {
+    Done(Option<Slot>),
+    Exhausted(F),
+}
+
+impl Leaf {
     pub fn new(capacity: usize) -> Self {
+        Self::routed(capacity, 0, 0)
+    }
+
+    fn routed(capacity: usize, route_bits: u32, route_prefix: u64) -> Self {
         assert!(capacity > 0);
         // Roughly 4096+ consecutive slots per prefix keeps boundary crossings
         // uncommon. The inline address now shares space with nine identity
         // bits. Large tables can recover up to 27 bits from the position.
-        let prefix_bits = capacity.ilog2().saturating_sub(12).min(27);
+        let prefix_bits = (route_bits + capacity.ilog2().saturating_sub(12)).min(27);
         // Keep the allocation naturally aligned so the system allocator can
         // use calloc for large sparse tables. Allow up to 7 words of alignment
         // padding rather than requesting an over-aligned, eagerly zeroed heap.
@@ -70,6 +87,8 @@ impl PackedIndex {
             words,
             capacity,
             prefix_bits,
+            route_bits,
+            route_prefix,
             suffix_mask: u64::MAX >> (prefix_bits + 1),
             exceptions: std::array::from_fn(|_| RwLock::new(Vec::new())),
         }
@@ -140,9 +159,10 @@ impl PackedIndex {
     #[inline]
     fn location(&self, key: u64) -> (usize, std::ops::Range<usize>) {
         let cap = self.capacity() as u128;
-        let home = ((u128::from(key) * cap) >> 64) as usize;
-        let p = self.prefix_bits;
-        let prefix = u128::from(key) >> (64 - p);
+        let local_key = u128::from(key << self.route_bits);
+        let home = ((local_key * cap) >> 64) as usize;
+        let p = self.prefix_bits.saturating_sub(self.route_bits);
+        let prefix = local_key >> (64 - p);
         let rounding = (1u128 << p) - 1;
         let lo = ((prefix * cap + rounding) >> p) as usize;
         let hi = (((prefix + 1) * cap + rounding) >> p) as usize;
@@ -219,11 +239,15 @@ impl PackedIndex {
     }
 
     pub fn find_matching(&self, key: u64, accept: impl Fn(Slot) -> bool) -> Option<Slot> {
+        self.find_bounded(key, &accept, self.capacity)
+    }
+
+    fn find_bounded(&self, key: u64, accept: &impl Fn(Slot) -> bool, limit: usize) -> Option<Slot> {
         if key == 0 {
             return None;
         }
         let (mut pos, region) = self.location(key);
-        for _ in 0..self.capacity() {
+        for _ in 0..limit {
             let (word, upper) = self.fields(pos);
             let tag = Self::read_tag(word);
             if tag == EMPTY {
@@ -247,9 +271,10 @@ impl PackedIndex {
         if tag & INLINE == 0 {
             return Some(self.exception(pos, tag));
         }
-        let prefix = ((pos as u128) << self.prefix_bits) / self.capacity() as u128;
+        let p = self.prefix_bits.saturating_sub(self.route_bits);
+        let prefix = ((pos as u128) << p) / self.capacity() as u128;
         let key =
-            ((prefix << (64 - self.prefix_bits)) as u64) | ((tag & self.suffix_mask) << 1) | 1;
+            self.route_prefix | ((prefix << (64 - self.prefix_bits)) as u64) | ((tag & self.suffix_mask) << 1) | 1;
         Some((key, self.unpack_inline(upper, tag)))
     }
 
@@ -284,9 +309,13 @@ impl PackedIndex {
     /// Slot addresses, key words and payloads never move. If another writer
     /// won the race, the caller must repeat the exact-identity probe.
     pub fn bind_legacy(&self, key: u64, old: Slot, identity: u64) -> bool {
+        self.bind_bounded(key, old, identity, self.capacity)
+    }
+
+    fn bind_bounded(&self, key: u64, old: Slot, identity: u64, limit: usize) -> bool {
         debug_assert_eq!(old.offset >> 46, 0);
         let (mut pos, region) = self.location(key);
-        for _ in 0..self.capacity() {
+        for _ in 0..limit {
             let (word, upper) = self.fields(pos);
             let tag = Self::read_tag(word);
             if tag == EMPTY { return false; }
@@ -322,9 +351,18 @@ impl PackedIndex {
         accept: impl Fn(Slot) -> bool,
         allocate: impl FnOnce() -> Option<Slot>,
     ) -> Option<Slot> {
+        match self.insert_bounded(key, &accept, allocate, self.capacity) {
+            InsertResult::Done(row) => row,
+            InsertResult::Exhausted(_) => None,
+        }
+    }
+
+    fn insert_bounded<F: FnOnce() -> Option<Slot>>(
+        &self, key: u64, accept: &impl Fn(Slot) -> bool, allocate: F, limit: usize,
+    ) -> InsertResult<F> {
         assert_ne!(key, 0, "zero is not an infoset key");
         let (mut pos, region) = self.location(key);
-        for _ in 0..self.capacity() {
+        for _ in 0..limit {
             let (word, upper) = self.fields(pos);
             let tag = loop {
                 let tag = Self::read_tag(word);
@@ -338,23 +376,24 @@ impl PackedIndex {
                     .is_ok()
                 {
                     let reserved = Reservation(word);
-                    let slot = allocate()?;
+                    let Some(slot) = allocate() else { return InsertResult::Done(None); };
                     reserved.publish(self.encode(pos, upper, key, slot, region.contains(&pos)));
-                    return Some(slot);
+                    return InsertResult::Done(Some(slot));
                 }
             };
             if let Some(s) = self.matching(pos, upper, tag, key, region.contains(&pos)) {
-                if accept(s) { return Some(s); }
+                if accept(s) { return InsertResult::Done(Some(s)); }
             }
             pos = self.next(pos);
         }
-        None
+        InsertResult::Exhausted(allocate)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use super::Leaf as PackedIndex;
     use std::sync::{
         atomic::{AtomicUsize, Ordering},
         Barrier,
