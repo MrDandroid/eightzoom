@@ -185,6 +185,9 @@ impl Store {
     #[inline]
     pub(crate) fn past_training_limit(&self, pct: usize) -> bool {
         if let Backend::Packed(s) = &self.0 {
+            if s.tickets.as_ref().is_some_and(|tickets| tickets.below_training_limits(pct)) {
+                return false;
+            }
             if pct >= 60 && !s.near_limit.load(Ordering::Acquire) {
                 return false;
             }

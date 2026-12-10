@@ -12,6 +12,8 @@ const GROUPS: usize = 16;
 const _: () = assert!(LANES <= 32);
 static NEXT_WORKER: AtomicUsize = AtomicUsize::new(0);
 thread_local! { static WORKER: usize = NEXT_WORKER.fetch_add(1, Relaxed); }
+#[cfg(test)]
+thread_local! { static COUNT_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 
 #[repr(align(128))]
 struct Cursor(AtomicU64);
@@ -116,6 +118,9 @@ struct Segment {
 
 pub(super) struct Tickets {
     active: AtomicUsize,
+    // Smallest index guard percentage proved safe for every reservation in
+    // the published segment. Values above 100 force the ordinary checks.
+    min_safe_guard_pct: AtomicUsize,
     max_rows: u64,
     segments: Box<[OnceLock<Segment>]>,
     groups: Option<Box<[Group]>>,
@@ -135,6 +140,7 @@ impl Tickets {
         assert!((1..=MAX_ROWS).contains(&max_rows));
         let pool = Self {
             active: AtomicUsize::new(0),
+            min_safe_guard_pct: AtomicUsize::new(101),
             max_rows,
             segments: (0..=count).map(|_| OnceLock::new()).collect(),
             groups: combine.then(|| (0..GROUPS).map(|_| Group::new()).collect()),
@@ -157,11 +163,26 @@ impl Tickets {
             s.alloc.rows.store(rows, Relaxed);
             s.alloc.used.store(used, Relaxed);
         }
+        // This bound covers ALL workers, including combined reservations. It
+        // uses the reserved prefix, never the live cursor's rollover overshoot.
+        // Equality with a stop line is legal. The bounded tail has no segment
+        // ceiling, so it must go through the previous checks.
+        let guard_pct = if limit != 0 && used + limit * MAX_CELLS <= s.capacity as u64 * 4 / 5 {
+            ((u128::from(rows + limit) * 100).div_ceil(s.index.capacity() as u128)) as usize
+        } else {
+            101
+        };
+        self.min_safe_guard_pct.store(guard_pct, Release);
         let next = Segment { rows, used, limit, cursor: Cursor(AtomicU64::new(0)) };
         // Announce the new index first. Readers wait on this OnceLock;
         // after observing its publication they cannot revisit the old cursor.
         self.active.fetch_max(i, Release);
         assert!(self.segments[i].set(next).is_ok());
+    }
+
+    #[inline]
+    pub(super) fn below_training_limits(&self, pct: usize) -> bool {
+        pct.min(100) >= self.min_safe_guard_pct.load(Acquire)
     }
 
     #[inline]
@@ -203,6 +224,8 @@ impl Tickets {
 
     #[inline]
     pub(super) fn counts(&self, s: &PackedStore) -> (u64, u64) {
+        #[cfg(test)]
+        COUNT_READS.with(|count| count.set(count.get() + 1));
         let mut i = self.active.load(Acquire);
         loop {
             let seg = self.segments[i].wait();
@@ -224,6 +247,126 @@ mod tests {
     use crate::store::{Backend,Store};
     use std::sync::Barrier;
     use rayon::prelude::*;
+
+    #[test]
+    fn safe_segment_skips_exact_counts_even_after_half_full() {
+        let mut store = Store::with_packed_index(32_000, 2_000);
+        let rows = store.index_capacity() * 56 / 100;
+        for i in 0..rows {
+            store.infoset(i as u64, 0, 1, 169, false);
+        }
+        let Backend::Packed(p) = &mut store.0 else { unreachable!() };
+        assert!(p.near_limit.load(Acquire));
+        p.tickets = Some(Tickets::with_combining(p, 8, 200, false));
+        let before = COUNT_READS.with(|c| c.get());
+        for pct in [57, 60, 65, 80] {
+            assert!(!store.past_training_limit(pct));
+        }
+        assert_eq!(COUNT_READS.with(|c| c.get()) - before, 0);
+        assert!(store.past_training_limit(55));
+    }
+
+    #[test]
+    fn restored_segment_and_bounded_tail_use_strict_stop_lines() {
+        for (restored, tail) in [(799, false), (800, true), (801, false)] {
+            let mut store = Store::with_packed_index(1000, 1000);
+            store.restore_packed_bytes(0, &vec![0; restored * 4]);
+            let Backend::Packed(p) = &mut store.0 else { unreachable!() };
+            p.tickets = Some(Tickets::with_combining(p, 1, usize::from(!tail), false));
+            for i in 0..4 {
+                assert_eq!(store.past_training_limit(65), restored + i > 800);
+                store.infoset(i as u64, 0, 1, 169, false);
+            }
+        }
+    }
+
+    #[test]
+    fn twenty_workers_reuse_and_update_rows_across_safe_segments() {
+        let mut store = Store::with_packed_index(64_000, 4200);
+        let prefix = (store.index_capacity() * 56 / 100) as u64;
+        for key in 0..prefix {
+            store.infoset(key, 0, 2, 169, true);
+        }
+        let Backend::Packed(p) = &mut store.0 else { unreachable!() };
+        assert!(p.near_limit.load(Acquire));
+        p.tickets = Some(Tickets::with_combining(p, 7, 100, true));
+        let barrier = Barrier::new(20);
+        std::thread::scope(|scope| {
+            for worker in 0..20 {
+                let (store, barrier) = (&store, &barrier);
+                scope.spawn(move || {
+                    barrier.wait();
+                    let reads_before = COUNT_READS.with(|c| c.get());
+                    for i in 0..10 {
+                        let id = worker * 10 + i;
+                        for (key, is_new) in [(id, false), (prefix + id, true), (prefix + id, false)] {
+                            assert!(!store.past_training_limit(65));
+                            let (slot, inserted) = store.try_packed_infoset_status(key, 0, 2, true).unwrap();
+                            assert_eq!(inserted, is_new);
+                            store.add_regret(slot, 0, 3.0);
+                            store.bump_avg(slot, 1);
+                        }
+                    }
+                    assert_eq!(COUNT_READS.with(|c| c.get()), reads_before);
+                });
+            }
+        });
+        assert_eq!(store.infosets() as u64, prefix + 200);
+        assert_eq!(store.used_slots(), 4 * (prefix + 200));
+        for i in 0..200 {
+            for (key, updates) in [(i, 1), (prefix + i, 2)] {
+                let slot = store.lookup_shaped(key, 0, 2, true).unwrap();
+                assert_eq!(store.regrets(slot).at(0).load(Relaxed), 3 * updates);
+                assert_eq!(store.avg(slot).at(1).load(Relaxed), updates);
+            }
+        }
+    }
+
+    #[test]
+    fn concurrent_guard_never_misses_a_crossed_row_or_cell_limit() {
+        let workers = rayon::ThreadPoolBuilder::new().num_threads(20).build().unwrap();
+        for (capacity, max_infosets) in [(64_000, 1000), (4000, 6000)] {
+            for combine in [false, true] {
+                let mut store = Store::with_packed_index(capacity, max_infosets);
+                let row_limit = store.index_capacity() * 65 / 100;
+                let cell_limit = capacity * 4 / 5;
+                // One cell per row makes the exact crossing predictable, while
+                // which worker gets its reservation first remains unrestricted.
+                let boundary = row_limit.min(cell_limit);
+                let prefix = boundary - 60;
+                for k in 0..prefix {
+                    store.infoset(k as u64, 0, 1, 169, false);
+                }
+                let Backend::Packed(p) = &mut store.0 else { unreachable!() };
+                p.tickets = Some(Tickets::with_combining(p, 7, 100, combine));
+                let exact = || store.used_slots() > cell_limit as u64 || store.infosets() > row_limit;
+                let check = || {
+                    let before = exact();
+                    let observed = store.past_training_limit(65);
+                    let after = exact();
+                    assert!(!before || observed);
+                    assert!(!observed || after);
+                };
+                workers.broadcast(|worker| {
+                    for j in 0..3 {
+                        store.infoset((prefix + worker.index() * 3 + j) as u64, 0, 1, 169, false);
+                        check();
+                    }
+                });
+                assert_eq!(store.infosets(), boundary);
+                assert!(!store.past_training_limit(65));
+                workers.broadcast(|worker| {
+                    for j in 0..8 {
+                        check();
+                        store.infoset((boundary + worker.index() * 8 + j) as u64, 0, 1, 169, false);
+                        assert!(store.past_training_limit(65));
+                    }
+                });
+                assert_eq!(store.infosets(), boundary + 160);
+                assert_eq!(store.used_slots(), (boundary + 160) as u64);
+            }
+        }
+    }
 
     #[test]
     fn combined_requests_split_exactly_at_rollover_and_bounded_tail() {
@@ -331,7 +474,9 @@ mod tests {
             let avg = k<301 || k%2==0;
             assert_eq!(a.try_infoset(k,1,n,169,avg),b.try_infoset(k,1,n,169,avg));
             assert_eq!((a.infosets(),a.used_slots()),(b.infosets(),b.used_slots()));
-            assert_eq!(a.past_training_limit(65),b.past_training_limit(65));
+            for pct in [1, 45, 59, 60, 64, 65, 80] {
+                assert_eq!(a.past_training_limit(pct), b.past_training_limit(pct));
+            }
         }
         assert_eq!(a.entries(),b.entries());
     }
