@@ -242,15 +242,23 @@ pub fn load_with_fixed_geometry(path: &Path, capacity: usize, max_infosets: usiz
 
 /// Restore either V7 index version to the mutable compact representation.
 pub fn load_packed(path: &Path, capacity: usize, max_infosets: usize, fixed: bool) -> io::Result<Store> {
-    let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, disk_dir: None };
+    let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, ..Default::default() };
     load_geometry(path, None, geometry, &mut || Ok(()))
 }
 
 /// Restore and verify a V7 payload in one pass against the caller's pinned marker.
 pub fn load_packed_verified(path: &Path, marker: &serde_json::Value, capacity: usize,
     max_infosets: usize, fixed: bool) -> io::Result<Store> {
-    let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, disk_dir: None };
+    let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, ..Default::default() };
     load_geometry(path, Some(marker), geometry, &mut || Ok(()))
+}
+
+/// Restore into the online layout in one pass using the existing verified
+/// decoder. Only physical index placement differs from a fixed resident load.
+pub fn load_online_packed(path: &Path, marker: Option<&serde_json::Value>, capacity: usize,
+    max_infosets: usize, fixed: bool, mut guard: impl FnMut() -> io::Result<()>) -> io::Result<Store> {
+    let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, online: true, disk_dir: None };
+    load_geometry(path, marker, geometry, &mut guard)
 }
 
 /// Restore an immutable V7 input to an empty, file-backed working directory.
@@ -334,6 +342,7 @@ struct RestoreGeometry<'a> {
     max_infosets: usize,
     fixed: bool,
     packed: bool,
+    online: bool,
     disk_dir: Option<&'a Path>,
 }
 
@@ -347,7 +356,7 @@ fn load_geometry(path: &Path, marker: Option<&serde_json::Value>, geometry: Rest
 
 fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_json::Value>,
     geometry: RestoreGeometry<'_>, guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Store> {
-    let RestoreGeometry { capacity, max_infosets, fixed, packed, disk_dir } = geometry;
+    let RestoreGeometry { capacity, max_infosets, fixed, packed, online, disk_dir } = geometry;
     let mut r = BufReader::with_capacity(1 << 24, input);
     let mut header = [0u8; 24];
     r.read_exact(&mut header)?;
@@ -379,7 +388,8 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
     // so a full checkpoint can hold up to ~1.21 × max_infosets infosets. Only grow the table if the
     // checkpoint would load above 80% (n × 7/8); the old `n × 5/4` sized a 16B-infoset paper
     // checkpoint at 457 GB of index (vs 320 GB in training) and the resume was OOM-killed.
-    let create = if packed { Store::with_packed_index } else { Store::with_index };
+    let create = if online { Store::with_online_packed_index }
+        else if packed { Store::with_packed_index } else { Store::with_index };
     let mut st = if let Some(dir) = disk_dir {
         let disk = Store::with_disk(dir, n)?;
         if used > disk.capacity() {
@@ -453,6 +463,83 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn online_growth_preserves_parallel_rows_tickets_street_flags_and_restored_policy() {
+        use crate::{game::Street, street_stats::StreetStats};
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("v7-online-{}-{nonce}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(20)
+            .build()
+            .unwrap();
+        let mut st = Store::with_online_packed_index(1000, 5_000);
+        let mut stats = StreetStats::for_store(&st, 0, 0).unwrap();
+        st.enable_parallel_claims();
+        let mut saved = Vec::new();
+        for phase in 0..3 {
+            let capacity = 33_000 * (phase + 1);
+            st.grow_arena(capacity).unwrap();
+            stats.grow_arena(capacity).unwrap();
+            let keys = 1_500 * (phase + 1);
+            pool.install(|| {
+                (0..20).into_par_iter().for_each(|thread| {
+                    for i in 0..keys {
+                        let k = ((i + 17 * thread) % keys) as u64;
+                        let (slot, new) = st.try_packed_infoset_status(k, 2, 4, true).unwrap();
+                        stats.observe(Street::Flop, slot, new);
+                        stats.mark_updated(Street::Flop, slot);
+                        st.packed_regret_row(slot, &[1, 0, 3, 2], 0b1111);
+                        st.bump_avg(slot, thread % 4);
+                    }
+                })
+            });
+            for (k, &offset) in saved.iter().enumerate() {
+                assert_eq!(st.lookup(k as u64, 2).unwrap().offset, offset);
+            }
+            saved = (0..keys)
+                .map(|k| st.lookup(k as u64, 2).unwrap().offset)
+                .collect();
+            assert_eq!(st.infosets(), keys);
+            assert_eq!(st.used_slots(), 8 * keys as u64);
+            let key = crate::store::infoset_key(phase as u64, 2);
+            let plan = st.online_index_plan_for_key(key).unwrap();
+            assert_eq!(plan.splits, 1);
+            st.grow_online_index(&plan).unwrap();
+        }
+        let checkpoint = dir.join("blueprint.bin");
+        let sidecar = dir.join("v7-street-stats.bin");
+        save(&st, &checkpoint).unwrap();
+        stats.save(&sidecar, &st, 3).unwrap();
+        for view in [
+            load_online_packed(&checkpoint, None, 100000, 10000, true, || Ok(())).unwrap(),
+            load_packed(&checkpoint, 100000, 10000, true).unwrap(),
+        ] {
+            assert_eq!(view.infosets(), st.infosets());
+            assert_eq!(view.used_slots(), st.used_slots());
+            assert_eq!(
+                StreetStats::load(&sidecar, &view, 3).unwrap().report(),
+                stats.report()
+            );
+            for (k, &offset) in saved.iter().enumerate() {
+                let slot = view.lookup(k as u64, 2).unwrap();
+                assert_eq!(slot.offset, offset);
+                let rounds = 3 - k as i32 / 1500;
+                for (i, expected) in [20, 0, 60, 40].into_iter().enumerate() {
+                    assert_eq!(view.regrets(slot).at(i).load(Relaxed), rounds * expected);
+                    assert_eq!(view.avg(slot).at(i).load(Relaxed), rounds * 5);
+                }
+                let mut policy = [0.; 4];
+                view.strategy(slot, &mut policy);
+                assert_eq!(policy, [1. / 6., 0., 0.5, 1. / 3.]);
+            }
+        }
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn range_guard_sizes_large_tables_without_allocating_them() {

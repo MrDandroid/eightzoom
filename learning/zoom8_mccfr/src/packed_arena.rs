@@ -4,6 +4,7 @@
 use std::mem::size_of;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
+use crate::store::directory::Directory;
 
 const GROUP_CELLS: usize = 64;
 const GROUPS: usize = 2;
@@ -374,7 +375,8 @@ impl AppendWindow {
 pub struct PackedArena {
     append: AppendWindow,
     capacity: usize,
-    chunks: Box<[OnceLock<Chunk>]>,
+    chunks: Directory<Chunk>,
+    online: bool,
     // Both creation paths must serialize the first update to the same chunk.
     // Fixed stripes keep the directory compact even for huge sparse arenas.
     initialize: [Mutex<()>; INIT_SHARDS],
@@ -386,14 +388,33 @@ impl PackedArena {
         Self {
             capacity,
             append: AppendWindow::new(),
-            chunks: (0..chunks).map(|_| OnceLock::new()).collect(),
+            chunks: Directory::new(chunks),
+            online: false,
             initialize: std::array::from_fn(|_| Mutex::new(())),
         }
     }
 
+    pub(crate) fn new_online(capacity: usize) -> Self {
+        Self { online: true, ..Self::new(capacity) }
+    }
+
+    pub(crate) fn growth_bytes(&self, capacity: usize) -> u64 {
+        self.chunks.growth_bytes(capacity.div_ceil(PAGE_CELLS * CHUNK_PAGES))
+    }
+
+    pub(crate) fn grow(&mut self, capacity: usize) -> std::io::Result<()> {
+        if !self.online || capacity < self.capacity || capacity as u64 > 1 << 46 {
+            return Err(std::io::Error::other("invalid online arena growth"));
+        }
+        self.chunks.grow(capacity.div_ceil(PAGE_CELLS * CHUNK_PAGES))?;
+        self.capacity = capacity;
+        Ok(())
+    }
+
     fn new_chunk(&self, chunk_index: usize) -> Chunk {
         let remaining = self.capacity.div_ceil(PAGE_CELLS) - chunk_index * CHUNK_PAGES;
-        (0..remaining.min(CHUNK_PAGES))
+        let size = if self.online { CHUNK_PAGES } else { remaining.min(CHUNK_PAGES) };
+        (0..size)
             .map(|_| SharedPage::default())
             .collect()
     }
@@ -423,7 +444,7 @@ impl PackedArena {
     #[inline]
     pub(crate) fn prefetch_directory(&self, index: usize) {
         #[cfg(target_arch = "x86_64")]
-        if let Some(slot) = self.chunks.get(index / (PAGE_CELLS * CHUNK_PAGES)) {
+        if let Some(slot) = self.chunks.existing(index / (PAGE_CELLS * CHUNK_PAGES)) {
             use std::arch::x86_64::{_mm_prefetch, _MM_HINT_T0};
             // SAFETY: slot is a live directory entry. SSE is baseline on x86-64.
             unsafe { _mm_prefetch(std::ptr::from_ref(slot).cast(), _MM_HINT_T0) }
@@ -477,7 +498,7 @@ impl PackedArena {
         assert!(index < self.capacity);
         let number = index / PAGE_CELLS;
         let chunk_index = number / CHUNK_PAGES;
-        let slot = &self.chunks[chunk_index];
+        let slot = if create { &self.chunks[chunk_index] } else { self.chunks.existing(chunk_index)? };
         let chunk = if let Some(chunk) = slot.get() {
             chunk
         } else if create {
@@ -510,8 +531,8 @@ impl PackedArena {
         if end == 0 || factor == 1.0 {
             return;
         }
-        self.chunks[..end.div_ceil(CELLS)].par_iter().enumerate().for_each(|(i, slot)| {
-            let Some(chunk) = slot.get() else { return };
+        (0..end.div_ceil(CELLS)).into_par_iter().for_each(|i| {
+            let Some(chunk) = self.chunks.existing(i).and_then(OnceLock::get) else { return };
             let live = (end - i * CELLS).min(CELLS);
             for (j, page) in chunk[..live.div_ceil(PAGE_CELLS)].iter().enumerate() {
                 if page.possibly_nonzero.load(Ordering::Acquire) != 0 {
@@ -744,7 +765,6 @@ impl PackedArena {
     /// Includes directory, page locks/metadata and current allocated byte-buffer capacities.
     /// The platform allocator's own bookkeeping is reflected separately in process RSS.
     pub fn allocated_bytes(&self) -> usize {
-        use rayon::prelude::*;
         // Called at the joined checkpoint barrier. Count disjoint ranges of the
         // directory in parallel without extra atomics on every page resize.
         let payload = |group: &[OnceLock<Chunk>]| {
@@ -754,10 +774,9 @@ impl PackedArena {
                     .sum::<usize>()
             }).sum::<usize>()
         };
-        let bytes = if self.chunks.len() < 4096 { payload(&self.chunks) }
-            else { self.chunks.par_chunks(256).map(payload).sum() };
+        let bytes = self.chunks.allocated_bytes(payload);
         let scratch = self.append.pages.get().map_or(0, |p| size_of_val(&**p));
-        size_of::<Self>() + size_of_val(&*self.chunks) + bytes + scratch
+        size_of::<Self>() + bytes + scratch
     }
 }
 
@@ -768,6 +787,23 @@ mod tests {
     use std::cell::Cell;
     use std::sync::atomic::Ordering::Relaxed;
     use std::sync::Barrier;
+
+    #[test]
+    fn online_arena_grows_past_partial_chunk_without_moving_live_values() {
+        let cells = super::CHUNK_PAGES * super::PAGE_CELLS;
+        let mut arena = PackedArena::new_online(cells + 1);
+        arena.store(cells, -12345);
+        let original = arena.page(cells, false).unwrap() as *const _;
+        for end in [cells * 3, cells * 6 + 17, cells * 10000] {
+            arena.grow(end).unwrap();
+            assert_eq!(arena.page(cells, false).unwrap() as *const _, original);
+            assert_eq!(arena.load(cells), -12345);
+            assert_eq!(arena.load(end - 1), 0);
+            arena.store(end - 1, 5678);
+        }
+        assert_eq!(arena.load(cells * 3 - 1), 5678);
+        assert!(arena.allocated_bytes() < 2 << 20);
+    }
 
     thread_local! { static PAGE_LOOKUPS: Cell<usize> = const { Cell::new(0) }; }
 

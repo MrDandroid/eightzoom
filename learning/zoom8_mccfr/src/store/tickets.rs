@@ -185,6 +185,22 @@ impl Tickets {
         pct.min(100) >= self.min_safe_guard_pct.load(Acquire)
     }
 
+    pub(super) fn terminal(&self) -> bool {
+        self.segments[self.active.load(Acquire)].wait().limit == 0
+    }
+
+    /// All workers have joined. The bounded allocator owns the exact
+    /// published counters, so old segment slots can be reused in place.
+    pub(super) fn restart(&mut self, s: &PackedStore) {
+        let last = *self.active.get_mut();
+        debug_assert_eq!(self.segments[last].wait().limit, 0);
+        for entry in &mut self.segments[..=last] {
+            entry.take();
+        }
+        *self.active.get_mut() = 0;
+        self.publish(s, 0, s.alloc.rows.load(Relaxed), s.alloc.used.load(Relaxed));
+    }
+
     #[inline]
     pub(super) fn claim(&self, s: &PackedStore, len: u64) -> Option<u64> {
         debug_assert!((1..=MAX_CELLS).contains(&len));
@@ -247,6 +263,29 @@ mod tests {
     use crate::store::{Backend,Store};
     use std::sync::Barrier;
     use rayon::prelude::*;
+
+    #[test]
+    fn online_growth_rearms_the_terminal_allocator_without_reusing_a_cell() {
+        let mut store = Store::with_online_packed_index(16, 1000);
+        store.enable_parallel_claims();
+        let (first, _) = store.try_packed_infoset_status(10, 2, 8, true).unwrap();
+        assert_eq!(first.offset, 0);
+        assert!(store.past_training_limit(70));
+        let Backend::Packed(p) = &store.0 else {
+            unreachable!()
+        };
+        assert!(p.tickets.as_ref().unwrap().terminal());
+        store.grow_arena(4096).unwrap();
+        let Backend::Packed(p) = &store.0 else {
+            unreachable!()
+        };
+        assert!(!p.tickets.as_ref().unwrap().terminal());
+        assert!(!store.past_training_limit(70));
+        let (next, _) = store.try_packed_infoset_status(11, 2, 8, true).unwrap();
+        assert_eq!(next.offset, 16);
+        assert_eq!(store.lookup(10, 2).unwrap().offset, 0);
+        assert_eq!((store.infosets(), store.used_slots()), (2, 32));
+    }
 
     #[test]
     fn safe_segment_skips_exact_counts_even_after_half_full() {

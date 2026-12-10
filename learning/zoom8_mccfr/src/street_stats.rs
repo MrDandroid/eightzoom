@@ -8,6 +8,7 @@ use std::io::{self, BufReader, BufWriter, Read, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::OnceLock;
+use crate::store::directory::Directory;
 
 pub const FILE_NAME: &str = "v7-street-stats.bin";
 const MAGIC: &[u8; 8] = b"V7STAT01";
@@ -33,7 +34,7 @@ pub struct StreetStats {
 }
 
 enum Pages {
-    Memory(Vec<OnceLock<Box<[AtomicU64]>>>),
+    Memory(Directory<Box<[AtomicU64]>>),
     Disk { words: DiskWords, presence: DiskWords },
 }
 
@@ -51,7 +52,7 @@ impl Pages {
 
     fn present(&self, page: usize) -> bool {
         match self {
-            Self::Memory(pages) => pages[page].get().is_some(),
+            Self::Memory(pages) => pages.existing(page).and_then(OnceLock::get).is_some(),
             Self::Disk { presence, .. } => presence.at(page / 64).load(Relaxed) & (1 << (page % 64)) != 0,
         }
     }
@@ -84,9 +85,21 @@ impl StreetStats {
             start_iteration,
             baseline_rows,
             lanes: (0..LANES).map(|_| Lane::default()).collect(),
-            pages: Pages::Memory((0..capacity.div_ceil(OFFSETS_PER_WORD * WORDS_PER_PAGE))
-                .map(|_| OnceLock::new())
-                .collect()),
+            pages: Pages::Memory(Directory::new(capacity.div_ceil(OFFSETS_PER_WORD * WORDS_PER_PAGE))),
+        }
+    }
+
+    pub fn arena_growth_peak_bytes(&self, capacity: usize) -> io::Result<u64> {
+        match &self.pages {
+            Pages::Memory(pages) => Ok(pages.growth_bytes(capacity.div_ceil(OFFSETS_PER_WORD * WORDS_PER_PAGE))),
+            _ => Err(io::Error::other("resident statistics required")),
+        }
+    }
+
+    pub fn grow_arena(&mut self, capacity: usize) -> io::Result<()> {
+        match &mut self.pages {
+            Pages::Memory(pages) => pages.grow(capacity.div_ceil(OFFSETS_PER_WORD * WORDS_PER_PAGE)),
+            _ => Err(io::Error::other("resident statistics required")),
         }
     }
 

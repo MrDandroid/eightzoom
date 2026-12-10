@@ -1,10 +1,12 @@
 //! V7 keeps the original probe hash but compares the complete store input.
 pub(crate) mod disk;
+pub(crate) mod directory;
 mod tickets;
 use tickets::Tickets;
 use crate::{packed_arena::{PackedArena, PAGE_CELLS}, packed_index::PackedIndex};
 use blueprint::store::Store as NativeStore;
 pub use blueprint::store::{infoset_key, Slot, REGRET_FLOOR};
+pub use crate::packed_index::OnlineIndexPlan;
 use rayon::prelude::*;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering, Ordering::Relaxed};
 
@@ -90,6 +92,24 @@ struct AllocationCounters {
 }
 
 impl PackedStore {
+    /// Called only under exclusive ownership after a successful resize. Any
+    /// ticket still in flight would invalidate its published prefix, hence the
+    /// &mut boundary. Existing unconsumed tickets remain within the new limits.
+    fn refresh_limits(&mut self) {
+        let (rows, slots) = self.tickets.as_ref().map_or_else(
+            || (self.alloc.rows.load(Relaxed), self.alloc.used.load(Relaxed)),
+            |t| t.counts(self),
+        );
+        self.near_limit.store(rows > self.index.capacity() as u64 / 2 || slots > self.capacity as u64 / 2, Relaxed);
+        if self.tickets.as_ref().is_some_and(|t| t.terminal()) {
+            // The bounded tail already owns the counters; start a new ticket
+            // series at the exact last committed row and cell offsets.
+            let mut tickets = self.tickets.take().unwrap();
+            tickets.restart(self);
+            self.tickets = Some(tickets);
+        }
+    }
+
     #[inline]
     fn note_usage(&self, rows: u64, used: u64) {
         // Monotone: once near either limit, all subsequent probes use the
@@ -266,6 +286,16 @@ impl Store {
         )), AtomicBool::new(false))
     }
     pub fn with_packed_index(capacity: usize, max_infosets: usize) -> Self {
+        Self::packed(capacity, max_infosets, false)
+    }
+
+    /// Construct the growable index before restoring any rows. Existing
+    /// descriptors, offsets, value cells and serialized sidecars stay valid.
+    pub fn with_online_packed_index(capacity: usize, max_infosets: usize) -> Self {
+        Self::packed(capacity, max_infosets, true)
+    }
+
+    fn packed(capacity: usize, max_infosets: usize, online: bool) -> Self {
         let table = (max_infosets
             .checked_mul(10)
             .expect("index capacity overflow")
@@ -273,8 +303,8 @@ impl Store {
         .max(16);
         assert!(capacity as u64 <= 1u64 << 46);
         Self(Backend::Packed(PackedStore {
-            index: PackedIndex::new(table),
-            cells: PackedArena::new(capacity),
+            index: if online { PackedIndex::new_online(table) } else { PackedIndex::new(table) },
+            cells: if online { PackedArena::new_online(capacity) } else { PackedArena::new(capacity) },
             capacity,
             alloc: AllocationCounters::default(),
             tickets: None,
@@ -283,6 +313,57 @@ impl Store {
             collisions: 0.into(),
             full: false.into(),
         }), AtomicBool::new(true))
+    }
+
+    pub fn is_online(&self) -> bool {
+        matches!(&self.0, Backend::Packed(s) if s.index.is_online())
+    }
+
+    pub fn online_index_plan(&self, next_batch_rows: usize) -> std::io::Result<OnlineIndexPlan> {
+        match &self.0 {
+            Backend::Packed(s) if s.index.is_online() => Ok(s.index.growth_plan(next_batch_rows)),
+            _ => Err(std::io::Error::other("online resident index required")),
+        }
+    }
+
+    /// Target an occupied leaf by the actual probe key captured from a record;
+    /// use exactly the same split and admission checks as normal growth.
+    pub fn online_index_plan_for_key(&self, key: u64) -> std::io::Result<OnlineIndexPlan> {
+        match &self.0 {
+            Backend::Packed(s) if s.index.is_online() => Ok(s.index.growth_plan_for_key(key)),
+            _ => Err(std::io::Error::other("online resident index required")),
+        }
+    }
+
+    pub fn grow_online_index(&mut self, plan: &OnlineIndexPlan) -> std::io::Result<()> {
+        match &mut self.0 {
+            Backend::Packed(s) if s.index.is_online() => {
+                s.index.grow_online(plan)?;
+                s.refresh_limits();
+                Ok(())
+            }
+            _ => Err(std::io::Error::other("online resident index required")),
+        }
+    }
+
+    pub fn arena_growth_peak_bytes(&self, capacity: usize) -> std::io::Result<u64> {
+        match &self.0 {
+            Backend::Packed(s) if s.index.is_online() && (s.capacity..=1 << 46).contains(&capacity) =>
+                Ok(s.cells.growth_bytes(capacity)),
+            _ => Err(std::io::Error::other("invalid online slot capacity")),
+        }
+    }
+
+    pub fn grow_arena(&mut self, capacity: usize) -> std::io::Result<()> {
+        match &mut self.0 {
+            Backend::Packed(s) if s.index.is_online() => {
+                s.cells.grow(capacity)?;
+                s.capacity = capacity;
+                s.refresh_limits();
+                Ok(())
+            }
+            _ => Err(std::io::Error::other("online resident arena required")),
+        }
     }
     pub fn lookup(&self, history: u64, bucket: u32) -> Option<Slot> {
         self.lookup_inner(history, bucket, None)
@@ -560,10 +641,11 @@ impl Store {
         }
     }
     pub fn table_len(&self) -> usize {
-        if let Backend::Disk(s) = &self.0 {
-            return s.table_len();
+        match &self.0 {
+            Backend::Packed(s) => s.index.table_len(),
+            Backend::Disk(s) => s.table_len(),
+            Backend::Native(s) => s.index_capacity(),
         }
-        self.index_capacity()
     }
     pub fn infosets(&self) -> usize {
         match &self.0 {
