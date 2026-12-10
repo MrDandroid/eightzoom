@@ -140,7 +140,7 @@ def freeze(args, source, scratch, exe):
                 initial_scans_excluded_from_timing=True, performance_review_ratio=0.90,
                 speed_rule="review if all 3 matched post windows and amortized throughput <90% of fixed baseline",
                 disk_admission="both charge actual zero snapshot payload plus full write and floors, no hardlink credit",
-                exact_resume=True, current_export=True, preflight=initial)
+                combine_claims=True, exact_resume=True, current_export=True, preflight=initial)
     scratch.mkdir(mode=0o700, exist_ok=False)
     write_new(scratch / "qa-plan.json", plan)
     if source.stat().st_dev != scratch.stat().st_dev:
@@ -174,7 +174,8 @@ def run_stage(source, scratch, exe, stage):
         env.pop(unsafe, None)
     env.update(ZOOM8_QA_CASE=stage, ZOOM8_QA_ROOT=str(scratch), ZOOM8_THREADS=str(THREADS),
                ZOOM8_AUTO_SOCKET="0", ZOOM8_PIN_WORKERS="1", ZOOM8_NUMA_INTERLEAVE="1",
-               ZOOM8_PARALLEL_LEDGER="1", ZOOM8_FAST_CLAIMS="1", ZOOM8_CHECKPOINT_ZSTD="1",
+               ZOOM8_PARALLEL_LEDGER="1", ZOOM8_FAST_CLAIMS="1", ZOOM8_COMBINE_CLAIMS="1",
+               ZOOM8_CHECKPOINT_ZSTD="1",
                ZOOM8_INDEX_GB=str(plan["index_gb"]), ZOOM8_ARENA_GB=str(plan["arena_gb"]),
                ZOOM8_STORE_GB=str(plan["index_gb"] + plan["arena_gb"]), ZOOM8_INDEX_GUARD_PCT="65",
                ZOOM8_ONLINE_GROWTH="0" if stage == "baseline" else "1")
