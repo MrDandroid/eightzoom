@@ -253,6 +253,30 @@ pub fn load_packed_verified(path: &Path, marker: &serde_json::Value, capacity: u
     load_geometry(path, Some(marker), geometry, &mut || Ok(()))
 }
 
+/// Take a fixed, sorted sample of on-disk row ordinals during the verified restore.
+#[cfg(feature = "resident-bench")]
+pub(crate) fn load_bench_verified(path: &Path, marker: &serde_json::Value, capacity: usize,
+    max_infosets: usize, guard: &mut dyn FnMut() -> io::Result<()>, ordinals: &[usize],
+) -> io::Result<(Store, Vec<(u64, Slot)>)> {
+    let geometry = RestoreGeometry { capacity, max_infosets, fixed: true, packed: true, disk_dir: None };
+    let mut selected = Vec::with_capacity(ordinals.len());
+    guard()?;
+    let store = crate::checkpoint_encoding::with_input(path, Some(marker), |input, len, manifest| {
+        load_stream(input, len, manifest, geometry, guard, |start, records| {
+            let end = start + records.len() / REC;
+            while let Some(&i) = ordinals.get(selected.len()) {
+                if !(start..end).contains(&i) { break; }
+                let pos = (i - start) * REC;
+                selected.push(decode_record(&records[pos..pos + REC]));
+            }
+        })
+    })?;
+    if selected.len() != ordinals.len() {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "incomplete checkpoint row sample"));
+    }
+    Ok((store, selected))
+}
+
 /// Restore an immutable V7 input to an empty, file-backed working directory.
 /// Stored offsets are preserved for both existing sidecars and future updates.
 pub fn load_v7_disk(path: &Path, workdir: &Path) -> io::Result<Store> {
@@ -341,12 +365,20 @@ fn load_geometry(path: &Path, marker: Option<&serde_json::Value>, geometry: Rest
     guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Store> {
     guard()?;
     crate::checkpoint_encoding::with_input(path, marker, |input, logical_len, manifest| {
-        load_stream(input, logical_len, manifest, geometry, guard)
+        load_stream(input, logical_len, manifest, geometry, guard, |_, _| ())
+    })
+}
+
+fn decode_record(c: &[u8]) -> (u64, Slot) {
+    (u64::from_le_bytes(c[..8].try_into().unwrap()), Slot {
+        offset: u64::from_le_bytes(c[8..16].try_into().unwrap()),
+        n_actions: c[16], with_avg: c[17] != 0,
     })
 }
 
 fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_json::Value>,
-    geometry: RestoreGeometry<'_>, guard: &mut dyn FnMut() -> io::Result<()>) -> io::Result<Store> {
+    geometry: RestoreGeometry<'_>, guard: &mut dyn FnMut() -> io::Result<()>,
+    mut sampled_rows: impl FnMut(usize, &[u8])) -> io::Result<Store> {
     let RestoreGeometry { capacity, max_infosets, fixed, packed, disk_dir } = geometry;
     let mut r = BufReader::with_capacity(1 << 24, input);
     let mut header = [0u8; 24];
@@ -375,9 +407,9 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "V7 arena capacity exceeds addressable range"));
         }
     }
-    // The index table is `max_infosets × 10/7` entries and training stops allocating at 85% load,
-    // so a full checkpoint can hold up to ~1.21 × max_infosets infosets. Only grow the table if the
-    // checkpoint would load above 80% (n × 7/8); the old `n × 5/4` sized a 16B-infoset paper
+    // The index table is `max_infosets 脳 10/7` entries and training stops allocating at 85% load,
+    // so a full checkpoint can hold up to ~1.21 脳 max_infosets infosets. Only grow the table if the
+    // checkpoint would load above 80% (n 脳 7/8); the old `n 脳 5/4` sized a 16B-infoset paper
     // checkpoint at 457 GB of index (vs 320 GB in training) and the resume was OOM-killed.
     let create = if packed { Store::with_packed_index } else { Store::with_index };
     let mut st = if let Some(dir) = disk_dir {
@@ -409,9 +441,10 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
         guard()?;
         let k = left.min(SCAN);
         r.read_exact(&mut buf[..k * REC])?;
+        sampled_rows(n - left, &buf[..k * REC]);
         st.restore_checkpoint_rows(buf[..k * REC].par_chunks_exact(REC).map(|c| {
-            let key = u64::from_le_bytes(c[..8].try_into().unwrap());
-            let encoded = u64::from_le_bytes(c[8..16].try_into().unwrap());
+            let (key, slot) = decode_record(c);
+            let encoded = slot.offset;
             let offset = encoded & crate::store::ADDRESS_MASK;
             if let Some(bits) = &coverage {
                 let len = u64::from(c[16]) * (1 + u64::from(c[17]));
@@ -422,7 +455,7 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
                 }
                 bits.claim(offset as usize, len as usize)?;
             }
-            Ok((key, Slot { offset: encoded, n_actions: c[16], with_avg: c[17] != 0 }))
+            Ok((key, slot))
         }))?;
         left -= k;
     }

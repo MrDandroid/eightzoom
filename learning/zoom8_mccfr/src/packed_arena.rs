@@ -288,6 +288,12 @@ impl SharedPage {
 
 type Chunk = Box<[SharedPage]>;
 
+// Upper bound for one first write in a previously unallocated arena chunk.
+// Includes one full page payload and allocator rounding at both allocations.
+#[cfg(feature = "resident-bench")]
+pub(crate) const BENCH_FIRST_WRITE_BYTES: usize =
+    CHUNK_PAGES * size_of::<SharedPage>() + PAGE_CELLS * size_of::<i32>() + 128;
+
 const LANE: usize = 8;
 const _: () = assert!(PAGE_CELLS % LANE == 0);
 

@@ -39,3 +39,8 @@ pub mod mixed;
 
 
 mod worker_choice;
+
+#[cfg(feature = "resident-bench")]
+pub mod hot_bench_abi;
+#[cfg(feature = "resident-bench")]
+pub mod hot_bench_store;
