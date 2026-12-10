@@ -127,6 +127,28 @@ class Profile(unittest.TestCase):
                     mod.fresh_path(folder, name)
             self.assertEqual(mod.fresh_path(folder, 'seed11-new'), folder / 'runs' / 'seed11-new')
 
+    def test_resume_requires_original_target_config_and_committed_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            run = root/'runs'/'seed11'
+            run.mkdir(parents=True)
+            path = run/'config.json'
+            path.write_text('{"planned_iterations":30}')
+            receipt = root/'receipt.json'
+            original = dict(name='seed11', target=30, config_sha256=mod.digest(path))
+            receipt.write_text(json.dumps(original))
+            with self.assertRaisesRegex(ValueError, 'committed checkpoint'):
+                mod.resume_path(root,'seed11',receipt,30)
+            (run/'checkpoint-10').mkdir()
+            (run/'checkpoint-10'/'complete.json').touch()
+            self.assertEqual(mod.resume_path(root,'seed11',receipt,30), (run,original))
+            for name,target in [('seed11',31),('../seed11',30)]:
+                with self.assertRaises(ValueError):
+                    mod.resume_path(root,name,receipt,target)
+            path.write_text('{"planned_iterations":30, "seed":22}')
+            with self.assertRaisesRegex(ValueError, 'identity mismatch'):
+                mod.resume_path(root,'seed11',receipt,30)
+
 
 if __name__ == '__main__':
     unittest.main()

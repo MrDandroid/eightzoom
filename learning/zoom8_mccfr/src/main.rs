@@ -1555,6 +1555,15 @@ impl<'a> TrainingCheckpoints<'a> {
 fn main() {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("v7-reclaimable-bytes") => {
+            assert_eq!(args.len(), 3, "v7-reclaimable-bytes RUN CHECKPOINT");
+            let run = Path::new(&args[1]);
+            let checkpoint = Path::new(&args[2]);
+            let bytes = latest(run)
+                .filter(|(_, path)| path == checkpoint)
+                .map_or(0, |(_, path)| disk_live::reclaimable_payload(run, &path));
+            println!("{bytes}");
+        }
         Some("verify-checkpoint") => {
             assert_eq!(args.len(),2,"verify-checkpoint CHECKPOINT");
             verify_checkpoint(Path::new(&args[1]));
@@ -1566,7 +1575,7 @@ fn main() {
                 "resident_snapshots":true,"streamed_sparse_snapshots":true,"custom_store_geometry":true,
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
-                "v7_full_betting_history":true,"v7_horizon_extension":true,
+                "v7_full_betting_history":true,"v7_horizon_extension":true,"v7_supervised_growth":true,
                 "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_disk_resume":true,
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],

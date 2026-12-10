@@ -1,4 +1,4 @@
-"""Server-local fresh launch for the measured V7 host. Defaults to inspection only."""
+"""Server-local supervised V7 launch. Without --start or --resume, inspect only."""
 import argparse
 import hashlib
 import json
@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import time
 
 
@@ -47,6 +48,24 @@ def fresh_path(base, name):
     return run
 
 
+def resume_path(base, name, receipt_path, target):
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', name):
+        raise ValueError('invalid run name')
+    run = base / 'runs' / name
+    if (not run.is_dir() or run.resolve() != run or receipt_path.resolve() != receipt_path
+            or not receipt_path.is_file() or (run / 'config.json').is_symlink()):
+        raise ValueError('existing run and original receipt required')
+    receipt = json.loads(receipt_path.read_bytes())
+    config = json.loads((run / 'config.json').read_bytes())
+    if (receipt.get('name') != name or receipt.get('target') != target
+            or config.get('planned_iterations') != target
+            or receipt.get('config_sha256') != digest(run / 'config.json')):
+        raise ValueError('existing run configuration, target or identity mismatch')
+    if not any(run.glob('checkpoint-*/complete.json')):
+        raise ValueError('existing run has no committed checkpoint')
+    return run, receipt
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -85,7 +104,9 @@ def emit_config(template, destination, expected_sha, target, binary, buckets):
 def main():
     import fcntl
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--start', metavar='NEW_RUN')
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--start', metavar='NEW_RUN')
+    action.add_argument('--resume', metavar='EXISTING_RUN')
     args = parser.parse_args()
     here = Path(__file__).resolve().parent
     base = here.parent
@@ -116,8 +137,15 @@ def main():
                 raise RuntimeError('CPU socket numbering changed')
     if not shutil.which('zstd'):
         raise RuntimeError('zstd unavailable')
-    run = fresh_path(base, args.start or 'thread-profile-preview')
-    env = settings(info['environment'], run, count, profile['preparation_threads'],
+    logs = base / 'logs'
+    name = args.resume or args.start or 'thread-profile-preview'
+    receipt_path = logs / (name + '.launch.json')
+    prior = None
+    if args.resume:
+        run, prior = resume_path(base, name, receipt_path, target)
+    else:
+        run = fresh_path(base, name)
+    env = settings((prior or info)['environment'], run, count, profile['preparation_threads'],
                    parallel=profile.get('parallel_claims', False), ledger=profile.get('parallel_ledger', False),
                    adaptive=adaptive, combine=profile.get('combine_claims', False))
     env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
@@ -132,7 +160,7 @@ def main():
             'auto_socket': adaptive, 'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
             'parallel_ledger': env['ZOOM8_PARALLEL_LEDGER'] == '1',
             'parallel_claims': env['ZOOM8_FAST_CLAIMS'] == '1', 'started': False}
-    if not args.start:
+    if not (args.resume or args.start):
         print(json.dumps(data))
         return
     os.umask(0o077)
@@ -148,24 +176,44 @@ def main():
                              if s.startswith('MemAvailable:')).split()[1]) * 1024
         if available <= 64 * 2**30 or shutil.disk_usage(str(base)).free <= 50 * 2**30:
             raise RuntimeError('insufficient headroom')
-        run.mkdir()
-        config_sha = emit_config(config, run / 'config.json', profile['config_sha256'],
-                                 target, binary, env['ZOOM8_BUCKETS'])
+        from auto_capacity import publish
+        # Probe the selected binary before writing any launch state. Older builds
+        # must not be accidentally published as the new production release.
+        features = json.loads(subprocess.check_output([str(binary), 'capabilities']))
+        if features.get('v7_supervised_growth') is not True:
+            raise RuntimeError('release lacks supervised capacity growth support')
+        if prior:
+            config_sha = prior['config_sha256']
+        else:
+            run.mkdir()
+            config_sha = emit_config(config, run / 'config.json', profile['config_sha256'],
+                                     target, binary, env['ZOOM8_BUCKETS'])
         child_env = {k: v for k, v in os.environ.items() if not k.startswith(('ZOOM8_', 'RAYON_'))}
         child_env.update(env)
-        logs = base / 'logs'
-        with (logs / (args.start + '.launch.json')).open('x') as receipt, \
-                (logs / (args.start + '.jsonl')).open('xb') as out, \
-                (logs / (args.start + '.stderr')).open('xb') as err:
-            p = subprocess.Popen(cmd, cwd=str(base), stdin=subprocess.DEVNULL, stdout=out,
-                                 stderr=err, env=child_env, start_new_session=True)
-            rec = dict(info, name=args.start, pid=p.pid, started=time.time(), command=cmd,
-                       config_sha256=config_sha, target=target, prior_checkpoints=0,
-                       environment=env, binary_sha256=profile['binary_sha256'], version=profile['release'])
-            json.dump(rec, receipt, indent=2)
-            receipt.flush()
-            os.fsync(receipt.fileno())
-            data.update(started=True, pid=p.pid)
+        if not prior and receipt_path.exists():
+            raise FileExistsError(str(receipt_path))
+        mode = 'ab' if prior else 'xb'
+        with (logs / (name + '.jsonl')).open(mode) as out, (logs / (name + '.stderr')).open(mode) as err:
+            supervisor = [sys.executable, str(here / 'auto_capacity.py'), '--run', str(run),
+                          '--target', str(target), '--receipt', str(receipt_path),
+                          '--ram-floor-gib', '64', '--disk-floor-gib', '50',
+                          '--launch-lock-fd', str(lock.fileno()), '--'] + cmd
+            rec = dict(prior or info, name=name, pid=None, supervisor_pid=None, phase='starting',
+                       started=(prior['started'] if prior else time.time()), command=cmd,
+                       config_sha256=config_sha, target=target, environment=env,
+                       binary_sha256=profile['binary_sha256'], version=profile['release'])
+            if not prior:
+                rec['prior_checkpoints'] = 0
+            publish(receipt_path, rec)
+            try:
+                p = subprocess.Popen(supervisor, cwd=str(base), stdin=subprocess.DEVNULL, stdout=out,
+                                     stderr=err, env=child_env, start_new_session=True,
+                                     pass_fds=(lock.fileno(),))
+            except OSError:
+                rec['phase'] = 'launch_failed'
+                publish(receipt_path, rec)
+                raise
+            data.update(started=True, supervisor_pid=p.pid, receipt=str(receipt_path))
             print(json.dumps(data))
 
 
