@@ -59,7 +59,7 @@ mod checks {
             serde_json::from_reader(File::open(dir.join("zero-step-training.json")).unwrap())
                 .unwrap();
         let tables = BucketTables::load(Path::new(raw["buckets"].as_str().unwrap())).unwrap();
-        let store = checkpoint_io::load(&dir.join("test-only-policy.bin"), 0, 0).unwrap();
+        let store = checkpoint_io::load_policy(&dir.join("test-only-policy.bin"), &v7.format).unwrap();
         let policy = Policy { config: v7, store };
         for (line, wanted) in [(FlopLine::FirstBets, 0usize), (FlopLine::SecondBets, 1)] {
             let tracked = std::cell::RefCell::new(PublicHistory::new());
@@ -77,7 +77,7 @@ mod checks {
                 train["v7_keys"][wanted].as_u64()
             );
             assert_eq!(
-                policy.decide(h.key(&policy.config, &s), bucket, menu.len(), 0.95),
+                policy.decide(h.key(&policy.config, &s), bucket, menu.len(), s.street().idx(), 0.95),
                 (wanted, 0)
             );
         }
@@ -130,8 +130,14 @@ impl Policy {
         Ok(Self { config, store })
     }
 
-    fn decide(&self, key: u64, bucket: u32, actions: usize, u: f64) -> (usize, usize) {
-        let Some(slot) = self.store.lookup(key, bucket) else {
+    fn decide(&self, key: u64, bucket: u32, actions: usize, street: usize, u: f64) -> (usize, usize) {
+        let row = if self.config.format == mixed::FORMAT_V7 {
+            self.store.lookup_shaped(key, bucket, actions, street == 0)
+        } else {
+            self.store.lookup(key, bucket)
+        };
+        let Some(slot) = row else {
+            assert!(self.config.format != mixed::FORMAT_V7 || self.store.lookup_identified(key, bucket).is_none(), "incompatible V7 export row");
             return ((u * actions as f64) as usize, 2);
         };
         assert_eq!(usize::from(slot.n_actions), actions, "legal menu shape");
@@ -239,7 +245,7 @@ impl PairedDeck<'_> {
             let mut menu = ActionList::new();
             abstract_actions(&state, &policy.config.sizing, &mut menu);
             let (index, source) =
-                policy.decide(history.key(&policy.config, &state), bucket, menu.len(), u);
+                policy.decide(history.key(&policy.config, &state), bucket, menu.len(), street, u);
             stats.queries[arm][usize::from(actor != hero)][street][source] += 1;
             let action = menu.get(index);
             match action {

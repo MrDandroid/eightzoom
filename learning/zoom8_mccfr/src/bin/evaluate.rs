@@ -130,15 +130,20 @@ struct Choice {
     weights: Option<Vec<f32>>,
     used_checkpoint_regrets: bool,
 }
-fn model_choice(
+fn export_choice(
     store: &Store,
     history: u64,
     bucket: u32,
     menu: &[Action],
     u: f64,
     unknown: UnknownPolicy,
+    expected_avg: Option<bool>,
 ) -> Choice {
-    let (index, source, weights) = match store.lookup(history, bucket) {
+    let row = match expected_avg {
+        Some(avg) => store.lookup_shaped(history, bucket, menu.len(), avg),
+        None => store.lookup(history, bucket),
+    };
+    let (index, source, weights) = match row {
         Some(slot) if slot.n_actions as usize == menu.len() => {
             let empty = store.regrets(slot).iter().all(|x| x.load(Relaxed) == 0);
             let nonpositive = !empty && store.regrets(slot).iter().all(|x| x.load(Relaxed) <= 0);
@@ -158,10 +163,10 @@ fn model_choice(
         }
         slot => (
             (u * menu.len() as f64) as usize,
-            if slot.is_none() {
-                Source::Missing
-            } else {
+            if slot.is_some() || (expected_avg.is_some() && store.lookup_identified(history, bucket).is_some()) {
                 Source::Shape
+            } else {
+                Source::Missing
             },
             None,
         ),
@@ -191,10 +196,7 @@ fn use_positive_preflop_regrets(
     if !matches!(choice.source, Source::Empty | Source::Missing) {
         return Ok(());
     }
-    if let Some(slot) = checkpoint.lookup(key, bucket) {
-        if !slot.with_avg || usize::from(slot.n_actions) != actions {
-            return Err(format!("preflop checkpoint/menu mismatch for key {key}, bucket {bucket}"));
-        }
+    if let Some(slot) = checkpoint.lookup_shaped(key, bucket, actions, true) {
         if checkpoint.regrets(slot).iter().any(|w| w.load(Relaxed) > 0) {
             let mut weights = vec![0.; actions];
             checkpoint.strategy(slot, &mut weights);
@@ -202,6 +204,8 @@ fn use_positive_preflop_regrets(
             choice.weights = Some(weights);
             choice.used_checkpoint_regrets = true;
         }
+    } else if checkpoint.lookup_identified(key, bucket).is_some() {
+        return Err(format!("preflop checkpoint/menu mismatch for key {key}, bucket {bucket}"));
     }
     Ok(())
 }
@@ -231,7 +235,8 @@ fn baseline_choice(arm: &Arm<'_>, menu: &[Action], u: f64) -> Option<Choice> {
 }
 /// Same key boundary as Trainer's Bucketer hook, with the unchanged card bucket supplied separately.
 fn state_model_choice(store: &Store, state: &State, hist: &HistKey, config: &Config, bucket: u32, menu: &[Action], u: f64, unknown: UnknownPolicy) -> Choice {
-    model_choice(store, config.key(state, hist), bucket, menu, u, unknown)
+    let expected_avg = (config.format == mixed::FORMAT_V7).then_some(state.street() == Street::Preflop);
+    export_choice(store, config.key(state, hist), bucket, menu, u, unknown, expected_avg)
 }
 fn hero_action(
     arm: &Arm<'_>,
@@ -305,7 +310,7 @@ impl Options {
         if street == Street::Preflop { self.preflop_unknown } else { self.unknown }
     }
 
-    fn from_env() -> Result<Self, Box<dyn std::error::Error>> {
+    fn from_env(format: &str) -> Result<Self, Box<dyn std::error::Error>> {
         let env = |name| match std::env::var(name) {
             Ok(value) => Ok(Some(value)),
             Err(std::env::VarError::NotPresent) => Ok(None),
@@ -326,7 +331,7 @@ impl Options {
         let (regret_checkpoint, regret_sha256) = match path {
             Some(path) => {
                 let path = Path::new(&path);
-                (Some(model_io::load(path, 0, 0)?), Some(file_hash(path)?))
+                (Some(model_io::load_policy(path, format)?), Some(file_hash(path)?))
             }
             None => (None, None),
         };
@@ -608,8 +613,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .into(),
         );
     }
-    let mut options = Options::from_env()?;
     let config: Config = serde_json::from_reader(File::open(&args[1])?)?;
+    let mut options = Options::from_env(&config.format)?;
     if config.game.players != 8 || config.game.bb != 200 {
         return Err("evaluation requires eight players and original BB=200 ticks".into());
     }
@@ -645,7 +650,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "bucket_directory":args[2],"original_bb_ticks":200,"menu_scope":"all actors restricted to training abstract menu; no off-menu claim",
         "opponent_scope":"three frozen synthetic mechanisms; uncalibrated; own hole, visible board and public betting only",
         "opponent_price":zoom8_mccfr::synthetic::PRICE_VERSION,
-        "probability_source":"frozen PLBP4 probability export read from regret slots; average/current provenance unavailable in cleared export",
+        "probability_source":"frozen probability export read from regret slots; average/current provenance unavailable in cleared export",
         "missing_policy":if options.unknown==UnknownPolicy::Uniform {"uniform legal menu; never Teacher"}else{"fold if priced, otherwise check; only missing/empty export weights; never Teacher"},
         "unknown_policy":options.unknown.name(),"unknown_policy_sources":["KEY_MISSING","EMPTY_EXPORT_WEIGHT"],
         "scope":"coverage attribution ablation; conservative fallback is not learned policy or promotion",
@@ -721,6 +726,53 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn model_choice(store: &Store, key: u64, bucket: u32, menu: &[Action], u: f64, policy: UnknownPolicy) -> Choice {
+        export_choice(store, key, bucket, menu, u, policy, None)
+    }
+    #[test]
+    fn exported_actions_remain_independent_for_two_inputs_with_one_probe_hash() {
+        // Reproduce both kinds of alias in the inference path. The first two
+        // hashes differ in the bit reserved by the old index. 'other' cancels
+        // the change from bucket zero to one before the final permutation.
+        let a = 0xe63f_c550_fb61_4feau64;
+        let b = 0x61c0_fb49_7118_598au64;
+        let salt = 0x9e37_79b9_7f4a_7c15u64;
+        let other = a ^ salt ^ salt.wrapping_mul(2);
+        let hash = zoom8_mccfr::store::infoset_key(a, 0);
+        assert_eq!(hash, zoom8_mccfr::store::infoset_key(b, 0));
+        assert_eq!(hash, zoom8_mccfr::store::infoset_key(other, 1));
+        let menu = [Action::Fold, Action::CheckCall, Action::RaiseTo(800)];
+        let store = Store::with_packed_index(256, 64);
+        let cases = [(a, 0, 0), (b, 0, 1), (other, 1, 2)];
+        for (key, bucket, action) in cases {
+            let missing = export_choice(&store, key, bucket, &menu, 0.5, UnknownPolicy::Uniform, Some(true));
+            assert_eq!(missing.source, Source::Missing);
+            let slot = store.infoset(key, bucket, menu.len(), 169, true);
+            store.bump_avg(slot, action);
+        }
+        zoom8_mccfr::snapshot::export_average_in_place(&store, None).unwrap();
+        for (key, bucket, action) in cases {
+            let choice = export_choice(&store, key, bucket, &menu, 0.5, UnknownPolicy::Uniform, Some(true));
+            assert_eq!((choice.source, choice.index), (Source::Matched, action));
+        }
+    }
+    #[test]
+    fn v7_export_rejects_same_width_row_from_another_street() {
+        let config: Config = serde_json::from_value(json!({
+            "format": mixed::FORMAT_V7, "game": GameConfig::default(), "sizing": BetSizing::formal_v5(),
+        })).unwrap();
+        let state = State::new(&config.game);
+        let history = HistKey::new();
+        let mut menu = ActionList::new();
+        abstract_actions(&state, &config.sizing, &mut menu);
+        let store = Store::with_packed_index(256, 64);
+        let row = store.infoset(config.key(&state, &history), 5, menu.len(), 200, false);
+        store.add_regret(row, 0, 10.);
+        let choice = state_model_choice(&store, &state, &history, &config, 5, menu.as_slice(), 0.0, UnknownPolicy::Uniform);
+        assert_eq!(choice.source, Source::Shape);
+        assert!(choice.weights.is_none());
+    }
+
     #[test]
     fn current_regret_rescue_uses_only_positive_evidence_for_the_original_unknown_rows() {
         let average = Store::new(128);

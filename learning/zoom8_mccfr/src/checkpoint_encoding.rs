@@ -1,4 +1,4 @@
-//! Versioned, optional transport for the unchanged PLBP4 byte stream.
+//! Optional transport for PLBP4 and identity-aware PLBP5 byte streams.
 use ring::digest::{Context, SHA256};
 use serde_json::Value;
 use std::{
@@ -259,7 +259,7 @@ pub fn verify(dir: &Path, m: &Value) -> io::Result<()> {
         read_compressed(&path, m, |decoder, _| {
             let mut header = [0u8; 24];
             decoder.read_exact(&mut header)?;
-            if &header[..8] != b"PLBP4\0\0\0"
+            if (&header[..8] != b"PLBP4\0\0\0" && &header[..8] != crate::checkpoint_io::TAGGED_MAGIC)
                 || Some(u64::from_le_bytes(header[8..16].try_into().unwrap())) != m["infosets"].as_u64()
                 || Some(u64::from_le_bytes(header[16..24].try_into().unwrap())) != m["slots"].as_u64()
             {

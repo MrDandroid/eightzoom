@@ -51,12 +51,15 @@ fn main() -> Result<(),Box<dyn std::error::Error>> {
     require(new.count==old.count+1 && a["snapshot_count"]==old.count && b["snapshot_count"]==new.count,"fold count")?;
     require(old.data[16..16+8*old.count]==new.data[16..16+8*old.count],"historical coverage changed")?;
     let bp=map(&blueprint)?;
-    require(bp.len()>=24 && &bp[..8]==b"PLBP4\0\0\0","checkpoint header")?;
+    require(bp.len()>=24 && (&bp[..8]==b"PLBP4\0\0\0" || &bp[..8]==b"PLBP5\0\0\0"),"checkpoint header")?;
+    let tagged=&bp[..8]==b"PLBP5\0\0\0";
     let rows=u64at(&bp,8) as usize;let slots=u64at(&bp,16) as usize;
     let arena=24usize.checked_add(rows.checked_mul(18).ok_or("index overflow")?).ok_or("index overflow")?;
     require(bp.len().checked_sub(arena)==slots.checked_mul(4) && new.slots==slots && old.slots<=slots,"store shape")?;
     let checked=bp[24..arena].par_chunks_exact(18).map(|row| -> io::Result<usize> {
-        let off=u64at(row,8) as usize;let n=row[16] as usize;
+        let encoded=u64at(row,8);
+        require(encoded>>46 <= if tagged {510} else {0},"invalid identity tag")?;
+        let off=(encoded & ((1<<46)-1)) as usize;let n=row[16] as usize;
         let with_avg=row[17];
         require((1..=8).contains(&n) && with_avg<=1,"invalid row shape")?;
         let len=n*(1+with_avg as usize);

@@ -15,6 +15,12 @@ const NEW_ROWS: usize = 4096;
 const STRIDE: usize = 37;
 const HISTORY: u64 = 0x657a_7637_7465_7374;
 
+const BUCKETS: usize = 200;
+
+fn input_row(i: usize) -> (u64, u32) {
+    (HISTORY + (i / BUCKETS) as u64, (i % BUCKETS) as u32)
+}
+
 #[cfg(windows)]
 fn process_memory() -> Value {
     #[repr(C)]
@@ -58,7 +64,7 @@ fn process_memory() -> Value {
 fn header(path: &Path) -> (usize, usize) {
     let mut bytes = [0u8; 24];
     File::open(path).unwrap().read_exact(&mut bytes).unwrap();
-    assert_eq!(&bytes[..8], b"PLBP4\0\0\0");
+    assert!(matches!(&bytes[..8], b"PLBP4\0\0\0" | b"PLBP5\0\0\0"));
     (
         u64::from_le_bytes(bytes[8..16].try_into().unwrap()) as usize,
         u64::from_le_bytes(bytes[16..].try_into().unwrap()) as usize,
@@ -66,7 +72,8 @@ fn header(path: &Path) -> (usize, usize) {
 }
 
 fn check_row(s: &Store, i: usize, phase: usize) {
-    let slot = s.lookup(HISTORY, i as u32).unwrap();
+    let (history, bucket) = input_row(i);
+    let slot = s.lookup(history, bucket).unwrap();
     let rounds = (WORKERS * phase) as i64;
     assert_eq!((slot.n_actions, slot.with_avg), (3, true));
     let expected = [
@@ -91,7 +98,8 @@ fn update(s: &Store, original_cells: usize) {
             scope.spawn(move || {
                 gate.wait();
                 for i in 0..NEW_ROWS {
-                    let slot = s.try_infoset(HISTORY, i as u32, 3, NEW_ROWS, true).unwrap();
+                    let (history, bucket) = input_row(i);
+                    let slot = s.try_infoset(history, bucket, 3, BUCKETS, true).unwrap();
                     add_regret_atomic(s, slot, 0, 1.0);
                     add_regret_atomic(s, slot, 1, -12_000_000.0);
                     add_regret_atomic(s, slot, 2, 60_000_000.0);
@@ -111,8 +119,9 @@ fn update(s: &Store, original_cells: usize) {
 
 fn repeated_updates(s: &Store, cells: usize, rounds: usize) -> Value {
     for i in 0..NEW_ROWS {
-        assert!(s.lookup(HISTORY, i as u32).is_none());
-        s.try_infoset(HISTORY, i as u32, 3, NEW_ROWS, true).unwrap();
+        let (history, bucket) = input_row(i);
+        assert!(s.lookup(history, bucket).is_none());
+        s.try_infoset(history, bucket, 3, BUCKETS, true).unwrap();
     }
     assert!(cells >= WORKERS);
     let gate = Barrier::new(WORKERS);
@@ -125,7 +134,8 @@ fn repeated_updates(s: &Store, cells: usize, rounds: usize) -> Value {
                 for pass in 0..rounds {
                     for i in 0..NEW_ROWS {
                         let key = (i * 73 + worker * 79 + pass * 83) % NEW_ROWS;
-                        let slot = s.lookup(HISTORY, key as u32).unwrap();
+                        let (history, bucket) = input_row(key);
+                        let slot = s.lookup(history, bucket).unwrap();
                         add_regret_atomic(s, slot, 0, 1.);
                         add_regret_atomic(s, slot, 1, -1.);
                         add_regret_atomic(s, slot, 2, 17.);
@@ -143,7 +153,8 @@ fn repeated_updates(s: &Store, cells: usize, rounds: usize) -> Value {
     let seconds = start.elapsed().as_secs_f64();
     let steps = i32::try_from(rounds * WORKERS).unwrap();
     for i in 0..NEW_ROWS {
-        let slot = s.lookup(HISTORY, i as u32).unwrap();
+        let (history, bucket) = input_row(i);
+        let slot = s.lookup(history, bucket).unwrap();
         for (a, target) in [steps, -steps, 17 * steps].into_iter().enumerate() {
             assert_eq!(s.regrets(slot).at(a).load(Relaxed), target);
             assert_eq!(
@@ -174,6 +185,7 @@ fn main() {
             _ => panic!("unknown backend"),
         }
         .unwrap();
+        assert!(backend == "packed" || !store.is_packed(), "legacy storage cannot represent a PLBP5 checkpoint");
         let rounds: usize = args[4].to_str().unwrap().parse().unwrap();
         assert!((1..=1024).contains(&rounds));
         let mut result = repeated_updates(&store, cells, rounds);
@@ -209,6 +221,7 @@ fn main() {
         checkpoint_io::load_with_fixed_geometry(input, capacity, max_infosets)
     }
     .unwrap();
+    assert!(backend == "packed" || !store.is_packed(), "legacy storage cannot represent a PLBP5 checkpoint");
     let load_seconds = start.elapsed().as_secs_f64();
     assert_eq!(store.infosets(), rows + NEW_ROWS * (phase - 1));
     assert_eq!(
@@ -217,7 +230,8 @@ fn main() {
     );
     if phase == 1 {
         for i in 0..NEW_ROWS {
-            assert!(store.lookup(HISTORY, i as u32).is_none());
+            let (history, bucket) = input_row(i);
+            assert!(store.lookup(history, bucket).is_none());
         }
     } else {
         for i in 0..NEW_ROWS {

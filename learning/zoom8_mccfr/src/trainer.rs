@@ -294,17 +294,25 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
     #[inline]
     fn resolve_row(&self, street: Street, history: u64, bucket: u32, actions: usize, buckets: usize, totals: Option<&mut [u64; 4]>) -> Option<(Slot, bool)> {
         let preflop = street == Street::Preflop;
-        if let Some(stats) = &self.street_stats {
-            let (slot, inserted) = self.store.try_packed_infoset_status(history, bucket, actions, preflop)?;
-            if !inserted && totals.is_some() {
-                self.store.prefetch_row(slot);
-            }
-            if let Some(c) = totals { stats.observe_local(c, slot, inserted); }
-            else { stats.observe(street, slot, inserted); }
-            Some((slot, inserted && !self.store.is_disk()))
+        let result = if let Some(stats) = &self.street_stats {
+            self.store.try_packed_infoset_status(history, bucket, actions, preflop).map(|(slot, inserted)| {
+                if !inserted && totals.is_some() {
+                    self.store.prefetch_row(slot);
+                }
+                if let Some(c) = totals { stats.observe_local(c, slot, inserted); }
+                else { stats.observe(street, slot, inserted); }
+                (slot, inserted && !self.store.is_disk())
+            })
         } else {
             self.store.try_infoset(history, bucket, actions, buckets, preflop).map(|slot| (slot, false))
+        };
+        // A contradictory layout on the *same* identity is not an ordinary
+        // missing row. Invalidate this batch before it can be published.
+        if result.is_none() && self.store.is_packed() && self.store.collisions() != 0
+            && !self.resource_halt.swap(true, Relaxed) {
+            eprintln!("V7 index layout mismatch, batch discarded: history={history:016x} bucket={bucket}");
         }
+        result
     }
 
     #[inline]
@@ -418,10 +426,8 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         abstract_actions(&st, &self.sizing, &mut list);
         let n = list.len();
         let actor = st.to_act().unwrap();
-        let Some(slot) = self.store.lookup(self.bucketer.history_key(&st, &hist, &self.sizing), ctx.buckets[actor][0]) else { return };
-        if slot.n_actions as usize != n || !slot.with_avg {
-            return; // key collision with an infoset of another shape (see Store::try_infoset)
-        }
+        let key = self.bucketer.history_key(&st, &hist, &self.sizing);
+        let Some(slot) = self.store.lookup_shaped(key, ctx.buckets[actor][0], n, true) else { return };
         let mut sigma = [0f32; MAX_ACTIONS];
         self.store.strategy(slot, &mut sigma[..n]);
         if actor == p {
@@ -576,6 +582,19 @@ mod public_key_tests {
     impl Bucketer for Legacy {
         fn bucket(&self,_:Street,_:[Card;2],_:&[Card])->u32 {0}
         fn n_buckets(&self,_:Street)->u32 {1}
+    }
+    #[test]
+    fn contradictory_layout_on_an_exact_identity_invalidates_the_batch() {
+        for stats in [false, true] {
+            let mut t = Trainer::with_store(GameConfig::default(), BetSizing::default(),
+                Schedule::paper(1000), &Legacy, Store::with_packed_index(128, 32), 11);
+            if stats { t.street_stats = Some(crate::street_stats::StreetStats::new(128, 0, 0)); }
+            let row = t.observe_strategy_row(Street::Preflop, 91, 1, 2, 169).unwrap();
+            assert!(t.observe_strategy_row(Street::Preflop, 91, 1, 3, 169).is_none());
+            assert!(t.resource_halt.load(Relaxed));
+            assert_eq!(t.store.lookup(91, 1), Some(row));
+            assert!(!t.store.is_full());
+        }
     }
     #[test]
     fn batch_totals_are_complete_when_callback_runs() {

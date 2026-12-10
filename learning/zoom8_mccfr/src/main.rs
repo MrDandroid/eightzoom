@@ -668,7 +668,7 @@ fn export_with_layout(run: &Path, output: &Path, mode: snapshot::ExportMode, ref
         "policy_sha256":policy_sha256,"infosets":store.infosets(),
         "counts_by_street":{"preflop":report.preflop,"flop":null,"turn":null,"river":null},
         "postflop_unknown_street":report.postflop_unknown_street,
-        "street_identification":"with_avg identifies preflop; hashed PLBP4 keys do not preserve separate flop/turn/river identity",
+        "street_identification":"with_avg identifies preflop; hashed keys do not preserve separate flop/turn/river identity",
         "empty_average_policy":match mode {
             snapshot::ExportMode::UpstreamAverageOrCurrent => "original upstream current-regret matching (uniform only if no positive current regrets)",
             snapshot::ExportMode::AverageOrUniform => "all-zero exported weights; evaluator uniformly samples legal abstract actions",
@@ -1210,6 +1210,7 @@ impl<'a> TrainingCheckpoints<'a> {
         }
         let boundary = budget.and_then(|budget|budget.boundary_seconds());
         let reason=if last==target {"target"}else if trainer.average_full.load(Relaxed) {"average_count_capacity"}
+            else if trainer.store.is_packed() && trainer.store.collisions() != 0 {"index_layout_mismatch"}
             else if let Some(reason) = self.disk_stop { reason }
             else if self.capacity_stopped {"capacity_checkpoint"}
             else if stop_file.is_some_and(Path::exists) || (budget.is_none() && trainer.bucketer.stop_before_batch()) {"stop_file"}

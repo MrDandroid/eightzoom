@@ -1,4 +1,4 @@
-//! Training rows share the frozen hash and PLBP4 slot layout across both backends.
+//! V7 keeps the original probe hash but compares the complete store input.
 pub(crate) mod disk;
 mod tickets;
 use tickets::Tickets;
@@ -8,7 +8,31 @@ pub use blueprint::store::{infoset_key, Slot, REGRET_FLOOR};
 use rayon::prelude::*;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering, Ordering::Relaxed};
 
-pub struct Store(Backend);
+// Only index descriptors and checkpoint records carry these high bits.
+// No arena, snapshot or statistics operation is passed a tagged address.
+pub(crate) const ADDRESS_MASK: u64 = (1 << 46) - 1;
+pub(crate) const MAX_IDENTITY: u64 = 510;
+#[inline]
+fn address(mut s: Slot) -> Slot {
+    s.offset &= ADDRESS_MASK;
+    s
+}
+
+/// The two odd multiplies and all xor-shifts are invertible on u64. Given
+/// the bucket and the bit lost to '| 1', the probe hash uniquely determines
+/// history. This does not recover information discarded upstream of history.
+/// Tag zero is reserved for imported rows whose original inputs were lost.
+#[inline(always)]
+fn identity(history: u64, bucket: u32) -> (u64, u64) {
+    assert!(bucket < 255, "V7 bucket exceeds the identity field");
+    let mut z = history ^ (u64::from(bucket) + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^= z >> 31;
+    (z | 1, 1 + 2 * u64::from(bucket) + (z & 1))
+}
+
+pub struct Store(Backend, AtomicBool);
 
 #[cfg(test)]
 mod prefault_tests {
@@ -189,7 +213,7 @@ impl Store {
         Ok(Self(Backend::Disk(disk::DiskStore::new(
             dir,
             expected_rows,
-        )?)))
+        )?), AtomicBool::new(true)))
     }
     pub fn is_disk(&self) -> bool {
         matches!(&self.0, Backend::Disk(_))
@@ -208,21 +232,35 @@ impl Store {
             0
         }
     }
-    pub fn lookup_raw_key(&self, key: u64) -> Option<Slot> {
+    fn find_encoded(&self, key: u64, accept: impl Fn(Slot) -> bool) -> Option<Slot> {
         match &self.0 {
-            Backend::Disk(s) => s.find(key),
-            Backend::Packed(s) => s.index.find(key),
+            Backend::Disk(s) => s.find_matching(key, accept),
+            Backend::Packed(s) => s.index.find_matching(key, accept),
             Backend::Native(_) => panic!("V7 raw key lookup requires V7 storage"),
         }
     }
+    pub fn lookup_raw_key(&self, key: u64) -> Option<Slot> {
+        // Legacy diagnostics without an identity must never pick an arbitrary alias.
+        let hit = std::cell::Cell::new(None);
+        let ambiguous = self.find_encoded(key, |s| hit.replace(Some(address(s))).is_some());
+        if ambiguous.is_some() { None } else { hit.get() }
+    }
+    pub(crate) fn checkpoint_row(&self, key: u64, tag: u64) -> Option<Slot> {
+        self.find_encoded(key, |s| s.offset >> 46 == tag)
+    }
+    pub(crate) fn tagged(&self) -> bool { self.1.load(Relaxed) }
+    pub(crate) fn set_format(&mut self, tagged: bool) { *self.1.get_mut() = tagged; }
+    fn mark_tagged(&self) {
+        if !self.tagged() { self.1.store(true, Relaxed); }
+    }
     pub fn new(capacity: usize) -> Self {
-        Self(Backend::Native(NativeStore::new(capacity)))
+        Self(Backend::Native(NativeStore::new(capacity)), AtomicBool::new(false))
     }
     pub fn with_index(capacity: usize, max_infosets: usize) -> Self {
         Self(Backend::Native(NativeStore::with_index(
             capacity,
             max_infosets,
-        )))
+        )), AtomicBool::new(false))
     }
     pub fn with_packed_index(capacity: usize, max_infosets: usize) -> Self {
         let table = (max_infosets
@@ -241,14 +279,33 @@ impl Store {
             near_limit: false.into(),
             collisions: 0.into(),
             full: false.into(),
-        }))
+        }), AtomicBool::new(true))
     }
     pub fn lookup(&self, history: u64, bucket: u32) -> Option<Slot> {
-        match &self.0 {
-            Backend::Native(s) => s.lookup(history, bucket),
-            Backend::Packed(s) => s.index.find(infoset_key(history, bucket)),
-            Backend::Disk(s) => s.find(infoset_key(history, bucket)),
+        self.lookup_inner(history, bucket, None)
+    }
+    pub fn lookup_shaped(&self, history: u64, bucket: u32, n: usize, avg: bool) -> Option<Slot> {
+        self.lookup_inner(history, bucket, Some((n, avg)))
+    }
+    /// Missing an untagged row of the proper shape is not evidence of a
+    /// malformed record for this identity. Used for inference diagnostics.
+    pub fn lookup_identified(&self, history: u64, bucket: u32) -> Option<Slot> {
+        if let Backend::Native(s) = &self.0 { return s.lookup(history, bucket); }
+        let (key, tag) = identity(history, bucket);
+        self.checkpoint_row(key, tag).map(address)
+    }
+    fn lookup_inner(&self, history: u64, bucket: u32, shape: Option<(usize, bool)>) -> Option<Slot> {
+        let valid = |s: Slot| shape.is_none_or(|v| v == (usize::from(s.n_actions), s.with_avg));
+        if let Backend::Native(s) = &self.0 {
+            return s.lookup(history, bucket).filter(|&s| valid(s));
         }
+        let (key, tag) = identity(history, bucket);
+        let legacy = std::cell::Cell::new(None);
+        let exact = self.find_encoded(key, |s| {
+            if s.offset >> 46 == 0 && valid(s) { legacy.set(Some(s)); }
+            s.offset >> 46 == tag
+        });
+        exact.or_else(|| legacy.get()).filter(|&s| valid(s)).map(address)
     }
     pub fn infoset(&self, history: u64, bucket: u32, n: usize, buckets: usize, avg: bool) -> Slot {
         self.try_infoset(history, bucket, n, buckets, avg)
@@ -278,43 +335,78 @@ impl Store {
         n: usize,
         avg: bool,
     ) -> Option<(Slot, bool)> {
-        if let Backend::Disk(s) = &self.0 {
-            assert!((1..=8).contains(&n));
-            let (slot, fresh) = s.get_or_insert(infoset_key(history, bucket), || Slot {
-                offset: s
-                    .used
-                    .fetch_add((n * (1 + usize::from(avg))) as u64, Relaxed),
-                n_actions: n as u8,
-                with_avg: avg,
-            });
-            if slot.n_actions as usize != n || slot.with_avg != avg {
-                s.collisions.fetch_add(1, Relaxed);
-                return None;
+        let (key, tag) = identity(history, bucket);
+        assert!((1..=8).contains(&n), "outside the frozen V7 menu");
+        let (mut slot, mut inserted) = self.probe_row(key, tag, n, avg, true)?;
+        if slot.offset >> 46 == 0 {
+            (slot, inserted) = self.resolve_legacy(key, tag, n, avg, slot)?;
+        }
+        if slot.n_actions as usize != n || slot.with_avg != avg {
+            let counter = match &self.0 {
+                Backend::Packed(s) => &s.collisions,
+                Backend::Disk(s) => &s.collisions,
+                _ => unreachable!(),
+            };
+            counter.fetch_add(1, Relaxed);
+            return None;
+        }
+        Some((address(slot), inserted))
+    }
+
+    /// An old file has no evidence about ownership beyond key and layout.
+    /// First compatible writer inherits its counters once, without copying or
+    /// splitting historical values. Later writers must prove the exact pair.
+    /// Serialize only this transition, never hits/inserts in a fresh V7 run.
+    #[cold]
+    fn resolve_legacy(&self, key: u64, tag: u64, n: usize, avg: bool, old: Slot) -> Option<(Slot,bool)> {
+        use std::sync::Mutex;
+        static CLAIMS: [Mutex<()>; 4096] = [const { Mutex::new(()) }; 4096];
+        let _guard = CLAIMS[(key >> 1) as usize % CLAIMS.len()].lock().unwrap();
+        if let Some(exact) = self.checkpoint_row(key, tag) { return Some((exact, false)); }
+        if old.n_actions as usize == n && old.with_avg == avg {
+            let won = match &self.0 {
+                Backend::Disk(s) => s.bind_legacy(key, old, tag),
+                Backend::Packed(s) => s.index.bind_legacy(key, old, tag),
+                _ => unreachable!(),
+            };
+            if won {
+                self.mark_tagged();
+                return Some((Slot { offset: old.offset | (tag << 46), ..old }, false));
             }
+        }
+        self.probe_row(key, tag, n, avg, false)
+    }
+
+    #[inline]
+    fn probe_row(&self, key: u64, tag: u64, n: usize, avg: bool, legacy: bool) -> Option<(Slot,bool)> {
+        let matches = |s: Slot| s.offset >> 46 == tag || (legacy && s.offset >> 46 == 0);
+        if let Backend::Disk(s) = &self.0 {
+            let (slot, fresh) = s.get_or_insert_matching(key, matches, || {
+                self.mark_tagged();
+                let offset = s.used.fetch_add((n * (1 + usize::from(avg))) as u64, Relaxed);
+                assert!(offset <= ADDRESS_MASK);
+                Slot { offset: offset | (tag << 46), n_actions: n as u8, with_avg: avg }
+            });
             return Some((slot, fresh));
         }
         let Backend::Packed(s) = &self.0 else {
             panic!("V7 row statistics require a packed store")
         };
         let mut inserted = false;
-        assert!((1..=8).contains(&n), "outside the frozen V7 menu");
         let len = (n * (1 + usize::from(avg))) as u64;
         let row = s
             .index
-            .get_or_insert_with(infoset_key(history, bucket), || {
+            .get_or_insert_matching(key, matches, || {
                 let offset = s.claim(len)?;
+                self.mark_tagged();
                 inserted = true;
                 Some(Slot {
-                    offset,
+                    offset: offset | (tag << 46),
                     n_actions: n as u8,
                     with_avg: avg,
                 })
             });
         match row {
-            Some(slot) if slot.n_actions as usize != n || slot.with_avg != avg => {
-                s.collisions.fetch_add(1, Relaxed);
-                None
-            }
             None => {
                 s.full.store(true, Relaxed);
                 None
@@ -525,6 +617,9 @@ impl Store {
         }
     }
     pub fn entry_at(&self, i: usize) -> Option<(u64, Slot)> {
+        self.checkpoint_entry(i).map(|(k, s)| (k, address(s)))
+    }
+    pub(crate) fn checkpoint_entry(&self, i: usize) -> Option<(u64, Slot)> {
         match &self.0 {
             Backend::Native(s) => s.entry_at(i),
             Backend::Disk(s) => s.at(i),
@@ -536,7 +631,7 @@ impl Store {
             (a..b.min(self.table_len()))
                 .into_par_iter()
                 .step_by(1 << 14)
-                .for_each(|i| s.scan(i, (i + (1 << 14)).min(b), &f));
+                .for_each(|i| s.scan(i, (i + (1 << 14)).min(b), &|k, s| f(k, address(s))));
             return;
         }
         if let Backend::Native(s) = &self.0 {
@@ -570,7 +665,10 @@ impl Store {
     ) -> std::io::Result<()> {
         assert!(!matches!(&self.0, Backend::Packed(s) if s.tickets.is_some()));
         let count = rows.len();
-        rows.try_for_each(|row| {
+        // Do not race to place the handful of rows in a small restore block.
+        // This also preserves their source order when two different hashes
+        // compete for the same home slot after the table is resized.
+        rows.with_min_len(if count <= 4096 { count.max(1) } else { 1 }).try_for_each(|row| {
             let (key, slot) = row?;
             if !self.restore_row(key, slot) {
                 return Err(std::io::Error::new(
@@ -588,15 +686,16 @@ impl Store {
     }
 
     fn restore_row(&self, key: u64, slot: Slot) -> bool {
+        let same = |s: Slot| s.offset >> 46 == slot.offset >> 46;
         match &self.0 {
-            Backend::Disk(s) => s.get_or_insert(key, || slot).1,
+            Backend::Disk(s) => s.get_or_insert_matching(key, same, || slot).1,
             Backend::Native(s) => {
                 s.insert_raw(key, slot);
                 true
             }
             Backend::Packed(s) => {
                 let mut inserted = false;
-                s.index.get_or_insert_with(key, || {
+                s.index.get_or_insert_matching(key, same, || {
                     inserted = true;
                     Some(slot)
                 });

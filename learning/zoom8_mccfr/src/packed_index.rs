@@ -57,8 +57,9 @@ impl PackedIndex {
     pub fn new(capacity: usize) -> Self {
         assert!(capacity > 0);
         // Roughly 4096+ consecutive slots per prefix keeps boundary crossings
-        // uncommon. 18 prefix bits allow the full native 46-bit arena offset.
-        let prefix_bits = capacity.ilog2().saturating_sub(12).min(18);
+        // uncommon. The inline address now shares space with nine identity
+        // bits. Large tables can recover up to 27 bits from the position.
+        let prefix_bits = capacity.ilog2().saturating_sub(12).min(27);
         // Keep the allocation naturally aligned so the system allocator can
         // use calloc for large sparse tables. Allow up to 7 words of alignment
         // padding rather than requesting an over-aligned, eagerly zeroed heap.
@@ -171,8 +172,9 @@ impl PackedIndex {
     fn unpack_inline(&self, upper: &AtomicU32, tag: u64) -> Slot {
         let suffix_bits = 63 - self.prefix_bits;
         let bits = u128::from(tag & !INLINE) | (u128::from(upper.load(Relaxed)) << 63);
+        let offset = ((bits >> suffix_bits) as u64) & ((1u64 << (19 + self.prefix_bits)) - 1);
         Slot {
-            offset: ((bits >> suffix_bits) as u64) & ((1u64 << (28 + self.prefix_bits)) - 1),
+            offset: offset | ((((bits >> 82) as u64) & 511) << 46),
             n_actions: (((bits >> 91) & 7) + 1) as u8,
             with_avg: (bits >> 94) != 0,
         }
@@ -211,7 +213,12 @@ impl PackedIndex {
         }
     }
 
+    #[cfg(test)]
     pub fn find(&self, key: u64) -> Option<Slot> {
+        self.find_matching(key, |_| true)
+    }
+
+    pub fn find_matching(&self, key: u64, accept: impl Fn(Slot) -> bool) -> Option<Slot> {
         if key == 0 {
             return None;
         }
@@ -223,7 +230,7 @@ impl PackedIndex {
                 return None;
             }
             if let Some(s) = self.matching(pos, upper, tag, key, region.contains(&pos)) {
-                return Some(s);
+                if accept(s) { return Some(s); }
             }
             pos = self.next(pos);
         }
@@ -249,14 +256,19 @@ impl PackedIndex {
     /// Ordinary inserts publish both parts with one release store. The rare
     /// overflow descriptor names a stable, append-only entry in a striped list.
     fn encode(&self, pos: usize, upper: &AtomicU32, key: u64, slot: Slot, native: bool) -> u64 {
+        // The identity fits wholly in the atomic upper word. The address
+        // still grows with the table. Overflow entries keep the original pair.
+        let offset = slot.offset & ((1u64 << 46) - 1);
         if native
             && key & 1 != 0
             && (1..=8).contains(&slot.n_actions)
-            && slot.offset < (1u64 << (28 + self.prefix_bits))
+            && slot.offset < (1u64 << 55)
+            && offset < (1u64 << (19 + self.prefix_bits))
         {
             let suffix_bits = 63 - self.prefix_bits;
             let bits = u128::from((key >> 1) & self.suffix_mask)
-                | (u128::from(slot.offset) << suffix_bits)
+                | (u128::from(offset) << suffix_bits)
+                | (u128::from(slot.offset >> 46) << 82)
                 | (u128::from(slot.n_actions - 1) << 91)
                 | (u128::from(slot.with_avg) << 94);
             upper.store((bits >> 63) as u32, Relaxed);
@@ -268,9 +280,46 @@ impl PackedIndex {
         tag
     }
 
+    /// First compatible writer of an untagged legacy row can bind it once.
+    /// Slot addresses, key words and payloads never move. If another writer
+    /// won the race, the caller must repeat the exact-identity probe.
+    pub fn bind_legacy(&self, key: u64, old: Slot, identity: u64) -> bool {
+        debug_assert_eq!(old.offset >> 46, 0);
+        let (mut pos, region) = self.location(key);
+        for _ in 0..self.capacity() {
+            let (word, upper) = self.fields(pos);
+            let tag = Self::read_tag(word);
+            if tag == EMPTY { return false; }
+            if self.matching(pos, upper, tag, key, region.contains(&pos)) == Some(old) {
+                if tag & INLINE == 0 {
+                    let mut list = self.exceptions[pos % EXCEPTION_LISTS].write().unwrap();
+                    let row = &mut list[(tag - FIRST_EXCEPTION) as usize].1;
+                    if *row != old { return false; }
+                    row.offset |= identity << 46;
+                    return true;
+                }
+                let before = upper.load(Relaxed);
+                return (before >> 19) & 511 == 0
+                    && upper.compare_exchange(before, before | ((identity as u32) << 19), Release, Relaxed).is_ok();
+            }
+            pos = self.next(pos);
+        }
+        false
+    }
+
+    #[cfg(test)]
     pub fn get_or_insert_with(
         &self,
         key: u64,
+        allocate: impl FnOnce() -> Option<Slot>,
+    ) -> Option<Slot> {
+        self.get_or_insert_matching(key, |_| true, allocate)
+    }
+
+    pub fn get_or_insert_matching(
+        &self,
+        key: u64,
+        accept: impl Fn(Slot) -> bool,
         allocate: impl FnOnce() -> Option<Slot>,
     ) -> Option<Slot> {
         assert_ne!(key, 0, "zero is not an infoset key");
@@ -295,7 +344,7 @@ impl PackedIndex {
                 }
             };
             if let Some(s) = self.matching(pos, upper, tag, key, region.contains(&pos)) {
-                return Some(s);
+                if accept(s) { return Some(s); }
             }
             pos = self.next(pos);
         }
@@ -382,6 +431,27 @@ mod tests {
                 let s = slot((1 << 28) - 1 - i as u64);
                 assert_eq!(ix.find(k), Some(s));
                 assert_eq!(ix.entry_at((cap - 1 + i) % cap), Some((k, s)));
+            }
+        }
+    }
+
+    #[test]
+    fn server_and_small_geometries_roundtrip_identity_and_boundary_offsets() {
+        // Exercise large-prefix arithmetic without allocating a server-sized
+        // table. Position zero is a native position for key 3 at every size.
+        for p in [0, 1, 18, 23, 27] {
+            let mut ix = PackedIndex::new(32);
+            ix.prefix_bits = p;
+            ix.suffix_mask = u64::MAX >> (p + 1);
+            let last = (1u64 << (19 + p)) - 1;
+            for off in [0, last, (last + 1).min((1 << 46) - 1), (1 << 46) - 1] {
+                for identity in [0, 1, 255, 256, 400, 510] {
+                    let upper = AtomicU32::new(0);
+                    let s = slot(off | (identity << 46));
+                    let tag = ix.encode(0, &upper, 3, s, true);
+                    assert_eq!(tag & INLINE != 0, off <= last);
+                    assert_eq!(ix.matching(0, &upper, tag, 3, true), Some(s));
+                }
             }
         }
     }

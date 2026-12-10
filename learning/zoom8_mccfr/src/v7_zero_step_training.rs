@@ -103,6 +103,7 @@ fn inject_two_controlled_training_rows() {
     write_new(
         &checkpoint.join("complete.json"),
         &json!({"rules":config.format,"iteration":boundary,
+        "infosets":trainer.store.infosets(),"slots":trainer.store.used_slots(),
         "mixed_depth":config.mixed_depth,"seed":config.seed,"bucket_hashes":config.bucket_hashes,
         "config_sha256":hash(&run.join("config.json")),"checkpoint_sha256":hash(&raw),"snapshot_sha256":hash(&sums),
         "last_snapshot_iteration":boundary,"snapshot_count":1,"preflop_fill_sha256":fill,

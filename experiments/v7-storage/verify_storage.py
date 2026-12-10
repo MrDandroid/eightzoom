@@ -1,6 +1,6 @@
 """Compare compact/legacy training-table storage, using only controlled updates.
 
-Pass --case NAME=PATH for each immutable PLBP4. No new poker deals are generated.
+Pass --case NAME=PATH for each immutable PLBP4 or PLBP5 checkpoint. No new poker deals are generated.
 Each backend/phase runs in a fresh process; independent decoding runs in Python.
 """
 import argparse
@@ -19,13 +19,17 @@ STRIDE = 37
 HISTORY = 0x657A763774657374
 MASK = (1 << 64) - 1
 ROW = struct.Struct("<QQBB")
+V4, V5 = b"PLBP4\0\0\0", b"PLBP5\0\0\0"
+ADDRESS = (1 << 46) - 1
 
 
-def stored_key(bucket):
-    z = HISTORY ^ (((bucket + 1) * 0x9E3779B97F4A7C15) & MASK)
+def stored_identity(i):
+    history_index, bucket = divmod(i, 200)
+    z = (HISTORY + history_index) ^ (((bucket + 1) * 0x9E3779B97F4A7C15) & MASK)
     z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK
     z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK
-    return (z ^ (z >> 31)) | 1
+    z ^= z >> 31
+    return z | 1, 1 + 2 * bucket + (z & 1)
 
 
 def read_table(path):
@@ -33,16 +37,22 @@ def read_table(path):
     assert sys.byteorder == "little" and array.array("i").itemsize == 4
     with path.open("rb") as f:
         magic, rows, cells = struct.unpack("<8sQQ", f.read(24))
-        if magic != b"PLBP4\0\0\0" or path.stat().st_size != 24 + rows*ROW.size + 4*cells:
-            raise ValueError("PLBP4 size or magic mismatch")
+        if magic not in (V4, V5) or path.stat().st_size != 24 + rows*ROW.size + 4*cells:
+            raise ValueError("blueprint size or magic mismatch")
         keys = array.array("Q", [0]) * cells
+        tags = array.array("H", [0]) * cells
         shapes = bytearray(cells)
         left = rows
         while left:
             count = min(65536, left)
-            for key, offset, actions, avg in ROW.iter_unpack(f.read(count * ROW.size)):
+            for key, descriptor, actions, avg in ROW.iter_unpack(f.read(count * ROW.size)):
+                tag = descriptor >> 46
+                offset = descriptor & ADDRESS
+                if tag > 510 or (magic == V4 and tag):
+                    raise ValueError("invalid identity tag for blueprint version")
                 if not key & 1 or offset >= cells or keys[offset] or not 1 <= actions <= 8 or avg > 1:
-                    raise ValueError("invalid or duplicate PLBP4 record")
+                    raise ValueError("invalid or duplicate blueprint offset")
+                tags[offset] = tag
                 keys[offset] = key
                 shapes[offset] = actions | avg << 7
             left -= count
@@ -57,18 +67,21 @@ def read_table(path):
             checked += 1
         if checked != rows or offset != cells:
             raise ValueError("overlapping offsets or arena length mismatch")
-    return keys, shapes, values
+    return keys, shapes, values, tags, magic
 
 
-def verify_output(path, source, phase, previous_offsets=None):
-    keys, shapes, expected = source
+def verify_output(path, source, phase, backend, previous_offsets=None):
+    keys, shapes, expected, tags, _ = source
     original_cells = len(expected)
-    got_keys, got_shapes, actual = read_table(path)
+    got_keys, got_shapes, actual, got_tags, magic = read_table(path)
+    if magic != (V5 if backend == "packed" else V4):
+        raise ValueError("unexpected output version for selected backend")
     if len(actual) != original_cells + 6 * ROWS:
         raise ValueError("wrong cell count after update")
     # memoryview equality avoids copying hundreds of MB and checks every original value.
     if (memoryview(got_keys)[:original_cells] != memoryview(keys)
             or memoryview(got_shapes)[:original_cells] != memoryview(shapes)
+            or memoryview(got_tags)[:original_cells] != memoryview(tags)
             or memoryview(actual)[:original_cells] != memoryview(expected)):
         raise ValueError("original key, offset, shape or expected value changed")
     steps = phase * WORKERS
@@ -76,11 +89,14 @@ def verify_output(path, source, phase, previous_offsets=None):
                   min(2**31-1, 60_000_000 * steps), steps, 0, 0]
     offsets = {}
     for offset in range(original_cells, len(actual), 6):
-        key = got_keys[offset]
-        if key in offsets or got_shapes[offset] != (3 | 128) or actual[offset:offset+6].tolist() != row_values:
+        identity = got_keys[offset], got_tags[offset]
+        if identity in offsets or got_shapes[offset] != (3 | 128) or actual[offset:offset+6].tolist() != row_values:
             raise ValueError("new keys/values failed concurrent oracle check")
-        offsets[key] = offset
-    if set(offsets) != {stored_key(i) for i in range(ROWS)}:
+        offsets[identity] = offset
+    expected_ids = {stored_identity(i) for i in range(ROWS)}
+    if magic == V4:
+        expected_ids = {(key, 0) for key, _ in expected_ids}
+    if set(offsets) != expected_ids:
         raise ValueError("unexpected key association after insert")
     if previous_offsets is not None and previous_offsets != offsets:
         raise ValueError("offset changed on resume")
@@ -91,7 +107,10 @@ def run_case(binary, name, original, dest):
     results = []
     source_digest = digest(original)
     with tempfile.TemporaryDirectory(dir=dest) as tmp:
-        paths = {backend: original for backend in ("legacy","packed")}
+        # Native legacy storage has no representation for tagged PLBP5 keys.
+        with original.open("rb") as f:
+            backends = ("packed",) if f.read(8) == V5 else ("legacy", "packed")
+        paths = dict.fromkeys(backends, original)
         offsets = {backend: None for backend in paths}
         for phase in (1, 2):
             for backend, inp in paths.copy().items():
@@ -109,7 +128,7 @@ def run_case(binary, name, original, dest):
             for i in range(0, len(source[2]), STRIDE):
                 source[2][i] = min(2**31-1, source[2][i] + phase)
             for backend, output in paths.items():
-                offsets[backend] = verify_output(output, source, phase, offsets[backend])
+                offsets[backend] = verify_output(output, source, phase, backend, offsets[backend])
             del source
     if digest(original) != source_digest:
         raise ValueError("original checkpoint changed during verification")
@@ -135,7 +154,7 @@ def main():
             for row in rows:
                 out.write(json.dumps(row) + "\n")
             out.flush()
-            print(f"{name}: originals and all concurrent updates verified for both stores", flush=True)
+            print(f"{name}: verified originals and every update for {sorted({r['backend'] for r in rows})}", flush=True)
 
 
 if __name__ == "__main__":

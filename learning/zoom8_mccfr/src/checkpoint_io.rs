@@ -4,7 +4,9 @@
 //!
 //! `PLBP4\0\0\0` magic, u64 infoset count, u64 slot count, then infoset records
 //! (table key u64, offset u64, n_actions u8, with_avg u8) in index order, then every slot
-//! as i32.
+//! as i32. PLBP5 has the same byte length. Bits 46..54 of the stored
+//! address preserve the bucket and original hash parity. Zero denotes a
+//! legacy row. PLBP4-only readers must reject PLBP5, never strip its tags.
 
 use crate::store::{Slot, Store};
 use rayon::prelude::*;
@@ -14,6 +16,10 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
 const MAGIC: &[u8; 8] = b"PLBP4\0\0\0";
+pub(crate) const TAGGED_MAGIC: &[u8; 8] = b"PLBP5\0\0\0";
+fn magic(store: &Store) -> &'static [u8; 8] {
+    if store.tagged() { TAGGED_MAGIC } else { MAGIC }
+}
 const REC: usize = 18;
 const SCAN: usize = 1 << 20;
 const SLOTS: usize = 1 << 22;
@@ -90,7 +96,7 @@ fn write_store(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
 
 fn write_index(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
     let used = store.used_slots();
-    w.write_all(MAGIC)?;
+    w.write_all(magic(store))?;
     w.write_all(&(store.infosets() as u64).to_le_bytes())?;
     w.write_all(&used.to_le_bytes())?;
     // Each parallel task scans a contiguous index range into its own buffer (no shared
@@ -105,7 +111,7 @@ fn write_index(store: &Store, w: &mut (impl Write + ?Sized)) -> io::Result<()> {
             .map(|lo| {
                 let mut buf = Vec::new();
                 for i in lo..(lo + (1 << 16)).min(b) {
-                    if let Some((k, s)) = store.entry_at(i) {
+                    if let Some((k, s)) = store.checkpoint_entry(i) {
                         buf.extend_from_slice(&k.to_le_bytes());
                         buf.extend_from_slice(&s.offset.to_le_bytes());
                         buf.push(s.n_actions);
@@ -176,7 +182,7 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
     let invalid = || io::Error::new(io::ErrorKind::InvalidData, "reference index differs from exported store");
     let rows = store.infosets();
     let mut header = [0u8; 24];
-    header[..8].copy_from_slice(MAGIC);
+    header[..8].copy_from_slice(magic(store));
     header[8..16].copy_from_slice(&(rows as u64).to_le_bytes());
     header[16..].copy_from_slice(&store.used_slots().to_le_bytes());
     let mut template = BufReader::new(File::open(reference)?);
@@ -201,9 +207,11 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
         template.read_exact(&mut record)?;
         let key = u64::from_le_bytes(record[..8].try_into().unwrap());
         let slot = if store.is_packed() {
-            let slot = store.lookup_raw_key(key).ok_or_else(invalid)?;
-            let word = &mut seen[slot.offset as usize / 64];
-            let bit = 1 << (slot.offset % 64);
+            let encoded = u64::from_le_bytes(record[8..16].try_into().unwrap());
+            let slot = store.checkpoint_row(key, encoded >> 46).ok_or_else(invalid)?;
+            let offset = slot.offset & crate::store::ADDRESS_MASK;
+            let word = &mut seen[offset as usize / 64];
+            let bit = 1 << (offset % 64);
             if *word & bit != 0 { return Err(invalid()); }
             *word |= bit;
             slot
@@ -232,7 +240,7 @@ pub fn load_with_fixed_geometry(path: &Path, capacity: usize, max_infosets: usiz
     load_geometry(path, None, geometry, &mut || Ok(()))
 }
 
-/// Restore V7 to its mutable compact representation from the same native PLBP4 file.
+/// Restore either V7 index version to the mutable compact representation.
 pub fn load_packed(path: &Path, capacity: usize, max_infosets: usize, fixed: bool) -> io::Result<Store> {
     let geometry = RestoreGeometry { capacity, max_infosets, fixed, packed: true, disk_dir: None };
     load_geometry(path, None, geometry, &mut || Ok(()))
@@ -245,7 +253,7 @@ pub fn load_packed_verified(path: &Path, marker: &serde_json::Value, capacity: u
     load_geometry(path, Some(marker), geometry, &mut || Ok(()))
 }
 
-/// Restore immutable PLBP4 input to an empty, file-backed working directory.
+/// Restore an immutable V7 input to an empty, file-backed working directory.
 /// Stored offsets are preserved for both existing sidecars and future updates.
 pub fn load_v7_disk(path: &Path, workdir: &Path) -> io::Result<Store> {
     load_v7_disk_checked(path, workdir, || Ok(()))
@@ -343,9 +351,12 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
     let mut r = BufReader::with_capacity(1 << 24, input);
     let mut header = [0u8; 24];
     r.read_exact(&mut header)?;
-    if &header[..8] != MAGIC {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "not a PLBP4 blueprint checkpoint"));
+    let tagged = &header[..8] == TAGGED_MAGIC;
+    if !tagged && &header[..8] != MAGIC {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "unknown blueprint checkpoint format"));
     }
+    // Read-only clients also need the identity-aware index for PLBP5.
+    let packed = packed || tagged;
     let rows = u64::from_le_bytes(header[8..16].try_into().unwrap());
     let slots = u64::from_le_bytes(header[16..24].try_into().unwrap());
     if manifest.is_some_and(|m| m["infosets"].as_u64() != Some(rows) || m["slots"].as_u64() != Some(slots)) {
@@ -390,6 +401,7 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
         }
         create(capacity.max(used), index_rows)
     };
+    st.set_format(tagged);
     let coverage = check_ranges.then(|| SlotCoverage::new(used, guard)).transpose()?;
     let mut left = n;
     let mut buf = vec![0u8; n.min(SCAN) * REC];
@@ -399,16 +411,18 @@ fn load_stream(input: &mut dyn Read, logical_len: u64, manifest: Option<&serde_j
         r.read_exact(&mut buf[..k * REC])?;
         st.restore_checkpoint_rows(buf[..k * REC].par_chunks_exact(REC).map(|c| {
             let key = u64::from_le_bytes(c[..8].try_into().unwrap());
-            let offset = u64::from_le_bytes(c[8..16].try_into().unwrap());
+            let encoded = u64::from_le_bytes(c[8..16].try_into().unwrap());
+            let offset = encoded & crate::store::ADDRESS_MASK;
             if let Some(bits) = &coverage {
                 let len = u64::from(c[16]) * (1 + u64::from(c[17]));
                 if key & 1 == 0 || !(1..=8).contains(&c[16]) || c[17] > 1
-                    || offset >= 1u64 << 46 || offset + len > slots {
+                    || encoded >> 46 > if tagged { crate::store::MAX_IDENTITY } else { 0 }
+                    || offset + len > slots {
                     return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid V7 row in checkpoint"));
                 }
                 bits.claim(offset as usize, len as usize)?;
             }
-            Ok((key, Slot { offset, n_actions: c[16], with_avg: c[17] != 0 }))
+            Ok((key, Slot { offset: encoded, n_actions: c[16], with_avg: c[17] != 0 }))
         }))?;
         left -= k;
     }

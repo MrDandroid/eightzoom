@@ -15,15 +15,35 @@ fn different_shapes_with_the_same_fingerprint_cannot_overwrite_a_row() {
         let slot = store.infoset(first, 0, 3, 1, true);
         add_regret_atomic(&store, slot, 2, 1234.0);
         store.bump_avg(slot, 1);
-        assert!(store.try_infoset(second, 0, 2, 1, true).is_none());
+        let separate = store.try_infoset(second, 0, 2, 1, true).expect("different history must get a separate row");
+        assert_eq!(store.lookup(second, 0), Some(separate));
+        assert_ne!(separate.offset, slot.offset);
+        assert_eq!(store.collisions(), 0);
+        // The *same* identity requesting a contradictory layout is still an error.
         assert!(store.try_infoset(second, 0, 3, 1, false).is_none());
-        assert_eq!(store.collisions(), 2);
-        assert_eq!(store.infosets(), 1);
-        assert_eq!(store.used_slots(), 6);
+        assert_eq!(store.collisions(), 1);
+        assert_eq!(store.infosets(), 2);
+        assert_eq!(store.used_slots(), 10);
         assert_eq!(store.lookup(first, 0), Some(slot));
         assert_eq!(store.regrets(slot).at(2).load(Relaxed), 1234);
         assert_eq!(store.avg(slot).at(1).load(Relaxed), 1);
     }
+}
+
+#[test]
+fn independently_generated_histories_cannot_silently_share_an_update() {
+    // Public-path generator seed 0x6b71af342ac180c9, source ids 123153091 and 15352244.
+    let a = (5492145882380164807, 94);
+    let b = (9133370947721708931, 163);
+    let key = zoom8_mccfr::store::infoset_key;
+    assert_eq!(key(a.0, a.1), key(b.0, b.1));
+    let store = Store::with_packed_index(128, 32);
+    let first = store.infoset(a.0, a.1, 2, 169, true);
+    store.bump_avg(first, 1);
+    assert!(store.lookup(b.0, b.1).is_none(), "old index supplied an unrelated strategy");
+    let second = store.infoset(b.0, b.1, 2, 169, true);
+    assert_ne!(first.offset, second.offset);
+    assert_eq!(store.avg(second).at(1).load(Relaxed), 0);
 }
 
 #[test]

@@ -30,19 +30,44 @@ def expected_counts(batches):
     return counts
 
 
+def history_from_identity(key, tag):
+    # Invert the two odd products and right-xor operations. In the fixture
+    # every bucket in the same street uses exactly the same public history.
+    mask = (1 << 64) - 1
+    bucket, low_bit = divmod(tag - 1, 2)
+    raw = (key & ~1) | low_bit
+    for shift, factor in [(31, 0x94D049BB133111EB), (27, 0xBF58476D1CE4E5B9)]:
+        raw ^= raw >> shift
+        raw ^= raw >> (2 * shift)
+        raw = raw * pow(factor, -1, 1 << 64) & mask
+    raw ^= raw >> 30
+    raw ^= raw >> 60
+    return raw ^ ((bucket + 1) * 0x9E3779B97F4A7C15 & mask)
+
+
 def decode_rows(checkpoint, batches):
-    """Independent PLBP4 reader and arithmetic oracle for every regret and base average."""
+    """Independent PLBP4/PLBP5 reader and arithmetic oracle for every regret and base average."""
     data = (checkpoint / "blueprint.bin").read_bytes()
     magic, count, used = struct.unpack_from("<8sQQ", data)
-    assert magic == b"PLBP4\0\0\0" and count == batches * 12
-    rows = list(struct.iter_unpack("<QQBB", data[24:24 + count * 18]))
-    assert len({key for key, *_ in rows}) == count
+    tagged = magic == b"PLBP5\0\0\0"
+    assert (tagged or magic == b"PLBP4\0\0\0") and count == batches * 12
+    rows = [(key, descriptor & ((1 << 46) - 1), n, avg, descriptor >> 46)
+            for key, descriptor, n, avg in struct.iter_unpack("<QQBB", data[24:24 + count * 18])]
+    assert len({(key, tag) for key, _, _, _, tag in rows}) == count
+    histories = {}
     arena = struct.unpack(f"<{used}i", data[24 + count * 18:])
     rows.sort(key=lambda row: row[1])
     expected_offset = 0
-    for i, (_, offset, n, with_avg) in enumerate(rows):
+    for i, (key, offset, n, with_avg, tag) in enumerate(rows):
         batch, j = divmod(i, 12)
         street, kind = divmod(j, 3)
+        assert key & 1
+        if tagged:
+            assert 1 <= tag <= 510 and (tag - 1) // 2 == batch * 3 + kind
+            h = history_from_identity(key, tag)
+            assert histories.setdefault(street, h) == h
+        else:
+            assert tag == 0
         assert offset == expected_offset and with_avg == (street == 0)
         expected_offset += n * (1 + with_avg)
         increments = (20 if kind == 0 else 0) + (20 if kind < 2 and batch < batches - 1 else 0)

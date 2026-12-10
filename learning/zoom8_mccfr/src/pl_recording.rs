@@ -352,8 +352,7 @@ impl<B:Bucketer> Trainer<'_,B> {
         let mut list=ActionList::new(); abstract_actions(&st,&self.sizing,&mut list);
         let n=list.len();
         let key=self.bucketer.history_key(&st,&hist.strategy,&self.sizing);
-        let Some(slot)=self.store.lookup(key,pass.ctx.buckets[actor][0])
-            .filter(|s| s.with_avg && usize::from(s.n_actions) == n) else {
+        let Some(slot)=self.store.lookup_shaped(key,pass.ctx.buckets[actor][0],n,true) else {
             if actor!=p {extra((st,hist));}
             return;
         };
@@ -395,8 +394,7 @@ impl<B:Bucketer> Trainer<'_,B> {
         let n=list.len();
         if st.to_act().unwrap()==p {
             let key=self.bucketer.history_key(&st,&hist.strategy,&self.sizing);
-            let Some(slot)=self.store.lookup(key,pass.ctx.buckets[p][0])
-                .filter(|s| s.with_avg && usize::from(s.n_actions) == n) else {return};
+            let Some(slot)=self.store.lookup_shaped(key,pass.ctx.buckets[p][0],n,true) else {return};
             // Use one coherent read of all live regrets for both the weights and the
             // positive-evidence counter. The Store does the same regret matching.
             let mut weights=[0f32;MAX_ACTIONS];

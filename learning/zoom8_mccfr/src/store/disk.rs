@@ -139,6 +139,54 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]
+    fn aliased_keys_with_independent_tags_survive_wrap_and_rollover() {
+        let dir = temp("tagged");
+        let disk = DiskStore::new(&dir, 0).unwrap();
+        // Start probes at the final bucket of the first segment.
+        let key = (1u64..).step_by(2).find(|k| DiskStore::parts(*k).1 % 256 == 255).unwrap();
+        // Cover all 9 discriminator bits, including zero (legacy checkpoint).
+        let rows: Vec<_> = (0..512u64).map(|tag| Slot {
+            offset: (tag << 46) | (LIMIT as u64 - 1 - tag),
+            n_actions: (tag % 8 + 1) as u8,
+            with_avg: tag % 2 == 0,
+        }).collect();
+        std::thread::scope(|scope| {
+            let disk = &disk;
+            for chunk in rows.chunks(32) {
+                scope.spawn(move || {
+                    for &row in chunk {
+                        let accept = |s: Slot| s.offset >> 46 == row.offset >> 46;
+                        assert_eq!(disk.get_or_insert_matching(key, accept, || row), (row, true));
+                        assert_eq!(disk.get_or_insert_matching(key, accept, || panic!("duplicate")), (row, false));
+                    }
+                });
+            }
+        });
+        assert_eq!(disk.rows.load(Relaxed), 512);
+        assert_eq!(disk.max_levels.load(Relaxed), 2);
+        for &row in &rows {
+            assert_eq!(disk.find_matching(key, |s| s.offset >> 46 == row.offset >> 46), Some(row));
+        }
+        let mut seen = Vec::new();
+        disk.scan(0, disk.table_len(), |k, row| { assert_eq!(k, key); seen.push(row) });
+        seen.sort_by_key(|s| s.offset);
+        assert_eq!(seen, rows);
+        let shard = DiskStore::parts(key).0;
+        let mut seen = Vec::new();
+        for (base, size) in [(0, 256), (SHARDS * 256, 512)] {
+            for i in 0..size {
+                if let Some((k, s)) = disk.at(base + shard * size + i) {
+                    assert_eq!(k, key);
+                    seen.push(s);
+                }
+            }
+        }
+        seen.sort_by_key(|s| s.offset);
+        assert_eq!(seen, rows);
+        drop(disk);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
     fn shard_overflow_enumerates_exactly_once_and_old_offsets_are_stable() {
         let dir = temp("rollover");
         let disk = DiskStore::new(&dir, 0).unwrap();
@@ -188,13 +236,12 @@ impl Segment {
                 .cast::<AtomicU64>()
         }
     }
-    fn lookup_index(&self, key: u64, hash: u64) -> (usize, bool) {
+    fn lookup_index(&self, key: u64, hash: u64, accept: &impl Fn(Slot) -> bool) -> (usize, bool) {
         let mut i = (hash as usize) % self.entries;
         loop {
             let k = self.cell(i, false).load(Relaxed);
-            if k == key || k == 0 {
-                return (i, k == key);
-            }
+            if k == 0 { return (i, false); }
+            if k == key && accept(self.slot(i)) { return (i, true); }
             i += 1;
             if i == self.entries {
                 i = 0;
@@ -255,24 +302,49 @@ impl DiskStore {
         let h = h ^ (h >> 31);
         (h as usize % SHARDS, h >> 10)
     }
-    fn in_shard(shard: &Shard, key: u64, h: u64) -> Option<Slot> {
+    fn in_shard(shard: &Shard, key: u64, h: u64, accept: &impl Fn(Slot) -> bool) -> Option<Slot> {
         for seg in shard.iter().rev() {
-            let (idx, found) = seg.lookup_index(key, h);
+            let (idx, found) = seg.lookup_index(key, h, accept);
             if found {
                 return Some(seg.slot(idx));
             }
         }
         None
     }
-    pub(super) fn find(&self, key: u64) -> Option<Slot> {
+    pub(super) fn bind_legacy(&self, key: u64, old: Slot, tag: u64) -> bool {
         let (p, h) = Self::parts(key);
-        Self::in_shard(&self.shards[p].read().unwrap(), key, h)
+        let shard = self.shards[p].write().unwrap();
+        for seg in shard.iter().rev() {
+            let (idx, found) = seg.lookup_index(key, h, &|s| s == old);
+            if found {
+                seg.cell(idx, true).fetch_or(tag << 51, Relaxed);
+                return true;
+            }
+        }
+        false
     }
+    #[cfg(test)]
+    pub(super) fn find(&self, key: u64) -> Option<Slot> {
+        self.find_matching(key, |_| true)
+    }
+    pub(super) fn find_matching(&self, key: u64, accept: impl Fn(Slot) -> bool) -> Option<Slot> {
+        let (p, h) = Self::parts(key);
+        Self::in_shard(&self.shards[p].read().unwrap(), key, h, &accept)
+    }
+    #[cfg(test)]
     pub(super) fn get_or_insert(&self, key: u64, make: impl FnOnce() -> Slot) -> (Slot, bool) {
+        self.get_or_insert_matching(key, |_| true, make)
+    }
+    pub(super) fn get_or_insert_matching(
+        &self,
+        key: u64,
+        accept: impl Fn(Slot) -> bool,
+        make: impl FnOnce() -> Slot,
+    ) -> (Slot, bool) {
         assert_ne!(key, 0);
         let (p, h) = Self::parts(key);
         let mut shard = self.shards[p].write().unwrap();
-        if let Some(slot) = Self::in_shard(&shard, key, h) {
+        if let Some(slot) = Self::in_shard(&shard, key, h, &accept) {
             return (slot, false);
         }
         if shard.last().is_none_or(|t| t.used >= t.entries * 4 / 5) {
@@ -290,10 +362,13 @@ impl DiskStore {
             self.max_levels.fetch_max(level + 1, Relaxed);
         }
         let t = shard.last_mut().unwrap();
-        let (i, found) = t.lookup_index(key, h);
+        let (i, found) = t.lookup_index(key, h, &accept);
         debug_assert!(!found);
         let slot = make();
-        assert!(slot.offset < LIMIT as u64 && (1..=8).contains(&slot.n_actions));
+        // Bits 46..55 discriminate rows with the same primary hash. The low
+        // 46 address bits remain subject to the disk arena limit.
+        let address = slot.offset & ((1u64 << 46) - 1);
+        assert!(address < LIMIT as u64 && slot.offset >> 55 == 0 && (1..=8).contains(&slot.n_actions));
         let desc = (slot.offset << 5) | u64::from(slot.n_actions) | (u64::from(slot.with_avg) << 4);
         t.cell(i, true).store(desc, Relaxed);
         t.cell(i, false).store(key, Relaxed);
