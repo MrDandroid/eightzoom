@@ -7,6 +7,9 @@ use std::{
     path::Path,
     process::{Child, ChildStdout, Command, Stdio},
 };
+#[cfg(any(target_os = "linux", test))]
+#[path = "parallel_checkpoint.rs"]
+mod parallel_checkpoint;
 
 pub const RAW: &str = "blueprint.bin";
 pub const COMPRESSED: &str = "blueprint.bin.zst";
@@ -100,6 +103,13 @@ fn codec() -> Command {
     // Fixed system path on supported Linux servers; no shell interpretation.
     Command::new("/usr/bin/zstd")
 }
+fn parallel_enabled() -> io::Result<bool> {
+    match std::env::var("ZOOM8_PARALLEL_CHECKPOINT_WRITE").as_deref() {
+        Ok("1") if cfg!(target_os = "linux") => Ok(true),
+        Err(std::env::VarError::NotPresent) | Ok("0") => Ok(false),
+        _ => Err(invalid("ZOOM8_PARALLEL_CHECKPOINT_WRITE requires Linux and a value of 0 or 1")),
+    }
+}
 pub fn require_encoder() -> io::Result<()> {
     if !cfg!(target_os = "linux") {
         return Err(io::Error::new(
@@ -107,6 +117,7 @@ pub fn require_encoder() -> io::Result<()> {
             "compressed V7 writes require Linux",
         ));
     }
+    parallel_enabled()?; // Validate before the single-generation rotation begins.
     if !codec()
         .arg("--version")
         .stdout(Stdio::null())
@@ -352,39 +363,99 @@ pub(crate) fn save(
     size: u64,
     emit: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> io::Result<Encoded> {
+    let parallel = parallel_enabled()?;
     let target = dir.join(COMPRESSED);
     let tmp = dir.join("blueprint.zst.tmp");
     if target.try_exists()? {
         return Err(io::ErrorKind::AlreadyExists.into());
     }
     let file = File::create_new(&tmp)?;
-    // The caller owns a freshly created uncommitted checkpoint directory. On error
-    // the old complete generations stay intact and the partial file is never selected.
-    let mut child = codec()
+    struct Partial<'a>(&'a Path, bool);
+    impl Drop for Partial<'_> {
+        fn drop(&mut self) {
+            if self.1 { let _ = fs::remove_file(self.0); }
+        }
+    }
+    let mut partial = Partial(&tmp, parallel);
+    // The caller owns a freshly created uncommitted checkpoint directory. V7
+    // may already have retired its predecessor. Only successful verification
+    // permits publication of the payload and then the caller's complete marker.
+    // The encoder must be reaped even if emission, spawning a worker, or a
+    // library caller unwinding through emit interrupts an otherwise valid save.
+    struct Encoder(Child);
+    impl Drop for Encoder {
+        fn drop(&mut self) {
+            if !matches!(self.0.try_wait(), Ok(Some(_))) {
+                let _ = self.0.kill();
+                let _ = self.0.wait();
+            }
+        }
+    }
+    let destination = if parallel { Stdio::piped() } else { file.try_clone()?.into() };
+    let mut child = Encoder(codec()
         .args(["-q", "-1", "--check", "-c"])
         .arg(format!("-T{}", threads.clamp(1, 4)))
         .stdin(Stdio::piped())
-        .stdout(file.try_clone()?)
-        .spawn()?;
-    let stdin = child.stdin.take().unwrap();
-    let mut data = CountingHash {
-        out: BufWriter::with_capacity(1 << 20, stdin),
-        hash: Context::new(&SHA256),
-        count: 0,
+        .stdout(destination)
+        .spawn()?);
+    let stdin = child.0.stdin.take().unwrap();
+    let supply = move || {
+        let mut data = CountingHash {
+            out: BufWriter::with_capacity(1 << 20, stdin),
+            hash: Context::new(&SHA256), count: 0,
+        };
+        emit(&mut data).and_then(|_| data.flush())?;
+        Ok::<_, io::Error>((data.count, hex(data.hash.finish())))
     };
-    let written = emit(&mut data).and_then(|_| data.flush());
-    drop(data.out);
-    let status = child.wait()?;
-    written?;
-    if !status.success() || data.count != size {
+    let output = child.0.stdout.take();
+    let (emitted, expected_storage) = if let Some(stdout) = output {
+        #[cfg(target_os = "linux")]
+        {
+            std::thread::scope(|scope| -> io::Result<_> {
+                let encoder = &mut child.0;
+                let output_file = &file;
+                let worker = std::thread::Builder::new().name("v7-zstd-output".into())
+                    .spawn_scoped(scope, move || {
+                        let result = parallel_checkpoint::drain(stdout, output_file);
+                        if result.is_err() { let _ = encoder.kill(); }
+                        result
+                    })?;
+                let emitted = supply();
+                // Return the concrete write error (e.g. ENOSPC) before EPIPE
+                // observed by the source after the output worker stops zstd.
+                let drained = worker.join().map_err(|_| invalid("zstd output worker panicked"))??;
+                Ok((emitted, Some(drained)))
+            })?
+        }
+        #[cfg(not(target_os = "linux"))]
+        { drop(stdout); unreachable!("parallel compressed saves require Linux"); }
+    } else {
+        (supply(), None::<u64>)
+    };
+    let (count, logical_sha) = emitted?;
+    let status = child.0.wait()?;
+    if !status.success() || count != size {
         return Err(invalid("incomplete zstd checkpoint write"));
     }
-    let logical_sha = hex(data.hash.finish());
     file.sync_all()?;
     let storage_bytes = file.metadata()?.len();
+    if expected_storage.is_some_and(|expected| storage_bytes != expected) {
+        return Err(invalid("parallel checkpoint storage length mismatch"));
+    }
+    #[cfg(target_os = "linux")]
+    if parallel {
+        use std::os::fd::IntoRawFd;
+        // On Linux the fd is consumed even when close reports EINTR. Never
+        // retry its number; another worker could already have reused it.
+        if unsafe { libc::close(file.into_raw_fd()) } != 0 {
+            return Err(io::Error::last_os_error());
+        }
+    } else { drop(file); }
+    #[cfg(not(target_os = "linux"))]
     drop(file);
     let (storage_sha, ()) = readback(&tmp, storage_bytes, size, &logical_sha, |_| Ok(()))?;
-    fs::rename(tmp, target)?;
+    fs::rename(&tmp, target)?;
+    partial.1 = false;
     Ok(Encoded {
         logical_sha,
         logical_bytes: size,
