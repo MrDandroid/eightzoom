@@ -326,6 +326,13 @@ impl Store {
         }
     }
 
+    pub fn online_index_plan_covering(&self, next_batch_rows: usize, min_capacity: usize) -> std::io::Result<OnlineIndexPlan> {
+        match &self.0 {
+            Backend::Packed(s) if s.index.is_online() => Ok(s.index.growth_plan_covering(next_batch_rows, min_capacity)),
+            _ => Err(std::io::Error::other("online resident index required")),
+        }
+    }
+
     /// Target an occupied leaf by the actual probe key captured from a record;
     /// use exactly the same split and admission checks as normal growth.
     pub fn online_index_plan_for_key(&self, key: u64) -> std::io::Result<OnlineIndexPlan> {
