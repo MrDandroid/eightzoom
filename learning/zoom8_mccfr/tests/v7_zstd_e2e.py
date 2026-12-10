@@ -244,7 +244,11 @@ def main():
         compressed = i < 3
         cli(f"baseline-{n}", old, ["train-v7-timed", ref, n])
         cli(f"candidate-{n}", candidate, ["train-v7-timed", test, n], compressed=compressed)
-        assert generations(ref) == generations(test) == ([origin] + targets[:i+1])[-2:]
+        # The uncompressed reference can be the old two-generation executable
+        # or the candidate itself. The candidate always retires its predecessor.
+        previous = origin if i == 0 else targets[i - 1]
+        assert generations(ref) in ([n], [previous, n])
+        assert generations(test) == [n]
         row = assert_pair(ref / cpname(n), test / cpname(n), compressed)
         row["export_sha256"] = export(n)
         if i == 0:

@@ -519,6 +519,12 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         Err(std::fs::TryLockError::WouldBlock) => return Ok(()), // A concurrent export has pinned the bundles.
         Err(std::fs::TryLockError::Error(error)) => return Err(error),
     }
+    retire_checkpoints(&run, committed, 2)
+}
+
+// Caller holds the run's exclusive rotation lock. Only retire owned bundles
+// of this seed and configuration, never sibling jobs or exported files.
+fn retire_checkpoints(run: &Path, committed: &serde_json::Value, keep: usize) -> std::io::Result<()> {
     let mut complete = Vec::new();
     let mut expired = Vec::new();
     for entry in fs::read_dir(&run)? {
@@ -540,11 +546,12 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
         if pending { expired.push((path, marker)); } else { complete.push((iteration, path, marker)); }
     }
     complete.sort_unstable_by_key(|(iteration, _, _)| *iteration);
-    let remove = complete.len().saturating_sub(2);
-    if remove > 0 {
+    let remove = complete.len().saturating_sub(keep);
+    if keep > 0 && remove > 0 {
         let (_, previous, marker) = &complete[remove]; // The older of the two retained restore points.
         verify_payload(previous, marker)?;
     }
+    let mut retiring = Vec::new();
     for (iteration, path, marker) in complete.into_iter().take(remove) {
         let payload_name = zoom8_mccfr::checkpoint_encoding::payload_name(&marker)?;
         let mut owned = true;
@@ -559,9 +566,18 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
                 Some("complete.json" | "snapshots.sum")) ||
                 name.to_str()==Some(payload_name)) { owned = false; break; }
         }
-        if !owned { continue; }
+        if !owned {
+            if keep == 0 { return Err(std::io::Error::other(format!("unexpected file in {}", path.display()))); }
+            continue;
+        }
         let pending = run.join(format!(".expired-checkpoint-{iteration}"));
-        if pending.exists() { continue; }
+        if pending.exists() {
+            if keep == 0 { return Err(std::io::Error::other("conflicting retired checkpoint directory")); }
+            continue;
+        }
+        retiring.push((path, pending, marker));
+    }
+    for (path, pending, marker) in retiring {
         fs::rename(path, &pending)?;
         expired.push((pending, marker));
     }
@@ -575,6 +591,20 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
             if plain_entry(&target, false) { fs::remove_file(target)?; }
         }
         fs::remove_dir(path)?;
+    }
+    Ok(())
+}
+
+fn check_v7_resume(run: &Path, head: Option<&(u64, PathBuf)>) -> std::io::Result<()> {
+    if head.is_none() {
+        for entry in fs::read_dir(run)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            if name.to_str().and_then(|s| s.strip_prefix("checkpoint-"))
+                .is_some_and(|n| n.parse::<u64>().is_ok()) {
+                return Err(std::io::Error::other("interrupted V7 save: no complete checkpoint; restore a backup or explicitly start in a new directory"));
+            }
+        }
     }
     Ok(())
 }
@@ -802,6 +832,7 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         cpu_budget:cpu_budget::CpuBudget::from_env(),
         stop_file:if versioned {std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from)}else{None}};
     let committed = latest(run);
+    if config.format == mixed::FORMAT_V7 { check_v7_resume(run, committed.as_ref()).unwrap(); }
     if tables.cpu_budget.is_some() {
         assert!(matches!(config.format.as_str(),mixed::FORMAT_V6 | mixed::FORMAT_V7) && committed.is_none()
                 && !extension && comparison.is_none(), "equal-compute training must start from an empty formal run");
@@ -1093,6 +1124,7 @@ struct TrainingCheckpoints<'a> {
     capacity: Option<BatchCapacity>,
     capacity_stopped: bool,
     guard_timed_store: bool,
+    reclaimable_bytes: u64,
     compressed: bool,
     disk_origin: Option<String>,
     disk_stop: Option<&'static str>,
@@ -1144,10 +1176,12 @@ impl<'a> TrainingCheckpoints<'a> {
         });
         let now = Instant::now();
         let capacity = (config.format == mixed::FORMAT_V7).then(|| BatchCapacity::new(store, previous.as_deref()));
+        let reclaimable_bytes = previous.as_deref().filter(|_| config.format == mixed::FORMAT_V7)
+            .map_or(0, |dir| disk_live::reclaimable_payload(run, dir));
         Self {
             config, extension_sha256:None,run, last_committed, previous, last_fold, resident, timed_sums, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
-            last_progress_at: None, capacity, capacity_stopped: false, guard_timed_store: false, compressed:false, disk_origin: None, disk_stop: None,
+            last_progress_at: None, capacity, capacity_stopped: false, guard_timed_store: false, reclaimable_bytes, compressed:false, disk_origin: None, disk_stop: None,
         }
     }
 
@@ -1289,7 +1323,7 @@ impl<'a> TrainingCheckpoints<'a> {
         !self.capacity_stopped && self.disk_stop.is_none()
     }
 
-    fn timed_guard(&self, trainer: &Trainer<'_, impl Bucketer>) -> Option<&'static str> {
+    fn timed_save_space(&self, trainer: &Trainer<'_, impl Bucketer>) -> (u64, u64) {
         let slots = trainer.store.used_slots();
         let rows = trainer.store.infosets() as u64;
         let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.fill_len());
@@ -1304,15 +1338,24 @@ impl<'a> TrainingCheckpoints<'a> {
             let raw=zoom8_mccfr::checkpoint_encoding::logical_length(rows,slots).unwrap_or(u64::MAX);
             full=full.saturating_add(raw / 256).saturating_add(1 << 20);
         }
-        disk_live::stop_reason(self.run, full, sums.saturating_add(1 << 30))
+        (full, sums.saturating_add(1 << 30))
     }
 
-    fn disk_guard(&self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64) -> Option<&'static str> {
+    fn timed_guard(&self, trainer: &Trainer<'_, impl Bucketer>) -> Option<&'static str> {
+        let (save, growth) = self.timed_save_space(trainer);
+        disk_live::stop_reason(self.run, save.saturating_sub(self.reclaimable_bytes), growth)
+    }
+
+    fn disk_save_space(&self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64) -> u64 {
         let counts = trainer.pl_recording.as_ref().map_or(0, |p| p.fill_len());
         let next_boundary = iteration.saturating_add(trainer.batch_size.max(1));
         let will_have_sum = self.snapshot_count != 0 || next_boundary >= self.config.schedule.avg_after;
-        let save_bytes = disk_live::save_space(trainer.store.infosets() as u64, trainer.store.used_slots(), counts, will_have_sum);
-        disk_live::stop_reason(self.run, save_bytes, trainer.store.disk_batch_headroom_bytes())
+        disk_live::save_space(trainer.store.infosets() as u64, trainer.store.used_slots(), counts, will_have_sum)
+    }
+
+    fn disk_guard(&self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64) -> Option<&'static str> {
+        let save = self.disk_save_space(trainer, iteration);
+        disk_live::stop_reason(self.run, save.saturating_sub(self.reclaimable_bytes), trainer.store.disk_batch_headroom_bytes())
     }
 
     fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool, reason: &str) {
@@ -1335,12 +1378,62 @@ impl<'a> TrainingCheckpoints<'a> {
                 "reason":self.disk_stop.unwrap_or("checkpoint")}));
             std::io::stdout().flush().unwrap();
         }
+        let single = config.format == mixed::FORMAT_V7;
+        // Pin readers to a complete generation, including during the interval
+        // in which its predecessor has already been unlinked.
+        let _exclusive = single.then(|| {
+            let lock = OpenOptions::new().read(true).write(true).create(true).truncate(false)
+                .open(run.join(ROTATION_LOCK)).unwrap();
+            lock.lock().expect("cannot lock V7 checkpoint rotation");
+            lock
+        });
+        let required = if self.guard_timed_store { Some(self.timed_save_space(trainer).0) }
+            else if self.disk_origin.is_some() { Some(self.disk_save_space(trainer, iteration)) }
+            else { None };
+        if let Some(bytes) = required {
+            let credit = self.previous.as_deref().map_or(0, |dir| disk_live::reclaimable_payload(run, dir));
+            if !disk_live::can_publish(run, bytes, credit).expect("cannot check checkpoint disk space") {
+                self.disk_stop = Some("insufficient_checkpoint_space");
+                return;
+            }
+        }
         if checkpoint.exists() {
             assert!(!checkpoint.join("complete.json").exists(), "committed checkpoint must never be overwritten");
             let nonce = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
             fs::rename(&checkpoint, run.join(format!("abandoned-{iteration}-{nonce}"))).unwrap();
         }
         fs::create_dir(&checkpoint).unwrap();
+        // Persist the pending directory before deleting the last restore point.
+        // Its absence of complete.json makes an interrupted save unambiguous.
+        #[cfg(unix)]
+        if single { File::open(run).unwrap().sync_all().unwrap(); }
+        let mut input_sum = None;
+        if single {
+            if let Some(previous) = &self.previous {
+                let anchor: serde_json::Value = serde_json::from_reader(File::open(previous.join("complete.json")).unwrap()).unwrap();
+                assert_eq!(anchor["iteration"], self.last_committed);
+                assert_eq!(anchor["seed"], config.seed);
+                assert_eq!(anchor["rules"], config.format);
+                assert_eq!(anchor["config_sha256"], hash(&run.join("config.json")));
+                // The disk backend streams its previous average during save.
+                // Preserve just that input until the successor average is ready.
+                if !self.sparse() && anchor["snapshot_sha256"].is_string() {
+                    let old = previous.join("snapshots.sum");
+                    let pinned = checkpoint.join(".input-snapshots.sum");
+                    if fs::hard_link(&old, &pinned).is_err() { fs::copy(&old, &pinned).unwrap(); }
+                    input_sum = Some(pinned);
+                }
+                stage("retire_previous_checkpoint");
+                retire_checkpoints(run, &anchor, 0).expect("could not retire previous V7 checkpoint");
+                assert!(!previous.exists(), "previous V7 checkpoint was not retired");
+                self.previous = None;
+                self.reclaimable_bytes = 0;
+                if let Some(bytes) = required {
+                    assert!(disk_live::can_publish(run, bytes, 0).unwrap(),
+                        "disk space changed during replacement; no complete V7 checkpoint");
+                }
+            }
+        }
         let snapshots = checkpoint.join("snapshots.sum");
         if let Some(sums) = &self.timed_sums {
             if sums.count() > 0 { sums.publish_checkpoint(&snapshots).unwrap(); }
@@ -1353,7 +1446,7 @@ impl<'a> TrainingCheckpoints<'a> {
                 fs::copy(working, &snapshots).unwrap();
             }
         } else {
-            let old_sums = self.previous.as_ref().map(|p| p.join("snapshots.sum"));
+            let old_sums = input_sum.clone().or_else(|| self.previous.as_ref().map(|p| p.join("snapshots.sum")));
             if stream_fold {
                 let absent = run.join("never-created-empty-snapshot");
                 snapshot::accumulate_into(&trainer.store, old_sums.as_deref().unwrap_or(&absent), &snapshots).unwrap();
@@ -1361,6 +1454,7 @@ impl<'a> TrainingCheckpoints<'a> {
                 fs::copy(old, &snapshots).unwrap();
             }
         }
+        if let Some(path) = input_sum { fs::remove_file(path).unwrap(); }
         stage("write_main_table");
         let encoded=if self.compressed {
             stage("compress_sync_verify_main_table");
@@ -1445,11 +1539,12 @@ impl<'a> TrainingCheckpoints<'a> {
         }else{write_new(&checkpoint.join("complete.json"), &progress);}
         println!("{progress}");
         std::io::stdout().flush().unwrap();
+        if single { self.reclaimable_bytes = disk_live::reclaimable_payload(run, &checkpoint); }
         self.previous = Some(checkpoint);
         self.last_committed = iteration;
         self.committed_snapshot_count = self.snapshot_count;
         self.last_save_at = Instant::now();
-        if mixed::formal(&config.format) {
+        if !single && mixed::formal(&config.format) {
             stage("rotate_checkpoints");
             prune_formal_checkpoints(run, &progress);
         }

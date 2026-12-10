@@ -678,11 +678,18 @@ fn timed_v7_checkpoint_restores_and_exports_after_u16_boundary() {
     restore_street_stats(&mut trainer, &cfg, None, 0);
     trainer.pl_recording = Some(zoom8_mccfr::trainer::PlRecorder::formal());
     let mut cp = TrainingCheckpoints::new(&cfg, &run, &trainer.store, None, runtime);
-    for it in 1..=257 { cp.observe(&trainer, it, 257); }
+    for it in 1..=256 { cp.observe(&trainer, it, 256); }
+    verify_checkpoint(&run.join("checkpoint-256"));
+    cp.observe(&trainer, 257, 257);
     let old = run.join("checkpoint-257");
     verify_formal_average(&cfg, &old, &metadata(&old));
-    let old_hash = hash(&old.join("snapshots.sum"));
     drop(cp);
+    drop(trainer);
+    let mut trainer = fixture_trainer(&cfg, runtime, Some(&old), &VisibleCards);
+    restore_street_stats(&mut trainer, &cfg, Some(&old), 257);
+    trainer.pl_recording = Some(zoom8_mccfr::trainer::PlRecorder::load_formal(
+        &old.join(FILL_FILE), &trainer.store,
+    ).unwrap());
     let mut cp = TrainingCheckpoints::new(&cfg, &run, &trainer.store, latest(&run), runtime);
     cp.observe(&trainer, 258, 258);
     drop(cp);
@@ -693,7 +700,8 @@ fn timed_v7_checkpoint_restores_and_exports_after_u16_boundary() {
     assert_eq!(&data[..8], b"PLSA2\0\0\0");
     let pos = 24 + 258 * 8 + row.offset as usize * 8;
     assert_eq!(u64::from_le_bytes(data[pos..pos+8].try_into().unwrap()), 65_790);
-    assert_eq!(hash(&old.join("snapshots.sum")),old_hash);
+    assert!(!run.join("checkpoint-256").exists() && !old.exists(),
+        "only the newly published V7 checkpoint may remain");
     let mut counts = std::collections::BTreeMap::new();
     counts.insert(filled.offset + 1, 3);
     let store = runtime.load(Some(&wide.join("blueprint.bin"))).unwrap();
@@ -702,6 +710,108 @@ fn timed_v7_checkpoint_restores_and_exports_after_u16_boundary() {
     assert_eq!(store.regrets(filled).at(1).load(Relaxed), 1_000_000);
     assert_eq!(store.regrets(row).at(0).load(Relaxed), 1_000_000);
     fs::remove_dir_all(run).unwrap();
+}
+
+#[test]
+fn single_generation_interruption_cannot_be_mistaken_for_a_fresh_run() {
+    let root = temp_root("v7-interrupted-rotation");
+    fs::create_dir_all(&root).unwrap();
+    assert!(check_v7_resume(&root, None).is_ok());
+    fs::create_dir(root.join("checkpoint-12")).unwrap();
+    assert!(check_v7_resume(&root, latest(&root).as_ref()).is_err());
+    write_new(&root.join("checkpoint-12/complete.json"), &json!({"iteration":12}));
+    assert!(check_v7_resume(&root, latest(&root).as_ref()).is_ok());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn v7_removes_both_legacy_generations_before_publishing_the_replacement() {
+    let root = temp_root("v7-single-generation");
+    fs::create_dir_all(&root).unwrap();
+    let mut cfg = config(false, 0);
+    cfg.format = mixed::FORMAT_V7.into();
+    cfg.mixed_depth = Some(initial_profile(&cfg.format));
+    cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
+    write_new(&root.join("config.json"), &cfg);
+    let runtime = default_runtime(&cfg);
+    let mut trainer = fixture_trainer(&cfg, runtime, None, &VisibleCards);
+    restore_street_stats(&mut trainer, &cfg, None, 0);
+    trainer.pl_recording = Some(zoom8_mccfr::trainer::PlRecorder::formal());
+    let mut checkpoints = TrainingCheckpoints::new(&cfg, &root, &trainer.store, None, runtime);
+    checkpoints.save(&trainer, 1, false, "target");
+    // Recreate the two genuine committed bundles produced by the previous release.
+    let first = root.join("checkpoint-1");
+    let backup = root.join("saved-fixture");
+    fs::create_dir(&backup).unwrap();
+    for file in fs::read_dir(&first).unwrap() {
+        let file = file.unwrap();
+        fs::copy(file.path(), backup.join(file.file_name())).unwrap();
+    }
+    checkpoints.save(&trainer, 2, false, "target");
+    if !first.exists() { fs::rename(&backup, &first).unwrap(); }
+    let second = root.join("checkpoint-2");
+    verify_checkpoint(&first);
+    verify_checkpoint(&second);
+    drop(checkpoints);
+
+    let mut resumed = TrainingCheckpoints::new(&cfg, &root, &trainer.store, latest(&root), runtime);
+    // Simulate a writer failure after the new main table has actually reached disk,
+    // but before all required sidecars and the completion marker can be published.
+    trainer.pl_recording = None;
+    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        resumed.save(&trainer, 3, false, "target");
+    }));
+    assert!(failure.is_err());
+    let partial = root.join("checkpoint-3");
+    assert!(partial.join("blueprint.bin").is_file());
+    assert!(!partial.join("complete.json").exists());
+    assert!(!first.exists() && !second.exists(), "old generations remained during the replacement write");
+    assert!(latest(&root).is_none(), "an interrupted replacement must not be resumable");
+    drop(resumed);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn v7_save_waits_for_a_pinned_export_before_removing_its_checkpoint() {
+    let root = temp_root("v7-single-generation-export");
+    fs::create_dir_all(&root).unwrap();
+    let mut cfg = config(false, 0);
+    cfg.format = mixed::FORMAT_V7.into();
+    cfg.mixed_depth = Some(initial_profile(&cfg.format));
+    cfg.checkpoint_seconds = FORMAL_CHECKPOINT_SECONDS;
+    write_new(&root.join("config.json"), &cfg);
+    let runtime = default_runtime(&cfg);
+    let mut trainer = fixture_trainer(&cfg, runtime, None, &VisibleCards);
+    restore_street_stats(&mut trainer, &cfg, None, 0);
+    trainer.pl_recording = Some(zoom8_mccfr::trainer::PlRecorder::formal());
+    let mut cp = TrainingCheckpoints::new(&cfg, &root, &trainer.store, None, runtime);
+    cp.save(&trainer, 1, false, "target");
+
+    let reader = File::open(root.join(ROTATION_LOCK)).unwrap();
+    reader.lock_shared().unwrap();
+    std::thread::scope(|scope| {
+        let (started, writing) = std::sync::mpsc::sync_channel(0);
+        let (finished, completion) = std::sync::mpsc::channel();
+        scope.spawn(move || {
+            started.send(()).unwrap();
+            cp.save(&trainer, 2, false, "target");
+            finished.send(()).unwrap();
+        });
+        writing.recv().unwrap();
+        let blocked = matches!(completion.recv_timeout(Duration::from_millis(250)),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout));
+        let source = root.join("checkpoint-1");
+        let source_still_valid = source.join("complete.json").is_file()
+            && verify_payload(&source, &metadata(&source)).is_ok();
+        let replacement_started = root.join("checkpoint-2").exists();
+        drop(reader);
+        assert!(blocked && source_still_valid && !replacement_started,
+            "the existing export must finish before rotation and replacement writing");
+        completion.recv_timeout(Duration::from_secs(20)).unwrap();
+    });
+    assert!(!root.join("checkpoint-1").exists());
+    verify_checkpoint(&root.join("checkpoint-2"));
+    fs::remove_dir_all(root).unwrap();
 }
 
 #[test]
