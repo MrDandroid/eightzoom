@@ -2,11 +2,14 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-spec = importlib.util.spec_from_file_location('server_threads', Path(__file__).resolve().parents[1] / 'server_threads.py')
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+spec = importlib.util.spec_from_file_location('server_threads', ROOT / 'server_threads.py')
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
@@ -116,6 +119,25 @@ class Profile(unittest.TestCase):
         self.assertEqual(mod.settings({}, run, 224, 8, parallel=True, ledger=True)['ZOOM8_PARALLEL_LEDGER'], '1')
         with self.assertRaises(ValueError):
             mod.settings({}, run, 224, 8, parallel=True, ledger="false")
+
+    def test_online_profile_owns_runtime_geometry_and_requires_native_support(self):
+        from auto_capacity import GEOMETRY
+        old = dict(zip(GEOMETRY, ['3', '4', '8']))
+        old.update(ZOOM8_ONLINE_GROWTH='1', ZOOM8_INDEX_GUARD_PCT='65')
+        fixed = mod.settings(old, Path('x'), 112, 8)
+        self.assertEqual(fixed['ZOOM8_ONLINE_GROWTH'], '0')
+        self.assertEqual([fixed[k] for k in GEOMETRY], ['3', '4', '8'])
+        online = mod.settings(old, Path('x'), 112, 8, online_growth=True)
+        self.assertEqual(online['ZOOM8_ONLINE_GROWTH'], '1')
+        self.assertTrue(all(k not in online for k in GEOMETRY))
+        self.assertEqual(online['ZOOM8_INDEX_GUARD_PCT'], '65')
+        with self.assertRaises(ValueError):
+            mod.settings({}, Path('x'), 112, 8, online_growth='false')
+        features = {'v7_supervised_growth': True}
+        mod.check_capabilities(features, False)
+        with self.assertRaisesRegex(RuntimeError, 'online'):
+            mod.check_capabilities(features, True)
+        mod.check_capabilities(dict(features, v7_online_growth=True), True)
 
     def test_existing_runs_never_reused_for_fresh_launch(self):
         with tempfile.TemporaryDirectory() as path:

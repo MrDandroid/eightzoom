@@ -83,6 +83,55 @@ class Supervision(unittest.TestCase):
         s = json.loads((self.run_dir / '.auto-capacity.json').read_text())
         self.assertEqual((s['iteration'],s['growths'],s['reason']), (100,1,'target'))
 
+    def test_online_resume_skips_old_geometry_and_never_restarts_after_capacity_stop(self):
+        self.checkpoint(30, True)
+        prior_geometry = dict(zip(ac.GEOMETRY, ['6', '8', '16']))
+        state_path = self.run_dir / '.auto-capacity.json'
+        ac.publish(state_path, dict(config_sha256=self.sha, target=100, iteration=30,
+                                   growths=2, geometry=prior_geometry, last_planned_iteration=30))
+        def child(cmd, env, *args):
+            self.assertFalse(any(key in env for key in ac.GEOMETRY))
+            self.assertEqual(env['ZOOM8_ONLINE_GROWTH'], '1')
+            self.checkpoint(80, True)
+            return 0, dict(reason='capacity_checkpoint', target=100, finished_at=80,
+                           resumable=True, resource_halt=False, store_full=False,
+                           capacity_stop_at='batch_boundary', checkpoint_written_this_run=True), None, 0
+        with patch.dict(os.environ, dict(prior_geometry, ZOOM8_ONLINE_GROWTH='1')), \
+                patch.object(ac, 'resources', return_value=(128 * ac.GIB, 250 * ac.GIB)), \
+                patch('capacity_plan.growth_plan', side_effect=AssertionError('unexpected external plan')), \
+                patch.object(ac, 'child_run', side_effect=child) as child_run:
+            self.assertEqual(self.invoke(), 0)
+            self.assertEqual(child_run.call_count, 1)
+        state = ac.load_json(state_path)
+        self.assertEqual((state['iteration'], state['growths'], state['geometry']), (80, 2, {}))
+        self.assertEqual(state['reason'], 'capacity_checkpoint')
+
+    def test_online_refuses_unsafe_capacity_checkpoint_before_loading(self):
+        self.checkpoint(30, True)
+        path = self.run_dir / 'checkpoint-30' / 'complete.json'
+        marker = ac.load_json(path)
+        marker['collisions'] = 1
+        ac.publish(path, marker)
+        with patch.dict(os.environ, {'ZOOM8_ONLINE_GROWTH': '1'}), \
+                patch.object(ac, 'resources', return_value=(128 * ac.GIB, 250 * ac.GIB)), \
+                patch.object(ac, 'child_run') as child_run:
+            with self.assertRaisesRegex(ValueError, 'unsafe'):
+                self.invoke()
+            child_run.assert_not_called()
+
+    def test_online_obeys_actual_floors_without_geometry_planning(self):
+        self.checkpoint(30, True)
+        argv = ['--ram-floor-gib', '64', '--disk-floor-gib', '50', '--run',
+                str(self.run_dir), '--target', '100', '--', 'bin', 'train-v7-timed',
+                str(self.run_dir), '100']
+        for ram, disk, expected in [(64, 300, 'available_memory_floor'), (160, 50, 'free_disk_floor')]:
+            with self.subTest(reason=expected), patch.dict(os.environ, {'ZOOM8_ONLINE_GROWTH': '1'}), \
+                    patch.object(ac, 'resources', return_value=(ram * ac.GIB, disk * ac.GIB)), \
+                    patch.object(ac, 'child_run') as child_run:
+                self.assertEqual(ac.main(argv), 0)
+                child_run.assert_not_called()
+                self.assertEqual(ac.load_json(self.run_dir / '.auto-capacity.json')['reason'], expected)
+
     def test_stop_arriving_while_calculating_growth_wins(self):
         self.checkpoint(30, True)
         def plan(*_, **kwargs):

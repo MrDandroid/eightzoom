@@ -1,4 +1,4 @@
-"""Resume a completed V7 batch with larger tables only when physical headroom permits."""
+"""Supervise V7 at physical resource floors, with native or external table growth."""
 import argparse
 from contextlib import contextmanager
 import ctypes
@@ -290,6 +290,10 @@ def supervise(args, run, cmd, lock, requested):
     if not (0 < args.target <= cfg['planned_iterations']):
         raise ValueError('target outside frozen training horizon')
     env = dict(os.environ)
+    mode = env.get('ZOOM8_ONLINE_GROWTH', '0')
+    if mode not in ('0', '1'):
+        raise ValueError('ZOOM8_ONLINE_GROWTH must be 0 or 1')
+    online = mode == '1'
     manual = Path(env.get('ZOOM8_STOP_FILE') or (run / 'stop.request')).resolve()
     env['ZOOM8_STOP_FILE'] = str(manual)
     floors = (int(args.ram_floor_gib * GIB), int(args.disk_floor_gib * GIB))
@@ -301,13 +305,26 @@ def supervise(args, run, cmd, lock, requested):
             raise ValueError('supervisor state identity mismatch')
         if any(key not in GEOMETRY for key in state['geometry']):
             raise ValueError('invalid persisted geometry')
-        env.update(state['geometry'])
+        if not online:
+            env.update(state['geometry'])
     else:
         state = dict(config_sha256=sha, target=args.target, geometry={},
                      last_planned_iteration=None, iteration=0, growths=0)
     receipt = load_json(args.receipt) if args.receipt else None
     if receipt is not None and (receipt.get('target') != args.target or receipt.get('config_sha256') != sha):
         raise ValueError('launcher receipt identity mismatch')
+    state['online_growth'] = online
+    if online:
+        # The native process sizes its initial table from live checkpoint rows
+        # and keeps growing it in place. A previous supervisor's address-space
+        # budget must not be applied to this child or republished in its receipt.
+        state['geometry'] = {}
+        if receipt is not None:
+            receipt['environment']['ZOOM8_ONLINE_GROWTH'] = '1'
+        for key in GEOMETRY:
+            env.pop(key, None)
+            if receipt is not None:
+                receipt['environment'].pop(key, None)
 
     def update(phase, reason=None, pid=None, **extra):
         state.update(phase=phase, reason=reason, pid=pid, supervisor_pid=os.getpid(), updated=time.time())
@@ -357,6 +374,8 @@ def supervise(args, run, cmd, lock, requested):
             if reason:
                 return stopped(reason)
             blocked = marker and marker.get('checkpoint_reason') == 'capacity_checkpoint'
+            if online and marker and (marker.get('full') is not False or marker.get('collisions') != 0):
+                raise ValueError('unsafe checkpoint for online growth')
             # A supervisor may have exited after persisting a plan but before
             # restoring its child. Re-measure today's headroom on every launch.
             needs_growth = boundary_from_child is not None or (first and blocked)
@@ -365,6 +384,7 @@ def supervise(args, run, cmd, lock, requested):
                         or not marker.get('capacity_guard', {}).get('stop_before_next_batch')
                         or marker.get('full') or marker.get('collisions') != 0):
                     raise ValueError('capacity retry made no progress or checkpoint is unsafe')
+            if needs_growth and not online:
                 head = run / ('checkpoint-' + str(here))
                 marker['_growth_fill_bytes'] = (head / 'preflop-fill.bin').stat().st_size
                 snapshot = head / 'snapshots.sum'
@@ -402,7 +422,7 @@ def supervise(args, run, cmd, lock, requested):
                 state['last_planned_iteration'] = here
                 env.update(state['geometry'])
                 update('growth_planned', plan=plan)
-            elif first and marker:
+            elif first and marker and not online:
                 # A native checkpoint also owns the last table geometry when
                 # taking over an already-running run for the first time.
                 state['geometry'] = dict(zip(GEOMETRY, (str(marker['runtime_index_gb']),
@@ -439,6 +459,14 @@ def supervise(args, run, cmd, lock, requested):
                     or boundary_from_child >= args.target
                     or (boundary_from_child > here and end.get('checkpoint_written_this_run') is not True)):
                 raise ValueError('invalid capacity terminal record')
+            if online:
+                # A native capacity stop is final for this invocation. An
+                # external geometry retry would reload the entire model.
+                current = latest_marker(run, sha, cfg['seed'])
+                if current is None or current['iteration'] != boundary_from_child:
+                    raise ValueError('native terminal iteration disagrees with checkpoint')
+                state['iteration'] = current['iteration']
+                return stopped(reason)
     except Exception as error:
         stopped('supervisor_error: ' + str(error), 1)
         raise
