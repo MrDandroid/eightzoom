@@ -23,6 +23,9 @@ pub mod checkpoint_encoding;
 pub use checkpoint_io as io;
 
 pub mod snapshot;
+#[cfg(feature = "online-qa")]
+#[path = "../tests/support/online_growth_digest.rs"]
+pub mod online_growth_digest;
 
 #[cfg(windows)]
 pub use blueprint::windows_compat;

@@ -320,6 +320,19 @@ impl ReportShard {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn before_first_snapshot_export_scans_the_index_once() {
+    let used = CHUNK * 1536 + 7;
+    assert_eq!(export_chunk_end(0, used, false), used);
+    assert_eq!(export_chunk_end(0, used, true), CHUNK);
+    assert_eq!(export_chunk_end(CHUNK, CHUNK + 7, true), CHUNK + 7);
+}
+
+fn export_chunk_end(lo: u64, used: u64, has_sums: bool) -> u64 {
+    if has_sums { (lo + CHUNK).min(used) } else { used }
+}
+
 /// Modify only a loaded export copy. Empty averages remain zero in the pure mode.
 pub fn export_with_mode(store: &Store, sums_path: Option<&Path>, mode: ExportMode) -> io::Result<ExportReport> {
     let file = open_optional_sums(sums_path)?;
@@ -365,11 +378,11 @@ fn export_rows(store: &Store, f: Option<File>, mode: ExportMode, fill: Option<&B
     }
     let mut lo = 0u64;
     while lo < used {
-        let hi = (lo + CHUNK).min(used);
+        let hi = export_chunk_end(lo, used, hdr.is_some());
         // Infosets are owned by the chunk holding their first slot; SLACK covers their tails.
         let sums = match f.as_ref().zip(hdr.as_ref()) {
             Some((f, h)) => crate::wide_snapshot::read_sums(f, h, lo, hi + SLACK)?,
-            None => vec![0u64; (hi + SLACK - lo) as usize],
+            None => Vec::new(),
         };
         store.par_scan(0, store.table_len(), |_, s: Slot| {
             if s.offset < lo || s.offset >= hi {
@@ -447,6 +460,29 @@ pub fn export_average_with_preflop_fill(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn absent_snapshot_matches_valid_empty_snapshot_in_both_export_modes() {
+        let path = std::env::temp_dir().join(format!("v7-empty-snapshot-{}.sum",std::process::id()));
+        write_header(&mut File::create(&path).unwrap(), &[], None).unwrap();
+        for mode in [ExportMode::AverageOrUniform, ExportMode::UpstreamAverageOrCurrent] {
+            let export = |sums| {
+                let table = Store::new(256);
+                let base = table.infoset(1, 0, 3, 1, true);
+                let extra = table.infoset(2, 0, 3, 1, true);
+                let post = table.infoset(3, 0, 3, 1, false);
+                table.bump_avg(base, 2);
+                table.add_regret(post, 1, 25.);
+                let fill = BTreeMap::from([(extra.offset, 2), (extra.offset+2, 3)]);
+                let report = export_rows(&table, sums, mode, Some(&fill)).unwrap();
+                let values: Vec<_> = table.raw(0,table.used_slots() as usize).iter()
+                    .map(|c|c.load(Relaxed)).collect();
+                (serde_json::to_value(report).unwrap(),values)
+            };
+            assert_eq!(export(None), export(Some(File::open(&path).unwrap())));
+        }
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn fill_export_changes_only_sampled_empty_preflop_rows() {
