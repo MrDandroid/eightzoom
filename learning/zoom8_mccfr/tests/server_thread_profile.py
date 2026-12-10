@@ -1,8 +1,10 @@
 """Operational checks for server_threads.py. Uses no models or server data."""
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('server_threads', Path(__file__).resolve().parents[1] / 'server_threads.py')
 mod = importlib.util.module_from_spec(spec)
@@ -10,6 +12,35 @@ spec.loader.exec_module(mod)
 
 
 class Profile(unittest.TestCase):
+    def test_fresh_target_uses_native_schedule_and_validates_other_fields(self):
+        original = dict(seed=11, threads=112, memory_gb=1200.0, planned_iterations=50000000000,
+                        buckets='legacy-path', bucket_hashes=['abc'], snapshot_every=868055400, batch_size=256,
+                        schedule=dict(discount_interval=41666666, lcfr_until=1785714285, prune_after=862068965,
+                                      avg_after=3472221600, strategy_interval=10000))
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            source = root / 'old.json'
+            source.write_text(json.dumps(original))
+            dest = root / 'config.json'
+            target = 30000000000
+            candidate = dict(original, planned_iterations=target, buckets='actual-path', snapshot_every=520833200,
+                             schedule=dict(original['schedule'], discount_interval=25000000, lcfr_until=1071428571,
+                                           prune_after=517241379, avg_after=2083332800))
+            def init(command, check):
+                self.assertEqual(command[1], 'init-mixed-v7')
+                self.assertEqual(command[3:], ['actual-path', '11', str(target), '112', '1200.0'])
+                Path(command[2]).write_text(json.dumps(candidate))
+            with patch.object(mod.subprocess, 'run', side_effect=init):
+                got = mod.emit_config(source, dest, mod.digest(source), target, 'trainer', 'actual-path')
+                self.assertEqual(got, mod.digest(dest))
+                self.assertEqual(json.loads(dest.read_text()), dict(candidate, buckets='legacy-path'))
+                self.assertEqual(json.loads(source.read_text()), original)
+                dest.unlink()
+                candidate['bucket_hashes'] = ['different']
+                with self.assertRaisesRegex(RuntimeError, 'non-schedule'):
+                    mod.emit_config(source, dest, mod.digest(source), target, 'trainer', 'actual-path')
+                self.assertFalse(dest.exists())
+
     def test_only_full_host_can_probe_both_pools(self):
         self.assertEqual(mod.settings({}, Path('t'), 224, 8, adaptive=True)['ZOOM8_AUTO_SOCKET'], '1')
         self.assertEqual(mod.settings({}, Path('t'), 224, 8)['ZOOM8_AUTO_SOCKET'], '0')

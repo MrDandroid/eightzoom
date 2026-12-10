@@ -51,6 +51,37 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def emit_config(template, destination, expected_sha, target, binary, buckets):
+    raw = template.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_sha:
+        raise RuntimeError('template configuration changed')
+    original = json.loads(raw)
+    if target == original['planned_iterations']:
+        destination.write_bytes(raw)
+    else:
+        # Only the native initializer owns horizon-dependent schedule formulas.
+        # The old configuration may spell its bucket path differently; trained
+        # inputs are checked by their recorded content digests.
+        generated = destination.with_suffix('.native.json')
+        subprocess.run([str(binary), 'init-mixed-v7', str(generated), buckets,
+                        str(original['seed']), str(target), str(original['threads']),
+                        str(original['memory_gb'])], check=True)
+        candidate = json.loads(generated.read_bytes())
+        if candidate['planned_iterations'] != target:
+            raise RuntimeError('native configuration has wrong training horizon')
+        original['planned_iterations'] = target
+        for key in ('snapshot_every', 'batch_size'):
+            original[key] = candidate[key]
+        for key in ('discount_interval', 'lcfr_until', 'prune_after', 'avg_after'):
+            original['schedule'][key] = candidate['schedule'][key]
+        candidate['buckets'] = original['buckets']
+        if original != candidate:
+            raise RuntimeError('native configuration changed non-schedule settings')
+        destination.write_text(json.dumps(original, indent=2) + '\n')
+        generated.unlink()
+    return digest(destination)
+
+
 def main():
     import fcntl
     parser = argparse.ArgumentParser(description=__doc__)
@@ -65,6 +96,9 @@ def main():
     if digest(binary) != profile['binary_sha256'] or digest(config) != profile['config_sha256']:
         raise RuntimeError('release or configuration digest mismatch')
     count = profile['workers']
+    target = profile.get('target', info['target'])
+    if type(target) is not int or not 2 <= target <= (2**64 - 1) // 16:
+        raise ValueError('invalid training target')
     single_socket = profile.get('single_socket', False)
     cpus = cpu_ids(count, single_socket)
     adaptive = profile.get('auto_socket', False)
@@ -92,8 +126,8 @@ def main():
             or info['disk_floor_gib'] != 50 or info['checkpoint_seconds'] != 21600):
         raise RuntimeError('guard or environment mismatch')
     cmd = ['/usr/bin/taskset', '-c', ','.join(map(str, cpus)), str(binary),
-           'train-v7-timed', str(run), str(info['target'])]
-    data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'],
+           'train-v7-timed', str(run), str(target)]
+    data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'], 'target': target,
             'combine_claims': env['ZOOM8_COMBINE_CLAIMS']=='1',
             'auto_socket': adaptive, 'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
             'parallel_ledger': env['ZOOM8_PARALLEL_LEDGER'] == '1',
@@ -115,9 +149,8 @@ def main():
         if available <= 64 * 2**30 or shutil.disk_usage(str(base)).free <= 50 * 2**30:
             raise RuntimeError('insufficient headroom')
         run.mkdir()
-        shutil.copyfile(str(config), str(run / 'config.json'))
-        if digest(run / 'config.json') != profile['config_sha256']:
-            raise RuntimeError('configuration changed')
+        config_sha = emit_config(config, run / 'config.json', profile['config_sha256'],
+                                 target, binary, env['ZOOM8_BUCKETS'])
         child_env = {k: v for k, v in os.environ.items() if not k.startswith(('ZOOM8_', 'RAYON_'))}
         child_env.update(env)
         logs = base / 'logs'
@@ -127,6 +160,7 @@ def main():
             p = subprocess.Popen(cmd, cwd=str(base), stdin=subprocess.DEVNULL, stdout=out,
                                  stderr=err, env=child_env, start_new_session=True)
             rec = dict(info, name=args.start, pid=p.pid, started=time.time(), command=cmd,
+                       config_sha256=config_sha, target=target, prior_checkpoints=0,
                        environment=env, binary_sha256=profile['binary_sha256'], version=profile['release'])
             json.dump(rec, receipt, indent=2)
             receipt.flush()
