@@ -193,6 +193,22 @@ impl super::TrainingCheckpoints<'_> {
         iteration: u64,
         forced_key: Option<u64>,
     ) -> bool {
+        let ok = self.prepare_online_metered(trainer, iteration, forced_key);
+        if !ok && self.disk_stop == Some("ram_floor") && self.stage_preparer.active() {
+            // A speculative stage may always be discarded before stopping.
+            self.stage_preparer.cancel();
+            self.disk_stop = None;
+            return self.prepare_online_metered(trainer, iteration, forced_key);
+        }
+        ok
+    }
+    fn prepare_online_metered(
+        &mut self,
+        trainer: &mut super::Trainer<'_, impl super::Bucketer>,
+        iteration: u64,
+        forced_key: Option<u64>,
+    ) -> bool {
+        use zoom8_mccfr::store::PreparedStage;
         let history = self
             .capacity
             .as_ref()
@@ -201,8 +217,11 @@ impl super::TrainingCheckpoints<'_> {
         let used = trainer.store.used_slots();
         let (peak_rows, peak_slots) = (history.max_batch_new_rows, history.max_batch_new_slots);
         let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.fill_len());
+        // Read the uncommitted reservation *before* MemAvailable. Racing page
+        // faults can make this conservative; they cannot create capacity twice.
+        let pending = self.stage_preparer.remaining();
         let mut meters = match super::disk_live::resources(self.run) {
-            Ok(pair) => pair,
+            Ok((ram, disk)) => (ram.saturating_sub(pending), disk),
             Err(_) => {
                 self.disk_stop = Some("resource_meter_error");
                 return false;
@@ -271,6 +290,7 @@ impl super::TrainingCheckpoints<'_> {
             .saturating_mul(100)
             .div_ceil(trainer.index_guard_pct as u64) as usize;
         let mut forced = forced_key;
+        let mut tried_sync = false;
         loop {
             let (free_ram, free_disk) = meters;
             if free_disk <= disk_needed {
@@ -316,21 +336,145 @@ impl super::TrainingCheckpoints<'_> {
                     .online_index_plan_covering(new_rows as usize, min_capacity)
             };
             let request = request.expect("invalid online growth plan");
-            let plan = request.within_peak(free_ram - required);
-            if plan.added_capacity == 0 && (trainer.store.index_capacity() < min_capacity || request.generations > 0) {
-                assert!(request.splits > 0 || request.generations > 0, "no addressable index growth");
+            let mut prepared = None;
+            let mut prefilled = 0;
+            let mut preparation_seconds = 0.;
+            let time_at_boundary = std::time::Instant::now();
+            if request.added_capacity > 0 && self.stage_preparer.active() {
+                if self.stage_preparer.slots() == request.stage_capacity() {
+                    if let Ok(done) = self.stage_preparer.finish() {
+                        preparation_seconds = done.seconds;
+                        prepared = done.stage;
+                    }
+                } else {
+                    self.stage_preparer.cancel()
+                }
+                meters = match super::disk_live::resources(self.run) {
+                    Ok(pair) => pair,
+                    Err(_) => {
+                        self.disk_stop = Some("resource_meter_error");
+                        return false;
+                    }
+                };
+            }
+            if prepared.is_none() && (meters.0 <= required || meters.1 <= disk_needed) {
+                self.disk_stop = Some(if meters.0 <= required {
+                    "ram_floor"
+                } else {
+                    "disk_save_reserve"
+                });
+                return false;
+            }
+            if let Some(stage) = &prepared {
+                prefilled = PreparedStage::bytes(stage.capacity());
+            }
+            let spend = meters.0.saturating_sub(required);
+            // The private allocation is already physically populated and the OS
+            // has subtracted it from MemAvailable. Credit it only on an exact
+            // width match, only toward the same stage, never toward the batch.
+            let plan = request.within_peak(spend.saturating_add(prefilled));
+            if prepared.is_some()
+                && (plan.stage_capacity() != request.stage_capacity()
+                    || meters.0 <= required
+                    || meters.1 <= disk_needed)
+            {
+                drop(prepared);
+                meters = match super::disk_live::resources(self.run) {
+                    Ok(pair) => pair,
+                    Err(_) => {
+                        self.disk_stop = Some("resource_meter_error");
+                        return false;
+                    }
+                };
+                forced = force;
+                tried_sync = true;
+                continue;
+            }
+            if plan.added_capacity == 0
+                && (trainer.store.index_capacity() < min_capacity || request.generations > 0)
+            {
+                assert!(
+                    request.splits > 0 || request.generations > 0,
+                    "no addressable index growth"
+                );
                 self.disk_stop = Some("ram_floor");
                 return false;
             }
             if plan.added_capacity == 0 && next_slots == trainer.store.capacity() {
+                if self.stage_preparer.workers > 0
+                    && self.stage_preparer.overlap
+                    && !self.stage_preparer.active()
+                {
+                    if let Some(cap) = trainer
+                        .store
+                        .preparation_candidate(rows as usize, new_rows as usize)
+                    {
+                        let bytes = PreparedStage::bytes(cap);
+                        if free_ram > required.saturating_add(bytes.saturating_mul(2)) {
+                            if self
+                                .stage_preparer
+                                .launch(self.run, cap, required, disk_needed)
+                                .is_ok()
+                            {
+                                println!(
+                                    "{}",
+                                    serde_json::json!({"phase":"stage_prepare","progress":iteration,"capacity":cap,"bytes":bytes,"workers":self.stage_preparer.workers})
+                                );
+                            }
+                        }
+                    }
+                }
                 return true;
+            }
+            if prepared.is_none() && !tried_sync && self.stage_preparer.workers > 0 {
+                if let Some(cap) = plan.stage_capacity() {
+                    tried_sync = true;
+                    let backing = PreparedStage::bytes(cap);
+                    let other = required.saturating_add(plan.peak_bytes.saturating_sub(backing));
+                    if self
+                        .stage_preparer
+                        .launch(self.run, cap, other, disk_needed)
+                        .is_ok()
+                    {
+                        if let Ok(done) = self.stage_preparer.finish() {
+                            preparation_seconds = done.seconds;
+                            prepared = done.stage;
+                        }
+                    }
+                    meters = match super::disk_live::resources(self.run) {
+                        Ok(pair) => pair,
+                        Err(_) => {
+                            self.disk_stop = Some("resource_meter_error");
+                            return false;
+                        }
+                    };
+                    if prepared.is_none() || meters.0 <= other || meters.1 <= disk_needed {
+                        drop(prepared);
+                        meters = match super::disk_live::resources(self.run) {
+                            Ok(pair) => pair,
+                            Err(_) => {
+                                self.disk_stop = Some("resource_meter_error");
+                                return false;
+                            }
+                        };
+                        forced = force;
+                        continue;
+                    }
+                    prefilled = backing;
+                }
+            }
+            if std::env::var_os("ZOOM8_STOP_FILE")
+                .is_some_and(|p| std::path::Path::new(&p).exists())
+            {
+                self.disk_stop = Some("stop_file");
+                return false;
             }
             let now = std::time::Instant::now();
             let store = std::sync::Arc::get_mut(&mut trainer.store)
                 .expect("training work still owns the store at the joined boundary");
             if plan.added_capacity > 0 {
                 store
-                    .grow_online_index(&plan)
+                    .grow_online_with_stage(&plan, prepared)
                     .expect("online index migration failed");
             }
             if next_slots > store.capacity() {
@@ -351,7 +495,8 @@ impl super::TrainingCheckpoints<'_> {
                 serde_json::json!({"phase":"online_growth","progress":iteration,"splits":plan.splits,"generations":plan.generations,
                 "rows":rows,"slots":used,"index_capacity":store.index_capacity(),"arena_capacity":store.capacity(),
                 "peak_reservation_bytes":plan.peak_bytes.saturating_add(arena_peak),"available_before_bytes":free_ram,
-                "runtime_batch":width,"seconds":now.elapsed().as_secs_f64()})
+                "runtime_batch":width,"seconds":now.elapsed().as_secs_f64(),"prep_bytes":prefilled,"prep_seconds":preparation_seconds,
+                "joined_growth_seconds":time_at_boundary.elapsed().as_secs_f64()})
             );
             // A busy table might need more than the bounded number of leaves in
             // a single plan. Re-meter and keep the same frontier until ready.

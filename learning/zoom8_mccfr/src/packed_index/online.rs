@@ -8,6 +8,7 @@ use std::sync::{
 };
 #[path = "sealed.rs"]
 mod sealed;
+pub use sealed::PreparedStage;
 
 // Uniform-width leaves give O(1) physical addresses during a streaming
 // checkpoint. Key lookup uses a high-bit directory, independent of scan order.
@@ -301,6 +302,9 @@ impl OnlineIndexPlan {
         )
     }
 
+    pub fn stage_capacity(&self)->Option<usize>{
+        self.seal.as_ref().filter(|s|!s.pressure).map(|s|s.allocation)
+    }
     pub(crate) fn joined_rows_match(&self, rows: usize) -> bool {
         self.seal.as_ref().is_none_or(|plan| plan.joined_rows == rows)
     }
@@ -708,9 +712,14 @@ impl PackedIndex {
         t.plan(std::iter::once(t.route(key)), false)
     }
     pub(crate) fn grow_online(&mut self, plan: &OnlineIndexPlan) -> io::Result<()> {
-        if let Self::Sealed(t) = self {
-            return t.apply(plan);
-        }
+        self.grow_with_stage(plan,None)
+    }
+    pub(crate) fn prepare_ahead(&self,rows:usize,next:usize)->Option<usize>{
+        match self {Self::Sealed(t)=>t.prepare_ahead(rows,next),_=>None}
+    }
+    pub(crate) fn grow_with_stage(&mut self,plan:&OnlineIndexPlan,stage:Option<PreparedStage>)->io::Result<()>{
+        if stage.is_some() && plan.stage_capacity().is_none(){return Err(io::Error::other("unexpected prepared stage"))}
+        if let Self::Sealed(t) = self { return t.apply(plan,stage); }
         let Self::Online(t) = self else {
             return Err(io::Error::other("online index required"));
         };

@@ -18,6 +18,7 @@ mod extension;
 mod cpu_budget;
 mod disk_live;
 mod online_growth;
+mod sealed_prepare;
 #[cfg(all(test, feature = "online-qa"))]
 #[path = "../tests/support/online_growth_qa.rs"]
 mod online_growth_qa;
@@ -1152,6 +1153,7 @@ struct TrainingCheckpoints<'a> {
     last_progress_at: Option<Instant>,
     capacity: Option<BatchCapacity>,
     capacity_stopped: bool,
+    stage_preparer: sealed_prepare::Preparer,
     guard_timed_store: bool,
     reclaimable_bytes: u64,
     compressed: bool,
@@ -1210,7 +1212,7 @@ impl<'a> TrainingCheckpoints<'a> {
         Self {
             config, extension_sha256:None,run, last_committed, previous, last_fold, resident, timed_sums, working_sums, snapshot_count,
             committed_snapshot_count: snapshot_count, runtime, started: now, last_save_at: now,
-            last_progress_at: None, capacity, capacity_stopped: false, guard_timed_store: false, reclaimable_bytes, compressed:false, disk_origin: None, disk_stop: None,
+            last_progress_at: None, capacity, capacity_stopped: false, stage_preparer:sealed_prepare::Preparer::new(), guard_timed_store: false, reclaimable_bytes, compressed:false, disk_origin: None, disk_stop: None,
         }
     }
 
@@ -1308,7 +1310,13 @@ impl<'a> TrainingCheckpoints<'a> {
             self.capacity_stopped = !trainer.store.is_online() && self.disk_origin.is_none() && iteration < target && capacity.reached(&trainer.store, trainer.index_guard_pct);
         }
         if self.disk_origin.is_some() && iteration < target { self.disk_stop = self.disk_guard(trainer, iteration); }
-        if self.guard_timed_store && iteration < target { self.disk_stop = self.timed_guard(trainer); }
+        if self.guard_timed_store && iteration < target {
+            self.disk_stop = self.timed_guard(trainer);
+            if self.disk_stop == Some("ram_floor") && self.stage_preparer.active() {
+                self.stage_preparer.cancel();
+                self.disk_stop=self.timed_guard(trainer);
+            }
+        }
         let config = self.config;
         let sparse = self.sparse();
         let formal = mixed::formal(&config.format);
@@ -1322,6 +1330,7 @@ impl<'a> TrainingCheckpoints<'a> {
                 || self.last_committed / config.snapshot_every != iteration / config.snapshot_every
         };
         if fold {
+            self.stage_preparer.cancel();
             if let Some(sums) = &mut self.timed_sums {
                 sums.fold(&trainer.store).unwrap();
                 assert_eq!(sums.count(), self.snapshot_count + 1);
@@ -1408,6 +1417,7 @@ impl<'a> TrainingCheckpoints<'a> {
     }
 
     fn save(&mut self, trainer: &Trainer<'_, impl Bucketer>, iteration: u64, stream_fold: bool, reason: &str) {
+        self.stage_preparer.cancel();
         #[cfg(all(test, feature = "online-qa"))]
         if online_growth_qa::before_first_fold_case() {
             assert_eq!(reason,"qa_growth_verification","QA must stop before an unscheduled scratch write");

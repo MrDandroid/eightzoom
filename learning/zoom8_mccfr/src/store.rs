@@ -6,7 +6,7 @@ use tickets::Tickets;
 use crate::{packed_arena::{PackedArena, PAGE_CELLS}, packed_index::PackedIndex};
 use blueprint::store::Store as NativeStore;
 pub use blueprint::store::{infoset_key, Slot, REGRET_FLOOR};
-pub use crate::packed_index::OnlineIndexPlan;
+pub use crate::packed_index::{OnlineIndexPlan,PreparedStage};
 use rayon::prelude::*;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering, Ordering::Relaxed};
 
@@ -355,12 +355,18 @@ impl Store {
     }
 
     pub fn grow_online_index(&mut self, plan: &OnlineIndexPlan) -> std::io::Result<()> {
+        self.grow_online_with_stage(plan,None)
+    }
+    pub fn preparation_candidate(&self,rows:usize,next:usize)->Option<usize>{
+        match &self.0 {Backend::Packed(s)=>s.index.prepare_ahead(rows,next),_=>None}
+    }
+    pub fn grow_online_with_stage(&mut self, plan:&OnlineIndexPlan, stage:Option<PreparedStage>)->std::io::Result<()>{
         if plan.generations > 0 && !plan.joined_rows_match(self.infosets()) {
             return Err(std::io::Error::other("generation plan no longer matches joined row count"));
         }
         match &mut self.0 {
             Backend::Packed(s) if s.index.is_online() => {
-                s.index.grow_online(plan)?;
+                s.index.grow_with_stage(plan,stage)?;
                 s.refresh_limits();
                 Ok(())
             }

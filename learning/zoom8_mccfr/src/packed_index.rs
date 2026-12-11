@@ -6,7 +6,7 @@
 //! independently splittable leaves and stores long probe chains exactly.
 use blueprint::store::Slot;
 mod online;
-pub use online::OnlineIndexPlan;
+pub use online::{OnlineIndexPlan,PreparedStage};
 pub(crate) use online::PackedIndex;
 #[cfg(test)]
 mod online_tests;
@@ -102,7 +102,6 @@ impl Leaf {
 
     /// Materialize zero-backed pages before publishing a fresh table. Read-only
     /// loads would map the shared zero page and leave write faults for training.
-    #[cfg(any(target_os = "linux", test))]
     pub(crate) fn prefault(
         &mut self,
         pool: &rayon::ThreadPool,

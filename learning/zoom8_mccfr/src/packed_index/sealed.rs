@@ -14,6 +14,39 @@ struct Stage {
     index: Leaf,
     spill: Spill,
 }
+/// Private zero-backed storage for a future joined publication. No lookup can see
+/// these pages, and this object never refers to the live index or action values.
+pub struct PreparedStage(Stage);
+impl PreparedStage {
+    pub fn bytes(cap: usize) -> u64 {
+        Capacity::word_bytes(cap)
+    }
+    pub fn capacity(&self) -> usize {
+        self.0.index.capacity()
+    }
+    pub fn prepare(
+        cap: usize,
+        workers: usize,
+        mut admit: impl FnMut(u64) -> io::Result<bool>,
+    ) -> io::Result<Option<Self>> {
+        if !matches!(workers, 1 | 4 | 8) {
+            return Err(io::Error::other("unsupported preparation width"));
+        }
+        if !admit(Self::bytes(cap))? {
+            return Ok(None);
+        }
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(workers)
+            .build()
+            .map_err(io::Error::other)?;
+        let mut result = Self(Stage::new(cap));
+        if !result.0.index.prefault(&pool, (64 << 20) / 8, admit)? {
+            return Ok(None);
+        }
+        Ok(Some(result))
+    }
+}
+
 impl Stage {
     fn new(cap: usize) -> Self {
         Self {
@@ -118,7 +151,7 @@ pub(super) struct Capacity {
     pub(super) allocation: usize,
     min_allocation: usize,
     batch_floor: usize,
-    pressure: bool,
+    pub(super) pressure: bool,
     overhead: u64,
     filter_bytes: u64,
 }
@@ -220,6 +253,21 @@ impl Generations {
                 |t| t.capacity() + t.spill.count.load(Relaxed),
             )
     }
+    pub(super) fn prepare_ahead(&self, rows: usize, next: usize) -> Option<usize> {
+        if self.tail.is_some() || next == 0 {
+            return None;
+        }
+        let active = rows.checked_sub(self.sealed_rows)?;
+        let cap = self.work.index.capacity();
+        // No work for a fresh or remote frontier. Allow up to eight real
+        // observed batches of lead time and require at least 1/3 occupancy.
+        if active < cap / 3 || active.saturating_add(next.saturating_mul(8)) < cap * 65 / 100 {
+            return None;
+        }
+        self.plan(rows, next, 0, true)
+            .filter(|p| p.allocation >= p.min_allocation)
+            .map(|p| p.allocation)
+    }
     pub(super) fn plan_or_tail(
         &self,
         rows: usize,
@@ -237,9 +285,13 @@ impl Generations {
         }
         super::OnlineIndexPlan::generation(self.plan(rows, next, min, key.is_some()))
     }
-    pub(super) fn apply(&mut self, plan: &super::OnlineIndexPlan) -> io::Result<()> {
+    pub(super) fn apply(
+        &mut self,
+        plan: &super::OnlineIndexPlan,
+        prepared: Option<PreparedStage>,
+    ) -> io::Result<()> {
         if let Some(p) = &plan.seal {
-            return self.grow(p);
+            return self.grow(p, prepared);
         }
         let t = self
             .tail
@@ -297,10 +349,17 @@ impl Generations {
             overhead,
         })
     }
-    pub(super) fn grow(&mut self, plan: &Capacity) -> io::Result<()> {
+    pub(super) fn grow(
+        &mut self,
+        plan: &Capacity,
+        prepared: Option<PreparedStage>,
+    ) -> io::Result<()> {
         if self.physical_capacity != plan.before
             || plan.joined_rows < self.sealed_rows
             || self.tail.is_some()
+            || prepared
+                .as_ref()
+                .is_some_and(|s| s.capacity() != plan.allocation || plan.pressure)
             || plan.allocation
                 < if plan.pressure {
                     plan.batch_floor
@@ -332,7 +391,8 @@ impl Generations {
         }
         self.filters.last().unwrap().bake(&self.work, lane);
         let end = self.len();
-        let stage = std::mem::replace(&mut self.work, Stage::new(plan.allocation));
+        let next = prepared.map_or_else(|| Stage::new(plan.allocation), |p| p.0);
+        let stage = std::mem::replace(&mut self.work, next);
         self.old.push((end, stage));
         self.sealed_rows = plan.joined_rows;
         self.physical_capacity += plan.allocation;

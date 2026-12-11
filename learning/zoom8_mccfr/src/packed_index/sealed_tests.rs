@@ -133,3 +133,41 @@ fn constrained_peak_switches_once_to_exact_growable_tail() {
     all.sort_by_key(|x| (x.0, x.1.offset));
     assert_eq!(result, all);
 }
+
+#[test]
+fn private_prewarmed_generation_publishes_only_matching_empty_pages() {
+    use super::PreparedStage;
+    let mut ix = PackedIndex::new_sealed(2500);
+    let before = Slot {
+        offset: 17,
+        n_actions: 3,
+        with_avg: true,
+    };
+    ix.get_or_insert_matching(1, |_| true, || Some(before))
+        .unwrap();
+    let plan = ix.full_plan_for_key(1, || 1);
+    let n = plan.stage_capacity().unwrap();
+    for w in [1, 4, 8] {
+        let rejected = PreparedStage::prepare(n, w, |_| Ok(false)).unwrap();
+        assert!(rejected.is_none());
+    }
+    let wrong = PreparedStage::prepare(n - 1, 1, |_| Ok(true)).unwrap();
+    assert!(ix.grow_with_stage(&plan, wrong).is_err());
+    assert_eq!(ix.find_matching(1, |_| true), Some(before));
+    let staged = PreparedStage::prepare(n, 4, |_| Ok(true)).unwrap();
+    ix.grow_with_stage(&plan, staged).unwrap();
+    assert_eq!(ix.find_matching(1, |_| true), Some(before));
+    assert!(ix.find_matching(7, |_| true).is_none());
+    let after = Slot {
+        offset: 39,
+        ..before
+    };
+    assert_eq!(
+        ix.get_or_insert_matching(7, |_| true, || Some(after)),
+        Some(after)
+    );
+    assert_eq!(
+        (0..ix.table_len()).filter_map(|i| ix.entry_at(i)).count(),
+        2
+    );
+}
