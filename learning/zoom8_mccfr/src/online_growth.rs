@@ -242,6 +242,7 @@ impl super::TrainingCheckpoints<'_> {
                 (nr, peak_slots.max(nr))
             }
         };
+        let mut prefetch_may_reduce_width = false;
         let mut rejected = "ram_floor";
         let (mut disk_needed, mut batch_ram) = (0, 0);
         let width = select_batch(
@@ -253,6 +254,7 @@ impl super::TrainingCheckpoints<'_> {
                 let (nr, ns) = demand(batch);
                 batch_ram = working_reserve(nr, ns);
                 if meters.0 <= RAM_FLOOR.saturating_add(batch_ram) {
+                    prefetch_may_reduce_width |= self.stage_preparer.active();
                     rejected = "ram_floor";
                     return false;
                 }
@@ -271,6 +273,12 @@ impl super::TrainingCheckpoints<'_> {
                 meters.1 > disk_needed
             },
         );
+        if prefetch_may_reduce_width {
+            // Give the ordinary scheduler first claim: release optional cached
+            // pages and retry before falling back to a shorter dispatch.
+            self.disk_stop = Some("ram_floor");
+            return false;
+        }
         let Some(width) = width else {
             self.disk_stop = Some(rejected);
             return false;
@@ -316,6 +324,7 @@ impl super::TrainingCheckpoints<'_> {
             let required = RAM_FLOOR
                 .saturating_add(batch_ram)
                 .saturating_add(arena_peak);
+            self.stage_preparer.raise_floors(required, disk_needed);
             if free_ram <= required {
                 self.disk_stop = Some("ram_floor");
                 return false;

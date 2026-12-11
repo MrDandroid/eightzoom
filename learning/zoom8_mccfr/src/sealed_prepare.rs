@@ -24,6 +24,7 @@ pub(super) struct Outcome {
 struct Job {
     slots: usize,
     remaining: Arc<AtomicU64>,
+    floors: Arc<[AtomicU64; 2]>,
     cancel: Arc<AtomicBool>,
     handle: Option<JoinHandle<io::Result<Outcome>>>,
 }
@@ -71,6 +72,12 @@ impl Preparer {
     pub(super) fn remaining(&self) -> u64 {
         self.job.as_ref().map_or(0, |j| j.remaining.load(Acquire))
     }
+    pub(super) fn raise_floors(&self, ram: u64, disk: u64) {
+        if let Some(job) = &self.job {
+            job.floors[0].fetch_max(ram, Release);
+            job.floors[1].fetch_max(disk, Release);
+        }
+    }
     pub(super) fn launch(
         &mut self,
         run: &Path,
@@ -82,6 +89,8 @@ impl Preparer {
         let stop = std::env::var_os("ZOOM8_STOP_FILE").map(PathBuf::from);
         let remaining = Arc::new(AtomicU64::new(PreparedStage::bytes(slots)));
         let cancel = Arc::new(AtomicBool::new(false));
+        let floors = Arc::new([AtomicU64::new(other_ram), AtomicU64::new(free_disk_floor)]);
+        let guard = floors.clone();
         let (r, c, run, workers) = (
             remaining.clone(),
             cancel.clone(),
@@ -99,10 +108,11 @@ impl Preparer {
                     }
                     let (ram, disk) = disk_live::resources(&run)?;
                     Ok(ram
-                        > other_ram
+                        > guard[0]
+                            .load(Acquire)
                             .saturating_add(uncommitted)
                             .saturating_add((workers as u64) << 20)
-                        && disk > free_disk_floor)
+                        && disk > guard[1].load(Acquire))
                 });
                 r.store(0, Release);
                 Ok(Outcome {
@@ -113,6 +123,7 @@ impl Preparer {
         self.job = Some(Job {
             slots,
             remaining,
+            floors,
             cancel,
             handle: Some(handle),
         });
