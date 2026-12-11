@@ -10,6 +10,8 @@ pub use online::OnlineIndexPlan;
 pub(crate) use online::PackedIndex;
 #[cfg(test)]
 mod online_tests;
+#[cfg(test)]
+mod split_tests;
 use std::sync::{
     atomic::{
         AtomicU32, AtomicU64,
@@ -23,6 +25,7 @@ const WRITING: u64 = 1;
 const FIRST_EXCEPTION: u64 = 2;
 const INLINE: u64 = 1 << 63;
 const EXCEPTION_LISTS: usize = 64;
+type Exceptions = [RwLock<Vec<(u64, Slot)>>; EXCEPTION_LISTS];
 
 // The first two cache lines each hold five complete slots and one
 // extra upper word. The last line borrows those words for slots 14 and 15.
@@ -44,7 +47,7 @@ pub(crate) struct Leaf {
     suffix_mask: u64,
     route_bits: u32,
     route_prefix: u64,
-    exceptions: [RwLock<Vec<(u64, Slot)>>; EXCEPTION_LISTS],
+    exceptions: Box<Exceptions>,
 }
 
 // A failed or unwinding allocator must release the reserved probe slot.
@@ -72,6 +75,10 @@ impl Leaf {
     }
 
     fn routed(capacity: usize, route_bits: u32, route_prefix: u64) -> Self {
+        Self::with_backing(capacity, route_bits, route_prefix, None)
+    }
+
+    fn with_backing(capacity: usize, route_bits: u32, route_prefix: u64, cleared: Option<Box<[AtomicU64]>>) -> Self {
         assert!(capacity > 0);
         // Roughly 4096+ consecutive slots per prefix keeps boundary crossings
         // uncommon. The inline address now shares space with nine identity
@@ -82,7 +89,8 @@ impl Leaf {
         // padding rather than requesting an over-aligned, eagerly zeroed heap.
         let len = capacity.div_ceil(16).checked_mul(24).unwrap() + 7;
         // SAFETY: all-zero bit patterns are valid atomic integers.
-        let words = unsafe { Box::<[AtomicU64]>::new_zeroed_slice(len).assume_init() };
+        let words = cleared.unwrap_or_else(|| unsafe { Box::<[AtomicU64]>::new_zeroed_slice(len).assume_init() });
+        assert_eq!(words.len(), len);
         Self {
             words,
             capacity,
@@ -90,7 +98,7 @@ impl Leaf {
             route_bits,
             route_prefix,
             suffix_mask: u64::MAX >> (prefix_bits + 1),
-            exceptions: std::array::from_fn(|_| RwLock::new(Vec::new())),
+            exceptions: Box::new(std::array::from_fn(|_| RwLock::new(Vec::new()))),
         }
     }
 
@@ -147,6 +155,7 @@ impl Leaf {
     /// Owned index bytes including overflow capacity. This is not process RSS.
     pub fn allocated_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + std::mem::size_of::<Exceptions>()
             + std::mem::size_of_val(&*self.words)
             + self
                 .exceptions
@@ -277,6 +286,36 @@ impl Leaf {
             self.route_prefix | ((prefix << (64 - self.prefix_bits)) as u64) | ((tag & self.suffix_mask) << 1) | 1;
         Some((key, self.unpack_inline(upper, tag)))
     }
+
+    /// Exclusive split only. Workers own disjoint stripes of the retired
+    /// parent. Clear tags after visiting; the backing can then be reused.
+    fn drain_split_range(&self, stripe: std::ops::Range<usize>, mut visit: impl FnMut(u64, Slot)) {
+        let local_bits = self.prefix_bits.saturating_sub(self.route_bits);
+        let mut prefix = ((stripe.start as u128) << local_bits) / self.capacity as u128;
+        let next_boundary = |p: u128| (p * self.capacity as u128).div_ceil(1u128 << local_bits) as usize;
+        let mut next = next_boundary(prefix + 1);
+        let prefix_key = |p: u128| self.route_prefix | ((p << (64 - self.prefix_bits)) as u64);
+        let mut high = prefix_key(prefix);
+        for pos in stripe {
+            if pos == next {
+                prefix += 1;
+                high = prefix_key(prefix);
+                next = next_boundary(prefix + 1);
+            }
+            let (word, upper) = self.fields(pos);
+            let tag = word.load(Relaxed);
+            if tag == EMPTY { continue; }
+            if tag & INLINE != 0 {
+                visit(high | ((tag & self.suffix_mask) << 1) | 1, self.unpack_inline(upper, tag));
+            } else if tag != EMPTY {
+                debug_assert_ne!(tag, WRITING, "split requires all writers to have joined");
+                let (key, row) = self.exception(pos, tag);
+                visit(key, row);
+            }
+            word.store(EMPTY, Relaxed);
+        }
+    }
+
 
     /// Ordinary inserts publish both parts with one release store. The rare
     /// overflow descriptor names a stable, append-only entry in a striped list.
@@ -449,7 +488,7 @@ mod tests {
         for cap in [1, 5, 10, 14, 15, 16, 17, 31, 32, 33] {
             let ix = PackedIndex::new(cap);
             assert_eq!(ix.capacity(), cap);
-            let bytes = ix.allocated_bytes() - std::mem::size_of::<PackedIndex>();
+            let bytes = ix.allocated_bytes() - std::mem::size_of::<PackedIndex>() - size_of::<Exceptions>();
             let data = cap.div_ceil(16) * 192;
             assert!(
                 (data..=data + 56).contains(&bytes),

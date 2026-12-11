@@ -15,6 +15,30 @@ const MAX_SPLITS_PER_PLAN: usize = 32;
 // Preserve its exact keys and descriptors until the next exclusive split.
 const MAX_PROBES: usize = 256;
 
+#[cfg(all(test, feature="online-qa", target_os="linux"))]
+mod split_trace {
+    use std::time::Instant;
+    pub(super) struct Mark(Instant, i64, f64, f64);
+    fn capture() -> Mark {
+        let mut ru = std::mem::MaybeUninit::uninit();
+        assert_eq!(unsafe { libc::getrusage(libc::RUSAGE_SELF, ru.as_mut_ptr()) }, 0);
+        let ru = unsafe { ru.assume_init() };
+        let secs = |t: libc::timeval| t.tv_sec as f64 + t.tv_usec as f64 / 1e6;
+        Mark(Instant::now(), ru.ru_minflt, secs(ru.ru_utime), secs(ru.ru_stime))
+    }
+    pub(super) fn begin() -> Option<Mark> {
+        std::env::var_os("ZOOM8_PROFILE_SPLIT").map(|_| capture())
+    }
+    pub(super) fn mark(previous: &mut Option<Mark>, part: &str) {
+        let Some(last) = previous else { return };
+        let now = capture();
+        eprintln!("{}", serde_json::json!({"phase":"split_profile","part":part,
+            "wall":(now.0-last.0).as_secs_f64(),"minflt":now.1-last.1,
+            "user":now.2-last.2,"system":now.3-last.3}));
+        *last=now;
+    }
+}
+
 pub(crate) enum PackedIndex {
     Fixed(Leaf),
     Online(Box<Online>),
@@ -187,6 +211,9 @@ pub(crate) struct Online {
     direct: Vec<usize>,
     direct_bits: u32,
     shards: Vec<Shard>,
+    // At most one cleared parent. Reuse its resident pages on the next split
+    // instead of unmapping and faulting both child arrays every time.
+    spare: Option<Box<[std::sync::atomic::AtomicU64]>>,
     counts: Counts,
     spill: Spill,
     epoch: u64,
@@ -314,6 +341,7 @@ impl Online {
             direct_bits: (root_bits + 4).min(20),
             counts,
             shards,
+            spare: None,
             spill: Spill::default(),
             epoch: 0,
         }
@@ -405,11 +433,12 @@ impl Online {
                 // addition charge conservative room for a pathological overflow
                 // vector + hash directory relocation and exception list growth.
                 let children =
-                    2 * ((self.width.div_ceil(16) * 192 + 56 + size_of::<Shard>()) as u64);
+                    2 * ((self.width.div_ceil(16) * 192 + 56 + size_of::<Shard>() + size_of::<super::Exceptions>()) as u64);
                 Some(ScheduledSplit {
                     leaf: id,
                     rows: rows as usize,
-                    peak_bytes: children.saturating_add(rows.saturating_mul(192)),
+                    peak_bytes: children.saturating_add(rows.saturating_mul(256))
+                        .saturating_add((self.width.div_ceil(4096) * 64) as u64),
                 })
             })
             .collect();
@@ -480,21 +509,25 @@ impl Online {
     }
 
     fn split(&mut self, id: usize) {
+        #[cfg(all(test, feature="online-qa", target_os="linux"))]
+        let mut trace = split_trace::begin();
         let parent = &self.shards[id];
         let bits = parent.index.route_bits + 1;
         let prefix = parent.index.route_prefix;
         let split_bit = 1u64 << (64 - bits);
-        let zero = Shard::new(self.width, bits, prefix);
+        let zero = Shard { index: Leaf::with_backing(self.width, bits, prefix, self.spare.take()) };
         let one = Shard::new(self.width, bits, prefix | split_bit);
+        #[cfg(all(test, feature="online-qa", target_os="linux"))]
+        split_trace::mark(&mut trace, "allocation");
         // Count each worker's moved rows locally. A shared fetch_add on the two
         // destination counters would serialize a million-row migration.
-        let totals = (0..self.width)
+        let totals = (0..self.width.div_ceil(8192))
             .into_par_iter()
-            .with_min_len(8192)
             .fold(
                 || [0usize; 2],
-                |mut counts, i| {
-                    if let Some((key, row)) = parent.index.entry_at(i) {
+                |mut counts, chunk| {
+                    let start = chunk * 8192;
+                    parent.index.drain_split_range(start..(start+8192).min(self.width), |key, row| {
                         let right = usize::from(key & split_bit != 0);
                         let destination = if right == 0 { &zero } else { &one };
                         // These are packed descriptors, including the 9-bit identity.
@@ -522,18 +555,23 @@ impl Online {
                             "duplicate or invalid tagged row during split"
                         );
                         counts[right] += 1;
-                    }
+                    });
                     counts
                 },
             )
             .reduce(|| [0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
+        #[cfg(all(test, feature="online-qa", target_os="linux"))]
+        split_trace::mark(&mut trace, "copy");
         let new = self.shards.len();
         self.counts.ensure(new + 1);
         self.counts.reset(id, totals[0]);
         self.counts.reset(new, totals[1]);
-        self.shards[id] = zero;
+        let retired = std::mem::replace(&mut self.shards[id], zero);
+        self.spare = Some(retired.index.words);
         self.shards.push(one);
         self.publish_split(prefix, id, new);
+        #[cfg(all(test, feature="online-qa", target_os="linux"))]
+        split_trace::mark(&mut trace, "publish");
     }
 
     fn grow(&mut self, plan: &OnlineIndexPlan) -> io::Result<()> {
@@ -712,6 +750,7 @@ impl PackedIndex {
                     .sum::<usize>()
                     + size_of::<Self>()
                     + size_of::<Online>()
+                    + t.spare.as_ref().map_or(0, |p| size_of_val(&**p))
                     + t.spill.inner.read().unwrap().allocated()
                     + (t.shards.capacity() - t.shards.len()) * size_of::<Shard>()
                     + t.direct.capacity() * size_of::<usize>()
