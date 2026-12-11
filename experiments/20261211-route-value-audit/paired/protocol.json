@@ -1,0 +1,20 @@
+{
+  "group": "All complete ordered native V7 route tokens (street, actor position, menu index, role), current street/position/bucket, raw and capped call price, ordered legal menu (role, concrete action kind, raise-to, actual chips paid). Once eval starts immutable. Group equality verifies raw fields rather than only a 64-bit fingerprint.",
+  "models": [
+    "2571670-original published",
+    "A11-115200-original exported average"
+  ],
+  "dev_seed": "202612110197313",
+  "test_seed": "202612110598729",
+  "dev_clusters": 32768,
+  "test_clusters": 32768,
+  "seats": 8,
+  "fields": [
+    "rank_price_tree",
+    "categorical_spend_budget",
+    "synthetic_stochastic_lag"
+  ],
+  "candidate": "From development only, average normalized published strategies equally over distinct exact V7 keys with positive published mass in each group (deduplicate repeats). Require >=2 distinct keys in development. At evaluation replace only where exact model lookup also has positive published mass. Misses and empty averages unchanged.",
+  "diagnostics": "Sample opportunities and what the two arms would do with the same random number at each observed hero decision. Correlation by deck across sources/seat; paired B minus A net BB/100 and worst 10% mean per hand. No training/remote process. Fixed sample sizes without listening to holdout performance.",
+  "target": "All four streets; opportunity, changed action and divergence separately per street."
+}

@@ -1,0 +1,114 @@
+{
+  "metrics": {
+    "rank_price_tree": {
+      "clusters": 32768,
+      "hands_per_arm": 262144,
+      "A_bb100": -912.9650173187256,
+      "B_bb100": -912.9650173187256,
+      "change_bb100": 0.0,
+      "ci95_bb100": [
+        0.0,
+        0.0
+      ],
+      "A_worst10_bb": -164.1572803115845,
+      "B_worst10_bb": -164.1572803115845,
+      "change_worst10_bb": 0.0,
+      "ci95_worst10_bb": [
+        0.0,
+        0.0
+      ],
+      "paired_hands_different_payout": 0
+    },
+    "categorical_spend_budget": {
+      "clusters": 32768,
+      "hands_per_arm": 262144,
+      "A_bb100": 1162.2739067077637,
+      "B_bb100": 1162.2739067077637,
+      "change_bb100": 0.0,
+      "ci95_bb100": [
+        0.0,
+        0.0
+      ],
+      "A_worst10_bb": -65.29177742004394,
+      "B_worst10_bb": -65.29177742004394,
+      "change_worst10_bb": 0.0,
+      "ci95_worst10_bb": [
+        0.0,
+        0.0
+      ],
+      "paired_hands_different_payout": 0
+    },
+    "synthetic_stochastic_lag": {
+      "clusters": 32768,
+      "hands_per_arm": 262144,
+      "A_bb100": -451.1422348022461,
+      "B_bb100": -451.1422348022461,
+      "change_bb100": 0.0,
+      "ci95_bb100": [
+        0.0,
+        0.0
+      ],
+      "A_worst10_bb": -219.28766609191894,
+      "B_worst10_bb": -219.28766609191894,
+      "change_worst10_bb": 0.0,
+      "ci95_worst10_bb": [
+        0.0,
+        0.0
+      ],
+      "paired_hands_different_payout": 0
+    },
+    "overall": {
+      "clusters": 32768,
+      "hands_per_arm": 786432,
+      "A_bb100": -67.27778180440266,
+      "B_bb100": -67.27778180440266,
+      "change_bb100": 0.0,
+      "ci95_bb100": [
+        0.0,
+        0.0
+      ],
+      "A_worst10_bb": -178.71774936676024,
+      "B_worst10_bb": -178.71774936676024,
+      "change_worst10_bb": 0.0,
+      "ci95_worst10_bb": [
+        0.0,
+        0.0
+      ],
+      "paired_hands_different_payout": 0
+    }
+  },
+  "baseline_counts_by_street": {
+    "all": [
+      964475,
+      305166,
+      94173,
+      39660
+    ],
+    "eligible": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "matched": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "changed": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "different": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "clusters_with_a_changed_action": 0,
+  "se": "Paired by whole deck across seats and sources; two-sided 95% normal. Tail uses the empirical expected-shortfall influence difference in BB/hand; an all-zero sample is descriptive only."
+}

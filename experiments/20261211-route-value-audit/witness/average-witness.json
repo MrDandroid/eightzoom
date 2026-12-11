@@ -1,0 +1,76 @@
+{
+  "board": [
+    "Qh",
+    "4s",
+    "Jc",
+    "Td",
+    "Jd"
+  ],
+  "bucket": 2,
+  "conditional_unweighted_mean_pooled_minus_individual_bb": 4.2,
+  "hero": [
+    "5d",
+    "6d"
+  ],
+  "opponent_strong_86pct": [
+    "2d",
+    "2h"
+  ],
+  "opponent_weak_14pct": [
+    "2d",
+    "5c"
+  ],
+  "scope": "Two real positive-weight A11 policy rows, engine-constructed legal states, restricted specified conditional opponent distribution at this decision. Mixture is stipulated; no population or frequency claim.",
+  "states": [
+    {
+      "conditional_pooled_minus_individual_bb": 7.4175,
+      "delta_call_fold": 29.67,
+      "payoffs_whole_hand_fold_win_lose_ticks": [
+        -35000,
+        81100,
+        -47000
+      ],
+      "state": {
+        "bettor": 1,
+        "call_ticks": 12000,
+        "hero": 2,
+        "history_public": "34fa084b50e00542",
+        "pot_ticks": 117100,
+        "pre": 175,
+        "third": 5,
+        "v7_key": "56afbe037dc82c13"
+      },
+      "weights_fold_call": [
+        1000000,
+        0
+      ]
+    },
+    {
+      "conditional_pooled_minus_individual_bb": 0.9825,
+      "delta_call_fold": -3.93,
+      "payoffs_whole_hand_fold_win_lose_ticks": [
+        -19000,
+        49100,
+        -31000
+      ],
+      "state": {
+        "bettor": 1,
+        "call_ticks": 12000,
+        "hero": 2,
+        "history_public": "dbe3bc76b23d89f2",
+        "pot_ticks": 69100,
+        "pre": 95,
+        "third": 5,
+        "v7_key": "a79769acecc06587"
+      },
+      "weights_fold_call": [
+        500000,
+        500000
+      ]
+    }
+  ],
+  "third_always_loses": [
+    "2c",
+    "3c"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "stored_checkpoint": {
+    "iterations": 2571670,
+    "rows": 492402419,
+    "cells": 1988824579,
+    "bytes": 16818541882,
+    "header": "504c425034000000",
+    "snapshot_count": 0,
+    "average_trigger_calls": 0
+  },
+  "trajectory": "3 disjoint reported seed runs; distinct rows counted within each run. Same visited states across projections.",
+  "seeds": [
+    {
+      "seed": 11,
+      "native": 20816033,
+      "visited": 28662126,
+      "by_street": [
+        16187232,
+        3076023,
+        1063176,
+        489602
+      ],
+      "semantic_history_and_hand_bucket": 17980219,
+      "semantic_history_actor_menu_bucket": 19097883,
+      "different_actor_street_or_menu_shapes": 1117664,
+      "extra_native_above_same_menu": 1718150,
+      "history_group_with_multiple_menu_shapes": 891628,
+      "extra_native_above_coarse": 738,
+      "drop_one_coarse_field_from_common_coarse_reference": {
+        "initial_depth": 934731,
+        "spr": 164933,
+        "price": 319189
+      }
+    },
+    {
+      "seed": 22,
+      "native": 20712438,
+      "visited": 28571180,
+      "by_street": [
+        16089174,
+        3068865,
+        1064366,
+        490033
+      ],
+      "semantic_history_and_hand_bucket": 17884722,
+      "semantic_history_actor_menu_bucket": 18998522,
+      "different_actor_street_or_menu_shapes": 1113800,
+      "extra_native_above_same_menu": 1713916,
+      "history_group_with_multiple_menu_shapes": 888407,
+      "extra_native_above_coarse": 837,
+      "drop_one_coarse_field_from_common_coarse_reference": {
+        "initial_depth": 931765,
+        "spr": 163484,
+        "price": 317905
+      }
+    },
+    {
+      "seed": 33,
+      "native": 20563276,
+      "visited": 28387340,
+      "by_street": [
+        15986891,
+        3037808,
+        1051707,
+        486870
+      ],
+      "semantic_history_and_hand_bucket": 17759872,
+      "semantic_history_actor_menu_bucket": 18861821,
+      "different_actor_street_or_menu_shapes": 1101949,
+      "extra_native_above_same_menu": 1701455,
+      "history_group_with_multiple_menu_shapes": 879498,
+      "extra_native_above_coarse": 804,
+      "drop_one_coarse_field_from_common_coarse_reference": {
+        "initial_depth": 926052,
+        "spr": 162348,
+        "price": 316739
+      }
+    }
+  ],
+  "totals": {
+    "native": 62091747,
+    "visited": 85620646,
+    "semantic_history_and_hand_bucket": 53624813,
+    "semantic_history_actor_menu_bucket": 56958226,
+    "different_actor_street_or_menu_shapes": 3333413,
+    "extra_native_above_same_menu": 5133521,
+    "history_group_with_multiple_menu_shapes": 2659533,
+    "upper_percent_exact_compatible_on_this_sample": 8.26763820963195
+  },
+  "scope": "Coarser group uses full V7 semantic history, street, actor, bucket and ordered menu roles. Exact cost and every amount can only further limit merging of old rows if each physical row is stored once. Upper bound on these samples only. Drop-one fields overlap; do not add them. No policy or terminal utility is inferred."
+}

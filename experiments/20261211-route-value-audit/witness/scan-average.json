@@ -1,0 +1,140 @@
+{
+  "accepted_legal_states": 56448,
+  "both_positive": 33,
+  "checkpoint_rows": 24226933,
+  "diagnostic_example": {
+    "a": {
+      "bettor": 1,
+      "call_ticks": 12000,
+      "hero": 2,
+      "history_public": "34fa084b50e00542",
+      "pot_ticks": 117100,
+      "pre": 175,
+      "third": 5,
+      "v7_key": "56afbe037dc82c13"
+    },
+    "b": {
+      "bettor": 1,
+      "call_ticks": 12000,
+      "hero": 2,
+      "history_public": "dbe3bc76b23d89f2",
+      "pot_ticks": 69100,
+      "pre": 95,
+      "third": 5,
+      "v7_key": "a79769acecc06587"
+    },
+    "bucket": 2,
+    "call_vs_fold_at_q14": [
+      29.67,
+      -3.929999999999991
+    ],
+    "call_weights": [
+      0.0,
+      0.5
+    ],
+    "raw": [
+      [
+        1000000,
+        0
+      ],
+      [
+        500000,
+        500000
+      ]
+    ],
+    "route_tokens": [
+      [
+        0,
+        3,
+        0,
+        4287964671332349758
+      ],
+      [
+        0,
+        4,
+        0,
+        9368224652346510174
+      ],
+      [
+        0,
+        5,
+        7,
+        16478966065423284871
+      ],
+      [
+        0,
+        6,
+        0,
+        17654448795434787613
+      ],
+      [
+        0,
+        7,
+        0,
+        6162260427861051320
+      ],
+      [
+        0,
+        0,
+        0,
+        11242520411425250265
+      ],
+      [
+        0,
+        1,
+        1,
+        10155609623829847181
+      ],
+      [
+        0,
+        2,
+        1,
+        15235869551847547042
+      ],
+      [
+        1,
+        1,
+        0,
+        6796361298267927877
+      ],
+      [
+        1,
+        2,
+        0,
+        11876621260289286436
+      ],
+      [
+        2,
+        1,
+        0,
+        13997330790123360340
+      ],
+      [
+        2,
+        2,
+        0,
+        630846699375262772
+      ],
+      [
+        3,
+        1,
+        1,
+        5400898574544715337
+      ]
+    ]
+  },
+  "distinct_public_keys_per_family_pair_bucket_both_hit": 33,
+  "families": 7392,
+  "lookup_hits": 451,
+  "opposing_majorities_and_q14_cross": 0,
+  "opposing_weight_majorities": 0,
+  "original_small_and_large_exact": [
+    null,
+    null
+  ],
+  "path": "E:/eightzoom/outputs/v7-five-start-depths-pilot-v1/A11/average.bin",
+  "public_keys": 2634,
+  "query_all_buckets_distinct": 526800,
+  "scope": "Constructed family and all 200 integer bucket identifiers; expanded ones are not assumed naturally visited or card-realizable. Full V7 abstract history, current menu/payment identical per family. A row with no positive weight is not a learned policy.",
+  "with_positive_weight": 445
+}
