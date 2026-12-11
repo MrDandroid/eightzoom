@@ -1,5 +1,4 @@
 use super::{InsertResult, Leaf, Slot};
-#[cfg(any(test, target_os = "linux"))]
 use rayon::prelude::*;
 #[cfg(target_os = "linux")]
 #[path = "split_workers.rs"]
@@ -236,8 +235,27 @@ mod direct_route_tests {
             t.counts.inserted(id);
         }
         let now=std::time::Instant::now();
-        pool.install(||for id in 0..8 { t.split(id); });
+        pool.install(||for id in (0..8).step_by(2) { t.split_group(&[id,id+1]); });
         eprintln!("8 populated splits, {} ms",now.elapsed().as_millis());
+    }
+    #[test]
+    fn concurrent_parent_splits_publish_in_schedule_order() {
+        let mut t=Online::new(80_000,20_000);
+        let mut rows=Vec::new();
+        for i in 0..37_000u64 {
+            let key=i.wrapping_mul(0x9e3779b97f4a7c15)|1;
+            let id=t.route(key);
+            let row=Slot{offset:(1<<46)|i,n_actions:4,with_avg:false};
+            assert_eq!(t.shards[id].insert(&t.spill,key,&|_|true,||Some(row)),Some(row));
+            t.counts.inserted(id);
+            rows.push((key,row));
+        }
+        let pool=rayon::ThreadPoolBuilder::new().num_threads(20).build().unwrap();
+        pool.install(||t.split_group(&[3,0,2]));
+        assert_eq!(t.shards.len(),7);
+        for (i,id) in [3,0,2].into_iter().enumerate() {assert_eq!(t.route((id<<62)|3),4+i);}
+        assert_eq!((0..7).map(|i|t.counts.total(i)).sum::<usize>(),rows.len());
+        for (k,r) in rows {assert_eq!(t.shards[t.route(k)].index.find(k),Some(r));}
     }
     #[test]
     fn direct_prefixes_agree_with_the_tree_after_deep_skew_and_repeated_splits() {
@@ -454,7 +472,8 @@ impl Online {
                 Some(ScheduledSplit {
                     leaf: id,
                     rows: rows as usize,
-                    peak_bytes: children.saturating_add(rows.saturating_mul(192)),
+                    peak_bytes: children.saturating_add(rows.saturating_mul(192))
+                        .saturating_add(super::backing::Words::growth_padding(self.width) as u64),
                 })
             })
             .collect();
@@ -526,29 +545,33 @@ impl Online {
         self.plan(candidates.into_iter().map(|(_, _, i)| i), projected > 0)
     }
 
+    #[cfg(test)]
     fn split(&mut self, id: usize) {
-        let parent = &mut self.shards[id];
-        let root_prefix = parent.index.route_prefix;
-        let root_bits = parent.index.route_bits;
+        self.split_group(&[id]);
+    }
+
+    fn split_one(parent: &mut Shard, width: usize, spill: &Spill) -> (Shard, [usize;2], u64) {
+        let root_prefix=parent.index.route_prefix;
+        let root_bits=parent.index.route_bits;
         let path = parent.path;
         let depth = parent.depth + 1;
         let bit = 1u64 << depth;
-        let mut one = Shard::new(self.width, root_bits, root_prefix);
-        one.depth = depth;
-        one.path = path | bit;
+        let one = Shard {
+            index: Leaf::routed_for_growth(width, root_bits, root_prefix, true), depth, path: path | bit,
+        };
         let totals = if let Some(totals) = parent.index.partition(&one.index, bit) {
             totals
         } else {
             // No empty slot on a pathological full leaf. Rebuild its exact
             // probe chains using the bounded insertion and overflow path.
-            let prev = std::mem::replace(&mut parent.index, Leaf::routed(self.width, root_bits, root_prefix));
+            let prev = std::mem::replace(&mut parent.index, Leaf::routed(width, root_bits, root_prefix));
             let mut totals = [0; 2];
-            for i in 0..self.width {
+            for i in 0..width {
                 let (key, row) = prev.entry_at(i).expect("full leaf");
                 let right = usize::from(key & bit != 0);
                 let dst = if right == 0 { &*parent } else { &one };
                 let mut fresh = false;
-                let value = dst.insert(&self.spill, key, &|r| r.offset >> 46 == row.offset >> 46, || {
+                let value = dst.insert(spill, key, &|r| r.offset >> 46 == row.offset >> 46, || {
                     fresh = true;
                     Some(row)
                 });
@@ -558,12 +581,39 @@ impl Online {
             totals
         };
         parent.depth = depth;
-        let new = self.shards.len();
-        self.counts.ensure(new + 1);
-        self.counts.reset(id, totals[0]);
-        self.counts.reset(new, totals[1]);
-        self.shards.push(one);
-        self.publish_split(path, id, new);
+        (one, totals, path)
+    }
+
+    fn split_group(&mut self, ids: &[usize]) {
+        // All parents in a checked plan are distinct. Borrow disjoint existing
+        // shards, then prepare/copy in parallel on the migration pool. Commit
+        // the routing tree in the original schedule order after all jobs join.
+        let mut order:Vec<_>=ids.iter().copied().enumerate().collect();
+        order.sort_unstable_by_key(|&(_,id)| id);
+        let mut shards=&mut self.shards[..];
+        let mut next=0;
+        let mut jobs=Vec::with_capacity(ids.len());
+        for (ordinal,id) in order {
+            let (_,tail)=shards.split_at_mut(id-next);
+            let (parent,rest)=tail.split_first_mut().unwrap();
+            jobs.push((ordinal,id,parent));
+            shards=rest;
+            next=id+1;
+        }
+        let (width,spill)=(self.width,&self.spill);
+        let mut results:Vec<_>=jobs.into_par_iter().map(|(ordinal,id,p)| {
+            let (child,counts,path)=Self::split_one(p,width,spill);
+            (ordinal,id,child,counts,path)
+        }).collect();
+        results.sort_unstable_by_key(|entry|entry.0);
+        self.counts.ensure(self.shards.len()+results.len());
+        for (_,id,child,counts,path) in results {
+            let new=self.shards.len();
+            self.counts.reset(id,counts[0]);
+            self.counts.reset(new,counts[1]);
+            self.shards.push(child);
+            self.publish_split(path,id,new);
+        }
     }
 
     fn grow(&mut self, plan: &OnlineIndexPlan) -> io::Result<()> {
@@ -592,7 +642,8 @@ impl Online {
             let id = self.route(key);
             self.counts.remove_spill(id);
         }
-        let mut split_all = || for split in &plan.leaves { self.split(split.leaf); };
+        let ids:Vec<_> = plan.leaves.iter().map(|split|split.leaf).collect();
+        let mut split_all = || self.split_group(&ids);
         #[cfg(target_os = "linux")]
         match split_workers::for_growth(plan.width) {
             Some(pool) => pool.install(split_all),

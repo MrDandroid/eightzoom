@@ -7,6 +7,8 @@
 use blueprint::store::Slot;
 mod online;
 mod retained_split;
+mod backing;
+use backing::Words;
 pub use online::OnlineIndexPlan;
 pub(crate) use online::PackedIndex;
 #[cfg(test)]
@@ -40,7 +42,7 @@ struct Block {
 const _: () = assert!(std::mem::size_of::<Block>() == 192);
 
 pub(crate) struct Leaf {
-    words: Box<[AtomicU64]>,
+    words: Words,
     capacity: usize,
     prefix_bits: u32,
     suffix_mask: u64,
@@ -74,6 +76,10 @@ impl Leaf {
     }
 
     fn routed(capacity: usize, route_bits: u32, route_prefix: u64) -> Self {
+        Self::routed_for_growth(capacity, route_bits, route_prefix, false)
+    }
+
+    fn routed_for_growth(capacity: usize, route_bits: u32, route_prefix: u64, growing: bool) -> Self {
         assert!(capacity > 0);
         // Roughly 4096+ consecutive slots per prefix keeps boundary crossings
         // uncommon. The inline address now shares space with nine identity
@@ -84,7 +90,7 @@ impl Leaf {
         // padding rather than requesting an over-aligned, eagerly zeroed heap.
         let len = capacity.div_ceil(16).checked_mul(24).unwrap() + 7;
         // SAFETY: all-zero bit patterns are valid atomic integers.
-        let words = unsafe { Box::<[AtomicU64]>::new_zeroed_slice(len).assume_init() };
+        let words = Words::new(len, growing);
         Self {
             words,
             capacity,
@@ -150,7 +156,7 @@ impl Leaf {
     pub fn allocated_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + std::mem::size_of::<Exceptions>()
-            + std::mem::size_of_val(&*self.words)
+            + self.words.allocated_bytes()
             + self
                 .exceptions
                 .iter()
