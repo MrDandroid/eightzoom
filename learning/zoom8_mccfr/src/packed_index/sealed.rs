@@ -278,8 +278,9 @@ impl Generations {
             .entry(i - base)
     }
     pub(super) fn bytes(&self) -> usize {
-        self.work.bytes()
-            + self.old.iter().map(|(_, s)| s.bytes()).sum::<usize>()
+        // work lives inside Self and previous stages are inline in the vector.
+        size_of::<Self>() + self.work.bytes() - size_of::<Stage>()
+            + self.old.iter().map(|(_, s)| s.bytes() - size_of::<Stage>()).sum::<usize>()
             + self
                 .filters
                 .iter()

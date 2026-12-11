@@ -319,7 +319,8 @@ mod tests {
         store.enable_parallel_claims();
         let peak = store.online_index_plan_for_key(2).unwrap();
         store.grow_online_index(&peak).unwrap();
-        assert_eq!(store.index_capacity(), cap * 2);
+        assert_eq!(store.index_capacity(), cap + peak.added_capacity);
+        if peak.generations == 0 { assert_eq!(store.index_capacity(), cap * 2); }
         let before = COUNT_READS.with(|c| c.get());
         assert!(!store.past_training_limit(40));
         assert_eq!(COUNT_READS.with(|c| c.get()), before);

@@ -139,6 +139,18 @@ class Profile(unittest.TestCase):
             mod.check_capabilities(features, True)
         mod.check_capabilities(dict(features, v7_online_growth=True), True)
 
+    def test_sealed_generations_require_explicit_compatible_profile(self):
+        old = {'ZOOM8_SEALED_GENERATIONS': '1'}
+        self.assertEqual(mod.settings(old, Path('x'), 112, 8)['ZOOM8_SEALED_GENERATIONS'], '0')
+        with self.assertRaises(ValueError):
+            mod.settings({}, Path('x'), 112, 8, sealed_generations=True)
+        settings = mod.settings({}, Path('x'), 224, 8, online_growth=True, sealed_generations=True)
+        self.assertEqual(settings['ZOOM8_SEALED_GENERATIONS'], '1')
+        features = dict(v7_supervised_growth=True, v7_online_growth=True)
+        with self.assertRaisesRegex(RuntimeError, 'sealed'):
+            mod.check_capabilities(features, True, True)
+        mod.check_capabilities(dict(features, v7_sealed_generations=True), True, True)
+
     def test_existing_runs_never_reused_for_fresh_launch(self):
         with tempfile.TemporaryDirectory() as path:
             folder = Path(path)
