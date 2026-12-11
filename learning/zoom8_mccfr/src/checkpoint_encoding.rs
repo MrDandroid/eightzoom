@@ -5,12 +5,13 @@ use std::{
     fs::{self, File},
     io::{self, BufWriter, Read, Write},
     path::Path,
-    process::{Child, ChildStdout, Command, Stdio},
+    process::{Child, Command, Stdio},
 };
 
 pub const RAW: &str = "blueprint.bin";
 pub const COMPRESSED: &str = "blueprint.bin.zst";
 pub const FORMAT: &str = "zstd-1";
+pub const DEFERRED_FORMAT: &str = "zstd-deferred-1";
 fn invalid(msg: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, msg)
 }
@@ -59,7 +60,7 @@ pub fn payload_name(m: &Value) -> io::Result<&'static str> {
             .as_str()
             .is_some_and(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit()))
     };
-    if m["checkpoint_encoding"] != FORMAT
+    if (m["checkpoint_encoding"] != FORMAT && m["checkpoint_encoding"] != DEFERRED_FORMAT)
         || m["rules"] != crate::mixed::FORMAT_V7
         || num("checkpoint_uncompressed_bytes")? != logical_length(num("infosets")?, num("slots")?)?
         || num("checkpoint_storage_bytes")? == 0
@@ -96,48 +97,218 @@ pub fn sha_file(path: &Path) -> io::Result<String> {
         hash.update(&buf[..n]);
     }
 }
-fn codec() -> Command {
-    // Fixed system path on supported Linux servers; no shell interpretation.
-    Command::new("/usr/bin/zstd")
-}
-pub fn require_encoder() -> io::Result<()> {
-    if !cfg!(target_os = "linux") {
+// Native Linux keeps its original fixed zstd path. Windows tests use only an
+// explicitly selected interpreter with isolated Python 3.14 stdlib, no shell.
+fn codec(threads: Option<usize>, check: bool) -> io::Result<Command> {
+    if cfg!(target_os = "linux") {
+        let mut cmd = Command::new("/usr/bin/zstd");
+        if check {
+            cmd.arg("--version");
+        } else if let Some(t) = threads {
+            cmd.args(["-q", "-1", "--check", "-c"])
+                .arg(format!("-T{}", t.clamp(1, 4)));
+        } else {
+            cmd.args(["-qd", "-c"]);
+        }
+        return Ok(cmd);
+    }
+    let python = std::env::var_os("ZOOM8_ZSTD_PYTHON").map(std::path::PathBuf::from);
+    if !cfg!(windows)
+        || !python
+            .as_ref()
+            .is_some_and(|p| p.is_absolute() && p.is_file())
+    {
         return Err(io::Error::new(
             io::ErrorKind::Unsupported,
-            "compressed V7 writes require Linux",
+            "use Linux zstd or set ZOOM8_ZSTD_PYTHON to an absolute Windows Python 3.14 path",
         ));
     }
-    if !codec()
-        .arg("--version")
-        .stdout(Stdio::null())
-        .status()?
-        .success()
-    {
+    let mut cmd = Command::new(python.unwrap());
+    cmd.args(["-I", "-c"]);
+    if check {
+        cmd.arg("from compression import zstd");
+    } else if let Some(t) = threads {
+        cmd.arg(
+            r#"import sys, shutil
+from compression import zstd as z
+p = z.CompressionParameter
+opts = {p.compression_level: 1, p.checksum_flag: 1, p.nb_workers: int(sys.argv[1])}
+with z.open(sys.stdout.buffer, 'wb', options=opts) as dst:
+    shutil.copyfileobj(sys.stdin.buffer, dst, 1048576)"#,
+        )
+        .arg(t.clamp(1, 4).to_string());
+    } else {
+        cmd.arg(
+            r#"import sys, shutil
+from compression import zstd as z
+try:
+    with z.open(sys.stdin.buffer, 'rb') as src:
+        shutil.copyfileobj(src, sys.stdout.buffer, 1048576)
+except (z.ZstdError, EOFError, BrokenPipeError):
+    sys.exit(1)"#,
+        );
+    }
+    Ok(cmd)
+}
+pub fn require_encoder() -> io::Result<()> {
+    if !codec(None, true)?.stdout(Stdio::null()).status()?.success() {
         return Err(invalid("zstd unavailable"));
     }
     Ok(())
 }
 
+// This filter is inside the zstd transport. Both hashes around it still refer
+// to the native PLBP4 bytes and the physical compressed bytes, respectively.
+// The index is in near-key order. Modular differences and byte planes group
+// high zero bytes and repeated flags; offsets, keys and widths stay lossless.
+// We never sort or renumber rows and never need a second full table.
+const MARKER_MAGIC: &[u8; 8] = b"V7COL1\0\0";
+const NATIVE_MAGIC: &[u8; 8] = b"PLBP4\0\0\0";
+const BLOCK_ROWS: u64 = 65536;
+const ROW_BYTES: usize = 18;
+
+#[derive(Default)]
+struct Layout {
+    rows: Option<u64>,
+    scratch: Vec<u8>,
+}
+impl Layout {
+    fn block_bytes(&self) -> usize {
+        self.rows
+            .map_or(24, |n| n.min(BLOCK_ROWS) as usize * ROW_BYTES)
+    }
+    fn convert(&mut self, data: &mut [u8], encode: bool) -> io::Result<()> {
+        let Some(rows) = self.rows else {
+            let (from, to) = if encode {
+                (NATIVE_MAGIC, MARKER_MAGIC)
+            } else {
+                (MARKER_MAGIC, NATIVE_MAGIC)
+            };
+            if &data[..8] != from {
+                return Err(invalid("invalid deferred checkpoint magic"));
+            }
+            data[..8].copy_from_slice(to);
+            self.rows = Some(u64::from_le_bytes(data[8..16].try_into().unwrap()));
+            return Ok(());
+        };
+        let n = rows.min(BLOCK_ROWS) as usize;
+        self.scratch.resize(data.len(), 0);
+        let mut prev = 0u64;
+        if encode {
+            for (i, row) in data.chunks_exact_mut(ROW_BYTES).enumerate() {
+                let key = u64::from_le_bytes(row[..8].try_into().unwrap());
+                row[..8].copy_from_slice(&key.wrapping_sub(prev).to_le_bytes());
+                prev = key;
+                for (j, &v) in row.iter().enumerate() {
+                    self.scratch[j * n + i] = v;
+                }
+            }
+            data.copy_from_slice(&self.scratch);
+        } else {
+            self.scratch.copy_from_slice(data);
+            for (i, row) in data.chunks_exact_mut(ROW_BYTES).enumerate() {
+                for (j, v) in row.iter_mut().enumerate() {
+                    *v = self.scratch[j * n + i];
+                }
+                prev = prev.wrapping_add(u64::from_le_bytes(row[..8].try_into().unwrap()));
+                row[..8].copy_from_slice(&prev.to_le_bytes());
+            }
+        }
+        self.rows = Some(rows - n as u64);
+        Ok(())
+    }
+}
+
+struct MarkerWriter<W> {
+    sink: W,
+    layout: Layout,
+    pending: Vec<u8>,
+}
+impl<W: Write> MarkerWriter<W> {
+    fn new(sink: W) -> Self {
+        Self {
+            sink,
+            layout: Layout::default(),
+            pending: Vec::new(),
+        }
+    }
+}
+impl<W: Write> Write for MarkerWriter<W> {
+    fn write(&mut self, src: &[u8]) -> io::Result<usize> {
+        let size = self.layout.block_bytes();
+        if size == 0 {
+            return self.sink.write(src);
+        }
+        let n = src.len().min(size - self.pending.len());
+        self.pending.extend_from_slice(&src[..n]);
+        if self.pending.len() == size {
+            self.layout.convert(&mut self.pending, true)?;
+            self.sink.write_all(&self.pending)?;
+            self.pending.clear();
+        }
+        Ok(n)
+    }
+    fn flush(&mut self) -> io::Result<()> {
+        if self.layout.block_bytes() != 0 {
+            return Err(invalid("incomplete deferred checkpoint index"));
+        }
+        self.sink.flush()
+    }
+}
+
+struct MarkerReader<R> {
+    source: R,
+    layout: Layout,
+    pending: io::Cursor<Vec<u8>>,
+}
+impl<R: Read> MarkerReader<R> {
+    fn new(source: R) -> Self {
+        Self {
+            source,
+            layout: Layout::default(),
+            pending: io::Cursor::default(),
+        }
+    }
+}
+impl<R: Read> Read for MarkerReader<R> {
+    fn read(&mut self, out: &mut [u8]) -> io::Result<usize> {
+        if out.is_empty() {
+            return Ok(0);
+        }
+        if self.pending.position() == self.pending.get_ref().len() as u64 {
+            let size = self.layout.block_bytes();
+            if size == 0 {
+                return self.source.read(out);
+            }
+            self.pending.get_mut().resize(size, 0);
+            self.source.read_exact(self.pending.get_mut())?;
+            self.layout.convert(self.pending.get_mut(), false)?;
+            self.pending.set_position(0);
+        }
+        self.pending.read(out)
+    }
+}
+
 struct Decoder {
     child: Child,
-    output: Option<ChildStdout>,
+    output: Option<Box<dyn Read>>,
     limit: u64,
     expect: String,
     count: u64,
     hash: Option<Context>,
 }
 impl Decoder {
-    fn new(input: Stdio, limit: u64, expect: &str) -> io::Result<Self> {
-        if !cfg!(target_os = "linux") {
-            return Err(io::Error::new(io::ErrorKind::Unsupported,
-                "this checkpoint requires the Linux zstd decoder; the raw checkpoint format works on both platforms"));
-        }
-        let mut child = codec()
-            .args(["-qd", "-c"])
+    fn new(input: Stdio, limit: u64, expect: &str, deferred: bool) -> io::Result<Self> {
+        let mut child = codec(None, false)?
             .stdin(input)
             .stdout(Stdio::piped())
             .spawn()?;
-        let output = child.stdout.take().unwrap();
+        let pipe = child.stdout.take().unwrap();
+        let output: Box<dyn Read> = if deferred {
+            Box::new(MarkerReader::new(pipe))
+        } else {
+            Box::new(pipe)
+        };
         Ok(Self {
             child,
             output: Some(output),
@@ -204,6 +375,7 @@ pub(crate) fn open_input(path: &Path) -> io::Result<(Box<dyn Read>, u64, bool)> 
             File::open(path)?.into(),
             len,
             m["checkpoint_sha256"].as_str().unwrap(),
+            m["checkpoint_encoding"] == DEFERRED_FORMAT,
         )?),
         len,
         true,
@@ -219,6 +391,7 @@ pub fn verify(dir: &Path, m: &Value) -> io::Result<()> {
             &path,
             m["checkpoint_uncompressed_bytes"].as_u64().unwrap(),
             m["checkpoint_sha256"].as_str().unwrap(),
+            m["checkpoint_encoding"] == DEFERRED_FORMAT,
             |decoder| {
                 let mut header = [0u8; 24];
                 decoder.read_exact(&mut header)?;
@@ -249,10 +422,11 @@ fn readback(
     path: &Path,
     size: u64,
     logical_sha: &str,
+    deferred: bool,
     inspect: impl FnOnce(&mut Decoder) -> io::Result<()>,
 ) -> io::Result<String> {
     let mut file = File::open(path)?;
-    let mut decoder = Decoder::new(Stdio::piped(), size, logical_sha)?;
+    let mut decoder = Decoder::new(Stdio::piped(), size, logical_sha, deferred)?;
     let input = decoder.child.stdin.take().unwrap();
     std::thread::scope(|scope| {
         let feeder = scope.spawn(move || -> io::Result<String> {
@@ -287,6 +461,7 @@ fn readback(
 }
 
 pub struct Encoded {
+    pub format: &'static str,
     pub logical_sha: String,
     pub logical_bytes: u64,
     pub storage_sha: String,
@@ -312,6 +487,7 @@ pub(crate) fn save(
     dir: &Path,
     threads: usize,
     size: u64,
+    deferred: bool,
     emit: impl FnOnce(&mut dyn Write) -> io::Result<()>,
 ) -> io::Result<Encoded> {
     let target = dir.join(COMPRESSED);
@@ -322,15 +498,19 @@ pub(crate) fn save(
     let file = File::create_new(&tmp)?;
     // The caller owns a freshly created uncommitted checkpoint directory. On error
     // the old complete generations stay intact and the partial file is never selected.
-    let mut child = codec()
-        .args(["-q", "-1", "--check", "-c"])
-        .arg(format!("-T{}", threads.clamp(1, 4)))
+    let mut child = codec(Some(threads), false)?
         .stdin(Stdio::piped())
         .stdout(file.try_clone()?)
         .spawn()?;
     let stdin = child.stdin.take().unwrap();
+    let pipe = BufWriter::with_capacity(1 << 20, stdin);
+    let out: Box<dyn Write> = if deferred {
+        Box::new(MarkerWriter::new(pipe))
+    } else {
+        Box::new(pipe)
+    };
     let mut data = CountingHash {
-        out: BufWriter::with_capacity(1 << 20, stdin),
+        out,
         hash: Context::new(&SHA256),
         count: 0,
     };
@@ -345,9 +525,10 @@ pub(crate) fn save(
     file.sync_all()?;
     let storage_bytes = file.metadata()?.len();
     drop(file);
-    let storage_sha = readback(&tmp, size, &logical_sha, |_| Ok(()))?;
+    let storage_sha = readback(&tmp, size, &logical_sha, deferred, |_| Ok(()))?;
     fs::rename(tmp, target)?;
     Ok(Encoded {
+        format: if deferred { DEFERRED_FORMAT } else { FORMAT },
         logical_sha,
         logical_bytes: size,
         storage_sha,
@@ -358,6 +539,120 @@ pub(crate) fn save(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn marker_filter_preserves_fragmented_logical_stream_and_rejects_truncation() {
+        for n in [0usize, 1, 65_535, 65_536, 65_537] {
+            let mut raw = b"PLBP4\0\0\0".to_vec();
+            raw.extend((n as u64).to_le_bytes());
+            raw.extend((n as u64 * 8).to_le_bytes());
+            for i in 0..n as u64 {
+                raw.extend((i.wrapping_mul(0xFAFA_0000_0000_0000) | 1).to_le_bytes());
+                raw.extend(((i << 31) ^ i).to_le_bytes());
+                raw.extend([1 + (i % 8) as u8, (i % 2) as u8]);
+            }
+            raw.extend([0x80, 0, 0, 1].repeat(n * 8));
+            let mut encoded = Vec::new();
+            let mut writer = MarkerWriter::new(&mut encoded);
+            for c in raw.chunks(179) {
+                writer.write_all(c).unwrap();
+            }
+            writer.flush().unwrap();
+            drop(writer);
+            assert_eq!(encoded.len(), raw.len());
+            assert_ne!(encoded, raw);
+            let mut decoded = Vec::new();
+            MarkerReader::new(&encoded[..])
+                .read_to_end(&mut decoded)
+                .unwrap();
+            assert_eq!(decoded, raw);
+            let short = &encoded[..23 + n * 18];
+            assert!(MarkerReader::new(short)
+                .read_to_end(&mut Vec::new())
+                .is_err());
+            encoded[0] ^= 1;
+            assert!(MarkerReader::new(&encoded[..])
+                .read_to_end(&mut Vec::new())
+                .is_err());
+        }
+    }
+    #[test]
+    fn both_zstd_layouts_verify_and_restore_native_bytes() {
+        // The streaming transform above is tested even on machines without zstd.
+        if std::env::var_os("ZOOM8_ZSTD_PYTHON").is_none() && require_encoder().is_err() {
+            return;
+        }
+        require_encoder().unwrap();
+        let id = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("v7-codec-{}-{id}", std::process::id()));
+        let table = crate::store::Store::with_packed_index(800_000, 80_000);
+        for i in 0..66_000u64 {
+            let slot = table.infoset(
+                i.wrapping_mul(0x9e37_79b9_7f4a_7c15),
+                (i % 169) as u32,
+                3,
+                169,
+                i % 3 == 0,
+            );
+            if i % 9 == 0 {
+                table.add_regret(slot, 2, -50.);
+            }
+        }
+        std::fs::create_dir_all(&root).unwrap();
+        let native = root.join("reference.bin");
+        crate::checkpoint_io::save(&table, &native).unwrap();
+        let bytes = fs::read(&native).unwrap();
+        for deferred in [false, true] {
+            let dir = root.join(deferred.to_string());
+            fs::create_dir(&dir).unwrap();
+            let encoded = save(&dir, 2, bytes.len() as u64, deferred, |out| {
+                out.write_all(&bytes)
+            })
+            .unwrap();
+            assert_eq!(encoded.logical_sha, sha_file(&native).unwrap());
+            let mut m = serde_json::json!({"rules":crate::mixed::FORMAT_V7, "infosets":table.infosets(),"slots":table.used_slots(),
+                "checkpoint_encoding":encoded.format,"checkpoint_uncompressed_bytes":encoded.logical_bytes,
+                "checkpoint_storage_bytes":encoded.storage_bytes,"checkpoint_storage_sha256":encoded.storage_sha,
+                "checkpoint_sha256":encoded.logical_sha});
+            fs::write(dir.join("complete.json"), serde_json::to_vec(&m).unwrap()).unwrap();
+            verify(&dir, &m).unwrap();
+            let restored =
+                crate::checkpoint_io::load_packed(&dir.join(COMPRESSED), 0, 0, false).unwrap();
+            let out = dir.join("ordered.bin");
+            crate::checkpoint_io::save_in_reference_order(&restored, &dir.join(COMPRESSED), &out)
+                .unwrap();
+            assert_eq!(sha_file(&out).unwrap(), encoded.logical_sha);
+            let payload = dir.join(COMPRESSED);
+            for limit in [encoded.logical_bytes - 1, encoded.logical_bytes + 1] {
+                assert!(
+                    readback(&payload, limit, &encoded.logical_sha, deferred, |_| Ok(())).is_err()
+                );
+            }
+            for key in ["checkpoint_sha256", "checkpoint_storage_sha256"] {
+                let mut bad = m.clone();
+                bad[key] = serde_json::json!("0".repeat(64));
+                assert!(verify(&dir, &bad).is_err());
+            }
+            let mut bad = m.clone();
+            bad["slots"] = serde_json::json!(table.used_slots() - 1);
+            bad["checkpoint_uncompressed_bytes"] = serde_json::json!(encoded.logical_bytes - 4);
+            assert!(verify(&dir, &bad).is_err());
+            m["checkpoint_encoding"] =
+                serde_json::json!(if deferred { FORMAT } else { DEFERRED_FORMAT });
+            assert!(verify(&dir, &m).is_err());
+            m["checkpoint_encoding"] = serde_json::json!(encoded.format);
+            let mut corrupt = fs::read(&payload).unwrap();
+            // Mutate a checksum byte without changing the physical file length.
+            *corrupt.last_mut().unwrap() ^= 1;
+            fs::write(&payload, corrupt).unwrap();
+            assert!(verify(&dir, &m).is_err());
+            assert!(crate::checkpoint_io::load_packed(&payload, 0, 0, false).is_err());
+        }
+        fs::remove_dir_all(&root).unwrap();
+    }
+
     #[test]
     fn compressed_marker_requires_matching_plbp4_dimensions_and_storage_identity() {
         let marked = serde_json::json!({"rules":crate::mixed::FORMAT_V7, "infosets":1, "slots":2,

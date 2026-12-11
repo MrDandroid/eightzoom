@@ -231,9 +231,13 @@ impl SharedPage {
     }
 }
 
+#[path = "deferred_arena.rs"]
+mod deferred;
+
 type Chunk = Box<[SharedPage]>;
 
 pub struct PackedArena {
+    deferred: Option<deferred::DeferredArena>,
     capacity: usize,
     chunks: Box<[OnceLock<Chunk>]>,
     // Both creation paths must serialize the first update to the same chunk.
@@ -242,9 +246,18 @@ pub struct PackedArena {
 }
 
 impl PackedArena {
+    pub(crate) fn new_deferred(capacity: usize) -> Self {
+        Self {
+            deferred: Some(deferred::DeferredArena::new(capacity)),
+            capacity,
+            chunks: Box::default(),
+            initialize: std::array::from_fn(|_| Mutex::new(())),
+        }
+    }
     pub fn new(capacity: usize) -> Self {
         let chunks = capacity.div_ceil(PAGE_CELLS * CHUNK_PAGES);
         Self {
+            deferred: None,
             capacity,
             chunks: (0..chunks).map(|_| OnceLock::new()).collect(),
             initialize: std::array::from_fn(|_| Mutex::new(())),
@@ -277,6 +290,7 @@ impl PackedArena {
     }
 
     pub fn load(&self, index: usize) -> i32 {
+        if let Some(a) = &self.deferred { let mut v = [0]; a.read(index, &mut v); return v[0]; }
         let within = index % PAGE_CELLS;
         self.page(index, false)
             .filter(|p| p.might_contain_values(within, 1))
@@ -286,6 +300,7 @@ impl PackedArena {
     /// Read adjacent logical cells with one guard per occupied page.
     /// Release the current guard before acquiring the next page's guard.
     pub fn read_row(&self, mut start: usize, mut output: &mut [i32]) {
+        if let Some(a) = &self.deferred { return a.read(start,output); }
         assert!(start <= self.capacity && output.len() <= self.capacity - start);
         while !output.is_empty() {
             let within = start % PAGE_CELLS;
@@ -312,6 +327,7 @@ impl PackedArena {
         assert!(deltas.len() <= 8 && (u16::from(mask) >> deltas.len()) == 0);
         debug_assert!(floor <= 0);
         debug_assert!(start + deltas.len() <= self.capacity);
+        if let Some(a) = &self.deferred { return a.add(start,deltas,mask,floor); }
         let mut changed = false;
         let mut pending = mask;
         while pending != 0 {
@@ -375,6 +391,7 @@ impl PackedArena {
     }
 
     pub fn store(&self, index: usize, value: i32) {
+        if let Some(a) = &self.deferred { return a.restore(index, &[value]); }
         if let Some(page) = self.page(index, value != 0) {
             let mut values = page.values.lock().unwrap();
             page.write_locked(&mut values, index % PAGE_CELLS, value);
@@ -387,6 +404,7 @@ impl PackedArena {
         let within = start % PAGE_CELLS;
         assert!(!values.is_empty() && values.len() <= PAGE_CELLS - within);
         assert!(start < self.capacity && values.len() <= self.capacity - start);
+        if let Some(a) = &self.deferred { return a.restore(start,values); }
         let nonzero = values.iter().any(|&v| v != 0);
         let Some(page) = self.page(start, nonzero) else { return };
         if !nonzero && !page.might_contain_values(within, values.len()) {
@@ -406,6 +424,7 @@ impl PackedArena {
     }
 
     pub fn fetch_add(&self, index: usize, delta: i32) -> i32 {
+        if let Some(a) = &self.deferred { return a.update(index, |v| Some(v.wrapping_add(delta))).unwrap(); }
         if delta == 0 {
             return self.load(index);
         }
@@ -424,6 +443,7 @@ impl PackedArena {
         index: usize,
         mut update: impl FnMut(i32) -> Option<i32>,
     ) -> Result<i32, i32> {
+        if let Some(a) = &self.deferred { return a.update(index,update); }
         let i = index % PAGE_CELLS;
         let page = if let Some(page) = self.page(index, false) {
             page
@@ -453,6 +473,7 @@ impl PackedArena {
     }
 
     pub fn compare_exchange_weak(&self, index: usize, expected: i32, new: i32) -> Result<i32, i32> {
+        if let Some(a) = &self.deferred { return a.update(index, |v| (v==expected).then_some(new)); }
         let Some(page) = self.page(index, expected == 0 && new != 0) else {
             return if expected == 0 { Ok(0) } else { Err(0) };
         };
@@ -469,6 +490,7 @@ impl PackedArena {
     /// Includes directory, page locks/metadata and current allocated byte-buffer capacities.
     /// The platform allocator's own bookkeeping is reflected separately in process RSS.
     pub fn allocated_bytes(&self) -> usize {
+        if let Some(a) = &self.deferred { return size_of::<Self>() + a.allocated_bytes(); }
         size_of::<Self>()
             + size_of_val(&*self.chunks)
             + self

@@ -15,6 +15,7 @@ enum Backend {
 struct PackedStore {
     index: PackedIndex,
     cells: PackedArena,
+    deferred: bool,
     capacity: usize,
     used: AtomicU64,
     rows: AtomicU64,
@@ -63,6 +64,19 @@ impl Store {
         )))
     }
     pub fn with_packed_index(capacity: usize, max_infosets: usize) -> Self {
+        let deferred = match std::env::var("ZOOM8_V7_DEFERRED").as_deref() {
+            Ok("1") => true,
+            Ok("0") | Err(std::env::VarError::NotPresent) => false,
+            _ => panic!("ZOOM8_V7_DEFERRED must be 0 or 1"),
+        };
+        Self::packed_layout(capacity, max_infosets, deferred)
+    }
+
+    pub fn is_deferred(&self) -> bool {
+        matches!(&self.0, Backend::Packed(s) if s.deferred)
+    }
+
+    fn packed_layout(capacity: usize, max_infosets: usize, deferred: bool) -> Self {
         let table = (max_infosets
             .checked_mul(10)
             .expect("index capacity overflow")
@@ -70,8 +84,9 @@ impl Store {
         .max(16);
         assert!(capacity as u64 <= 1u64 << 46);
         Self(Backend::Packed(PackedStore {
-            index: PackedIndex::new(table),
-            cells: PackedArena::new(capacity),
+            deferred,
+            index: if deferred { PackedIndex::new_deferred(table) } else { PackedIndex::new(table) },
+            cells: if deferred { PackedArena::new_deferred(capacity) } else { PackedArena::new(capacity) },
             capacity,
             used: 0.into(),
             rows: 0.into(),
@@ -463,6 +478,61 @@ impl Store {
 #[cfg(test)]
 mod restore_tests {
     use super::*;
+
+    #[test]
+    fn deferred_observers_survive_zero_writes_and_twenty_workers() {
+        let old = Store::packed_layout(600_000, 65_536, false);
+        let new = Store::packed_layout(600_000, 65_536, true);
+        assert!(new.is_deferred());
+        let base = new.allocated_arena_bytes();
+        for i in 0..40_000 {
+            for store in [&old, &new] {
+                let n = i as usize % 8 + 1;
+                let (slot, fresh) = store.try_packed_infoset_status(i, 5, n, i%4 == 0).unwrap();
+                assert!(fresh);
+                assert_eq!(store.lookup(i,5).unwrap().offset, slot.offset);
+                assert!(!store.packed_regret_row(slot, &[0;8][..n], 1));
+                let mut p = [0.0;8];
+                store.strategy(slot, &mut p[..n]);
+                assert_eq!(p[0],1.0 / n as f32);
+            }
+        }
+        assert_eq!(new.allocated_arena_bytes(), base);
+        assert!(new.allocated_index_bytes() < old.allocated_index_bytes());
+        for store in [&old, &new] {
+            std::thread::scope(|scope| {
+                let start = std::sync::Arc::new(std::sync::Barrier::new(20));
+                for worker in 0..20 {
+                    let start = start.clone();
+                    scope.spawn(move || {
+                        start.wait();
+                        for i in 0..4096 {
+                            let id = (i * 7 + worker * 301) % 4096;
+                            let slot = store.lookup(id,5).unwrap();
+                            let n = slot.n_actions as usize;
+                            // Commuting mutations include promotion, page splits, and width changes.
+                            store.packed_regret_row(slot, &[1,9,-2,80000,127,128,-128,-129][..n], ((1u16<<n)-1) as u8);
+                            if slot.with_avg {store.avg(slot).at(0).fetch_add(1,Relaxed);}
+                        }
+                    });
+                }
+            });
+        }
+        for i in 0..40_000 {
+            let a = old.lookup(i,5).unwrap();
+            let b = new.lookup(i,5).unwrap();
+            assert_eq!(a.offset,b.offset);
+            let n = a.n_actions as usize;
+            let mut p = [0.0;8];
+            let mut q = [0.0;8];
+            old.average(a,&mut p[..n]);
+            new.average(b,&mut q[..n]);
+            assert_eq!(p,q);
+        }
+        for (a,b) in old.raw(0,old.used_slots() as usize).iter().zip(new.raw(0,new.used_slots() as usize)) {
+            assert_eq!(a.load(Relaxed),b.load(Relaxed));
+        }
+    }
 
     #[test]
     fn packed_byte_blocks_keep_offsets_and_remain_writable_after_restore() {

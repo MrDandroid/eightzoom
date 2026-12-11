@@ -1,4 +1,5 @@
-//! V7's lossless 12-byte index. An occupied slot normally lies in the region
+//! V7's lossless 12-byte index and optional 10-byte marker layout.
+//! An occupied slot normally lies in the region
 //! selected by its key prefix. Its physical position therefore encodes those
 //! bits, leaving room to store the row offset and action shape. Displacement
 //! across regions and unrepresentable descriptors take the exact overflow path.
@@ -6,7 +7,7 @@
 use blueprint::store::Slot;
 use std::sync::{
     atomic::{
-        AtomicU32, AtomicU64,
+        AtomicU16, AtomicU32, AtomicU64,
         Ordering::{Acquire, Relaxed, Release},
     },
     RwLock,
@@ -31,9 +32,61 @@ struct Block {
 }
 const _: () = assert!(std::mem::size_of::<Block>() == 192);
 
+// 32 markers in five cache lines. The last two lines each borrow three
+// descriptors from the first three lines. All fields are naturally aligned.
+#[repr(C)]
+struct Six {
+    tags: [AtomicU64; 6],
+    upper: [AtomicU16; 8],
+}
+#[repr(C)]
+struct Seven {
+    tags: [AtomicU64; 7],
+    upper: [AtomicU16; 4],
+}
+#[repr(C, align(64))]
+struct MarkerBlock {
+    six: [Six; 3],
+    seven: [Seven; 2],
+}
+const _: () = assert!(std::mem::size_of::<MarkerBlock>() == 320);
+
+#[derive(Clone, Copy)]
+enum Upper<'a> {
+    Standard(&'a AtomicU32),
+    Marker(&'a AtomicU16),
+}
+
+impl Upper<'_> {
+    #[inline]
+    fn shape_bit(self) -> u32 {
+        match self {
+            Self::Standard(_) => 91,
+            Self::Marker(_) => 75,
+        }
+    }
+
+    #[inline]
+    fn load(self) -> u128 {
+        match self {
+            Self::Standard(v) => u128::from(v.load(Relaxed)),
+            Self::Marker(v) => u128::from(v.load(Relaxed)),
+        }
+    }
+
+    #[inline]
+    fn store(self, bits: u128) {
+        match self {
+            Self::Standard(v) => v.store(bits as u32, Relaxed),
+            Self::Marker(v) => v.store(bits as u16, Relaxed),
+        }
+    }
+}
+
 pub struct PackedIndex {
     words: Box<[AtomicU64]>,
     capacity: usize,
+    deferred: bool,
     prefix_bits: u32,
     suffix_mask: u64,
     exceptions: [RwLock<Vec<(u64, Slot)>>; EXCEPTION_LISTS],
@@ -55,19 +108,40 @@ impl Drop for Reservation<'_> {
 
 impl PackedIndex {
     pub fn new(capacity: usize) -> Self {
+        Self::with_layout(capacity, false)
+    }
+
+    pub fn new_deferred(capacity: usize) -> Self {
+        Self::with_layout(capacity, true)
+    }
+
+    fn with_layout(capacity: usize, deferred: bool) -> Self {
         assert!(capacity > 0);
-        // Roughly 4096+ consecutive slots per prefix keeps boundary crossings
-        // uncommon. 18 prefix bits allow the full native 46-bit arena offset.
-        let prefix_bits = capacity.ilog2().saturating_sub(12).min(18);
+        // The marker stores a 63-p bit suffix, 12+p offset bits and four
+        // shape bits. A prefix covers 128..256 slots, so even 16 counter
+        // cells per entry fit inline at ordinary capacities. Full descriptors
+        // handle cross-region probes and any larger offset without truncation.
+        let (prefix_bits, words) = if deferred {
+            (
+                capacity.ilog2().saturating_sub(7).min(34),
+                capacity.div_ceil(32).checked_mul(40),
+            )
+        } else {
+            (
+                capacity.ilog2().saturating_sub(12).min(18),
+                capacity.div_ceil(16).checked_mul(24),
+            )
+        };
         // Keep the allocation naturally aligned so the system allocator can
         // use calloc for large sparse tables. Allow up to 7 words of alignment
         // padding rather than requesting an over-aligned, eagerly zeroed heap.
-        let len = capacity.div_ceil(16).checked_mul(24).unwrap() + 7;
+        let len = words.unwrap().checked_add(7).unwrap();
         // SAFETY: all-zero bit patterns are valid atomic integers.
         let words = unsafe { Box::<[AtomicU64]>::new_zeroed_slice(len).assume_init() };
         Self {
             words,
             capacity,
+            deferred,
             prefix_bits,
             suffix_mask: u64::MAX >> (prefix_bits + 1),
             exceptions: std::array::from_fn(|_| RwLock::new(Vec::new())),
@@ -80,6 +154,7 @@ impl PackedIndex {
 
     #[inline]
     fn fields(&self, pos: usize) -> (&AtomicU64, &AtomicU32) {
+        debug_assert!(!self.deferred);
         debug_assert!(pos < self.capacity);
         // SAFETY: Block contains only naturally aligned atomic integers.
         // The allocation is zero-initialized and subsequently accessed only
@@ -94,6 +169,33 @@ impl PackedIndex {
             14 => (&block.tags2[4], &block.upper0[5]),
             _ => (&block.tags2[5], &block.upper1[5]),
         }
+    }
+
+    #[inline]
+    fn parts(&self, pos: usize) -> (&AtomicU64, Upper<'_>) {
+        if !self.deferred {
+            let (word, high) = self.fields(pos);
+            return (word, Upper::Standard(high));
+        }
+        debug_assert!(pos < self.capacity);
+        // SAFETY: same allocation contract as Block. For a marker index the
+        // backing allocation is accessed only via disjoint MarkerBlock fields.
+        let (_, blocks, _) = unsafe { self.words.align_to::<MarkerBlock>() };
+        let block = &blocks[pos / 32];
+        let i = pos % 32;
+        if i < 18 {
+            let line = &block.six[i / 6];
+            return (&line.tags[i % 6], Upper::Marker(&line.upper[i % 6]));
+        }
+        let j = (i - 18) / 7;
+        let k = (i - 18) % 7;
+        let line = &block.seven[j];
+        let high = if k < 4 {
+            &line.upper[k]
+        } else {
+            &block.six[k - 4].upper[6 + j]
+        };
+        (&line.tags[k], Upper::Marker(high))
     }
 
     /// Owned index bytes including overflow capacity. This is not process RSS.
@@ -140,13 +242,14 @@ impl PackedIndex {
     }
 
     #[inline]
-    fn unpack_inline(&self, upper: &AtomicU32, tag: u64) -> Slot {
+    fn unpack_inline(&self, upper: Upper<'_>, tag: u64) -> Slot {
         let suffix_bits = 63 - self.prefix_bits;
-        let bits = u128::from(tag & !INLINE) | (u128::from(upper.load(Relaxed)) << 63);
+        let shape = upper.shape_bit();
+        let bits = u128::from(tag & !INLINE) | (upper.load() << 63);
         Slot {
-            offset: ((bits >> suffix_bits) as u64) & ((1u64 << (28 + self.prefix_bits)) - 1),
-            n_actions: (((bits >> 91) & 7) + 1) as u8,
-            with_avg: (bits >> 94) != 0,
+            offset: ((bits >> suffix_bits) as u64) & ((1u64 << (shape - suffix_bits)) - 1),
+            n_actions: (((bits >> shape) & 7) + 1) as u8,
+            with_avg: (bits >> (shape + 3)) != 0,
         }
     }
 
@@ -159,7 +262,7 @@ impl PackedIndex {
     fn matching(
         &self,
         pos: usize,
-        upper: &AtomicU32,
+        upper: Upper<'_>,
         tag: u64,
         key: u64,
         native: bool,
@@ -189,7 +292,7 @@ impl PackedIndex {
         }
         let (mut pos, region) = self.location(key);
         for _ in 0..self.capacity() {
-            let (word, upper) = self.fields(pos);
+            let (word, upper) = self.parts(pos);
             let tag = Self::read_tag(word);
             if tag == EMPTY {
                 return None;
@@ -204,7 +307,7 @@ impl PackedIndex {
 
     pub fn entry_at(&self, pos: usize) -> Option<(u64, Slot)> {
         assert!(pos < self.capacity);
-        let (word, upper) = self.fields(pos);
+        let (word, upper) = self.parts(pos);
         let tag = Self::read_tag(word);
         if tag == EMPTY {
             return None;
@@ -220,18 +323,19 @@ impl PackedIndex {
 
     /// Ordinary inserts publish both parts with one release store. The rare
     /// overflow descriptor names a stable, append-only entry in a striped list.
-    fn encode(&self, pos: usize, upper: &AtomicU32, key: u64, slot: Slot, native: bool) -> u64 {
+    fn encode(&self, pos: usize, upper: Upper<'_>, key: u64, slot: Slot, native: bool) -> u64 {
+        let suffix_bits = 63 - self.prefix_bits;
+        let shape = upper.shape_bit();
         if native
             && key & 1 != 0
             && (1..=8).contains(&slot.n_actions)
-            && slot.offset < (1u64 << (28 + self.prefix_bits))
+            && slot.offset < (1u64 << (shape - suffix_bits))
         {
-            let suffix_bits = 63 - self.prefix_bits;
             let bits = u128::from((key >> 1) & self.suffix_mask)
                 | (u128::from(slot.offset) << suffix_bits)
-                | (u128::from(slot.n_actions - 1) << 91)
-                | (u128::from(slot.with_avg) << 94);
-            upper.store((bits >> 63) as u32, Relaxed);
+                | (u128::from(slot.n_actions - 1) << shape)
+                | (u128::from(slot.with_avg) << (shape + 3));
+            upper.store(bits >> 63);
             return (bits as u64) | INLINE;
         }
         let mut list = self.exceptions[pos % EXCEPTION_LISTS].write().unwrap();
@@ -248,7 +352,7 @@ impl PackedIndex {
         assert_ne!(key, 0, "zero is not an infoset key");
         let (mut pos, region) = self.location(key);
         for _ in 0..self.capacity() {
-            let (word, upper) = self.fields(pos);
+            let (word, upper) = self.parts(pos);
             let tag = loop {
                 let tag = Self::read_tag(word);
                 if tag != EMPTY {
@@ -423,7 +527,64 @@ mod tests {
 
     #[test]
     fn twenty_threads_allocate_each_shared_key_once_and_publish_complete_rows() {
-        let ix = PackedIndex::new(65_536);
+        check_shared_keys(PackedIndex::new(65_536));
+        check_shared_keys(PackedIndex::new_deferred(65_536));
+    }
+
+    #[test]
+    fn deferred_descriptors_are_exact_across_wraparound_overflow_and_partial_blocks() {
+        for cap in [1usize, 5, 16, 29, 31, 32, 33, 64, 97, 513, 8193] {
+            let base = PackedIndex::new(cap);
+            let small = PackedIndex::new_deferred(cap);
+            let bytes = small.allocated_bytes() - std::mem::size_of::<PackedIndex>();
+            assert!((cap.div_ceil(32) * 320..=cap.div_ceil(32) * 320 + 56).contains(&bytes));
+            let limit = 1u64 << (12 + small.prefix_bits);
+            assert_eq!(small.get_or_insert_with(1, || None), None);
+            for i in 0..cap {
+                let k = match i % 4 {
+                    0 => u64::MAX - 2 * i as u64,
+                    1 => 2 * i as u64,
+                    _ => key(i),
+                };
+                let mut s = slot(i as u64);
+                s.offset = [0, limit - 1, limit, (1 << 46) - 1, i as u64][i % 5];
+                s.with_avg = (i / 8) % 2 != 0;
+                assert_eq!(small.get_or_insert_with(k, || Some(s)), Some(s));
+                assert_eq!(base.get_or_insert_with(k, || Some(s)), Some(s));
+            }
+            for pos in 0..cap {
+                let (k, s) = base.entry_at(pos).unwrap();
+                assert_eq!(small.entry_at(pos), Some((k, s)));
+                assert_eq!(small.find(k), Some(s));
+            }
+        }
+    }
+
+    #[test]
+    fn deferred_partial_prefix_boundaries_do_not_alias_suffixes() {
+        let ix = PackedIndex::new_deferred(32_801);
+        let mut expected = Vec::new();
+        for prefix in 0..(1u64 << ix.prefix_bits) {
+            for i in 0..16 {
+                let k = (prefix << (64 - ix.prefix_bits)) | (2 * i + 1);
+                let s = Slot {
+                    offset: (1u64 << (12 + ix.prefix_bits)) - 1 - i,
+                    n_actions: (i % 8 + 1) as u8,
+                    with_avg: i < 8,
+                };
+                assert_eq!(ix.get_or_insert_with(k, || Some(s)), Some(s));
+                expected.push((k, s));
+            }
+        }
+        for &(k, s) in &expected {
+            assert_eq!(ix.find(k), Some(s));
+        }
+        let mut actual: Vec<_> = (0..ix.capacity()).filter_map(|i| ix.entry_at(i)).collect();
+        actual.sort_by_key(|r| r.0);
+        assert_eq!(actual, expected);
+    }
+
+    fn check_shared_keys(ix: PackedIndex) {
         let arrivals = Barrier::new(20);
         let allocations = AtomicUsize::new(0);
         std::thread::scope(|scope| {

@@ -1326,8 +1326,9 @@ impl<'a> TrainingCheckpoints<'a> {
             "checkpoint_sha256":encoded.as_ref().map_or_else(||hash(&checkpoint.join("blueprint.bin")),|data|data.logical_sha.clone()),
             "snapshot_sha256":snapshots.exists().then(||hash(&snapshots))});
         if versioned_profile(&config.format) {
+            if trainer.store.is_deferred() { progress["v7_deferred_storage"]=json!(true); }
             if let Some(data)=encoded {
-                progress["checkpoint_encoding"]=json!(zoom8_mccfr::checkpoint_encoding::FORMAT);
+                progress["checkpoint_encoding"]=json!(data.format);
                 progress["checkpoint_uncompressed_bytes"]=json!(data.logical_bytes);
                 progress["checkpoint_storage_bytes"]=json!(data.storage_bytes);
                 progress["checkpoint_storage_sha256"]=json!(data.storage_sha);

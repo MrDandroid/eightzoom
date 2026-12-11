@@ -29,7 +29,7 @@ pub fn save(store: &Store, path: &Path) -> io::Result<()> {
 
 pub fn save_zstd(store: &Store, dir: &Path, threads: usize) -> io::Result<crate::checkpoint_encoding::Encoded> {
     let size=crate::checkpoint_encoding::logical_length(store.infosets() as u64,store.used_slots())?;
-    crate::checkpoint_encoding::save(dir,threads,size,|out|write_store(store,out))
+    crate::checkpoint_encoding::save(dir,threads,size,store.is_deferred(),|out|write_store(store,out))
 }
 
 /// Checkpoint a quiescent resident store without allocating a second store to verify it.
@@ -179,7 +179,8 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
     header[..8].copy_from_slice(MAGIC);
     header[8..16].copy_from_slice(&(rows as u64).to_le_bytes());
     header[16..].copy_from_slice(&store.used_slots().to_le_bytes());
-    let mut template = BufReader::new(File::open(reference)?);
+    let (input, _, compressed) = crate::checkpoint_encoding::open_input(reference)?;
+    let mut template = BufReader::new(input);
     let mut expected = [0; 24];
     template.read_exact(&mut expected)?;
     if header != expected { return Err(invalid()); }
@@ -215,6 +216,10 @@ pub fn save_in_reference_order(store: &Store, reference: &Path, output: &Path) -
         writer.write_all(&flags)?;
     }
     if !entries.is_empty() {return Err(invalid());}
+    if compressed {
+        // Drain the authenticated stream before publishing a reference-order copy.
+        io::copy(&mut template, &mut io::sink())?;
+    }
     write_arena(store, &mut writer)?;
     writer.flush()
 }
