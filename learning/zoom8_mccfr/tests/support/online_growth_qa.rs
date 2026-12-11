@@ -66,7 +66,7 @@ fn timed(trainer: &mut Trainer<'_, Tables>, cp: &mut TrainingCheckpoints<'_>, st
     let mut batches = 0;
     // Buffer only monotonic timestamps, on both arms. No logging inside the
     // timed interval. A tail can then be compared at identical iteration IDs.
-    let capture_batches = label == "growth" && fresh_speed_gate::requested();
+    let capture_batches = matches!(label, "growth" | "multigrowth") && fresh_speed_gate::requested();
     let mut batch_times = Vec::new();
     while completed < start + count {
         let mut index_grew = false;
@@ -304,7 +304,7 @@ fn parallel_updates_splits_and_exports_match_fixed_reference() {
                 });
             }
             let plan = split.online_index_plan_for_key(infoset_key(n as u64, 3)).unwrap();
-            assert_eq!(plan.splits, 1);
+            assert_eq!(plan.splits + plan.generations, 1);
             split.grow_online_index(&plan).unwrap();
             assert_eq!(digest::index(&fixed), digest::index(&split));
             assert_eq!(digest::arena(&fixed), digest::arena(&split));

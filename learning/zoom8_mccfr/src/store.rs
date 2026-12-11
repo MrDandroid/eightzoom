@@ -312,7 +312,9 @@ impl Store {
         .max(16);
         assert!(capacity as u64 <= 1u64 << 46);
         Self(Backend::Packed(PackedStore {
-            index: if online { PackedIndex::new_online(table) } else { PackedIndex::new(table) },
+            index: if online && std::env::var("ZOOM8_SEALED_GENERATIONS").as_deref() == Ok("1") {
+                PackedIndex::new_sealed(table)
+            } else if online { PackedIndex::new_online(table) } else { PackedIndex::new(table) },
             cells: if online { PackedArena::new_online(capacity) } else { PackedArena::new(capacity) },
             capacity,
             alloc: AllocationCounters::default(),
@@ -331,14 +333,14 @@ impl Store {
 
     pub fn online_index_plan(&self, next_batch_rows: usize) -> std::io::Result<OnlineIndexPlan> {
         match &self.0 {
-            Backend::Packed(s) if s.index.is_online() => Ok(s.index.growth_plan(next_batch_rows)),
+            Backend::Packed(s) if s.index.is_online() => Ok(s.index.full_growth_plan(next_batch_rows, 0, || self.infosets())),
             _ => Err(std::io::Error::other("online resident index required")),
         }
     }
 
     pub fn online_index_plan_covering(&self, next_batch_rows: usize, min_capacity: usize) -> std::io::Result<OnlineIndexPlan> {
         match &self.0 {
-            Backend::Packed(s) if s.index.is_online() => Ok(s.index.growth_plan_covering(next_batch_rows, min_capacity)),
+            Backend::Packed(s) if s.index.is_online() => Ok(s.index.full_growth_plan(next_batch_rows, min_capacity, || self.infosets())),
             _ => Err(std::io::Error::other("online resident index required")),
         }
     }
@@ -347,12 +349,15 @@ impl Store {
     /// use exactly the same split and admission checks as normal growth.
     pub fn online_index_plan_for_key(&self, key: u64) -> std::io::Result<OnlineIndexPlan> {
         match &self.0 {
-            Backend::Packed(s) if s.index.is_online() => Ok(s.index.growth_plan_for_key(key)),
+            Backend::Packed(s) if s.index.is_online() => Ok(s.index.full_plan_for_key(key, || self.infosets())),
             _ => Err(std::io::Error::other("online resident index required")),
         }
     }
 
     pub fn grow_online_index(&mut self, plan: &OnlineIndexPlan) -> std::io::Result<()> {
+        if plan.generations > 0 && !plan.joined_rows_match(self.infosets()) {
+            return Err(std::io::Error::other("generation plan no longer matches joined row count"));
+        }
         match &mut self.0 {
             Backend::Packed(s) if s.index.is_online() => {
                 s.index.grow_online(plan)?;

@@ -317,18 +317,18 @@ impl super::TrainingCheckpoints<'_> {
             };
             let request = request.expect("invalid online growth plan");
             let plan = request.within_peak(free_ram - required);
-            if plan.splits == 0 && trainer.store.index_capacity() < min_capacity {
-                assert!(request.splits > 0, "no addressable leaf to expand");
+            if plan.added_capacity == 0 && (trainer.store.index_capacity() < min_capacity || request.generations > 0) {
+                assert!(request.splits > 0 || request.generations > 0, "no addressable index growth");
                 self.disk_stop = Some("ram_floor");
                 return false;
             }
-            if plan.splits == 0 && next_slots == trainer.store.capacity() {
+            if plan.added_capacity == 0 && next_slots == trainer.store.capacity() {
                 return true;
             }
             let now = std::time::Instant::now();
             let store = std::sync::Arc::get_mut(&mut trainer.store)
                 .expect("training work still owns the store at the joined boundary");
-            if plan.splits > 0 {
+            if plan.added_capacity > 0 {
                 store
                     .grow_online_index(&plan)
                     .expect("online index migration failed");
@@ -348,7 +348,7 @@ impl super::TrainingCheckpoints<'_> {
             }
             println!(
                 "{}",
-                serde_json::json!({"phase":"online_growth","progress":iteration,"splits":plan.splits,
+                serde_json::json!({"phase":"online_growth","progress":iteration,"splits":plan.splits,"generations":plan.generations,
                 "rows":rows,"slots":used,"index_capacity":store.index_capacity(),"arena_capacity":store.capacity(),
                 "peak_reservation_bytes":plan.peak_bytes.saturating_add(arena_peak),"available_before_bytes":free_ram,
                 "runtime_batch":width,"seconds":now.elapsed().as_secs_f64()})

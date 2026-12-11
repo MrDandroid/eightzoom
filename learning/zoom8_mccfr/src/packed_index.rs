@@ -10,6 +10,8 @@ pub use online::OnlineIndexPlan;
 pub(crate) use online::PackedIndex;
 #[cfg(test)]
 mod online_tests;
+#[cfg(test)]
+mod sealed_tests;
 use std::sync::{
     atomic::{
         AtomicU32, AtomicU64,

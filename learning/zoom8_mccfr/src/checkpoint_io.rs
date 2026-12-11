@@ -508,7 +508,7 @@ mod tests {
             assert_eq!(st.used_slots(), 8 * keys as u64);
             let key = crate::store::infoset_key(phase as u64, 2);
             let plan = st.online_index_plan_for_key(key).unwrap();
-            assert_eq!(plan.splits, 1);
+            assert_eq!(plan.splits + plan.generations, 1);
             st.grow_online_index(&plan).unwrap();
         }
         let checkpoint = dir.join("blueprint.bin");

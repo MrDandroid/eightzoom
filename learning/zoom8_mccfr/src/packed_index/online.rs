@@ -6,6 +6,8 @@ use std::sync::{
     atomic::{AtomicIsize, AtomicUsize, Ordering::Relaxed},
     RwLock,
 };
+#[path = "sealed.rs"]
+mod sealed;
 
 // Uniform-width leaves give O(1) physical addresses during a streaming
 // checkpoint. Key lookup uses a high-bit directory, independent of scan order.
@@ -18,6 +20,7 @@ const MAX_PROBES: usize = 256;
 pub(crate) enum PackedIndex {
     Fixed(Leaf),
     Online(Box<Online>),
+    Sealed(Box<sealed::Generations>),
 }
 
 struct Shard {
@@ -236,6 +239,8 @@ pub struct OnlineIndexPlan {
     pub splits: usize,
     pub added_capacity: usize,
     pub peak_bytes: u64,
+    pub generations: usize,
+    seal: Option<sealed::Capacity>,
 }
 
 impl OnlineIndexPlan {
@@ -263,12 +268,17 @@ impl OnlineIndexPlan {
             splits,
             added_capacity: width * splits,
             peak_bytes,
+            generations: 0,
+            seal: None,
         }
     }
 
     /// Prefer the busiest affordable leaves. An unusually expensive migration
     /// must not prevent growth of a smaller leaf that also needs space.
     pub fn within_peak(&self, bytes: u64) -> Self {
+        if let Some(request) = &self.seal {
+            return Self::generation(request.fit(bytes));
+        }
         let mut used = self.common_peak;
         let can = self
             .leaves
@@ -289,6 +299,21 @@ impl OnlineIndexPlan {
             self.common_peak,
             self.spill_rows,
         )
+    }
+
+    pub(crate) fn joined_rows_match(&self, rows: usize) -> bool {
+        self.seal.as_ref().is_none_or(|plan| plan.joined_rows == rows)
+    }
+
+    fn generation(seal: Option<sealed::Capacity>) -> Self {
+        let mut plan = Self::new(0,0,Vec::new(),0,0);
+        if let Some(s) = &seal {
+            plan.generations=1;
+            plan.added_capacity=s.allocation;
+            plan.peak_bytes=s.peak();
+        }
+        plan.seal=seal;
+        plan
     }
 }
 
@@ -595,12 +620,16 @@ impl PackedIndex {
     pub(crate) fn new_online(capacity: usize) -> Self {
         Self::Online(Box::new(Online::new(capacity, MAX_LEAF_SLOTS)))
     }
+
+    pub(crate) fn new_sealed(capacity: usize) -> Self {
+        Self::Sealed(Box::new(sealed::Generations::new(capacity)))
+    }
     #[cfg(test)]
     pub(super) fn with_leaf_limit(capacity: usize, leaf_slots: usize) -> Self {
         Self::Online(Box::new(Online::new(capacity, leaf_slots)))
     }
     pub(crate) fn is_online(&self) -> bool {
-        matches!(self, Self::Online(_))
+        matches!(self, Self::Online(_) | Self::Sealed(_))
     }
 
     #[inline]
@@ -608,16 +637,31 @@ impl PackedIndex {
         match self {
             Self::Fixed(t) => t.capacity(),
             Self::Online(t) => t.capacity(),
+            Self::Sealed(t) => t.capacity(),
         }
     }
     pub(crate) fn table_len(&self) -> usize {
         match self {
             Self::Fixed(t) => t.capacity(),
             Self::Online(t) => t.capacity() + t.spill.count.load(Relaxed),
+            Self::Sealed(t) => t.len(),
         }
     }
     pub(crate) fn growth_plan(&self, next_rows: usize) -> OnlineIndexPlan {
         self.growth_plan_covering(next_rows, 0)
+    }
+
+    pub(crate) fn full_growth_plan(&self, next: usize, min: usize, rows: impl FnOnce() -> usize) -> OnlineIndexPlan {
+        match self {
+            Self::Sealed(t) => OnlineIndexPlan::generation(t.plan(rows(),next,min,false)),
+            _ => self.growth_plan_covering(next,min),
+        }
+    }
+    pub(crate) fn full_plan_for_key(&self, key: u64, rows: impl FnOnce() -> usize) -> OnlineIndexPlan {
+        match self {
+            Self::Sealed(t) => OnlineIndexPlan::generation(t.plan(rows(),0,0,true)),
+            _ => self.growth_plan_for_key(key),
+        }
     }
     pub(crate) fn growth_plan_covering(
         &self,
@@ -636,6 +680,10 @@ impl PackedIndex {
         t.plan(std::iter::once(t.route(key)), false)
     }
     pub(crate) fn grow_online(&mut self, plan: &OnlineIndexPlan) -> io::Result<()> {
+        if let Self::Sealed(t) = self {
+            let seal=plan.seal.as_ref().ok_or_else(||io::Error::other("cannot grow without generation admission"))?;
+            return t.grow(seal);
+        }
         let Self::Online(t) = self else {
             return Err(io::Error::other("online index required"));
         };
@@ -646,6 +694,7 @@ impl PackedIndex {
     pub(crate) fn find_matching(&self, key: u64, accept: impl Fn(Slot) -> bool) -> Option<Slot> {
         match self {
             Self::Fixed(t) => t.find_matching(key, accept),
+            Self::Sealed(t) => t.find(key, &accept),
             Self::Online(t) => t.shards[t.route(key)]
                 .index
                 .find_bounded(key, &accept, t.width.min(MAX_PROBES))
@@ -662,6 +711,7 @@ impl PackedIndex {
     ) -> Option<Slot> {
         match self {
             Self::Fixed(t) => t.get_or_insert_matching(key, accept, allocate),
+            Self::Sealed(t) => t.insert(key, &accept, allocate),
             Self::Online(t) => {
                 let id = t.route(key);
                 t.shards[id].insert(&t.spill, key, &accept, || {
@@ -676,6 +726,7 @@ impl PackedIndex {
     pub(crate) fn entry_at(&self, i: usize) -> Option<(u64, Slot)> {
         match self {
             Self::Fixed(t) => t.entry_at(i),
+            Self::Sealed(t) => t.entry(i),
             Self::Online(t) if i < t.capacity() => {
                 t.shards[i / t.width].index.entry_at(i % t.width)
             }
@@ -693,6 +744,7 @@ impl PackedIndex {
     pub(crate) fn bind_legacy(&self, key: u64, old: Slot, tag: u64) -> bool {
         match self {
             Self::Fixed(t) => t.bind_legacy(key, old, tag),
+            Self::Sealed(t) => t.bind(key, old, tag),
             Self::Online(t) => {
                 t.shards[t.route(key)]
                     .index
@@ -705,6 +757,7 @@ impl PackedIndex {
     pub(crate) fn allocated_bytes(&self) -> usize {
         match self {
             Self::Fixed(t) => t.allocated_bytes(),
+            Self::Sealed(t) => t.bytes(),
             Self::Online(t) => {
                 t.shards
                     .iter()
@@ -732,6 +785,7 @@ impl PackedIndex {
     ) -> io::Result<bool> {
         match self {
             Self::Fixed(t) => t.prefault(pool, stripe_words, admit),
+            Self::Sealed(t) => t.prefault(pool, stripe_words, admit),
             Self::Online(t) => {
                 let words = t.shards[0].index.words.len();
                 let mut remaining = (t.shards.len() * words * 8) as u64;
