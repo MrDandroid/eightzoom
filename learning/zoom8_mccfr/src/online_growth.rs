@@ -63,7 +63,35 @@ pub(super) fn next_arena_capacity(
     usize::try_from(wanted).map_err(io::Error::other)
 }
 
+// Formal host profile measured 6.40 non-index bytes per recorded row. Budget
+// eight, and budget two physical 12-byte index positions for each actual row.
+// The arena directory reserves addresses; its compressed payload grows on use.
+fn host_dimensions(free: u64, batch: u64) -> io::Result<(u64, u64)> {
+    let reserve = working_reserve(batch * 4096, batch * 65536);
+    let spend = free.saturating_sub(RAM_FLOOR.saturating_add(reserve));
+    let mut index_bytes = spend / 32 * 24;
+    if index_bytes >= 128 << 30 {
+        let quantum = 32 << 30;
+        index_bytes = index_bytes / quantum * quantum;
+    }
+    let positions = index_bytes / 12;
+    if positions < 1 << 22 {
+        return Err(io::Error::other("insufficient RAM for host-sized fresh index"));
+    }
+    let planned_rows = positions / 2;
+    // Four action cells per row at 80% initial logical arena occupancy.
+    Ok((positions, planned_rows * 5))
+}
+
 impl RuntimeStore {
+    pub(super) fn fresh_host_geometry(&self, free_ram: u64) -> io::Result<Self> {
+        let batch = super::resident_promoted_widths(self.threads)[0];
+        let (positions, cells) = host_dimensions(free_ram, batch)?;
+        let result = self.with_online_dimensions(positions, cells)?;
+        eprintln!("Initial host sizing: available_bytes={free_ram} ram_floor_bytes={RAM_FLOOR} index_base_bytes={} planned_rows={} action_addresses={} working_reserve_bytes={}",
+            positions * 12, positions / 2, cells, working_reserve(batch * 4096, batch * 65536));
+        Ok(result)
+    }
     /// These are initial address-space dimensions only. The frozen plan, seed
     /// and checkpoint logical records do not depend on them. A resume starts
     /// with enough room for the actual live records (including skew headroom).
@@ -110,6 +138,10 @@ impl RuntimeStore {
             .div_ceil(75)
             .max(initial_cells)
             .max(1 << 24);
+        self.with_online_dimensions(physical_rows, cells)
+    }
+
+    fn with_online_dimensions(&self, physical_rows: u64, cells: u64) -> io::Result<Self> {
         if cells > MAX_CELLS || physical_rows > MAX_CELLS {
             return Err(io::Error::other("checkpoint outside addressable capacity"));
         }
@@ -571,6 +603,19 @@ impl super::TrainingCheckpoints<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn host_index_uses_measured_working_memory_and_keeps_live_payload_headroom() {
+        let gib = 1u64 << 30;
+        let (rows, cells) = host_dimensions(1_493 * gib, 65_536).unwrap();
+        assert_eq!(rows, (1_024 * gib) / 12);
+        assert_eq!(cells, (rows / 2) * 5);
+        let reserve = working_reserve(65_536 * 4096, 65_536 * 65536);
+        for free_gib in [120, 300, 768, 1_493, 2_000] {
+            let (slots, _) = host_dimensions(free_gib * gib, 65_536).unwrap();
+            assert!(slots * 12 + slots / 2 * 8 + RAM_FLOOR + reserve <= free_gib * gib);
+        }
+        assert!(host_dimensions(RAM_FLOOR + reserve, 65_536).is_err());
+    }
     #[test]
     fn online_fresh_dimensions_follow_real_memory_and_keep_startup_headroom() {
         let profile = super::super::RuntimeStore {

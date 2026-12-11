@@ -864,7 +864,13 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     };
     let runtime = if online {
         let (free_ram, _) = disk_live::resources(run).expect("cannot read available RAM for initial geometry");
-        runtime.online_geometry(pinned.as_ref().map(|p| &p.1), free_ram).unwrap()
+        match std::env::var("ZOOM8_HOST_SIZED_INDEX").as_deref() {
+            Ok("1") if pinned.is_none() => runtime.fresh_host_geometry(free_ram).unwrap(),
+            Ok("0" | "1") | Err(std::env::VarError::NotPresent) => {
+                runtime.online_geometry(pinned.as_ref().map(|p| &p.1), free_ram).unwrap()
+            }
+            _ => panic!("invalid host sizing setting"),
+        }
     } else { runtime };
     #[cfg(all(test, feature = "online-qa"))]
     let runtime = online_growth_qa::matched_geometry(&config, run, runtime);
@@ -1646,7 +1652,7 @@ fn main() {
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,"v7_supervised_growth":true,
                 "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_online_growth":true,"v7_sealed_generations":true,
-                "v7_online_adaptive_batch":true,"v7_disk_resume":true,
+                "v7_online_adaptive_batch":true,"v7_host_sized_index":true,"v7_disk_resume":true,
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));
