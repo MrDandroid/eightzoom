@@ -1,5 +1,9 @@
 use super::{InsertResult, Leaf, Slot};
+#[cfg(any(test, target_os = "linux"))]
 use rayon::prelude::*;
+#[cfg(target_os = "linux")]
+#[path = "split_workers.rs"]
+mod split_workers;
 use std::collections::HashMap;
 use std::io;
 use std::sync::{
@@ -22,12 +26,16 @@ pub(crate) enum PackedIndex {
 
 struct Shard {
     index: Leaf,
+    depth: u32,
+    path: u64,
 }
 
 impl Shard {
     fn new(width: usize, bits: u32, prefix: u64) -> Self {
         Self {
             index: Leaf::routed(width, bits, prefix),
+            depth: 0,
+            path: prefix,
         }
     }
 
@@ -196,6 +204,42 @@ pub(crate) struct Online {
 mod direct_route_tests {
     use super::*;
     #[test]
+    fn low_hash_split_keeps_the_primary_allocation_and_separates_neighboring_hashes() {
+        let mut t = Online::new(4097, 8192);
+        let backing = t.shards[0].index.words.as_ptr();
+        let mut expected = Vec::new();
+        for i in 0..2100u64 {
+            let k = i.wrapping_mul(0x9e3779b97f4a7c15) | 1;
+            let row = Slot { offset: (1 << 46) | (i * 7), n_actions: 3, with_avg: false };
+            assert_eq!(t.shards[0].insert(&t.spill,k,&|_|true,||Some(row)),Some(row));
+            t.counts.inserted(0);
+            expected.push((k,row));
+        }
+        t.split(0);
+        assert_eq!(t.shards[0].index.words.as_ptr(), backing);
+        assert_ne!(t.route(1),t.route(3));
+        for (k,row) in expected {
+            assert_eq!(t.shards[t.route(k)].index.find(k),Some(row));
+        }
+    }
+    #[test]
+    #[ignore = "manual single-process split microbenchmark"]
+    fn matched_leaf_migrations() {
+        let width=1_269_532;
+        let pool=rayon::ThreadPoolBuilder::new().num_threads(12).build().unwrap();
+        let mut t=Online::new(8*width, width);
+        for i in 0..(8*width*6/10) as u64 {
+            let key=i.wrapping_mul(0x9e3779b97f4a7c15).rotate_left(23)|1;
+            let row=Slot{offset: (1 << 46) | i, n_actions:3,with_avg:false};
+            let id=t.route(key);
+            assert!(t.shards[id].insert(&t.spill,key,&|_|true,||Some(row)).is_some());
+            t.counts.inserted(id);
+        }
+        let now=std::time::Instant::now();
+        pool.install(||for id in 0..8 { t.split(id); });
+        eprintln!("8 populated splits, {} ms",now.elapsed().as_millis());
+    }
+    #[test]
     fn direct_prefixes_agree_with_the_tree_after_deep_skew_and_repeated_splits() {
         let mut t = Online::new(256, 32);
         assert!(t.direct.is_empty());
@@ -330,7 +374,8 @@ impl Online {
             return self.root(key);
         }
         if !self.direct.is_empty() {
-            let id = self.direct[(key >> (64 - self.direct_bits)) as usize];
+            let extra = self.direct_bits - self.root_bits;
+            let id = self.direct[(self.root(key) << extra) | ((key >> 1) as usize & ((1 << extra) - 1))];
             if id != usize::MAX {
                 return id;
             }
@@ -340,10 +385,10 @@ impl Online {
 
     fn tree_route(&self, key: u64) -> usize {
         let mut node = &self.roots[self.root(key)];
-        let mut bits = self.root_bits;
+        let mut bits = 0;
         while let Route::Branch(children) = node {
             bits += 1;
-            node = &children[((key >> (64 - bits)) & 1) as usize];
+            node = &children[((key >> bits) & 1) as usize];
         }
         let Route::Leaf(i) = *node else {
             unreachable!()
@@ -354,10 +399,10 @@ impl Online {
     fn publish_split(&mut self, prefix: u64, old: usize, new: usize) {
         let root = self.root(prefix);
         let mut node = &mut self.roots[root];
-        let mut bits = self.root_bits;
+        let mut bits = 0;
         while let Route::Branch(children) = node {
             bits += 1;
-            node = &mut children[((prefix >> (64 - bits)) & 1) as usize];
+            node = &mut children[((prefix >> bits) & 1) as usize];
         }
         assert!(matches!(*node, Route::Leaf(id) if id == old));
         *node = Route::Branch(Box::new([Route::Leaf(old), Route::Leaf(new)]));
@@ -371,13 +416,13 @@ impl Online {
                 .map(|i| i >> (self.direct_bits - self.root_bits))
                 .collect();
         }
-        let first = (prefix >> (64 - self.direct_bits)) as usize;
-        if bits >= self.direct_bits {
-            self.direct[first] = usize::MAX;
-        } else {
-            let half = 1usize << (self.direct_bits - bits - 1);
-            self.direct[first..first + half].fill(old);
-            self.direct[first + half..first + 2 * half].fill(new);
+        let extra = self.direct_bits - self.root_bits;
+        let mask = (1usize << bits.min(extra)) - 1;
+        for local in 0..1usize << extra {
+            if local & mask == (prefix >> 1) as usize & mask {
+                self.direct[root << extra | local] = if bits >= extra {usize::MAX}
+                    else if local >> bits & 1 == 0 {old} else {new};
+            }
         }
     }
 
@@ -394,7 +439,7 @@ impl Online {
         let splits: Vec<_> = leaves
             .filter_map(|id| {
                 let leaf = &self.shards[id];
-                if leaf.index.route_bits >= 63 {
+                if leaf.depth + self.root_bits >= 63 {
                     return None;
                 }
                 let rows = self.counts.total(id) as u64;
@@ -405,7 +450,7 @@ impl Online {
                 // addition charge conservative room for a pathological overflow
                 // vector + hash directory relocation and exception list growth.
                 let children =
-                    2 * ((self.width.div_ceil(16) * 192 + 56 + size_of::<Shard>()) as u64);
+                    2 * ((self.width.div_ceil(16) * 192 + 56 + size_of::<Shard>() + size_of::<super::Exceptions>()) as u64);
                 Some(ScheduledSplit {
                     leaf: id,
                     rows: rows as usize,
@@ -430,6 +475,8 @@ impl Online {
         let common = self.spill.inner.read().unwrap().allocated() as u64 * 3
             + directory_peak
             + (shard_peak + count_peak) as u64;
+        #[cfg(target_os = "linux")]
+        let common = common + split_workers::startup_reserve(self.width);
         OnlineIndexPlan::new(
             self.epoch,
             self.width,
@@ -456,7 +503,7 @@ impl Online {
         let mut hot = 0;
         for (i, shard) in self.shards.iter().enumerate() {
             let rows = self.counts.total(i);
-            if shard.index.route_bits >= 63 {
+            if shard.depth + self.root_bits >= 63 {
                 continue;
             }
             let stagger = ((i as u64).wrapping_mul(0x9e3779b97f4a7c15) >> 61) as usize;
@@ -480,60 +527,43 @@ impl Online {
     }
 
     fn split(&mut self, id: usize) {
-        let parent = &self.shards[id];
-        let bits = parent.index.route_bits + 1;
-        let prefix = parent.index.route_prefix;
-        let split_bit = 1u64 << (64 - bits);
-        let zero = Shard::new(self.width, bits, prefix);
-        let one = Shard::new(self.width, bits, prefix | split_bit);
-        // Count each worker's moved rows locally. A shared fetch_add on the two
-        // destination counters would serialize a million-row migration.
-        let totals = (0..self.width)
-            .into_par_iter()
-            .with_min_len(8192)
-            .fold(
-                || [0usize; 2],
-                |mut counts, i| {
-                    if let Some((key, row)) = parent.index.entry_at(i) {
-                        let right = usize::from(key & split_bit != 0);
-                        let destination = if right == 0 { &zero } else { &one };
-                        // These are packed descriptors, including the 9-bit identity.
-                        // No arena address is allocated or moved by a split.
-                        let accept = |s: Slot| s.offset >> 46 == row.offset >> 46;
-                        let mut fresh = false;
-                        let alloc = || {
-                            fresh = true;
-                            Some(row)
-                        };
-                        let result = destination.index.insert_bounded(
-                            key,
-                            &accept,
-                            alloc,
-                            self.width.min(MAX_PROBES),
-                        );
-                        let moved = match result {
-                            InsertResult::Done(value) => value,
-                            InsertResult::Exhausted(alloc) => {
-                                self.spill.insert(key, &accept, alloc)
-                            }
-                        };
-                        assert!(
-                            fresh && moved == Some(row),
-                            "duplicate or invalid tagged row during split"
-                        );
-                        counts[right] += 1;
-                    }
-                    counts
-                },
-            )
-            .reduce(|| [0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
+        let parent = &mut self.shards[id];
+        let root_prefix = parent.index.route_prefix;
+        let root_bits = parent.index.route_bits;
+        let path = parent.path;
+        let depth = parent.depth + 1;
+        let bit = 1u64 << depth;
+        let mut one = Shard::new(self.width, root_bits, root_prefix);
+        one.depth = depth;
+        one.path = path | bit;
+        let totals = if let Some(totals) = parent.index.partition(&one.index, bit) {
+            totals
+        } else {
+            // No empty slot on a pathological full leaf. Rebuild its exact
+            // probe chains using the bounded insertion and overflow path.
+            let prev = std::mem::replace(&mut parent.index, Leaf::routed(self.width, root_bits, root_prefix));
+            let mut totals = [0; 2];
+            for i in 0..self.width {
+                let (key, row) = prev.entry_at(i).expect("full leaf");
+                let right = usize::from(key & bit != 0);
+                let dst = if right == 0 { &*parent } else { &one };
+                let mut fresh = false;
+                let value = dst.insert(&self.spill, key, &|r| r.offset >> 46 == row.offset >> 46, || {
+                    fresh = true;
+                    Some(row)
+                });
+                assert!(fresh && value == Some(row), "inconsistent full leaf");
+                totals[right] += 1;
+            }
+            totals
+        };
+        parent.depth = depth;
         let new = self.shards.len();
         self.counts.ensure(new + 1);
         self.counts.reset(id, totals[0]);
         self.counts.reset(new, totals[1]);
-        self.shards[id] = zero;
         self.shards.push(one);
-        self.publish_split(prefix, id, new);
+        self.publish_split(path, id, new);
     }
 
     fn grow(&mut self, plan: &OnlineIndexPlan) -> io::Result<()> {
@@ -542,7 +572,7 @@ impl Online {
             || plan.spill_rows != self.spill.count.load(Relaxed)
             || plan.leaves.iter().any(|split| {
                 self.shards.get(split.leaf).is_none_or(|shard| {
-                    shard.index.route_bits >= 63 || self.counts.total(split.leaf) != split.rows
+                    shard.depth + self.root_bits >= 63 || self.counts.total(split.leaf) != split.rows
                 })
             })
         {
@@ -562,9 +592,14 @@ impl Online {
             let id = self.route(key);
             self.counts.remove_spill(id);
         }
-        for split in &plan.leaves {
-            self.split(split.leaf);
+        let mut split_all = || for split in &plan.leaves { self.split(split.leaf); };
+        #[cfg(target_os = "linux")]
+        match split_workers::for_growth(plan.width) {
+            Some(pool) => pool.install(split_all),
+            None => split_all(),
         }
+        #[cfg(not(target_os = "linux"))]
+        split_all();
         for (key, row, _) in previous.rows {
             let id = self.route(key);
             let destination = &self.shards[id];
@@ -712,6 +747,7 @@ impl PackedIndex {
                     .sum::<usize>()
                     + size_of::<Self>()
                     + size_of::<Online>()
+                    + t.shards.len() * (size_of::<Shard>() - size_of::<Leaf>())
                     + t.spill.inner.read().unwrap().allocated()
                     + (t.shards.capacity() - t.shards.len()) * size_of::<Shard>()
                     + t.direct.capacity() * size_of::<usize>()

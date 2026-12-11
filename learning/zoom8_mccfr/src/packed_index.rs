@@ -6,6 +6,7 @@
 //! independently splittable leaves and stores long probe chains exactly.
 use blueprint::store::Slot;
 mod online;
+mod retained_split;
 pub use online::OnlineIndexPlan;
 pub(crate) use online::PackedIndex;
 #[cfg(test)]
@@ -23,6 +24,7 @@ const WRITING: u64 = 1;
 const FIRST_EXCEPTION: u64 = 2;
 const INLINE: u64 = 1 << 63;
 const EXCEPTION_LISTS: usize = 64;
+type Exceptions = [RwLock<Vec<(u64, Slot)>>; EXCEPTION_LISTS];
 
 // The first two cache lines each hold five complete slots and one
 // extra upper word. The last line borrows those words for slots 14 and 15.
@@ -44,7 +46,7 @@ pub(crate) struct Leaf {
     suffix_mask: u64,
     route_bits: u32,
     route_prefix: u64,
-    exceptions: [RwLock<Vec<(u64, Slot)>>; EXCEPTION_LISTS],
+    exceptions: Box<Exceptions>,
 }
 
 // A failed or unwinding allocator must release the reserved probe slot.
@@ -90,7 +92,7 @@ impl Leaf {
             route_bits,
             route_prefix,
             suffix_mask: u64::MAX >> (prefix_bits + 1),
-            exceptions: std::array::from_fn(|_| RwLock::new(Vec::new())),
+            exceptions: Box::new(std::array::from_fn(|_| RwLock::new(Vec::new()))),
         }
     }
 
@@ -147,6 +149,7 @@ impl Leaf {
     /// Owned index bytes including overflow capacity. This is not process RSS.
     pub fn allocated_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
+            + std::mem::size_of::<Exceptions>()
             + std::mem::size_of_val(&*self.words)
             + self
                 .exceptions
@@ -449,7 +452,7 @@ mod tests {
         for cap in [1, 5, 10, 14, 15, 16, 17, 31, 32, 33] {
             let ix = PackedIndex::new(cap);
             assert_eq!(ix.capacity(), cap);
-            let bytes = ix.allocated_bytes() - std::mem::size_of::<PackedIndex>();
+            let bytes = ix.allocated_bytes() - std::mem::size_of::<PackedIndex>() - std::mem::size_of::<super::Exceptions>();
             let data = cap.div_ceil(16) * 192;
             assert!(
                 (data..=data + 56).contains(&bytes),
