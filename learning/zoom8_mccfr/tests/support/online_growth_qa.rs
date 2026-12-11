@@ -64,17 +64,24 @@ fn timed(trainer: &mut Trainer<'_, Tables>, cp: &mut TrainingCheckpoints<'_>, st
     let mut growth = Duration::ZERO;
     let mut observe = Duration::ZERO;
     let mut batches = 0;
+    // Buffer only monotonic timestamps, on both arms. No logging inside the
+    // timed interval. A tail can then be compared at identical iteration IDs.
+    let capture_batches = label == "growth" && fresh_speed_gate::requested();
+    let mut batch_times = Vec::new();
     while completed < start + count {
+        let mut index_grew = false;
         if trainer.store.is_online() {
             let cap = (trainer.store.index_capacity(),trainer.store.capacity());
             let begin = Instant::now();
             assert!(cp.prepare_online(trainer,completed,None),"native per-batch admission failed: {:?}",cp.disk_stop);
             let elapsed = begin.elapsed();
+            index_grew = cap.0 != trainer.store.index_capacity();
             if cap != (trainer.store.index_capacity(),trainer.store.capacity()) { growth += elapsed; }
             prepare += elapsed;
         }
         let from = completed;
         let compute = Instant::now();
+        if capture_batches { batch_times.push((from, compute.duration_since(now).as_secs_f64(), index_grew)); }
         trainer.run_while(from, start + count, |trainer, at, _| {
             core += compute.elapsed();
             completed = at;
@@ -98,7 +105,8 @@ fn timed(trainer: &mut Trainer<'_, Tables>, cp: &mut TrainingCheckpoints<'_>, st
         "core_seconds":core.as_secs_f64(),"core_iterations_s":count as f64/core.as_secs_f64(),
         "admission_including_growth_seconds":prepare.as_secs_f64(),"admission_with_migration_seconds":growth.as_secs_f64(),
         "joined_checks_seconds":observe.as_secs_f64(),
-        "added_rows":trainer.store.infosets()-before_rows,"visits":trainer.nodes.load(Relaxed)-nodes});
+        "added_rows":trainer.store.infosets()-before_rows,"visits":trainer.nodes.load(Relaxed)-nodes,
+        "batch_times": batch_times});
     event(result.clone());
     result
 }
