@@ -75,6 +75,7 @@ struct PackedStore {
     capacity: usize,
     alloc: AllocationCounters,
     tickets: Option<Tickets>,
+    ticket_guard_pct: usize,
     prepare: bool,
     near_limit: AtomicBool,
     collisions: AtomicU64,
@@ -101,11 +102,13 @@ impl PackedStore {
             |t| t.counts(self),
         );
         self.near_limit.store(rows > self.index.capacity() as u64 / 2 || slots > self.capacity as u64 / 2, Relaxed);
-        if self.tickets.as_ref().is_some_and(|t| t.terminal()) {
-            // The bounded tail already owns the counters; start a new ticket
-            // series at the exact last committed row and cell offsets.
-            let mut tickets = self.tickets.take().unwrap();
-            tickets.restart(self);
+        if let Some(mut tickets) = self.tickets.take() {
+            if tickets.terminal() {
+                // The bounded tail owns the exact counters.
+                tickets.restart(self);
+            } else {
+                tickets.refresh_proof(self, rows, slots);
+            }
             self.tickets = Some(tickets);
         }
     }
@@ -159,8 +162,14 @@ impl PackedStore {
 impl Store {
     /// Install only after all index rows and payloads have been restored.
     pub fn enable_parallel_claims(&mut self) {
+        self.enable_parallel_claims_with_guard(crate::trainer::DEFAULT_INDEX_GUARD_PCT);
+    }
+
+    pub fn enable_parallel_claims_with_guard(&mut self, pct: usize) {
+        assert!((1..=crate::trainer::SERIAL_INDEX_GUARD_MAX_PCT).contains(&pct));
         let Backend::Packed(s) = &mut self.0 else { panic!("resident packed store required") };
         assert!(s.tickets.is_none());
+        s.ticket_guard_pct = pct;
         s.tickets = Some(Tickets::new(s, 1 << 26, 1024));
     }
 
@@ -308,6 +317,7 @@ impl Store {
             capacity,
             alloc: AllocationCounters::default(),
             tickets: None,
+            ticket_guard_pct: crate::trainer::DEFAULT_INDEX_GUARD_PCT,
             prepare: false,
             near_limit: false.into(),
             collisions: 0.into(),

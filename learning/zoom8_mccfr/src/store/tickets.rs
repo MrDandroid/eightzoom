@@ -152,10 +152,18 @@ impl Tickets {
     // Publish only from the last valid ticket, never from the live cursor:
     // later contenders can have incremented it before they notice rollover.
     fn publish(&self, s: &PackedStore, i: usize, rows: u64, used: u64) {
-        let index_limit = (s.index.capacity() * 17 / 20) as u64;
+        // In growable tables the next exclusive resize usually arrives before
+        // the training guard. Keep the segment provably safe throughout that
+        // window. Close to a guard the exact allocator can still issue short
+        // rows through equality and the node guard observes actual crossings.
+        let (index_limit, cell_limit) = if s.index.is_online() {
+            ((s.index.capacity() * s.ticket_guard_pct / 100) as u64, s.capacity as u64 * 4 / 5)
+        } else {
+            ((s.index.capacity() * 17 / 20) as u64, s.capacity as u64)
+        };
         let limit = if i + 1 == self.segments.len() { 0 } else {
             self.max_rows.min(index_limit.saturating_sub(rows))
-                .min((s.capacity as u64 - used) / MAX_CELLS)
+                .min(cell_limit.saturating_sub(used) / MAX_CELLS)
         };
         if limit == 0 {
             // End the fast path permanently. Only the original bounded
@@ -167,17 +175,30 @@ impl Tickets {
         // uses the reserved prefix, never the live cursor's rollover overshoot.
         // Equality with a stop line is legal. The bounded tail has no segment
         // ceiling, so it must go through the previous checks.
-        let guard_pct = if limit != 0 && used + limit * MAX_CELLS <= s.capacity as u64 * 4 / 5 {
-            ((u128::from(rows + limit) * 100).div_ceil(s.index.capacity() as u128)) as usize
-        } else {
-            101
-        };
-        self.min_safe_guard_pct.store(guard_pct, Release);
+        self.publish_proof(s, rows, used, limit);
         let next = Segment { rows, used, limit, cursor: Cursor(AtomicU64::new(0)) };
         // Announce the new index first. Readers wait on this OnceLock;
         // after observing its publication they cannot revisit the old cursor.
         self.active.fetch_max(i, Release);
         assert!(self.segments[i].set(next).is_ok());
+    }
+
+    fn publish_proof(&self, s: &PackedStore, rows: u64, used: u64, remaining: u64) {
+        let guard_pct = if remaining != 0 && used + remaining * MAX_CELLS <= s.capacity as u64 * 4 / 5 {
+            ((u128::from(rows + remaining) * 100).div_ceil(s.index.capacity() as u128)) as usize
+        } else {
+            101
+        };
+        self.min_safe_guard_pct.store(guard_pct, Release);
+    }
+
+    // Called with all allocators joined. Count only unissued tickets at
+    // maximum width; previously issued rows and their offsets are unchanged.
+    pub(super) fn refresh_proof(&mut self, s: &PackedStore, rows: u64, used: u64) {
+        let segment = self.segments[*self.active.get_mut()].wait();
+        let remaining = segment.rows + segment.limit - rows;
+        debug_assert!(remaining > 0);
+        self.publish_proof(s, rows, used, remaining);
     }
 
     #[inline]
@@ -263,6 +284,79 @@ mod tests {
     use crate::store::{Backend,Store};
     use std::sync::Barrier;
     use rayon::prelude::*;
+
+    #[test]
+    fn online_large_segment_avoids_live_counter_reads_between_half_full_and_guard() {
+        let mut store = Store::with_online_packed_index(128_000, 2_100);
+        let cap = store.index_capacity();
+        let start = cap * 53 / 100;
+        for key in 0..start {
+            store.infoset(key as u64, 0, 1, 169, false);
+        }
+        store.enable_parallel_claims();
+        let before = COUNT_READS.with(|c| c.get());
+        for key in start..cap * 65 / 100 {
+            assert!(!store.past_training_limit(65));
+            assert_eq!(store.infoset(key as u64, 0, 1, 169, false).offset, key as u64);
+        }
+        assert_eq!(COUNT_READS.with(|c| c.get()), before);
+        for i in 0..12 {
+            let count = cap * 65 / 100 + i;
+            for pct in 1..=80 {
+                assert_eq!(store.past_training_limit(pct), count > cap * pct / 100);
+            }
+            assert_eq!(store.infoset(count as u64, 0, 1, 169, false).offset, count as u64);
+        }
+    }
+
+    #[test]
+    fn online_growth_rechecks_the_still_active_segment_ceiling() {
+        let mut store = Store::with_online_packed_index(128_000, 2_100);
+        let cap = store.index_capacity();
+        for i in 0..cap * 53 / 100 {
+            store.infoset(i as u64, 0, 1, 169, false);
+        }
+        store.enable_parallel_claims();
+        let peak = store.online_index_plan_for_key(2).unwrap();
+        store.grow_online_index(&peak).unwrap();
+        assert_eq!(store.index_capacity(), cap * 2);
+        let before = COUNT_READS.with(|c| c.get());
+        assert!(!store.past_training_limit(40));
+        assert_eq!(COUNT_READS.with(|c| c.get()), before);
+        let k = cap * 53 / 100;
+        assert_eq!(store.infoset(k as u64, 0, 1, 169, false).offset, k as u64);
+    }
+
+    #[test]
+    fn requested_online_guard_and_short_cell_tail_match_exact_limits() {
+        for pct in [1, 37, 60, 65, 80] {
+            let mut store = Store::with_online_packed_index(128_000, 2_100);
+            store.enable_parallel_claims_with_guard(pct);
+            let end = store.index_capacity() * pct / 100;
+            let before = COUNT_READS.with(|c| c.get());
+            for i in 0..end {
+                assert!(!store.past_training_limit(pct));
+                store.infoset(i as u64, 0, 1, 169, false);
+            }
+            assert_eq!(COUNT_READS.with(|c| c.get()), before);
+            assert!(!store.past_training_limit(pct));
+            store.infoset(end as u64, 0, 1, 169, false);
+            assert!(store.past_training_limit(pct));
+        }
+        let mut store = Store::with_online_packed_index(1024, 2_100);
+        store.restore_packed_bytes(0, &vec![0; 754 * 4]);
+        store.enable_parallel_claims();
+        let before = COUNT_READS.with(|c| c.get());
+        for offset in 754..801 {
+            assert!(!store.past_training_limit(65));
+            assert_eq!(store.infoset(offset, 0, 1, 169, false).offset, offset);
+        }
+        assert_eq!(COUNT_READS.with(|c| c.get()), before);
+        for offset in 801..825 {
+            assert_eq!(store.past_training_limit(65), offset > 819);
+            assert_eq!(store.infoset(offset, 0, 1, 169, false).offset, offset);
+        }
+    }
 
     #[test]
     fn online_growth_rearms_the_terminal_allocator_without_reusing_a_cell() {

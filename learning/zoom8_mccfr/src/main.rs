@@ -935,7 +935,7 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         {
             assert!(long_v7 && tables.cpu_budget.is_none() && runtime.packed,
                 "parallel reservations require the resident V7 training command");
-            store.enable_parallel_claims();
+            store.enable_parallel_claims_with_guard(runtime.index_guard_pct);
             store.enable_chunk_preparation();
             eprintln!("V7 parallel reservations and batch metadata preparation enabled");
         }
