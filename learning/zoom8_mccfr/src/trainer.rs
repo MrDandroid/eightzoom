@@ -226,6 +226,15 @@ impl<'a, B: Bucketer> Trainer<'a, B> {
         self.worker_choice.as_ref().map(|p| p.workers()).filter(|&n| n > 0)
     }
 
+    /// Called at a joined boundary. Never compare timings across different
+    /// batch widths, even when their supplementary traversal counts match.
+    pub fn set_dispatch_width(&mut self, width: u64) {
+        if self.batch_size != width {
+            self.batch_size = width;
+            if let Some(choice) = &mut self.worker_choice { choice.restart_comparison(); }
+        }
+    }
+
     fn sample_ctx(&self, rng: &mut Rng) -> Ctx {
         let deal = Deal::random(rng);
         let mut buckets = [[Ctx::UNREAD; 4]; MAX_PLAYERS];

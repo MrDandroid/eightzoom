@@ -762,15 +762,15 @@ fn train_inner(config_path: &Path, run: &Path, target: u64, seconds: u64, compar
 /// A shortage of either kind of storage reverts to the existing dispatch size.
 /// run_while still splits at discounts, snapshot boundaries and the final target.
 fn resident_batch(configured: u64, threads: usize, eligible: bool, spare_rows: u64, spare_slots: u64) -> u64 {
-    if !eligible || configured != 256 { return configured; }
-    let fits = |batch: u64| spare_rows >= batch * 4096 && spare_slots >= batch * 65536;
+    if !eligible { return configured; }
+    online_growth::select_batch(configured, threads, spare_rows, spare_slots, |_| true).unwrap()
+}
+
+fn resident_promoted_widths(threads: usize) -> [u64; 2] {
     let workers = threads.min(128) as u64;
-    if workers >= 64 {
-        let wide = (workers * 512).next_power_of_two();
-        if fits(wide) { return wide; }
-    }
     let normal = (workers * 32).next_power_of_two().clamp(256, 4096);
-    if fits(normal) { normal } else { configured }
+    let wide = if workers >= 64 { (workers * 512).next_power_of_two() } else { normal };
+    [wide, normal]
 }
 
 fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u64>,
@@ -861,7 +861,10 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         Err(std::env::VarError::NotPresent) | Ok("0") => false,
         _ => panic!("invalid online growth setting"),
     };
-    let runtime = if online { runtime.online_geometry(pinned.as_ref().map(|p| &p.1)).unwrap() } else { runtime };
+    let runtime = if online {
+        let (free_ram, _) = disk_live::resources(run).expect("cannot read available RAM for initial geometry");
+        runtime.online_geometry(pinned.as_ref().map(|p| &p.1), free_ram).unwrap()
+    } else { runtime };
     #[cfg(all(test, feature = "online-qa"))]
     let runtime = online_growth_qa::matched_geometry(&config, run, runtime);
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
@@ -918,7 +921,7 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     #[cfg(target_os = "linux")]
     let store = {
         let mut store = store;
-        if long_v7 && !online && committed.is_none() && tables.cpu_budget.is_none()
+        if long_v7 && committed.is_none() && tables.cpu_budget.is_none()
             && !prefault_fresh_index(&mut store, run, tables.stop_file.as_deref())
                 .expect("cannot pre-touch fresh V7 index")
         {
@@ -1355,6 +1358,7 @@ impl<'a> TrainingCheckpoints<'a> {
                 "last_snapshot_iteration":self.last_fold,"new_snapshot":fold,
                 "snapshots_since_last_checkpoint":self.snapshot_count-self.committed_snapshot_count});
             if let Some(n) = trainer.active_workers() { progress["active_workers"] = json!(n); }
+            if trainer.store.is_online() { progress["runtime_batch"] = json!(trainer.batch_size); }
             if let Some(stats) = &trainer.street_stats { progress["street_stats"] = stats.report(); }
             println!("{progress}");
         }
@@ -1631,7 +1635,8 @@ fn main() {
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,"v7_supervised_growth":true,
-                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_online_growth":true,"v7_disk_resume":true,
+                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_online_growth":true,
+                "v7_online_adaptive_batch":true,"v7_disk_resume":true,
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));

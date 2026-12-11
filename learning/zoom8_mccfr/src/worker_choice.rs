@@ -68,6 +68,10 @@ impl Adaptive {
         self.last.load(std::sync::atomic::Ordering::Relaxed)
     }
 
+    pub(crate) fn restart_comparison(&mut self) {
+        *self.policy.get_mut().unwrap() = Choice::default();
+    }
+
     pub(crate) fn run<T: Send>(&self, work: Option<u64>, compute: impl FnOnce() -> T + Send) -> T {
         let single = self.policy.lock().unwrap().single(work);
         let active = if single { self.local.current_num_threads() } else { rayon::current_num_threads() };

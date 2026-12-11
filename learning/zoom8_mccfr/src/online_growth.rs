@@ -6,6 +6,28 @@ use std::io;
 pub(super) const RAM_FLOOR: u64 = 64 << 30;
 const MAX_CELLS: u64 = 1 << 46;
 
+/// Try the same wide/normal widths as the fixed trainer, also allowing the
+/// online admission check to decline a wide batch without ending the run.
+pub(super) fn select_batch(
+    configured: u64,
+    threads: usize,
+    spare_rows: u64,
+    spare_slots: u64,
+    mut admitted: impl FnMut(u64) -> bool,
+) -> Option<u64> {
+    if configured == 256 {
+        let [wide, normal] = super::resident_promoted_widths(threads);
+        let fits = |n| spare_rows >= n * 4096 && spare_slots >= n * 65536;
+        if wide > configured && fits(wide) && admitted(wide) {
+            return Some(wide);
+        }
+        if normal > configured && normal != wide && fits(normal) && admitted(normal) {
+            return Some(normal);
+        }
+    }
+    admitted(configured).then_some(configured)
+}
+
 /// Reserve transient writer buffers as well as growth while the next batch runs.
 /// An unexpected change in another process's usage is checked again by the supervisor.
 pub(super) fn working_reserve(new_rows: u64, new_slots: u64) -> u64 {
@@ -45,7 +67,11 @@ impl RuntimeStore {
     /// These are initial address-space dimensions only. The frozen plan, seed
     /// and checkpoint logical records do not depend on them. A resume starts
     /// with enough room for the actual live records (including skew headroom).
-    pub(super) fn online_geometry(&self, marker: Option<&Value>) -> io::Result<Self> {
+    pub(super) fn online_geometry(
+        &self,
+        marker: Option<&Value>,
+        free_ram: u64,
+    ) -> io::Result<Self> {
         let (rows, slots, batch_rows, batch_slots) = match marker {
             Some(m) => {
                 let guard: BatchCapacity = serde_json::from_value(m["capacity_guard"].clone())?;
@@ -65,15 +91,24 @@ impl RuntimeStore {
             }
             None => (0, 0, 0, 0),
         };
+        // On a fresh process reserve up to half the measured surplus. The
+        // other half is available for live payloads, concurrent growth and
+        // changing OS usage. These are initial dimensions, never a hard cap.
+        let initial_bytes = (free_ram.saturating_sub(RAM_FLOOR + (256 << 20)) / 2) as f64;
+        let scale = (initial_bytes / (self.budget_gb * 1e9)).min(1.);
+        let initial_rows = (self.index_gb * scale * 1e9 / 16.) as u64;
+        let initial_cells = (self.arena_gb * scale * 1e9 / 4.) as u64;
         let physical_rows = rows
             .saturating_add(batch_rows.saturating_mul(2))
             .saturating_mul(100)
             .div_ceil(59)
+            .max(initial_rows)
             .max(1 << 22);
         let cells = slots
             .saturating_add(batch_slots.saturating_mul(4))
             .saturating_mul(100)
             .div_ceil(75)
+            .max(initial_cells)
             .max(1 << 24);
         if cells > MAX_CELLS || physical_rows > MAX_CELLS {
             return Err(io::Error::other("checkpoint outside addressable capacity"));
@@ -164,19 +199,72 @@ impl super::TrainingCheckpoints<'_> {
             .expect("online store requires capacity history");
         let rows = trainer.store.infosets() as u64;
         let used = trainer.store.used_slots();
-        let new_rows = history.max_batch_new_rows.max(trainer.batch_size);
-        let new_slots = history.max_batch_new_slots.max(new_rows);
+        let (peak_rows, peak_slots) = (history.max_batch_new_rows, history.max_batch_new_slots);
+        let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.fill_len());
+        let mut meters = match super::disk_live::resources(self.run) {
+            Ok(pair) => pair,
+            Err(_) => {
+                self.disk_stop = Some("resource_meter_error");
+                return false;
+            }
+        };
+        let rows_left = (trainer.store.index_capacity() as u64 * trainer.index_guard_pct as u64
+            / 100)
+            .saturating_sub(rows);
+        let cells_left = (trainer.store.capacity() as u64 * 4 / 5).saturating_sub(used);
+        // Use the existing wide-dispatch envelope to protect both available
+        // RAM and the next checkpoint. A small fallback keeps its historical
+        // one-batch reserve. No observations or schedule boundaries are moved.
+        let demand = |batch: u64| {
+            if batch > self.config.batch_size {
+                (peak_rows.max(batch * 4096), peak_slots.max(batch * 65536))
+            } else {
+                let nr = peak_rows.max(batch);
+                (nr, peak_slots.max(nr))
+            }
+        };
+        let mut rejected = "ram_floor";
+        let (mut disk_needed, mut batch_ram) = (0, 0);
+        let width = select_batch(
+            self.config.batch_size,
+            self.runtime.threads,
+            rows_left,
+            cells_left,
+            |batch| {
+                let (nr, ns) = demand(batch);
+                batch_ram = working_reserve(nr, ns);
+                if meters.0 <= RAM_FLOOR.saturating_add(batch_ram) {
+                    rejected = "ram_floor";
+                    return false;
+                }
+                let sum = self.snapshot_count > 0
+                    || iteration.saturating_add(batch) >= self.config.schedule.avg_after;
+                let (save, temp) = self.save_space_counts(
+                    rows.saturating_add(nr),
+                    used.saturating_add(ns),
+                    fill.saturating_add(nr),
+                    sum,
+                );
+                rejected = "disk_save_reserve";
+                disk_needed = super::disk_live::DISK_FLOOR
+                    .saturating_add(save.saturating_sub(self.reclaimable_bytes))
+                    .saturating_add(temp);
+                meters.1 > disk_needed
+            },
+        );
+        let Some(width) = width else {
+            self.disk_stop = Some(rejected);
+            return false;
+        };
+        trainer.set_dispatch_width(width);
+        // Admission above already allows for the wide batch even when no
+        // observations exist. Only migrate when the observed watermarks
+        // warrant it; a large dispatch that fit the spare slots needs no
+        // speculative migration.
+        let new_rows = peak_rows.max(width);
+        let new_slots = peak_slots.max(new_rows);
         let next_slots = next_arena_capacity(trainer.store.capacity(), used, new_slots)
             .expect("cannot address next arena segment");
-        let fill = trainer.pl_recording.as_ref().map_or(0, |r| r.fill_len());
-        let has_sum = self.snapshot_count > 0
-            || iteration.saturating_add(trainer.batch_size) >= self.config.schedule.avg_after;
-        let (save, temp) = self.save_space_counts(
-            rows.saturating_add(new_rows),
-            used.saturating_add(new_slots),
-            fill.saturating_add(new_rows),
-            has_sum,
-        );
         let min_capacity = rows
             .saturating_add(new_rows.saturating_mul(2))
             .saturating_add(1)
@@ -184,16 +272,7 @@ impl super::TrainingCheckpoints<'_> {
             .div_ceil(trainer.index_guard_pct as u64) as usize;
         let mut forced = forced_key;
         loop {
-            let (free_ram, free_disk) = match super::disk_live::resources(self.run) {
-                Ok(pair) => pair,
-                Err(_) => {
-                    self.disk_stop = Some("resource_meter_error");
-                    return false;
-                }
-            };
-            let disk_needed = super::disk_live::DISK_FLOOR
-                .saturating_add(save.saturating_sub(self.reclaimable_bytes))
-                .saturating_add(temp);
+            let (free_ram, free_disk) = meters;
             if free_disk <= disk_needed {
                 self.disk_stop = Some("disk_save_reserve");
                 return false;
@@ -215,7 +294,7 @@ impl super::TrainingCheckpoints<'_> {
                         .map_or(0, |p| p.partition_growth_peak_bytes(next_slots)),
                 );
             let required = RAM_FLOOR
-                .saturating_add(working_reserve(new_rows, new_slots))
+                .saturating_add(batch_ram)
                 .saturating_add(arena_peak);
             if free_ram <= required {
                 self.disk_stop = Some("ram_floor");
@@ -272,13 +351,20 @@ impl super::TrainingCheckpoints<'_> {
                 serde_json::json!({"phase":"online_growth","progress":iteration,"splits":plan.splits,
                 "rows":rows,"slots":used,"index_capacity":store.index_capacity(),"arena_capacity":store.capacity(),
                 "peak_reservation_bytes":plan.peak_bytes.saturating_add(arena_peak),"available_before_bytes":free_ram,
-                "seconds":now.elapsed().as_secs_f64()})
+                "runtime_batch":width,"seconds":now.elapsed().as_secs_f64()})
             );
             // A busy table might need more than the bounded number of leaves in
             // a single plan. Re-meter and keep the same frontier until ready.
             if store.index_capacity() >= min_capacity {
                 return true;
             }
+            meters = match super::disk_live::resources(self.run) {
+                Ok(pair) => pair,
+                Err(_) => {
+                    self.disk_stop = Some("resource_meter_error");
+                    return false;
+                }
+            };
         }
     }
 }
@@ -286,6 +372,54 @@ impl super::TrainingCheckpoints<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn online_fresh_dimensions_follow_real_memory_and_keep_startup_headroom() {
+        let profile = super::super::RuntimeStore {
+            packed: true,
+            threads: 224,
+            budget_gb: 1200.,
+            index_gb: 740.,
+            arena_gb: 460.,
+            max_infosets: 0,
+            arena_slots: 0,
+            index_guard_pct: 65,
+            custom_geometry: false,
+        };
+        let small = profile
+            .online_geometry(None, RAM_FLOOR + (320 << 20))
+            .unwrap();
+        let large = profile
+            .online_geometry(None, RAM_FLOOR + (1200 << 30))
+            .unwrap();
+        assert!(small.max_infosets < 4_194_304);
+        let index_capacity = large.max_infosets as u64 * 10 / 7;
+        assert_eq!(
+            super::super::resident_batch(
+                256,
+                224,
+                true,
+                index_capacity * 65 / 100,
+                large.arena_slots as u64 * 4 / 5
+            ),
+            65_536
+        );
+        assert!(large.budget_gb * 1e9 <= (600u64 << 30) as f64 + 1024.);
+        assert!(large.index_gb > 100. && large.arena_gb > 100.);
+    }
+
+    #[test]
+    fn online_dispatch_uses_largest_safe_batch_after_growth_or_pressure_changes() {
+        let choose =
+            |rows, cells, max_admitted| select_batch(256, 224, rows, cells, |n| n <= max_admitted);
+        assert_eq!(choose(2_000_000, 16_000_000, u64::MAX), Some(256));
+        assert_eq!(choose(2_000_000_000, 16_000_000_000, u64::MAX), Some(65536));
+        assert_eq!(choose(2_000_000_000, 16_000_000_000, 4096), Some(4096));
+        assert_eq!(choose(2_000_000_000, 16_000_000_000, 255), None);
+        assert_eq!(
+            select_batch(71, 224, u64::MAX, u64::MAX, |_| true),
+            Some(71)
+        );
+    }
 
     #[test]
     fn arena_grows_before_the_next_batch_without_repeated_tiny_resizes() {
