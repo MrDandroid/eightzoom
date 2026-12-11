@@ -1,13 +1,12 @@
 //! Exact immutable index generations. Action cells remain writable at their original offsets.
 //! A joined growth barrier seals the active index and builds a negative membership filter.
-//! One small directory read filters up to four generations. Positive matches always use
+//! Each sealed generation has one 10-bit-per-row membership filter. Positive matches use
 //! the full key, tag and collision overflow. No record is evicted or migrated.
 use super::{InsertResult, Leaf, Slot, Spill, MAX_PROBES};
 use rayon::prelude::*;
 use std::io;
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 
-const LANES: usize = 4;
 const MAX_CAPACITY: usize = 1usize << 46;
 
 struct Stage {
@@ -102,48 +101,41 @@ impl Stage {
     }
 }
 
-#[repr(align(32))]
-#[derive(Default)]
-struct Line([AtomicU64; LANES]);
-struct GroupFilter(Box<[Line]>, u32);
+struct StageFilter(Box<[AtomicU64]>);
 
 #[inline]
 fn marks(k: u64) -> u64 {
     (1u64 << ((k >> 1) & 63)) | (1u64 << ((k >> 8) & 63)) | (1u64 << ((k >> 14) & 63))
 }
-impl GroupFilter {
-    #[inline]
-    fn address(&self, key: u64) -> usize {
-        // Leaf home positions primarily increase with the high key bits. Adjacent
-        // workers thus build nearby filter pages with little remote sharing.
-        key.checked_shr(self.1).unwrap_or(0) as usize
-    }
-    fn words(rows: usize) -> usize {
-        rows.max(1)
-            .saturating_mul(24)
-            .div_ceil(64)
-            .next_power_of_two()
+impl StageFilter {
+    fn bytes(rows: usize) -> u64 {
+        rows.max(1).saturating_mul(10).div_ceil(64) as u64 * 8
     }
     fn new(rows: usize) -> Self {
-        let n = Self::words(rows);
-        // All-zero bit patterns are valid for these atomic integers.
-        Self(
-            unsafe { Box::<[Line]>::new_zeroed_slice(n).assume_init() },
-            u64::BITS - n.ilog2(),
-        )
+        let n = (Self::bytes(rows) / 8) as usize;
+        // Natural alignment supports lazy, zero-backed pages without rounding
+        // the filter to a power of two or allocating unused future lanes.
+        Self(unsafe { Box::<[AtomicU64]>::new_zeroed_slice(n).assume_init() })
     }
-    fn bake(&self, stage: &Stage, lane: usize) {
-        (0..stage.len())
+    #[inline]
+    fn word(&self, key: u64) -> &AtomicU64 {
+        &self.0[((u128::from(key) * self.0.len() as u128) >> 64) as usize]
+    }
+    #[inline]
+    fn add(&self, key: u64) {
+        self.word(key).fetch_or(marks(key), Relaxed);
+    }
+    fn scan(&self, stage: &Stage, from: usize, to: usize) {
+        (from..to)
             .into_par_iter()
             .with_min_len(2048)
-            .for_each(|i| {
-                if let Some((k, _)) = stage.entry(i) {
-                    self.0[self.address(k)].0[lane].fetch_or(marks(k), Relaxed);
+            .for_each(|row| {
+                if let Some((k, _)) = stage.entry(row) {
+                    self.add(k)
                 }
-            })
+            });
     }
 }
-
 #[derive(Clone, Debug)]
 pub(super) struct Capacity {
     pub(super) before: usize,
@@ -226,7 +218,7 @@ impl Capacity {
 pub(crate) struct Generations {
     // Each end is the cumulative physical enumeration length (including exact spills).
     old: Vec<(usize, Stage)>,
-    filters: Vec<GroupFilter>,
+    filters: Vec<StageFilter>,
     work: Stage,
     physical_capacity: usize,
     sealed_rows: usize,
@@ -319,7 +311,7 @@ impl Generations {
             return None;
         }
         // At least 25% geometric growth bounds historical lookups even when RAM is
-        // tight. Given V7's 46-bit address limit, there can be at most 36 groups
+        // tight. Given V7's 46-bit address limit, there can be at most 132 filters
         // from the smallest allowed table. Typical admitted growth doubles width.
         let minimum = (width + width.div_ceil(4))
             .max(next.saturating_mul(4))
@@ -327,11 +319,7 @@ impl Generations {
         let ideal = (2 * width).max(minimum);
         // Only a new leaf, its packed words, one filter and small descriptors coexist.
         // Existing payload and collision overflow remain at their original addresses.
-        let filter = if self.old.len() % LANES == 0 {
-            GroupFilter::words(active) as u64 * size_of::<Line>() as u64
-        } else {
-            0
-        };
+        let filter = StageFilter::bytes(active);
         let overhead = (size_of::<Stage>() as u64) * ((self.old.len() + 4) as u64) * 2 + 64 * 1024;
         let batch_floor = next
             .saturating_mul(100)
@@ -384,12 +372,9 @@ impl Generations {
             self.physical_capacity += plan.allocation;
             return Ok(());
         }
-        let lane = self.old.len() % LANES;
-        if lane == 0 {
-            self.filters
-                .push(GroupFilter::new(plan.joined_rows - self.sealed_rows))
-        }
-        self.filters.last().unwrap().bake(&self.work, lane);
+        let filter = StageFilter::new(plan.joined_rows - self.sealed_rows);
+        filter.scan(&self.work, 0, self.work.len());
+        self.filters.push(filter);
         let end = self.len();
         let next = prepared.map_or_else(|| Stage::new(plan.allocation), |p| p.0);
         let stage = std::mem::replace(&mut self.work, next);
@@ -410,15 +395,10 @@ impl Generations {
             }
         }
         let mask = marks(k);
-        for (group, filter) in self.filters.iter().enumerate().rev() {
-            let base = group * LANES;
-            let words = &filter.0[filter.address(k)].0;
-            let valid = (filtered - base).min(LANES);
-            for lane in (0..valid).rev() {
-                if words[lane].load(Relaxed) & mask == mask {
-                    if let Some(t) = probe(&self.old[base + lane].1) {
-                        return Some(t);
-                    }
+        for (i, filter) in self.filters.iter().enumerate().rev() {
+            if filter.word(k).load(Relaxed) & mask == mask {
+                if let Some(t) = probe(&self.old[i].1) {
+                    return Some(t);
                 }
             }
         }
@@ -488,7 +468,7 @@ impl Generations {
                 .map(|f| size_of_val(&*f.0))
                 .sum::<usize>()
             + self.old.capacity() * size_of::<(usize, Stage)>()
-            + self.filters.capacity() * size_of::<GroupFilter>()
+            + self.filters.capacity() * size_of::<StageFilter>()
             + self.tail.as_ref().map_or(0, |t| t.bytes())
     }
     #[cfg(any(target_os = "linux", test))]
