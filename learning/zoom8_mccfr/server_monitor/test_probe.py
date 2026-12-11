@@ -89,6 +89,49 @@ class SampleTests(unittest.TestCase):
                          ('ips', 'cpu_pct', 'process_cpu_pct', 'mem_used_bytes')))
         self.assertNotIn('street_stats', result)
 
+    def test_dynamic_batch_growth_and_long_window(self):
+        self.event(dict(phase='restored', progress=400, runtime_batch=256))
+        self.assertEqual(256, self.sample()['runtime_batch'])
+        for i in range(1, 61):
+            self.mono += 5
+            self.now += 5
+            self.event(dict(phase='online_growth', progress=400+i, splits=2, seconds=.125))
+            self.event(dict(checkpointed=False, progress=400+i*100, active_workers=8, runtime_batch=4096))
+            result = self.sample()
+            if i < 60:
+                self.assertIsNone(result['ips_5m'])
+        self.assertEqual((4096, 20., 20., 460, 2, .125), tuple(result[k] for k in
+                         ('runtime_batch', 'ips', 'ips_5m', 'growth_iteration', 'growth_splits', 'growth_seconds')))
+
+    def test_latest_switches_to_new_formal_request_without_reusing_rate_or_batch(self):
+        self.probe = probe.Probe('latest', self.base, self.proc, ticks=100, page_size=4096)
+        def formal(name, started):
+            return dict(self.receipt, name=name, started=started,
+                        command=['/release/zoom8_mccfr', 'train-v7-timed', str(self.base/'runs'/name), '3000'])
+        self.json(self.logs/'job.launch.json', formal('job', 900.))
+        self.event(dict(progress=500, checkpointed=False, active_workers=4, runtime_batch=256))
+        sample = self.sample()
+        self.assertEqual(('job', 500, 256), (sample['run'], sample['iteration'], sample['runtime_batch']))
+        self.json(self.logs/'newer-benchmark.launch.json', dict(self.receipt, name='newer-benchmark', started=999.))
+        new = self.base/'runs'/'fresh'
+        new.mkdir()
+        self.json(new/'config.json', dict(seed=22))
+        self.json(self.logs/'fresh.launch.json', formal('fresh', 995.))
+        self.command(new)
+        self.log = self.logs/'fresh.jsonl'
+        self.event(dict(progress=16, checkpointed=False, active_workers=8, runtime_batch=65536))
+        sample = self.sample()
+        self.assertEqual(('fresh', 16, 22, 65536, None), tuple(sample[k] for k in
+                         ('run', 'iteration', 'seed', 'runtime_batch', 'ips')))
+
+    def test_stopped_shows_actual_progress_separately_from_checkpoint(self):
+        self.event(dict(checkpointed=False, progress=610, runtime_batch=65536))
+        self.event(dict(auto_capacity_stop='child_exit_-15', iteration=400))
+        self.json(self.logs/'job.launch.json', dict(self.receipt, phase='stopped', pid=None))
+        sample = self.sample()
+        self.assertEqual(('stopped', 610, 400, None), tuple(sample[k] for k in
+                         ('phase', 'iteration', 'checkpoint_iteration', 'workers')))
+
     def test_restore_supersedes_progress_from_previous_native_process(self):
         self.event(dict(progress=900, checkpointed=False, active_workers=8), when=989.)
         result = self.sample()

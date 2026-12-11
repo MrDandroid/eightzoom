@@ -39,6 +39,16 @@ class DisplayTests(unittest.TestCase):
         self.assertEqual(values["progress"], "—")
         self.assertIn("0.0", display_values({"phase": "training", "ips": 0})["speed"])
 
+    def test_wide_batch_sustained_rate_and_growth_are_separate(self):
+        sample = dict(phase='training', runtime_batch=65536, ips=1000, ips_5m=2000,
+                      growth_iteration=123456, growth_splits=2, growth_seconds=.125)
+        values = display_values(sample)
+        self.assertEqual("65,536", values["batch"])
+        self.assertIn("2,000", values["speed_5m"])
+        self.assertIn("123,456", values["growth"])
+        self.assertIn("0.125", values["growth"])
+        self.assertEqual("", display_values({})["growth"])
+
     def test_restore_is_optional_and_only_shown_during_recovery(self):
         sample = dict(phase="restoring", restore_bytes=1024**3, restore_total_bytes=4*1024**3)
         self.assertIn("25.0%", display_values(sample)["restore"])

@@ -10,7 +10,8 @@ import time
 
 LOG_BYTES = 32768
 META_BYTES = 65536
-FIELDS = ('iteration target seed workers max_workers elapsed_s ips cpu_pct process_cpu_pct '
+FIELDS = ('iteration target seed workers max_workers runtime_batch elapsed_s ips ips_5m '
+          'growth_iteration growth_seconds growth_splits cpu_pct process_cpu_pct '
           'rss_bytes mem_available_bytes mem_total_bytes mem_used_bytes disk_free_bytes '
           'disk_total_bytes disk_used_bytes checkpoint_iteration restore_bytes restore_total_bytes probe_rss_bytes').split()
 
@@ -91,13 +92,19 @@ class Probe:
     def __init__(self, name, base='/data/eightzoom-v7', proc='/proc', ticks=None, page_size=None):
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', name):
             raise ValueError('invalid run name')
-        self.name = name
-        self.run = Path(base) / 'runs' / name
-        self.logs = Path(base) / 'logs'
+        self.base = Path(base)
+        self.logs = self.base / 'logs'
         self.proc = Path(proc)
         self.ticks = ticks or os.sysconf('SC_CLK_TCK')
         self.page_size = page_size or os.sysconf('SC_PAGE_SIZE')
         self.json_cache = {}
+        self.follow_latest = name == 'latest'
+        self.discovery_stamp = None
+        self.select_run(name)
+
+    def select_run(self, name):
+        self.name = name
+        self.run = self.base / 'runs' / name
         self.root_stamp = None
         self.checkpoints = []
         self.identity = None
@@ -106,6 +113,36 @@ class Probe:
         self.log = LogTail()
         self.phase = 'unknown'
         self.iteration = self.workers = None
+        self.runtime_batch = None
+        self.growth = {}
+
+    def discover(self):
+        # Receipts are published by atomic rename. Appending to a training log
+        # does not change the directory stamp, so normal polls do not scan it.
+        try:
+            stamp = self.logs.stat().st_mtime_ns
+            if self.discovery_stamp == stamp:
+                return
+            newest = (0, '')
+            for p in self.logs.glob('*.launch.json'):
+                r = self.metadata(p)
+                name = r.get('name')
+                if (not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}', name)
+                        or p.name != name + '.launch.json'):
+                    continue
+                cmd = r.get('command')
+                if (not isinstance(cmd, list) or len(cmd) < 4 or not isinstance(cmd[-4], str)
+                        or Path(cmd[-4]).name != 'zoom8_mccfr'
+                        or cmd[-3:] != ['train-v7-timed', str(self.base/'runs'/name), str(r.get('target'))]):
+                    continue
+                when = r.get('updated', r.get('started'))
+                if isinstance(when, (int, float)):
+                    newest = max(newest, (when, name))
+            if newest[1] and newest[1] != self.name:
+                self.select_run(newest[1])
+            self.discovery_stamp = stamp
+        except OSError:
+            return
 
     def metadata(self, path):
         try:
@@ -229,6 +266,15 @@ class Probe:
     def observe(self, event):
         stage = event.get('phase')
         progress = number(event.get('progress'))
+        batch = number(event.get('runtime_batch'))
+        if batch:
+            self.runtime_batch = batch
+        if stage == 'online_growth' and progress is not None:
+            self.growth = dict(growth_iteration=progress, growth_seconds=event.get('seconds'),
+                               growth_splits=number(event.get('splits')))
+            self.iteration = progress
+            self.phase = 'training'
+            return
         if stage in ('checkpoint_stage', 'saving') and progress is not None:
             self.phase = 'training' if event.get('step') == 'finished' else 'saving'
             self.workers = None
@@ -243,7 +289,9 @@ class Probe:
         elif 'finished_at' in event or 'auto_capacity_stop' in event:
             self.phase = 'stopped'
             self.workers = None
-            self.iteration = number(event.get('finished_at', event.get('iteration')))
+            last = number(event.get('finished_at', event.get('iteration')))
+            if last is not None:
+                self.iteration = max(self.iteration or 0, last)
             self.rate_samples.clear()
             return
         else:
@@ -253,7 +301,10 @@ class Probe:
     def sample(self):
         begin = time.process_time()
         now, wall = time.monotonic(), time.time()
+        if self.follow_latest:
+            self.discover()
         sample = dict.fromkeys(FIELDS)
+        sample['run'] = self.name
         receipt = self.metadata(self.logs / (self.name + '.launch.json'))
         if receipt.get('name') != self.name:
             receipt = {}
@@ -269,6 +320,8 @@ class Probe:
             self.rate_samples.clear()
             self.log = LogTail()
             self.workers = self.iteration = None
+            self.runtime_batch = None
+            self.growth = {}
             self.phase = 'starting'
             self.identity = identity
             if child:
@@ -285,18 +338,23 @@ class Probe:
             sample.update(rss_bytes=child[2], elapsed_s=child[3])
             for event in self.log.rows(self.logs / (self.name + '.jsonl'), self.started):
                 self.observe(event)
-            sample.update(phase=self.phase, iteration=self.iteration, workers=self.workers)
+            sample.update(phase=self.phase, iteration=self.iteration, workers=self.workers, runtime_batch=self.runtime_batch)
+            sample.update(self.growth)
             if self.phase == 'restoring':
                 self.restore_position(sample, identity[0], latest)
             if self.phase == 'training' and self.iteration is not None:
                 if self.rate_samples and self.iteration < self.rate_samples[-1][1]:
                     self.rate_samples.clear()
                 self.rate_samples.append((now, self.iteration))
-                while len(self.rate_samples) > 1 and self.rate_samples[1][0] <= now - 30.:
+                while len(self.rate_samples) > 1 and self.rate_samples[1][0] <= now - 300.:
                     self.rate_samples.popleft()
-                start, first = self.rate_samples[0]
-                if now > start:
-                    sample['ips'] = (self.iteration - first) / (now - start)
+                oldest_t, oldest_i = self.rate_samples[0]
+                if now - oldest_t >= 300.:
+                    sample['ips_5m'] = (self.iteration - oldest_i) / (now - oldest_t)
+                short_t, short_i = next((p for p in reversed(self.rate_samples) if p[0] <= now - 30),
+                                        self.rate_samples[0])
+                if now > short_t:
+                    sample['ips'] = (self.iteration - short_i) / (now - short_t)
         else:
             phase = receipt.get('phase')
             if phase in ('starting', 'child_exited', 'growth_planned'):
@@ -305,7 +363,12 @@ class Probe:
                 phase = 'stopped'
             else:
                 phase = 'unknown'
-            sample.update(phase=phase, iteration=latest)
+            if phase == 'stopped' and receipt.get('phase') == 'stopped':
+                # A forced stop may leave progress newer than the last completed save.
+                started = receipt.get('started') or 0
+                for event in self.log.rows(self.logs / (self.name + '.jsonl'), started):
+                    self.observe(event)
+            sample.update(phase=phase, iteration=self.iteration if phase == 'stopped' and self.iteration is not None else latest)
         try:
             resident = int(read_small(self.proc / 'self' / 'statm', 256).split()[1])
             sample['probe_rss_bytes'] = resident * self.page_size

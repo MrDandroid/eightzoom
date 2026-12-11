@@ -70,6 +70,11 @@ def display_values(sample):
     if maximum is not None:
         worker_label += f" / {_count(maximum)}"
     checkpoint = number("checkpoint_iteration")
+    growth_iteration = number("growth_iteration")
+    growth_seconds = number("growth_seconds")
+    growth_label = ""
+    if growth_iteration is not None and growth_seconds is not None:
+        growth_label = f"最近观测到的扩容　{_count(growth_iteration)} 次时 · {growth_seconds:.3f} 秒"
     restore, total = number("restore_bytes"), number("restore_total_bytes")
     restore_label = ""
     if phase == "restoring" and restore is not None:
@@ -88,6 +93,9 @@ def display_values(sample):
         "bar": min(100, progress or 0),
         "elapsed": _duration(number("elapsed_s")),
         "speed": DASH if speed is None else f"{speed:,.1f} 次/秒",
+        "speed_5m": DASH if number("ips_5m") is None else f"{number('ips_5m'):,.1f} 次/秒",
+        "batch": _count(number("runtime_batch")), "seed": _count(number("seed")),
+        "growth": growth_label,
         "workers": worker_label, "cpu": percent("cpu_pct"),
         "process_cpu": percent("process_cpu_pct"), "rss": _bytes(number("rss_bytes")),
         "available": _bytes(number("mem_available_bytes")), "ram": _bytes(number("mem_total_bytes")),
@@ -221,14 +229,15 @@ class MonitorWindow:
         self.progress = ttk.Progressbar(card, style="Training.Horizontal.TProgressbar",
                                         maximum=100, mode="determinate")
         self.progress.pack(fill="x", pady=(self.px(4), self.px(14)))
-        columns = tk.Frame(card, bg=WHITE)
-        columns.pack(fill="x")
-        for i, (title, key) in enumerate((
-                ("本次进程用时（含恢复）", "elapsed"), ("近期速度（近 30 秒）", "speed"),
-                ("工作线程 / 上限", "workers"))):
-            column = self._column(columns, i)
-            self._label(column, title, color=MUTED).pack(anchor="w")
-            self._label(column, key=key, size=15, bold=True).pack(anchor="w")
+        for row in (
+                (("本次进程用时（含恢复）", "elapsed"), ("近 30 秒速度", "speed"), ("近 5 分钟速度", "speed_5m")),
+                (("每批迭代次数", "batch"), ("工作线程 / 上限", "workers"), ("训练种子", "seed"))):
+            columns = tk.Frame(card, bg=WHITE)
+            columns.pack(fill="x", pady=(0, self.px(4)))
+            for i, (title, key) in enumerate(row):
+                column = self._column(columns, i)
+                self._label(column, title, color=MUTED).pack(anchor="w")
+                self._label(column, key=key, size=15, bold=True).pack(anchor="w")
         self.details = self._label(card, color=MUTED, size=9)
 
     def _column(self, parent, index):
@@ -284,7 +293,7 @@ class MonitorWindow:
             label.configure(text=values[key])
         self.timestamp.configure(text="上次更新（北京时间）  " + values["updated"])
         self.progress.configure(value=values["bar"])
-        details = "     ·     ".join(filter(None, (values["checkpoint"], values["restore"])))
+        details = "     ·     ".join(filter(None, (values["checkpoint"], values["restore"], values["growth"])))
         if details:
             self.details.configure(text=details)
             self.details.pack(anchor="w", pady=(self.px(9), 0))
