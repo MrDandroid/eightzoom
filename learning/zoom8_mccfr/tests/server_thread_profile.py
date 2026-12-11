@@ -120,6 +120,19 @@ class Profile(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.settings({}, run, 224, 8, parallel=True, ledger="false")
 
+    def test_paced_profile_is_explicit_and_requires_an_online_aware_release(self):
+        inherited = {'ZOOM8_PACED_GROWTH': '1'}
+        self.assertEqual(mod.settings(inherited, Path('x'), 112, 8,
+                                     online_growth=True)['ZOOM8_PACED_GROWTH'], '0')
+        self.assertEqual(mod.settings({}, Path('x'), 112, 8, online_growth=True,
+                                     paced_growth=True)['ZOOM8_PACED_GROWTH'], '1')
+        with self.assertRaises(ValueError):
+            mod.settings({}, Path('x'), 112, 8, paced_growth=True)
+        features = {'v7_supervised_growth': True, 'v7_online_growth': True}
+        with self.assertRaises(RuntimeError):
+            mod.check_capabilities(features, True, True)
+        mod.check_capabilities(dict(features, v7_paced_growth=True), True, True)
+
     def test_online_profile_owns_runtime_geometry_and_requires_native_support(self):
         from auto_capacity import GEOMETRY
         old = dict(zip(GEOMETRY, ['3', '4', '8']))

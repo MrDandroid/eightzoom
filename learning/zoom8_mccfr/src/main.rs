@@ -864,6 +864,18 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
     let runtime = if online { runtime.online_geometry(pinned.as_ref().map(|p| &p.1)).unwrap() } else { runtime };
     #[cfg(all(test, feature = "online-qa"))]
     let runtime = online_growth_qa::matched_geometry(&config, run, runtime);
+    let paced = match std::env::var("ZOOM8_PACED_GROWTH").as_deref() {
+        Ok("1") => { assert!(online, "paced growth requires the online V7 index"); true }
+        Ok("0") | Err(std::env::VarError::NotPresent) => false,
+        _ => panic!("ZOOM8_PACED_GROWTH must be 0 or 1"),
+    };
+    // Storage lookahead must not change the dispatch size (or the averaging
+    // schedule). Compute the old physical index limit without allocating it.
+    let batch_index = paced.then(|| Store::initial_online_index_capacity(runtime.max_infosets));
+    let runtime = if paced {
+        runtime.reserve_online_index(run, committed.as_ref().map(|(_, p)| p.as_path()),
+            pinned.as_ref().map(|(_, m)| m), config.batch_size).unwrap()
+    } else { runtime };
     let start = committed.as_ref().map_or(0, |(iteration, _)| *iteration);
     assert!(target > start, "target must advance past existing checkpoint");
     if let Some((_,m)) = &pinned {
@@ -938,11 +950,13 @@ fn train_backend(config_path: &Path, run: &Path, target: u64, seconds: Option<u6
         }
         store
     };
+    let mut store = store;
+    if paced { store.enable_paced_growth(); }
     let mut trainer = Trainer::with_store(config.game.clone(), config.sizing.clone(), config.schedule.native(), &tables, store, config.seed);
     trainer.atomic_regret_updates=versioned;
     trainer.guard_average_count=versioned;
     trainer.index_guard_pct = runtime.index_guard_pct;
-    let row_limit = trainer.store.index_capacity() * trainer.index_guard_pct / 100;
+    let row_limit = batch_index.unwrap_or_else(|| trainer.store.index_capacity()) * trainer.index_guard_pct / 100;
     let slot_limit = trainer.store.capacity() as u64 * 4 / 5;
     trainer.batch_size = resident_batch(config.batch_size, runtime.threads,
         long_v7 && tables.cpu_budget.is_none() && runtime.packed,
@@ -1631,7 +1645,8 @@ fn main() {
                 "serial_index_guard_max_pct":SERIAL_INDEX_GUARD_MAX_PCT,"algorithm_unchanged":true,
                 "v6_preflop_fill":PREFLOP_FILL,"v6_horizon_extension":true,
                 "v7_full_betting_history":true,"v7_horizon_extension":true,"v7_supervised_growth":true,
-                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_online_growth":true,"v7_disk_resume":true,
+                "v7_storage_layout":"v7-lossless-packed","v7_capacity_checkpoint":true,"v7_online_growth":true,
+                "v7_paced_growth":true,"v7_disk_resume":true,
                 "windows_batch_process_cpu_budget":cfg!(windows),
                 "mixed_depth_format":mixed::FORMAT,"mixed_depth_formats":[mixed::FORMAT,mixed::FORMAT_V2,mixed::FORMAT_V3,mixed::FORMAT_V4,mixed::FORMAT_V5,mixed::FORMAT_V6,mixed::FORMAT_V7],
                 "fixed_depth_formats":[mixed::FORMAT_FIXED200]}));

@@ -295,12 +295,27 @@ impl Store {
         Self::packed(capacity, max_infosets, true)
     }
 
-    fn packed(capacity: usize, max_infosets: usize, online: bool) -> Self {
-        let table = (max_infosets
+    fn packed_table_size(max_infosets: usize) -> usize {
+        (max_infosets
             .checked_mul(10)
             .expect("index capacity overflow")
             / 7)
-        .max(16);
+        .max(16)
+    }
+
+    pub fn initial_online_index_capacity(max_infosets: usize) -> usize {
+        PackedIndex::initial_online_capacity(Self::packed_table_size(max_infosets))
+    }
+
+    pub fn enable_paced_growth(&mut self) {
+        match &mut self.0 {
+            Backend::Packed(s) if s.index.is_online() => s.index.enable_paced_growth(),
+            _ => panic!("paced growth requires the online packed index"),
+        }
+    }
+
+    fn packed(capacity: usize, max_infosets: usize, online: bool) -> Self {
+        let table = Self::packed_table_size(max_infosets);
         assert!(capacity as u64 <= 1u64 << 46);
         Self(Backend::Packed(PackedStore {
             index: if online { PackedIndex::new_online(table) } else { PackedIndex::new(table) },

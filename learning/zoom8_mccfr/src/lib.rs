@@ -7,6 +7,7 @@ pub mod eval;
 pub mod game;
 mod packed_arena;
 mod packed_index;
+pub mod index_reserve;
 pub mod store;
 pub mod street_stats;
 pub mod trainer;

@@ -3,6 +3,11 @@ use super::{BatchCapacity, RuntimeStore};
 use serde_json::Value;
 use std::io;
 
+// Keep the 64 GiB floor for all existing Linux online runs, including older
+// builds without server-ram64. Windows uses the desktop trainer's 4 GiB floor.
+#[cfg(windows)]
+pub(super) const RAM_FLOOR: u64 = zoom8_mccfr::AVAILABLE_RAM_FLOOR_BYTES;
+#[cfg(not(windows))]
 pub(super) const RAM_FLOOR: u64 = 64 << 30;
 const MAX_CELLS: u64 = 1 << 46;
 
@@ -90,6 +95,48 @@ impl RuntimeStore {
 }
 
 impl RuntimeStore {
+    pub(super) fn reserve_online_index(
+        &self,
+        run: &std::path::Path,
+        checkpoint: Option<&std::path::Path>,
+        marker: Option<&Value>,
+        configured_batch: u64,
+    ) -> io::Result<Self> {
+        let (used, batch_rows, batch_slots) = if let Some(marker) = marker {
+            let guard: BatchCapacity = serde_json::from_value(marker["capacity_guard"].clone())?;
+            (guard.slots, guard.max_batch_new_rows, guard.max_batch_new_slots)
+        } else {
+            (0, 0, 0)
+        };
+        let mut sidecar_bytes: u64 = 0;
+        if let Some(dir) = checkpoint {
+            for name in [super::FILL_FILE, super::STREET_FILE] {
+                match std::fs::metadata(dir.join(name)) {
+                    Ok(m) => sidecar_bytes = sidecar_bytes.saturating_add(m.len()),
+                    Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                    Err(e) => return Err(e),
+                }
+            }
+        }
+        let (available, _) = super::disk_live::resources(run)?;
+        let base = super::Store::initial_online_index_capacity(self.max_infosets) as u64;
+        let wanted = zoom8_mccfr::index_reserve::initial_index_slots(
+            base, used, sidecar_bytes, available, RAM_FLOOR,
+            working_reserve(batch_rows.max(configured_batch), batch_slots.max(configured_batch)),
+        );
+        let mut reserved = *self;
+        if wanted > base {
+            reserved.max_infosets = usize::try_from(wanted * 7 / 10).map_err(io::Error::other)?;
+            reserved.index_gb = (wanted * 16) as f64 / 1e9;
+            reserved.budget_gb = reserved.index_gb + reserved.arena_gb;
+        }
+        println!("{}", serde_json::json!({"phase":"index_reservation",
+            "available_bytes":available, "ram_floor_bytes":RAM_FLOOR,
+            "baseline_slots":base,
+            "physical_slots":super::Store::initial_online_index_capacity(reserved.max_infosets)}));
+        Ok(reserved)
+    }
+
     pub(super) fn load_online(
         &self,
         run: &std::path::Path,

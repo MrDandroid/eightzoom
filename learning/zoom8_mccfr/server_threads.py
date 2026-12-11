@@ -22,7 +22,7 @@ def cpu_ids(n, single_socket=False):
 
 
 def settings(original, run, workers, pre, parallel=False, ledger=False, adaptive=False, combine=False,
-             online_growth=False):
+             online_growth=False, paced_growth=False):
     cpu_ids(workers)
     if not isinstance(adaptive, bool) or (adaptive and workers != 224):
         raise ValueError("automatic socket comparison requires the full host")
@@ -32,10 +32,13 @@ def settings(original, run, workers, pre, parallel=False, ledger=False, adaptive
         raise ValueError("ledger option must be boolean")
     if not isinstance(online_growth, bool):
         raise ValueError("online growth option must be boolean")
+    if not isinstance(paced_growth, bool) or (paced_growth and not online_growth):
+        raise ValueError("paced growth requires an online index")
     if not 0 <= pre <= 32:
         raise ValueError("invalid preparation pool")
     env = dict(original, ZOOM8_THREADS=str(workers), RAYON_NUM_THREADS=str(workers),
                 ZOOM8_ONLINE_GROWTH='1' if online_growth else '0',
+                ZOOM8_PACED_GROWTH='1' if paced_growth else '0',
                 ZOOM8_COMBINE_CLAIMS='1' if combine else '0',
                 ZOOM8_AUTO_SOCKET='1' if adaptive else '0',
                 ZOOM8_PARALLEL_LEDGER='1' if ledger else '0',
@@ -48,11 +51,13 @@ def settings(original, run, workers, pre, parallel=False, ledger=False, adaptive
     return env
 
 
-def check_capabilities(features, online_growth):
+def check_capabilities(features, online_growth, paced_growth=False):
     if features.get('v7_supervised_growth') is not True:
         raise RuntimeError('release lacks supervised capacity growth support')
     if online_growth and features.get('v7_online_growth') is not True:
         raise RuntimeError('release lacks online capacity growth support')
+    if paced_growth and features.get('v7_paced_growth') is not True:
+        raise RuntimeError('release lacks paced online growth support')
 
 
 def fresh_path(base, name):
@@ -140,6 +145,7 @@ def main():
     cpus = cpu_ids(count, single_socket)
     adaptive = profile.get('auto_socket', False)
     online_growth = profile.get('online_growth', False)
+    paced_growth = profile.get('paced_growth', False)
     if adaptive and not profile['pin']:
         raise ValueError("automatic socket comparison needs pinned workers")
     if not set(cpus).issubset(os.sched_getaffinity(0)):
@@ -164,7 +170,8 @@ def main():
         run = fresh_path(base, name)
     env = settings((prior or info)['environment'], run, count, profile['preparation_threads'],
                    parallel=profile.get('parallel_claims', False), ledger=profile.get('parallel_ledger', False),
-                   adaptive=adaptive, combine=profile.get('combine_claims', False), online_growth=online_growth)
+                   adaptive=adaptive, combine=profile.get('combine_claims', False),
+                   online_growth=online_growth, paced_growth=paced_growth)
     env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
     if (env.get('ZOOM8_NUMA_INTERLEAVE') != '1' or env.get('ZOOM8_CHECKPOINT_ZSTD') != '1'
             or env.get('ZOOM8_INDEX_GUARD_PCT') != '65' or info['ram_guard_gib'] != 64
@@ -173,7 +180,7 @@ def main():
     cmd = ['/usr/bin/taskset', '-c', ','.join(map(str, cpus)), str(binary),
            'train-v7-timed', str(run), str(target)]
     data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'], 'target': target,
-            'online_growth': online_growth,
+            'online_growth': online_growth, 'paced_growth': paced_growth,
             'combine_claims': env['ZOOM8_COMBINE_CLAIMS']=='1',
             'auto_socket': adaptive, 'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
             'parallel_ledger': env['ZOOM8_PARALLEL_LEDGER'] == '1',
@@ -197,7 +204,7 @@ def main():
         # Probe the selected binary before writing any launch state. Older builds
         # must not be accidentally published as the new production release.
         features = json.loads(subprocess.check_output([str(binary), 'capabilities']))
-        check_capabilities(features, online_growth)
+        check_capabilities(features, online_growth, paced_growth)
         if prior:
             config_sha = prior['config_sha256']
         else:

@@ -3,6 +3,9 @@ use super::*;
 use serde_json::Value;
 use zoom8_mccfr::online_growth_digest as digest;
 
+#[path = "local_performance.rs"]
+mod local_performance;
+
 const ORIGIN: u64 = 334_633_792;
 const THREADS: usize = 224;
 const WINDOW: u64 = 65_536;
@@ -142,6 +145,12 @@ fn policy(trainer: &Trainer<'_, Tables>, checkpoint: &Path) -> Value {
 
 pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &Path, start: u64,
                   runtime: RuntimeStore, committed: Option<&(u64,PathBuf)>) -> bool {
+    if std::env::var_os("ZOOM8_LOCAL_AB_DIR").is_some() {
+        assert_eq!(start, 0);
+        assert!(committed.is_none());
+        local_performance::measure(trainer, cfg, run, runtime);
+        return true;
+    }
     let Ok(case) = std::env::var("ZOOM8_QA_CASE") else { return false };
     assert_eq!(checked_directory(&case), fs::canonicalize(run).unwrap());
     assert_eq!(runtime.threads, THREADS);

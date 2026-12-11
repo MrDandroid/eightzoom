@@ -2,6 +2,142 @@ use super::PackedIndex;
 use blueprint::store::Slot;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[test]
+fn steadier_splits_across_multiple_generations_preserve_every_row() {
+    let width = 1024;
+    let batch = 32;
+    let rows = 64 * width;
+    let mut counts = Vec::new();
+    for paced in [false, true] {
+        let mut ix = PackedIndex::with_leaf_limit(16 * width, width);
+        if paced {
+            ix.enable_paced_growth();
+        }
+        let mut splits = Vec::new();
+        for start in (0..rows).step_by(batch) {
+            let min_capacity = (start + 2 * batch) * 100 / 65;
+            let plan = ix.growth_plan_covering(batch, min_capacity);
+            splits.push(plan.splits);
+            if plan.splits > 0 {
+                ix.grow_online(&plan).unwrap();
+            }
+            for i in start..start + batch {
+                let (k, row) = record(i);
+                assert_eq!(
+                    ix.get_or_insert_matching(k, |s| s == row, || Some(row)),
+                    Some(row)
+                );
+            }
+        }
+        assert!(ix.capacity() >= 100 * width);
+        assert_eq!(
+            (0..ix.table_len()).filter_map(|i| ix.entry_at(i)).count(),
+            rows
+        );
+        for i in 0..rows {
+            let (k, row) = record(i);
+            assert_eq!(ix.find_matching(k, |s| s == row), Some(row));
+        }
+        counts.push(
+            splits
+                .windows(4)
+                .map(|w| w.iter().sum::<usize>())
+                .max()
+                .unwrap(),
+        );
+    }
+    assert_eq!(
+        counts[1], 1,
+        "spread out steady arrivals after every generation"
+    );
+    assert!(
+        counts[0] > counts[1],
+        "the released schedule must reproduce a burst"
+    );
+}
+
+#[test]
+fn paced_growth_spaces_soft_splits_by_distinct_new_rows() {
+    let width = 512;
+    let mut ix = PackedIndex::with_leaf_limit(16 * width, width);
+    ix.enable_paced_growth();
+    let put = |ix: &PackedIndex, i| {
+        let (key, row) = record(i);
+        assert_eq!(
+            ix.get_or_insert_matching(key, |s| s == row, || Some(row)),
+            Some(row)
+        );
+    };
+    let warmed = 3520;
+    for i in 0..warmed {
+        put(&ix, i);
+    }
+    let first = ix.growth_plan(16);
+    assert_eq!(
+        first.splits, 1,
+        "begin before a wave of equal-age leaves reaches 55%"
+    );
+    ix.grow_online(&first).unwrap();
+    for i in 0..warmed {
+        put(&ix, i);
+    }
+    assert_eq!(
+        ix.growth_plan(16).splits,
+        0,
+        "repeated reads must not spend a split"
+    );
+    for i in warmed..warmed + width / 4 - 1 {
+        put(&ix, i);
+    }
+    assert_eq!(
+        ix.growth_plan(16).splits,
+        0,
+        "no adjacent soft split without enough new rows"
+    );
+    put(&ix, warmed + width / 4 - 1);
+    assert_eq!(ix.growth_plan(16).splits, 1);
+    let next = ix.growth_plan(16);
+    ix.grow_online(&next).unwrap();
+    // Required global admission can still act during cooldown.
+    let cap = ix.capacity();
+    assert!(ix.growth_plan_covering(1, cap + width).splits > 0);
+    for i in 0..warmed + width / 4 {
+        let (k, s) = record(i);
+        assert_eq!(ix.find_matching(k, |x| x == s), Some(s));
+    }
+}
+
+#[test]
+fn paced_growth_services_a_locally_pressured_leaf_even_during_cooldown() {
+    let width = 512;
+    let mut ix = PackedIndex::with_leaf_limit(16 * width, width);
+    ix.enable_paced_growth();
+    let put = |ix: &PackedIndex, i| {
+        let (k, s) = record(i);
+        assert_eq!(
+            ix.get_or_insert_matching(k, |v| v == s, || Some(s)),
+            Some(s)
+        );
+    };
+    // 68% on each original leaf. One soft split cannot split both 8 and 9.
+    for i in 0..5570 {
+        put(&ix, i);
+    }
+    let first = ix.growth_plan(16);
+    assert_eq!(first.splits, 1);
+    ix.grow_online(&first).unwrap();
+    assert_eq!(ix.growth_plan(16).splits, 0);
+    for prefix in [8, 9] {
+        for i in (100_000..)
+            .filter(|&i| record(i).0 >> 60 == prefix)
+            .take(16)
+        {
+            put(&ix, i);
+        }
+    }
+    assert_eq!(ix.growth_plan(16).splits, 1);
+}
+
 fn record(i: usize) -> (u64, Slot) {
     let key = (i as u64).wrapping_mul(0x9e3779b97f4a7c15) | 1;
     (

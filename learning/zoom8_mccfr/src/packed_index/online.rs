@@ -143,6 +143,9 @@ pub(crate) struct Online {
     shards: Vec<Box<Shard>>,
     spill: Spill,
     epoch: u64,
+    // Absolute distinct row count at which one elective split may run.
+    // None preserves the released planner. Only joined migrations advance it.
+    next_soft_split_at: Option<usize>,
 }
 
 #[derive(Clone, Debug)]
@@ -219,11 +222,15 @@ impl OnlineIndexPlan {
 }
 
 impl Online {
-    fn new(capacity: usize, max_width: usize) -> Self {
+    fn dimensions(capacity: usize, max_width: usize) -> (usize, usize) {
         assert!(capacity > 0);
         let roots = capacity.div_ceil(max_width).next_power_of_two();
+        (roots, capacity.div_ceil(roots))
+    }
+
+    fn new(capacity: usize, max_width: usize) -> Self {
+        let (roots, width) = Self::dimensions(capacity, max_width);
         let root_bits = roots.ilog2();
-        let width = capacity.div_ceil(roots);
         let shards = (0..roots)
             .map(|i| {
                 let prefix = ((i as u128) << (64 - root_bits)) as u64;
@@ -237,6 +244,7 @@ impl Online {
             shards,
             spill: Spill::default(),
             epoch: 0,
+            next_soft_split_at: None,
         }
     }
 
@@ -310,6 +318,9 @@ impl Online {
     }
 
     fn growth_plan(&self, next_rows: usize, min_capacity: usize) -> OnlineIndexPlan {
+        if let Some(next_split_at) = self.next_soft_split_at {
+            return self.paced_growth_plan(next_rows, min_capacity, next_split_at);
+        }
         // In a mature table this caps permanent growth per boundary to
         // approximately twice a batch of rows, with one leaf granularity.
         // Starting near 55--62% leaves space for uneven arrivals; the largest
@@ -338,6 +349,15 @@ impl Online {
             }
         }
         let wanted = hot.max(projected).min(max);
+        self.ranked_plan(candidates, wanted, projected > 0)
+    }
+
+    fn ranked_plan(
+        &self,
+        mut candidates: Vec<(bool, usize, usize)>,
+        wanted: usize,
+        allow_empty: bool,
+    ) -> OnlineIndexPlan {
         let key = |a: &(bool, usize, usize), b: &(bool, usize, usize)| {
             b.0.cmp(&a.0).then(b.1.cmp(&a.1)).then(a.2.cmp(&b.2))
         };
@@ -346,7 +366,62 @@ impl Online {
             candidates.truncate(wanted);
         }
         candidates.sort_unstable_by(key);
-        self.plan(candidates.into_iter().map(|(_, _, i)| i), projected > 0)
+        self.plan(candidates.into_iter().map(|(_, _, i)| i), allow_empty)
+    }
+
+    /// Start migrations early and spread them over arriving unique rows. With
+    /// equally busy leaves, starting at 40% and splitting one for every 25%
+    /// of a leaf of new rows services a whole generation by about 65% load.
+    /// Do not bank idle credits: a read-only interval must never cause a burst.
+    fn paced_growth_plan(
+        &self,
+        next_rows: usize,
+        min_capacity: usize,
+        next_split_at: usize,
+    ) -> OnlineIndexPlan {
+        let projected = min_capacity
+            .saturating_sub(self.capacity())
+            .div_ceil(self.width);
+        let early = self.width.saturating_mul(40).div_ceil(100);
+        let urgent = self.width.saturating_mul(70).div_ceil(100);
+        let mut total = 0usize;
+        let mut busiest = None;
+        let mut busiest_rows = 0;
+        let mut urgent_count = 0;
+        let mut required = Vec::new();
+        for (i, shard) in self.shards.iter().enumerate() {
+            let rows = shard.rows.load(Relaxed);
+            total += rows;
+            if shard.index.route_bits >= 63 {
+                continue;
+            }
+            if rows >= early && rows > busiest_rows {
+                busiest = Some(i);
+                busiest_rows = rows;
+            }
+            if rows >= urgent || projected > 0 {
+                urgent_count += usize::from(rows >= urgent);
+                required.push((rows >= urgent, rows, i));
+            }
+        }
+        if !required.is_empty() {
+            // Retain the ordinary per-plan and physical peak limits. Heavy
+            // skew and required admission can bypass the elective cooldown.
+            let limit = next_rows
+                .saturating_mul(2)
+                .div_ceil(self.width)
+                .max(projected)
+                .clamp(1, MAX_SPLITS_PER_PLAN);
+            return self.ranked_plan(
+                required,
+                urgent_count.max(projected).min(limit),
+                projected > 0,
+            );
+        }
+        self.plan(
+            busiest.filter(|_| total >= next_split_at).into_iter(),
+            false,
+        )
     }
 
     fn split(&mut self, id: usize) {
@@ -449,6 +524,10 @@ impl Online {
             );
         }
         self.epoch += 1;
+        if self.next_soft_split_at.is_some() {
+            let total: usize = self.shards.iter().map(|s| s.rows.load(Relaxed)).sum();
+            self.next_soft_split_at = Some(total.saturating_add(self.width.div_ceil(4)));
+        }
         Ok(())
     }
 }
@@ -459,6 +538,16 @@ impl PackedIndex {
     }
     pub(crate) fn new_online(capacity: usize) -> Self {
         Self::Online(Box::new(Online::new(capacity, MAX_LEAF_SLOTS)))
+    }
+    pub(crate) fn initial_online_capacity(table: usize) -> usize {
+        let (roots, width) = Online::dimensions(table, MAX_LEAF_SLOTS);
+        roots * width
+    }
+    pub(crate) fn enable_paced_growth(&mut self) {
+        let Self::Online(t) = self else {
+            panic!("online index required");
+        };
+        t.next_soft_split_at.get_or_insert(0);
     }
     #[cfg(test)]
     pub(super) fn with_leaf_limit(capacity: usize, leaf_slots: usize) -> Self {
