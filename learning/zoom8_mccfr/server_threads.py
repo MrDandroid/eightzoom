@@ -166,6 +166,10 @@ def main():
                    parallel=profile.get('parallel_claims', False), ledger=profile.get('parallel_ledger', False),
                    adaptive=adaptive, combine=profile.get('combine_claims', False), online_growth=online_growth)
     env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
+    host_sized = profile.get('host_sized_index', False)
+    if not isinstance(host_sized, bool) or (host_sized and not online_growth):
+        raise ValueError('host-sized fresh index requires online growth')
+    env['ZOOM8_HOST_SIZED_INDEX'] = '1' if host_sized else '0'
     if (env.get('ZOOM8_NUMA_INTERLEAVE') != '1' or env.get('ZOOM8_CHECKPOINT_ZSTD') != '1'
             or env.get('ZOOM8_INDEX_GUARD_PCT') != '65' or info['ram_guard_gib'] != 64
             or info['disk_floor_gib'] != 50 or info['checkpoint_seconds'] != 21600):
@@ -175,7 +179,7 @@ def main():
     data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'], 'target': target,
             'online_growth': online_growth,
             'combine_claims': env['ZOOM8_COMBINE_CLAIMS']=='1',
-            'auto_socket': adaptive, 'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
+            'auto_socket': adaptive, 'host_sized_index': host_sized, 'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
             'parallel_ledger': env['ZOOM8_PARALLEL_LEDGER'] == '1',
             'parallel_claims': env['ZOOM8_FAST_CLAIMS'] == '1', 'started': False}
     if not (args.resume or args.start):
@@ -197,6 +201,8 @@ def main():
         # Probe the selected binary before writing any launch state. Older builds
         # must not be accidentally published as the new production release.
         features = json.loads(subprocess.check_output([str(binary), 'capabilities']))
+        if host_sized and features.get('v7_host_sized_index') is not True:
+            raise RuntimeError('release lacks host-sized index preparation')
         check_capabilities(features, online_growth)
         if prior:
             config_sha = prior['config_sha256']
