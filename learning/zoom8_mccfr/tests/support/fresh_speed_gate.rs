@@ -1,6 +1,10 @@
 //! Fresh, fixed-workload throughput gate. Only present in the opt-in native test executable.
 use super::*;
 
+#[cfg(target_os = "linux")]
+#[path = "split_pool_profile.rs"]
+mod split_pool_profile;
+
 pub(super) fn requested() -> bool { std::env::var_os("ZOOM8_SPEED_GATE_DIR").is_some() }
 
 fn directory() -> PathBuf {
@@ -36,6 +40,12 @@ pub(super) fn measure(trainer: &mut Trainer<'_, Tables>, config: &Config, run: &
     let initial = (trainer.store.index_capacity(), trainer.store.capacity());
     let warmup = timed(trainer, &mut cp, 0, warm, "warm");
     assert_eq!(warmup["batches"], warm / batch);
+    #[cfg(target_os = "linux")]
+    if std::env::var("ZOOM8_POOL_SPLIT_PROFILE").as_deref() == Ok("1") {
+        assert!(!normal && runtime.threads == 224 && trainer.store.is_online());
+        split_pool_profile::run(trainer, run);
+        return;
+    }
     let cap = trainer.store.index_capacity();
     let window = timed(trainer, &mut cp, warm, count, if normal { "normal" } else { "growth" });
     assert_eq!(window["batches"], count / batch);
