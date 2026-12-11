@@ -103,6 +103,14 @@ class SampleTests(unittest.TestCase):
         self.assertEqual((4096, 20., 20., 460, 2, .125), tuple(result[k] for k in
                          ('runtime_batch', 'ips', 'ips_5m', 'growth_iteration', 'growth_splits', 'growth_seconds')))
 
+    def test_sealed_growth_reports_joined_wait(self):
+        self.event(dict(phase='online_growth', progress=701, splits=0, generations=1,
+                        seconds=.004, joined_growth_seconds=.018, prep_seconds=1.5))
+        snap = self.sample()
+        self.assertEqual((701, 0, 1, .018),
+                         tuple(snap[k] for k in ('growth_iteration', 'growth_splits',
+                                                 'growth_generations', 'growth_seconds')))
+
     def test_latest_switches_to_new_formal_request_without_reusing_rate_or_batch(self):
         self.probe = probe.Probe('latest', self.base, self.proc, ticks=100, page_size=4096)
         def formal(name, started):

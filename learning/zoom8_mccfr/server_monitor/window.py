@@ -75,6 +75,8 @@ def display_values(sample):
     growth_label = ""
     if growth_iteration is not None and growth_seconds is not None:
         growth_label = f"最近观测到的扩容　{_count(growth_iteration)} 次时 · {growth_seconds:.3f} 秒"
+        if number("growth_generations"):
+            growth_label += f" · 新增 {_count(number('growth_generations'))} 段"
     restore, total = number("restore_bytes"), number("restore_total_bytes")
     restore_label = ""
     if phase == "restoring" and restore is not None:

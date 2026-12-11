@@ -48,6 +48,7 @@ class DisplayTests(unittest.TestCase):
         self.assertIn("123,456", values["growth"])
         self.assertIn("0.125", values["growth"])
         self.assertEqual("", display_values({})["growth"])
+        self.assertIn("新增 1 段", display_values(dict(sample, growth_generations=1))["growth"])
 
     def test_restore_is_optional_and_only_shown_during_recovery(self):
         sample = dict(phase="restoring", restore_bytes=1024**3, restore_total_bytes=4*1024**3)

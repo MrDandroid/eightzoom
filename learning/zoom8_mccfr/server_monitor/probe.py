@@ -11,7 +11,7 @@ import time
 LOG_BYTES = 32768
 META_BYTES = 65536
 FIELDS = ('iteration target seed workers max_workers runtime_batch elapsed_s ips ips_5m '
-          'growth_iteration growth_seconds growth_splits cpu_pct process_cpu_pct '
+          'growth_iteration growth_seconds growth_splits growth_generations cpu_pct process_cpu_pct '
           'rss_bytes mem_available_bytes mem_total_bytes mem_used_bytes disk_free_bytes '
           'disk_total_bytes disk_used_bytes checkpoint_iteration restore_bytes restore_total_bytes probe_rss_bytes').split()
 
@@ -270,8 +270,10 @@ class Probe:
         if batch:
             self.runtime_batch = batch
         if stage == 'online_growth' and progress is not None:
-            self.growth = dict(growth_iteration=progress, growth_seconds=event.get('seconds'),
-                               growth_splits=number(event.get('splits')))
+            self.growth = dict(growth_iteration=progress,
+                               growth_seconds=event.get('joined_growth_seconds', event.get('seconds')),
+                               growth_splits=number(event.get('splits')),
+                               growth_generations=number(event.get('generations')))
             self.iteration = progress
             self.phase = 'training'
             return
