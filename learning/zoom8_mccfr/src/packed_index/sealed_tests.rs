@@ -77,3 +77,59 @@ fn sealed_generations_preserve_offsets_aliases_spill_and_updates() {
         assert_eq!(restored.find_matching(k, |v| v.offset == s.offset), Some(s));
     }
 }
+
+#[test]
+fn constrained_peak_switches_once_to_exact_growable_tail() {
+    let mut ix = PackedIndex::new_sealed(65_536);
+    let mut all = Vec::new();
+    let mut rows = 0;
+    for batch in 0..12 {
+        if batch == 1 || batch >= 3 {
+            let mut p = ix.full_plan_for_key(1, || rows);
+            if batch == 1 {
+                assert_eq!(p.generations, 1);
+                assert!(p.peak_bytes > 900_000);
+                p = p.within_peak(240_000);
+                assert_eq!(p.generations, 1);
+                assert!(p.added_capacity >= 16 && p.added_capacity < 65_536);
+                assert!(p.peak_bytes <= 240_000);
+            } else {
+                assert_eq!(p.generations, 0);
+                assert_eq!(p.splits, 1);
+            }
+            let was = ix.capacity();
+            ix.grow_online(&p).unwrap();
+            assert_eq!(ix.capacity(), was + p.added_capacity);
+        }
+        let operations: Vec<_> = (0..512)
+            .map(|i| {
+                let j = batch * 512 + i;
+                let key = (j / 2) as u64 * 2 + 1;
+                (
+                    key,
+                    Slot {
+                        offset: (((j % 2) as u64) << 46) | j as u64,
+                        n_actions: if j % 6 == 0 { 13 } else { 2 },
+                        with_avg: false,
+                    },
+                )
+            })
+            .collect();
+        (0..operations.len() * 8).into_par_iter().for_each(|n| {
+            let (k, s) = operations[n % operations.len()];
+            assert_eq!(
+                ix.get_or_insert_matching(k, |v| v.offset == s.offset, || Some(s)),
+                Some(s)
+            );
+        });
+        rows += operations.len();
+        all.extend(operations);
+        for &(k, s) in &all {
+            assert_eq!(ix.find_matching(k, |v| v.offset == s.offset), Some(s))
+        }
+    }
+    let mut result: Vec<_> = (0..ix.table_len()).filter_map(|i| ix.entry_at(i)).collect();
+    result.sort_by_key(|x| (x.0, x.1.offset));
+    all.sort_by_key(|x| (x.0, x.1.offset));
+    assert_eq!(result, all);
+}

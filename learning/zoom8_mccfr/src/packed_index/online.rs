@@ -406,6 +406,34 @@ impl Online {
         }
     }
 
+    #[inline]
+    fn find(&self, key:u64, accept:&impl Fn(Slot)->bool) -> Option<Slot> {
+        self.shards[self.route(key)].index.find_bounded(key,accept,self.width.min(MAX_PROBES))
+            .or_else(||self.spill.find(key,accept))
+    }
+    #[inline]
+    fn insert(&self,key:u64,accept:&impl Fn(Slot)->bool,allocate:impl FnOnce()->Option<Slot>)->Option<Slot>{
+        let id=self.route(key);
+        self.shards[id].insert(&self.spill,key,accept,||{
+            let row=allocate()?; self.counts.inserted(id); Some(row)
+        })
+    }
+    fn entry(&self,i:usize)->Option<(u64,Slot)> {
+        if i<self.capacity(){return self.shards[i/self.width].index.entry_at(i%self.width)}
+        self.spill.inner.read().unwrap().rows.get(i-self.capacity()).map(|&(k,s,_)|(k,s))
+    }
+    fn bind(&self,key:u64,old:Slot,tag:u64)->bool {
+        self.shards[self.route(key)].index.bind_bounded(key,old,tag,self.width.min(MAX_PROBES))
+            || self.spill.bind_legacy(key,old,tag)
+    }
+    fn bytes(&self)->usize {
+        self.shards.iter().map(|s|s.index.allocated_bytes()).sum::<usize>() + size_of::<Self>()
+            + self.spill.inner.read().unwrap().allocated()
+            + (self.shards.capacity()-self.shards.len())*size_of::<Shard>()
+            + self.direct.capacity()*size_of::<usize>() + self.counts.0.capacity()*size_of::<Box<CountPage>>()
+            + self.counts.0.len()*size_of::<CountPage>() + self.roots.capacity()*size_of::<Route>()
+            + (self.shards.len()-self.roots.len())*2*size_of::<Route>()
+    }
     fn capacity(&self) -> usize {
         self.shards.len() * self.width
     }
@@ -653,13 +681,13 @@ impl PackedIndex {
 
     pub(crate) fn full_growth_plan(&self, next: usize, min: usize, rows: impl FnOnce() -> usize) -> OnlineIndexPlan {
         match self {
-            Self::Sealed(t) => OnlineIndexPlan::generation(t.plan(rows(),next,min,false)),
+            Self::Sealed(t) => t.plan_or_tail(rows(),next,min,None),
             _ => self.growth_plan_covering(next,min),
         }
     }
     pub(crate) fn full_plan_for_key(&self, key: u64, rows: impl FnOnce() -> usize) -> OnlineIndexPlan {
         match self {
-            Self::Sealed(t) => OnlineIndexPlan::generation(t.plan(rows(),0,0,true)),
+            Self::Sealed(t) => t.plan_or_tail(rows(),0,0,Some(key)),
             _ => self.growth_plan_for_key(key),
         }
     }
@@ -681,8 +709,7 @@ impl PackedIndex {
     }
     pub(crate) fn grow_online(&mut self, plan: &OnlineIndexPlan) -> io::Result<()> {
         if let Self::Sealed(t) = self {
-            let seal=plan.seal.as_ref().ok_or_else(||io::Error::other("cannot grow without generation admission"))?;
-            return t.grow(seal);
+            return t.apply(plan);
         }
         let Self::Online(t) = self else {
             return Err(io::Error::other("online index required"));
@@ -695,10 +722,7 @@ impl PackedIndex {
         match self {
             Self::Fixed(t) => t.find_matching(key, accept),
             Self::Sealed(t) => t.find(key, &accept),
-            Self::Online(t) => t.shards[t.route(key)]
-                .index
-                .find_bounded(key, &accept, t.width.min(MAX_PROBES))
-                .or_else(|| t.spill.find(key, &accept)),
+            Self::Online(t) => t.find(key,&accept),
         }
     }
 
@@ -712,14 +736,7 @@ impl PackedIndex {
         match self {
             Self::Fixed(t) => t.get_or_insert_matching(key, accept, allocate),
             Self::Sealed(t) => t.insert(key, &accept, allocate),
-            Self::Online(t) => {
-                let id = t.route(key);
-                t.shards[id].insert(&t.spill, key, &accept, || {
-                    let row = allocate()?;
-                    t.counts.inserted(id);
-                    Some(row)
-                })
-            }
+            Self::Online(t) => t.insert(key,&accept,allocate),
         }
     }
 
@@ -727,17 +744,7 @@ impl PackedIndex {
         match self {
             Self::Fixed(t) => t.entry_at(i),
             Self::Sealed(t) => t.entry(i),
-            Self::Online(t) if i < t.capacity() => {
-                t.shards[i / t.width].index.entry_at(i % t.width)
-            }
-            Self::Online(t) => t
-                .spill
-                .inner
-                .read()
-                .unwrap()
-                .rows
-                .get(i - t.capacity())
-                .map(|&(k, s, _)| (k, s)),
+            Self::Online(t) => t.entry(i),
         }
     }
 
@@ -745,12 +752,7 @@ impl PackedIndex {
         match self {
             Self::Fixed(t) => t.bind_legacy(key, old, tag),
             Self::Sealed(t) => t.bind(key, old, tag),
-            Self::Online(t) => {
-                t.shards[t.route(key)]
-                    .index
-                    .bind_bounded(key, old, tag, t.width.min(MAX_PROBES))
-                    || t.spill.bind_legacy(key, old, tag)
-            }
+            Self::Online(t) => t.bind(key,old,tag),
         }
     }
 
@@ -758,21 +760,7 @@ impl PackedIndex {
         match self {
             Self::Fixed(t) => t.allocated_bytes(),
             Self::Sealed(t) => t.bytes(),
-            Self::Online(t) => {
-                t.shards
-                    .iter()
-                    .map(|shard| shard.index.allocated_bytes())
-                    .sum::<usize>()
-                    + size_of::<Self>()
-                    + size_of::<Online>()
-                    + t.spill.inner.read().unwrap().allocated()
-                    + (t.shards.capacity() - t.shards.len()) * size_of::<Shard>()
-                    + t.direct.capacity() * size_of::<usize>()
-                    + t.counts.0.capacity() * size_of::<Box<CountPage>>()
-                    + t.counts.0.len() * size_of::<CountPage>()
-                    + t.roots.capacity() * size_of::<Route>()
-                    + (t.shards.len() - t.roots.len()) * 2 * size_of::<Route>()
-            }
+            Self::Online(t) => size_of::<Self>() + t.bytes(),
         }
     }
 

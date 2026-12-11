@@ -94,7 +94,10 @@ impl GroupFilter {
     fn new(rows: usize) -> Self {
         let n = Self::words(rows);
         // All-zero bit patterns are valid for these atomic integers.
-        Self(unsafe { Box::<[Line]>::new_zeroed_slice(n).assume_init() }, u64::BITS - n.ilog2())
+        Self(
+            unsafe { Box::<[Line]>::new_zeroed_slice(n).assume_init() },
+            u64::BITS - n.ilog2(),
+        )
     }
     fn bake(&self, stage: &Stage, lane: usize) {
         (0..stage.len())
@@ -114,27 +117,74 @@ pub(super) struct Capacity {
     pub(super) joined_rows: usize,
     pub(super) allocation: usize,
     min_allocation: usize,
+    batch_floor: usize,
+    pressure: bool,
     overhead: u64,
+    filter_bytes: u64,
 }
 impl Capacity {
     pub(super) fn peak(&self) -> u64 {
-        Self::word_bytes(self.allocation).saturating_add(self.overhead)
+        if self.pressure {
+            Self::tail_peak(self.allocation).saturating_add(self.overhead)
+        } else {
+            Self::word_bytes(self.allocation)
+                .saturating_add(self.overhead)
+                .saturating_add(self.filter_bytes)
+        }
     }
     fn word_bytes(cap: usize) -> u64 {
         cap.div_ceil(16) as u64 * 192 + 56
     }
+    fn tail_parts(cap: usize) -> usize {
+        cap.max(1)
+            .div_ceil(super::MAX_LEAF_SLOTS)
+            .next_power_of_two()
+    }
+    fn tail_peak(cap: usize) -> u64 {
+        let shards = Self::tail_parts(cap);
+        let per_leaf = Self::word_bytes(cap.div_ceil(shards))
+            + size_of::<super::Shard>() as u64
+            + size_of::<super::Route>() as u64
+            + 256;
+        (shards as u64) * per_leaf
+            + (shards.div_ceil(super::COUNT_GROUP) as u64)
+                * ((size_of::<super::CountPage>() + size_of::<Box<super::CountPage>>()) as u64)
+    }
     pub(super) fn fit(&self, bytes: u64) -> Option<Self> {
-        if self.allocation < self.min_allocation {
-            return None;
-        }
-        if bytes >= self.peak() {
+        if self.allocation >= self.min_allocation && bytes >= self.peak() {
             return Some(self.clone());
         }
-        let cap = usize::try_from(bytes.saturating_sub(self.overhead).saturating_sub(56) / 192)
-            .unwrap_or(0)
-            * 16;
-        (cap >= self.min_allocation).then(|| Self {
-            allocation: cap,
+        let cap = (bytes
+            .saturating_sub(self.overhead)
+            .saturating_sub(self.filter_bytes)
+            .saturating_sub(56)
+            / 192
+            * 16)
+            .min(self.allocation as u64) as usize;
+        if cap >= self.min_allocation {
+            return Some(Self {
+                allocation: cap,
+                ..self.clone()
+            });
+        }
+        // Do not require a geometric-sized wholesale allocation near the physical
+        // floor. Future small increments use bounded leaves of one sharded tail
+        // so this transition cannot accumulate arbitrarily many tiny generations.
+        let spend = bytes.checked_sub(self.overhead)?;
+        let (mut low, mut high) = (0usize, self.allocation);
+        while low < high {
+            let mid = low + (high - low).div_ceil(2);
+            if Self::tail_peak(mid) <= spend {
+                low = mid
+            } else {
+                high = mid - 1
+            }
+        }
+        let shards = Self::tail_parts(low);
+        let allocation = (low / shards) * shards;
+        (allocation >= self.batch_floor).then(|| Self {
+            allocation,
+            pressure: true,
             ..self.clone()
         })
     }
@@ -147,6 +197,7 @@ pub(crate) struct Generations {
     work: Stage,
     physical_capacity: usize,
     sealed_rows: usize,
+    tail: Option<Box<super::Online>>,
 }
 impl Generations {
     pub(super) fn new(cap: usize) -> Self {
@@ -156,13 +207,47 @@ impl Generations {
             work: Stage::new(cap),
             physical_capacity: cap,
             sealed_rows: 0,
+            tail: None,
         }
     }
     pub(super) fn capacity(&self) -> usize {
         self.physical_capacity
     }
     pub(super) fn len(&self) -> usize {
-        self.old.last().map_or(0, |x| x.0) + self.work.len()
+        self.old.last().map_or(0, |x| x.0)
+            + self.tail.as_ref().map_or_else(
+                || self.work.len(),
+                |t| t.capacity() + t.spill.count.load(Relaxed),
+            )
+    }
+    pub(super) fn plan_or_tail(
+        &self,
+        rows: usize,
+        next: usize,
+        min: usize,
+        key: Option<u64>,
+    ) -> super::OnlineIndexPlan {
+        if let Some(t) = &self.tail {
+            let frozen = self.physical_capacity - t.capacity();
+            return if let Some(k) = key {
+                t.plan(std::iter::once(t.route(k)), false)
+            } else {
+                t.growth_plan(next, min.saturating_sub(frozen))
+            };
+        }
+        super::OnlineIndexPlan::generation(self.plan(rows, next, min, key.is_some()))
+    }
+    pub(super) fn apply(&mut self, plan: &super::OnlineIndexPlan) -> io::Result<()> {
+        if let Some(p) = &plan.seal {
+            return self.grow(p);
+        }
+        let t = self
+            .tail
+            .as_mut()
+            .ok_or_else(|| io::Error::other("no admitted generation or tail split"))?;
+        t.grow(plan)?;
+        self.physical_capacity += plan.added_capacity;
+        Ok(())
     }
     pub(super) fn plan(
         &self,
@@ -195,23 +280,50 @@ impl Generations {
         } else {
             0
         };
-        let overhead = filter
-            .saturating_add((size_of::<Stage>() as u64) * ((self.old.len() + 4) as u64) * 2)
-            .saturating_add(64 * 1024);
+        let overhead = (size_of::<Stage>() as u64) * ((self.old.len() + 4) as u64) * 2 + 64 * 1024;
+        let batch_floor = next
+            .saturating_mul(100)
+            .div_ceil(65)
+            .max(min.saturating_sub(self.physical_capacity))
+            .max(16);
         Some(Capacity {
             before: self.physical_capacity,
             joined_rows: rows,
             allocation: ideal.min(MAX_CAPACITY - self.physical_capacity),
             min_allocation: minimum,
+            batch_floor,
+            pressure: false,
+            filter_bytes: filter,
             overhead,
         })
     }
     pub(super) fn grow(&mut self, plan: &Capacity) -> io::Result<()> {
         if self.physical_capacity != plan.before
             || plan.joined_rows < self.sealed_rows
-            || plan.allocation < plan.min_allocation
+            || self.tail.is_some()
+            || plan.allocation
+                < if plan.pressure {
+                    plan.batch_floor
+                } else {
+                    plan.min_allocation
+                }
         {
             return Err(io::Error::other("stale or unaddressable generation plan"));
+        }
+        if plan.pressure {
+            // All previous groups remain valid. The last sealed table is checked
+            // directly, so the transition never pays for a large filter allocation
+            // or scan just as available RAM becomes scarce.
+            let end = self.len();
+            let old = std::mem::replace(&mut self.work, Stage::new(16));
+            self.old.push((end, old));
+            self.tail = Some(Box::new(super::Online::new(
+                plan.allocation,
+                super::MAX_LEAF_SLOTS,
+            )));
+            self.sealed_rows = plan.joined_rows;
+            self.physical_capacity += plan.allocation;
+            return Ok(());
         }
         let lane = self.old.len() % LANES;
         if lane == 0 {
@@ -231,11 +343,17 @@ impl Generations {
         if self.old.is_empty() {
             return None;
         }
+        let filtered = self.old.len() - usize::from(self.tail.is_some());
+        if self.tail.is_some() {
+            if let Some(v) = probe(&self.old[filtered].1) {
+                return Some(v);
+            }
+        }
         let mask = marks(k);
         for (group, filter) in self.filters.iter().enumerate().rev() {
             let base = group * LANES;
             let words = &filter.0[filter.address(k)].0;
-            let valid = (self.old.len() - base).min(LANES);
+            let valid = (filtered - base).min(LANES);
             for lane in (0..valid).rev() {
                 if words[lane].load(Relaxed) & mask == mask {
                     if let Some(t) = probe(&self.old[base + lane].1) {
@@ -248,8 +366,13 @@ impl Generations {
     }
     #[inline]
     pub(super) fn find(&self, k: u64, accept: &impl Fn(Slot) -> bool) -> Option<Slot> {
-        self.historical(k, |s| s.find(k, accept))
-            .or_else(|| self.work.find(k, accept))
+        self.historical(k, |s| s.find(k, accept)).or_else(|| {
+            if let Some(t) = &self.tail {
+                t.find(k, accept)
+            } else {
+                self.work.find(k, accept)
+            }
+        })
     }
     #[inline]
     pub(super) fn insert(
@@ -258,13 +381,22 @@ impl Generations {
         accept: &impl Fn(Slot) -> bool,
         alloc: impl FnOnce() -> Option<Slot>,
     ) -> Option<Slot> {
-        self.historical(k, |s| s.find(k, accept))
-            .or_else(|| self.work.insert(k, accept, alloc))
+        self.historical(k, |s| s.find(k, accept)).or_else(|| {
+            if let Some(t) = &self.tail {
+                t.insert(k, accept, alloc)
+            } else {
+                self.work.insert(k, accept, alloc)
+            }
+        })
     }
     pub(super) fn bind(&self, k: u64, s: Slot, tag: u64) -> bool {
         self.historical(k, |t| t.bind(k, s, tag).then_some(()))
             .is_some()
-            || self.work.bind(k, s, tag)
+            || if let Some(t) = &self.tail {
+                t.bind(k, s, tag)
+            } else {
+                self.work.bind(k, s, tag)
+            }
     }
     pub(super) fn entry(&self, i: usize) -> Option<(u64, Slot)> {
         let generation = self.old.partition_point(|(end, _)| *end <= i);
@@ -273,15 +405,23 @@ impl Generations {
         } else {
             self.old[generation - 1].0
         };
-        self.old
-            .get(generation)
-            .map_or(&self.work, |x| &x.1)
-            .entry(i - base)
+        if let Some((_, stage)) = self.old.get(generation) {
+            return stage.entry(i - base);
+        }
+        if let Some(t) = &self.tail {
+            t.entry(i - base)
+        } else {
+            self.work.entry(i - base)
+        }
     }
     pub(super) fn bytes(&self) -> usize {
         // work lives inside Self and previous stages are inline in the vector.
         size_of::<Self>() + self.work.bytes() - size_of::<Stage>()
-            + self.old.iter().map(|(_, s)| s.bytes() - size_of::<Stage>()).sum::<usize>()
+            + self
+                .old
+                .iter()
+                .map(|(_, s)| s.bytes() - size_of::<Stage>())
+                .sum::<usize>()
             + self
                 .filters
                 .iter()
@@ -289,6 +429,7 @@ impl Generations {
                 .sum::<usize>()
             + self.old.capacity() * size_of::<(usize, Stage)>()
             + self.filters.capacity() * size_of::<GroupFilter>()
+            + self.tail.as_ref().map_or(0, |t| t.bytes())
     }
     #[cfg(any(target_os = "linux", test))]
     pub(super) fn prefault(
