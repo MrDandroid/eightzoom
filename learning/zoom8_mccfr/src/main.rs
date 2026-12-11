@@ -17,6 +17,7 @@ use zoom8_mccfr::trainer::{Bucketer, Schedule, Trainer, DEFAULT_INDEX_GUARD_PCT,
 mod extension;
 mod cpu_budget;
 mod disk_live;
+mod rotation_overlap;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 struct ScheduleConfig {
@@ -228,8 +229,11 @@ fn hash(path: &Path) -> String {
 }
 
 fn hash_file(path: &Path) -> std::io::Result<String> {
+    hash_reader(File::open(path)?)
+}
+
+fn hash_reader(mut file: impl Read) -> std::io::Result<String> {
     let mut context = ring::digest::Context::new(&ring::digest::SHA256);
-    let mut file = File::open(path)?;
     let mut buffer = vec![0; 1 << 20];
     loop {
         let count = file.read(&mut buffer)?;
@@ -387,18 +391,24 @@ fn verify_checkpoint(path: &Path) {
 }
 
 fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()> {
+    verify_payload_with(path, marker, hash_file)
+}
+
+fn verify_payload_with(
+    path: &Path, marker: &serde_json::Value, mut checksum: impl FnMut(&Path) -> std::io::Result<String>,
+) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind::InvalidData};
     let blueprint = path.join("blueprint.bin");
     let sums = path.join("snapshots.sum");
     if !plain_entry(&blueprint, false)
-        || marker["checkpoint_sha256"].as_str() != Some(&hash_file(&blueprint)?) {
+        || marker["checkpoint_sha256"].as_str() != Some(&checksum(&blueprint)?) {
         return Err(Error::new(InvalidData, "checkpoint checksum mismatch"));
     }
     let ledger = path.join(FILL_FILE);
     if uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth")) {
         let expected = marker["preflop_fill_sha256"].as_str()
             .ok_or_else(|| Error::new(InvalidData, "missing preflop fill checksum"))?;
-        if !plain_entry(&ledger, false) || expected != hash_file(&ledger)? {
+        if !plain_entry(&ledger, false) || expected != checksum(&ledger)? {
             return Err(Error::new(InvalidData, "preflop fill checksum mismatch"));
         }
     } else if marker.get("preflop_fill_sha256").is_some() || fs::symlink_metadata(&ledger).is_ok() {
@@ -417,14 +427,14 @@ fn verify_payload(path: &Path, marker: &serde_json::Value) -> std::io::Result<()
         if Some(guard.rows) != marker["infosets"].as_u64() || Some(guard.slots) != marker["slots"].as_u64() {
             return Err(Error::new(InvalidData, "V7 capacity history does not match the committed store"));
         }
-        if marker["street_stats_sha256"].as_str() != Some(&hash_file(&street_file)?) {
+        if marker["street_stats_sha256"].as_str() != Some(&checksum(&street_file)?) {
             return Err(Error::new(InvalidData, "V7 street statistics checksum mismatch"));
         }
     } else if fs::symlink_metadata(&street_file).is_ok() {
         return Err(Error::new(InvalidData, "unclaimed V7 street statistics"));
     }
     match marker["snapshot_sha256"].as_str() {
-        Some(expected) if !plain_entry(&sums, false) || expected != hash_file(&sums)? =>
+        Some(expected) if !plain_entry(&sums, false) || expected != checksum(&sums)? =>
             Err(Error::new(InvalidData, "snapshot checksum mismatch")),
         None if fs::symlink_metadata(sums).is_ok() =>
             Err(Error::new(InvalidData, "unexpected snapshot in committed bundle")),
@@ -449,8 +459,8 @@ fn verify_formal_average(config: &Config, checkpoint: &Path, marker: &serde_json
 /// Only the native formal writer (under its job lock) rotates its own complete bundles.
 /// Keep the latest two generations. Never recursively delete or follow links, and
 /// leave directories containing user files, archived models or unrelated metadata alone.
-fn prune_formal_checkpoints(run: &Path, committed: &serde_json::Value) {
-    if let Err(error) = rotate_formal_checkpoints(run, committed) {
+fn prune_formal_checkpoints(run: &Path, committed: &serde_json::Value, prior: Option<rotation_overlap::Proof>) {
+    if let Err(error) = rotate_formal_checkpoints(run, committed, prior) {
         eprintln!("Formal checkpoint saved, but old generations could not be rotated: {error}");
     }
 }
@@ -467,7 +477,23 @@ fn plain_entry(path: &Path, directory: bool) -> bool {
     if directory { meta.file_type().is_dir() } else { meta.file_type().is_file() }
 }
 
-fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::io::Result<()> {
+fn rotation_owns_bundle(path: &Path, marker: &serde_json::Value) -> std::io::Result<bool> {
+    for entry in fs::read_dir(path)? {
+        let file = entry?;
+        let name = file.file_name();
+        let fill_owned = name == FILL_FILE && marker["preflop_fill_sha256"].is_string()
+            && uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth"));
+        let stats_owned = name == STREET_FILE && marker["rules"] == mixed::FORMAT_V7
+            && marker["v7_checkpoint_schema"] == 1 && marker["street_stats_sha256"].is_string();
+        if !plain_entry(&file.path(), false) || !(fill_owned || stats_owned ||
+            matches!(name.to_str(), Some("complete.json" | "blueprint.bin" | "snapshots.sum"))) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value, prior: Option<rotation_overlap::Proof>) -> std::io::Result<()> {
     if !committed["rules"].as_str().is_some_and(mixed::formal) {
         return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, "formal checkpoint rules required"));
     }
@@ -501,23 +527,15 @@ fn rotate_formal_checkpoints(run: &Path, committed: &serde_json::Value) -> std::
     }
     complete.sort_unstable_by_key(|(iteration, _, _)| *iteration);
     let remove = complete.len().saturating_sub(2);
-    if remove > 0 {
+    if remove > 0 || !expired.is_empty() {
+        if complete.len() < 2 { return Ok(()); }
         let (_, previous, marker) = &complete[remove]; // The older of the two retained restore points.
-        verify_payload(previous, marker)?;
+        if !prior.as_ref().is_some_and(|proof| proof.matches(previous, marker)) {
+            verify_payload(previous, marker)?;
+        }
     }
     for (iteration, path, marker) in complete.into_iter().take(remove) {
-        let mut owned = true;
-        for entry in fs::read_dir(&path)? {
-            let file = entry?;
-            let name = file.file_name();
-            let fill_owned = name == FILL_FILE && marker["preflop_fill_sha256"].is_string()
-                && uses_preflop_fill(marker["rules"].as_str().unwrap_or_default(), marker.get("mixed_depth"));
-            let stats_owned = name == STREET_FILE && marker["rules"] == mixed::FORMAT_V7
-                && marker["v7_checkpoint_schema"] == 1 && marker["street_stats_sha256"].is_string();
-            if !plain_entry(&file.path(), false) || !(fill_owned || stats_owned || matches!(name.to_str(),
-                Some("complete.json" | "blueprint.bin" | "snapshots.sum"))) { owned = false; break; }
-        }
-        if !owned { continue; }
+        if !rotation_owns_bundle(&path, &marker)? { continue; }
         let pending = run.join(format!(".expired-checkpoint-{iteration}"));
         if pending.exists() { continue; }
         fs::rename(path, &pending)?;
@@ -1181,6 +1199,9 @@ impl<'a> TrainingCheckpoints<'a> {
             fs::rename(&checkpoint, run.join(format!("abandoned-{iteration}-{nonce}"))).unwrap();
         }
         fs::create_dir(&checkpoint).unwrap();
+        let prior = if self.timed_sums.is_some() && mixed::formal(&config.format) {
+            self.previous.as_deref().and_then(|previous| rotation_overlap::start(run, previous))
+        } else { None };
         let snapshots = checkpoint.join("snapshots.sum");
         if let Some(sums) = &self.timed_sums {
             if sums.count() > 0 { sums.publish_checkpoint(&snapshots).unwrap(); }
@@ -1272,7 +1293,7 @@ impl<'a> TrainingCheckpoints<'a> {
         self.committed_snapshot_count = self.snapshot_count;
         self.last_save_at = Instant::now();
         if mixed::formal(&config.format) {
-            prune_formal_checkpoints(run, &progress);
+            prune_formal_checkpoints(run, &progress, prior.and_then(rotation_overlap::Pending::finish));
         }
     }
 }

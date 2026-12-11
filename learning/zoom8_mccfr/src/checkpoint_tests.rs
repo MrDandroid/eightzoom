@@ -333,15 +333,15 @@ fn formal_rotation_keeps_older_restorable_anchor_if_backup_is_corrupt_or_readers
     make(2);
     let newest = make(3);
     fs::write(root.join("checkpoint-2/blueprint.bin"), b"bad").unwrap();
-    assert!(rotate_formal_checkpoints(&root, &newest).is_err());
+    assert!(rotate_formal_checkpoints(&root, &newest, None).is_err());
     assert!(root.join("checkpoint-1/complete.json").is_file());
     fs::write(root.join("checkpoint-2/blueprint.bin"), 2u64.to_le_bytes()).unwrap();
     let export = File::open(root.join(ROTATION_LOCK)).unwrap();
     export.lock_shared().unwrap();
-    rotate_formal_checkpoints(&root, &newest).unwrap();
+    rotate_formal_checkpoints(&root, &newest, None).unwrap();
     assert!(root.join("checkpoint-1/complete.json").is_file());
     drop(export);
-    rotate_formal_checkpoints(&root, &newest).unwrap();
+    rotate_formal_checkpoints(&root, &newest, None).unwrap();
     assert!(!root.join("checkpoint-1").exists());
     assert!(root.join("checkpoint-2/complete.json").is_file());
     assert!(root.join("checkpoint-3/complete.json").is_file());
