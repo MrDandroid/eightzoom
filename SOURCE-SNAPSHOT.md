@@ -1,5 +1,7 @@
 # eightzoom 源码快照
 
+2026-12-11 的正式运行源码是 `9bd4fafb8d18ecf51626c63d8f020b5fd627bedc`。构建输入、可移植配置和训练现场记录见[最新发布说明](docs/releases/v7-20261211/README.md)。下文保留早期快照的来源。
+
 本分支为 `codex/v7-linux-source`，原始本地提交为 `e4dad109fae43e36cbbfcab46324d5e1be5b5882`。
 
 | 分支 | 内容 |

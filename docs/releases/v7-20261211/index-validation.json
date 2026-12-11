@@ -1,0 +1,57 @@
+{
+  "checks": {
+    "112-growth": {
+      "ips": {
+        "fixed": 74618.73187992843,
+        "online": 71247.26191511212
+      },
+      "minimum": 0.9,
+      "passed": true,
+      "ratio": 0.9548173778905616,
+      "splits": [
+        32,
+        32
+      ]
+    },
+    "112-normal": {
+      "ips": {
+        "fixed": 81327.65978738014,
+        "online": 80656.32916212225
+      },
+      "minimum": 0.95,
+      "passed": true,
+      "ratio": 0.9917453591187427,
+      "splits": [
+        0,
+        0
+      ]
+    },
+    "224-growth": {
+      "ips": {
+        "fixed": 65924.88187946056,
+        "online": 59532.36051797573
+      },
+      "minimum": 0.9,
+      "passed": true,
+      "ratio": 0.9030332527076325,
+      "splits": [
+        32,
+        32
+      ]
+    },
+    "224-normal": {
+      "ips": {
+        "fixed": 79125.33062258566,
+        "online": 75580.43351586364
+      },
+      "minimum": 0.95,
+      "passed": true,
+      "ratio": 0.9551989599433008,
+      "splits": [
+        0,
+        0
+      ]
+    }
+  },
+  "pass": true
+}

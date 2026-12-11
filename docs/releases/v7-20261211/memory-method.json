@@ -1,0 +1,74 @@
+{
+  "window_counts": "pruning-windows.json",
+  "live_samples": "memory-samples.jsonl",
+  "run": "seed11-online-wide-30b-20261211",
+  "timezone": "Asia/Shanghai",
+  "system_sar_available_bytes": {
+    "2026-12-11 12:00:00 UTC": 246686273536,
+    "2026-12-11 12:10:00 UTC": 241578876928,
+    "2026-12-11 12:20:00 UTC": 236541173760,
+    "2026-12-11 12:30:00 UTC": 231777611776
+  },
+  "iteration_wall_anchors": [
+    {
+      "iteration": 491187392,
+      "epoch_seconds": 1796991303,
+      "source": "previous SSH sample, server log mtime, whole second"
+    },
+    {
+      "iteration": 522282240,
+      "epoch_seconds": 1796992285.0760868,
+      "source": "live SSH sample"
+    }
+  ],
+  "estimate_method": "Linearly interpolate iteration endpoints onto wall time between the two observed anchors, then interpolate OS MemAvailable between 20:20 and 20:30 local. For the end of the first post window use nearest direct sample. Pruning started before high-frequency process samples. Figures for boundary RSS cannot be measured retrospectively.",
+  "after_observed": {
+    "first": {
+      "t": 1796992323.4589458,
+      "i": 523592960,
+      "n": 44297174819,
+      "river": 21109231636,
+      "rss": 1369392418816,
+      "av": 230763921408,
+      "swap": 0,
+      "free": 2027773558784
+    },
+    "last": {
+      "t": 1796992637.1395407,
+      "i": 533650752,
+      "n": 44692574265,
+      "river": 21320771149,
+      "rss": 1371738935296,
+      "av": 228423409664,
+      "swap": 0,
+      "free": 2027773558784
+    },
+    "end527": {
+      "t": 1796992441.1155279,
+      "i": 527228224,
+      "n": 44441917741,
+      "river": 21186576600,
+      "rss": 1370229649408,
+      "av": 229930012672,
+      "swap": 0,
+      "free": 2027773558784
+    },
+    "num": 105,
+    "bound": 533592960
+  },
+  "final_read": {
+    "sar": {
+      "2026-12-11 12:00:00 UTC": 246686273536,
+      "2026-12-11 12:10:00 UTC": 241578876928,
+      "2026-12-11 12:20:00 UTC": 236541173760,
+      "2026-12-11 12:30:00 UTC": 231777611776
+    },
+    "t": 1796992645.0113034,
+    "progress": 533912896,
+    "rss": 1371804897280,
+    "available": 228349419520,
+    "active": true,
+    "allocated_index_slots": 91625968981
+  },
+  "remarks": "Projection assumes observed memory slope and wall speed persist, without extra allocation for index splits, changes at saving, or other system use."
+}

@@ -1,0 +1,43 @@
+{
+  "format": "eightzoom-v7-public-launch-receipt-v1",
+  "source_manifest_sha256": "f36b41de9d23e77ef8d96e331c0364292697c4e976decbf10f1069d1881f4851",
+  "executable_sha256": "c9bfb477335d3d556a4df37967a71557339c5c97d805077348623213815a7302",
+  "original_config_sha256": "21964ed8e5b56cbb2e5d6e6216aa5d701b48d36e95e7a5f278ecfe6a6398d734",
+  "portable_config_sha256": "0635c1a03e381f13df003c20279f33b24cc234ae14c68438a448f9bf84c5f027",
+  "portable_config_changes": [
+    "buckets uses the relative path inputs/buckets",
+    "JSON serialized with LF"
+  ],
+  "target_iterations": 30000000000,
+  "seed": 11,
+  "checkpoint_seconds": 21600,
+  "ram_guard_gib": 64,
+  "disk_floor_gib": 50,
+  "environment": {
+    "ZOOM8_AUTO_SOCKET": "1",
+    "ZOOM8_CHECKPOINT_ZSTD": "1",
+    "ZOOM8_COMBINE_CLAIMS": "1",
+    "ZOOM8_FAST_CLAIMS": "1",
+    "ZOOM8_HOST_SIZED_INDEX": "1",
+    "ZOOM8_INDEX_GUARD_PCT": "65",
+    "ZOOM8_NUMA_INTERLEAVE": "1",
+    "ZOOM8_ONLINE_GROWTH": "1",
+    "ZOOM8_PARALLEL_LEDGER": "1",
+    "ZOOM8_PIN_WORKERS": "1",
+    "ZOOM8_PRETOUCH_THREADS": "8",
+    "ZOOM8_THREADS": "224"
+  },
+  "observation": {
+    "sampled_at": "2026-12-11T20:50:26.845284+08:00",
+    "active": true,
+    "completed_iterations": 559043968,
+    "infosets": 45665128653,
+    "river_infosets": 21841344277,
+    "active_workers": 224,
+    "process_rss_bytes": 1377663889408,
+    "system_available_memory_bytes": 222494896128,
+    "data_disk_free_bytes": 2027771527168,
+    "recorded_online_split_events": 0,
+    "recorded_online_splits": 0
+  }
+}
