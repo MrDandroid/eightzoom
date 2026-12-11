@@ -72,17 +72,19 @@ impl Stage {
 #[repr(align(32))]
 #[derive(Default)]
 struct Line([AtomicU64; LANES]);
-struct GroupFilter(Box<[Line]>);
+struct GroupFilter(Box<[Line]>, u32);
 
 #[inline]
-fn select(k: u64) -> (usize, u64) {
-    // Independent regions of the V7 mixed key choose the word and three bit positions.
-    (
-        (k >> 15) as usize,
-        (1u64 << ((k >> 1) & 63)) | (1u64 << ((k >> 8) & 63)) | (1u64 << ((k >> 52) & 63)),
-    )
+fn marks(k: u64) -> u64 {
+    (1u64 << ((k >> 1) & 63)) | (1u64 << ((k >> 8) & 63)) | (1u64 << ((k >> 14) & 63))
 }
 impl GroupFilter {
+    #[inline]
+    fn address(&self, key: u64) -> usize {
+        // Leaf home positions primarily increase with the high key bits. Adjacent
+        // workers thus build nearby filter pages with little remote sharing.
+        key.checked_shr(self.1).unwrap_or(0) as usize
+    }
     fn words(rows: usize) -> usize {
         rows.max(1)
             .saturating_mul(24)
@@ -92,7 +94,7 @@ impl GroupFilter {
     fn new(rows: usize) -> Self {
         let n = Self::words(rows);
         // All-zero bit patterns are valid for these atomic integers.
-        Self(unsafe { Box::<[Line]>::new_zeroed_slice(n).assume_init() })
+        Self(unsafe { Box::<[Line]>::new_zeroed_slice(n).assume_init() }, u64::BITS - n.ilog2())
     }
     fn bake(&self, stage: &Stage, lane: usize) {
         (0..stage.len())
@@ -100,8 +102,7 @@ impl GroupFilter {
             .with_min_len(2048)
             .for_each(|i| {
                 if let Some((k, _)) = stage.entry(i) {
-                    let (id, mask) = select(k);
-                    self.0[id & (self.0.len() - 1)].0[lane].fetch_or(mask, Relaxed);
+                    self.0[self.address(k)].0[lane].fetch_or(marks(k), Relaxed);
                 }
             })
     }
@@ -230,10 +231,10 @@ impl Generations {
         if self.old.is_empty() {
             return None;
         }
-        let (id, mask) = select(k);
+        let mask = marks(k);
         for (group, filter) in self.filters.iter().enumerate().rev() {
             let base = group * LANES;
-            let words = &filter.0[id & (filter.0.len() - 1)].0;
+            let words = &filter.0[filter.address(k)].0;
             let valid = (self.old.len() - base).min(LANES);
             for lane in (0..valid).rev() {
                 if words[lane].load(Relaxed) & mask == mask {
