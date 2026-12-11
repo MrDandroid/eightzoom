@@ -357,6 +357,15 @@ impl Store {
     pub fn grow_online_index(&mut self, plan: &OnlineIndexPlan) -> std::io::Result<()> {
         self.grow_online_with_stage(plan,None)
     }
+    pub fn drop_filter_capture(&mut self)->bool{
+        match &mut self.0{Backend::Packed(s)=>s.index.drop_capture(),_=>false}
+    }
+    pub fn filter_capture_info(&self)->(usize,usize,u64){
+        match &self.0{Backend::Packed(s)=>s.index.capture_info(),_ => (0,0,0)}
+    }
+    pub fn scan_filter_ahead(&mut self,rows:usize,next:usize,admit:impl FnMut(u64)->std::io::Result<bool>)->std::io::Result<bool>{
+        match &mut self.0{Backend::Packed(s)=>s.index.scan_ahead(rows,next,admit),_=>Ok(false)}
+    }
     pub fn preparation_candidate(&self,rows:usize,next:usize)->Option<usize>{
         match &self.0 {Backend::Packed(s)=>s.index.prepare_ahead(rows,next),_=>None}
     }

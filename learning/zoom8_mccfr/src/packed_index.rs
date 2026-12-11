@@ -279,6 +279,26 @@ impl Leaf {
         Some((key, self.unpack_inline(upper, tag)))
     }
 
+    /// Joined or atomically observed enumeration for membership filtering. The
+    /// high prefix is shared by a contiguous range of physical slots; compute
+    /// it once per range instead of dividing and decoding an action row per key.
+    fn visit_keys(&self, start:usize, end:usize, mut visit:impl FnMut(u64)){
+        assert!(start<=end && end<=self.capacity);
+        let shift=self.prefix_bits.saturating_sub(self.route_bits);
+        let mut pos=start;
+        while pos<end{
+            let prefix=((pos as u128)<<shift)/self.capacity as u128;
+            let hi=(((prefix+1)*self.capacity as u128).div_ceil(1u128<<shift)as usize).min(end);
+            let high=self.route_prefix | ((prefix<<(64-self.prefix_bits))as u64);
+            for i in pos..hi {
+                let tag=Self::read_tag(self.fields(i).0);
+                if tag & INLINE!=0{visit(high | ((tag&self.suffix_mask)<<1) | 1)}
+                else if tag!=EMPTY {visit(self.exception(i,tag).0)}
+            }
+            pos=hi;
+        }
+    }
+
     /// Ordinary inserts publish both parts with one release store. The rare
     /// overflow descriptor names a stable, append-only entry in a striped list.
     fn encode(&self, pos: usize, upper: &AtomicU32, key: u64, slot: Slot, native: bool) -> u64 {

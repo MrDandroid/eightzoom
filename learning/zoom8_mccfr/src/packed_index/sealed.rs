@@ -126,14 +126,43 @@ impl StageFilter {
         self.word(key).fetch_or(marks(key), Relaxed);
     }
     fn scan(&self, stage: &Stage, from: usize, to: usize) {
-        (from..to)
-            .into_par_iter()
-            .with_min_len(2048)
-            .for_each(|row| {
-                if let Some((k, _)) = stage.entry(row) {
-                    self.add(k)
-                }
+        let cap = stage.index.capacity();
+        let upper = to.min(cap);
+        const TILE: usize = 16 * 1024;
+        if from < upper {
+            let n = (upper - from).div_ceil(TILE);
+            (0..n).into_par_iter().for_each(|i| {
+                let begin = from + i * TILE;
+                stage
+                    .index
+                    .visit_keys(begin, (begin + TILE).min(upper), |k| self.add(k));
             });
+        }
+        if to > cap {
+            let inner = stage.spill.inner.read().unwrap();
+            for &(key, _, _) in &inner.rows[from.max(cap) - cap..to - cap] {
+                self.add(key)
+            }
+        }
+    }
+    fn warm(&self, mut admit: impl FnMut(u64) -> io::Result<bool>) -> io::Result<bool> {
+        let mut left = size_of_val(&*self.0) as u64;
+        for stripe in self.0.chunks((32 << 20) / 8) {
+            if !admit(left)? {
+                return Ok(false);
+            }
+            stripe.par_chunks((2 << 20) / 8).for_each(|chunk| {
+                for word in chunk.iter().step_by(4096 / 8) {
+                    word.store(std::hint::black_box(0), Relaxed)
+                }
+                chunk
+                    .last()
+                    .unwrap()
+                    .store(std::hint::black_box(0), Relaxed);
+            });
+            left -= size_of_val(stripe) as u64;
+        }
+        admit(0)
     }
 }
 #[derive(Clone, Debug)]
@@ -215,10 +244,17 @@ impl Capacity {
     }
 }
 
+struct Capture {
+    filter: StageFilter,
+    // Immutable prefix/spill extent when new-row capture began.
+    end: usize,
+    cursor: usize,
+}
 pub(crate) struct Generations {
     // Each end is the cumulative physical enumeration length (including exact spills).
     old: Vec<(usize, Stage)>,
     filters: Vec<StageFilter>,
+    capture: Option<Capture>,
     work: Stage,
     physical_capacity: usize,
     sealed_rows: usize,
@@ -229,6 +265,7 @@ impl Generations {
         Self {
             old: Vec::new(),
             filters: Vec::new(),
+            capture: None,
             work: Stage::new(cap),
             physical_capacity: cap,
             sealed_rows: 0,
@@ -244,6 +281,60 @@ impl Generations {
                 || self.work.len(),
                 |t| t.capacity() + t.spill.count.load(Relaxed),
             )
+    }
+    pub(super) fn drop_capture(&mut self) -> bool {
+        self.capture.take().is_some()
+    }
+    pub(super) fn capture_info(&self) -> (usize, usize, u64) {
+        self.capture.as_ref().map_or((0, 0, 0), |c| {
+            (c.cursor, c.end, size_of_val(&*c.filter.0) as u64)
+        })
+    }
+    pub(super) fn scan_ahead(
+        &mut self,
+        rows: usize,
+        next: usize,
+        mut admit: impl FnMut(u64) -> io::Result<bool>,
+    ) -> io::Result<bool> {
+        if self.tail.is_some() || next == 0 {
+            return Ok(false);
+        }
+        let occupied = rows - self.sealed_rows;
+        let goal = self.work.index.capacity() * 65 / 100;
+        if self.capture.is_none() {
+            if occupied < self.work.index.capacity() / 3
+                || occupied.saturating_add(next.saturating_mul(8)) < goal
+            {
+                return Ok(false);
+            }
+            // At most 15 bits per currently occupied row; an unexpectedly early
+            // seal still stays below two bytes per row. Density affects only FPR.
+            let expected = goal.min(occupied + occupied / 2).max(1);
+            if !admit(StageFilter::bytes(expected))? {
+                return Ok(false);
+            }
+            let filter = StageFilter::new(expected);
+            if !filter.warm(&mut admit)? {
+                return Ok(false);
+            }
+            self.capture = Some(Capture {
+                filter,
+                end: self.work.len(),
+                cursor: 0,
+            });
+        }
+        let c = self.capture.as_mut().unwrap();
+        if c.cursor == c.end {
+            return Ok(false);
+        }
+        let batches = goal
+            .saturating_sub(occupied + next * 2)
+            .div_ceil(next)
+            .clamp(1, 8);
+        let end = c.cursor + (c.end - c.cursor).div_ceil(batches);
+        c.filter.scan(&self.work, c.cursor, end);
+        c.cursor = end;
+        Ok(true)
     }
     pub(super) fn prepare_ahead(&self, rows: usize, next: usize) -> Option<usize> {
         if self.tail.is_some() || next == 0 {
@@ -319,7 +410,11 @@ impl Generations {
         let ideal = (2 * width).max(minimum);
         // Only a new leaf, its packed words, one filter and small descriptors coexist.
         // Existing payload and collision overflow remain at their original addresses.
-        let filter = StageFilter::bytes(active);
+        let filter = if self.capture.is_none() {
+            StageFilter::bytes(active)
+        } else {
+            0
+        };
         let overhead = (size_of::<Stage>() as u64) * ((self.old.len() + 4) as u64) * 2 + 64 * 1024;
         let batch_floor = next
             .saturating_mul(100)
@@ -361,6 +456,7 @@ impl Generations {
             // All previous groups remain valid. The last sealed table is checked
             // directly, so the transition never pays for a large filter allocation
             // or scan just as available RAM becomes scarce.
+            drop(self.capture.take());
             let end = self.len();
             let old = std::mem::replace(&mut self.work, Stage::new(16));
             self.old.push((end, old));
@@ -372,8 +468,14 @@ impl Generations {
             self.physical_capacity += plan.allocation;
             return Ok(());
         }
-        let filter = StageFilter::new(plan.joined_rows - self.sealed_rows);
-        filter.scan(&self.work, 0, self.work.len());
+        let filter = if let Some(c) = self.capture.take() {
+            c.filter.scan(&self.work, c.cursor, c.end);
+            c.filter
+        } else {
+            let filter = StageFilter::new(plan.joined_rows - self.sealed_rows);
+            filter.scan(&self.work, 0, self.work.len());
+            filter
+        };
         self.filters.push(filter);
         let end = self.len();
         let next = prepared.map_or_else(|| Stage::new(plan.allocation), |p| p.0);
@@ -425,7 +527,15 @@ impl Generations {
             if let Some(t) = &self.tail {
                 t.insert(k, accept, alloc)
             } else {
-                self.work.insert(k, accept, alloc)
+                self.work.insert(k, accept, || {
+                    let row = alloc()?;
+                    // Publish membership before the new exact row is released.
+                    // Duplicate lookups never execute this callback.
+                    if let Some(c) = &self.capture {
+                        c.filter.add(k)
+                    }
+                    Some(row)
+                })
             }
         })
     }
@@ -468,6 +578,10 @@ impl Generations {
                 .map(|f| size_of_val(&*f.0))
                 .sum::<usize>()
             + self.old.capacity() * size_of::<(usize, Stage)>()
+            + self
+                .capture
+                .as_ref()
+                .map_or(0, |c| size_of_val(&*c.filter.0))
             + self.filters.capacity() * size_of::<StageFilter>()
             + self.tail.as_ref().map_or(0, |t| t.bytes())
     }
@@ -480,5 +594,18 @@ impl Generations {
     ) -> io::Result<bool> {
         assert!(self.old.is_empty(), "only fresh stores may be prefaulted");
         self.work.index.prefault(pool, stripe, admit)
+    }
+}
+
+#[cfg(test)]
+mod size_tests {
+    use super::*;
+    #[test]
+    fn real_server_scale_filter_cost_is_bounded_without_materializing_it() {
+        for n in [45_000_000_000usize, 50_000_000_000, 55_000_000_001] {
+            let bytes = StageFilter::bytes(n);
+            assert!(bytes >= (n as u64) * 10 / 8 && bytes <= (n as u64) * 10 / 8 + 8);
+        }
+        assert_eq!(StageFilter::bytes(50_000_000_000), 62_500_000_000);
     }
 }

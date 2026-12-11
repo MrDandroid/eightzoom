@@ -171,3 +171,54 @@ fn private_prewarmed_generation_publishes_only_matching_empty_pages() {
         2
     );
 }
+
+#[test]
+fn incremental_membership_captures_new_rows_in_previously_scanned_regions() {
+    let mut ix = PackedIndex::new_sealed(20_000);
+    let ops: Vec<_> = (0..14_000)
+        .map(|i| {
+            let h = ((i / 2) as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+            // Insert into both already-scanned and unscanned slots plus the exact
+            // spill. Two tags may name distinct rows with precisely the same key.
+            let k = if i % 12 == 0 { 1 } else { h | 1 };
+            let s = Slot {
+                offset: (((i % 2) as u64) << 46) | i as u64,
+                n_actions: if i % 71 == 0 { 13 } else { 4 },
+                with_avg: i % 3 == 0,
+            };
+            (k, s)
+        })
+        .collect();
+    let ins = |table: &PackedIndex, (k, s): (u64, Slot)| {
+        assert_eq!(
+            table.get_or_insert_matching(k, |v| v.offset == s.offset, || Some(s)),
+            Some(s)
+        )
+    };
+    ops[..9_000].par_iter().copied().for_each(|x| ins(&ix, x));
+    assert!(!ix.scan_ahead(9_000, 800, |_| Ok(false)).unwrap());
+    assert_eq!(ix.capture_info(), (0, 0, 0));
+    assert!(ix.scan_ahead(9_000, 800, |_| Ok(true)).unwrap());
+    let (pos, end, bytes) = ix.capture_info();
+    assert!(pos > 0 && pos < end && bytes <= 2 * 9_000);
+    ops[9_000..11_000]
+        .par_iter()
+        .copied()
+        .for_each(|x| ins(&ix, x));
+    assert!(ix.scan_ahead(11_000, 800, |_| Ok(true)).unwrap());
+    ops[11_000..].par_iter().copied().for_each(|x| ins(&ix, x));
+    let plan = ix.full_growth_plan(800, 0, || ops.len());
+    assert_eq!(plan.generations, 1);
+    ix.grow_online(&plan).unwrap();
+    ops.par_iter().copied().for_each(|(k, s)| {
+        assert_eq!(ix.find_matching(k, |v| v.offset == s.offset), Some(s));
+        assert_eq!(
+            ix.get_or_insert_matching(k, |v| v.offset == s.offset, || panic!("duplicate")),
+            Some(s)
+        );
+    });
+    assert_eq!(
+        (0..ix.table_len()).filter_map(|i| ix.entry_at(i)).count(),
+        ops.len()
+    );
+}

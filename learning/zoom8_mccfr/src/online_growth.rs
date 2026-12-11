@@ -194,9 +194,15 @@ impl super::TrainingCheckpoints<'_> {
         forced_key: Option<u64>,
     ) -> bool {
         let ok = self.prepare_online_metered(trainer, iteration, forced_key);
-        if !ok && self.disk_stop == Some("ram_floor") && self.stage_preparer.active() {
+        if !ok
+            && self.disk_stop == Some("ram_floor")
+            && (self.stage_preparer.active() || trainer.store.filter_capture_info().2 > 0)
+        {
             // A speculative stage may always be discarded before stopping.
             self.stage_preparer.cancel();
+            std::sync::Arc::get_mut(&mut trainer.store)
+                .expect("not joined")
+                .drop_filter_capture();
             self.disk_stop = None;
             return self.prepare_online_metered(trainer, iteration, forced_key);
         }
@@ -410,6 +416,45 @@ impl super::TrainingCheckpoints<'_> {
                 return false;
             }
             if plan.added_capacity == 0 && next_slots == trainer.store.capacity() {
+                // At a joined boundary start capturing new rows, then scan the
+                // pre-existing prefix over the remaining batches. This is optional:
+                // a canceled filter can be rebuilt exactly at the actual seal.
+                let has_capture = trainer.store.filter_capture_info().2 > 0;
+                let eligible = trainer
+                    .store
+                    .preparation_candidate(rows as usize, new_rows as usize)
+                    .is_some();
+                let mut available = free_ram;
+                if has_capture || eligible {
+                    let before = trainer.store.filter_capture_info();
+                    let staging = &self.stage_preparer;
+                    let stop = std::env::var_os("ZOOM8_STOP_FILE").map(std::path::PathBuf::from);
+                    let store = std::sync::Arc::get_mut(&mut trainer.store).expect("not joined");
+                    let changed = store
+                        .scan_filter_ahead(rows as usize, new_rows as usize, |left| {
+                            if stop.as_ref().is_some_and(|p| p.exists()) {
+                                return Ok(false);
+                            }
+                            let pending = staging.remaining();
+                            let (ram, disk) = super::disk_live::resources(self.run)?;
+                            Ok(ram.saturating_sub(pending)
+                                > required.saturating_add(left).saturating_add(64 << 20)
+                                && disk > disk_needed)
+                        })
+                        .unwrap_or(false);
+                    if changed {
+                        let after = store.filter_capture_info();
+                        println!(
+                            "{}",
+                            serde_json::json!({"phase":"index_filter_progress","progress":iteration,
+                            "scanned":after.0,"total":after.1,"filter_bytes":after.2,
+                            "new_filter_bytes":after.2-before.2,"seconds":time_at_boundary.elapsed().as_secs_f64()})
+                        );
+                        if before.2 == 0 {
+                            available = available.saturating_sub(after.2);
+                        }
+                    }
+                }
                 if self.stage_preparer.workers > 0
                     && self.stage_preparer.overlap
                     && !self.stage_preparer.active()
@@ -419,7 +464,7 @@ impl super::TrainingCheckpoints<'_> {
                         .preparation_candidate(rows as usize, new_rows as usize)
                     {
                         let bytes = PreparedStage::bytes(cap);
-                        if free_ram > required.saturating_add(bytes.saturating_mul(2)) {
+                        if available > required.saturating_add(bytes.saturating_mul(2)) {
                             if self
                                 .stage_preparer
                                 .launch(self.run, cap, required, disk_needed)

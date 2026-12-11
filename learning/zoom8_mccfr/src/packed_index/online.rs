@@ -714,6 +714,15 @@ impl PackedIndex {
     pub(crate) fn grow_online(&mut self, plan: &OnlineIndexPlan) -> io::Result<()> {
         self.grow_with_stage(plan,None)
     }
+    pub(crate) fn drop_capture(&mut self)->bool{
+        match self{Self::Sealed(t)=>t.drop_capture(),_=>false}
+    }
+    pub(crate) fn capture_info(&self)->(usize,usize,u64){
+        match self{Self::Sealed(t)=>t.capture_info(),_ => (0,0,0)}
+    }
+    pub(crate) fn scan_ahead(&mut self,rows:usize,next:usize,admit:impl FnMut(u64)->io::Result<bool>)->io::Result<bool>{
+        match self{Self::Sealed(t)=>t.scan_ahead(rows,next,admit),_=>Ok(false)}
+    }
     pub(crate) fn prepare_ahead(&self,rows:usize,next:usize)->Option<usize>{
         match self {Self::Sealed(t)=>t.prepare_ahead(rows,next),_=>None}
     }
