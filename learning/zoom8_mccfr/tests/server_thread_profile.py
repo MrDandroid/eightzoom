@@ -151,6 +151,23 @@ class Profile(unittest.TestCase):
             mod.check_capabilities(features, True, True)
         mod.check_capabilities(dict(features, v7_sealed_generations=True), True, True)
 
+    def test_guarded_stage_preparation_is_explicit_and_capability_checked(self):
+        old = {'ZOOM8_STAGE_PREP_WORKERS': '8', 'ZOOM8_STAGE_PREP_MODE': 'sync'}
+        self.assertEqual(mod.settings(old, Path('x'), 112, 8)['ZOOM8_STAGE_PREP_WORKERS'], '0')
+        for n in (1, 4, 8):
+            cfg = mod.settings(old, Path('x'), 112, 8, online_growth=True, sealed_generations=True,
+                               stage_prep_workers=n, stage_prep_mode='overlap')
+            self.assertEqual((str(n), 'overlap'), (cfg['ZOOM8_STAGE_PREP_WORKERS'], cfg['ZOOM8_STAGE_PREP_MODE']))
+        for n in (True, 2, 16, -1):
+            with self.assertRaises(ValueError):
+                mod.settings({}, Path('x'), 112, 8, online_growth=True, sealed_generations=True, stage_prep_workers=n)
+        with self.assertRaises(ValueError):
+            mod.settings({}, Path('x'), 112, 8, stage_prep_workers=4)
+        features = dict(v7_supervised_growth=True, v7_online_growth=True, v7_sealed_generations=True)
+        with self.assertRaisesRegex(RuntimeError, 'stage preparation'):
+            mod.check_capabilities(features, True, True, 4)
+        mod.check_capabilities(dict(features, v7_stage_prepare=True), True, True, 4)
+
     def test_existing_runs_never_reused_for_fresh_launch(self):
         with tempfile.TemporaryDirectory() as path:
             folder = Path(path)

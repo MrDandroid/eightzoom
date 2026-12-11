@@ -22,7 +22,7 @@ def cpu_ids(n, single_socket=False):
 
 
 def settings(original, run, workers, pre, parallel=False, ledger=False, adaptive=False, combine=False,
-             online_growth=False, sealed_generations=False):
+             online_growth=False, sealed_generations=False, stage_prep_workers=0, stage_prep_mode="overlap"):
     cpu_ids(workers)
     if not isinstance(adaptive, bool) or (adaptive and workers != 224):
         raise ValueError("automatic socket comparison requires the full host")
@@ -34,9 +34,16 @@ def settings(original, run, workers, pre, parallel=False, ledger=False, adaptive
         raise ValueError("online growth option must be boolean")
     if not isinstance(sealed_generations, bool) or (sealed_generations and not online_growth):
         raise ValueError("sealed generations require online growth")
+    if type(stage_prep_workers) is not int or stage_prep_workers not in (0, 1, 4, 8):
+        raise ValueError("stage preparation workers must be 0, 1, 4 or 8")
+    if stage_prep_workers and not sealed_generations:
+        raise ValueError("stage preparation requires sealed generations")
+    if stage_prep_mode not in ("sync", "overlap"):
+        raise ValueError("stage preparation mode must be sync or overlap")
     if not 0 <= pre <= 32:
         raise ValueError("invalid preparation pool")
     env = dict(original, ZOOM8_THREADS=str(workers), RAYON_NUM_THREADS=str(workers),
+                ZOOM8_STAGE_PREP_WORKERS=str(stage_prep_workers), ZOOM8_STAGE_PREP_MODE=stage_prep_mode,
                 ZOOM8_SEALED_GENERATIONS='1' if sealed_generations else '0',
                 ZOOM8_ONLINE_GROWTH='1' if online_growth else '0',
                 ZOOM8_COMBINE_CLAIMS='1' if combine else '0',
@@ -51,9 +58,11 @@ def settings(original, run, workers, pre, parallel=False, ledger=False, adaptive
     return env
 
 
-def check_capabilities(features, online_growth, sealed_generations=False):
+def check_capabilities(features, online_growth, sealed_generations=False, stage_prep_workers=0):
     if features.get('v7_supervised_growth') is not True:
         raise RuntimeError('release lacks supervised capacity growth support')
+    if stage_prep_workers and features.get('v7_stage_prepare') is not True:
+        raise RuntimeError('release lacks guarded stage preparation')
     if sealed_generations and features.get('v7_sealed_generations') is not True:
         raise RuntimeError('release lacks sealed generation support')
     if online_growth and features.get('v7_online_growth') is not True:
@@ -146,6 +155,8 @@ def main():
     adaptive = profile.get('auto_socket', False)
     online_growth = profile.get('online_growth', False)
     sealed_generations = profile.get('sealed_generations', False)
+    prep_workers = profile.get('stage_prep_workers', 0)
+    prep_mode = profile.get('stage_prep_mode', 'overlap')
     if adaptive and not profile['pin']:
         raise ValueError("automatic socket comparison needs pinned workers")
     if not set(cpus).issubset(os.sched_getaffinity(0)):
@@ -171,7 +182,7 @@ def main():
     env = settings((prior or info)['environment'], run, count, profile['preparation_threads'],
                    parallel=profile.get('parallel_claims', False), ledger=profile.get('parallel_ledger', False),
                    adaptive=adaptive, combine=profile.get('combine_claims', False), online_growth=online_growth,
-                   sealed_generations=sealed_generations)
+                   sealed_generations=sealed_generations, stage_prep_workers=prep_workers, stage_prep_mode=prep_mode)
     env['ZOOM8_PIN_WORKERS'] = '1' if profile['pin'] else '0'
     host_sized = profile.get('host_sized_index', False)
     if not isinstance(host_sized, bool) or (host_sized and not online_growth):
@@ -185,6 +196,7 @@ def main():
            'train-v7-timed', str(run), str(target)]
     data = {'workers': count, 'allowed': len(cpus), 'pin': profile['pin'], 'release': profile['release'], 'target': target,
             'online_growth': online_growth, 'sealed_generations': sealed_generations,
+            'stage_prep_workers': prep_workers, 'stage_prep_mode': prep_mode,
             'combine_claims': env['ZOOM8_COMBINE_CLAIMS']=='1',
             'auto_socket': adaptive, 'host_sized_index': host_sized, 'single_socket': single_socket, 'preparation_threads': profile['preparation_threads'],
             'parallel_ledger': env['ZOOM8_PARALLEL_LEDGER'] == '1',
@@ -210,7 +222,7 @@ def main():
         features = json.loads(subprocess.check_output([str(binary), 'capabilities']))
         if host_sized and features.get('v7_host_sized_index') is not True:
             raise RuntimeError('release lacks host-sized index preparation')
-        check_capabilities(features, online_growth, sealed_generations)
+        check_capabilities(features, online_growth, sealed_generations, prep_workers)
         if prior:
             config_sha = prior['config_sha256']
         else:
