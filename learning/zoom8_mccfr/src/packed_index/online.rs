@@ -3,7 +3,7 @@ use rayon::prelude::*;
 use std::collections::HashMap;
 use std::io;
 use std::sync::{
-    atomic::{AtomicUsize, Ordering::Relaxed},
+    atomic::{AtomicIsize, AtomicUsize, Ordering::Relaxed},
     RwLock,
 };
 
@@ -22,14 +22,12 @@ pub(crate) enum PackedIndex {
 
 struct Shard {
     index: Leaf,
-    rows: AtomicUsize,
 }
 
 impl Shard {
     fn new(width: usize, bits: u32, prefix: u64) -> Self {
         Self {
             index: Leaf::routed(width, bits, prefix),
-            rows: AtomicUsize::new(0),
         }
     }
 
@@ -41,11 +39,6 @@ impl Shard {
         accept: &impl Fn(Slot) -> bool,
         allocate: F,
     ) -> Option<Slot> {
-        let allocate = || {
-            let value = allocate()?;
-            self.rows.fetch_add(1, Relaxed);
-            Some(value)
-        };
         match self.index.insert_bounded(
             key,
             accept,
@@ -55,6 +48,57 @@ impl Shard {
             InsertResult::Done(slot) => slot,
             InsertResult::Exhausted(allocate) => spill.insert(key, accept, allocate),
         }
+    }
+}
+
+// All readers of the growth counters run at a joined batch boundary. Separate
+// writers by cache line, so both sockets don't continuously invalidate the
+// same leaf counter. A page covers eight leaves; lane reuse remains atomic.
+const COUNT_LANES: usize = 128;
+const COUNT_GROUP: usize = 8;
+#[repr(align(64))]
+#[derive(Default)]
+struct Lane([AtomicIsize; COUNT_GROUP]);
+type CountPage = [Lane; COUNT_LANES];
+
+thread_local! {
+    static COUNT_LANE: usize = {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        NEXT.fetch_add(1, Relaxed) % COUNT_LANES
+    };
+}
+
+struct Counts(Vec<Box<CountPage>>);
+
+impl Counts {
+    fn ensure(&mut self, shards: usize) {
+        self.0.resize_with(shards.div_ceil(COUNT_GROUP), || {
+            Box::new(std::array::from_fn(|_| Lane::default()))
+        });
+    }
+    #[inline]
+    fn inserted(&self, id: usize) {
+        COUNT_LANE
+            .with(|&lane| self.0[id / COUNT_GROUP][lane].0[id % COUNT_GROUP].fetch_add(1, Relaxed));
+    }
+    fn total(&self, id: usize) -> usize {
+        let count: isize = self.0[id / COUNT_GROUP]
+            .iter()
+            .map(|lane| lane.0[id % COUNT_GROUP].load(Relaxed))
+            .sum();
+        usize::try_from(count).expect("negative joined leaf count")
+    }
+    fn reset(&mut self, id: usize, count: usize) {
+        let lanes = &mut self.0[id / COUNT_GROUP];
+        for lane in lanes.iter_mut() {
+            *lane.0[id % COUNT_GROUP].get_mut() = 0;
+        }
+        *lanes[0].0[id % COUNT_GROUP].get_mut() = count as isize;
+    }
+    fn remove_spill(&mut self, id: usize) {
+        // A restored spill need not belong to lane zero. Signed lane totals
+        // permit exact subtraction without searching for its original writer.
+        *self.0[id / COUNT_GROUP][0].0[id % COUNT_GROUP].get_mut() -= 1;
     }
 }
 
@@ -140,9 +184,39 @@ pub(crate) struct Online {
     width: usize,
     root_bits: u32,
     roots: Vec<Route>,
-    shards: Vec<Box<Shard>>,
+    direct: Vec<usize>,
+    direct_bits: u32,
+    shards: Vec<Shard>,
+    counts: Counts,
     spill: Spill,
     epoch: u64,
+}
+
+#[cfg(test)]
+mod direct_route_tests {
+    use super::*;
+    #[test]
+    fn direct_prefixes_agree_with_the_tree_after_deep_skew_and_repeated_splits() {
+        let mut t = Online::new(256, 32);
+        assert!(t.direct.is_empty());
+        for i in 0..12 {
+            let key = 5;
+            let id = t.route(key);
+            t.split(id);
+            for j in 0..1000u64 {
+                let k = j.wrapping_mul(0x9e3779b97f4a7c15);
+                assert_eq!(t.route(k), t.tree_route(k));
+            }
+            assert_eq!(t.route(key), t.tree_route(key));
+            assert!(
+                t.direct.len() <= 16 * t.roots.len(),
+                "skew must not grow the directory"
+            );
+            if i > 5 {
+                assert!(t.direct.contains(&usize::MAX));
+            }
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -227,13 +301,18 @@ impl Online {
         let shards = (0..roots)
             .map(|i| {
                 let prefix = ((i as u128) << (64 - root_bits)) as u64;
-                Box::new(Shard::new(width, root_bits, prefix))
+                Shard::new(width, root_bits, prefix)
             })
             .collect();
+        let mut counts = Counts(Vec::new());
+        counts.ensure(roots);
         Self {
             width,
             root_bits,
             roots: (0..roots).map(Route::Leaf).collect(),
+            direct: Vec::new(),
+            direct_bits: (root_bits + 4).min(20),
+            counts,
             shards,
             spill: Spill::default(),
             epoch: 0,
@@ -247,6 +326,19 @@ impl Online {
 
     #[inline]
     fn route(&self, key: u64) -> usize {
+        if self.shards.len() == self.roots.len() {
+            return self.root(key);
+        }
+        if !self.direct.is_empty() {
+            let id = self.direct[(key >> (64 - self.direct_bits)) as usize];
+            if id != usize::MAX {
+                return id;
+            }
+        }
+        self.tree_route(key)
+    }
+
+    fn tree_route(&self, key: u64) -> usize {
         let mut node = &self.roots[self.root(key)];
         let mut bits = self.root_bits;
         while let Route::Branch(children) = node {
@@ -269,6 +361,24 @@ impl Online {
         }
         assert!(matches!(*node, Route::Leaf(id) if id == old));
         *node = Route::Branch(Box::new([Route::Leaf(old), Route::Leaf(new)]));
+        // At most 16 entries per initial root and at most 8 MiB in all.
+        // Highly skewed deeper prefixes always retain their exact tree route.
+        if self.direct_bits <= self.root_bits {
+            return;
+        }
+        if self.direct.is_empty() {
+            self.direct = (0..1usize << self.direct_bits)
+                .map(|i| i >> (self.direct_bits - self.root_bits))
+                .collect();
+        }
+        let first = (prefix >> (64 - self.direct_bits)) as usize;
+        if bits >= self.direct_bits {
+            self.direct[first] = usize::MAX;
+        } else {
+            let half = 1usize << (self.direct_bits - bits - 1);
+            self.direct[first..first + half].fill(old);
+            self.direct[first + half..first + 2 * half].fill(new);
+        }
     }
 
     fn capacity(&self) -> usize {
@@ -276,15 +386,18 @@ impl Online {
     }
 
     fn plan(&self, leaves: impl Iterator<Item = usize>, allow_empty: bool) -> OnlineIndexPlan {
-        let common = self.spill.inner.read().unwrap().allocated() as u64 * 3
-            + ((self.shards.len() + 1) * 3 * size_of::<Box<Shard>>()) as u64;
-        let splits = leaves
+        let directory_peak = if self.direct.is_empty() && self.direct_bits > self.root_bits {
+            (1u64 << self.direct_bits) * size_of::<usize>() as u64
+        } else {
+            0
+        };
+        let splits: Vec<_> = leaves
             .filter_map(|id| {
                 let leaf = &self.shards[id];
                 if leaf.index.route_bits >= 63 {
                     return None;
                 }
-                let rows = leaf.rows.load(Relaxed) as u64;
+                let rows = self.counts.total(id) as u64;
                 if rows == 0 && !allow_empty {
                     return None;
                 }
@@ -300,6 +413,23 @@ impl Online {
                 })
             })
             .collect();
+        let new_len = self.shards.len() + splits.len();
+        let shard_peak = if new_len > self.shards.capacity() {
+            self.shards.capacity().saturating_mul(2).max(new_len) * size_of::<Shard>()
+        } else {
+            0
+        };
+        let pages = new_len.div_ceil(COUNT_GROUP);
+        let extra_pages = pages.saturating_sub(self.counts.0.len());
+        let count_peak = extra_pages * size_of::<CountPage>()
+            + if pages > self.counts.0.capacity() {
+                pages.max(self.counts.0.capacity() * 2) * size_of::<Box<CountPage>>()
+            } else {
+                0
+            };
+        let common = self.spill.inner.read().unwrap().allocated() as u64 * 3
+            + directory_peak
+            + (shard_peak + count_peak) as u64;
         OnlineIndexPlan::new(
             self.epoch,
             self.width,
@@ -325,7 +455,7 @@ impl Online {
         let mut candidates = Vec::new();
         let mut hot = 0;
         for (i, shard) in self.shards.iter().enumerate() {
-            let rows = shard.rows.load(Relaxed);
+            let rows = self.counts.total(i);
             if shard.index.route_bits >= 63 {
                 continue;
             }
@@ -354,8 +484,8 @@ impl Online {
         let bits = parent.index.route_bits + 1;
         let prefix = parent.index.route_prefix;
         let split_bit = 1u64 << (64 - bits);
-        let zero = Box::new(Shard::new(self.width, bits, prefix));
-        let one = Box::new(Shard::new(self.width, bits, prefix | split_bit));
+        let zero = Shard::new(self.width, bits, prefix);
+        let one = Shard::new(self.width, bits, prefix | split_bit);
         // Count each worker's moved rows locally. A shared fetch_add on the two
         // destination counters would serialize a million-row migration.
         let totals = (0..self.width)
@@ -397,9 +527,10 @@ impl Online {
                 },
             )
             .reduce(|| [0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]);
-        zero.rows.store(totals[0], Relaxed);
-        one.rows.store(totals[1], Relaxed);
         let new = self.shards.len();
+        self.counts.ensure(new + 1);
+        self.counts.reset(id, totals[0]);
+        self.counts.reset(new, totals[1]);
         self.shards[id] = zero;
         self.shards.push(one);
         self.publish_split(prefix, id, new);
@@ -411,7 +542,7 @@ impl Online {
             || plan.spill_rows != self.spill.count.load(Relaxed)
             || plan.leaves.iter().any(|split| {
                 self.shards.get(split.leaf).is_none_or(|shard| {
-                    shard.index.route_bits >= 63 || shard.rows.load(Relaxed) != split.rows
+                    shard.index.route_bits >= 63 || self.counts.total(split.leaf) != split.rows
                 })
             })
         {
@@ -429,18 +560,22 @@ impl Online {
         self.spill.count.store(0, Relaxed);
         for &(key, _, _) in &previous.rows {
             let id = self.route(key);
-            self.shards[id].rows.fetch_sub(1, Relaxed);
+            self.counts.remove_spill(id);
         }
         for split in &plan.leaves {
             self.split(split.leaf);
         }
         for (key, row, _) in previous.rows {
-            let destination = &self.shards[self.route(key)];
+            let id = self.route(key);
+            let destination = &self.shards[id];
             let value = destination.insert(
                 &self.spill,
                 key,
                 &|s| s.offset >> 46 == row.offset >> 46,
-                || Some(row),
+                || {
+                    self.counts.inserted(id);
+                    Some(row)
+                },
             );
             assert_eq!(
                 value,
@@ -527,7 +662,14 @@ impl PackedIndex {
     ) -> Option<Slot> {
         match self {
             Self::Fixed(t) => t.get_or_insert_matching(key, accept, allocate),
-            Self::Online(t) => t.shards[t.route(key)].insert(&t.spill, key, &accept, allocate),
+            Self::Online(t) => {
+                let id = t.route(key);
+                t.shards[id].insert(&t.spill, key, &accept, || {
+                    let row = allocate()?;
+                    t.counts.inserted(id);
+                    Some(row)
+                })
+            }
         }
     }
 
@@ -566,12 +708,15 @@ impl PackedIndex {
             Self::Online(t) => {
                 t.shards
                     .iter()
-                    .map(|shard| shard.index.allocated_bytes() + size_of::<AtomicUsize>())
+                    .map(|shard| shard.index.allocated_bytes())
                     .sum::<usize>()
                     + size_of::<Self>()
                     + size_of::<Online>()
                     + t.spill.inner.read().unwrap().allocated()
-                    + t.shards.capacity() * size_of::<Box<Shard>>()
+                    + (t.shards.capacity() - t.shards.len()) * size_of::<Shard>()
+                    + t.direct.capacity() * size_of::<usize>()
+                    + t.counts.0.capacity() * size_of::<Box<CountPage>>()
+                    + t.counts.0.len() * size_of::<CountPage>()
                     + t.roots.capacity() * size_of::<Route>()
                     + (t.shards.len() - t.roots.len()) * 2 * size_of::<Route>()
             }
