@@ -3,6 +3,9 @@ use super::*;
 use serde_json::Value;
 use zoom8_mccfr::online_growth_digest as digest;
 
+#[path = "fresh_speed_gate.rs"]
+mod fresh_speed_gate;
+
 const ORIGIN: u64 = 334_633_792;
 const THREADS: usize = 224;
 const WINDOW: u64 = 65_536;
@@ -38,6 +41,7 @@ pub(super) fn before_first_fold_case() -> bool {
 }
 
 pub(super) fn matched_geometry(cfg: &Config, run: &Path, native: RuntimeStore) -> RuntimeStore {
+    if fresh_speed_gate::requested() { return RuntimeStore::from_environment(cfg).unwrap(); }
     if !before_first_fold_case() { return native; }
     assert_eq!(checked_directory(&std::env::var("ZOOM8_QA_CASE").unwrap()), fs::canonicalize(run).unwrap());
     RuntimeStore::from_environment(cfg).unwrap()
@@ -142,6 +146,11 @@ fn policy(trainer: &Trainer<'_, Tables>, checkpoint: &Path) -> Value {
 
 pub(super) fn on_loaded(trainer: &mut Trainer<'_, Tables>, cfg: &Config, run: &Path, start: u64,
                   runtime: RuntimeStore, committed: Option<&(u64,PathBuf)>) -> bool {
+    if fresh_speed_gate::requested() {
+        assert!(committed.is_none() && start == 0);
+        fresh_speed_gate::measure(trainer, cfg, run, runtime);
+        return true;
+    }
     let Ok(case) = std::env::var("ZOOM8_QA_CASE") else { return false };
     assert_eq!(checked_directory(&case), fs::canonicalize(run).unwrap());
     assert_eq!(runtime.threads, THREADS);
